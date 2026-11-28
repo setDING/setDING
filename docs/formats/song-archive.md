@@ -6,10 +6,10 @@ from other tools, for example an exporter from another song database, that
 setDING imports with its preview.
 
 Source of truth is the code: `app/lib/data/song_archive.dart` (export, read,
-import) and `app/lib/data/backup.dart` (shared song and attachment import). The
-example manifest below is imported by a test (`app/test/song_archive_test.dart`,
-"the documented example archive imports"), so this reference and the importer stay
-in sync.
+import) and `app/lib/data/backup_import.dart` (shared song and attachment import).
+The example manifest below is imported by a test
+(`app/test/song_archive_test.dart`, "the documented example archive imports"), so
+this reference and the importer stay in sync.
 
 ## ZIP layout
 

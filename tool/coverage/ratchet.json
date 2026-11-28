@@ -20,7 +20,14 @@
     {
       "name": "import/backup",
       "part": "app",
-      "paths": ["lib/data/backup.dart", "lib/data/zip_reader.dart", "lib/data/import_export.dart"],
+      "paths": [
+        "lib/data/backup.dart",
+        "lib/data/backup_import.dart",
+        "lib/data/backup_manifest.dart",
+        "lib/data/backup_types.dart",
+        "lib/data/zip_reader.dart",
+        "lib/data/import_export.dart"
+      ],
       "minimum": 97.5
     },
     {"name": "chordpro", "part": "chordpro", "paths": ["lib/"], "minimum": 92.8}
