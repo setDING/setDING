@@ -450,6 +450,55 @@ void main() {
       expect(await outbox(), isEmpty);
     });
 
+    test('a set pulled before its song shows the song once it arrives '
+        '(#1267)', () async {
+      // E.g. a set whose song's create was still on its way to the server.
+      server.putSet(
+        const RemoteSet(
+          id: 'set1',
+          bandId: 'b1',
+          name: 'Gig',
+          items: [
+            RemoteSetItem(id: 'i1', type: SetItemType.song, songId: 's1'),
+          ],
+        ),
+      );
+      await engine.sync();
+      expect((await sets.getItems('set1')).single.song, isNull);
+
+      server.putSong(remoteSong('s1', '{title: A}'));
+      await engine.sync();
+      // Until #1267 the item stayed "song missing" for good: the set did not
+      // change, so it was not pulled again.
+      final [item] = await sets.getItems('set1');
+      expect(item.item.songId, 's1');
+      expect(item.item.missingSongId, isNull);
+      expect(item.song?.title, 'A');
+      expect(await outbox(), isEmpty);
+    });
+
+    test('a set pushed with a "song missing" item keeps naming its song on '
+        'the server (#1267)', () async {
+      server.putSet(
+        const RemoteSet(
+          id: 'set1',
+          bandId: 'b1',
+          name: 'Gig',
+          items: [
+            RemoteSetItem(id: 'i1', type: SetItemType.song, songId: 's1'),
+          ],
+        ),
+      );
+      await engine.sync();
+      await sets.updateSet('set1', name: 'Renamed');
+
+      await engine.sync();
+      // Until #1267 the push cleared the song of the item for every device.
+      expect(server.sets['set1']!.name, 'Renamed');
+      expect(server.sets['set1']!.items.single.songId, 's1');
+      expect((await sets.getItems('set1')).single.song, isNull);
+    });
+
     test('keeps the last editor of sets (ADR-0045)', () async {
       server.putSet(
         const RemoteSet(id: 'set1', bandId: 'b1', name: 'Gig'),
@@ -1577,6 +1626,34 @@ void main() {
       },
     );
 
+    test('a new arrangement the server has already and refuses to change '
+        'gets the server version back (#1267)', () async {
+      final id = await songs.createSong(source: '{title: A}');
+      await engine.sync();
+      await arrangements.save('b1', id, transpose: 5);
+      // Saved by another device meanwhile, or a create whose answer got lost.
+      server.putArrangement(
+        RemoteArrangement(
+          id: ArrangementSync.serverId('b1', id),
+          bandId: 'b1',
+          songId: id,
+          transpose: -3,
+        ),
+      );
+      server.arrangementPushError = const BackendException(
+        BackendErrorKind.notAllowed,
+        null,
+        403,
+      );
+
+      final report = await engine.sync();
+      expect(report.error, isNull);
+      // Until #1267 the change was undone as a create the server never had:
+      // the arrangement was removed here although the server kept it.
+      expect((await arrangements.get('b1', id))?.transpose, -3);
+      expect(await outbox(), isEmpty);
+    });
+
     test('an unchanged arrangement is no arrangement', () async {
       final id = await songs.createSong(source: '{title: A}');
       await arrangements.save('b1', id, transpose: 0, sequence: ' ');
@@ -1730,6 +1807,33 @@ void main() {
         expect(await outbox(), isEmpty);
       },
     );
+
+    test('a new adjustment the server has already and refuses to change '
+        'gets the server version back (#1267)', () async {
+      await adjust(mine, (o) => o.copyWith(transpose: 2));
+      // Saved by another device of the person meanwhile, or a create whose
+      // answer got lost.
+      server.putOverlay(
+        RemoteOverlay(
+          id: SyncEngine.overlayServerId('ann', 's1'),
+          userId: 'ann',
+          songId: 's1',
+          data: const {'transpose': -3},
+        ),
+      );
+      server.overlayPushError = const BackendException(
+        BackendErrorKind.notAllowed,
+        null,
+        403,
+      );
+
+      final report = await engine.sync();
+      expect(report.error, isNull);
+      // Until #1267 the change was undone as a create the server never had:
+      // the adjustment was removed here although the server kept it.
+      expect((await mine.getOverlay('s1')).transpose, -3);
+      expect(await outbox(), isEmpty);
+    });
 
     test('pulls adjustments made on another device', () async {
       server.putOverlay(

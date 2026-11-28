@@ -159,8 +159,14 @@ class SongSync {
     final list = ids.toList();
     await (copies ?? BandCopyService(db, storage ?? MemoryAttachmentStorage()))
         .copySongs(list, localBandId);
-    await (db.update(db.setItems)..where((i) => i.songId.isIn(list))).write(
-      const SetItemsCompanion(songId: Value(null)),
+    // The item keeps the server's song ID, as on the other devices (#1267).
+    final marks = List.filled(list.length, '?').join(', ');
+    await db.customUpdate(
+      'UPDATE set_items SET missing_song_id = song_id, song_id = NULL '
+      'WHERE song_id IN ($marks)',
+      variables: [for (final id in list) Variable.withString(id)],
+      updates: {db.setItems},
+      updateKind: UpdateKind.update,
     );
     for (final id in list) {
       undone.keep(id);

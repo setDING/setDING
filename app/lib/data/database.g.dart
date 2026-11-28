@@ -5649,6 +5649,17 @@ class $SetItemsTable extends SetItems
       'REFERENCES songs (id)',
     ),
   );
+  static const VerificationMeta _missingSongIdMeta = const VerificationMeta(
+    'missingSongId',
+  );
+  @override
+  late final GeneratedColumn<String> missingSongId = GeneratedColumn<String>(
+    'missing_song_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _positionMeta = const VerificationMeta(
     'position',
   );
@@ -5733,6 +5744,7 @@ class $SetItemsTable extends SetItems
     id,
     setId,
     songId,
+    missingSongId,
     position,
     transpose,
     sequence,
@@ -5771,6 +5783,15 @@ class $SetItemsTable extends SetItems
       context.handle(
         _songIdMeta,
         songId.isAcceptableOrUnknown(data['song_id']!, _songIdMeta),
+      );
+    }
+    if (data.containsKey('missing_song_id')) {
+      context.handle(
+        _missingSongIdMeta,
+        missingSongId.isAcceptableOrUnknown(
+          data['missing_song_id']!,
+          _missingSongIdMeta,
+        ),
       );
     }
     if (data.containsKey('position')) {
@@ -5832,6 +5853,10 @@ class $SetItemsTable extends SetItems
         DriftSqlType.string,
         data['${effectivePrefix}song_id'],
       ),
+      missingSongId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}missing_song_id'],
+      ),
       position: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}position'],
@@ -5886,6 +5911,12 @@ class SetItemEntry extends DataClass implements Insertable<SetItemEntry> {
   final String id;
   final String setId;
   final String? songId;
+
+  /// The server's song ID of a song item whose song is not on this device
+  /// (yet), shown as "song missing" ([songId] null; #1267): filled in as
+  /// [songId] once the song arrives, and sent back when the set is pushed,
+  /// so the server's item keeps naming its song.
+  final String? missingSongId;
   final int position;
 
   /// Set-specific transposition in semitones (layer 2, ADR-0006).
@@ -5914,6 +5945,7 @@ class SetItemEntry extends DataClass implements Insertable<SetItemEntry> {
     required this.id,
     required this.setId,
     this.songId,
+    this.missingSongId,
     required this.position,
     required this.transpose,
     this.sequence,
@@ -5930,6 +5962,9 @@ class SetItemEntry extends DataClass implements Insertable<SetItemEntry> {
     map['set_id'] = Variable<String>(setId);
     if (!nullToAbsent || songId != null) {
       map['song_id'] = Variable<String>(songId);
+    }
+    if (!nullToAbsent || missingSongId != null) {
+      map['missing_song_id'] = Variable<String>(missingSongId);
     }
     map['position'] = Variable<int>(position);
     map['transpose'] = Variable<int>(transpose);
@@ -5963,6 +5998,9 @@ class SetItemEntry extends DataClass implements Insertable<SetItemEntry> {
       songId: songId == null && nullToAbsent
           ? const Value.absent()
           : Value(songId),
+      missingSongId: missingSongId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(missingSongId),
       position: Value(position),
       transpose: Value(transpose),
       sequence: sequence == null && nullToAbsent
@@ -5989,6 +6027,7 @@ class SetItemEntry extends DataClass implements Insertable<SetItemEntry> {
       id: serializer.fromJson<String>(json['id']),
       setId: serializer.fromJson<String>(json['setId']),
       songId: serializer.fromJson<String?>(json['songId']),
+      missingSongId: serializer.fromJson<String?>(json['missingSongId']),
       position: serializer.fromJson<int>(json['position']),
       transpose: serializer.fromJson<int>(json['transpose']),
       sequence: serializer.fromJson<String?>(json['sequence']),
@@ -6008,6 +6047,7 @@ class SetItemEntry extends DataClass implements Insertable<SetItemEntry> {
       'id': serializer.toJson<String>(id),
       'setId': serializer.toJson<String>(setId),
       'songId': serializer.toJson<String?>(songId),
+      'missingSongId': serializer.toJson<String?>(missingSongId),
       'position': serializer.toJson<int>(position),
       'transpose': serializer.toJson<int>(transpose),
       'sequence': serializer.toJson<String?>(sequence),
@@ -6025,6 +6065,7 @@ class SetItemEntry extends DataClass implements Insertable<SetItemEntry> {
     String? id,
     String? setId,
     Value<String?> songId = const Value.absent(),
+    Value<String?> missingSongId = const Value.absent(),
     int? position,
     int? transpose,
     Value<String?> sequence = const Value.absent(),
@@ -6037,6 +6078,9 @@ class SetItemEntry extends DataClass implements Insertable<SetItemEntry> {
     id: id ?? this.id,
     setId: setId ?? this.setId,
     songId: songId.present ? songId.value : this.songId,
+    missingSongId: missingSongId.present
+        ? missingSongId.value
+        : this.missingSongId,
     position: position ?? this.position,
     transpose: transpose ?? this.transpose,
     sequence: sequence.present ? sequence.value : this.sequence,
@@ -6051,6 +6095,9 @@ class SetItemEntry extends DataClass implements Insertable<SetItemEntry> {
       id: data.id.present ? data.id.value : this.id,
       setId: data.setId.present ? data.setId.value : this.setId,
       songId: data.songId.present ? data.songId.value : this.songId,
+      missingSongId: data.missingSongId.present
+          ? data.missingSongId.value
+          : this.missingSongId,
       position: data.position.present ? data.position.value : this.position,
       transpose: data.transpose.present ? data.transpose.value : this.transpose,
       sequence: data.sequence.present ? data.sequence.value : this.sequence,
@@ -6068,6 +6115,7 @@ class SetItemEntry extends DataClass implements Insertable<SetItemEntry> {
           ..write('id: $id, ')
           ..write('setId: $setId, ')
           ..write('songId: $songId, ')
+          ..write('missingSongId: $missingSongId, ')
           ..write('position: $position, ')
           ..write('transpose: $transpose, ')
           ..write('sequence: $sequence, ')
@@ -6085,6 +6133,7 @@ class SetItemEntry extends DataClass implements Insertable<SetItemEntry> {
     id,
     setId,
     songId,
+    missingSongId,
     position,
     transpose,
     sequence,
@@ -6101,6 +6150,7 @@ class SetItemEntry extends DataClass implements Insertable<SetItemEntry> {
           other.id == this.id &&
           other.setId == this.setId &&
           other.songId == this.songId &&
+          other.missingSongId == this.missingSongId &&
           other.position == this.position &&
           other.transpose == this.transpose &&
           other.sequence == this.sequence &&
@@ -6115,6 +6165,7 @@ class SetItemsCompanion extends UpdateCompanion<SetItemEntry> {
   final Value<String> id;
   final Value<String> setId;
   final Value<String?> songId;
+  final Value<String?> missingSongId;
   final Value<int> position;
   final Value<int> transpose;
   final Value<String?> sequence;
@@ -6128,6 +6179,7 @@ class SetItemsCompanion extends UpdateCompanion<SetItemEntry> {
     this.id = const Value.absent(),
     this.setId = const Value.absent(),
     this.songId = const Value.absent(),
+    this.missingSongId = const Value.absent(),
     this.position = const Value.absent(),
     this.transpose = const Value.absent(),
     this.sequence = const Value.absent(),
@@ -6142,6 +6194,7 @@ class SetItemsCompanion extends UpdateCompanion<SetItemEntry> {
     required String id,
     required String setId,
     this.songId = const Value.absent(),
+    this.missingSongId = const Value.absent(),
     required int position,
     this.transpose = const Value.absent(),
     this.sequence = const Value.absent(),
@@ -6159,6 +6212,7 @@ class SetItemsCompanion extends UpdateCompanion<SetItemEntry> {
     Expression<String>? id,
     Expression<String>? setId,
     Expression<String>? songId,
+    Expression<String>? missingSongId,
     Expression<int>? position,
     Expression<int>? transpose,
     Expression<String>? sequence,
@@ -6173,6 +6227,7 @@ class SetItemsCompanion extends UpdateCompanion<SetItemEntry> {
       if (id != null) 'id': id,
       if (setId != null) 'set_id': setId,
       if (songId != null) 'song_id': songId,
+      if (missingSongId != null) 'missing_song_id': missingSongId,
       if (position != null) 'position': position,
       if (transpose != null) 'transpose': transpose,
       if (sequence != null) 'sequence': sequence,
@@ -6189,6 +6244,7 @@ class SetItemsCompanion extends UpdateCompanion<SetItemEntry> {
     Value<String>? id,
     Value<String>? setId,
     Value<String?>? songId,
+    Value<String?>? missingSongId,
     Value<int>? position,
     Value<int>? transpose,
     Value<String?>? sequence,
@@ -6203,6 +6259,7 @@ class SetItemsCompanion extends UpdateCompanion<SetItemEntry> {
       id: id ?? this.id,
       setId: setId ?? this.setId,
       songId: songId ?? this.songId,
+      missingSongId: missingSongId ?? this.missingSongId,
       position: position ?? this.position,
       transpose: transpose ?? this.transpose,
       sequence: sequence ?? this.sequence,
@@ -6226,6 +6283,9 @@ class SetItemsCompanion extends UpdateCompanion<SetItemEntry> {
     }
     if (songId.present) {
       map['song_id'] = Variable<String>(songId.value);
+    }
+    if (missingSongId.present) {
+      map['missing_song_id'] = Variable<String>(missingSongId.value);
     }
     if (position.present) {
       map['position'] = Variable<int>(position.value);
@@ -6267,6 +6327,7 @@ class SetItemsCompanion extends UpdateCompanion<SetItemEntry> {
           ..write('id: $id, ')
           ..write('setId: $setId, ')
           ..write('songId: $songId, ')
+          ..write('missingSongId: $missingSongId, ')
           ..write('position: $position, ')
           ..write('transpose: $transpose, ')
           ..write('sequence: $sequence, ')
@@ -16654,6 +16715,7 @@ typedef $$SetItemsTableCreateCompanionBuilder = SetItemsCompanion Function({
   required String id,
   required String setId,
   Value<String?> songId,
+  Value<String?> missingSongId,
   required int position,
   Value<int> transpose,
   Value<String?> sequence,
@@ -16668,6 +16730,7 @@ typedef $$SetItemsTableUpdateCompanionBuilder = SetItemsCompanion Function({
   Value<String> id,
   Value<String> setId,
   Value<String?> songId,
+  Value<String?> missingSongId,
   Value<int> position,
   Value<int> transpose,
   Value<String?> sequence,
@@ -16729,6 +16792,11 @@ class $$SetItemsTableFilterComposer
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get missingSongId => $composableBuilder(
+    column: $table.missingSongId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -16835,6 +16903,11 @@ class $$SetItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get missingSongId => $composableBuilder(
+    column: $table.missingSongId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get position => $composableBuilder(
     column: $table.position,
     builder: (column) => ColumnOrderings(column),
@@ -16933,6 +17006,11 @@ class $$SetItemsTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get missingSongId => $composableBuilder(
+    column: $table.missingSongId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get position =>
       $composableBuilder(column: $table.position, builder: (column) => column);
@@ -17036,6 +17114,7 @@ class $$SetItemsTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> setId = const Value.absent(),
                 Value<String?> songId = const Value.absent(),
+                Value<String?> missingSongId = const Value.absent(),
                 Value<int> position = const Value.absent(),
                 Value<int> transpose = const Value.absent(),
                 Value<String?> sequence = const Value.absent(),
@@ -17049,6 +17128,7 @@ class $$SetItemsTableTableManager
                 id: id,
                 setId: setId,
                 songId: songId,
+                missingSongId: missingSongId,
                 position: position,
                 transpose: transpose,
                 sequence: sequence,
@@ -17064,6 +17144,7 @@ class $$SetItemsTableTableManager
                 required String id,
                 required String setId,
                 Value<String?> songId = const Value.absent(),
+                Value<String?> missingSongId = const Value.absent(),
                 required int position,
                 Value<int> transpose = const Value.absent(),
                 Value<String?> sequence = const Value.absent(),
@@ -17077,6 +17158,7 @@ class $$SetItemsTableTableManager
                 id: id,
                 setId: setId,
                 songId: songId,
+                missingSongId: missingSongId,
                 position: position,
                 transpose: transpose,
                 sequence: sequence,

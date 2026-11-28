@@ -101,6 +101,9 @@ class BandCopyService {
                 id: _uuid.v4(),
                 setId: newSetId,
                 songId: Value(songId),
+                // A missing song of another organization is never resolved
+                // there (ADR-0017, #1267).
+                missingSongId: Value(copySongs ? null : item.missingSongId),
               ),
             );
       }

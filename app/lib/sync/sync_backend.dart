@@ -683,11 +683,12 @@ class RemoteSetItem {
     );
   }
 
-  /// An item of the local database.
+  /// An item of the local database; a "song missing" item keeps the
+  /// server's song ID (#1267).
   factory RemoteSetItem.fromEntry(SetItemEntry i) => RemoteSetItem(
     id: i.id,
     type: i.type,
-    songId: i.songId,
+    songId: i.songId ?? i.missingSongId,
     transpose: i.transpose,
     sequence: i.sequence,
     note: i.note,

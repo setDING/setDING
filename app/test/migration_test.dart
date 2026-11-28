@@ -88,7 +88,14 @@ void downgradeToSchema42(Database raw) {
 /// Turns a current database back into schema 43: mistake reports without
 /// a refused upload (#1269).
 void downgradeToSchema43(Database raw) {
+  downgradeToSchema44(raw);
   raw.execute('ALTER TABLE song_reports DROP COLUMN upload_refused');
+}
+
+/// Turns a current database back into schema 44: set items without the
+/// song ID of a missing song (#1267).
+void downgradeToSchema44(Database raw) {
+  raw.execute('ALTER TABLE set_items DROP COLUMN missing_song_id');
 }
 
 /// Turns a current database back into schema 41: no people without an
@@ -1586,6 +1593,31 @@ void main() {
     expect(report.id, r);
     expect(report.comment, 'Wrong chord');
     expect(report.uploadRefused, isNull);
+    await upgraded.close();
+  });
+
+  test('upgrades a schema 44 database: set items keep their songs and miss '
+      'none (#1267)', () async {
+    final current = AppDatabase(NativeDatabase(file));
+    final storage = FileAttachmentStorage(dir);
+    final songId = await SongRepository(
+      current,
+      storage,
+    ).createSong(source: '{title: Song}');
+    final sets = SetRepository(current, storage, bandId: localBandId);
+    final setId = await sets.createSet(name: 'Gig');
+    await sets.addSongs(setId, [songId]);
+    await current.close();
+
+    final raw = sqlite3.open(file.path);
+    downgradeToSchema44(raw);
+    raw.execute('PRAGMA user_version = 44');
+    raw.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    final item = await upgraded.select(upgraded.setItems).getSingle();
+    expect(item.songId, songId);
+    expect(item.missingSongId, isNull);
     await upgraded.close();
   });
 }
