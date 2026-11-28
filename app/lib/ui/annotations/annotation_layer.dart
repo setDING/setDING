@@ -7,14 +7,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../data/annotation.dart';
-import '../../l10n/generated/app_localizations.dart';
 import '../render/line_marks.dart';
 import 'annotation_draw_recognizer.dart';
 import 'annotation_editor.dart';
+import 'annotation_eraser.dart';
 import 'annotation_hints.dart';
+import 'annotation_hit_test.dart';
 import 'annotation_paint.dart';
 import 'annotation_placement.dart';
 import 'annotation_strokes_painter.dart';
+import 'annotation_text_field.dart';
 
 const _uuid = Uuid();
 
@@ -111,16 +113,8 @@ class _AnnotationLayerState extends State<AnnotationLayer> {
   /// The pointer whose tap beside the text field closed it.
   int? _textClosedBy;
 
-  /// Strokes erased by the gesture so far.
-  final _erased = <String>{};
-
-  /// Pieces left of strokes erased in part: indices into their [_dense]
-  /// points.
-  final _pieces = <String, List<List<int>>>{};
-
-  /// Points (and pressure) of strokes erased in part, resampled so that a
-  /// cut can fall between two stored points.
-  final _dense = <String, (List<Offset>, List<double>?)>{};
+  /// What the eraser gesture erased so far.
+  final _eraser = StrokeEraser();
 
   AnnotationEditor? get _editor => widget.editor;
   bool get _editing => _editor?.active ?? false;
@@ -237,41 +231,7 @@ class _AnnotationLayerState extends State<AnnotationLayer> {
   }
 
   /// What is painted: placed strokes with the gesture's erasures applied.
-  List<PlacedStroke> get _shown => [
-    for (final p in _placed)
-      if (!_erased.contains(p.stroke.id))
-        if (_pieces[p.stroke.id] case final pieces?)
-          for (final piece in pieces)
-            PlacedStroke(
-              stroke: p.stroke,
-              points: [for (final i in piece) _dense[p.stroke.id]!.$1[i]],
-              width: p.width,
-            )
-        else
-          p,
-  ];
-
-  /// [placed]'s points with at most [step] between two of them.
-  static (List<Offset>, List<double>?) _densify(
-    PlacedStroke placed,
-    double step,
-  ) {
-    final points = placed.points;
-    final pressure = placed.stroke.pressure;
-    final outPoints = <Offset>[points.first];
-    final outPressure = pressure == null ? null : <double>[pressure.first];
-    for (var i = 1; i < points.length; i++) {
-      final a = points[i - 1], b = points[i];
-      final n = math.max(1, ((b - a).distance / step).ceil());
-      for (var k = 1; k <= n; k++) {
-        outPoints.add(Offset.lerp(a, b, k / n)!);
-        outPressure?.add(
-          pressure![i - 1] + (pressure[i] - pressure[i - 1]) * k / n,
-        );
-      }
-    }
-    return (outPoints, outPressure);
-  }
+  List<PlacedStroke> get _shown => _eraser.shown(_placed);
 
   // Input ----------------------------------------------------------------------
 
@@ -310,7 +270,7 @@ class _AnnotationLayerState extends State<AnnotationLayer> {
           if (selected != null && selected.inflate(12).contains(p)) {
             _moveStart = p;
             _moveOffset = Offset.zero;
-          } else if (_strokeAt(p) case final hit?) {
+          } else if (strokeAt(_placed, p) case final hit?) {
             // Touching a stroke selects it, and dragging moves it right away.
             editor.selection = (
               songId: widget.songId,
@@ -429,24 +389,13 @@ class _AnnotationLayerState extends State<AnnotationLayer> {
           final polygon = [
             for (final p in lasso) ...[p.dx, p.dy],
           ];
-          bool inside(PlacedStroke s) {
-            if (s.stroke.tool == AnnotationTool.text) {
-              final c = s.bounds.center;
-              return pointInPolygon(c.dx, c.dy, polygon);
-            }
-            final n = s.points
-                .where((p) => pointInPolygon(p.dx, p.dy, polygon))
-                .length;
-            return n * 2 >= s.points.length;
-          }
-
           editor.selection = (
             songId: widget.songId,
             target: widget.target,
             page: widget.page,
             ids: {
               for (final p in _placed)
-                if (inside(p)) p.stroke.id,
+                if (insideLasso(p, polygon)) p.stroke.id,
             },
           );
         }
@@ -468,98 +417,19 @@ class _AnnotationLayerState extends State<AnnotationLayer> {
       _lasso = null;
       _moveStart = null;
       _moveOffset = Offset.zero;
-      _erased.clear();
-      _pieces.clear();
-      _dense.clear();
+      _eraser.clear();
     });
   }
 
-  void _erase(Offset p, {required bool partial}) {
-    final radius = _editor!.eraserRadius(widget.font);
-    for (final placed in _placed) {
-      final id = placed.stroke.id;
-      if (_erased.contains(id)) continue;
-      final flat = [
-        for (final q in placed.points) ...[q.dx, q.dy],
-      ];
-      final tool = placed.stroke.tool;
-      if (!partial ||
-          tool == AnnotationTool.stamp ||
-          tool == AnnotationTool.text) {
-        final near = switch (tool) {
-          AnnotationTool.stamp =>
-            (placed.points.first - p).distance <= radius + placed.width / 2,
-          AnnotationTool.text => placed.bounds.inflate(radius).contains(p),
-          _ => strokeNear(flat, p.dx, p.dy, radius + placed.width / 2),
-        };
-        if (near) _erased.add(id);
-        continue;
-      }
-      final (dense, _) = _dense[id] ??= _densify(placed, radius / 3);
-      final denseFlat = [
-        for (final q in dense) ...[q.dx, q.dy],
-      ];
-      final pieces =
-          _pieces[id] ??
-          [
-            [for (var i = 0; i < dense.length; i++) i],
-          ];
-      final next = <List<int>>[];
-      var changed = false;
-      for (final piece in pieces) {
-        final pieceFlat = [
-          for (final i in piece) ...[denseFlat[2 * i], denseFlat[2 * i + 1]],
-        ];
-        final split = piece.length < 2
-            ? null
-            : eraseAround(pieceFlat, p.dx, p.dy, radius + placed.width / 2);
-        if (split == null) {
-          next.add(piece);
-        } else {
-          changed = true;
-          for (final part in split) {
-            next.add([for (final j in part) piece[j]]);
-          }
-        }
-      }
-      if (!changed) continue;
-      if (next.isEmpty) {
-        _erased.add(id);
-        _pieces.remove(id);
-      } else {
-        _pieces[id] = next;
-      }
-    }
-  }
+  void _erase(Offset p, {required bool partial}) => _eraser.erase(
+    _placed,
+    p,
+    radius: _editor!.eraserRadius(widget.font),
+    partial: partial,
+  );
 
   void _commitErase(PagePlacement placement) {
-    final before = <AnnotationStroke>[];
-    final after = <AnnotationStroke>[];
-    for (final placed in _placed) {
-      final id = placed.stroke.id;
-      if (_erased.contains(id)) {
-        before.add(placed.stroke);
-      } else if (_pieces[id] case final pieces?) {
-        before.add(placed.stroke);
-        final (dense, densePressure) = _dense[id]!;
-        for (final piece in pieces) {
-          final (points, pressure) = simplifyStroke(
-            [for (final i in piece) dense[i]],
-            densePressure == null
-                ? null
-                : [for (final i in piece) densePressure[i]],
-          );
-          after.add(
-            placement.restore(
-              placed,
-              id: _uuid.v4(),
-              points: points,
-              pressure: pressure,
-            ),
-          );
-        }
-      }
-    }
+    final (:before, :after) = _eraser.result(_placed, placement);
     _editor!.commit(widget.songId, widget.target, before: before, after: after);
   }
 
@@ -688,117 +558,34 @@ class _AnnotationLayerState extends State<AnnotationLayer> {
   Widget _textField(BuildContext context, double width) {
     final open = _text!;
     final editor = _editor!;
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
     final editing = open.editing;
-    final size = editing?.width ?? editor.textSize(widget.font);
-    final color = annotationColor(
-      editing?.stroke.color ?? editor.color,
-      theme.brightness,
-    );
-    const pad = 6.0;
-    final left = (open.at.dx - pad)
-        .clamp(0.0, math.max(0.0, width - 160))
-        .toDouble();
     _scheduleTextLift();
-    return Positioned(
-      left: left,
-      top: open.at.dy - pad - _textLift,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: math.max(160.0, width - left)),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Flexible(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surface.withValues(alpha: 0.85),
-                  border: Border.all(color: color, width: 1.5),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(pad - 1.5),
-                  child: IntrinsicWidth(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(minWidth: size * 4),
-                      child: TextField(
-                        key: _textFieldKey,
-                        controller: _textController,
-                        focusNode: _textFocus,
-                        style: annotationTextStyle(size, color: color),
-                        cursorColor: color,
-                        keyboardType: TextInputType.multiline,
-                        textCapitalization: TextCapitalization.sentences,
-                        minLines: 1,
-                        maxLines: null,
-                        inputFormatters: [
-                          LengthLimitingTextInputFormatter(
-                            annotationTextMaxLength,
-                          ),
-                        ],
-                        decoration: InputDecoration.collapsed(
-                          hintText: l10n.annotationTextHint,
-                          hintStyle: annotationTextStyle(
-                            size,
-                            color: color.withValues(alpha: 0.45),
-                          ),
-                        ),
-                        // A tap beside the field stores the text; on this
-                        // page it does not open a new field.
-                        onTapOutside: (e) {
-                          _textClosedBy = e.pointer;
-                          _commitText();
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 4),
-            IconButton.filled(
-              key: const Key('annotation-text-done'),
-              tooltip: l10n.annotationDone,
-              icon: const Icon(Icons.check),
-              onPressed: _commitText,
-            ),
-          ],
-        ),
+    return AnnotationTextField(
+      at: open.at,
+      width: width,
+      lift: _textLift,
+      size: editing?.width ?? editor.textSize(widget.font),
+      color: annotationColor(
+        editing?.stroke.color ?? editor.color,
+        Theme.of(context).brightness,
       ),
+      controller: _textController,
+      focusNode: _textFocus,
+      fieldKey: _textFieldKey,
+      // A tap beside the field stores the text; on this page it does not
+      // open a new field.
+      onTapOutside: (e) {
+        _textClosedBy = e.pointer;
+        _commitText();
+      },
+      onDone: _commitText,
     );
   }
 
-  /// The topmost stroke within a finger's reach of [p], if any.
-  PlacedStroke? _strokeAt(Offset p) {
-    const reach = 12.0;
-    for (final placed in _placed.reversed) {
-      final near = switch (placed.stroke.tool) {
-        AnnotationTool.stamp =>
-          (placed.points.first - p).distance <= reach + placed.width / 2,
-        AnnotationTool.text => placed.bounds.inflate(reach).contains(p),
-        _ => strokeNear(
-          [
-            for (final q in placed.points) ...[q.dx, q.dy],
-          ],
-          p.dx,
-          p.dy,
-          reach + placed.width / 2,
-        ),
-      };
-      if (near) return placed;
-    }
-    return null;
-  }
-
-  Rect? _selectionBounds() {
-    Rect? bounds;
-    for (final p in _placed) {
-      if (!_isSelected(p.stroke.id)) continue;
-      bounds = bounds == null ? p.bounds : bounds.expandToInclude(p.bounds);
-    }
-    return bounds;
-  }
+  Rect? _selectionBounds() => boundsOf([
+    for (final p in _placed)
+      if (_isSelected(p.stroke.id)) p,
+  ]);
 
   /// A request of the toolbar for the selection on this page.
   void _onAction() {
