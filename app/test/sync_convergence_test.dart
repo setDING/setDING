@@ -145,6 +145,32 @@ class _ChaosBackend extends FakeSyncBackend {
     }
   }
 
+  /// Records a lasting refusal of a change (not a create) the server gave
+  /// by its own rules, e.g. renaming an attachment purged on another
+  /// device (#1267), as the injected ones are: [record] is its name in
+  /// [refusedRecords], or null for an attachment.
+  Future<T> _own<T>(
+    String what,
+    String? record,
+    String id,
+    bool create,
+    Future<T> Function() call,
+  ) async {
+    try {
+      return await call();
+    } on BackendException catch (e) {
+      if (!create && e.refused) {
+        log.add('  ! $what refused by the server: $e');
+        if (record == null) {
+          refusedUpdates.putIfAbsent(device, () => {}).add(id);
+        } else {
+          refusedRecords.putIfAbsent(device, () => {}).add('$record:$id');
+        }
+      }
+      rethrow;
+    }
+  }
+
   Future<T> _after<T>(String what, Future<T> Function() call) async {
     final result = await call();
     if (random.nextDouble() < lost) {
@@ -190,7 +216,13 @@ class _ChaosBackend extends FakeSyncBackend {
     _maybeRefuse('pushSong ${song.id}', RefusedRecord.song, song.id, create);
     return _after(
       'pushSong ${song.id}',
-      () => super.pushSong(song, create: create),
+      () => _own(
+        'pushSong ${song.id}',
+        RefusedRecord.song.name,
+        song.id,
+        create,
+        () => super.pushSong(song, create: create),
+      ),
     );
   }
 
@@ -200,7 +232,13 @@ class _ChaosBackend extends FakeSyncBackend {
     _maybeRefuse('pushSet ${set.id}', RefusedRecord.set, set.id, create);
     return _after(
       'pushSet ${set.id}',
-      () => super.pushSet(set, create: create),
+      () => _own(
+        'pushSet ${set.id}',
+        RefusedRecord.set.name,
+        set.id,
+        create,
+        () => super.pushSet(set, create: create),
+      ),
     );
   }
 
@@ -218,7 +256,13 @@ class _ChaosBackend extends FakeSyncBackend {
     );
     return _after(
       'pushOverlay ${overlay.songId}',
-      () => super.pushOverlay(overlay, create: create),
+      () => _own(
+        'pushOverlay ${overlay.songId}',
+        RefusedRecord.adjustment.name,
+        overlay.songId,
+        create,
+        () => super.pushOverlay(overlay, create: create),
+      ),
     );
   }
 
@@ -246,7 +290,13 @@ class _ChaosBackend extends FakeSyncBackend {
     }
     return _after(
       what,
-      () => super.pushAttachment(attachment, create: create, bytes: bytes),
+      () => _own(
+        what,
+        null,
+        attachment.id,
+        create,
+        () => super.pushAttachment(attachment, create: create, bytes: bytes),
+      ),
     );
   }
 }
@@ -661,7 +711,12 @@ class _Scenario {
       // Only what the server refused for good was undone: a create that
       // failed for a while (5xx, 429, no network) is sent again, never
       // turned into the refusal of an update (#1268).
-      final refused = server.refusedRecords[d.name] ?? const <String>{};
+      final refused = {
+        ...?server.refusedRecords[d.name],
+        // Attachment changes are refused for good as well (#1229, #1267).
+        for (final id in server.refusedUpdates[d.name] ?? const <String>{})
+          'attachment:$id',
+      };
       for (final r in d.reportedUndone) {
         final given = r.startsWith('keptSong:') ? 'song:${r.substring(9)}' : r;
         expect(
@@ -719,14 +774,10 @@ class _Scenario {
     expect(local..sort(), kept..sort(), reason: '${d.name}: kept songs');
   }
 
-  /// An item naming a song the server does not have, e.g. a new song it
-  /// refused (#1263), is a "song missing" item on every device.
-  RemoteSetItem _missingAsNull(RemoteSetItem i) =>
-      i.songId == null || server.songs.containsKey(i.songId)
-      ? i
-      : RemoteSetItem.fromJson({...i.toJson(), 'song': null});
-
   Future<void> _checkSets(_Device d) async {
+    final onDevice = {
+      for (final s in await d.db.select(d.db.songs).get()) s.id,
+    };
     final local = <String, String>{};
     for (final s in await (d.db.select(
       d.db.setlists,
@@ -737,6 +788,19 @@ class _Scenario {
                 ..where((i) => i.setId.equals(s.id))
                 ..orderBy([(i) => OrderingTerm.asc(i.position)]))
               .get();
+      // An item naming a song this device does not have, e.g. a new song
+      // the server refused (#1263), is a "song missing" item that keeps the
+      // server's song ID; once the song is here, it shows it, also when the
+      // set came before its song (#1267).
+      for (final i in items) {
+        expect(
+          i.missingSongId == null || !onDevice.contains(i.missingSongId),
+          isTrue,
+          reason:
+              '${d.name}: the item of ${i.missingSongId} in set ${s.id} '
+              'shows its song',
+        );
+      }
       local[s.id] = jsonEncode({
         'name': s.name,
         'deleted': s.deleted,
@@ -751,7 +815,7 @@ class _Scenario {
             'name': s.name,
             'deleted': s.deleted,
             'revision': s.revision,
-            'items': [for (final i in s.items) _missingAsNull(i).toJson()],
+            'items': [for (final i in s.items) i.toJson()],
           }),
     };
     expect(local, remote, reason: '${d.name}: sets as on the server');
@@ -788,10 +852,20 @@ class _Scenario {
     // deletes it; the server keeps them as they are (ADR-0043), so they
     // count as deleted while their song is.
     bool songGone(String songId) => server.songs[songId]?.deleted ?? false;
+    // Those of songs kept in the local library (#1263) are copies that
+    // belong to this device; their files are checked below.
+    final kept = {
+      for (final s in await (d.db.select(
+        d.db.songs,
+      )..where((s) => s.libraryId.equals(localBandId))).get())
+        s.id,
+    };
     final local = {
       for (final a in rows)
         // Deleted before it ever reached the server: never sent.
-        if (!refused.contains(a.id) && !(a.revision == 0 && a.deleted))
+        if (!refused.contains(a.id) &&
+            !(a.revision == 0 && a.deleted) &&
+            !kept.contains(a.songId))
           a.id: jsonEncode({
             'song': a.songId,
             'name': a.name,
@@ -813,7 +887,10 @@ class _Scenario {
     };
     expect(local, remote, reason: '${d.name}: attachments as on the server');
     // Every attachment in use is on the device (ADR-0009).
-    final songs = {for (final s in await _localSongs(d, deleted: false)) s.id};
+    final songs = {
+      for (final s in await _localSongs(d, deleted: false)) s.id,
+      ...kept,
+    };
     for (final a in rows) {
       if (a.deleted || !songs.contains(a.songId)) continue;
       expect(
