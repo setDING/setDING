@@ -1,0 +1,46 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Dependency updates (ADR-0071): one grouped PR per week, majors on their own, no automerge; merged after a local make check. ignoreDeps must equal the '# Pinned' lines of the pubspecs (tool/test_renovate_config.py).",
+  "extends": ["config:recommended", "group:allNonMajor", ":dependencyDashboard"],
+  "timezone": "Europe/Zurich",
+  "schedule": ["before 6am on monday"],
+  "automerge": false,
+  "semanticCommits": "enabled",
+  "semanticCommitType": "chore",
+  "semanticCommitScope": "deps",
+  "labels": ["type:chore"],
+  "enabledManagers": ["pub", "npm", "github-actions", "dockerfile", "gradle", "custom.regex"],
+  "ignoreDeps": ["jni", "jni_flutter", "pocketbase"],
+  "dockerfile": {
+    "managerFilePatterns": ["/^tool/server-dist/Dockerfile$/"]
+  },
+  "gradle": {
+    "managerFilePatterns": ["/^tool/sbom/gradle/cyclonedx\\.init\\.gradle$/"]
+  },
+  "packageRules": [
+    {
+      "description": "Raise the pubspec constraint like make upgrade, so the lock file and the constraint move together",
+      "matchManagers": ["pub"],
+      "rangeStrategy": "bump"
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Flutter SDK of the Makefile (FLUTTER_VERSION)",
+      "managerFilePatterns": ["/^Makefile$/"],
+      "matchStrings": ["FLUTTER_VERSION\\s*\\?=\\s*(?<currentValue>\\S+)"],
+      "depNameTemplate": "flutter",
+      "datasourceTemplate": "flutter-version"
+    },
+    {
+      "customType": "regex",
+      "description": "Caddy of tool/fetch-tool.sh (verified against the release's checksums.txt, no pinned sum)",
+      "managerFilePatterns": ["/^tool/fetch-tool\\.sh$/"],
+      "matchStrings": ["CADDY_VERSION=(?<currentValue>\\S+)"],
+      "depNameTemplate": "caddyserver/caddy",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    }
+  ]
+}

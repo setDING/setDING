@@ -527,9 +527,10 @@ jobs:
           fi
 
       # Pinned to a commit: a third-party action that receives the service
-      # account key (v1.1.5).
+      # account key. Renovate raises the commit and the version comment
+      # together (ADR-0071).
       - name: Upload to Google Play (internal track)
-        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: app.setding

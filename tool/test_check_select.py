@@ -39,6 +39,14 @@ class SelectTest(unittest.TestCase):
     def test_upgrade_guard_runs_its_tests(self):
         self.assertEqual(jobs('tool/upgrade_guard.py'), ['tools'])
 
+    def test_renovate_config_runs_its_tests(self):
+        # renovate.json's ignoreDeps must equal the pins (ADR-0071).
+        self.assertEqual(jobs('renovate.json'), ['tools'])
+        self.assertEqual(jobs('tool/test_renovate_config.py'), ['tools'])
+        self.assertIn('tools', jobs('app/pubspec.yaml'))
+        self.assertEqual(jobs('server/pubspec.yaml'),
+                         ['server', 'tools', 'app-static', 'app-tests'])
+
     def test_coverage_ratchet_runs_its_tests(self):
         # test_ratchet checks the checked-in minimums' paths (#1247).
         self.assertEqual(jobs('tool/coverage/ratchet.json'), ['tools'])

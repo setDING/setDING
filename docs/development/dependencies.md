@@ -28,7 +28,37 @@ plugin; otherwise `make check` only warns, so a new upstream release does not
 block unrelated changes (#684). Upgrade in its own PR. It queries pub.dev;
 without network it warns and skips.
 
-## Updating
+## Renovate: the weekly upgrade PR
+
+Renovate (hosted GitHub App, ADR-0071) opens the upgrade PRs; its
+configuration is [`renovate.json`](../../renovate.json) in the repository root.
+
+- **One grouped PR per week** (Monday before 06:00, Europe/Zurich) with every
+  update that is not a major version; each major version gets its own PR,
+  because it may need code changes. No automerge.
+- **Covered:** pub (the four `pubspec.yaml`, constraints raised like
+  `make upgrade`, with `pubspec.lock`), npm (`website/`), the GitHub Actions
+  (a commit-pinned action keeps its pin with the version as a comment,
+  `@<sha> # v1.2.3`), the server image's `Dockerfile` (digest), the SBOM's
+  Gradle plugin, `FLUTTER_VERSION` in the `Makefile` and the Caddy version of
+  `tool/fetch-tool.sh`.
+- **By hand:** the pinned packages (`ignoreDeps`), `PB_VERSION` (pinned with
+  the `pocketbase` package, ADR-0004), ShellCheck and geckodriver (their
+  SHA-256 sums in `tool/fetch-tool.sh`).
+- **Pins:** `ignoreDeps` must name exactly the packages with a `# Pinned …`
+  line; `tool/test_renovate_config.py` (in `make check` whenever a
+  `pubspec.yaml` or `renovate.json` changes) fails otherwise. Adding or
+  releasing a pin changes both in the same PR.
+- The **Dependency Dashboard** issue lists the pending, scheduled and ignored
+  updates; ticking an update there makes Renovate open its PR at once.
+- **Merging:** an agent picks the PR up like any other: rebase if `main`
+  moved, `make check` (strict, since a pubspec changes), squash merge with the
+  owner's identity and the `Co-Authored-By` trailer. A failing PR is fixed on
+  its branch (e.g. `make upgrade` there if the lock file is not right) or left
+  with a comment. `upgrade-guard` counts its open PR as a running upgrade, so
+  nobody raises libraries by hand meanwhile.
+
+## Updating by hand
 
 **First check that no other session is already raising a dependency**
 (owner rule 2026-11-23, #995). Parallel upgrades in several worktrees raise
