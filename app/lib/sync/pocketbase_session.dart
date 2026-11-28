@@ -344,6 +344,28 @@ abstract class PocketBaseSession implements SyncBackend {
     _subscription.cancel();
     _changes.close();
   }
+
+  /// The records of [collection] in [scope] (by [scopeField]) changed after
+  /// revision [since], oldest first.
+  @protected
+  Future<List<RecordModel>> recordsSince(
+    String collection,
+    String scopeField,
+    String scope,
+    int since,
+  ) async {
+    return signedIn(() async {
+      return await pb
+          .collection(collection)
+          .getFullList(
+            filter: pb.filter('$scopeField = {:scope} && revision > {:since}', {
+              'scope': scope,
+              'since': since,
+            }),
+            sort: 'revision',
+          );
+    });
+  }
 }
 
 /// Adds the app version to every request (ADR-0029).
