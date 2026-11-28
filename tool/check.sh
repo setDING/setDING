@@ -55,6 +55,8 @@ job_tools() {
   python3 -m unittest -q test_summary test_ratchet
   cd "$ROOT/tool"
   python3 -m unittest -q test_check_select
+  # The grace period of the dependency check (ADR-0071).
+  python3 -m unittest -q test_deps_age
   python3 -m unittest -q test_upgrade_guard
   # renovate.json ignores exactly the pinned packages (ADR-0071).
   python3 -m unittest -q test_renovate_config
@@ -193,7 +195,9 @@ if [ "${CHECK_FULL:-0}" = 1 ]; then
   # The image smoke test (server/test/image_test.dart) must not be skipped.
   export SETDING_REQUIRE_DOCKER=1
   jobs=("${all_jobs[@]}")
-  deps_mode=strict
+  # strict when the branch changes a dependency file, else grace.
+  deps_mode="$(changed_files | python3 "$ROOT/tool/check_select.py" | sed -n 's/^deps: *//p')"
+  [ "$deps_mode" = strict ] || deps_mode=grace
   echo "full check (CHECK_FULL=1)"
 else
   selection="$(changed_files | python3 "$ROOT/tool/check_select.py")"
@@ -210,15 +214,22 @@ fi
 
 # External libraries must be the newest versions (owner rule,
 # docs/development/dependencies.md). First and alone: it needs the website's
-# node_modules, which the website build reinstalls. It fails the full check
-# and changes to pinned libraries; otherwise a new upstream release only
-# warns, so it does not block unrelated changes (#684).
+# node_modules, which the website build reinstalls. A branch that changes a
+# dependency file must take every release there is (strict); a full run fails
+# only on releases older than the grace period, which Renovate's weekly PR has
+# missed (ADR-0071); any other change only warns, so a new upstream release
+# does not block unrelated changes (#684).
+DEPS_GRACE=10
 step "dependencies"
-if [ "$deps_mode" = strict ]; then
-  "$ROOT/tool/check-deps.sh"
-elif ! "$ROOT/tool/check-deps.sh"; then
-  echo "WARNING: outdated libraries (not fatal for this change; make upgrade in its own PR, make check-full fails)"
-fi
+case "$deps_mode" in
+  strict) DEPS_GRACE_DAYS=0 "$ROOT/tool/check-deps.sh" ;;
+  grace) DEPS_GRACE_DAYS="$DEPS_GRACE" "$ROOT/tool/check-deps.sh" ;;
+  *)
+    if ! DEPS_GRACE_DAYS="$DEPS_GRACE" "$ROOT/tool/check-deps.sh"; then
+      echo "WARNING: outdated libraries (not fatal for this change; Renovate's PR or make upgrade in its own PR)"
+    fi
+    ;;
+esac
 
 if [ ${#jobs[@]} -eq 0 ]; then
   step "No job is affected by this change (make check-full runs all)"

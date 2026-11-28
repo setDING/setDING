@@ -69,8 +69,9 @@ tests and ADR-0023's matrix in the same PR. The full rules are in
 ## External libraries (mandatory)
 
 External libraries are always used in their **newest version**
-([`docs/development/dependencies.md`](docs/development/dependencies.md)); `make check-full`
-fails on outdated ones (`make check` only when a pubspec changes, otherwise it warns), `make upgrade` upgrades them. Only deliberate pins marked
+([`docs/development/dependencies.md`](docs/development/dependencies.md)), taken over
+within **10 days** of a release (Renovate's weekly PR, ADR-0071); `make check-full` and the nightly check
+fail on releases older than that, `make check` on any outdated one when the branch changes a dependency file (otherwise it warns), `make upgrade` upgrades them. Only deliberate pins marked
 `# Pinned …` in `pubspec.yaml` are exempt.
 **Before raising a dependency, check that no other session is already doing it**:
 `make upgrade` runs `make upgrade-guard` first (other worktrees, open PRs,
