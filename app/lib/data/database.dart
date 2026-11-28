@@ -515,6 +515,12 @@ class SetItems extends Table {
   TextColumn get id => text()();
   TextColumn get setId => text().references(Setlists, #id)();
   TextColumn get songId => text().nullable().references(Songs, #id)();
+
+  /// The server's song ID of a song item whose song is not on this device
+  /// (yet), shown as "song missing" ([songId] null; #1267): filled in as
+  /// [songId] once the song arrives, and sent back when the set is pushed,
+  /// so the server's item keeps naming its song.
+  TextColumn get missingSongId => text().nullable()();
   IntColumn get position => integer()();
 
   /// Set-specific transposition in semitones (layer 2, ADR-0006).
@@ -839,7 +845,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 44;
+  int get schemaVersion => 45;
 
   /// Creates the full-text index of the songs and its triggers (again) and
   /// fills it. Needed after a migration that rebuilds the `songs` table
@@ -1222,6 +1228,11 @@ class AppDatabase extends _$AppDatabase {
         // Refused new mistake reports (#1269); from before schema 37 the
         // table is created with the column.
         await m.addColumn(songReports, songReports.uploadRefused);
+      }
+      if (from < 45) {
+        // The song of a "song missing" set item, filled in once it arrives
+        // (#1267).
+        await m.addColumn(setItems, setItems.missingSongId);
       }
     },
     beforeOpen: (details) async {

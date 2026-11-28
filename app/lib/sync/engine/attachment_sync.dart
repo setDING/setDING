@@ -433,6 +433,9 @@ class AttachmentSync {
             revision: Value(stored.revision),
             remoteFile: Value(stored.file ?? a.remoteFile),
             uploadRefused: const Value(null),
+            // Purged on another device meanwhile: the server keeps the
+            // purge, which cannot be undone (ADR-0070, #1267).
+            purged: stored.purged ? const Value(true) : const Value.absent(),
           ),
         );
         await store.done(entry);

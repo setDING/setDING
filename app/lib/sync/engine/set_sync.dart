@@ -173,8 +173,12 @@ class SetSync {
     // A deleted set keeps its items for the trash (ADR-0043).
     for (final (position, item) in remote.items.indexed) {
       var songId = item.songId;
+      String? missingSongId;
       if (songId != null && !songExists(songId)) {
-        songId = null; // not (yet) available: shown as "song missing"
+        // Not (yet) on this device: shown as "song missing" and filled in
+        // once the song arrives ([resolveMissingSongs], #1267).
+        missingSongId = songId;
+        songId = null;
       }
       await db
           .into(db.setItems)
@@ -183,6 +187,7 @@ class SetSync {
               id: item.id.isEmpty ? _uuid.v4() : item.id,
               setId: remote.id,
               songId: Value(songId),
+              missingSongId: Value(missingSongId),
               position: position,
               transpose: Value(item.transpose),
               sequence: Value(item.sequence),
@@ -195,6 +200,22 @@ class SetSync {
             mode: InsertMode.insertOrReplace,
           );
     }
+  }
+
+  /// Fills in the song of the "song missing" items whose song is on this
+  /// device now (#1267): a set pulled before its song, e.g. while the
+  /// song's create was still on its way to the server, shows the song once
+  /// it arrives, as the server's item does. Returns the number of items.
+  Future<int> resolveMissingSongs() async {
+    final n = await db.customUpdate(
+      'UPDATE set_items SET song_id = missing_song_id, missing_song_id = NULL '
+      'WHERE missing_song_id IS NOT NULL '
+      'AND missing_song_id IN (SELECT id FROM songs)',
+      updates: {db.setItems},
+      updateKind: UpdateKind.update,
+    );
+    if (n > 0) _log.info('Filled in the songs of $n set items');
+    return n;
   }
 
   Future<PushResult> push(OutboxEntry entry) async {

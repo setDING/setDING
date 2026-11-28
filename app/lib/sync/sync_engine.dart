@@ -245,6 +245,8 @@ class SyncEngine {
         // Before the sets, whose lineups name them (ADR-0064).
         pulled += await _contacts.pull(org);
       }
+      // With the songs pulled: set items pulled before their song (#1267).
+      await _sets.resolveMissingSongs();
       // Sets of substitute bands come from the lineup route (ADR-0061).
       for (final band in visible.where((b) => !b.substitute)) {
         final log = await logFor(band.id, const [
@@ -290,6 +292,7 @@ class SyncEngine {
       pulled += await _attachments.pullUndone(logChangesFor: user.id);
       pulled += await _overlays.pullUndone(user.id);
       pulled += await _arrangements.pullUndone(logChangesFor: user.id);
+      await _sets.resolveMissingSongs();
       // After the push, so this device's frozen plays are included.
       for (final org in orgIds) {
         await _pullOrgPlays(org);

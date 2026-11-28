@@ -252,6 +252,9 @@ void main() {
       expect(server.sets[setId], isNotNull, reason: 'the set is pushed');
       final [item] = await sets.getItems(setId);
       expect(item.item.songId, isNull, reason: 'names no missing song');
+      // As on the server and the other devices (#1267).
+      expect(item.item.missingSongId, id);
+      expect(server.sets[setId]!.items.single.songId, id);
       expect((await localSongs()).single.title, 'New');
       expect(await outbox(), isEmpty);
     });

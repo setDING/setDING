@@ -450,6 +450,55 @@ void main() {
       expect(await outbox(), isEmpty);
     });
 
+    test('a set pulled before its song shows the song once it arrives '
+        '(#1267)', () async {
+      // E.g. a set whose song's create was still on its way to the server.
+      server.putSet(
+        const RemoteSet(
+          id: 'set1',
+          bandId: 'b1',
+          name: 'Gig',
+          items: [
+            RemoteSetItem(id: 'i1', type: SetItemType.song, songId: 's1'),
+          ],
+        ),
+      );
+      await engine.sync();
+      expect((await sets.getItems('set1')).single.song, isNull);
+
+      server.putSong(remoteSong('s1', '{title: A}'));
+      await engine.sync();
+      // Until #1267 the item stayed "song missing" for good: the set did not
+      // change, so it was not pulled again.
+      final [item] = await sets.getItems('set1');
+      expect(item.item.songId, 's1');
+      expect(item.item.missingSongId, isNull);
+      expect(item.song?.title, 'A');
+      expect(await outbox(), isEmpty);
+    });
+
+    test('a set pushed with a "song missing" item keeps naming its song on '
+        'the server (#1267)', () async {
+      server.putSet(
+        const RemoteSet(
+          id: 'set1',
+          bandId: 'b1',
+          name: 'Gig',
+          items: [
+            RemoteSetItem(id: 'i1', type: SetItemType.song, songId: 's1'),
+          ],
+        ),
+      );
+      await engine.sync();
+      await sets.updateSet('set1', name: 'Renamed');
+
+      await engine.sync();
+      // Until #1267 the push cleared the song of the item for every device.
+      expect(server.sets['set1']!.name, 'Renamed');
+      expect(server.sets['set1']!.items.single.songId, 's1');
+      expect((await sets.getItems('set1')).single.song, isNull);
+    });
+
     test('keeps the last editor of sets (ADR-0045)', () async {
       server.putSet(
         const RemoteSet(id: 'set1', bandId: 'b1', name: 'Gig'),
@@ -1265,6 +1314,41 @@ void main() {
       expect(server.attachments[a.id]!.deleted, isTrue);
     });
 
+    test('a deletion pushed after another device purged the attachment '
+        'takes the purge (#1267)', () async {
+      final id = await songs.createSong(source: '{title: Song}');
+      await songs.addAttachment(id, name: 'Score', bytes: pdf);
+      await engine.sync();
+      final a = (await songs.getAttachments(id)).single;
+      await songs.deleteAttachment(a);
+      // Deleted and purged on another device meanwhile (ADR-0070).
+      final s = server.attachments[a.id]!;
+      server.putAttachment(
+        RemoteAttachment(
+          id: s.id,
+          organizationId: s.organizationId,
+          songId: s.songId,
+          name: s.name,
+          sizeBytes: s.sizeBytes,
+          deleted: true,
+          purged: true,
+        ),
+      );
+
+      await engine.sync();
+      final stored = server.attachments[a.id]!;
+      expect(stored.purged, isTrue, reason: 'a purge cannot be undone');
+      final local = await (db.select(
+        db.attachments,
+      )..where((x) => x.id.equals(a.id))).getSingle();
+      // Until #1267 the device kept it as deleted only, at the server's
+      // revision, so it never got the purge.
+      expect(
+        (local.revision, local.deleted, local.purged),
+        (stored.revision, true, true),
+      );
+    });
+
     test('a failed download does not stop the others', () async {
       server.putSong(remoteSong('s1', '{title: Song}'));
       server.putAttachment(
@@ -1577,6 +1661,57 @@ void main() {
       },
     );
 
+    test('a new arrangement the server has already and refuses to change '
+        'gets the server version back (#1267)', () async {
+      final id = await songs.createSong(source: '{title: A}');
+      await engine.sync();
+      await arrangements.save('b1', id, transpose: 5);
+      // Saved by another device meanwhile, or a create whose answer got lost.
+      server.putArrangement(
+        RemoteArrangement(
+          id: ArrangementSync.serverId('b1', id),
+          bandId: 'b1',
+          songId: id,
+          transpose: -3,
+        ),
+      );
+      server.arrangementPushError = const BackendException(
+        BackendErrorKind.notAllowed,
+        null,
+        403,
+      );
+
+      final report = await engine.sync();
+      expect(report.error, isNull);
+      // Until #1267 the change was undone as a create the server never had:
+      // the arrangement was removed here although the server kept it.
+      expect((await arrangements.get('b1', id))?.transpose, -3);
+      expect(await outbox(), isEmpty);
+    });
+
+    test('an arrangement made before a song deletion the server refuses is '
+        'pushed once the song is back (#1267)', () async {
+      final id = await songs.createSong(source: '{title: A}');
+      await engine.sync();
+      await arrangements.save('b1', id, transpose: 2);
+      await engine.sync(); // on the server, so not sent again as new
+      await arrangements.save('b1', id, transpose: 5);
+      await songs.deleteSong(id);
+      server.songPushError = const BackendException(
+        BackendErrorKind.notAllowed,
+        null,
+        403,
+      );
+
+      await engine.sync();
+      expect((await songs.getSong(id))!.deleted, isFalse, reason: 'undone');
+      server.songPushError = null;
+      await engine.sync();
+      // Until #1267 the change was dropped as one of a deleted song.
+      expect(server.arrangements.values.single.transpose, 5);
+      expect(await outbox(), isEmpty);
+    });
+
     test('an unchanged arrangement is no arrangement', () async {
       final id = await songs.createSong(source: '{title: A}');
       await arrangements.save('b1', id, transpose: 0, sequence: ' ');
@@ -1730,6 +1865,84 @@ void main() {
         expect(await outbox(), isEmpty);
       },
     );
+
+    test('a new adjustment the server has already and refuses to change '
+        'gets the server version back (#1267)', () async {
+      await adjust(mine, (o) => o.copyWith(transpose: 2));
+      // Saved by another device of the person meanwhile, or a create whose
+      // answer got lost.
+      server.putOverlay(
+        RemoteOverlay(
+          id: SyncEngine.overlayServerId('ann', 's1'),
+          userId: 'ann',
+          songId: 's1',
+          data: const {'transpose': -3},
+        ),
+      );
+      server.overlayPushError = const BackendException(
+        BackendErrorKind.notAllowed,
+        null,
+        403,
+      );
+
+      final report = await engine.sync();
+      expect(report.error, isNull);
+      // Until #1267 the change was undone as a create the server never had:
+      // the adjustment was removed here although the server kept it.
+      expect((await mine.getOverlay('s1')).transpose, -3);
+      expect(await outbox(), isEmpty);
+    });
+
+    test('an adjustment made before a song deletion the server refuses is '
+        'pushed once the song is back (#1267)', () async {
+      await adjust(mine, (o) => o.copyWith(transpose: 2));
+      await engine.sync(); // on the server, so not sent again as new
+      await adjust(mine, (o) => o.copyWith(transpose: -3));
+      await songs.deleteSong('s1');
+      server.songPushError = const BackendException(
+        BackendErrorKind.notAllowed,
+        null,
+        403,
+      );
+
+      await engine.sync();
+      expect((await songs.getSong('s1'))!.deleted, isFalse, reason: 'undone');
+      server.songPushError = null;
+      await engine.sync();
+      // Until #1267 the change was dropped as one of a deleted song.
+      final id = SyncEngine.overlayServerId('ann', 's1');
+      expect(server.overlays[id]?.data['transpose'], -3);
+      expect(await outbox(), isEmpty);
+    });
+
+    test('a new adjustment of a song deleted here is sent again once the '
+        'song is restored, also when the server has one (#1267)', () async {
+      await songs.deleteSong('s1');
+      await engine.sync();
+      expect(server.songs['s1']!.deleted, isTrue);
+      // Changed in the trash, and on another device of the person.
+      await adjust(mine, (o) => o.copyWith(transpose: 5));
+      server.putOverlay(
+        RemoteOverlay(
+          id: SyncEngine.overlayServerId('ann', 's1'),
+          userId: 'ann',
+          songId: 's1',
+          data: const {'transpose': -3},
+        ),
+      );
+      await engine.sync();
+
+      // Restored from the trash on another device.
+      server.putSong(remoteSong('s1', '{title: Song}\n{key: G}'));
+      await engine.sync();
+      // The person's last change wins (ADR-0020). Until a fix in #1267 this
+      // device took the server's revision for its own change, which was
+      // then dropped with the deleted song and never sent again.
+      final id = SyncEngine.overlayServerId('ann', 's1');
+      expect(server.overlays[id]!.data['transpose'], 5);
+      expect((await mine.getOverlay('s1')).transpose, 5);
+      expect(await outbox(), isEmpty);
+    });
 
     test('pulls adjustments made on another device', () async {
       server.putOverlay(
