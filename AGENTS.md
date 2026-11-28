@@ -98,7 +98,7 @@ versions: `SectionHeader`, `confirm()` / `destructiveButtonStyle()`, `showMessag
 `showUndo()`, `AsyncBody`, `EmptyState`, `SidePanel`, `PageWidth`, `MenuAction`, `AppBarActions`, and colours only from the colour
 scheme or `StatusColors`. The song list and the song picker of a set are one
 list: a change to its search, orders, filters, sections, columns or tile goes into
-`app/lib/ui/songs/song_list.dart` and reaches both (`song_list_parity_test.dart`).
+`app/lib/ui/songs/song_list.dart` (with its parts `song_list_filters.dart` and `song_tile.dart`, which it exports) and reaches both (`song_list_parity_test.dart`).
 `app/test/ui_rules_test.dart` enforces what it can; a
 deliberate exception changes the rules document first.
 

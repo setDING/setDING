@@ -67,7 +67,8 @@ the others are checked in review.
 - **Song lists are one list.** The song list (Songs tab) and the song picker of a
   set (`ui/sets/song_picker.dart`) are built from the same parts in
   `ui/songs/song_list.dart`: `SongSearchBar`, `SongListFilter` with
-  `SongFilters`, `SongListView` (sections and columns) and `SongTile`. A change to
+  `SongFilters` (`song_list_filters.dart`), `SongListView` (sections and
+  columns) and `SongTile` (`song_tile.dart`); `song_list.dart` exports both. A change to
   the search, an order, a filter, the sections, the columns or the tile is made
   there, so both get it; a new filter is a field of `SongListFilter`, a chip in
   `SongFilters` and a step in `filterSongList`. Only the overview's To do filters
