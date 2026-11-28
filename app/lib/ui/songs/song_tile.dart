@@ -1,0 +1,430 @@
+// The song tile of the song list with its search highlighting, key badge
+// and band arrangement hint.
+// Part of the shared song list (song_list.dart, #884, #886).
+
+import 'package:chordpro/chordpro.dart' as cp;
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/database.dart';
+import '../../data/song_repository.dart';
+import '../../data/set_repository.dart';
+import '../../l10n/generated/app_localizations.dart';
+import '../../settings/settings.dart';
+import '../render/song_header.dart';
+import '../sets/sets_screen.dart' show formatGigDate;
+import '../widgets/dialogs.dart';
+import 'chordpro_problems_badge.dart';
+import 'song_attention.dart';
+import 'song_language.dart';
+
+/// [marked] (see [SearchHit]) as text spans, the hits in [hitStyle].
+List<TextSpan> highlightedSpans(String marked, TextStyle hitStyle) {
+  final spans = <TextSpan>[];
+  var rest = marked;
+  while (rest.isNotEmpty) {
+    final start = rest.indexOf(hitStart);
+    if (start < 0) {
+      spans.add(TextSpan(text: rest));
+      break;
+    }
+    if (start > 0) spans.add(TextSpan(text: rest.substring(0, start)));
+    final end = rest.indexOf(hitEnd, start);
+    final stop = end < 0 ? rest.length : end;
+    spans.add(TextSpan(text: rest.substring(start + 1, stop), style: hitStyle));
+    rest = end < 0 ? '' : rest.substring(end + 1);
+  }
+  return spans;
+}
+
+/// What the band's arrangement changes against the song (ADR-0025): its
+/// key, tempo and sequence, marked with a band icon. Only a hint; the song
+/// entry itself stays as written (#227, #245).
+class BandArrangementHint extends StatelessWidget {
+  const BandArrangementHint({
+    super.key,
+    required this.arrangement,
+    required this.songKey,
+    required this.notation,
+    required this.bandName,
+  });
+
+  final BandArrangement arrangement;
+  final cp.Key? songKey;
+  final cp.ChordNotation notation;
+  final String bandName;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final transpose = arrangement.transpose;
+    final details = [
+      if (transpose != 0)
+        l10n.arrangementKey(
+          songKey?.transpose(transpose).format(notation) ??
+              formatSemitones(transpose),
+        ),
+      if (arrangement.tempo case final tempo?) l10n.bpm(tempo),
+    ].join(' · ');
+    final sequence = arrangement.sequence == null
+        ? const <cp.SequenceItem>[]
+        : cp.parseSequence(arrangement.sequence!);
+    final label = l10n.arrangementOf(bandName);
+    return Wrap(
+      key: const ValueKey('band-arrangement-hint'),
+      spacing: 8,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Tooltip(
+          message: label,
+          child: Icon(
+            Icons.groups_outlined,
+            size: 18,
+            color: scheme.primary,
+            semanticLabel: label,
+          ),
+        ),
+        if (details.isNotEmpty)
+          Text(
+            details,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: scheme.primary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        if (sequence.isNotEmpty) SongSequenceView(sequence, compact: true),
+      ],
+    );
+  }
+}
+
+/// List entry for a song: the key as a badge in front, artist and tags
+/// below the title, and the song sequence as compact chips.
+class SongTile extends ConsumerWidget {
+  const SongTile({
+    super.key,
+    required this.song,
+    this.hasAttachments = false,
+    this.onTap,
+    this.onLongPress,
+    this.trailing,
+    this.leading,
+    this.arrangement,
+    this.bandName = '',
+    this.hasConflict = false,
+    this.reported = false,
+    this.showLanguage = false,
+    this.otherVersions = 0,
+    this.showProblems = false,
+    this.onConvert,
+    this.nextGig,
+    this.hit,
+    this.playedNote,
+  });
+
+  final SongListEntry song;
+  final bool hasAttachments;
+
+  /// The song waits for a decision on a sync conflict (ADR-0004).
+  final bool hasConflict;
+
+  /// The song has open mistake reports (ADR-0060); shown to everyone, like
+  /// a song that waits for a check.
+  final bool reported;
+
+  /// Show the song's language after the title (ADR-0053): in a library
+  /// with songs in more than one language.
+  final bool showLanguage;
+
+  /// How many other language versions the song has (ADR-0053), shown as an
+  /// icon.
+  final int otherVersions;
+
+  /// Show a warning if the ChordPro source has problems (#314): only to
+  /// people who may edit the song.
+  final bool showProblems;
+
+  /// Converts the song (#800); its magic wand becomes a button, shown
+  /// with [showProblems] when the song has possible conversions.
+  final VoidCallback? onConvert;
+
+  /// The next set of the band the song is played in.
+  final UpcomingGig? nextGig;
+
+  /// Where the current search matched the song, shown highlighted.
+  final SearchHit? hit;
+
+  /// When the band last played the song, e.g. in the song picker of a set
+  /// (ADR-0046).
+  final String? playedNote;
+
+  /// Arrangement of the band chosen on the sets tab (ADR-0025), shown as a
+  /// hint below the song, which itself stays as written.
+  final BandArrangement? arrangement;
+
+  /// Name of the band of [arrangement].
+  final String bandName;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+  final Widget? trailing;
+  final Widget? leading;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final notation = ref.watch(settingsProvider.select((s) => s.notation));
+    final theme = Theme.of(context);
+    final hitStyle = TextStyle(
+      fontWeight: FontWeight.w700,
+      backgroundColor: theme.colorScheme.tertiaryContainer,
+      color: theme.colorScheme.onTertiaryContainer,
+    );
+    final rest = [
+      if (song.tempo case final tempo?) l10n.bpm(tempo),
+      ...song.tagList.map((t) => '#$t'),
+    ].join(' · ');
+    final artist = hit?.artist ?? song.artist;
+    final details = [?artist, if (rest.isNotEmpty) rest].join(' · ');
+    final lyrics = hit?.lyrics;
+    final sequence = song.sequence == null
+        ? const <cp.SequenceItem>[]
+        : cp.parseSequence(song.sequence!);
+    final parsedKey = song.songKey == null
+        ? null
+        : cp.Key.tryParse(song.songKey!);
+    final key = parsedKey?.format(notation) ?? song.songKey;
+    final band = arrangement;
+    return ListTile(
+      leading: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ?leading,
+          SongKeyBadge(keyName: key),
+        ],
+      ),
+      title: Text.rich(
+        TextSpan(
+          children: [
+            if (song.title.isEmpty)
+              TextSpan(text: l10n.untitled)
+            else
+              ...highlightedSpans(hit?.title ?? song.title, hitStyle),
+            if (showLanguage && song.language != null) ...[
+              const TextSpan(text: ' '),
+              WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: SongLanguageTag(
+                  language: song.language!,
+                  byHand: song.languageByHand,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+      subtitle:
+          details.isEmpty &&
+              sequence.isEmpty &&
+              band == null &&
+              lyrics == null &&
+              playedNote == null
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (details.isNotEmpty)
+                  Text.rich(
+                    TextSpan(children: highlightedSpans(details, hitStyle)),
+                  ),
+                if (lyrics != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Row(
+                      key: const ValueKey('song-lyrics-hit'),
+                      children: [
+                        Icon(
+                          Icons.lyrics_outlined,
+                          size: 16,
+                          semanticLabel: l10n.foundInLyrics,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text.rich(
+                            TextSpan(
+                              children: highlightedSpans(lyrics, hitStyle),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontStyle: FontStyle.italic),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                if (sequence.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: SongSequenceView(sequence, compact: true),
+                  ),
+                if (band != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: BandArrangementHint(
+                      arrangement: band,
+                      songKey: parsedKey,
+                      notation: notation,
+                      bandName: bandName,
+                    ),
+                  ),
+                if (playedNote case final note?)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(
+                      key: const ValueKey('song-played-note'),
+                      children: [
+                        Icon(
+                          Icons.history,
+                          size: 16,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(note)),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+      trailing: trailing ?? _status(context, l10n),
+      onTap: onTap,
+      onLongPress: onLongPress,
+    );
+  }
+
+  /// Status icons: conflict, next gig, sheet music only or attachments.
+  Widget? _status(BuildContext context, AppLocalizations l10n) {
+    final scheme = Theme.of(context).colorScheme;
+    Widget icon(Key key, String message, IconData data, [Color? color]) =>
+        Tooltip(
+          key: key,
+          message: message,
+          child: Icon(data, color: color, semanticLabel: message),
+        );
+    final icons = [
+      if (hasConflict)
+        icon(
+          const ValueKey('song-status-conflict'),
+          l10n.songConflictTooltip,
+          Icons.sync_problem,
+          scheme.error,
+        ),
+      // Shown to everyone (ADR-0060): not checked yet, or maybe wrong.
+      if (reported)
+        icon(
+          const ValueKey('song-status-reported'),
+          l10n.songReportedTooltip,
+          songReportedIcon,
+          scheme.error,
+        )
+      else if (song.toReview)
+        icon(
+          const ValueKey('song-status-to-review'),
+          l10n.songToReviewTooltip,
+          songToReviewIcon,
+          scheme.onSurfaceVariant,
+        ),
+      if (showProblems && song.problems > 0)
+        ChordProProblemsBadge(
+          key: const ValueKey('song-status-problems'),
+          message: l10n.chordProProblemsTooltip(song.problems),
+        ),
+      if (showProblems && song.conversions > 0)
+        if (onConvert case final convert?)
+          IconButton(
+            key: const ValueKey('song-status-conversions'),
+            tooltip: l10n.chordProConversionsTooltip(song.conversions),
+            icon: const Icon(chordProConversionsIcon),
+            onPressed: convert,
+          )
+        else
+          icon(
+            const ValueKey('song-status-conversions'),
+            l10n.chordProConversionsTooltip(song.conversions),
+            chordProConversionsIcon,
+          ),
+      if (otherVersions > 0)
+        icon(
+          const ValueKey('song-status-versions'),
+          l10n.otherLanguageVersionsTooltip(otherVersions),
+          Icons.translate,
+        ),
+      if (nextGig case final gig?)
+        icon(
+          const ValueKey('song-status-gig'),
+          l10n.upcomingGigTooltip(
+            gig.setName,
+            formatGigDate(context, gig.date),
+          ),
+          Icons.event_outlined,
+          scheme.primary,
+        ),
+      if (!song.hasChords)
+        icon(
+          const ValueKey('song-status-pdf-only'),
+          l10n.pdfOnlyTooltip,
+          Icons.picture_as_pdf,
+        )
+      else if (hasAttachments)
+        icon(
+          const ValueKey('song-status-attachments'),
+          l10n.attachmentsTooltip,
+          Icons.picture_as_pdf_outlined,
+        ),
+    ];
+    if (icons.isEmpty) return null;
+    return Row(mainAxisSize: MainAxisSize.min, spacing: 8, children: icons);
+  }
+}
+
+/// The key of a song in a list, as an outlined badge of fixed width so that
+/// the keys form a column; empty (but as wide) for songs without a key.
+class SongKeyBadge extends StatelessWidget {
+  const SongKeyBadge({super.key, required this.keyName});
+
+  /// Formatted key, or null.
+  final String? keyName;
+
+  static const width = 48.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = keyName;
+    if (name == null) return const SizedBox(width: width);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Semantics(
+      label: AppLocalizations.of(context).keyLabel(name),
+      excludeSemantics: true,
+      child: Container(
+        key: const ValueKey('song-key-badge'),
+        constraints: const BoxConstraints(minWidth: width, minHeight: 36),
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(
+          border: Border.all(color: scheme.primary, width: 1.5),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(
+          name,
+          maxLines: 1,
+          style: theme.textTheme.titleMedium?.copyWith(
+            color: scheme.primary,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    );
+  }
+}
