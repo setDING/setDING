@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:setding/data/database.dart';
 import 'package:setding/data/set_repository.dart';
+import 'package:setding/data/song_attachments.dart';
 import 'package:setding/l10n/generated/app_localizations.dart';
 import 'package:setding/sync/sync_engine.dart'
     show RefusedChange, RefusedRecord;

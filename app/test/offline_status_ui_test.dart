@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:setding/data/set_repository.dart';
+import 'package:setding/data/song_attachments.dart';
 import 'package:setding/sync/sync_backend.dart';
 import 'package:setding/sync/sync_controller.dart';
 import 'package:setding/ui/home_tab.dart';

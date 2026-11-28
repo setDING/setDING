@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdfrx/pdfrx.dart';
+import 'package:setding/data/song_attachments.dart';
 import 'package:setding/ui/live/live_screen.dart';
 import 'package:setding/ui/live/pdf_spread_view.dart';
 import 'package:setding/ui/render/song_view.dart';

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:setding/data/database.dart';
+import 'package:setding/data/song_attachments.dart';
 import 'package:setding/sync/sync_backend.dart';
 import 'package:setding/ui/bands/organization_screen.dart';
 import 'package:setding/ui/songs/song_screen.dart';

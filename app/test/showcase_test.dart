@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:archive/archive.dart';
 import 'package:setding/data/import_export.dart';
+import 'package:setding/data/song_attachments.dart';
 import 'package:setding/ui/live/live_screen.dart';
 import 'package:setding/ui/render/abc_view.dart';
 import 'package:setding/ui/render/chord_diagram.dart';

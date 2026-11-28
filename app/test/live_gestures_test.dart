@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pdfrx/pdfrx.dart';
 import 'package:setding/data/database.dart' show VerseChords;
 import 'package:setding/data/demo_song.dart';
+import 'package:setding/data/song_attachments.dart';
 import 'package:setding/ui/live/live_screen.dart';
 import 'package:setding/ui/live/pdf_spread_view.dart';
 import 'package:setding/ui/render/song_view.dart';
