@@ -1,7 +1,9 @@
 # External libraries
 
 **Rule (owner decision 2026-11-16): external libraries are always used in
-their newest version.**
+their newest version.** A new release is taken over **within 10 days**
+(owner decision 2026-11-28, ADR-0071): Renovate's weekly PR brings it, a
+security update at once.
 
 - Direct dependencies and dev_dependencies of `packages/chordpro`, `server`,
   `tool/sbom` and `app` must be the latest release on pub.dev.
@@ -21,12 +23,24 @@ their newest version.**
   `# Pinned …` comment directly above the line and a reason (e.g.
   `pocketbase`, pinned to the server version, ADR-0004).
 
-`tool/check-deps.sh` enforces this (`make deps` runs it alone). It fails
-`make check-full` and `make release-gate`, and `make check` when the branch
-changes a `pubspec.yaml`/`pubspec.lock`, `package.json` or the SBOM's Gradle
-plugin; otherwise `make check` only warns, so a new upstream release does not
-block unrelated changes (#684). Upgrade in its own PR. It queries pub.dev;
-without network it warns and skips.
+`tool/check-deps.sh` enforces this (`make deps` runs it alone). It dates
+every outdated library by its **first newer release** (pub.dev, npm, GitHub
+Releases, the Gradle plugin portal; `tool/deps_age.py`) and, with
+`DEPS_GRACE_DAYS=<n>`, fails only on those released more than n days ago;
+younger ones are listed as pending with their due date. A date it cannot get
+counts as outdated, except the server image's new digest (distroless images
+carry no date), which counts as pending. `make check` (`tool/check.sh`)
+chooses the mode:
+
+| Run | Mode | Outdated library |
+|---|---|---|
+| The branch changes a `pubspec.yaml`/`pubspec.lock`, `package.json`/its lock, the SBOM's Gradle plugin or the `Dockerfile` (an upgrade PR, also with `make check-full`) | strict | fails, whatever its age: an upgrade takes every release there is |
+| `make check-full`, `make release-gate`, the nightly check, and `make check` when it runs every job | grace (10 days) | fails only if released more than 10 days ago |
+| Any other `make check` | warn | warns, so a new upstream release does not block unrelated changes (#684) |
+
+`make deps` alone is strict (`DEPS_GRACE_DAYS=10 make deps` shows the grace
+view). Upgrade in its own PR. It queries the registries; without network it
+warns and skips.
 
 ## Renovate: the weekly upgrade PR
 
@@ -35,7 +49,12 @@ configuration is [`renovate.json`](../../renovate.json) in the repository root.
 
 - **One grouped PR per week** (Monday before 06:00, Europe/Zurich) with every
   update that is not a major version; each major version gets its own PR,
-  because it may need code changes. No automerge.
+  because it may need code changes. **Security updates** (GitHub's alerts and
+  the OSV database) get their PR at once, outside the schedule. No automerge.
+- The **10-day grace period** of the dependency check covers one weekly cycle
+  plus a few days to merge; a release Renovate's PR did not bring in time
+  (e.g. a stuck major version, or ShellCheck and geckodriver, which stay by
+  hand) turns the nightly check red.
 - **Covered:** pub (the four `pubspec.yaml`, constraints raised like
   `make upgrade`, with `pubspec.lock`), npm (`website/`), the GitHub Actions
   (a commit-pinned action keeps its pin with the version as a comment,

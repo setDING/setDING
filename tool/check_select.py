@@ -35,6 +35,8 @@ FULL = (
     'tool/check_select.py',
     'tool/test_check_select.py',
     'tool/check-deps.sh',
+    'tool/deps_age.py',
+    'tool/test_deps_age.py',
     'tool/fetch-tool.sh',
     '.github/',
 )
@@ -115,16 +117,27 @@ DEFAULT_THRESHOLD = 40
 
 
 def select(files, threshold=DEFAULT_THRESHOLD):
-    """Returns (jobs, deps_strict, reason); reason explains a full run."""
+    """Returns (jobs, deps, reason); reason explains a full run.
+
+    deps is the mode of the dependency check (ADR-0071): `strict` when the
+    branch changes a dependency file (an upgrade must take everything there
+    is), `grace` for a full run (outdated only after the grace period) and
+    `warn` otherwise (a new upstream release does not block an unrelated
+    change, #684).
+    """
     files = [f.strip() for f in files if f.strip()]
+    if any(f.rsplit('/', 1)[-1] in DEPS for f in files):
+        full = 'strict'
+    else:
+        full = 'grace'
     if not files:
-        return JOBS, True, 'no changes against main'
+        return JOBS, full, 'no changes against main'
     if len(files) > threshold:
-        return JOBS, True, f'{len(files)} files changed (more than {threshold})'
+        return JOBS, full, f'{len(files)} files changed (more than {threshold})'
     jobs = set()
     for f in files:
         if any(f == p or (p.endswith('/') and f.startswith(p)) for p in FULL):
-            return JOBS, True, f'{f} affects every job'
+            return JOBS, full, f'{f} affects every job'
         matched = False
         for prefix, rule_jobs in RULES:
             if f == prefix or (f.startswith(prefix) and (
@@ -135,13 +148,12 @@ def select(files, threshold=DEFAULT_THRESHOLD):
         if not matched and f.endswith('.md') and '/' not in f:
             matched = True  # README.md, AGENTS.md, CLAUDE.md
         if not matched:
-            return JOBS, True, f'{f} matches no rule'
+            return JOBS, full, f'{f} matches no rule'
         if f.endswith('.sh'):
             jobs.add('ops')
         if f.endswith('pubspec.yaml'):
             jobs.add('tools')  # a new or released pin (test_renovate_config)
-    deps = any(f.rsplit('/', 1)[-1] in DEPS for f in files)
-    return [j for j in JOBS if j in jobs], deps, None
+    return [j for j in JOBS if j in jobs], 'strict' if full == 'strict' else 'warn', None
 
 
 def main():
@@ -152,7 +164,7 @@ def main():
     if reason:
         print(f'full check: {reason}', file=sys.stderr)
     print('jobs: ' + ' '.join(jobs))
-    print('deps: ' + ('strict' if deps else 'warn'))
+    print('deps: ' + deps)
 
 
 if __name__ == '__main__':

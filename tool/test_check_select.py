@@ -10,8 +10,8 @@ def jobs(*files, **kw):
 
 
 class SelectTest(unittest.TestCase):
-    def test_empty_change_runs_everything_strictly(self):
-        self.assertEqual(select([]), (JOBS, True, 'no changes against main'))
+    def test_empty_change_runs_everything_with_grace(self):
+        self.assertEqual(select([]), (JOBS, 'grace', 'no changes against main'))
 
     def test_app_code_runs_the_app_jobs(self):
         self.assertEqual(jobs('app/lib/ui/song_screen.dart'),
@@ -89,7 +89,7 @@ class SelectTest(unittest.TestCase):
             ['server', 'ops', 'website'])
 
     def test_server_image_pins_its_base_image(self):
-        self.assertEqual(select(['tool/server-dist/Dockerfile'])[1], True)
+        self.assertEqual(select(['tool/server-dist/Dockerfile'])[1], 'strict')
 
     def test_prefix_needs_a_separator(self):
         # tool/sbom matches tool/sbom/… and tool/sbom.sh, not tool/sbomx.
@@ -99,9 +99,9 @@ class SelectTest(unittest.TestCase):
     def test_check_files_run_everything(self):
         for f in ('Makefile', 'tool/check.sh', 'tool/check_select.py',
                   '.github/workflows/ci.yml'):
-            selected, strict, reason = select([f])
+            selected, deps, reason = select([f])
             self.assertEqual(selected, JOBS, f)
-            self.assertTrue(strict)
+            self.assertEqual(deps, 'grace')
             self.assertIn(f, reason)
 
     def test_unknown_files_run_everything(self):
@@ -116,10 +116,23 @@ class SelectTest(unittest.TestCase):
         self.assertEqual(select(files[:5], threshold=4)[0], JOBS)
 
     def test_deps_strict_only_when_pins_change(self):
-        self.assertFalse(select(['app/lib/main.dart'])[1])
-        self.assertTrue(select(['app/pubspec.lock'])[1])
-        self.assertTrue(select(['website/package.json'])[1])
-        self.assertTrue(select(['server/pubspec.yaml'])[1])
+        self.assertEqual(select(['app/lib/main.dart'])[1], 'warn')
+        self.assertEqual(select(['app/pubspec.lock'])[1], 'strict')
+        self.assertEqual(select(['website/package.json'])[1], 'strict')
+        self.assertEqual(select(['server/pubspec.yaml'])[1], 'strict')
+
+    def test_full_runs_use_the_grace_period(self):
+        # The nightly check of main and make check-full on main (ADR-0071).
+        self.assertEqual(select([])[1], 'grace')
+        self.assertEqual(select(['Makefile'])[1], 'grace')
+        self.assertEqual(select(['something/new.txt'])[1], 'grace')
+        self.assertEqual(select([f'app/lib/f{i}.dart' for i in range(41)])[1], 'grace')
+
+    def test_full_runs_that_change_pins_stay_strict(self):
+        self.assertEqual(select(['Makefile', 'app/pubspec.lock'])[1], 'strict')
+        self.assertEqual(select(['something/new.txt', 'website/package.json'])[1], 'strict')
+        files = [f'app/lib/f{i}.dart' for i in range(41)] + ['server/pubspec.yaml']
+        self.assertEqual(select(files)[1], 'strict')
 
     def test_jobs_keep_the_order_of_check_sh(self):
         selected = jobs('app/lib/a.dart', 'website/x.md', 'packages/chordpro/a.dart')

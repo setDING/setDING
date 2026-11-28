@@ -68,8 +68,17 @@ Forces:
   `make check` (a pubspec change makes the dependency check strict), squash
   merge with the owner's identity and the `Co-Authored-By` trailer in the merge
   commit. A failing PR is fixed on its branch or left with a comment.
+- **Grace period of 10 days** (2026-11-28): a new release must be taken over
+  within 10 days of its publication, not at once. `tool/check-deps.sh` dates
+  each outdated library by its first newer release; full runs (`make
+  check-full`, `make release-gate`, the nightly check) fail only on releases
+  older than 10 days, a branch that changes a dependency file stays strict (it
+  takes every release there is), other changes only warn. **Security updates**
+  get Renovate's PR at once (`vulnerabilityAlerts` outside the schedule, OSV
+  alerts on).
 - `make upgrade` and the nightly full check stay as the safety net; the
-  nightly issue for an outdated library is closed by Renovate's next PR.
+  nightly issue turns up only for a release Renovate's PR missed for longer
+  than the grace period.
 
 ## Alternatives considered
 
@@ -111,6 +120,16 @@ Forces:
   `setup-java` and the CI image's Node join the scope (raised to JDK 25 and
   Node 26 in the same PR; the Android bytecode target stays at 17); every
   update is typed `chore(deps)` (`config:recommended` typed some `fix`).
+- 2026-11-28: **10-day grace period** (#1298, owner decision). With a weekly
+  PR, the nightly full check would fail on every new release until the next
+  Monday and open the *nightly full check failed* issue, so `main` would be red
+  for days and agents would raise libraries by hand next to Renovate's PR. A
+  release must now be taken over within 10 days (one weekly cycle plus time to
+  merge): full runs fail only on older releases, upgrade branches stay strict,
+  security updates come at once. The other options were no schedule (a PR that
+  changes whenever a library is released, so every gate run is soon stale) and
+  Renovate only for what `check-deps.sh` does not cover (back to raising pub
+  and npm by hand).
 
 ## Open points
 

@@ -18,9 +18,22 @@
 #   ShellCheck and geckodriver sums).
 # Needs the pub.dev and npm registries; without network the check is skipped
 # with a warning.
+#
+# DEPS_GRACE_DAYS=<n> (ADR-0071) fails only on an update whose first newer
+# release is older than n days; younger ones are listed as pending (Renovate's
+# weekly PR brings them). The default 0 fails on every outdated library. The
+# outdated libraries are collected in a problems file and sorted by
+# tool/deps_age.py.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+problems="$(mktemp)"
+trap 'rm -f "$problems"' EXIT
+export DEPS_PROBLEMS="$problems" DEPS_TOOL="$ROOT/tool"
+# problem AREA DESCRIPTION SINCE UNKNOWN: one outdated library (deps_age.py).
+problem() { printf '%s\t%s\t%s\t%s\n' "$@" >>"$problems"; }
+# since KIND NAME CURRENT TARGET: the first newer release's date, or empty.
+since() { python3 "$ROOT/tool/deps_age.py" since "$@" || true; }
 
 if ! command -v flutter >/dev/null 2>&1 && [ -x "$HOME/development/flutter/bin/flutter" ]; then
   export PATH="$HOME/development/flutter/bin:$PATH"
@@ -35,7 +48,9 @@ for dir in packages/chordpro server tool/sbom app; do
     continue
   fi
   python3 - "$dir" "$json" <<'PY' || status=1
-import json, re, sys
+import json, os, re, sys
+sys.path.insert(0, os.environ['DEPS_TOOL'])
+import deps_age
 dir, data = sys.argv[1], json.loads(sys.argv[2])
 lines = open('pubspec.yaml', encoding='utf-8').read().splitlines()
 pinned = {
@@ -52,12 +67,16 @@ for p in data['packages']:
         continue
     if kind in ('direct', 'dev'):
         if name not in pinned and current != latest:
-            problems.append(f'{name} {current} -> {latest} ({kind}; raise the constraint in pubspec.yaml)')
+            problems.append((name, current, latest, f'{kind}; raise the constraint in pubspec.yaml'))
     elif current != resolvable:
-        problems.append(f'{name} {current} -> {resolvable} (transitive; run pub upgrade)')
+        problems.append((name, current, resolvable, 'transitive; run pub upgrade'))
 if problems:
-    print(f'deps: {dir}: outdated:', *problems, sep='\n  ')
-    sys.exit(1)
+    with open(os.environ['DEPS_PROBLEMS'], 'a', encoding='utf-8') as out:
+        for name, current, target, hint in problems:
+            when = deps_age.since(lambda: deps_age.pub_dates(name), current, target)
+            print(dir, f'{name} {current} -> {target} ({hint})', when.isoformat() if when else '', 'fail',
+                  sep='\t', file=out)
+    sys.exit(0)
 print(f'deps: {dir}: OK' + (f' (pinned: {", ".join(sorted(pinned))})' if pinned else ''))
 PY
 done
@@ -71,15 +90,22 @@ if [ -f "$ROOT/website/package.json" ]; then
     echo "deps: website: could not query npm (offline?), skipped" >&2
   else
     python3 - "$json" <<'PY' || status=1
-import json, sys
+import json, os, sys
+sys.path.insert(0, os.environ['DEPS_TOOL'])
+import deps_age
 data = json.loads(sys.argv[1] or '{}')
-problems = [f"{name} {p.get('current', 'missing')} -> {p['latest']}"
+problems = [(name, p.get('current'), p['latest'])
             for name, p in sorted(data.items()) if p.get('current') != p.get('latest')]
-if problems:
-    print('deps: website: outdated (make upgrade; a new major version needs the range in package.json raised):',
-          *problems, sep='\n  ')
-    sys.exit(1)
-print('deps: website: OK')
+if not problems:
+    print('deps: website: OK')
+    sys.exit(0)
+with open(os.environ['DEPS_PROBLEMS'], 'a', encoding='utf-8') as out:
+    for name, current, latest in problems:
+        # A missing package (no node_modules) is outdated whatever its date.
+        when = current and deps_age.since(lambda: deps_age.npm_dates(name), current, latest)
+        print('website', f'{name} {current or "missing"} -> {latest} (make upgrade; a new major version'
+              ' needs the range in package.json raised)', when.isoformat() if when else '', 'fail',
+              sep='\t', file=out)
 PY
   fi
 fi
@@ -91,9 +117,8 @@ metadata=https://plugins.gradle.org/m2/org/cyclonedx/bom/org.cyclonedx.bom.gradl
 if ! latest="$(curl -fsS "$metadata" 2>/dev/null | sed -n 's:.*<release>\(.*\)</release>.*:\1:p')" || [ -z "$latest" ]; then
   echo "deps: tool/sbom/gradle: could not query the Gradle plugin portal (offline?), skipped" >&2
 elif [ "$current" != "$latest" ]; then
-  echo "deps: tool/sbom/gradle: outdated:"
-  echo "  org.cyclonedx.bom $current -> $latest (raise it in $init)"
-  status=1
+  problem tool/sbom/gradle "org.cyclonedx.bom $current -> $latest (raise it in $init)" \
+    "$(since gradle "${metadata%/maven-metadata.xml}" "$current" "$latest")" fail
 else
   echo "deps: tool/sbom/gradle: OK"
 fi
@@ -123,13 +148,11 @@ if [ -f "$dockerfile" ]; then
   if ! current="$(digest "$repo" "$tag")" || [ -z "$current" ]; then
     echo "deps: tool/server-dist/Dockerfile: could not query gcr.io (offline?), skipped" >&2
   elif [ "$current" != "$pinned" ]; then
-    echo "deps: tool/server-dist/Dockerfile: outdated:"
-    echo "  $repo:$tag $pinned -> $current (raise the digest in $dockerfile)"
-    status=1
+    # The image has no usable date (distroless builds are reproducible), so a
+    # new digest counts as within the grace period (Renovate raises it).
+    problem tool/server-dist/Dockerfile "$repo:$tag $pinned -> $current (raise the digest in $dockerfile)" "" grace
   elif [ -n "$(digest "$next" "$tag" || true)" ]; then
-    echo "deps: tool/server-dist/Dockerfile: outdated:"
-    echo "  $repo -> $next (a newer Debian series; raise it in $dockerfile)"
-    status=1
+    problem tool/server-dist/Dockerfile "$repo -> $next (a newer Debian series; raise it in $dockerfile)" "" fail
   else
     echo "deps: tool/server-dist/Dockerfile: $repo:$tag OK"
   fi
@@ -144,12 +167,12 @@ for entry in SHELLCHECK_VERSION:koalaman/shellcheck CADDY_VERSION:caddyserver/ca
     sed -n 's/^ *"tag_name": *"v\{0,1\}\([^"]*\)".*/\1/p')" || [ -z "$latest" ]; then
     echo "deps: tool/fetch-tool.sh: could not query GitHub for $repo (offline or rate limit?), skipped" >&2
   elif [ "$current" != "$latest" ]; then
-    echo "deps: tool/fetch-tool.sh: outdated:"
-    echo "  $repo $current -> $latest (raise $var in $fetch)"
-    status=1
+    problem tool/fetch-tool.sh "$repo $current -> $latest (raise $var in $fetch)" \
+      "$(since github "$repo" "$current" "$latest")" fail
   else
     echo "deps: tool/fetch-tool.sh: ${repo#*/} $current OK"
   fi
 done
 
+python3 "$ROOT/tool/deps_age.py" report "$problems" || status=1
 exit $status

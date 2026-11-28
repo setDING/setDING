@@ -1,10 +1,15 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Dependency updates (ADR-0071): one grouped PR per week, majors on their own, no automerge; merged after a local make check. ignoreDeps must equal the '# Pinned' lines of the pubspecs (tool/test_renovate_config.py).",
+  "description": "Dependency updates (ADR-0071): one grouped PR per week, majors on their own, security updates at once, no automerge; merged after a local make check. ignoreDeps must equal the '# Pinned' lines of the pubspecs (tool/test_renovate_config.py).",
   "extends": ["config:recommended", "group:allNonMajor", ":dependencyDashboard"],
   "timezone": "Europe/Zurich",
   "schedule": ["before 6am on monday"],
   "automerge": false,
+  "vulnerabilityAlerts": {
+    "description": "Security updates at once, outside the weekly schedule (ADR-0071)",
+    "schedule": ["at any time"]
+  },
+  "osvVulnerabilityAlerts": true,
   "semanticCommits": "enabled",
   "semanticCommitType": "chore",
   "semanticCommitScope": "deps",
