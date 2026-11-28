@@ -1,0 +1,172 @@
+/// Songs, their mistake reports and attachments as a sync backend delivers
+/// them.
+library;
+
+import 'package:flutter/foundation.dart';
+
+import 'sync_backend.dart';
+
+/// A song as stored on the server (ADR-0017: per organization).
+@immutable
+class RemoteSong {
+  const RemoteSong({
+    required this.id,
+    required this.organizationId,
+    required this.title,
+    required this.chordpro,
+    this.revision = 0,
+    this.deleted = false,
+    this.deletedAt,
+    this.purged = false,
+    this.createdBy,
+    this.updatedBy,
+    this.workId,
+    this.language,
+    this.contentRevision = 0,
+    this.created,
+    this.reviewState,
+    this.reviewReason,
+    this.reviewedBy,
+    this.reviewedAt,
+  });
+
+  final String id;
+  final String organizationId;
+  final String title;
+  final String chordpro;
+
+  /// Review status (ADR-0060): `to_review` or null (approved), with its
+  /// reason; last writer wins, sent on create and by
+  /// [SyncBackend.pushSongReview], never with an update of the content.
+  final String? reviewState;
+  final String? reviewReason;
+
+  /// Who set the review status and when; set by the server, never sent.
+  final String? reviewedBy;
+  final DateTime? reviewedAt;
+  final int revision;
+  final bool deleted;
+
+  /// When it was deleted, for the trash (ADR-0043): sent with a deletion
+  /// (it may have happened offline), set by the server otherwise.
+  final DateTime? deletedAt;
+
+  /// Content purged by the server 30 days after the deletion (ADR-0043),
+  /// or deleted permanently from the trash (#866): sent with a deleted
+  /// record, the server then clears its content.
+  final bool purged;
+
+  /// Creator and last editor (ADR-0023); set by the server, never sent.
+  final String? createdBy;
+  final String? updatedBy;
+
+  /// When the song was created on the server (`created`, #868); set by
+  /// the server, never sent. Null where unknown.
+  final DateTime? created;
+
+  /// Language version group and language set by hand (ADR-0053): last
+  /// writer wins per field, sent on create and by [SyncBackend.pushSongLink],
+  /// never with an update of the content.
+  final String? workId;
+  final String? language;
+
+  /// Revision of the last change of everything but [workId] and [language]
+  /// (ADR-0053), set by the server; 0 from a server before it, then
+  /// [revision] counts.
+  final int contentRevision;
+
+  /// The revision the content of the song last changed at.
+  int get effectiveContentRevision =>
+      contentRevision > 0 ? contentRevision : revision;
+}
+
+/// A mistake report of a song as stored on the server (ADR-0060).
+@immutable
+class RemoteSongReport {
+  const RemoteSongReport({
+    required this.id,
+    required this.songId,
+    required this.organizationId,
+    required this.category,
+    this.authorId,
+    this.comment = '',
+    this.location,
+    this.screenshot,
+    this.status = 'open',
+    this.resolution,
+    this.resolvedBy,
+    this.resolvedAt,
+    this.created,
+    this.revision = 0,
+    this.deleted = false,
+    this.purged = false,
+  });
+
+  final String id;
+  final String songId;
+  final String organizationId;
+
+  /// Set by the server: the person who reported it; null once they deleted
+  /// their account.
+  final String? authorId;
+  final String category;
+  final String comment;
+
+  /// Where in the song (JSON object), or null.
+  final Map<String, dynamic>? location;
+
+  /// Name of the screenshot file on the server, or null.
+  final String? screenshot;
+  final String status;
+  final String? resolution;
+
+  /// Set by the server when the report is resolved.
+  final String? resolvedBy;
+  final DateTime? resolvedAt;
+  final DateTime? created;
+  final int revision;
+  final bool deleted;
+  final bool purged;
+}
+
+/// PDF attachment metadata as stored on the server (ADR-0009, ADR-0017).
+@immutable
+class RemoteAttachment {
+  const RemoteAttachment({
+    required this.id,
+    required this.organizationId,
+    required this.songId,
+    required this.name,
+    this.file,
+    this.pages,
+    this.sizeBytes = 0,
+    this.revision = 0,
+    this.deleted = false,
+    this.deletedAt,
+    this.purged = false,
+    this.updatedBy,
+  });
+
+  final String id;
+  final String organizationId;
+  final String songId;
+  final String name;
+
+  /// File name on the server (download), null before the upload.
+  final String? file;
+  final int? pages;
+  final int sizeBytes;
+  final int revision;
+  final bool deleted;
+
+  /// When it was deleted, for the trash (ADR-0043): sent with a deletion
+  /// (it may have happened offline), set by the server otherwise.
+  final DateTime? deletedAt;
+
+  /// Content purged by the server 30 days after the deletion (ADR-0043);
+  /// never sent.
+  final bool purged;
+
+  /// Last editor (ADR-0045); set by the server, never sent.
+  final String? updatedBy;
+}
