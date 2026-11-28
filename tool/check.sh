@@ -69,6 +69,7 @@ job_tools() {
   python3 -m unittest -q test_test_report
   cd "$ROOT/tool/server-dist"
   python3 -m unittest -q test_doc_example
+  python3 -m unittest -q test_verify_image
   python3 -m unittest -q test_previous_bundle
 }
 

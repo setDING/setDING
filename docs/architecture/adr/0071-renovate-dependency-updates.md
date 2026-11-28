@@ -54,7 +54,8 @@ Forces:
   version as a comment) and the JDK of `setup-java`, the server image's
   `Dockerfile` (digest),
   Gradle (the SBOM's CycloneDX plugin), and through custom regex managers
-  `FLUTTER_VERSION` and the Caddy version of `tool/fetch-tool.sh`.
+  `FLUTTER_VERSION`, the Caddy version of `tool/fetch-tool.sh` and the cosign
+  version of the release workflow (`cosign-release`).
 - **Not covered, stay by hand:** the pinned packages (`jni`, `jni_flutter`,
   `pocketbase`; `ignoreDeps` in `renovate.json`), `PB_VERSION` (pinned with the
   `pocketbase` package, ADR-0004), ShellCheck and geckodriver (checksums),
@@ -134,6 +135,9 @@ Forces:
   ADR-0019), so its Node base leaves the scope; the release image's base
   `buildpack-deps:bookworm` carries no version (the Debian series is the glibc
   baseline of ADR-0019 and changes by hand).
+- 2026-11-28: The cosign version of the release workflow (`cosign-release` of
+  `sigstore/cosign-installer`, the image signature of ADR-0063, #1301) joins the
+  scope through a custom regex manager.
 
 ## Open points
 

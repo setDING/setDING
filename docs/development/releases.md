@@ -55,7 +55,8 @@ Android tests start is stopped at the end.
 
    After the GitHub Release, the job `server-image` pushes the server image
    `ghcr.io/setding/setding-server:X.Y.Z` for amd64 and arm64 (final releases also
-   as `X.Y` and `latest`), built from the same tested bundles.
+   as `X.Y` and `latest`), built from the same tested bundles, and signs it with
+   cosign ([Server image signature](#server-image-signature)).
 
    **The build must pass.** Watch it with `gh run watch`; if a job fails, no release
    is published. The job `server` builds and tests the server bundles and images
@@ -450,6 +451,23 @@ organization's Linked Artifacts page); check it with
 `gh attestation verify oci://ghcr.io/setding/setding-server:X.Y.Z --owner setDING
 --predicate-type https://cyclonedx.org/bom`. The `server` job needs Go and deps.dev
 in addition.
+
+## Server image signature
+
+The `server-image` job signs the pushed image with **cosign keyless** (ADR-0063,
+#1301): `cosign sign --yes <repo>@<digest>` with the job's GitHub OIDC token
+(`id-token: write`), no key or secret. The digest is the multi-platform index,
+which is what `docker pull` of a tag resolves; the certificate names
+`.github/workflows/release.yml` on the tag, and the signature is logged in
+Sigstore's Rekor and stored next to the image on ghcr.io. Right after signing,
+`tool/server-dist/verify-image.sh <repo>@<digest>` runs the `cosign verify`
+command of the self-hosting page *Docker* (block "cosign verify", the same on
+the German and the English page) against that digest; the job fails when it
+does not verify, so the published command is the one that works.
+`tool/server-dist/test_verify_image.py` (job `tools`) checks that the
+documented identity accepts the release workflow on a version tag of
+`setDING/setDING` only. The cosign version is set in the workflow
+(`cosign-release`) and kept current by Renovate (ADR-0071).
 
 ## Server bundle
 

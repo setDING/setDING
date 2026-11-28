@@ -57,6 +57,8 @@ RULES = [
     # server/test/bundle_test.dart.
     ('tool/server-dist/test_doc_example.py', ['tools']),
     ('tool/server-dist/test_previous_bundle.py', ['tools']),
+    ('tool/server-dist/test_verify_image.py', ['tools']),
+    ('tool/server-dist/verify-image.sh', ['ops', 'tools']),
     ('tool/server-dist/previous-bundle.sh', ['ops', 'server', 'tools']),
     ('tool/server-dist/doc-example.py', ['ops', 'server', 'tools']),
     ('tool/server-dist/', ['ops', 'server']),
@@ -64,8 +66,8 @@ RULES = [
     ('tool/site/', ['ops', 'server']),
     # The self-hosting docs hold the examples the server tests and the ops
     # checks run (ADR-0063 §5).
-    ('website/src/content/docs/self-hosting/', ['website', 'ops', 'server']),
-    ('website/src/content/docs/en/self-hosting/', ['website', 'ops', 'server']),
+    ('website/src/content/docs/self-hosting/', ['website', 'ops', 'server', 'tools']),
+    ('website/src/content/docs/en/self-hosting/', ['website', 'ops', 'server', 'tools']),
     ('tool/sbom', ['sbom']),
     ('tool/release/', ['changelog']),
     ('CHANGELOG.md', ['changelog']),
