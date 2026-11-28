@@ -83,13 +83,17 @@ class SelectTest(unittest.TestCase):
     def test_self_hosting_docs_run_their_examples(self):
         self.assertEqual(
             jobs('website/src/content/docs/self-hosting/docker.mdx'),
-            ['server', 'ops', 'website'])
+            ['server', 'ops', 'tools', 'website'])
         self.assertEqual(
             jobs('website/src/content/docs/en/self-hosting/native.mdx'),
-            ['server', 'ops', 'website'])
+            ['server', 'ops', 'tools', 'website'])
 
     def test_server_image_pins_its_base_image(self):
         self.assertEqual(select(['tool/server-dist/Dockerfile'])[1], 'strict')
+
+    def test_image_verification_runs_its_tests(self):
+        self.assertEqual(
+            jobs('tool/server-dist/verify-image.sh'), ['ops', 'tools'])
 
     def test_prefix_needs_a_separator(self):
         # tool/sbom matches tool/sbom/… and tool/sbom.sh, not tool/sbomx.

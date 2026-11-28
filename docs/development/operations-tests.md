@@ -17,6 +17,10 @@ only on the server, so a mistake in them would otherwise show up there first.
   *Reverse proxy* gets `caddy validate` and `caddy fmt`, the unit of *Without
   Docker* `systemd-analyze verify`; the compose file of *Docker* is run by the
   image test. `tool/server-dist/test_doc_example.py` (job `tools`) tests the script.
+  The `cosign verify` command of *Docker* is run by the release workflow against
+  every signed image (`tool/server-dist/verify-image.sh`);
+  `tool/server-dist/test_verify_image.py` (job `tools`) runs it with a fake
+  cosign and checks the identity it accepts.
 - **systemd units** of `tool/server/` and the example unit of the self-hosting
   docs: `systemd-analyze verify` (unknown keys,
   bad values). Skipped on machines without systemd. The binaries the units

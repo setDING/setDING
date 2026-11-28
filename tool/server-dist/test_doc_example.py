@@ -67,7 +67,8 @@ class DocExampleTest(unittest.TestCase):
     def test_the_real_examples_exist(self):
         for page, title in (('docker', 'docker-compose.yml'),
                             ('native', 'setding.service'),
-                            ('reverse-proxy', 'Caddyfile')):
+                            ('reverse-proxy', 'Caddyfile'),
+                            ('docker', 'cosign verify')):
             out = subprocess.run([sys.executable, str(SCRIPT), page, title],
                                  capture_output=True, text=True)
             self.assertEqual(out.returncode, 0, out.stderr)

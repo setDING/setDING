@@ -90,6 +90,10 @@ bundle:
 - Listens on **plain HTTP** on port 8090 inside the container.
 - `HEALTHCHECK` calls the binary itself (`pocketbase healthcheck`, a console
   command in the hooks), because distroless has no shell, `curl` or `wget`.
+- **Signed with cosign keyless** (Sigstore, the release workflow's GitHub OIDC
+  identity) by the digest of the multi-platform index; the self-hosting docs show
+  the `cosign verify` command, and the release workflow runs that command against
+  every image it signs.
 
 For both ways, configuration is only through **environment variables** (the
 existing `SETDING_*` variables, `SETDING_INVITE_KEY` included); the server refuses
@@ -306,7 +310,17 @@ web client excepted).
   `CF-Connecting-IP` on the owner's hosts.
 - 2026-11-28: `SETDING_ORG_STORAGE_LIMIT_MB` (ADR-0070, #1226) joins the configuration: the most PDF storage one organization may use, default 25, `0` or `off` for no limit; an invalid value stops the start, and the effective limit is logged at every start. The self-hosting page explains it with the disk sizing (limit × organizations × (1 + `SETDING_BACKUP_KEEP`)).
 
+- 2026-11-28: Image signature (#1301): the release workflow's `server-image` job
+  signs the image with **cosign keyless** by the digest of the multi-platform index
+  (no key or secret; the certificate names `release.yml` on the tag, logged in
+  Rekor) and then runs the `cosign verify` command of the self-hosting page
+  *Docker* against it (`tool/server-dist/verify-image.sh`), failing the job when it
+  does not verify; the page also shows how to verify the SBOM attestation. The owner
+  chose cosign only, without an additional build provenance attestation. This
+  resolves the image half of the open point; signing the bundles stays open.
+
 ## Open points
 
-- Signing the image and the bundles themselves (e.g. cosign); their SBOMs exist (#1062).
+- Signing the server bundles themselves (e.g. cosign `sign-blob`); their SBOMs and
+  `SHA256SUMS` exist (#1062), the image is signed (#1301).
 - Off-host backup copies for the owner's production VPS.
