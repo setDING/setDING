@@ -29,9 +29,9 @@ FUZZ_ITERATIONS=50000 dart test test/fuzz_test.dart   # in packages/chordpro
 ```
 
 The nightly CI run (`.github/workflows/nightly.yml`, job `fuzz`) runs `make fuzz`
-and 2000 scenarios of the sync test (`FUZZ_ITERATIONS=120000`) on `main`, so a
+and 5000 scenarios of the sync test (`FUZZ_ITERATIONS=300000`) on `main`, so a
 new divergence of the sync shows up within a day (#1267); locally they take
-about 1 and 3 minutes. A red night opens the nightly issue like the full check.
+about 1 and 7 minutes. A red night opens the nightly issue like the full check.
 
 A failure found this way becomes a named regression test at the lowest level
 (see `docs/development/git-workflow.md`), not a change of the seed.

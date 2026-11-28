@@ -103,8 +103,8 @@ jobs:
             app/coverage/
 
   # The fuzz tests with more inputs (docs/development/fuzz-tests.md, #1267):
-  # make fuzz (10000 inputs per test) and 2000 scenarios of the sync
-  # convergence test (FUZZ_ITERATIONS=120000). Locally about 1 and 3 minutes;
+  # make fuzz (10000 inputs per test) and 5000 scenarios of the sync
+  # convergence test (FUZZ_ITERATIONS=300000). Locally about 1 and 7 minutes;
   # the runner is about 4 times slower.
   fuzz:
     runs-on: ubuntu-latest
@@ -133,10 +133,10 @@ jobs:
         run: make fuzz
 
       # A failure prints the seed; run it again with SYNC_FUZZ_SEED.
-      - name: Sync convergence, 2000 scenarios
+      - name: Sync convergence, 5000 scenarios
         working-directory: app
         env:
-          FUZZ_ITERATIONS: '120000'
+          FUZZ_ITERATIONS: '300000'
         run: flutter test test/sync_convergence_test.dart
 
   # A red night opens an issue for the agents (red main has the highest
