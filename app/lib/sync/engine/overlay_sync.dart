@@ -86,7 +86,11 @@ class OverlaySync {
         if (local != null && o.revision <= local.revision) continue;
         // Last writer wins: a pending local change is pushed afterwards.
         if (dirty.contains(overlayRecordId(userId, o.songId))) {
-          if (local != null && local.revision == 0) {
+          // Not while its song is deleted here: the change is dropped then
+          // and sent again as new once the song is back (#1267).
+          if (local != null &&
+              local.revision == 0 &&
+              await store.songLive(o.songId)) {
             // On the server already (another device of the person, or a
             // create whose answer got lost): the change is pushed on top of
             // it as a change, so a refusal brings the server's version back
@@ -180,8 +184,11 @@ class OverlaySync {
       // A deletion of this device still to push may not reach the server
       // (a conflict the person resolves with the server's version): the
       // change waits for it (#1245). Otherwise the server deletes the
-      // adjustment with the song.
-      if ((await store.dirty(SyncCollection.songs, [songId])).isNotEmpty) {
+      // adjustment with the song. A deletion the server refused in this
+      // run is undone after the push: the change waits for the next sync
+      // as well (#1267).
+      if ((await store.dirty(SyncCollection.songs, [songId])).isNotEmpty ||
+          undone.ids(RefusedRecord.song).contains(songId)) {
         return PushResult.skipped;
       }
       await store.done(entry);

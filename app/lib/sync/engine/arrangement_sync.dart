@@ -73,7 +73,11 @@ class ArrangementSync {
         if (local != null && a.revision <= local.revision) continue;
         // Last writer wins: a pending local change is pushed afterwards.
         if (dirty.contains(arrangementRecordId(bandId, a.songId))) {
-          if (local != null && local.revision == 0) {
+          // Not while its song is deleted here: the change is dropped then
+          // and sent again as new once the song is back (#1267).
+          if (local != null &&
+              local.revision == 0 &&
+              await store.songLive(a.songId)) {
             // On the server already (another device, or a create whose
             // answer got lost): the change is pushed on top of it as a
             // change, so a refusal brings the server's version back instead
@@ -161,6 +165,11 @@ class ArrangementSync {
     final arrangement = row.readTable(db.bandArrangements);
     final song = row.readTable(db.songs);
     final create = arrangement.revision == 0;
+    // A song deletion the server refused in this run is undone after the
+    // push: the change waits for the next sync (#1267).
+    if (song.deleted && undone.ids(RefusedRecord.song).contains(songId)) {
+      return PushResult.skipped;
+    }
     if (song.deleted || (create && arrangement.deleted)) {
       // The server deletes it with the song; never pushed removals are done.
       await store.done(entry);

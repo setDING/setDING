@@ -87,6 +87,13 @@ class SyncStore {
     (id) => id,
   )).keys.toSet();
 
+  /// Whether the song [songId] is on this device and not deleted.
+  Future<bool> songLive(String songId) async =>
+      (await (db.select(
+        db.songs,
+      )..where((s) => s.id.equals(songId))).getSingleOrNull())?.deleted ==
+      false;
+
   /// Removes a pushed outbox entry, unless the record changed again while
   /// it was pushed (a newer version stays for the next push).
   Future<void> done(OutboxEntry entry) =>
