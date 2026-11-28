@@ -56,6 +56,8 @@ job_tools() {
   cd "$ROOT/tool"
   python3 -m unittest -q test_check_select
   python3 -m unittest -q test_upgrade_guard
+  # renovate.json ignores exactly the pinned packages (ADR-0071).
+  python3 -m unittest -q test_renovate_config
   # Which server the make server-* targets work on (#1055).
   python3 -m unittest -q test_server_targets
   # The systemd check of check-ops.sh ignores other units' problems (#1254).

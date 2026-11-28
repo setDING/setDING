@@ -78,6 +78,9 @@ RULES = [
     ('tool/test_server_targets.py', ['tools']),
     ('tool/systemd_verify_filter.py', ['ops', 'tools']),
     ('tool/test_systemd_verify_filter.py', ['tools']),
+    # Renovate (ADR-0071): its ignoreDeps must equal the pubspecs' pins.
+    ('tool/test_renovate_config.py', ['tools']),
+    ('renovate.json', ['tools']),
     ('tool/', []),  # other tools (perf, branding, integration test runners)
     ('website/', ['website']),
     ('docs/screenshots/', ['website']),
@@ -135,6 +138,8 @@ def select(files, threshold=DEFAULT_THRESHOLD):
             return JOBS, True, f'{f} matches no rule'
         if f.endswith('.sh'):
             jobs.add('ops')
+        if f.endswith('pubspec.yaml'):
+            jobs.add('tools')  # a new or released pin (test_renovate_config)
     deps = any(f.rsplit('/', 1)[-1] in DEPS for f in files)
     return [j for j in JOBS if j in jobs], deps, None
 

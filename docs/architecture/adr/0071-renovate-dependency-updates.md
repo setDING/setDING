@@ -98,6 +98,10 @@ Forces:
 - 2026-11-28: Accepted by the owner. Next: the owner installs the Renovate
   GitHub App; `renovate.json`, the pin test and `dependencies.md` follow in
   their own PR (#1251).
+- 2026-11-28: The owner installed the Renovate app; `renovate.json`, the pin
+  test (`tool/test_renovate_config.py`) and the section in `dependencies.md`
+  landed (#1251). The Google Play action carries its version as a comment so
+  Renovate can raise its commit pin.
 
 ## Open points
 
