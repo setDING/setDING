@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/song_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../settings/settings.dart';
-import '../render/song_header.dart';
 import '../render/song_view.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/docs_link.dart';
@@ -21,6 +20,11 @@ import 'line_number_gutter.dart';
 import 'section_backgrounds.dart';
 import 'selection_drag.dart';
 import 'song_details_dialog.dart';
+import 'song_editor_hints.dart';
+import 'song_editor_preview.dart';
+import 'song_editor_save_button.dart';
+
+export 'song_editor_hints.dart';
 
 const newSongTemplate = '''{title: }
 {artist: }
@@ -831,7 +835,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
         ),
       ],
     );
-    final preview = _Preview(song: _preview, onTap: _jumpToSource);
+    final preview = SongEditorPreview(song: _preview, onTap: _jumpToSource);
 
     return PopScope(
       canPop: !_dirty,
@@ -868,7 +872,11 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
                   page: DocsPage.editor,
                   topic: l10n.editorDocsTopic,
                 ),
-                _SaveButton(unsaved: _unsaved, wide: wide, onPressed: _save),
+                SongEditorSaveButton(
+                  unsaved: _unsaved,
+                  wide: wide,
+                  onPressed: _save,
+                ),
               ],
               bottom: wide
                   ? null
@@ -908,293 +916,6 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _Preview extends ConsumerWidget {
-  const _Preview({required this.song, required this.onTap});
-
-  final Song song;
-
-  /// A line or section was tapped: the editor shows its source.
-  final ValueChanged<SourceTap> onTap;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final (notation, fontSize, style, superscript) = ref.watch(
-      settingsProvider.select(
-        (s) => (s.notation, s.fontSize, s.chordStyle, s.chordSuperscript),
-      ),
-    );
-    final formatter = ChordFormatter.forSong(
-      song,
-      notation: notation,
-      style: style,
-      superscript: superscript,
-    );
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SongHeader(
-            title: song.title ?? AppLocalizations.of(context).untitled,
-            artist: song.artist,
-            song: song,
-            formatter: formatter,
-          ),
-          const SizedBox(height: 16),
-          SongBody(
-            song: song,
-            options: SongRenderOptions(
-              formatter: formatter,
-              fontSize: fontSize,
-              onElementTap: (tap) {
-                // On narrow screens, switch to the editor tab first.
-                DefaultTabController.maybeOf(context)?.index = 0;
-                onTap(tap);
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Hint above the editor that the song has CCLI bar lines that can be
-/// converted to grid sections (#481).
-class CcliGridHint extends StatelessWidget {
-  const CcliGridHint({
-    super.key,
-    required this.count,
-    required this.onConvert,
-    required this.onHide,
-  });
-
-  final int count;
-  final VoidCallback onConvert;
-  final VoidCallback onHide;
-
-  @override
-  Widget build(BuildContext context) => _ConvertHint(
-    icon: Icons.grid_on,
-    message: AppLocalizations.of(context).ccliGridsHint(count),
-    onConvert: onConvert,
-    onHide: onHide,
-  );
-}
-
-/// Hint above the editor that the song ends with the CCLI footer of
-/// SongSelect, which would be shown as lyrics (#785).
-class CcliFooterHint extends StatelessWidget {
-  const CcliFooterHint({
-    super.key,
-    required this.onRemove,
-    required this.onHide,
-  });
-
-  final VoidCallback onRemove;
-  final VoidCallback onHide;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return _ConvertHint(
-      icon: Icons.copyright,
-      message: l10n.ccliFooterHint,
-      action: l10n.remove,
-      onConvert: onRemove,
-      onHide: onHide,
-    );
-  }
-}
-
-/// Hint above the editor that section labels are in the short form
-/// `{start_of_verse: Verse 1}` and can be converted to the attribute form
-/// the ChordPro specification recommends (#672).
-class LegacyLabelHint extends StatelessWidget {
-  const LegacyLabelHint({
-    super.key,
-    required this.count,
-    required this.onConvert,
-    required this.onHide,
-  });
-
-  final int count;
-  final VoidCallback onConvert;
-  final VoidCallback onHide;
-
-  @override
-  Widget build(BuildContext context) => _ConvertHint(
-    icon: Icons.label_outline,
-    message: AppLocalizations.of(context).legacyLabelsHint(count),
-    onConvert: onConvert,
-    onHide: onHide,
-  );
-}
-
-/// Hint above the editor that sections are marked with comment headings
-/// such as `{comment: Verse 1}` (SongSelect) and can become section
-/// environments (#963).
-class CommentHeadingHint extends StatelessWidget {
-  const CommentHeadingHint({
-    super.key,
-    required this.count,
-    required this.onConvert,
-    required this.onHide,
-  });
-
-  final int count;
-  final VoidCallback onConvert;
-  final VoidCallback onHide;
-
-  @override
-  Widget build(BuildContext context) => _ConvertHint(
-    icon: Icons.view_agenda_outlined,
-    message: AppLocalizations.of(context).commentHeadingsHint(count),
-    onConvert: onConvert,
-    onHide: onHide,
-  );
-}
-
-/// Hint above the editor that the song has the SongSelect directives
-/// `{ccli}` and `{ccli_license}`, which the ChordPro specification does not
-/// define (#777): converting renames `{ccli}` to `{x_ccli}` and removes
-/// `{ccli_license}`, as the import does.
-class SongSelectDirectiveHint extends StatelessWidget {
-  const SongSelectDirectiveHint({
-    super.key,
-    required this.count,
-    required this.onConvert,
-    required this.onHide,
-  });
-
-  final int count;
-  final VoidCallback onConvert;
-  final VoidCallback onHide;
-
-  @override
-  Widget build(BuildContext context) => _ConvertHint(
-    icon: Icons.rule,
-    message: AppLocalizations.of(context).songSelectDirectivesHint(count),
-    onConvert: onConvert,
-    onHide: onHide,
-  );
-}
-
-/// A hint above the editor with a conversion and a button to hide it.
-class _ConvertHint extends StatelessWidget {
-  const _ConvertHint({
-    required this.icon,
-    required this.message,
-    this.action,
-    required this.onConvert,
-    required this.onHide,
-  });
-
-  final IconData icon;
-  final String message;
-
-  /// Label of the action button; "Convert" by default.
-  final String? action;
-  final VoidCallback onConvert;
-  final VoidCallback onHide;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: scheme.tertiaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
-        child: Row(
-          children: [
-            Icon(icon, size: 20, color: scheme.onTertiaryContainer),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                message,
-                style: TextStyle(color: scheme.onTertiaryContainer),
-              ),
-            ),
-            TextButton(
-              onPressed: onConvert,
-              child: Text(action ?? l10n.convert),
-            ),
-            IconButton(
-              tooltip: l10n.hideHint,
-              icon: const Icon(Icons.close),
-              color: scheme.onTertiaryContainer,
-              onPressed: onHide,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The save button in the app bar (#748): with a label on wide screens, a
-/// round icon button on narrow ones. Tonal while nothing changed, filled in
-/// the primary colour as soon as there are unsaved changes. Listens to
-/// [unsaved] itself, so a keystroke does not rebuild the whole editor.
-class _SaveButton extends StatelessWidget {
-  const _SaveButton({
-    required this.unsaved,
-    required this.wide,
-    required this.onPressed,
-  });
-
-  final ValueNotifier<bool> unsaved;
-  final bool wide;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return ValueListenableBuilder<bool>(
-      valueListenable: unsaved,
-      builder: (context, dirty, _) {
-        const icon = Icon(Icons.check);
-        if (!wide) {
-          return dirty
-              ? IconButton.filled(
-                  key: const ValueKey('editor-save'),
-                  tooltip: l10n.save,
-                  icon: icon,
-                  onPressed: onPressed,
-                )
-              : IconButton.filledTonal(
-                  key: const ValueKey('editor-save'),
-                  tooltip: l10n.save,
-                  icon: icon,
-                  onPressed: onPressed,
-                );
-        }
-        final label = Text(l10n.save);
-        return Padding(
-          padding: const EdgeInsets.only(right: 8),
-          child: Tooltip(
-            message: l10n.save,
-            child: dirty
-                ? FilledButton.icon(
-                    key: const ValueKey('editor-save'),
-                    onPressed: onPressed,
-                    icon: icon,
-                    label: label,
-                  )
-                : FilledButton.tonalIcon(
-                    key: const ValueKey('editor-save'),
-                    onPressed: onPressed,
-                    icon: icon,
-                    label: label,
-                  ),
-          ),
-        );
-      },
     );
   }
 }

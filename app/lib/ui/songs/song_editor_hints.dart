@@ -1,0 +1,177 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/generated/app_localizations.dart';
+
+/// Hint above the editor that the song has CCLI bar lines that can be
+/// converted to grid sections (#481).
+class CcliGridHint extends StatelessWidget {
+  const CcliGridHint({
+    super.key,
+    required this.count,
+    required this.onConvert,
+    required this.onHide,
+  });
+
+  final int count;
+  final VoidCallback onConvert;
+  final VoidCallback onHide;
+
+  @override
+  Widget build(BuildContext context) => _ConvertHint(
+    icon: Icons.grid_on,
+    message: AppLocalizations.of(context).ccliGridsHint(count),
+    onConvert: onConvert,
+    onHide: onHide,
+  );
+}
+
+/// Hint above the editor that the song ends with the CCLI footer of
+/// SongSelect, which would be shown as lyrics (#785).
+class CcliFooterHint extends StatelessWidget {
+  const CcliFooterHint({
+    super.key,
+    required this.onRemove,
+    required this.onHide,
+  });
+
+  final VoidCallback onRemove;
+  final VoidCallback onHide;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return _ConvertHint(
+      icon: Icons.copyright,
+      message: l10n.ccliFooterHint,
+      action: l10n.remove,
+      onConvert: onRemove,
+      onHide: onHide,
+    );
+  }
+}
+
+/// Hint above the editor that section labels are in the short form
+/// `{start_of_verse: Verse 1}` and can be converted to the attribute form
+/// the ChordPro specification recommends (#672).
+class LegacyLabelHint extends StatelessWidget {
+  const LegacyLabelHint({
+    super.key,
+    required this.count,
+    required this.onConvert,
+    required this.onHide,
+  });
+
+  final int count;
+  final VoidCallback onConvert;
+  final VoidCallback onHide;
+
+  @override
+  Widget build(BuildContext context) => _ConvertHint(
+    icon: Icons.label_outline,
+    message: AppLocalizations.of(context).legacyLabelsHint(count),
+    onConvert: onConvert,
+    onHide: onHide,
+  );
+}
+
+/// Hint above the editor that sections are marked with comment headings
+/// such as `{comment: Verse 1}` (SongSelect) and can become section
+/// environments (#963).
+class CommentHeadingHint extends StatelessWidget {
+  const CommentHeadingHint({
+    super.key,
+    required this.count,
+    required this.onConvert,
+    required this.onHide,
+  });
+
+  final int count;
+  final VoidCallback onConvert;
+  final VoidCallback onHide;
+
+  @override
+  Widget build(BuildContext context) => _ConvertHint(
+    icon: Icons.view_agenda_outlined,
+    message: AppLocalizations.of(context).commentHeadingsHint(count),
+    onConvert: onConvert,
+    onHide: onHide,
+  );
+}
+
+/// Hint above the editor that the song has the SongSelect directives
+/// `{ccli}` and `{ccli_license}`, which the ChordPro specification does not
+/// define (#777): converting renames `{ccli}` to `{x_ccli}` and removes
+/// `{ccli_license}`, as the import does.
+class SongSelectDirectiveHint extends StatelessWidget {
+  const SongSelectDirectiveHint({
+    super.key,
+    required this.count,
+    required this.onConvert,
+    required this.onHide,
+  });
+
+  final int count;
+  final VoidCallback onConvert;
+  final VoidCallback onHide;
+
+  @override
+  Widget build(BuildContext context) => _ConvertHint(
+    icon: Icons.rule,
+    message: AppLocalizations.of(context).songSelectDirectivesHint(count),
+    onConvert: onConvert,
+    onHide: onHide,
+  );
+}
+
+/// A hint above the editor with a conversion and a button to hide it.
+class _ConvertHint extends StatelessWidget {
+  const _ConvertHint({
+    required this.icon,
+    required this.message,
+    this.action,
+    required this.onConvert,
+    required this.onHide,
+  });
+
+  final IconData icon;
+  final String message;
+
+  /// Label of the action button; "Convert" by default.
+  final String? action;
+  final VoidCallback onConvert;
+  final VoidCallback onHide;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.tertiaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: scheme.onTertiaryContainer),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                message,
+                style: TextStyle(color: scheme.onTertiaryContainer),
+              ),
+            ),
+            TextButton(
+              onPressed: onConvert,
+              child: Text(action ?? l10n.convert),
+            ),
+            IconButton(
+              tooltip: l10n.hideHint,
+              icon: const Icon(Icons.close),
+              color: scheme.onTertiaryContainer,
+              onPressed: onHide,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
