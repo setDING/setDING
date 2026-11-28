@@ -464,6 +464,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      # Keyless cosign signature of SHA256SUMS (GitHub OIDC, #1305).
+      id-token: write
     steps:
       - name: Check out
         uses: actions/checkout@v7
@@ -473,6 +475,11 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@v4
+        with:
+          cosign-release: v3.1.6
 
       # Only tags with a suffix (v1.2.0-beta.1) become pre-releases: Obtainium
       # ignores pre-releases by default.
@@ -486,6 +493,11 @@ jobs:
           rm -f dist/*.aab
           cd dist
           sha256sum -- * > SHA256SUMS
+          # Keyless signature of the checksums (ADR-0063, #1305): it covers
+          # every asset through SHA256SUMS. Then the commands of the
+          # self-hosting docs must verify it.
+          cosign sign-blob --yes --bundle SHA256SUMS.sigstore.json SHA256SUMS
+          ../tool/server-dist/verify-sums.sh .
           prerelease=()
           [[ "$GITHUB_REF_NAME" == *-* ]] && prerelease=(--prerelease)
           gh release create "$GITHUB_REF_NAME" \

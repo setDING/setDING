@@ -18,16 +18,33 @@ setDING als systemd-Dienst ein, wie hier beschrieben. Die Befehle laufen als `ro
 
 ## Installieren
 
-1. Lade das Paket für deinen Prozessor (`amd64` oder `arm64`) und die Prüfsummen bei
-   den [Releases auf GitHub](https://github.com/setDING/setDING/releases/latest) und
+1. Lade das Paket für deinen Prozessor (`amd64` oder `arm64`) und die Prüfsummen mit
+   ihrer Signatur bei den
+   [Releases auf GitHub](https://github.com/setDING/setDING/releases/latest) und
    prüfe es:
 
    ```bash
-   v=0.22.0; a=amd64
+   v=0.24.0; a=amd64
    curl -fLO "https://github.com/setDING/setDING/releases/download/v$v/setding-server-$v-linux-$a.tar.gz"
    curl -fLO "https://github.com/setDING/setDING/releases/download/v$v/SHA256SUMS"
+   curl -fLO "https://github.com/setDING/setDING/releases/download/v$v/SHA256SUMS.sigstore.json"
+   ```
+
+   Die Prüfsummen sind ohne geheimen Schlüssel mit
+   [cosign](https://docs.sigstore.dev/cosign/) und Sigstore signiert. Die Signatur
+   bestätigt, dass sie vom Release-Workflow von setDING aus einem Versions-Tag
+   stammen. Prüfe mit cosign (Version 3 oder neuer) zuerst die Signatur, dann das
+   Paket:
+
+   ```bash title="cosign verify-blob"
+   cosign verify-blob SHA256SUMS --bundle SHA256SUMS.sigstore.json \
+     --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+     --certificate-identity-regexp '^https://github\.com/setDING/setDING/\.github/workflows/release\.yml@refs/tags/v[0-9]'
    sha256sum --ignore-missing -c SHA256SUMS
    ```
+
+   cosign meldet `Verified OK`, `sha256sum` danach `OK` für das Paket; sonst brechen
+   sie mit einem Fehler ab. Releases vor 0.24.0 haben keine Signatur.
 
 2. Lege einen eigenen Benutzer und die Verzeichnisse an, entpacke das Paket und lass
    `current` darauf zeigen:

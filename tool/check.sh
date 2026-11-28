@@ -62,6 +62,8 @@ job_tools() {
   python3 -m unittest -q test_renovate_config
   # Which server the make server-* targets work on (#1055).
   python3 -m unittest -q test_server_targets
+  # make server-release verifies the signed SHA256SUMS (#1305).
+  python3 -m unittest -q test_deploy_release
   # The systemd check of check-ops.sh ignores other units' problems (#1254).
   python3 -m unittest -q test_systemd_verify_filter
   # The test summary of the nightly CI run (#1249).
@@ -70,6 +72,7 @@ job_tools() {
   cd "$ROOT/tool/server-dist"
   python3 -m unittest -q test_doc_example
   python3 -m unittest -q test_verify_image
+  python3 -m unittest -q test_verify_sums
   python3 -m unittest -q test_previous_bundle
 }
 
