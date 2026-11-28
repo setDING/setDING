@@ -5,6 +5,7 @@ import 'package:chordpro/chordpro.dart'
 import 'package:setding/data/database.dart';
 import 'package:setding/data/marker_icons.dart';
 import 'package:setding/data/demo_song.dart';
+import 'package:setding/data/song_attachments.dart';
 import 'package:setding/settings/settings.dart';
 import 'package:setding/ui/live/live_screen.dart';
 import 'package:setding/ui/render/song_header.dart';

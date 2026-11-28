@@ -7,6 +7,7 @@ import 'dart:typed_data';
 
 import 'package:chordpro/chordpro.dart' show ChordView;
 import 'package:drift/drift.dart' show Value;
+import 'package:setding/data/song_attachments.dart';
 import 'package:setding/ui/render/abc_view.dart';
 import 'package:setding/data/arrangement_repository.dart';
 import 'package:setding/data/database.dart';

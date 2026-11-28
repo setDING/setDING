@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 import 'package:setding/data/marker_icons.dart';
 import 'package:setding/data/demo_song.dart';
+import 'package:setding/data/song_attachments.dart';
 import 'package:setding/ui/live/live_screen.dart';
 import 'package:setding/ui/live/set_progress_bar.dart';
 import 'package:setding/ui/settings_screen.dart';

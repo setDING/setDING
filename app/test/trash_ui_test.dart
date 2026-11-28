@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:setding/data/database.dart';
+import 'package:setding/data/song_attachments.dart';
 import 'package:setding/ui/trash/trash_screen.dart';
 
 import 'test_app.dart';

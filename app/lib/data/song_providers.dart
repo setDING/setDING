@@ -8,6 +8,9 @@ import 'song_repository.dart';
 import 'song_review.dart';
 import 'storage_providers.dart';
 
+// The attachment methods of the repository the providers hand out.
+export 'song_attachments.dart' show SongAttachments;
+
 /// Songs of one library. Operations on a single song (overlays, attachments,
 /// edits) use the song's own library, whichever repository is used.
 final librarySongRepositoryProvider = Provider.family<SongRepository, String>(

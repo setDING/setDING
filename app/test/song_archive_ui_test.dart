@@ -8,6 +8,7 @@ import 'package:setding/data/backup.dart';
 import 'package:setding/data/database.dart';
 import 'package:setding/data/import_export.dart';
 import 'package:setding/data/song_archive.dart';
+import 'package:setding/data/song_attachments.dart';
 import 'package:setding/ui/songs/import_dialog.dart';
 import 'package:setding/ui/songs/song_screen.dart';
 import 'package:setding/ui/songs/songs_screen.dart';
