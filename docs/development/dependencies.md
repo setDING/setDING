@@ -59,8 +59,7 @@ configuration is [`renovate.json`](../../renovate.json) in the repository root.
   `make upgrade`, with `pubspec.lock`), npm (`website/`), the GitHub Actions
   (a commit-pinned action keeps its pin with the version as a comment,
   `@<sha> # v1.2.3`) and the JDK of `setup-java` in `release.yml`, the server
-  image's `Dockerfile` (digest), the Node base of the CI image
-  (`tool/ci/Dockerfile`), the SBOM's Gradle plugin, `FLUTTER_VERSION` in the
+  image's `Dockerfile` (digest), the SBOM's Gradle plugin, `FLUTTER_VERSION` in the
   `Makefile` and the Caddy version of `tool/fetch-tool.sh`.
 - **By hand:** the pinned packages (`ignoreDeps`), `PB_VERSION` (pinned with
   the `pocketbase` package, ADR-0004), ShellCheck and geckodriver (their
@@ -69,8 +68,6 @@ configuration is [`renovate.json`](../../renovate.json) in the repository root.
   constraints. A file pattern in `renovate.json` only adds to Renovate's
   defaults; a file is excluded by a `packageRules` entry with
   `enabled: false`.
-- After a new Node in `tool/ci/Dockerfile`, rebuild the image (`make ci-image`):
-  its tag is `FLUTTER_VERSION`, so an existing image is not rebuilt by itself.
 - **Pins:** `ignoreDeps` must name exactly the packages with a `# Pinned …`
   line; `tool/test_renovate_config.py` (in `make check` whenever a
   `pubspec.yaml` or `renovate.json` changes) fails otherwise. Adding or
@@ -102,7 +99,7 @@ make upgrade         # upgrade-guard, pub upgrade in all packages, then the chec
 - other local worktrees (`.worktrees/`) whose branch or uncommitted changes
   touch a dependency file (a `pubspec.yaml` or `pubspec.lock`,
   `website/package.json` or its lock, the SBOM's Gradle plugin,
-  `tool/fetch-tool.sh`, the server image's or the CI image's `Dockerfile`),
+  `tool/fetch-tool.sh`, the server image's `Dockerfile`, the Linux release image's `linux.Dockerfile`),
 - open pull requests that change such a file,
 - open `agent:in-progress` issues whose title is about dependencies
   (deps, dependency, upgrade, bump).

@@ -1,11 +1,28 @@
 # Build environment for the Linux release (make release-linux, ADR-0019).
 #
-# Based on the CI image (tool/ci/Dockerfile: Debian bookworm, clang, Flutter), plus
-# the toolchain and libraries `flutter build linux` needs. Debian's glibc targets
-# the x86-64 baseline, so the release runs on any x86-64 CPU, independent of the
-# distribution and CPU of the machine that runs make. Built locally on demand.
-ARG CI_IMAGE
-FROM ${CI_IMAGE}
+# Debian bookworm (buildpack-deps: git, curl, xz, unzip, python3) with Flutter
+# at FLUTTER_VERSION, plus the toolchain and libraries `flutter build linux`
+# needs. Debian's glibc targets the x86-64 baseline, so the release runs on any
+# x86-64 CPU, independent of the distribution and CPU of the machine that runs
+# make. Built locally on demand, tagged with the Flutter version; Docker
+# rebuilds it when this file or FLUTTER_VERSION changes.
+FROM buildpack-deps:bookworm
+
+ARG FLUTTER_VERSION
+
+# Runners with user namespace remapping cannot chown extracted files.
+ENV TAR_OPTIONS=--no-same-owner \
+    FLUTTER_ROOT=/opt/flutter \
+    PATH=/opt/flutter/bin:/opt/flutter/bin/cache/dart-sdk/bin:$PATH
+
+RUN test -n "$FLUTTER_VERSION" \
+ && git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" \
+      https://github.com/flutter/flutter.git /opt/flutter \
+ && git config --system --add safe.directory '*' \
+ && flutter config --no-analytics --no-cli-animations \
+ && dart --disable-analytics \
+ && flutter precache --no-android --no-ios --no-web --linux \
+ && flutter --version
 
 RUN apt-get update -qq \
  && apt-get install -y -qq --no-install-recommends \

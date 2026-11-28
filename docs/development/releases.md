@@ -524,10 +524,10 @@ does the same; it needs pub.dev for the SBOMs' licences). It is built from the *
 
 ### Requirements
 
-Docker (`DOCKER=podman` works too). make first builds the Flutter base image
-`setding-ci:<flutter-version>` from `tool/ci/Dockerfile` if it is missing
-(`make ci-image` does that by hand), then a local image
-`setding-release-linux:<flutter-version>` with the Linux build dependencies and
+Docker (`DOCKER=podman` works too). make builds a local image
+`setding-release-linux:<flutter-version>` from `tool/release/linux.Dockerfile`
+(Debian bookworm with Flutter and the Linux build dependencies; Docker's cache
+reuses it until the file or `FLUTTER_VERSION` changes) and
 runs `flutter build linux --release` in it. Pub packages are cached in the Docker
 volume `setding-release-pub-cache`. CI runs the same target.
 
