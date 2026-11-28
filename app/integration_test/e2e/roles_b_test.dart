@@ -127,7 +127,8 @@ void main() {
 
     // 5. Offline, Ben (still set planner here) reorders the set. Meanwhile
     // Anna makes him a plain member: back online he can no longer plan
-    // sets, the server refuses his change and it stays on his device.
+    // sets, the server refuses his change, and his device undoes it and
+    // shows the server's order again (ADR-0004, #1260).
     expect(container.read(currentBandProvider).canManageSets, isTrue);
     await setOnline(tester, online: false);
     final items = (await tester.runAsync(() => sets.getItems(setId)))!;
@@ -148,9 +149,9 @@ void main() {
       timeout: const Duration(seconds: 60),
     );
     expect(await tester.runAsync(() => setOrder(db, setId)), [
-      ids[thirdSong],
       ids[otherSong],
-    ], reason: 'a refused change stays on the device (ADR-0004)');
+      ids[thirdSong],
+    ], reason: 'a refused change is undone on the device (ADR-0004)');
     await signal(tester, 'b-demoted');
 
     // 6. Removed from the band, Ben gets a notice and the band is gone
