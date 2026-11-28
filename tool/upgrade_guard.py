@@ -31,7 +31,7 @@ EXACT = {
     'tool/sbom/gradle/cyclonedx.init.gradle',
     'tool/fetch-tool.sh',
     'tool/server-dist/Dockerfile',
-    'tool/ci/Dockerfile',  # Node base, raised by Renovate (ADR-0071)
+    'tool/release/linux.Dockerfile',  # Flutter base and appimagetool pins
 }
 
 TITLE = re.compile(r'\b(deps|dependenc|upgrade|bump)', re.IGNORECASE)

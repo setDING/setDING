@@ -52,7 +52,7 @@ Forces:
 - **Covered:** `pub` (all four `pubspec.yaml`, with `pubspec.lock`), `npm`
   (`website/`), GitHub Actions (also commit-pinned ones, kept pinned with the
   version as a comment) and the JDK of `setup-java`, the server image's
-  `Dockerfile` (digest) and the Node base of the CI image (`tool/ci/Dockerfile`),
+  `Dockerfile` (digest),
   Gradle (the SBOM's CycloneDX plugin), and through custom regex managers
   `FLUTTER_VERSION` and the Caddy version of `tool/fetch-tool.sh`.
 - **Not covered, stay by hand:** the pinned packages (`jni`, `jni_flutter`,
@@ -130,6 +130,10 @@ Forces:
   changes whenever a library is released, so every gate run is soon stale) and
   Renovate only for what `check-deps.sh` does not cover (back to raising pub
   and npm by hand).
+- 2026-11-28: The CI image is folded into the Linux release image (#1300,
+  ADR-0019), so its Node base leaves the scope; the release image's base
+  `buildpack-deps:bookworm` carries no version (the Debian series is the glibc
+  baseline of ADR-0019 and changes by hand).
 
 ## Open points
 

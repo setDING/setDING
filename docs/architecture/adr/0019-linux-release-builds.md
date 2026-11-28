@@ -30,7 +30,7 @@ exist yet, and CI is manual-only during early development.
   from the **committed** state (`git archive HEAD`); uncommitted changes only cause a
   warning.
 - The build runs `flutter build linux --release` inside a **Debian container**
-  (`tool/release/linux.Dockerfile`, based on the Flutter image `tool/ci/Dockerfile`, plus CMake, Ninja, GTK 3,
+  (`tool/release/linux.Dockerfile`: Debian bookworm with Flutter at `FLUTTER_VERSION`, plus CMake, Ninja, GTK 3,
   libsecret and Debian's clang 19 as the compiler). Debian's glibc targets the x86-64 baseline and is older than rolling
   distributions, so the bundle runs on every x86-64 CPU and on current distributions.
 - **ISA check:** `tool/release/check-isa.sh` fails the release if any ELF file in the
@@ -73,11 +73,17 @@ exist yet, and CI is manual-only during early development.
 - 2026-11-18: The open point "Packaging (AppImage/Flatpak)" is taken up by ADR-0038
   (accepted, #503): the same container build also packs an AppImage that updates
   itself.
-
-## Open points
-
-- Flatpak and signing.
 - 2026-11-27: The release container compiles with Debian bookworm's clang 19 instead
   of its default clang 14, which cannot build the C++20 of flutter_zxing's native build
   hook (#1133); glibc and libstdc++ stay bookworm's, so the baseline is unchanged.
   `make release-gate` builds the Linux release (`make sbom`).
+- 2026-11-28: The separate base image `tool/ci/Dockerfile` (`setding-ci`, on
+  `node:…-bookworm`) is folded into `tool/release/linux.Dockerfile`, which now
+  starts from `buildpack-deps:bookworm` and installs Flutter itself (#1300). Node
+  was never used by the Linux build; `CI_IMAGE` and `make ci-image` are gone, and
+  Docker rebuilds the release image whenever the Dockerfile or `FLUTTER_VERSION`
+  changes. Owner decision.
+
+## Open points
+
+- Flatpak and signing.

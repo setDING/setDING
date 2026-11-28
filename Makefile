@@ -59,10 +59,8 @@ BETA_APK    := $(APP)/build/app/outputs/flutter-apk/app-$(BETA_MODE).apk
 BETA_COMMIT  = $(APK_COMMIT)$(shell git -C $(ROOT) diff --quiet HEAD 2>/dev/null || echo -dirty)
 
 # Flutter version used for development; CI reads it from here
-# (.github/workflows/ci.yml). CI_IMAGE (tool/ci/Dockerfile) is a local base image
-# with Flutter on Debian for the Linux release build, tagged with that version.
+# (.github/workflows/ci.yml), the Linux release image installs it.
 FLUTTER_VERSION ?= 3.50.0
-CI_IMAGE        ?= setding-ci:$(FLUTTER_VERSION)
 DOCKER          ?= docker
 
 # Linux release package (make release, ADR-0019), named after version and commit.
@@ -119,7 +117,7 @@ BACKEND_REGISTRATION ?= open
 # database and PDFs, XDG_DATA_HOME for the settings (shared_preferences).
 TEST_ENV := SETDING_DATA_DIR=$(DATA_DIR)/app XDG_DATA_HOME=$(DATA_DIR)/xdg
 
-.PHONY: help setup dev start build web web-serve site site-dev deps upgrade upgrade-guard apk android-install android-keystore android-upload-keystore release release-linux release-check sbom changelog reset data-dir backend check check-full release-gate rules-golden test codegen l10n coverage coverage-ratchet fuzz android-test web-test e2e perf screenshots branding examples doctor clean ci-image \
+.PHONY: help setup dev start build web web-serve site site-dev deps upgrade upgrade-guard apk android-install android-keystore android-upload-keystore release release-linux release-check sbom changelog reset data-dir backend check check-full release-gate rules-golden test codegen l10n coverage coverage-ratchet fuzz android-test web-test e2e perf screenshots branding examples doctor clean \
 	server-target server-bundle server-image server-install server-release server-site server-status server-logs server-backup server-fetch-backup server-founder-invite server-ssh
 
 help: ## Show this help
@@ -174,8 +172,7 @@ release-check:
 	@git -C $(ROOT) diff --quiet HEAD || echo "warning: uncommitted changes are not part of the release (built from commit $(APK_COMMIT))"
 
 release-linux: release-check ## Build the Linux release and its SBOMs in a container (app/build/setding-<version>-<commit>-linux-x64.tar.gz and .AppImage, each with .cdx.json)
-	@$(DOCKER) image inspect $(CI_IMAGE) >/dev/null 2>&1 || $(MAKE) ci-image
-	$(DOCKER) build -q --build-arg CI_IMAGE=$(CI_IMAGE) -t $(RELEASE_IMAGE) -f $(ROOT)/tool/release/linux.Dockerfile $(ROOT)/tool/release
+	$(DOCKER) build -q --build-arg FLUTTER_VERSION=$(FLUTTER_VERSION) -t $(RELEASE_IMAGE) -f $(ROOT)/tool/release/linux.Dockerfile $(ROOT)/tool/release
 	@mkdir -p $(APP)/build
 	git -C $(ROOT) archive $(RELEASE_COMMIT) | $(DOCKER) run --rm -i \
 		-v $(ROOT)/tool/release:/release:ro -v $(APP)/build:/out -v setding-release-pub-cache:/root/.pub-cache \
@@ -313,9 +310,6 @@ doctor: ## Show the state of the Flutter toolchain
 
 clean: ## Remove build output (keeps test data; see 'make reset')
 	cd $(APP) && $(FLUTTER) clean
-
-ci-image: ## Build the Flutter base image of the release build (tool/ci/Dockerfile)
-	$(DOCKER) build --build-arg FLUTTER_VERSION=$(FLUTTER_VERSION) -t $(CI_IMAGE) $(ROOT)/tool/ci
 
 server-target:
 	@test -z "$(SERVER)$(SITE_SERVER)" || { echo "SERVER and SITE_SERVER were renamed: set SERVER_PROD, SERVER_STAGING and SERVER_SITE in local.mk (docs/operations/server.md)"; exit 1; }
