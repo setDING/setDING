@@ -1,0 +1,328 @@
+import 'package:chordpro/chordpro.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../data/database.dart' show chordViewOf;
+import '../projection/projection_state.dart';
+import 'settings.dart';
+
+/// Which settings follow the person (synced with the account) and which
+/// stay on the device (ADR-0027): [AppSettings.scopes]. Every key of
+/// [encodeSettings] has a scope; a test checks that a new setting gets one.
+const settingSyncScopes = <String, SettingSyncScope>{
+  'language': SettingSyncScope.personal,
+  'notation': SettingSyncScope.personal,
+  'chordView': SettingSyncScope.personal,
+  // Written for older app versions, which only know Nashville numbers.
+  'nashville': SettingSyncScope.personal,
+  'numeralSpelling': SettingSyncScope.personal,
+  'nameFormat': SettingSyncScope.personal,
+  'chordStyle': SettingSyncScope.personal,
+  'chordSuperscript': SettingSyncScope.personal,
+  'displayMode': SettingSyncScope.personal,
+  'themeMode': SettingSyncScope.personal,
+  'accent': SettingSyncScope.personal,
+  'setProgress': SettingSyncScope.personal,
+  'chorusRepeat': SettingSyncScope.personal,
+  'instrument': SettingSyncScope.personal,
+  'bassStrings': SettingSyncScope.personal,
+  'userName': SettingSyncScope.personal,
+  'diagrams': SettingSyncScope.personal,
+  'columns': SettingSyncScope.device,
+  'pageTurn': SettingSyncScope.device,
+  'liveAppearance': SettingSyncScope.device,
+  'autoFit': SettingSyncScope.device,
+  'fontSize': SettingSyncScope.device,
+  'serverUrl': SettingSyncScope.device,
+  'syncMode': SettingSyncScope.device,
+  // Beat and click (ADR-0026): how the person likes to play; the volume
+  // and the audio delay depend on the device and its headphones.
+  'beatDisplay': SettingSyncScope.personal,
+  'edgeFlash': SettingSyncScope.personal,
+  'click': SettingSyncScope.personal,
+  'clickStart': SettingSyncScope.personal,
+  'clickDuration': SettingSyncScope.personal,
+  'clickInBackground': SettingSyncScope.personal,
+  'countInBars': SettingSyncScope.personal,
+  'clickAccent': SettingSyncScope.personal,
+  'clickSound': SettingSyncScope.personal,
+  'clickSubdivision': SettingSyncScope.personal,
+  'songMap': SettingSyncScope.personal,
+  'clickVolume': SettingSyncScope.device,
+  'audioLatencyMs': SettingSyncScope.device,
+  // Freehand annotations (ADR-0032): whether to see them follows the
+  // person; drawing with a finger depends on the device having a stylus.
+  'showAnnotations': SettingSyncScope.personal,
+  'annotationFinger': SettingSyncScope.device,
+  // Space for the beat (#969): depends on the keyboard of the device.
+  'spaceStartsBeat': SettingSyncScope.device,
+  // Set or song map on a phone in drummer mode (#952).
+  'drumPanelView': SettingSyncScope.device,
+  // Parts outside the sequence (ADR-0007): a reading habit of the person.
+  'showOutsideSequence': SettingSyncScope.personal,
+  // Written-out repeated choruses (#955): a reading habit of the person.
+  'repeatedChorusOnce': SettingSyncScope.personal,
+  // Song display styles (ADR-0033): a reading habit of the person.
+  'songDisplay': SettingSyncScope.personal,
+  'editorTypingAids': SettingSyncScope.personal,
+  // Developer mode (#559): a choice of the person, on every device.
+  'developerMode': SettingSyncScope.personal,
+  // MIDI (ADR-0039): the keyboard on the stage is connected to this
+  // device.
+  'midiEnabled': SettingSyncScope.device,
+  // The local library is on this device only (ADR-0054).
+  'showLocalLibrary': SettingSyncScope.device,
+  // Opening a song after the import (#1027): a habit of the person.
+  'openAfterImport': SettingSyncScope.personal,
+  'midiOutputName': SettingSyncScope.device,
+  'midiProfile': SettingSyncScope.device,
+  'midiChannel': SettingSyncScope.device,
+  'midiPreview': SettingSyncScope.device,
+  'midiTakeOver': SettingSyncScope.device,
+  // The lyrics projection (ADR-0068): the projector of the place.
+  'projectionTheme': SettingSyncScope.device,
+  'projectionFont': SettingSyncScope.device,
+  'projectionAlign': SettingSyncScope.device,
+  'projectionLines': SettingSyncScope.device,
+  'projectionCopyright': SettingSyncScope.device,
+  'projectionMarkersAsText': SettingSyncScope.device,
+  'projectionSecondLanguage': SettingSyncScope.device,
+  'projectionPreview': SettingSyncScope.device,
+  'projectionTurnsSlides': SettingSyncScope.device,
+  'projectionShowLabel': SettingSyncScope.device,
+};
+
+/// [AppSettings.toJson]: the settings as JSON values (enums by name), keyed
+/// as stored.
+Map<String, Object> encodeSettings(AppSettings s) => s._encode();
+
+extension on AppSettings {
+  Map<String, Object> _encode() => {
+    'language': language.name,
+    'notation': notation.name,
+    'chordView': chordView.name,
+    'nashville': chordView.isDegrees,
+    'numeralSpelling': numeralSpelling.name,
+    'nameFormat': nameFormat.name,
+    'chordStyle': chordStyle.name,
+    'chordSuperscript': chordSuperscript,
+    'displayMode': displayMode.name,
+    'themeMode': themeMode.name,
+    'accent': accent.name,
+    'columns': columns.name,
+    'pageTurn': pageTurn.name,
+    'liveAppearance': liveAppearance.name,
+    'autoFit': autoFit,
+    'setProgress': setProgress,
+    'chorusRepeat': chorusRepeat.name,
+    'instrument': instrument,
+    'bassStrings': bassStrings,
+    'userName': userName,
+    'diagrams': diagrams.name,
+    'fontSize': fontSize,
+    'serverUrl': serverUrl,
+    'syncMode': syncMode.name,
+    // Unset choices that follow the instrument are left out.
+    'beatDisplay': ?beatDisplay,
+    'edgeFlash': ?edgeFlash,
+    'click': ?click,
+    'clickStart': ?clickStart?.name,
+    'clickDuration': clickDuration.name,
+    'clickInBackground': clickInBackground.name,
+    'countInBars': countInBars,
+    'clickVolume': clickVolume,
+    'clickAccent': clickAccent,
+    'clickSound': clickSound.name,
+    'clickSubdivision': clickSubdivision.name,
+    'audioLatencyMs': audioLatencyMs,
+    'songMap': ?this.songMap,
+    'showAnnotations': showAnnotations,
+    'showOutsideSequence': showOutsideSequence,
+    'repeatedChorusOnce': repeatedChorusOnce,
+    'annotationFinger': annotationFinger,
+    'spaceStartsBeat': spaceStartsBeat,
+    'drumPanelView': drumPanelView.name,
+    'songDisplay': songDisplay.toJsonString(),
+    'editorTypingAids': editorTypingAids,
+    'developerMode': developerMode,
+    'midiEnabled': midiEnabled,
+    'showLocalLibrary': showLocalLibrary,
+    'openAfterImport': openAfterImport,
+    'midiOutputName': midiOutputName,
+    'midiProfile': midiProfile.name,
+    'midiChannel': midiChannel,
+    'midiPreview': midiPreview,
+    'midiTakeOver': midiTakeOver,
+    'projectionTheme': projectionTheme.name,
+    'projectionFont': projectionFont.name,
+    'projectionAlign': projectionAlign.name,
+    'projectionLines': projectionLines,
+    'projectionCopyright': projectionCopyright.name,
+    'projectionMarkersAsText': projectionMarkersAsText,
+    'projectionSecondLanguage': projectionSecondLanguage,
+    'projectionPreview': projectionPreview,
+    'projectionTurnsSlides': projectionTurnsSlides,
+    'projectionShowLabel': projectionShowLabel,
+  };
+}
+
+/// [AppSettings.fromJson]: settings from JSON values; a missing key, a value
+/// of the wrong type or an unknown value (e.g. from a newer app version) gives
+/// the default.
+AppSettings decodeSettings(Map<String, Object?> json) {
+  T pick<T extends Enum>(List<T> values, String key, T fallback) {
+    final name = json[key];
+    return values.firstWhere((v) => v.name == name, orElse: () => fallback);
+  }
+
+  bool flag(String key, bool fallback) => switch (json[key]) {
+    final bool b => b,
+    _ => fallback,
+  };
+  String text(String key, String fallback) => switch (json[key]) {
+    final String v => v,
+    _ => fallback,
+  };
+  bool? maybe(String key) => switch (json[key]) {
+    final bool b => b,
+    _ => null,
+  };
+  T? pickOrNull<T extends Enum>(List<T> values, String key) {
+    for (final v in values) {
+      if (v.name == json[key]) return v;
+    }
+    return null;
+  }
+
+  num? number(String key) => switch (json[key]) {
+    final num v => v,
+    _ => null,
+  };
+
+  const d = AppSettings();
+  return AppSettings(
+    language: pick(LanguageMode.values, 'language', d.language),
+    notation: pick(ChordNotation.values, 'notation', d.notation),
+    chordView: chordViewOf(json['chordView'], json['nashville']) ?? d.chordView,
+    numeralSpelling: pick(
+      NumeralSpelling.values,
+      'numeralSpelling',
+      d.numeralSpelling,
+    ),
+    nameFormat: pick(NameFormat.values, 'nameFormat', d.nameFormat),
+    chordStyle: pick(ChordStyle.values, 'chordStyle', d.chordStyle),
+    chordSuperscript: flag('chordSuperscript', d.chordSuperscript),
+    displayMode: pick(DisplayMode.values, 'displayMode', d.displayMode),
+    themeMode: pick(ThemeMode.values, 'themeMode', d.themeMode),
+    accent: pick(AccentColor.values, 'accent', d.accent),
+    columns: pick(ColumnMode.values, 'columns', d.columns),
+    pageTurn: pick(PageTurnMode.values, 'pageTurn', d.pageTurn),
+    liveAppearance: pick(
+      LiveAppearance.values,
+      'liveAppearance',
+      d.liveAppearance,
+    ),
+    autoFit: flag('autoFit', d.autoFit),
+    setProgress: flag('setProgress', d.setProgress),
+    chorusRepeat: pick(ChorusRepeat.values, 'chorusRepeat', d.chorusRepeat),
+    instrument: text('instrument', d.instrument),
+    bassStrings: switch (json['bassStrings']) {
+      final int v when AppSettings.bassStringCounts.contains(v) => v,
+      _ => d.bassStrings,
+    },
+    userName: text('userName', d.userName),
+    diagrams: pick(DiagramsPosition.values, 'diagrams', d.diagrams),
+    serverUrl: text('serverUrl', d.serverUrl),
+    syncMode: pick(SyncMode.values, 'syncMode', d.syncMode),
+    fontSize: switch (json['fontSize']) {
+      final num v => v.toDouble().clamp(
+        AppSettings.minFontSize,
+        AppSettings.maxFontSize,
+      ),
+      _ => d.fontSize,
+    },
+    beatDisplay: maybe('beatDisplay'),
+    edgeFlash: maybe('edgeFlash'),
+    click: maybe('click'),
+    clickStart: pickOrNull(ClickStart.values, 'clickStart'),
+    clickDuration: pick(ClickDuration.values, 'clickDuration', d.clickDuration),
+    clickInBackground: pick(
+      ClickInBackground.values,
+      'clickInBackground',
+      d.clickInBackground,
+    ),
+    countInBars: (number('countInBars')?.toInt() ?? d.countInBars).clamp(0, 2),
+    clickVolume: (number('clickVolume')?.toDouble() ?? d.clickVolume).clamp(
+      0.0,
+      1.0,
+    ),
+    clickAccent: flag('clickAccent', d.clickAccent),
+    clickSound: pick(ClickSound.values, 'clickSound', d.clickSound),
+    // A boolean before #698: on meant eighths.
+    clickSubdivision: switch (json['clickSubdivision']) {
+      true => Subdivision.eighths,
+      false => Subdivision.off,
+      _ => pick(Subdivision.values, 'clickSubdivision', d.clickSubdivision),
+    },
+    audioLatencyMs: (number('audioLatencyMs')?.toInt() ?? d.audioLatencyMs)
+        .clamp(0, AppSettings.maxAudioLatencyMs),
+    songMap: maybe('songMap'),
+    showAnnotations: flag('showAnnotations', d.showAnnotations),
+    showOutsideSequence: flag('showOutsideSequence', d.showOutsideSequence),
+    repeatedChorusOnce: flag('repeatedChorusOnce', d.repeatedChorusOnce),
+    annotationFinger: flag('annotationFinger', d.annotationFinger),
+    spaceStartsBeat: flag('spaceStartsBeat', d.spaceStartsBeat),
+    drumPanelView: pick(DrumPanelView.values, 'drumPanelView', d.drumPanelView),
+    editorTypingAids: flag('editorTypingAids', d.editorTypingAids),
+    developerMode: flag('developerMode', d.developerMode),
+    midiEnabled: flag('midiEnabled', d.midiEnabled),
+    showLocalLibrary: flag('showLocalLibrary', d.showLocalLibrary),
+    openAfterImport: flag('openAfterImport', d.openAfterImport),
+    midiOutputName: text('midiOutputName', d.midiOutputName),
+    midiProfile: pick(MidiProfileKind.values, 'midiProfile', d.midiProfile),
+    midiChannel: (number('midiChannel')?.toInt() ?? d.midiChannel).clamp(1, 16),
+    midiPreview: flag('midiPreview', d.midiPreview),
+    projectionTheme: pick(
+      ProjectionTheme.values,
+      'projectionTheme',
+      d.projectionTheme,
+    ),
+    projectionFont: pick(
+      ProjectionFont.values,
+      'projectionFont',
+      d.projectionFont,
+    ),
+    projectionAlign: pick(
+      ProjectionAlign.values,
+      'projectionAlign',
+      d.projectionAlign,
+    ),
+    projectionLines: switch (number('projectionLines')?.toInt()) {
+      final int v when projectionLineChoices.contains(v) => v,
+      _ => d.projectionLines,
+    },
+    projectionCopyright: pick(
+      ProjectionCopyright.values,
+      'projectionCopyright',
+      d.projectionCopyright,
+    ),
+    projectionMarkersAsText: flag(
+      'projectionMarkersAsText',
+      d.projectionMarkersAsText,
+    ),
+    projectionSecondLanguage: text(
+      'projectionSecondLanguage',
+      d.projectionSecondLanguage,
+    ),
+    projectionPreview: flag('projectionPreview', d.projectionPreview),
+    projectionTurnsSlides: flag(
+      'projectionTurnsSlides',
+      d.projectionTurnsSlides,
+    ),
+    projectionShowLabel: flag('projectionShowLabel', d.projectionShowLabel),
+    midiTakeOver: flag('midiTakeOver', d.midiTakeOver),
+    songDisplay: switch (json['songDisplay']) {
+      final String v => SongDisplay.fromJsonString(v),
+      _ => d.songDisplay,
+    },
+  );
+}
