@@ -52,6 +52,7 @@ RULES = [
     # The app's tests use the server's PocketBase harness and schema.
     ('server/', ['server', 'app-static', 'app-tests']),
     # Website server, backup and deploy files: ops checks, server tests.
+    ('tool/server/deploy.sh', ['ops', 'server', 'tools']),
     ('tool/server/', ['ops', 'server']),
     # Server bundle (ADR-0063): build script and example unit, tested by
     # server/test/bundle_test.dart.
@@ -59,6 +60,8 @@ RULES = [
     ('tool/server-dist/test_previous_bundle.py', ['tools']),
     ('tool/server-dist/test_verify_image.py', ['tools']),
     ('tool/server-dist/verify-image.sh', ['ops', 'tools']),
+    ('tool/server-dist/test_verify_sums.py', ['tools']),
+    ('tool/server-dist/verify-sums.sh', ['ops', 'tools']),
     ('tool/server-dist/previous-bundle.sh', ['ops', 'server', 'tools']),
     ('tool/server-dist/doc-example.py', ['ops', 'server', 'tools']),
     ('tool/server-dist/', ['ops', 'server']),
@@ -80,6 +83,7 @@ RULES = [
     ('tool/upgrade_guard.py', ['tools']),
     ('tool/test_upgrade_guard.py', ['tools']),
     ('tool/test_server_targets.py', ['tools']),
+    ('tool/test_deploy_release.py', ['tools']),
     ('tool/systemd_verify_filter.py', ['ops', 'tools']),
     ('tool/test_systemd_verify_filter.py', ['tools']),
     # Renovate (ADR-0071): its ignoreDeps must equal the pubspecs' pins.

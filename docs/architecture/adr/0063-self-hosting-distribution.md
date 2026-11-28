@@ -59,6 +59,11 @@ setding-server-X.Y.Z/
   LICENSES/         licence notices of PocketBase and the bundled parts
 ```
 
+`SHA256SUMS` (it covers every release asset) is signed with **cosign keyless**
+by the release workflow (`SHA256SUMS.sigstore.json`, the same identity as the
+image); the self-hosting docs show how to verify it, and the release workflow and
+`make server-release` run that command.
+
 The bundle runs as it is: `./pocketbase serve --http=127.0.0.1:8090` creates
 `pb_data/` next to it. Its version is the app version, so "server X.Y.Z goes with
 app X.Y.Z" is always true. It is the single source for every way of running the
@@ -319,8 +324,14 @@ web client excepted).
   chose cosign only, without an additional build provenance attestation. This
   resolves the image half of the open point; signing the bundles stays open.
 
+- 2026-11-28: Bundle signature (#1305): the `publish` job signs `SHA256SUMS`
+  with cosign keyless (`sign-blob`, `SHA256SUMS.sigstore.json` as a release asset)
+  and runs the `cosign verify-blob` and `sha256sum` commands of the page *Without
+  Docker* before the GitHub Release is created; one signature covers every asset
+  (owner: `SHA256SUMS` only, not each bundle). `make server-release` verifies it
+  and requires cosign (owner); releases before 0.24.0 have no signature. This
+  resolves the open point of signing the image and the bundles.
+
 ## Open points
 
-- Signing the server bundles themselves (e.g. cosign `sign-blob`); their SBOMs and
-  `SHA256SUMS` exist (#1062), the image is signed (#1301).
 - Off-host backup copies for the owner's production VPS.

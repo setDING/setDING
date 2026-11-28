@@ -94,6 +94,10 @@ class SelectTest(unittest.TestCase):
     def test_image_verification_runs_its_tests(self):
         self.assertEqual(
             jobs('tool/server-dist/verify-image.sh'), ['ops', 'tools'])
+        self.assertEqual(
+            jobs('tool/server-dist/verify-sums.sh'), ['ops', 'tools'])
+        self.assertEqual(
+            jobs('tool/server/deploy.sh'), ['server', 'ops', 'tools'])
 
     def test_prefix_needs_a_separator(self):
         # tool/sbom matches tool/sbom/… and tool/sbom.sh, not tool/sbomx.
