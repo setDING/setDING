@@ -49,7 +49,7 @@ minimum line coverage of the areas where an untested change hurts most:
 |---|---|
 | `sync` | `app/lib/sync/` |
 | `permissions` | `app/lib/data/band_view.dart` (the client's permission checks) |
-| `import/backup` | `app/lib/data/backup.dart`, `zip_reader.dart`, `import_export.dart` (ChordPro and ZIP import) |
+| `import/backup` | `app/lib/data/backup.dart`, `backup_import.dart`, `backup_manifest.dart`, `backup_types.dart`, `zip_reader.dart`, `import_export.dart` (ChordPro and ZIP import) |
 | `chordpro` | `packages/chordpro/lib/` |
 
 [`tool/coverage/ratchet.py`](../../tool/coverage/ratchet.py) reads the lcov

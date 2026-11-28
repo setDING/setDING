@@ -14,6 +14,9 @@ import 'song_archive.dart';
 import 'song_providers.dart';
 import 'storage_providers.dart';
 
+// The import methods of the backup service the providers hand out.
+export 'backup_import.dart' show BackupImport;
+
 /// Backup archive of a library (ADR-0043).
 final backupServiceProvider = Provider<BackupService>(
   (ref) => BackupService(
