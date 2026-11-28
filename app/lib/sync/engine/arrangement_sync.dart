@@ -72,7 +72,19 @@ class ArrangementSync {
         final local = locals[a.songId];
         if (local != null && a.revision <= local.revision) continue;
         // Last writer wins: a pending local change is pushed afterwards.
-        if (dirty.contains(arrangementRecordId(bandId, a.songId))) continue;
+        if (dirty.contains(arrangementRecordId(bandId, a.songId))) {
+          if (local != null && local.revision == 0) {
+            // On the server already (another device, or a create whose
+            // answer got lost): the change is pushed on top of it as a
+            // change, so a refusal brings the server's version back instead
+            // of removing the arrangement here (#1267).
+            await (db.update(db.bandArrangements)..where(
+                  (x) => x.bandId.equals(bandId) & x.songId.equals(a.songId),
+                ))
+                .write(BandArrangementsCompanion(revision: Value(a.revision)));
+          }
+          continue;
+        }
         if (!songs.contains(a.songId)) continue; // the song is not here
         if (ChangeRecorder.records(a.updatedBy, logChangesFor) &&
             !quiet.contains(arrangementRecordId(bandId, a.songId))) {

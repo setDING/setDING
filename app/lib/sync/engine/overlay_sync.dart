@@ -85,7 +85,19 @@ class OverlaySync {
         final local = locals[o.songId];
         if (local != null && o.revision <= local.revision) continue;
         // Last writer wins: a pending local change is pushed afterwards.
-        if (dirty.contains(overlayRecordId(userId, o.songId))) continue;
+        if (dirty.contains(overlayRecordId(userId, o.songId))) {
+          if (local != null && local.revision == 0) {
+            // On the server already (another device of the person, or a
+            // create whose answer got lost): the change is pushed on top of
+            // it as a change, so a refusal brings the server's version back
+            // instead of removing the adjustment here (#1267).
+            await (db.update(db.personalOverlays)..where(
+                  (x) => x.ownerId.equals(userId) & x.songId.equals(o.songId),
+                ))
+                .write(PersonalOverlaysCompanion(revision: Value(o.revision)));
+          }
+          continue;
+        }
         if (o.deleted) {
           await (db.delete(db.personalOverlays)..where(
                 (x) => x.ownerId.equals(userId) & x.songId.equals(o.songId),
