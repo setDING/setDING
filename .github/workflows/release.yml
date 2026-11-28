@@ -122,7 +122,7 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
 
       # Caches the Gradle distribution, dependencies and build cache. GitHub scopes
       # caches by ref: a tag build can only restore caches written on main, so the

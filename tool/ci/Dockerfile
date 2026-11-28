@@ -7,7 +7,7 @@
 #
 # Built locally with `make ci-image` (also done by `make release` when missing);
 # the tag is FLUTTER_VERSION from the Makefile.
-FROM node:22-bookworm
+FROM node:26-bookworm
 
 ARG FLUTTER_VERSION
 

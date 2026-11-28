@@ -51,12 +51,15 @@ Forces:
   they may need code changes.
 - **Covered:** `pub` (all four `pubspec.yaml`, with `pubspec.lock`), `npm`
   (`website/`), GitHub Actions (also commit-pinned ones, kept pinned with the
-  version as a comment), the server image's `Dockerfile` (digest), Gradle (the
-  SBOM's CycloneDX plugin), and through custom regex managers `FLUTTER_VERSION`
-  and the Caddy version of `tool/fetch-tool.sh`.
+  version as a comment) and the JDK of `setup-java`, the server image's
+  `Dockerfile` (digest) and the Node base of the CI image (`tool/ci/Dockerfile`),
+  Gradle (the SBOM's CycloneDX plugin), and through custom regex managers
+  `FLUTTER_VERSION` and the Caddy version of `tool/fetch-tool.sh`.
 - **Not covered, stay by hand:** the pinned packages (`jni`, `jni_flutter`,
   `pocketbase`; `ignoreDeps` in `renovate.json`), `PB_VERSION` (pinned with the
-  `pocketbase` package, ADR-0004), ShellCheck and geckodriver (checksums).
+  `pocketbase` package, ADR-0004), ShellCheck and geckodriver (checksums),
+  the Android build files in `app/android/` (Android Gradle plugin, Kotlin;
+  they follow Flutter) and the SDK constraints of the pubspecs.
   A test keeps the `ignoreDeps` list equal to the `# Pinned` lines of the
   pubspecs, so a new pin cannot be forgotten in one of the two.
 - **Dependency Dashboard** issue on (Renovate's overview of pending and
@@ -102,6 +105,12 @@ Forces:
   test (`tool/test_renovate_config.py`) and the section in `dependencies.md`
   landed (#1251). The Google Play action carries its version as a comment so
   Renovate can raise its commit pin.
+- 2026-11-28: After the first Dependency Dashboard (#1296, #1297):
+  `managerFilePatterns` only add to Renovate's defaults, so `app/android/` and
+  the pubspec SDK constraints are now excluded by `packageRules`; the JDK of
+  `setup-java` and the CI image's Node join the scope (raised to JDK 25 and
+  Node 26 in the same PR; the Android bytecode target stays at 17); every
+  update is typed `chore(deps)` (`config:recommended` typed some `fix`).
 
 ## Open points
 

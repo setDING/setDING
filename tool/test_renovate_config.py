@@ -59,6 +59,24 @@ class RenovateConfigTest(unittest.TestCase):
         self.assertIn('group:allNonMajor', config['extends'])
         self.assertEqual(config['schedule'], ['before 6am on monday'])
 
+    def rules(self, **match):
+        return [r for r in load_config()['packageRules']
+                if all(r.get(k) == v for k, v in match.items())]
+
+    def test_every_update_is_a_chore(self):
+        # config:recommended types some updates as fix(deps) (#1297).
+        rule, = self.rules(matchPackageNames=['*'])
+        self.assertEqual((rule['semanticCommitType'], rule['semanticCommitScope']),
+                         ('chore', 'deps'))
+
+    def test_android_build_files_and_sdk_constraints_stay_out(self):
+        # managerFilePatterns add to Renovate's defaults, so the Android build
+        # files are excluded by a rule (#1297).
+        self.assertEqual(len(self.rules(matchFileNames=['app/android/**'],
+                                        enabled=False)), 1)
+        rule, = self.rules(matchManagers=['pub'], enabled=False)
+        self.assertEqual(set(rule['matchPackageNames']), {'dart', 'flutter'})
+
     def test_custom_managers_match(self):
         """The regex managers still find FLUTTER_VERSION and CADDY_VERSION."""
         for manager in load_config()['customManagers']:
