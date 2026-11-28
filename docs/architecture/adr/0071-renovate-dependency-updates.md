@@ -1,6 +1,6 @@
 # ADR-0071: Renovate for dependency updates
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-28
 
 ## Context
@@ -95,6 +95,9 @@ Forces:
 
 - 2026-11-28: Proposed (#1251) after the owner asked for a bot for version
   upgrades and chose Renovate over Dependabot.
+- 2026-11-28: Accepted by the owner. Next: the owner installs the Renovate
+  GitHub App; `renovate.json`, the pin test and `dependencies.md` follow in
+  their own PR (#1251).
 
 ## Open points
 
