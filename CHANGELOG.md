@@ -8,6 +8,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.24.0-beta.2] - 2026-11-28
+
+Pre-release to try image attachments, the storage limit per organization, many sync fixes and the new release signatures before the final 0.24.0 (installed with Obtainium with *Include prereleases*; not on Google Play).
+
+### Added
+
+- **Images in songs:** `{image}` attachments are uploaded and synced like PDFs; the web client loads them on demand ([#1235](https://github.com/setDING/setDING/pull/1235), [#1236](https://github.com/setDING/setDING/pull/1236), [#1237](https://github.com/setDING/setDING/pull/1237))
+- **Storage limit per organization** (ADR-0070): an organization may keep up to 25 MB of PDFs and images on the server (`SETDING_ORG_STORAGE_LIMIT_MB` for self-hosters). The app shows the size limit and the storage used, names a full storage and uploads again once there is room, and names the PDFs an import skipped for their size ([#1230](https://github.com/setDING/setDING/pull/1230), [#1231](https://github.com/setDING/setDING/pull/1231), [#1232](https://github.com/setDING/setDING/pull/1232), [#1234](https://github.com/setDING/setDING/pull/1234))
+- A single deleted PDF can be purged from the trash at once ([#1233](https://github.com/setDING/setDING/pull/1233))
+- A warning before you use plain `http` for a public server ([#1209](https://github.com/setDING/setDING/pull/1209))
+- Security headers for the web client and the landing page ([#1210](https://github.com/setDING/setDING/pull/1210))
+- **Signed releases:** the server image and the release's `SHA256SUMS` are signed with cosign; the self-hosting pages show how to verify them ([#1304](https://github.com/setDING/setDING/pull/1304), [#1306](https://github.com/setDING/setDING/pull/1306))
+
+### Changed
+
+- Updated libraries ([#1239](https://github.com/setDING/setDING/pull/1239), [#1274](https://github.com/setDING/setDING/pull/1274), [#1299](https://github.com/setDING/setDING/pull/1299))
+
+### Fixed
+
+- Changes the server refuses are no longer lost or sent again and again: refused song, set and adjustment changes are undone with a message, a refused new song stays in the local library, refused reports, contacts, arrangements, annotations, settings and attachment changes are handled, and a new entry that failed with a server error is kept and sent again ([#1228](https://github.com/setDING/setDING/pull/1228), [#1238](https://github.com/setDING/setDING/pull/1238), [#1262](https://github.com/setDING/setDING/pull/1262), [#1265](https://github.com/setDING/setDING/pull/1265), [#1270](https://github.com/setDING/setDING/pull/1270), [#1271](https://github.com/setDING/setDING/pull/1271), [#1272](https://github.com/setDING/setDING/pull/1272))
+- A set keeps its item when the song is deleted on another device; attachments the server no longer shows disappear from the device; song reports are loaded again when your role changes; and further sync differences between devices found by a long test are fixed ([#1207](https://github.com/setDING/setDING/pull/1207), [#1256](https://github.com/setDING/setDING/pull/1256), [#1266](https://github.com/setDING/setDING/pull/1266), [#1275](https://github.com/setDING/setDING/pull/1275))
+- Server: invitations are revoked when their creator loses the right to invite; the invitation key is used at its full length and no tokens appear in the request log; the unused avatar field is gone and the e-mail visibility of users is locked ([#1205](https://github.com/setDING/setDING/pull/1205), [#1208](https://github.com/setDING/setDING/pull/1208), [#1215](https://github.com/setDING/setDING/pull/1215))
+- Self-hosting: the trusted proxy header is set with `SETDING_TRUSTED_PROXY_HEADER`, so the rate limits work behind a reverse proxy ([#1206](https://github.com/setDING/setDING/pull/1206))
+
 ## [0.24.0-beta.1] - 2026-11-27
 
 Pre-release to try the lyrics projection on devices before the final 0.24.0 (installed with Obtainium with *Include prereleases*; not on Google Play).
@@ -525,6 +549,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.24.0-beta.2]: https://github.com/setDING/setDING/compare/v0.24.0-beta.1...v0.24.0-beta.2
 [0.24.0-beta.1]: https://github.com/setDING/setDING/compare/v0.23.1...v0.24.0-beta.1
 [0.23.1]: https://github.com/setDING/setDING/compare/v0.22.1...v0.23.1
 [0.23.0]: https://github.com/setDING/setDING/compare/v0.22.1...v0.23.0
