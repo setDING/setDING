@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
@@ -7,47 +6,24 @@ import 'package:http_parser/http_parser.dart';
 import 'package:pocketbase/pocketbase.dart';
 
 import '../data/attachment_storage.dart' show attachmentMimeType;
-import '../midi/midi_message.dart';
-import '../platform/http_client.dart';
 import '../platform/network_error.dart';
-import 'session_store.dart';
-import 'sync_backend.dart';
 import '../util/log.dart';
+import 'pocketbase_errors.dart';
+import 'pocketbase_records.dart' as from;
+import 'pocketbase_session.dart';
+import 'sync_backend.dart';
 
 const _log = Log('backend');
 
 /// [SyncBackend] on PocketBase (ADR-0004, ADR-0015).
-class PocketBaseBackend implements SyncBackend {
+class PocketBaseBackend extends PocketBaseSession {
   PocketBaseBackend({
-    required this.serverUrl,
-    required SessionStore store,
-    http.Client Function()? httpClientFactory,
-    this.rateLimitBackoff = defaultRateLimitBackoff,
-    this.clientVersion,
-  }) : _store = store,
-       _httpClientFactory = _versioned(
-         httpClientFactory ?? createHttpClient,
-         clientVersion,
-       ) {
-    _pb = PocketBase(
-      serverUrl,
-      authStore: AsyncAuthStore(
-        initial: _sessionFor(store.current, serverUrl),
-        save: (data) =>
-            _store.write(jsonEncode({'server': serverUrl, 'auth': data})),
-        clear: _store.delete,
-      ),
-      httpClientFactory: _httpClientFactory,
-    );
-    // The SDK would drop an expired token before every request, also while
-    // offline; refreshSession decides instead (offline-first, ADR-0001).
-    _pb.autoClearAuthStore(false);
-    _subscription = _pb.authStore.onChange.listen(
-      (_) => _changes.add(currentUser),
-    );
-  }
-
-  static const _users = 'users';
+    required super.serverUrl,
+    required super.store,
+    super.httpClientFactory,
+    super.rateLimitBackoff,
+    super.clientVersion,
+  });
 
   /// Waits before the retries of a request the server rejected with
   /// HTTP 429 (rate limit): about half a minute in total, longer than the
@@ -62,224 +38,8 @@ class PocketBaseBackend implements SyncBackend {
     Duration(seconds: 16),
   ];
 
-  /// One wait per retry after HTTP 429; empty: no retries.
-  final List<Duration> rateLimitBackoff;
-
-  /// The app version sent with every request (ADR-0029), so the server can
-  /// refuse outdated clients; null sends none (the server assumes 0.0.0).
-  final String? clientVersion;
-
   /// Header with [clientVersion]; read by the server's `lib/compat.js`.
   static const versionHeader = 'X-Setding-Version';
-
-  static http.Client Function() _versioned(
-    http.Client Function() factory,
-    String? version,
-  ) => version == null ? factory : () => _VersionClient(factory(), version);
-
-  @override
-  final String serverUrl;
-
-  final SessionStore _store;
-  final http.Client Function() _httpClientFactory;
-  late final PocketBase _pb;
-  late final StreamSubscription<AuthStoreEvent> _subscription;
-  final _changes = StreamController<AuthUser?>.broadcast();
-
-  /// The stored auth data, if it belongs to [serverUrl].
-  static String? _sessionFor(String? stored, String serverUrl) {
-    if (stored == null || stored.isEmpty) return null;
-    try {
-      final data = jsonDecode(stored) as Map<String, dynamic>;
-      if (data['server'] != serverUrl) return null;
-      return data['auth'] as String?;
-    } on FormatException {
-      return null;
-    }
-  }
-
-  @override
-  AuthUser? get currentUser {
-    final record = _pb.authStore.record;
-    if (_pb.authStore.token.isEmpty || record == null) return null;
-    String? known(String field) =>
-        record.data.containsKey(field) ? record.getStringValue(field) : null;
-    return AuthUser(
-      id: record.id,
-      email: record.getStringValue('email'),
-      name: record.getStringValue('name'),
-      // Older servers have no such fields (ADR-0062).
-      firstName: known('first_name'),
-      lastName: known('last_name'),
-      nickname: record.getStringValue('nickname'),
-    );
-  }
-
-  @override
-  Stream<AuthUser?> get userChanges => _changes.stream;
-
-  @override
-  Future<AuthUser> signIn({
-    required String email,
-    required String password,
-  }) async {
-    try {
-      await _pb.collection(_users).authWithPassword(email.trim(), password);
-    } on ClientException catch (e) {
-      throw _map(e, credentials: true);
-    }
-    return currentUser!;
-  }
-
-  @override
-  Future<AuthUser> signUp({
-    required String email,
-    required String password,
-    required PersonName name,
-    String? invite,
-  }) async {
-    try {
-      await _pb
-          .collection(_users)
-          .create(
-            body: {
-              'email': email.trim(),
-              'password': password,
-              'passwordConfirm': password,
-              ..._names(name),
-              'invite': ?invite,
-            },
-          );
-    } on ClientException catch (e) {
-      throw _map(e);
-    }
-    return signIn(email: email, password: password);
-  }
-
-  /// The name fields of the `users` collection (ADR-0062).
-  static Map<String, String> _names(PersonName name) => {
-    'first_name': name.firstName.trim(),
-    'last_name': name.lastName.trim(),
-    'nickname': name.nickname.trim(),
-  };
-
-  @override
-  Future<void> requestPasswordReset(String email) async {
-    try {
-      await _pb.collection(_users).requestPasswordReset(email.trim());
-    } on ClientException catch (e) {
-      throw _map(e);
-    }
-  }
-
-  @override
-  Future<void> requestVerification(String email) async {
-    try {
-      await _pb.collection(_users).requestVerification(email.trim());
-    } on ClientException catch (e) {
-      throw _map(e);
-    }
-  }
-
-  @override
-  Future<ServerConfig> fetchServerConfig() async {
-    final data = await _sendPublic('/api/setding/config');
-    return ServerConfig(
-      registration: switch (data['registration']) {
-        'open' => RegistrationMode.open,
-        'invite_only' => RegistrationMode.inviteOnly,
-        _ => RegistrationMode.unknown,
-      },
-      emailVerification: data['emailVerification'] == 'required',
-      minClientVersion: data['minClientVersion'] as String?,
-      latestClientVersion: data['latestClientVersion'] as String?,
-      linkBase: data['linkBase'] as String?,
-    );
-  }
-
-  @override
-  Future<void> refreshSession() async {
-    if (currentUser == null) return;
-    try {
-      if (_pb.authStore.isValid) {
-        await _pb.collection(_users).authRefresh();
-      } else {
-        // An expired token cannot be refreshed. Only sign out once the
-        // server is reachable; offline, the session stays.
-        await _pb.health.check();
-        _pb.authStore.clear();
-      }
-    } on ClientException catch (e) {
-      if (e.statusCode == 401 || e.statusCode == 403 || e.statusCode == 404) {
-        // Token invalidated or account gone: the user has to sign in again.
-        _pb.authStore.clear();
-      } else {
-        _log.warning('Session refresh failed: ${e.statusCode} ${e.response}');
-      }
-    }
-  }
-
-  @override
-  Future<void> signOut() async => _pb.authStore.clear();
-
-  @override
-  Future<AuthUser> changeName(PersonName name) async {
-    final user = currentUser;
-    if (user == null) throw const BackendException(BackendErrorKind.signedOut);
-    // The SDK updates the stored session with the returned record, which
-    // emits the new name through [userChanges].
-    await _call(
-      () => _pb.collection(_users).update(user.id, body: _names(name)),
-    );
-    return currentUser!;
-  }
-
-  @override
-  Future<void> changePassword({
-    required String oldPassword,
-    required String newPassword,
-  }) async {
-    final user = currentUser;
-    if (user == null) throw const BackendException(BackendErrorKind.signedOut);
-    try {
-      await _pb
-          .collection(_users)
-          .update(
-            user.id,
-            body: {
-              'oldPassword': oldPassword,
-              'password': newPassword,
-              'passwordConfirm': newPassword,
-            },
-          );
-      // The new password invalidated the token of this session too, and
-      // the server refuses every request that carries it (401), signing in
-      // included. Sign in on a client without the old token and take over
-      // its session: clearing the session first would sign out on the way
-      // (the web client deletes its data then, ADR-0018).
-      final fresh = await PocketBase(
-        serverUrl,
-        httpClientFactory: _httpClientFactory,
-      ).collection(_users).authWithPassword(user.email, newPassword);
-      _pb.authStore.save(fresh.token, fresh.record);
-    } on ClientException catch (e) {
-      throw _map(e);
-    }
-  }
-
-  @override
-  Future<void> deleteAccount(String password) async {
-    final user = currentUser;
-    if (user == null) throw const BackendException(BackendErrorKind.signedOut);
-    try {
-      // The SDK clears the session after deleting the own record.
-      await _pb
-          .collection(_users)
-          .delete(user.id, body: {'password': password});
-    } on ClientException catch (e) {
-      throw _map(e);
-    }
-  }
 
   // Organizations and bands ----------------------------------------------------
 
@@ -291,8 +51,8 @@ class PocketBaseBackend implements SyncBackend {
     }
     try {
       Future<List<RecordModel>> all(String collection, {String? expand}) =>
-          _retrying(
-            () => _pb
+          retrying(
+            () => pb
                 .collection(collection)
                 .getFullList(filter: 'deleted = false', expand: expand),
           );
@@ -317,7 +77,7 @@ class PocketBaseBackend implements SyncBackend {
               members: [
                 for (final m in orgMembers)
                   if (m.getStringValue('organization') == o.id)
-                    _member(m, me, OrgRole.values, OrgRole.member),
+                    from.member(m, me, OrgRole.values, OrgRole.member),
               ],
               bands: [
                 for (final b in bands)
@@ -331,60 +91,41 @@ class PocketBaseBackend implements SyncBackend {
                       members: [
                         for (final m in bandMembers)
                           if (m.getStringValue('band') == b.id)
-                            _member(m, me, BandRole.values, BandRole.member),
+                            from.member(
+                              m,
+                              me,
+                              BandRole.values,
+                              BandRole.member,
+                            ),
                       ],
                     ),
               ],
             ),
       ];
     } on ClientException catch (e) {
-      throw _map(e);
+      throw backendExceptionFrom(e);
     }
   }
 
-  /// A membership with its role from [roles] ([fallback] for unknown
-  /// values, e.g. a role of a newer server).
-  static RemoteMember<R> _member<R extends Enum>(
-    RecordModel m,
-    AuthUser me,
-    List<R> roles,
-    R fallback,
-  ) {
-    final userId = m.getStringValue('user');
-    final user = m.get<RecordModel?>('expand.user');
-    final name = user?.getStringValue('name') ?? '';
-    final email = user?.getStringValue('email') ?? '';
-    final role = m.getStringValue('role');
-    return RemoteMember<R>(
-      membershipId: m.id,
-      userId: userId,
-      name: userId == me.id && name.isEmpty ? me.displayName : name,
-      firstName: user?.getStringValue('first_name') ?? '',
-      lastName: user?.getStringValue('last_name') ?? '',
-      nickname: user?.getStringValue('nickname') ?? '',
-      email: userId == me.id ? me.email : (email.isEmpty ? null : email),
-      role: roles.where((r) => r.name == role).firstOrNull ?? fallback,
-      revision: m.getIntValue('revision'),
-    );
-  }
+  @override
+  Future<void> renameOrganization(String organizationId, String name) =>
+      callSignedIn(
+        () => pb
+            .collection('organizations')
+            .update(organizationId, body: {'name': name.trim()}),
+      );
 
   @override
-  Future<void> renameOrganization(String organizationId, String name) => _call(
-    () => _pb
-        .collection('organizations')
-        .update(organizationId, body: {'name': name.trim()}),
-  );
+  Future<void> setOrgMemberRole(String orgMembershipId, OrgRole role) =>
+      callSignedIn(
+        () => pb
+            .collection('org_memberships')
+            .update(orgMembershipId, body: {'role': role.name}),
+      );
 
   @override
-  Future<void> setOrgMemberRole(String orgMembershipId, OrgRole role) => _call(
-    () => _pb
-        .collection('org_memberships')
-        .update(orgMembershipId, body: {'role': role.name}),
-  );
-
-  @override
-  Future<void> removeOrgMember(String orgMembershipId) => _call(
-    () => _pb
+  Future<void> removeOrgMember(String orgMembershipId) => callSignedIn(
+    () => pb
         .collection('org_memberships')
         .update(orgMembershipId, body: {'deleted': true}),
   );
@@ -394,8 +135,8 @@ class PocketBaseBackend implements SyncBackend {
     required String id,
     required String name,
     String? organizationId,
-  }) => _call(
-    () => _pb
+  }) => callSignedIn(
+    () => pb
         .collection('bands')
         .create(
           body: {
@@ -411,8 +152,8 @@ class PocketBaseBackend implements SyncBackend {
     String bandId, {
     String? name,
     int? staleAfterMonths,
-  }) => _call(
-    () => _pb
+  }) => callSignedIn(
+    () => pb
         .collection('bands')
         .update(
           bandId,
@@ -425,11 +166,11 @@ class PocketBaseBackend implements SyncBackend {
 
   @override
   Future<void> closeOrganization(String organizationId) =>
-      _call(() => _pb.collection('organizations').delete(organizationId));
+      callSignedIn(() => pb.collection('organizations').delete(organizationId));
 
   @override
-  Future<void> restoreOrganization(String organizationId) => _call(
-    () => _pb
+  Future<void> restoreOrganization(String organizationId) => callSignedIn(
+    () => pb
         .collection('organizations')
         .update(organizationId, body: {'deleted': false}),
   );
@@ -441,11 +182,11 @@ class PocketBaseBackend implements SyncBackend {
       throw const BackendException(BackendErrorKind.signedOut);
     }
     try {
-      final memberships = await _retrying(
-        () => _pb
+      final memberships = await retrying(
+        () => pb
             .collection('org_memberships')
             .getFullList(
-              filter: _pb.filter(
+              filter: pb.filter(
                 'user = {:me} && deleted = false && organization.deleted = true'
                 ' && organization.purged = false',
                 {'me': me.id},
@@ -474,23 +215,23 @@ class PocketBaseBackend implements SyncBackend {
       ]..sort((a, b) => b.closedAt.compareTo(a.closedAt));
       return closed;
     } on ClientException catch (e) {
-      throw _map(e);
+      throw backendExceptionFrom(e);
     }
   }
 
   @override
   Future<void> deleteBand(String bandId) =>
-      _call(() => _pb.collection('bands').delete(bandId));
+      callSignedIn(() => pb.collection('bands').delete(bandId));
 
   @override
-  Future<void> restoreBand(String bandId) => _call(
-    () => _pb.collection('bands').update(bandId, body: {'deleted': false}),
+  Future<void> restoreBand(String bandId) => callSignedIn(
+    () => pb.collection('bands').update(bandId, body: {'deleted': false}),
   );
 
   @override
   Future<List<RemoteOrgPlay>> fetchOrgPlays(String organizationId) =>
-      _signedIn(() async {
-        final result = await _pb.send<dynamic>(
+      signedIn(() async {
+        final result = await pb.send<dynamic>(
           '/api/setding/plays/${Uri.encodeComponent(organizationId)}',
         );
         final plays = (result as Map)['plays'] as List? ?? const [];
@@ -510,9 +251,9 @@ class PocketBaseBackend implements SyncBackend {
 
   @override
   Future<OrgStorage?> fetchOrgStorage(String organizationId) =>
-      _signedIn(() async {
+      signedIn(() async {
         try {
-          final result = await _pb.send<dynamic>(
+          final result = await pb.send<dynamic>(
             '/api/setding/organizations/'
             '${Uri.encodeComponent(organizationId)}/storage',
           );
@@ -534,11 +275,11 @@ class PocketBaseBackend implements SyncBackend {
   @override
   Future<List<DeletedBand>> fetchDeletedBands(String organizationId) async {
     try {
-      final records = await _retrying(
-        () => _pb
+      final records = await retrying(
+        () => pb
             .collection('bands')
             .getFullList(
-              filter: _pb.filter(
+              filter: pb.filter(
                 'organization = {:org} && deleted = true && purged = false',
                 {'org': organizationId},
               ),
@@ -556,47 +297,48 @@ class PocketBaseBackend implements SyncBackend {
           ),
       ];
     } on ClientException catch (e) {
-      throw _map(e);
+      throw backendExceptionFrom(e);
     }
   }
 
   @override
   Future<void> addBandMember(String bandId, String userId, BandRole role) =>
-      _call(() async {
+      callSignedIn(() async {
         // A removed member keeps a soft-deleted membership (unique per user
         // and band), which is reactivated instead.
-        final previous = await _pb
+        final previous = await pb
             .collection('memberships')
             .getList(
               perPage: 1,
-              filter: _pb.filter('band = {:band} && user = {:user}', {
+              filter: pb.filter('band = {:band} && user = {:user}', {
                 'band': bandId,
                 'user': userId,
               }),
             );
         if (previous.items.isNotEmpty) {
-          return _pb
+          return pb
               .collection('memberships')
               .update(
                 previous.items.first.id,
                 body: {'deleted': false, 'role': role.name},
               );
         }
-        return _pb
+        return pb
             .collection('memberships')
             .create(body: {'band': bandId, 'user': userId, 'role': role.name});
       });
 
   @override
-  Future<void> setMemberRole(String membershipId, BandRole role) => _call(
-    () => _pb
-        .collection('memberships')
-        .update(membershipId, body: {'role': role.name}),
-  );
+  Future<void> setMemberRole(String membershipId, BandRole role) =>
+      callSignedIn(
+        () => pb
+            .collection('memberships')
+            .update(membershipId, body: {'role': role.name}),
+      );
 
   @override
-  Future<void> removeMember(String membershipId) => _call(
-    () => _pb
+  Future<void> removeMember(String membershipId) => callSignedIn(
+    () => pb
         .collection('memberships')
         .update(membershipId, body: {'deleted': true}),
   );
@@ -609,7 +351,7 @@ class PocketBaseBackend implements SyncBackend {
     String? bandId,
     String? contactId,
   }) async {
-    final data = await _send(
+    final data = await send(
       '/api/setding/invites',
       method: 'POST',
       body: {
@@ -630,18 +372,18 @@ class PocketBaseBackend implements SyncBackend {
     String organizationId, {
     String? bandId,
   }) async {
-    return _signedIn(() async {
-      final filter = _pb.filter('organization = {:org}', {
+    return signedIn(() async {
+      final filter = pb.filter('organization = {:org}', {
         'org': organizationId,
       });
       final active =
           // Personal invitations belong to their contact (ADR-0064).
           '$filter && revoked = false && expires > @now && contact = ""'
-          '${bandId == null ? '' : ' && ${_pb.filter('band = {:band}', {'band': bandId})}'}';
-      final invites = await _pb
+          '${bandId == null ? '' : ' && ${pb.filter('band = {:band}', {'band': bandId})}'}';
+      final invites = await pb
           .collection('invites')
           .getFullList(filter: active, sort: '-created', expand: 'band');
-      final joined = await _pb
+      final joined = await pb
           .collection('org_memberships')
           .getFullList(
             filter: '$filter && invite != "" && deleted = false',
@@ -670,7 +412,7 @@ class PocketBaseBackend implements SyncBackend {
 
   @override
   Future<CreatedInvite> fetchInviteLink(String inviteId) async {
-    final data = await _send(
+    final data = await send(
       '/api/setding/invites/${Uri.encodeComponent(inviteId)}/link',
     );
     return CreatedInvite(
@@ -681,25 +423,18 @@ class PocketBaseBackend implements SyncBackend {
   }
 
   @override
-  Future<void> revokeInvite(String inviteId) => _call(
-    () => _pb.collection('invites').update(inviteId, body: {'revoked': true}),
+  Future<void> revokeInvite(String inviteId) => callSignedIn(
+    () => pb.collection('invites').update(inviteId, body: {'revoked': true}),
   );
-
-  static InviteStatus _status(String value) => switch (value) {
-    'expired' => InviteStatus.expired,
-    'revoked' => InviteStatus.revoked,
-    'used' => InviteStatus.used,
-    _ => InviteStatus.valid,
-  };
 
   @override
   Future<InvitePreview> previewInvite(String token) async {
-    final data = await _sendPublic('/api/setding/invites/${_token(token)}');
+    final data = await sendPublic('/api/setding/invites/${_token(token)}');
     final org = data['organization'] as Map<String, dynamic>;
     return InvitePreview(
       organizationId: org['id'] as String,
       organizationName: org['name'] as String,
-      status: _status(data['status'] as String),
+      status: from.inviteStatus(data['status'] as String),
       alreadyMember: data['member'] as bool,
       founder: data['founder'] == true,
       bandName: (data['band'] as Map<String, dynamic>?)?['name'] as String?,
@@ -710,7 +445,7 @@ class PocketBaseBackend implements SyncBackend {
             lastName: c['last_name'] as String? ?? '',
             nickname: c['nickname'] as String? ?? '',
           ),
-          email: _nonEmpty(c['email'] as String? ?? ''),
+          email: from.nonEmptyOrNull(c['email'] as String? ?? ''),
         ),
         _ => null,
       },
@@ -719,7 +454,7 @@ class PocketBaseBackend implements SyncBackend {
 
   @override
   Future<String> redeemInvite(String token) async {
-    final data = await _send(
+    final data = await send(
       '/api/setding/invites/${_token(token)}/redeem',
       method: 'POST',
     );
@@ -727,101 +462,6 @@ class PocketBaseBackend implements SyncBackend {
   }
 
   // Songs and sets -------------------------------------------------------------
-
-  static RemoteSong _song(RecordModel r) => RemoteSong(
-    id: r.id,
-    organizationId: r.getStringValue('organization'),
-    title: r.getStringValue('title'),
-    chordpro: r.getStringValue('chordpro'),
-    revision: r.getIntValue('revision'),
-    deleted: r.getBoolValue('deleted'),
-    deletedAt: _date(r.getStringValue('deleted_at')),
-    purged: r.getBoolValue('purged'),
-    createdBy: _nonEmpty(r.getStringValue('created_by')),
-    updatedBy: _nonEmpty(r.getStringValue('updated_by')),
-    workId: _nonEmpty(r.getStringValue('work_id')),
-    language: _nonEmpty(r.getStringValue('language')),
-    contentRevision: r.getIntValue('content_revision'),
-    created: _date(r.getStringValue('created')),
-    reviewState: _nonEmpty(r.getStringValue('review_state')),
-    reviewReason: _nonEmpty(r.getStringValue('review_reason')),
-    reviewedBy: _nonEmpty(r.getStringValue('reviewed_by')),
-    reviewedAt: _date(r.getStringValue('reviewed_at')),
-  );
-
-  static RemoteSongReport _report(RecordModel r) {
-    final location = r.get<dynamic>('location');
-    return RemoteSongReport(
-      id: r.id,
-      songId: r.getStringValue('song'),
-      organizationId: r.getStringValue('organization'),
-      authorId: _nonEmpty(r.getStringValue('author')),
-      category: r.getStringValue('category'),
-      comment: r.getStringValue('comment'),
-      location: location is Map ? location.cast<String, dynamic>() : null,
-      screenshot: _nonEmpty(r.getStringValue('screenshot')),
-      status: r.getStringValue('status'),
-      resolution: _nonEmpty(r.getStringValue('resolution')),
-      resolvedBy: _nonEmpty(r.getStringValue('resolved_by')),
-      resolvedAt: _date(r.getStringValue('resolved_at')),
-      created: _date(r.getStringValue('created')),
-      revision: r.getIntValue('revision'),
-      deleted: r.getBoolValue('deleted'),
-      purged: r.getBoolValue('purged'),
-    );
-  }
-
-  static String? _nonEmpty(String value) => value.isEmpty ? null : value;
-
-  /// A PocketBase date, or null if empty.
-  static DateTime? _date(String value) =>
-      value.isEmpty ? null : DateTime.tryParse(value);
-
-  /// A date as PocketBase stores it, or '' for none.
-  static String _dateValue(DateTime? value) =>
-      value?.toUtc().toIso8601String().replaceFirst('T', ' ') ?? '';
-
-  static RemoteSet _set(RecordModel r) {
-    final date = r.getStringValue('gig_date');
-    final venue = r.getStringValue('venue');
-    final items = r.get<dynamic>('items');
-    return RemoteSet(
-      id: r.id,
-      bandId: r.getStringValue('band'),
-      name: r.getStringValue('name'),
-      gigDate: date.isEmpty ? null : DateTime.parse(date),
-      venue: venue.isEmpty ? null : venue,
-      origin: _nonEmpty(r.getStringValue('origin')),
-      items: items is List
-          ? [
-              for (final i in items)
-                RemoteSetItem.fromJson((i as Map).cast<String, dynamic>()),
-            ]
-          : const [],
-      revision: r.getIntValue('revision'),
-      deleted: r.getBoolValue('deleted'),
-      deletedAt: _date(r.getStringValue('deleted_at')),
-      purged: r.getBoolValue('purged'),
-      updatedBy: _nonEmpty(r.getStringValue('updated_by')),
-      lineup: r.getListValue<String>('lineup'),
-      lineupContacts: r.getListValue<String>('lineup_contacts'),
-      lineupCustom: r.getBoolValue('lineup_custom'),
-    );
-  }
-
-  static RemoteContact _contact(RecordModel r) => RemoteContact(
-    id: r.id,
-    organizationId: r.getStringValue('organization'),
-    firstName: r.getStringValue('first_name'),
-    lastName: r.getStringValue('last_name'),
-    nickname: r.getStringValue('nickname'),
-    // Absent for people who may not edit sets (ADR-0064).
-    email: _nonEmpty(r.getStringValue('email')),
-    linkedUserId: _nonEmpty(r.getStringValue('linked_user')),
-    createdBy: _nonEmpty(r.getStringValue('created_by')),
-    revision: r.getIntValue('revision'),
-    deleted: r.getBoolValue('deleted'),
-  );
 
   @override
   Future<List<RemoteContact>> pullContacts(
@@ -834,14 +474,14 @@ class PocketBaseBackend implements SyncBackend {
       organizationId,
       since,
     ))
-      _contact(r),
+      from.contact(r),
   ];
 
   @override
   Future<RemoteContact> pushContact(
     RemoteContact contact, {
     required bool create,
-  }) => _signedIn(() async {
+  }) => signedIn(() async {
     final body = {
       'first_name': contact.firstName,
       'last_name': contact.lastName,
@@ -850,7 +490,7 @@ class PocketBaseBackend implements SyncBackend {
       if (contact.deleted) 'deleted': true,
     };
     final r = create
-        ? await _pb
+        ? await pb
               .collection('contacts')
               .create(
                 body: {
@@ -859,19 +499,21 @@ class PocketBaseBackend implements SyncBackend {
                   ...body,
                 },
               )
-        : await _pb.collection('contacts').update(contact.id, body: body);
-    return _contact(r);
+        : await pb.collection('contacts').update(contact.id, body: body);
+    return from.contact(r);
   });
 
   @override
-  Future<RemoteLineup> fetchLineup() => _signedIn(() async {
-    final result = await _pb.send<dynamic>('/api/setding/lineup');
+  Future<RemoteLineup> fetchLineup() => signedIn(() async {
+    final result = await pb.send<dynamic>('/api/setding/lineup');
     List<Map<String, dynamic>> list(String key) => [
       for (final x in (result as Map)[key] as List? ?? const [])
         (x as Map).cast<String, dynamic>(),
     ];
     return RemoteLineup(
-      sets: [for (final s in list('sets')) _set(RecordModel.fromJson(s))],
+      sets: [
+        for (final s in list('sets')) from.setlist(RecordModel.fromJson(s)),
+      ],
       bands: [
         for (final b in list('bands'))
           (
@@ -882,7 +524,7 @@ class PocketBaseBackend implements SyncBackend {
       ],
       arrangements: [
         for (final a in list('arrangements'))
-          _arrangement(RecordModel.fromJson(a)),
+          from.arrangement(RecordModel.fromJson(a)),
       ],
     );
   });
@@ -890,8 +532,8 @@ class PocketBaseBackend implements SyncBackend {
   @override
   Future<List<({String name, String email})>> fetchLineupEmails(
     String setId,
-  ) => _signedIn(() async {
-    final result = await _pb.send<dynamic>(
+  ) => signedIn(() async {
+    final result = await pb.send<dynamic>(
       '/api/setding/lineup/${Uri.encodeComponent(setId)}/emails',
     );
     return [
@@ -901,20 +543,9 @@ class PocketBaseBackend implements SyncBackend {
       // People without an account (ADR-0064).
       for (final c in result['contacts'] as List? ?? const [])
         if ((c as Map)['email'] case final String email when email.isNotEmpty)
-          (name: _contactName(c), email: email),
+          (name: from.contactName(c), email: email),
     ];
   });
-
-  /// The name of a contact in a server route's answer: nickname, otherwise
-  /// first and last name (the server's display name of people, ADR-0062).
-  static String _contactName(Map<dynamic, dynamic> c) {
-    final nickname = (c['nickname'] as String? ?? '').trim();
-    if (nickname.isNotEmpty) return nickname;
-    return [
-      c['first_name'] as String? ?? '',
-      c['last_name'] as String? ?? '',
-    ].map((s) => s.trim()).where((s) => s.isNotEmpty).join(' ');
-  }
 
   Future<List<RecordModel>> _since(
     String collection,
@@ -922,14 +553,14 @@ class PocketBaseBackend implements SyncBackend {
     String scope,
     int since,
   ) async {
-    return _signedIn(() async {
-      return await _pb
+    return signedIn(() async {
+      return await pb
           .collection(collection)
           .getFullList(
-            filter: _pb.filter(
-              '$scopeField = {:scope} && revision > {:since}',
-              {'scope': scope, 'since': since},
-            ),
+            filter: pb.filter('$scopeField = {:scope} && revision > {:since}', {
+              'scope': scope,
+              'since': since,
+            }),
             sort: 'revision',
           );
     });
@@ -944,21 +575,22 @@ class PocketBaseBackend implements SyncBackend {
           organizationId,
           since,
         ))
-          _song(r),
+          from.song(r),
       ];
 
   @override
   Future<List<RemoteSet>> pullSets(String bandId, int since) async => [
-    for (final r in await _since('setlists', 'band', bandId, since)) _set(r),
+    for (final r in await _since('setlists', 'band', bandId, since))
+      from.setlist(r),
   ];
 
   @override
   Future<RemoteSong?> fetchSong(String id) async {
     try {
-      return _song(await _retrying(() => _pb.collection('songs').getOne(id)));
+      return from.song(await retrying(() => pb.collection('songs').getOne(id)));
     } on ClientException catch (e) {
       if (e.statusCode == 404) return null;
-      throw _map(e);
+      throw backendExceptionFrom(e);
     }
   }
 
@@ -968,15 +600,15 @@ class PocketBaseBackend implements SyncBackend {
       'title': song.title,
       'chordpro': song.chordpro,
       'deleted': song.deleted,
-      'deleted_at': _dateValue(song.deletedAt),
+      'deleted_at': from.dateValue(song.deletedAt),
       // Deleting permanently from the trash (#866); never sent as false,
       // which the server ignores anyway.
       if (song.purged) 'purged': true,
     };
-    return _signedIn(
-      () async => _song(
+    return signedIn(
+      () async => from.song(
         create
-            ? await _pb
+            ? await pb
                   .collection('songs')
                   .create(
                     body: {
@@ -993,13 +625,13 @@ class PocketBaseBackend implements SyncBackend {
                       'review_reason': ?song.reviewReason,
                     },
                   )
-            : await _pb
+            : await pb
                   .collection('songs')
                   .update(song.id, body: {...body, 'revision': song.revision}),
       ),
       map: (e) => e.statusCode == 409
           ? BackendException(BackendErrorKind.conflict, e.response)
-          : _map(e),
+          : backendExceptionFrom(e),
     );
   }
 
@@ -1008,9 +640,9 @@ class PocketBaseBackend implements SyncBackend {
     String songId,
     SongLinkField field,
     String? value,
-  ) => _signedIn(
-    () async => _song(
-      await _pb
+  ) => signedIn(
+    () async => from.song(
+      await pb
           .collection('songs')
           .update(songId, body: {field.serverName: value ?? ''}),
     ),
@@ -1021,9 +653,9 @@ class PocketBaseBackend implements SyncBackend {
     String songId,
     String? state,
     String? reason,
-  ) => _signedIn(
-    () async => _song(
-      await _pb
+  ) => signedIn(
+    () async => from.song(
+      await pb
           .collection('songs')
           .update(
             songId,
@@ -1043,7 +675,7 @@ class PocketBaseBackend implements SyncBackend {
       organizationId,
       since,
     ))
-      _report(r),
+      from.report(r),
   ];
 
   @override
@@ -1054,7 +686,7 @@ class PocketBaseBackend implements SyncBackend {
     bool asApprover = false,
     List<int>? screenshot,
     String? screenshotName,
-  }) => _signedIn(() async {
+  }) => signedIn(() async {
     final files = [
       if (screenshot != null)
         http.MultipartFile.fromBytes(
@@ -1066,7 +698,7 @@ class PocketBaseBackend implements SyncBackend {
     ];
     final RecordModel r;
     if (create) {
-      r = await _pb
+      r = await pb
           .collection('song_reports')
           .create(
             body: {
@@ -1080,7 +712,7 @@ class PocketBaseBackend implements SyncBackend {
             files: files,
           );
     } else {
-      r = await _pb
+      r = await pb
           .collection('song_reports')
           .update(
             report.id,
@@ -1096,7 +728,7 @@ class PocketBaseBackend implements SyncBackend {
             files: files,
           );
     }
-    return _report(r);
+    return from.report(r);
   });
 
   static MediaType _imageType(String name) {
@@ -1110,12 +742,12 @@ class PocketBaseBackend implements SyncBackend {
 
   @override
   Future<Uint8List> fetchReportScreenshot(String reportId, String file) =>
-      _signedIn(() async {
-        final token = await _pb.files.getToken();
+      signedIn(() async {
+        final token = await pb.files.getToken();
         final uri = Uri.parse(
           '$serverUrl/api/files/song_reports/$reportId/$file',
         ).replace(queryParameters: {'token': token});
-        final client = _httpClientFactory();
+        final client = clientFactory();
         try {
           final response = await client.get(uri);
           if (response.statusCode != 200) {
@@ -1136,7 +768,7 @@ class PocketBaseBackend implements SyncBackend {
 
   @override
   Future<RemoteSet> pushSet(RemoteSet set, {required bool create}) async {
-    return _signedIn(() async {
+    return signedIn(() async {
       final body = {
         'name': set.name,
         'gig_date':
@@ -1146,38 +778,19 @@ class PocketBaseBackend implements SyncBackend {
         'origin': ?set.origin,
         'items': [for (final i in set.items) i.toJson()],
         'deleted': set.deleted,
-        'deleted_at': _dateValue(set.deletedAt),
+        'deleted_at': from.dateValue(set.deletedAt),
         if (set.purged) 'purged': true, // deleted permanently (#866)
         'lineup': set.lineup,
         'lineup_contacts': set.lineupContacts,
         'lineup_custom': set.lineupCustom,
       };
       final r = create
-          ? await _pb
+          ? await pb
                 .collection('setlists')
                 .create(body: {'id': set.id, 'band': set.bandId, ...body})
-          : await _pb.collection('setlists').update(set.id, body: body);
-      return _set(r);
+          : await pb.collection('setlists').update(set.id, body: body);
+      return from.setlist(r);
     });
-  }
-
-  static RemoteAttachment _attachment(RecordModel r) {
-    final file = r.getStringValue('file');
-    final pages = r.getIntValue('pages');
-    return RemoteAttachment(
-      id: r.id,
-      organizationId: r.getStringValue('organization'),
-      songId: r.getStringValue('song'),
-      name: r.getStringValue('name'),
-      file: file.isEmpty ? null : file,
-      pages: pages == 0 ? null : pages,
-      sizeBytes: r.getIntValue('size_bytes'),
-      revision: r.getIntValue('revision'),
-      deleted: r.getBoolValue('deleted'),
-      deletedAt: _date(r.getStringValue('deleted_at')),
-      purged: r.getBoolValue('purged'),
-      updatedBy: _nonEmpty(r.getStringValue('updated_by')),
-    );
   }
 
   @override
@@ -1191,7 +804,7 @@ class PocketBaseBackend implements SyncBackend {
       organizationId,
       since,
     ))
-      _attachment(r),
+      from.attachment(r),
   ];
 
   @override
@@ -1200,10 +813,10 @@ class PocketBaseBackend implements SyncBackend {
     required bool create,
     List<int>? bytes,
   }) async {
-    return _signedIn(() async {
+    return signedIn(() async {
       final RecordModel r;
       if (create) {
-        r = await _pb
+        r = await pb
             .collection('attachments')
             .create(
               body: {
@@ -1214,7 +827,7 @@ class PocketBaseBackend implements SyncBackend {
                 'pages': ?attachment.pages,
                 'size_bytes': attachment.sizeBytes,
                 'deleted': attachment.deleted,
-                'deleted_at': _dateValue(attachment.deletedAt),
+                'deleted_at': from.dateValue(attachment.deletedAt),
               },
               files: [
                 http.MultipartFile.fromBytes(
@@ -1231,35 +844,21 @@ class PocketBaseBackend implements SyncBackend {
               ],
             );
       } else {
-        r = await _pb
+        r = await pb
             .collection('attachments')
             .update(
               attachment.id,
               body: {
                 'name': attachment.name,
                 'deleted': attachment.deleted,
-                'deleted_at': _dateValue(attachment.deletedAt),
+                'deleted_at': from.dateValue(attachment.deletedAt),
                 // Deleted permanently from the trash (ADR-0070).
                 if (attachment.purged) 'purged': true,
               },
             );
       }
-      return _attachment(r);
+      return from.attachment(r);
     });
-  }
-
-  static RemoteOverlay _overlay(RecordModel r) {
-    final data = r.get<dynamic>('data');
-    return RemoteOverlay(
-      id: r.id,
-      userId: r.getStringValue('user'),
-      songId: r.getStringValue('song'),
-      data: data is Map ? data.cast<String, dynamic>() : const {},
-      midi: MidiProgram.fromJson(r.get<dynamic>('midi')),
-      midiPrograms: MidiPrograms.fromJson(r.get<dynamic>('midi_programs')),
-      revision: r.getIntValue('revision'),
-      deleted: r.getBoolValue('deleted'),
-    );
   }
 
   @override
@@ -1270,23 +869,23 @@ class PocketBaseBackend implements SyncBackend {
       currentUser?.id ?? '',
       since,
     ))
-      _overlay(r),
+      from.overlay(r),
   ];
 
   @override
   Future<RemoteOverlay> pushOverlay(
     RemoteOverlay overlay, {
     required bool create,
-  }) => _signedIn(() async {
+  }) => signedIn(() async {
     final body = {
       'data': overlay.data,
       'midi': overlay.midi?.toJson(),
       'midi_programs': overlay.midiPrograms?.toJson(),
       'deleted': overlay.deleted,
     };
-    return _overlay(
+    return from.overlay(
       create
-          ? await _pb
+          ? await pb
                 .collection('overlays')
                 .create(
                   body: {
@@ -1296,23 +895,9 @@ class PocketBaseBackend implements SyncBackend {
                     ...body,
                   },
                 )
-          : await _pb.collection('overlays').update(overlay.id, body: body),
+          : await pb.collection('overlays').update(overlay.id, body: body),
     );
   });
-
-  static RemoteAnnotations _annotations(RecordModel r) {
-    final data = r.get<dynamic>('data');
-    final attachment = r.getStringValue('attachment');
-    return RemoteAnnotations(
-      id: r.id,
-      userId: r.getStringValue('user'),
-      songId: r.getStringValue('song'),
-      attachmentId: attachment.isEmpty ? null : attachment,
-      data: data is Map ? data.cast<String, dynamic>() : const {},
-      revision: r.getIntValue('revision'),
-      deleted: r.getBoolValue('deleted'),
-    );
-  }
 
   @override
   Future<List<RemoteAnnotations>> pullAnnotations(int since) async => [
@@ -1322,18 +907,18 @@ class PocketBaseBackend implements SyncBackend {
       currentUser?.id ?? '',
       since,
     ))
-      _annotations(r),
+      from.annotations(r),
   ];
 
   @override
   Future<RemoteAnnotations> pushAnnotations(
     RemoteAnnotations annotations, {
     required bool create,
-  }) => _signedIn(() async {
+  }) => signedIn(() async {
     final body = {'data': annotations.data};
-    return _annotations(
+    return from.annotations(
       create
-          ? await _pb
+          ? await pb
                 .collection('annotations')
                 .create(
                   body: {
@@ -1344,21 +929,11 @@ class PocketBaseBackend implements SyncBackend {
                     ...body,
                   },
                 )
-          : await _pb
+          : await pb
                 .collection('annotations')
                 .update(annotations.id, body: body),
     );
   });
-
-  static RemoteUserSettings _userSettings(RecordModel r) {
-    final data = r.get<dynamic>('data');
-    return RemoteUserSettings(
-      id: r.id,
-      userId: r.getStringValue('user'),
-      data: data is Map ? data.cast<String, dynamic>() : const {},
-      revision: r.getIntValue('revision'),
-    );
-  }
 
   @override
   Future<RemoteUserSettings?> pullUserSettings(int since) async {
@@ -1368,17 +943,17 @@ class PocketBaseBackend implements SyncBackend {
       currentUser?.id ?? '',
       since,
     );
-    return records.isEmpty ? null : _userSettings(records.last);
+    return records.isEmpty ? null : from.userSettings(records.last);
   }
 
   @override
   Future<RemoteUserSettings> pushUserSettings(
     RemoteUserSettings settings, {
     required bool create,
-  }) => _signedIn(() async {
-    return _userSettings(
+  }) => signedIn(() async {
+    return from.userSettings(
       create
-          ? await _pb
+          ? await pb
                 .collection('user_settings')
                 .create(
                   body: {
@@ -1387,26 +962,11 @@ class PocketBaseBackend implements SyncBackend {
                     'data': settings.data,
                   },
                 )
-          : await _pb
+          : await pb
                 .collection('user_settings')
                 .update(settings.id, body: {'data': settings.data}),
     );
   });
-
-  static RemoteArrangement _arrangement(RecordModel r) {
-    final tempo = r.getIntValue('tempo');
-    return RemoteArrangement(
-      id: r.id,
-      bandId: r.getStringValue('band'),
-      songId: r.getStringValue('song'),
-      transpose: r.getIntValue('transpose'),
-      sequence: _nonEmpty(r.getStringValue('sequence')),
-      tempo: tempo > 0 ? tempo : null,
-      revision: r.getIntValue('revision'),
-      deleted: r.getBoolValue('deleted'),
-      updatedBy: _nonEmpty(r.getStringValue('updated_by')),
-    );
-  }
 
   @override
   Future<List<RemoteArrangement>> pullArrangements(
@@ -1414,23 +974,23 @@ class PocketBaseBackend implements SyncBackend {
     int since,
   ) async => [
     for (final r in await _since('arrangements', 'band', bandId, since))
-      _arrangement(r),
+      from.arrangement(r),
   ];
 
   @override
   Future<RemoteArrangement> pushArrangement(
     RemoteArrangement arrangement, {
     required bool create,
-  }) => _signedIn(() async {
+  }) => signedIn(() async {
     final body = {
       'transpose': arrangement.transpose,
       'sequence': arrangement.sequence ?? '',
       'tempo': arrangement.tempo ?? 0,
       'deleted': arrangement.deleted,
     };
-    return _arrangement(
+    return from.arrangement(
       create
-          ? await _pb
+          ? await pb
                 .collection('arrangements')
                 .create(
                   body: {
@@ -1440,14 +1000,15 @@ class PocketBaseBackend implements SyncBackend {
                     ...body,
                   },
                 )
-          : await _pb
+          : await pb
                 .collection('arrangements')
                 .update(arrangement.id, body: body),
     );
   });
 
   @override
-  AttachmentDownloads openDownloads() => _PocketBaseDownloads(this);
+  AttachmentDownloads openDownloads() =>
+      _PocketBaseDownloads(this, pb, clientFactory());
 
   @override
   Stream<String> watchChanges() {
@@ -1474,7 +1035,7 @@ class PocketBaseBackend implements SyncBackend {
         for (final c in collections) {
           try {
             unsubscribers.add(
-              await _pb.collection(c).subscribe('*', (_) => controller.add(c)),
+              await pb.collection(c).subscribe('*', (_) => controller.add(c)),
             );
           } catch (e) {
             _log.warning('Realtime subscription for $c failed', e);
@@ -1493,26 +1054,6 @@ class PocketBaseBackend implements SyncBackend {
     return controller.stream;
   }
 
-  Future<Map<String, dynamic>> _send(
-    String path, {
-    String method = 'GET',
-    Map<String, dynamic> body = const {},
-  }) => _signedIn(() async {
-    final result = await _pb.send<dynamic>(path, method: method, body: body);
-    return (result as Map).cast<String, dynamic>();
-  }, map: (e) => _map(e, invite: true));
-
-  /// A server route that also answers without an account (ADR-0024); sends
-  /// the session if there is one.
-  Future<Map<String, dynamic>> _sendPublic(String path) async {
-    try {
-      final result = await _pb.send<dynamic>(path);
-      return (result as Map).cast<String, dynamic>();
-    } on ClientException catch (e) {
-      throw _map(e, invite: true);
-    }
-  }
-
   /// Only well-formed tokens go into a URL path.
   static String _token(String token) {
     if (inviteTokenFrom(token) != token) {
@@ -1520,158 +1061,17 @@ class PocketBaseBackend implements SyncBackend {
     }
     return token;
   }
-
-  /// Runs [request] for the signed-in user; maps its [ClientException]s
-  /// with [map] (default: [_map]).
-  Future<T> _signedIn<T>(
-    Future<T> Function() request, {
-    BackendException Function(ClientException e)? map,
-  }) async {
-    if (currentUser == null) {
-      throw const BackendException(BackendErrorKind.signedOut);
-    }
-    try {
-      return await _retrying(request);
-    } on ClientException catch (e) {
-      throw (map ?? _map)(e);
-    }
-  }
-
-  /// Runs [request] and runs it again after the waits of [rateLimitBackoff]
-  /// while the server rejects it with HTTP 429. Not used for signing in and
-  /// invitations: their limits protect against guessing.
-  Future<T> _retrying<T>(Future<T> Function() request) async {
-    for (var attempt = 0; ; attempt++) {
-      try {
-        return await request();
-      } on ClientException catch (e) {
-        if (e.statusCode != 429 || attempt >= rateLimitBackoff.length) {
-          rethrow;
-        }
-        final wait = rateLimitBackoff[attempt];
-        _log.info(
-          'Rate limited (HTTP 429), retrying in ${wait.inMilliseconds} ms',
-        );
-        await Future<void>.delayed(wait);
-      }
-    }
-  }
-
-  /// [_signedIn] for requests whose result is not needed.
-  Future<void> _call(Future<Object?> Function() request) => _signedIn(request);
-
-  @override
-  void dispose() {
-    _subscription.cancel();
-    _changes.close();
-  }
-
-  static BackendException _map(
-    ClientException e, {
-    bool credentials = false,
-    bool invite = false,
-  }) {
-    if (e.statusCode == 0) {
-      return BackendException(BackendErrorKind.network, e.originalError);
-    }
-    // The server refuses this app version (ADR-0029).
-    if (e.statusCode == 426) {
-      return BackendException(BackendErrorKind.updateRequired, e.response);
-    }
-    if (invite && e.statusCode == 410) {
-      final data = e.response['data'];
-      final code = data is Map && data['token'] is Map
-          ? (data['token'] as Map)['code']
-          : null;
-      return BackendException(switch (code) {
-        'revoked' => BackendErrorKind.inviteRevoked,
-        'used' => BackendErrorKind.inviteUsed,
-        _ => BackendErrorKind.inviteExpired,
-      }, e.response);
-    }
-    if (invite && e.statusCode == 409) {
-      return BackendException(BackendErrorKind.inviteNotStored, e.response);
-    }
-    if (invite && e.statusCode == 404) {
-      return BackendException(BackendErrorKind.inviteUnknown, e.response);
-    }
-    final data = e.response['data'];
-    String? codeOf(String field) {
-      final error = data is Map ? data[field] : null;
-      return error is Map ? error['code'] as String? : null;
-    }
-
-    // Registration settings of the server (ADR-0024).
-    if (codeOf('invite') == 'invitation_required') {
-      return BackendException(BackendErrorKind.invitationRequired, e.response);
-    }
-    if (codeOf('email') == 'email_not_verified') {
-      return BackendException(BackendErrorKind.emailNotVerified, e.response);
-    }
-    if (codeOf('organization') == 'founder_invitation_required') {
-      return BackendException(
-        BackendErrorKind.founderInvitationRequired,
-        e.response,
-      );
-    }
-    if (credentials && e.statusCode == 400) {
-      return BackendException(BackendErrorKind.invalidCredentials, e.response);
-    }
-    if (e.statusCode == 403 || e.statusCode == 404) {
-      return BackendException(BackendErrorKind.notAllowed, e.response);
-    }
-    if (e.statusCode == 401) {
-      return BackendException(BackendErrorKind.signedOut, e.response);
-    }
-    final fields = e.response['data'];
-    if (fields is Map) {
-      String? code(String field) {
-        final error = fields[field];
-        return error is Map ? error['code'] as String? : null;
-      }
-
-      final email = code('email');
-      if (email == 'validation_not_unique') {
-        return BackendException(BackendErrorKind.emailTaken, e.response);
-      }
-      if (email != null) {
-        return BackendException(BackendErrorKind.invalidEmail, e.response);
-      }
-      // Deleting the account (ADR-0052).
-      if (code('organizations') == 'last_admin') {
-        return BackendException(BackendErrorKind.soleOrgAdmin, e.response);
-      }
-      // Changing the password or deleting the account with a wrong
-      // current password (issue #779, ADR-0052).
-      if (code('oldPassword') != null ||
-          code('password') == 'invalid_password') {
-        return BackendException(
-          BackendErrorKind.invalidCredentials,
-          e.response,
-        );
-      }
-      if (code('password') != null || code('passwordConfirm') != null) {
-        return BackendException(BackendErrorKind.weakPassword, e.response);
-      }
-      if (code('role') == 'last_admin') {
-        return BackendException(BackendErrorKind.lastAdmin, e.response);
-      }
-      if (code('user') == 'not_org_member') {
-        return BackendException(BackendErrorKind.notOrgMember, e.response);
-      }
-    }
-    return BackendException(BackendErrorKind.server, e.response, e.statusCode);
-  }
 }
 
 /// Downloads with one HTTP client and a shared file token, renewed after a
 /// minute (file tokens are short-lived).
 class _PocketBaseDownloads implements AttachmentDownloads {
-  _PocketBaseDownloads(this._backend) : _client = _backend._httpClientFactory();
+  _PocketBaseDownloads(this._backend, this._pb, this._client);
 
   static const _tokenAge = Duration(minutes: 1);
 
   final PocketBaseBackend _backend;
+  final PocketBase _pb;
   final http.Client _client;
   Future<String>? _token;
   DateTime _tokenTime = DateTime(0);
@@ -1680,7 +1080,7 @@ class _PocketBaseDownloads implements AttachmentDownloads {
     final now = DateTime.now();
     if (_token == null || now.difference(_tokenTime) > _tokenAge) {
       _tokenTime = now;
-      _token = _backend._pb.files.getToken();
+      _token = _pb.files.getToken();
     }
     return _token!;
   }
@@ -1721,7 +1121,7 @@ class _PocketBaseDownloads implements AttachmentDownloads {
       await target.addStream(response.stream);
     } on ClientException catch (e) {
       _token = null; // e.g. a failed token request: ask again next time
-      throw PocketBaseBackend._map(e);
+      throw backendExceptionFrom(e);
     } on http.ClientException catch (e) {
       throw BackendException(BackendErrorKind.network, e);
     } catch (e) {
@@ -1733,21 +1133,4 @@ class _PocketBaseDownloads implements AttachmentDownloads {
 
   @override
   void close() => _client.close();
-}
-
-/// Adds the app version to every request (ADR-0029).
-class _VersionClient extends http.BaseClient {
-  _VersionClient(this._inner, this._version);
-
-  final http.Client _inner;
-  final String _version;
-
-  @override
-  Future<http.StreamedResponse> send(http.BaseRequest request) {
-    request.headers[PocketBaseBackend.versionHeader] = _version;
-    return _inner.send(request);
-  }
-
-  @override
-  void close() => _inner.close();
 }

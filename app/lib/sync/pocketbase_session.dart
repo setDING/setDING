@@ -1,0 +1,364 @@
+/// The session part of [PocketBaseBackend]: the PocketBase client, the
+/// account (ADR-0062) and how requests are sent (rate limits, errors).
+library;
+
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart' show protected;
+import 'package:http/http.dart' as http;
+import 'package:pocketbase/pocketbase.dart';
+
+import '../platform/http_client.dart';
+import '../util/log.dart';
+import 'pocketbase_backend.dart';
+import 'pocketbase_errors.dart';
+import 'session_store.dart';
+import 'sync_backend.dart';
+
+const _log = Log('backend');
+
+/// The PocketBase client with the signed-in account and the request
+/// helpers the rest of [PocketBaseBackend] builds on.
+abstract class PocketBaseSession implements SyncBackend {
+  PocketBaseSession({
+    required this.serverUrl,
+    required SessionStore store,
+    http.Client Function()? httpClientFactory,
+    this.rateLimitBackoff = PocketBaseBackend.defaultRateLimitBackoff,
+    this.clientVersion,
+  }) : _store = store,
+       clientFactory = _versioned(
+         httpClientFactory ?? createHttpClient,
+         clientVersion,
+       ) {
+    pb = PocketBase(
+      serverUrl,
+      authStore: AsyncAuthStore(
+        initial: _sessionFor(store.current, serverUrl),
+        save: (data) =>
+            _store.write(jsonEncode({'server': serverUrl, 'auth': data})),
+        clear: _store.delete,
+      ),
+      httpClientFactory: clientFactory,
+    );
+    // The SDK would drop an expired token before every request, also while
+    // offline; refreshSession decides instead (offline-first, ADR-0001).
+    pb.autoClearAuthStore(false);
+    _subscription = pb.authStore.onChange.listen(
+      (_) => _changes.add(currentUser),
+    );
+  }
+
+  static const _users = 'users';
+
+  /// One wait per retry after HTTP 429; empty: no retries.
+  final List<Duration> rateLimitBackoff;
+
+  /// The app version sent with every request (ADR-0029), so the server can
+  /// refuse outdated clients; null sends none (the server assumes 0.0.0).
+  final String? clientVersion;
+
+  static http.Client Function() _versioned(
+    http.Client Function() factory,
+    String? version,
+  ) => version == null ? factory : () => _VersionClient(factory(), version);
+
+  @override
+  final String serverUrl;
+
+  final SessionStore _store;
+
+  /// Creates the HTTP clients of the requests (with the app version).
+  @protected
+  final http.Client Function() clientFactory;
+
+  /// The PocketBase client with the stored session.
+  @protected
+  late final PocketBase pb;
+
+  late final StreamSubscription<AuthStoreEvent> _subscription;
+  final _changes = StreamController<AuthUser?>.broadcast();
+
+  /// The stored auth data, if it belongs to [serverUrl].
+  static String? _sessionFor(String? stored, String serverUrl) {
+    if (stored == null || stored.isEmpty) return null;
+    try {
+      final data = jsonDecode(stored) as Map<String, dynamic>;
+      if (data['server'] != serverUrl) return null;
+      return data['auth'] as String?;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  @override
+  AuthUser? get currentUser {
+    final record = pb.authStore.record;
+    if (pb.authStore.token.isEmpty || record == null) return null;
+    String? known(String field) =>
+        record.data.containsKey(field) ? record.getStringValue(field) : null;
+    return AuthUser(
+      id: record.id,
+      email: record.getStringValue('email'),
+      name: record.getStringValue('name'),
+      // Older servers have no such fields (ADR-0062).
+      firstName: known('first_name'),
+      lastName: known('last_name'),
+      nickname: record.getStringValue('nickname'),
+    );
+  }
+
+  @override
+  Stream<AuthUser?> get userChanges => _changes.stream;
+
+  @override
+  Future<AuthUser> signIn({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      await pb.collection(_users).authWithPassword(email.trim(), password);
+    } on ClientException catch (e) {
+      throw backendExceptionFrom(e, credentials: true);
+    }
+    return currentUser!;
+  }
+
+  @override
+  Future<AuthUser> signUp({
+    required String email,
+    required String password,
+    required PersonName name,
+    String? invite,
+  }) async {
+    try {
+      await pb
+          .collection(_users)
+          .create(
+            body: {
+              'email': email.trim(),
+              'password': password,
+              'passwordConfirm': password,
+              ..._names(name),
+              'invite': ?invite,
+            },
+          );
+    } on ClientException catch (e) {
+      throw backendExceptionFrom(e);
+    }
+    return signIn(email: email, password: password);
+  }
+
+  /// The name fields of the `users` collection (ADR-0062).
+  static Map<String, String> _names(PersonName name) => {
+    'first_name': name.firstName.trim(),
+    'last_name': name.lastName.trim(),
+    'nickname': name.nickname.trim(),
+  };
+
+  @override
+  Future<void> requestPasswordReset(String email) async {
+    try {
+      await pb.collection(_users).requestPasswordReset(email.trim());
+    } on ClientException catch (e) {
+      throw backendExceptionFrom(e);
+    }
+  }
+
+  @override
+  Future<void> requestVerification(String email) async {
+    try {
+      await pb.collection(_users).requestVerification(email.trim());
+    } on ClientException catch (e) {
+      throw backendExceptionFrom(e);
+    }
+  }
+
+  @override
+  Future<ServerConfig> fetchServerConfig() async {
+    final data = await sendPublic('/api/setding/config');
+    return ServerConfig(
+      registration: switch (data['registration']) {
+        'open' => RegistrationMode.open,
+        'invite_only' => RegistrationMode.inviteOnly,
+        _ => RegistrationMode.unknown,
+      },
+      emailVerification: data['emailVerification'] == 'required',
+      minClientVersion: data['minClientVersion'] as String?,
+      latestClientVersion: data['latestClientVersion'] as String?,
+      linkBase: data['linkBase'] as String?,
+    );
+  }
+
+  @override
+  Future<void> refreshSession() async {
+    if (currentUser == null) return;
+    try {
+      if (pb.authStore.isValid) {
+        await pb.collection(_users).authRefresh();
+      } else {
+        // An expired token cannot be refreshed. Only sign out once the
+        // server is reachable; offline, the session stays.
+        await pb.health.check();
+        pb.authStore.clear();
+      }
+    } on ClientException catch (e) {
+      if (e.statusCode == 401 || e.statusCode == 403 || e.statusCode == 404) {
+        // Token invalidated or account gone: the user has to sign in again.
+        pb.authStore.clear();
+      } else {
+        _log.warning('Session refresh failed: ${e.statusCode} ${e.response}');
+      }
+    }
+  }
+
+  @override
+  Future<void> signOut() async => pb.authStore.clear();
+
+  @override
+  Future<AuthUser> changeName(PersonName name) async {
+    final user = currentUser;
+    if (user == null) throw const BackendException(BackendErrorKind.signedOut);
+    // The SDK updates the stored session with the returned record, which
+    // emits the new name through [userChanges].
+    await callSignedIn(
+      () => pb.collection(_users).update(user.id, body: _names(name)),
+    );
+    return currentUser!;
+  }
+
+  @override
+  Future<void> changePassword({
+    required String oldPassword,
+    required String newPassword,
+  }) async {
+    final user = currentUser;
+    if (user == null) throw const BackendException(BackendErrorKind.signedOut);
+    try {
+      await pb
+          .collection(_users)
+          .update(
+            user.id,
+            body: {
+              'oldPassword': oldPassword,
+              'password': newPassword,
+              'passwordConfirm': newPassword,
+            },
+          );
+      // The new password invalidated the token of this session too, and
+      // the server refuses every request that carries it (401), signing in
+      // included. Sign in on a client without the old token and take over
+      // its session: clearing the session first would sign out on the way
+      // (the web client deletes its data then, ADR-0018).
+      final fresh = await PocketBase(
+        serverUrl,
+        httpClientFactory: clientFactory,
+      ).collection(_users).authWithPassword(user.email, newPassword);
+      pb.authStore.save(fresh.token, fresh.record);
+    } on ClientException catch (e) {
+      throw backendExceptionFrom(e);
+    }
+  }
+
+  @override
+  Future<void> deleteAccount(String password) async {
+    final user = currentUser;
+    if (user == null) throw const BackendException(BackendErrorKind.signedOut);
+    try {
+      // The SDK clears the session after deleting the own record.
+      await pb.collection(_users).delete(user.id, body: {'password': password});
+    } on ClientException catch (e) {
+      throw backendExceptionFrom(e);
+    }
+  }
+
+  /// A server route for the signed-in user; maps errors as for invites.
+  @protected
+  Future<Map<String, dynamic>> send(
+    String path, {
+    String method = 'GET',
+    Map<String, dynamic> body = const {},
+  }) => signedIn(() async {
+    final result = await pb.send<dynamic>(path, method: method, body: body);
+    return (result as Map).cast<String, dynamic>();
+  }, map: (e) => backendExceptionFrom(e, invite: true));
+
+  /// A server route that also answers without an account (ADR-0024); sends
+  /// the session if there is one.
+  @protected
+  Future<Map<String, dynamic>> sendPublic(String path) async {
+    try {
+      final result = await pb.send<dynamic>(path);
+      return (result as Map).cast<String, dynamic>();
+    } on ClientException catch (e) {
+      throw backendExceptionFrom(e, invite: true);
+    }
+  }
+
+  /// Runs [request] for the signed-in user; maps its [ClientException]s
+  /// with [map] (default: [backendExceptionFrom]).
+  @protected
+  Future<T> signedIn<T>(
+    Future<T> Function() request, {
+    BackendException Function(ClientException e)? map,
+  }) async {
+    if (currentUser == null) {
+      throw const BackendException(BackendErrorKind.signedOut);
+    }
+    try {
+      return await retrying(request);
+    } on ClientException catch (e) {
+      throw (map ?? backendExceptionFrom)(e);
+    }
+  }
+
+  /// Runs [request] and runs it again after the waits of [rateLimitBackoff]
+  /// while the server rejects it with HTTP 429. Not used for signing in and
+  /// invitations: their limits protect against guessing.
+  @protected
+  Future<T> retrying<T>(Future<T> Function() request) async {
+    for (var attempt = 0; ; attempt++) {
+      try {
+        return await request();
+      } on ClientException catch (e) {
+        if (e.statusCode != 429 || attempt >= rateLimitBackoff.length) {
+          rethrow;
+        }
+        final wait = rateLimitBackoff[attempt];
+        _log.info(
+          'Rate limited (HTTP 429), retrying in ${wait.inMilliseconds} ms',
+        );
+        await Future<void>.delayed(wait);
+      }
+    }
+  }
+
+  /// [signedIn] for requests whose result is not needed.
+  @protected
+  Future<void> callSignedIn(Future<Object?> Function() request) =>
+      signedIn(request);
+
+  @override
+  void dispose() {
+    _subscription.cancel();
+    _changes.close();
+  }
+}
+
+/// Adds the app version to every request (ADR-0029).
+class _VersionClient extends http.BaseClient {
+  _VersionClient(this._inner, this._version);
+
+  final http.Client _inner;
+  final String _version;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) {
+    request.headers[PocketBaseBackend.versionHeader] = _version;
+    return _inner.send(request);
+  }
+
+  @override
+  void close() => _inner.close();
+}
