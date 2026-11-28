@@ -9,9 +9,12 @@ import 'package:uuid/uuid.dart';
 import '../../data/annotation.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../render/line_marks.dart';
+import 'annotation_draw_recognizer.dart';
 import 'annotation_editor.dart';
+import 'annotation_hints.dart';
 import 'annotation_paint.dart';
 import 'annotation_placement.dart';
+import 'annotation_strokes_painter.dart';
 
 const _uuid = Uuid();
 
@@ -883,7 +886,7 @@ class _AnnotationLayerState extends State<AnnotationLayer> {
               Positioned.fill(
                 child: IgnorePointer(
                   child: CustomPaint(
-                    painter: _StrokesPainter(
+                    painter: AnnotationStrokesPainter(
                       shown,
                       brightness: brightness,
                       highlighters: true,
@@ -897,7 +900,7 @@ class _AnnotationLayerState extends State<AnnotationLayer> {
             Positioned.fill(
               child: IgnorePointer(
                 child: CustomPaint(
-                  painter: _StrokesPainter(
+                  painter: AnnotationStrokesPainter(
                     [
                       ...shown,
                       if (preview != null && preview.isNotEmpty)
@@ -922,9 +925,11 @@ class _AnnotationLayerState extends State<AnnotationLayer> {
                 child: RawGestureDetector(
                   behavior: HitTestBehavior.translucent,
                   gestures: {
-                    _DrawRecognizer:
-                        GestureRecognizerFactoryWithHandlers<_DrawRecognizer>(
-                          () => _DrawRecognizer(debugOwner: this),
+                    AnnotationDrawRecognizer:
+                        GestureRecognizerFactoryWithHandlers<
+                          AnnotationDrawRecognizer
+                        >(
+                          () => AnnotationDrawRecognizer(debugOwner: this),
                           (r) => r
                             ..accepts = _accepts
                             ..onStart = _onStart
@@ -940,14 +945,14 @@ class _AnnotationLayerState extends State<AnnotationLayer> {
               Positioned(
                 top: 4,
                 right: 4,
-                child: _Hints(
+                child: AnnotationHints(
                   otherLayout: others.isEmpty
                       ? null
                       : others.every((l) => l.landscape && !current!.landscape)
-                      ? _OtherLayout.landscape
+                      ? AnnotationOtherLayout.landscape
                       : others.every((l) => !l.landscape && current!.landscape)
-                      ? _OtherLayout.portrait
-                      : _OtherLayout.other,
+                      ? AnnotationOtherLayout.portrait
+                      : AnnotationOtherLayout.other,
                   orphans: orphans,
                   fill: full
                       ? 1
@@ -982,221 +987,4 @@ class _AnnotationLayerState extends State<AnnotationLayer> {
       width: editor.lineWidth(widget.font, tool: _gestureTool),
     );
   }
-}
-
-class _StrokesPainter extends CustomPainter {
-  _StrokesPainter(
-    this.strokes, {
-    required this.brightness,
-    required this.highlighters,
-    required this.selected,
-    required this.offset,
-    this.lasso,
-    this.previewHighlighter,
-  });
-
-  final List<PlacedStroke> strokes;
-  final Brightness brightness;
-  final bool highlighters;
-  final Set<String> selected;
-  final Offset offset;
-  final List<Offset>? lasso;
-
-  /// A highlighter being drawn: shown above the text until it is stored.
-  final PlacedStroke? previewHighlighter;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    paintStrokes(
-      canvas,
-      strokes,
-      brightness: brightness,
-      highlighters: highlighters,
-      selected: selected,
-      selectionOffset: offset,
-    );
-    if (previewHighlighter case final p?) {
-      paintStroke(
-        canvas,
-        p,
-        annotationColor(
-          p.stroke.color,
-          brightness,
-        ).withValues(alpha: highlighterOpacity),
-      );
-    }
-    final lasso = this.lasso;
-    if (lasso != null && lasso.length > 1) {
-      final path = Path()..addPolygon(lasso, true);
-      canvas.drawPath(
-        path,
-        Paint()
-          ..color =
-              (brightness == Brightness.dark ? Colors.white : Colors.black)
-                  .withValues(alpha: 0.6)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_StrokesPainter old) =>
-      !identical(old.strokes, strokes) ||
-      old.brightness != brightness ||
-      old.selected != selected ||
-      old.offset != offset ||
-      old.lasso != lasso ||
-      old.previewHighlighter != previewHighlighter;
-}
-
-enum _OtherLayout { landscape, portrait, other }
-
-/// Hints while drawing: strokes drawn for another layout (placed at their
-/// lines), strokes whose line is gone, and annotations that are (nearly)
-/// full.
-class _Hints extends StatelessWidget {
-  const _Hints({
-    required this.otherLayout,
-    required this.orphans,
-    required this.fill,
-  });
-
-  final _OtherLayout? otherLayout;
-  final int orphans;
-
-  /// Share of [annotationMaxBytes] used when nearly full, 1 when full;
-  /// null otherwise.
-  final double? fill;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    Widget chip(IconData icon, String text, Key key, {bool error = false}) {
-      final background = error
-          ? theme.colorScheme.errorContainer
-          : theme.colorScheme.secondaryContainer;
-      final foreground = error
-          ? theme.colorScheme.onErrorContainer
-          : theme.colorScheme.onSecondaryContainer;
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 4),
-        child: Material(
-          key: key,
-          color: background,
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 16, color: foreground),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    text,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: foreground,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    return IgnorePointer(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          if (otherLayout case final other?)
-            chip(Icons.devices_other, switch (other) {
-              _OtherLayout.landscape => l10n.annotationsOtherLayoutLandscape,
-              _OtherLayout.portrait => l10n.annotationsOtherLayoutPortrait,
-              _OtherLayout.other => l10n.annotationsOtherLayout,
-            }, const Key('annotations-other-layout')),
-          if (orphans > 0)
-            chip(
-              Icons.link_off,
-              l10n.annotationsOrphaned(orphans),
-              const Key('annotations-orphaned'),
-            ),
-          if (fill case final f?)
-            f >= 1
-                ? chip(
-                    Icons.block,
-                    l10n.annotationsFull,
-                    const Key('annotations-full'),
-                    error: true,
-                  )
-                : chip(
-                    Icons.warning_amber,
-                    l10n.annotationsNearlyFull((f * 100).floor()),
-                    const Key('annotations-nearly-full'),
-                  ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Wins the gesture arena at once for the pointers that draw, so a stroke
-/// never scrolls the page or turns it; other pointers (fingers, unless they
-/// draw) do not take part and keep their gestures.
-class _DrawRecognizer extends OneSequenceGestureRecognizer {
-  _DrawRecognizer({super.debugOwner});
-
-  bool Function(PointerDeviceKind kind) accepts = (_) => false;
-  void Function(PointerEvent event)? onStart;
-  void Function(PointerEvent event)? onMove;
-  void Function(PointerEvent event)? onEnd;
-  VoidCallback? onCancel;
-
-  int? _pointer;
-
-  @override
-  bool isPointerAllowed(PointerDownEvent event) =>
-      _pointer == null && accepts(event.kind) && super.isPointerAllowed(event);
-
-  @override
-  void addAllowedPointer(PointerDownEvent event) {
-    super.addAllowedPointer(event);
-    _pointer = event.pointer;
-    resolve(GestureDisposition.accepted);
-    onStart?.call(event);
-  }
-
-  @override
-  void handleEvent(PointerEvent event) {
-    if (event.pointer != _pointer) return;
-    if (event is PointerMoveEvent) {
-      onMove?.call(event);
-    } else if (event is PointerUpEvent) {
-      onEnd?.call(event);
-      _pointer = null;
-      stopTrackingPointer(event.pointer);
-    } else if (event is PointerCancelEvent) {
-      onCancel?.call();
-      _pointer = null;
-      stopTrackingPointer(event.pointer);
-    }
-  }
-
-  @override
-  void rejectGesture(int pointer) {
-    if (pointer == _pointer) {
-      onCancel?.call();
-      _pointer = null;
-    }
-    super.rejectGesture(pointer);
-  }
-
-  @override
-  void didStopTrackingLastPointer(int pointer) {}
-
-  @override
-  String get debugDescription => 'draw annotation';
 }
