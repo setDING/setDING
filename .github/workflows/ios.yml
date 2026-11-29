@@ -19,8 +19,6 @@ on:
     # 03:41 UTC, after the nightly full check, outside the full hour.
     - cron: '41 3 * * *'
   workflow_dispatch:
-  push:  # TEMP: test run on the branch, removed before the merge
-    branches: ['ci/1330-apple-builds']
 
 concurrency:
   group: apple-${{ github.ref }}

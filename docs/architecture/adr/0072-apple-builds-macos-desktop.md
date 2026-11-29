@@ -1,6 +1,6 @@
 # ADR-0072: iOS and macOS builds on GitHub macOS runners, macOS as a desktop platform
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-29
 
 ## Context
@@ -73,6 +73,7 @@ runners cost nothing.
 
 - 2026-11-29: Proposed (#1330), on the owner's wish to add macOS as a desktop
   app and build iOS and macOS on GitHub.
+- 2026-11-29: Accepted by the owner.
 
 ## Open points
 

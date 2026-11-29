@@ -427,7 +427,7 @@ See "Open points" in the individual ADRs. The most important:
 63. How can a version be tried on devices before Google Play and production? → ADR-0069 (accepted, #1178): pre-release tags become GitHub pre-releases for Obtainium, are never uploaded to Google Play, default to the staging server and are deployed to staging only. Open: pre-releases on the website
 64. How much file storage may one organization use on the server? → ADR-0070 (#1198, owner answers of 2026-11-28): a limit per organization from `SETDING_ORG_STORAGE_LIMIT_MB` (default 25 MB, `off` for none), counting the PDF attachments still on the disk (trash included, screenshots not) with sizes set by the server, enforced atomically in the create hook (HTTP 400 `storage_limit_reached`), data over the limit kept; at most 1 MB per PDF (shown before the upload) and 300 KB per report screenshot; a single deleted attachment can be purged at once; the usage is shown to everyone who may upload PDFs. Accepted; implemented (#1226)
 65. Should a bot open the dependency upgrade PRs? → ADR-0071 (accepted, #1251): Renovate (hosted app), one grouped PR per week, majors separately, pins and checksum-pinned tools excluded and kept in sync by a test; `make upgrade` and the nightly full check stay, the latter with a 10-day grace period (#1298). Open: whether Renovate keeps `pubspec.lock` right for Flutter, CI for its PRs
-66. How are iOS and macOS built and tested without a Mac in development? → ADR-0072 (proposed, #1330): workflow `ios.yml` on GitHub's macOS runners builds iOS (unsigned device build, simulator build) and the new macOS desktop app (ad hoc signed, no sandbox) by hand and every night, as artifacts. Open: macOS release assets and notarisation, signed iOS builds and TestFlight, iOS simulator integration tests
+66. How are iOS and macOS built and tested without a Mac in development? → ADR-0072 (accepted, #1330): workflow `ios.yml` on GitHub's macOS runners builds iOS (unsigned device build, simulator build) and the new macOS desktop app (ad hoc signed, no sandbox) by hand and every night, as artifacts. Open: macOS release assets and notarisation, signed iOS builds and TestFlight, iOS simulator integration tests
 
 ## 10. ADR index
 
@@ -503,6 +503,6 @@ See "Open points" in the individual ADRs. The most important:
 | [0069](adr/0069-pre-release-channel.md) | Pre-releases through Obtainium and the staging server | Accepted |
 | [0070](adr/0070-attachment-storage-quota.md) | Storage quota for attachments per organization | Accepted |
 | [0071](adr/0071-renovate-dependency-updates.md) | Renovate for dependency updates | Accepted |
-| [0072](adr/0072-apple-builds-macos-desktop.md) | iOS and macOS builds on GitHub macOS runners, macOS as a desktop platform | Proposed |
+| [0072](adr/0072-apple-builds-macos-desktop.md) | iOS and macOS builds on GitHub macOS runners, macOS as a desktop platform | Accepted |
 
 New ADRs are based on the template [`adr/template.md`](adr/template.md). Documentation and ADRs are written in English.
