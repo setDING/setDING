@@ -1,9 +1,9 @@
 # Release builds
 
 How setDING is built for distribution: on GitHub Actions from a tag for Linux,
-Android and Windows (ADR-0021), and locally for Linux (ADR-0019). iOS and store
-releases are not covered yet; iOS and macOS are built nightly as unsigned test
-builds ([apple-builds.md](apple-builds.md), ADR-0072).
+Android, Windows and macOS (ADR-0021, ADR-0072), and locally for Linux (ADR-0019). iOS and store
+releases are not covered yet; iOS is built nightly as an unsigned test
+build ([apple-builds.md](apple-builds.md)).
 
 ## Releasing a version (CI)
 
@@ -66,6 +66,7 @@ same time never read a half-written worker. The builds also never write the comm
    | `setding-X.Y.Z-linux-x64.AppImage` | The same bundle as an AppImage, which updates itself (ADR-0038) |
    | `setding-X.Y.Z-windows-x64-setup.exe` | Windows installer, from which the installed app updates itself (ADR-0035) |
    | `setding-X.Y.Z-windows-x64.zip` | Windows build with the Visual C++ runtime |
+   | `setding-X.Y.Z-macos.zip` | macOS app (`setDING.app`, universal, signed ad hoc, not notarised; ADR-0072) |
    | `setding-server-X.Y.Z-linux-amd64.tar.gz`, `…-arm64.tar.gz` | Server bundles ([Server bundle](#server-bundle), ADR-0063) |
    | `<file>.cdx.json` | CycloneDX SBOM of each file above ([SBOM](#sbom), ADR-0037) |
    | `SHA256SUMS` | Checksums of the files above |
@@ -422,6 +423,19 @@ To try the setup before a release, start a test build
 from the run. Never change the `AppId` in `setding.iss`: it identifies the
 installation that updates replace.
 
+## macOS
+
+The release contains `setding-X.Y.Z-macos.zip` with `setDING.app`, a universal
+build (arm64 and x86_64) of the `macos` job on `macos-latest` (ADR-0072). It is
+signed ad hoc and not notarised, so Gatekeeper refuses the first start of the
+downloaded app until the user clicks *Open Anyway* in *System Settings → Privacy
+& Security* (handbook: installation). The app has no self update: the update
+hint links to the release page.
+
+To try it before a release, start a test build
+(`gh workflow run release.yml --ref <branch>`) and download the `macos` artifact,
+or the nightly build of `ios.yml` ([apple-builds.md](apple-builds.md)).
+
 ## SBOM
 
 Every release file gets a CycloneDX SBOM next to it (`<file>.cdx.json`,
@@ -430,7 +444,8 @@ that file, and lists only what the file ships: the Dart packages compiled into
 the app, packages with bundled assets, the platform's plugins, native libraries
 of build hooks (SQLite, PDFium, …), the Flutter version, on Android the Gradle
 release dependencies, on Windows the Visual C++ runtime (and Inno Setup in the
-setup), in the AppImage its runtime (with libfuse). Licences come from pub.dev and the Maven POMs.
+setup), on macOS the frameworks of the build hooks (symbolic links in the zip are
+skipped), in the AppImage its runtime (with libfuse). Licences come from pub.dev and the Maven POMs.
 
 The generator is the Dart tool in [`tool/sbom`](../../tool/sbom) (tests in
 `make check`). Each build job of `release.yml` runs `tool/sbom.sh generate` and

@@ -99,6 +99,7 @@ app, so the APK must be signed with a stable release key, not a per-machine debu
 - 2026-11-27: Pre-releases (`vX.Y.Z-<pre>`) default to the staging server and
   skip Google Play (ADR-0069, #1178).
 - 2026-11-29: The cosign signatures of the server image and of `SHA256SUMS` (#1304, #1306) are removed again before a release published them (owner, ADR-0063, #1313); `server-image` and `publish` are as before.
+- 2026-11-29: **macOS** joins the release: a `macos` job on `macos-latest` builds `setding-<version>-macos.zip` (universal, signed ad hoc, not notarised) with its SBOM (ADR-0072, #1333).
 
 ## Open points
 

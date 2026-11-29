@@ -1,6 +1,6 @@
 # Release builds for setDING (ADR-0021, docs/development/releases.md).
 #
-# A tag vX.Y.Z on main builds the Linux, Android and Windows release and publishes
+# A tag vX.Y.Z on main builds the Linux, Android, Windows and macOS release and publishes
 # them as a GitHub Release; Obtainium installs and updates the Android app from
 # there, the Windows app updates itself from its setup (ADR-0035). A manual run
 # (workflow_dispatch) only builds the artifacts (a test build), it publishes
@@ -379,6 +379,63 @@ jobs:
             ${{ needs.version.outputs.name }}-windows-x64-setup.exe.cdx.json
           if-no-files-found: error
 
+  # The macOS desktop app (ADR-0072): universal (arm64, x86_64), signed ad hoc,
+  # not notarised (Gatekeeper asks once, docs: website start/install). The zip
+  # holds setDING.app; ditto keeps the frameworks' symbolic links.
+  macos:
+    needs: version
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ needs.version.outputs.flutter }}
+          cache: true
+
+      - name: Build
+        working-directory: app
+        run: |
+          flutter config --no-analytics >/dev/null
+          flutter build macos --release --build-number "$GITHUB_RUN_NUMBER" ${{ needs.version.outputs.defines }} \
+            --extra-gen-snapshot-options=--print-instructions-sizes-to="$PWD/build/instruction-sizes.json"
+
+      - name: Check signature
+        run: |
+          app=app/build/macos/Build/Products/Release/setDING.app
+          codesign --verify --deep --strict --verbose=2 "$app"
+          lipo -info "$app/Contents/MacOS/setDING" | grep -q 'x86_64 arm64'
+
+      - name: Package
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent \
+            app/build/macos/Build/Products/Release/setDING.app \
+            "${{ needs.version.outputs.name }}-macos.zip"
+
+      # SBOM (ADR-0037): the compiled Dart packages, the bundled assets, the
+      # macOS plugins and the frameworks of the build hooks.
+      - name: SBOM
+        run: |
+          file="${{ needs.version.outputs.name }}-macos.zip"
+          tool/sbom.sh generate --platform macos --app app --artifact "$file" \
+            --instruction-sizes app/build/instruction-sizes.json \
+            --build "$GITHUB_RUN_NUMBER" --commit "$GITHUB_SHA"
+          tool/sbom.sh check --sbom "$file.cdx.json" --artifact "$file" \
+            --version "${{ needs.version.outputs.version }}"
+
+      - name: Upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: macos
+          path: |
+            ${{ needs.version.outputs.name }}-macos.zip
+            ${{ needs.version.outputs.name }}-macos.zip.cdx.json
+          if-no-files-found: error
+
   # Server bundles for amd64 and arm64 (arm64 runs under QEMU), the image built
   # from each and the update from the previous release, all tested by
   # tool/server-dist/release-test.sh (ADR-0063 §6).
@@ -440,7 +497,7 @@ jobs:
   # Validates every SBOM against the CycloneDX specification (ADR-0037), also
   # for test builds; their content was checked in the build jobs.
   sbom:
-    needs: [linux, android, windows, server]
+    needs: [linux, android, windows, macos, server]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -458,7 +515,7 @@ jobs:
 
   publish:
     if: github.ref_type == 'tag'
-    needs: [version, linux, android, windows, server, sbom]
+    needs: [version, linux, android, windows, macos, server, sbom]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

@@ -4,7 +4,8 @@ The development machines run Linux, so the Apple platforms are built on
 GitHub's macOS runners ([ADR-0072](../architecture/adr/0072-apple-builds-macos-desktop.md)):
 [`.github/workflows/ios.yml`](../../.github/workflows/ios.yml) runs every night
 on `main` and by hand on any branch. It needs no Apple developer account and
-publishes nothing.
+publishes nothing. Releases build the macOS app in `release.yml` the same way
+([releases.md](releases.md#macos)).
 
 | Job | Builds | Artifact (14 days) |
 |---|---|---|
