@@ -1,4 +1,18 @@
 {
+  "0.24.0": {
+    "de": [
+      "Projiziere die Liedtexte aus dem Live-Modus auf einen Beamer, einen Fernseher oder in OBS: «Liedtext projizieren» zeigt einen QR-Code, mit dem jeder Browser im gleichen Netz die Folien öffnet.",
+      "Songs können jetzt Bilder enthalten; sie werden wie PDFs mit der Band synchronisiert.",
+      "setDING gibt es jetzt auch für macOS.",
+      "Lehnt der Server eine Änderung ab, wird sie mit einem Hinweis zurückgenommen statt still verloren, und eine Sperre durch eine Firewall oder einen Proxy wird als solche gemeldet."
+    ],
+    "en": [
+      "Project the lyrics from live mode to a projector, a TV or OBS: “Project lyrics” shows a QR code that opens the slides in any browser on the same network.",
+      "Songs can now contain images; they are synced with the band like PDFs.",
+      "setDING is now available for macOS.",
+      "When the server refuses a change, it is undone with a message instead of being lost silently, and a block by a firewall or proxy is reported as such."
+    ]
+  },
   "0.23.1": {
     "de": [],
     "en": []
