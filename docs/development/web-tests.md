@@ -59,6 +59,16 @@ development machine and CI run Linux.
    (one directory and screenshot per browser, so `make release-gate` runs
    Chrome and Firefox at the same time).
 
+The WebDriver and the plain static server below start on a free port through
+[`tool/start-server.sh`](../../tool/start-server.sh) (also used by `make e2e`):
+a port is only free when it is chosen, and the strands of `make release-gate`
+run in parallel, so when another process took it before the server bound it
+(`address already in use`), the server starts again on a new port, up to five
+times. A server counts as up only when its own process listens on the port
+(`ss`) and the port answers. PocketBase starts the same way in its harness
+(`server/lib/pocketbase_harness.dart`, #1319). `tool/test_start_server.py`
+(job `tools`) tests the helper (#1321).
+
 A test whose first line is `// web-test: no-isolation` is served by a plain
 static server (`python3 -m http.server`) on another port instead: without the
 isolation headers, with the API on PocketBase cross-origin

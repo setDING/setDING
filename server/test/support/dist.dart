@@ -16,6 +16,38 @@ String docExample(String page, String title) {
   return r.stdout as String;
 }
 
+/// A free port of the system; it may be taken again before it is used.
+Future<int> freePort() async {
+  final socket = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+  final port = socket.port;
+  await socket.close();
+  return port;
+}
+
+/// Runs [start] (e.g. `docker compose up -d` with the port mapped) on a free
+/// port and returns the port. The port is only free when it is chosen: when
+/// [start] fails because something took it meanwhile, it runs again on a new
+/// one (#1321); every other failure throws at once. [pick] chooses the port
+/// (tests).
+Future<int> startOnFreePort(
+  Future<ProcessResult> Function(int port) start, {
+  Future<int> Function() pick = freePort,
+  int attempts = 5,
+}) async {
+  final taken = RegExp(
+    r'port is already allocated|address already in use',
+    caseSensitive: false,
+  );
+  for (var attempt = 1; ; attempt++) {
+    final port = await pick();
+    final r = await start(port);
+    if (r.exitCode == 0) return port;
+    final output = '${r.stdout}${r.stderr}';
+    if (attempt < attempts && taken.hasMatch(output)) continue;
+    throw StateError('the start on port $port failed:\n$output');
+  }
+}
+
 /// The server bundle a test runs (ADR-0063): the release artifact named by
 /// `SETDING_TEST_BUNDLE`, or one built now with
 /// tool/server-dist/build-bundle.sh, a stub web client and [version].

@@ -44,15 +44,6 @@ trap cleanup EXIT
 
 free_port() { python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])'; }
 
-# Waits until a server answers on the URL.
-wait_for() {
-  local _
-  for _ in $(seq 150); do
-    curl -s -o /dev/null "$1" && return 0
-    sleep 0.1
-  done
-  die "$2 did not start"
-}
 
 # --- Browser and WebDriver --------------------------------------------------
 
@@ -92,11 +83,12 @@ for key in ("email", "password", "song", "sheet"):
 )
 
 # Plain static server without the isolation headers.
-plain_port="$(free_port)"
-python3 -m http.server "$plain_port" --bind 127.0.0.1 --directory "$PLAIN_OUT" >/dev/null 2>&1 &
-plain_pid=$!
-cleanup_steps+=("kill $plain_pid 2>/dev/null; wait $plain_pid 2>/dev/null")
-wait_for "http://127.0.0.1:$plain_port/" "the static server"
+plain_port=''
+plain_log="$(mktemp)"
+cleanup_steps+=("rm -f '$plain_log'")
+start_on_free_port plain_port "the static server" / "$plain_log" \
+  python3 -m http.server '{port}' --bind 127.0.0.1 --directory "$PLAIN_OUT"
+cleanup_steps+=("kill $started_pid 2>/dev/null; wait $started_pid 2>/dev/null")
 
 # --- Tests ------------------------------------------------------------------
 

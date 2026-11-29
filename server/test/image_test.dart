@@ -46,13 +46,6 @@ Future<ProcessResult> _run(String exe, List<String> args) async {
   return r;
 }
 
-Future<int> _freePort() async {
-  final socket = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
-  final port = socket.port;
-  await socket.close();
-  return port;
-}
-
 void main() {
   late Directory work;
   late TestBundle bundle;
@@ -108,20 +101,31 @@ void main() {
       expect(build.exitCode, 0, reason: '${build.stdout}${build.stderr}');
     }
 
-    final port = await _freePort();
-    baseUrl = Uri.parse('http://127.0.0.1:$port');
     final example = docExample('docker', 'docker-compose.yml');
     final imageLine = RegExp(r'image: \S+');
     final portLine = RegExp(r'"127\.0\.0\.1:8090:8090"');
     expect(example, contains(imageLine));
     expect(example, contains(portLine));
     composeFile = '${work.path}/docker-compose.yml';
-    File(composeFile!).writeAsStringSync(
-      example
-          .replaceFirst(imageLine, 'image: $image')
-          .replaceFirst(portLine, '"127.0.0.1:$port:8090"'),
-    );
-    await compose(['up', '-d']);
+    // Docker maps the port only when it can bind it, so a started container
+    // owns it; a port taken meanwhile starts again on another (#1321).
+    final port = await startOnFreePort((port) {
+      File(composeFile!).writeAsStringSync(
+        example
+            .replaceFirst(imageLine, 'image: $image')
+            .replaceFirst(portLine, '"127.0.0.1:$port:8090"'),
+      );
+      return Process.run('docker', [
+        'compose',
+        '-p',
+        project!,
+        '-f',
+        composeFile!,
+        'up',
+        '-d',
+      ]);
+    });
+    baseUrl = Uri.parse('http://127.0.0.1:$port');
     await waitHealthy();
     await compose([
       'exec',

@@ -2,7 +2,13 @@
 # Shared by tool/web-test.sh and tool/e2e-test.sh (sourced): finds the
 # browser of BROWSER (chrome or firefox) and starts its WebDriver on a free
 # port. Sets BROWSER_BINARY (exported) and driver_port. The caller defines
-# die, free_port, wait_for and the cleanup_steps array, and ROOT.
+# die, free_port and the cleanup_steps array, and ROOT. Sources
+# tool/start-server.sh, which the caller may use too.
+
+# shellcheck source=tool/start-server.sh
+. "$ROOT/tool/start-server.sh"
+# shellcheck disable=SC2034 # set by start_on_free_port, read by the caller
+driver_port=''
 
 major() { "$1" --version | grep -oE '[0-9]+\.[0-9.]+' | head -1 | cut -d. -f1; }
 case "${BROWSER:?set by the caller}" in
@@ -27,17 +33,16 @@ case "${BROWSER:?set by the caller}" in
   *) die "unknown BROWSER $BROWSER (chrome or firefox)" ;;
 esac
 export BROWSER_BINARY
-driver_port="$(free_port)"
+# The page's console comes on geckodriver's output; web_driver.dart prints
+# the test's lines from this file.
+WEBDRIVER_LOG="$(mktemp)"
+export WEBDRIVER_LOG
+cleanup_steps+=("rm -f '$WEBDRIVER_LOG'")
 if [ "$BROWSER" = firefox ]; then
-  # The page's console comes on geckodriver's output; web_driver.dart prints
-  # the test's lines from this file.
-  WEBDRIVER_LOG="$(mktemp)"
-  export WEBDRIVER_LOG
-  cleanup_steps+=("rm -f '$WEBDRIVER_LOG'")
-  "$webdriver" --port "$driver_port" --log fatal >"$WEBDRIVER_LOG" 2>&1 &
+  driver_command=("$webdriver" --port '{port}' --log fatal)
 else
-  "$webdriver" --port="$driver_port" --log-level=SEVERE >/dev/null 2>&1 &
+  driver_command=("$webdriver" '--port={port}' --log-level=SEVERE)
 fi
-driver_pid=$!
-cleanup_steps+=("kill $driver_pid 2>/dev/null; wait $driver_pid 2>/dev/null")
-wait_for "http://127.0.0.1:$driver_port/status" "$(basename "$webdriver")"
+# On a free port, started again when it was taken meanwhile (#1321).
+start_on_free_port driver_port "$(basename "$webdriver")" /status "$WEBDRIVER_LOG" "${driver_command[@]}"
+cleanup_steps+=("kill $started_pid 2>/dev/null; wait $started_pid 2>/dev/null")

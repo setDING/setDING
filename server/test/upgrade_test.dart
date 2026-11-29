@@ -174,9 +174,7 @@ void main() {
       final next = await TestBundle.obtain(work, '9.8.7-upgradetest');
       final project =
           'setding-upgrade-test-${DateTime.now().microsecondsSinceEpoch}';
-      final socket = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
-      final port = socket.port;
-      await socket.close();
+      var port = 0;
       final example = docExample('docker', 'docker-compose.yml');
       final composeFile = '${work.path}/docker-compose.yml';
       void write(String img) => File(composeFile).writeAsStringSync(
@@ -208,7 +206,7 @@ void main() {
           '-v',
         ]),
       );
-      final baseUrl = Uri.parse('http://127.0.0.1:$port');
+      late Uri baseUrl;
       Future<void> waitUp() async {
         final deadline = DateTime.now().add(const Duration(seconds: 90));
         while (true) {
@@ -229,8 +227,23 @@ void main() {
         }
       }
 
-      write(previousImage);
-      await compose(['up', '-d']);
+      // On a free port; a port taken meanwhile starts again on another
+      // (#1321). The update below keeps the port: Docker releases it only
+      // while it recreates the container.
+      port = await startOnFreePort((p) {
+        port = p;
+        write(previousImage);
+        return Process.run('docker', [
+          'compose',
+          '-p',
+          project,
+          '-f',
+          composeFile,
+          'up',
+          '-d',
+        ]);
+      });
+      baseUrl = Uri.parse('http://127.0.0.1:$port');
       await waitUp();
       await compose([
         'exec',
