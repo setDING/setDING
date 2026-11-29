@@ -298,6 +298,83 @@ void main() {
         ]),
       );
     });
+
+    // Each limit is reached through the API, per client behind the proxy
+    // (#1324). The sign-in limit is tested in operations_test.dart.
+    group('are reached', () {
+      late PocketBase pb;
+      setUpAll(
+        () async => pb = await PocketBase.start(
+          rateLimits: true,
+          environment: {'SETDING_TRUSTED_PROXY_HEADER': 'CF-Connecting-IP'},
+        ),
+      );
+      tearDownAll(() => pb.stop());
+
+      Map<String, String> from(String ip) => {'CF-Connecting-IP': ip};
+
+      Future<int> users(String email) async =>
+          (await pb.superuser.list('users', filter: 'email = "$email"')).length;
+
+      test('sign-up: 5 per minute', () async {
+        Future<int> signUp(String ip, String email) async =>
+            (await pb.guest.send(
+              'POST',
+              '/api/collections/users/records',
+              body: {
+                'email': email,
+                'password': 'password-123',
+                'passwordConfirm': 'password-123',
+                'first_name': 'Rate',
+                'last_name': 'Limit',
+              },
+              headers: from(ip),
+            )).status;
+
+        for (var i = 0; i < 5; i++) {
+          expect(await signUp('203.0.113.10', 'limit$i@setding.test'), 200);
+        }
+        expect(await signUp('203.0.113.10', 'limit5@setding.test'), 429);
+        expect(await users('limit5@setding.test'), 0);
+        expect(await signUp('203.0.113.11', 'limit6@setding.test'), 200);
+        expect(await users('limit6@setding.test'), 1);
+      });
+
+      test('invitation routes: 30 per minute each', () async {
+        for (final path in ['/api/setding/invites/', '/invite/']) {
+          Future<int> open(String ip, int i) async => (await pb.guest.send(
+            'GET',
+            '${path}unknown-token-$i',
+            headers: from(ip),
+          )).status;
+
+          final ip = path == '/invite/' ? '203.0.113.20' : '203.0.113.21';
+          for (var i = 0; i < 30; i++) {
+            expect(await open(ip, i), isNot(429), reason: '$path $i');
+          }
+          expect(await open(ip, 30), 429, reason: path);
+          expect(await open('203.0.113.22', 31), isNot(429), reason: path);
+        }
+      });
+
+      test('deleting the account: 5 per minute, so passwords cannot be '
+          'guessed', () async {
+        final user = await pb.signUp();
+        Future<int> delete(String ip) async => (await user.send(
+          'DELETE',
+          '/api/collections/users/records/${user.id}',
+          body: {'password': 'wrong-password'},
+          headers: from(ip),
+        )).status;
+
+        for (var i = 0; i < 5; i++) {
+          expect(await delete('203.0.113.30'), 400);
+        }
+        expect(await delete('203.0.113.30'), 429);
+        expect((await pb.superuser.view('users', user.id)).status, 200);
+        expect(await delete('203.0.113.31'), 400);
+      });
+    });
   });
 }
 

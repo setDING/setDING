@@ -14,6 +14,7 @@ import deleteAccount from '../../../../../../docs/screenshots/delete_account.png
 import signUp from '../../../../../../docs/screenshots/sign_up.png';
 import changeName from '../../../../../../docs/screenshots/change_name.png';
 import httpServerWarning from '../../../../../../docs/screenshots/http_server_warning.png';
+import tooManyAttempts from '../../../../../../docs/screenshots/too_many_attempts.png';
 
 setDING works without an account too, but only on your device. With an account you
 share songs and sets with your band, and your personal adjustments and settings are
@@ -39,6 +40,14 @@ new accounts with an invitation.
 **Forgot password?** sends you an email to reset it.
 
 You stay signed in, even if you are offline for a long time.
+
+To protect against guessed passwords, the server accepts only a limited number of
+attempts per minute (signing in, creating an account, invitations, deleting the
+account). Beyond that, setDING shows **Too many attempts. Wait a minute, then try
+again.** This can also happen when many people sign in on the same Wi-Fi at once,
+for example at a rehearsal.
+
+<Image src={tooManyAttempts} alt="“Sign in” with the hint “Too many attempts. Wait a minute, then try again.”" />
 
 ## Sync
 

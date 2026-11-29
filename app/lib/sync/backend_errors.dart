@@ -68,6 +68,10 @@ enum BackendErrorKind {
   /// ADR-0029); the person has to update setDING.
   updateRequired,
 
+  /// Too many attempts: the server refuses requests from this address for a
+  /// while (HTTP 429, its rate limits); waiting a minute helps (#1324).
+  rateLimited,
+
   /// Any other error reported by the server.
   server,
 }
@@ -94,6 +98,7 @@ class BackendException implements Exception {
     BackendErrorKind.network ||
     BackendErrorKind.signedOut ||
     BackendErrorKind.updateRequired ||
+    BackendErrorKind.rateLimited ||
     BackendErrorKind.conflict => false,
     BackendErrorKind.server => switch (statusCode) {
       408 || 429 => false,

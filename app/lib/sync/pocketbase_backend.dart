@@ -319,12 +319,11 @@ class PocketBaseBackend extends PocketBaseSession
         try {
           final response = await client.get(uri);
           if (response.statusCode != 200) {
-            throw BackendException(
-              response.statusCode == 404
-                  ? BackendErrorKind.notAllowed
-                  : BackendErrorKind.server,
-              response.statusCode,
-            );
+            throw BackendException(switch (response.statusCode) {
+              404 => BackendErrorKind.notAllowed,
+              429 => BackendErrorKind.rateLimited,
+              _ => BackendErrorKind.server,
+            }, response.statusCode);
           }
           return response.bodyBytes;
         } on http.ClientException catch (e) {

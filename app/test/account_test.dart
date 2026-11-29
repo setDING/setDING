@@ -64,6 +64,24 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('says when there were too many attempts (#1324)', (tester) async {
+    final app = await pumpSettings(tester);
+    await tester.tap(find.byKey(const Key('account-open-sign-in')));
+    await tester.pumpAndSettle();
+    await enter(tester, 'account-email', 'ann@example.test');
+    await enter(tester, 'account-password', 'wrong');
+    app.backend.failWith = BackendErrorKind.rateLimited;
+    await tester.tap(find.byKey(const Key('account-submit')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Too many attempts. Wait a minute, then try again.'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('account-submit')), findsOneWidget);
+    await app.dispose(tester);
+  });
+
   testWidgets('the eye button shows and hides the passwords', (tester) async {
     final app = await pumpSettings(tester);
     await tester.tap(find.byKey(const Key('account-open-sign-in')));

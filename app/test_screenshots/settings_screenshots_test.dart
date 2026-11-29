@@ -293,6 +293,36 @@ void main() {
     });
   }
 
+  // Signing in while the server's rate limit refuses this address (#1324).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('too many attempts $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: const SignInScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('account-email')),
+        'ann@example.test',
+      );
+      await tester.enterText(
+        find.byKey(const Key('account-password')),
+        'password-123',
+      );
+      app.backend.failWith = BackendErrorKind.rateLimited;
+      await tester.tap(find.byKey(const Key('account-submit')));
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_35g_too_many_attempts');
+      await app.dispose(tester);
+    });
+  }
+
   // The automatic backup of the local library (ADR-0054), its own
   // section of *Storage & info*: folder, the last backup, backups kept,
   // device name.

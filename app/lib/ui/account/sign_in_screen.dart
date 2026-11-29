@@ -46,6 +46,7 @@ String backendErrorText(
   BackendErrorKind.conflict => l10n.accountErrorConflict,
   BackendErrorKind.signedOut => l10n.accountErrorSignedOut,
   BackendErrorKind.updateRequired => l10n.accountErrorUpdateRequired,
+  BackendErrorKind.rateLimited => l10n.accountErrorRateLimited,
   BackendErrorKind.server => l10n.accountErrorServer,
 };
 

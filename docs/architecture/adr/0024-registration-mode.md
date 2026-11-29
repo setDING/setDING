@@ -175,6 +175,13 @@ SETDING_EMAIL_VERIFICATION=off   # or: required
   organization, shows no invite-only hint, and reads the mode again after the next
   successful sync. Before, a native app started offline offered "New organization"
   on an invite-only server and the server rejected it.
+- 2026-11-29: **Rate limits checked against PocketBase 0.42.3** (#1324): every
+  limit (sign-up, sign-in, invitation routes, deleting the account) is reached in a
+  server test through the API, per client behind the trusted proxy header. The app
+  reports HTTP 429 as its own error kind and says *Too many attempts, wait a
+  minute* instead of a generic server error. The self-hosting docs name only a
+  client IP header the proxy sets or overwrites, since PocketBase trusts it as it
+  is; `X-Real-IP` was a spoofable suggestion.
 
 ## Open points
 

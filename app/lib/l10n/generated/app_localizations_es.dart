@@ -2074,6 +2074,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'El servidor informó de un error. Inténtalo de nuevo más tarde.';
 
   @override
+  String get accountErrorRateLimited =>
+      'Demasiados intentos. Espera un minuto y vuelve a intentarlo.';
+
+  @override
   String get accountErrorUpdateRequired =>
       'Esta versión de setDING es demasiado antigua para el servidor. Actualiza la app.';
 

@@ -137,12 +137,11 @@ class _PocketBaseDownloads implements AttachmentDownloads {
       }
       if (response.statusCode != 200) {
         await response.stream.drain<void>();
-        throw BackendException(
-          response.statusCode == 404
-              ? BackendErrorKind.notAllowed
-              : BackendErrorKind.server,
-          response.statusCode,
-        );
+        throw BackendException(switch (response.statusCode) {
+          404 => BackendErrorKind.notAllowed,
+          429 => BackendErrorKind.rateLimited,
+          _ => BackendErrorKind.server,
+        }, response.statusCode);
       }
       await target.addStream(response.stream);
     } on ClientException catch (e) {

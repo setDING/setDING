@@ -14,6 +14,7 @@ import deleteAccount from '../../../../../docs/screenshots/delete_account_de.png
 import signUp from '../../../../../docs/screenshots/sign_up_de.png';
 import changeName from '../../../../../docs/screenshots/change_name_de.png';
 import httpServerWarning from '../../../../../docs/screenshots/http_server_warning_de.png';
+import tooManyAttempts from '../../../../../docs/screenshots/too_many_attempts_de.png';
 
 setDING funktioniert auch ohne Konto, aber nur auf deinem Gerät. Mit einem Konto
 teilst du Songs und Sets mit deiner Band, und deine persönlichen Anpassungen und
@@ -40,6 +41,14 @@ nehmen neue Konten nur mit Einladung an.
 **Passwort vergessen?** schickt dir eine Mail zum Zurücksetzen.
 
 Die Anmeldung bleibt bestehen, auch wenn du lange offline bist.
+
+Zum Schutz vor erratenen Passwörtern nimmt der Server pro Minute nur eine begrenzte
+Zahl von Versuchen an (Anmelden, Konto erstellen, Einladungen, Konto löschen). Wird
+sie überschritten, zeigt setDING **Zu viele Versuche. Warte eine Minute und versuche
+es dann nochmals.** Das kann auch passieren, wenn sich viele im gleichen WLAN
+gleichzeitig anmelden, etwa an einer Probe.
+
+<Image src={tooManyAttempts} alt="«Anmelden» mit dem Hinweis «Zu viele Versuche. Warte eine Minute und versuche es dann nochmals.»" />
 
 ## Synchronisation
 

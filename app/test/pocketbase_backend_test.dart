@@ -609,11 +609,9 @@ void main() {
       await expectLater(
         b.pushSong(song, create: true),
         throwsA(
-          isA<BackendException>().having(
-            (e) => e.kind,
-            'kind',
-            BackendErrorKind.server,
-          ),
+          isA<BackendException>()
+              .having((e) => e.kind, 'kind', BackendErrorKind.rateLimited)
+              .having((e) => e.refused, 'refused', isFalse),
         ),
       );
       // The first attempt and one retry per wait.
@@ -642,11 +640,18 @@ void main() {
       expect(total, greaterThan(const Duration(seconds: 10)));
     });
 
-    test('signing in is not retried', () async {
+    test('signing in is not retried and says the attempts were too many '
+        '(#1324)', () async {
       final b = backend(MemorySessionStore(), (r) async => tooMany());
       await expectLater(
         b.signIn(email: 'a@b.test', password: 'x'),
-        throwsA(isA<BackendException>()),
+        throwsA(
+          isA<BackendException>().having(
+            (e) => e.kind,
+            'kind',
+            BackendErrorKind.rateLimited,
+          ),
+        ),
       );
       expect(requests, hasLength(1));
     });
@@ -794,7 +799,13 @@ void main() {
     test('a server error and a rate limit are not refused', () async {
       for (final status in [500, 503, 429]) {
         final e = await pushFails(status, {'status': status, 'message': 'x'});
-        expect(e.kind, BackendErrorKind.server, reason: '$status');
+        expect(
+          e.kind,
+          status == 429
+              ? BackendErrorKind.rateLimited
+              : BackendErrorKind.server,
+          reason: '$status',
+        );
         expect(e.refused, isFalse, reason: '$status');
       }
     });

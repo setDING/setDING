@@ -30,6 +30,7 @@ const _transient = [
   ('500', BackendException(BackendErrorKind.server, null, 500)),
   ('503', BackendException(BackendErrorKind.server, null, 503)),
   ('429', BackendException(BackendErrorKind.server, null, 429)),
+  ('rate limited', BackendException(BackendErrorKind.rateLimited, null, 429)),
   ('408', BackendException(BackendErrorKind.server, null, 408)),
 ];
 

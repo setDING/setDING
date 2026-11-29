@@ -445,7 +445,8 @@ class AttachmentSync {
       if (!e.refused) {
         // A server error or a rate limit: the entry stays and is sent again
         // in the next sync; the other changes are sent meanwhile.
-        if (e.kind == BackendErrorKind.server) {
+        if (e.kind == BackendErrorKind.server ||
+            e.kind == BackendErrorKind.rateLimited) {
           _log.warning('Attachment ${a.id} not pushed, trying again later', e);
           return PushResult.skipped;
         }
