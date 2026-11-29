@@ -8,7 +8,7 @@ Flutter client for Android, iOS and Windows (ADR-0002). See the
 ```bash
 flutter pub get
 dart run build_runner build   # after changing lib/data/database.dart
-flutter gen-l10n              # after changing lib/l10n/*.arb (also runs on build)
+../tool/l10n.sh                # after changing lib/l10n/*.arb (make l10n; builds do not)
 flutter run
 ```
 

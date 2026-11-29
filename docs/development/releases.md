@@ -38,7 +38,8 @@ cleans up after itself (servers, emulator). `RELEASE_GATE_PARALLEL=0 make
 release-gate` runs every step one after another with the output on the terminal
 and stops at the first failure. `tool/build-web.sh` moves the compiled
 `drift_worker.js` into `app/web/` with one rename, so web builds that run at the
-same time never read a half-written worker.
+same time never read a half-written worker. The builds also never write the committed translations in
+`app/lib/l10n/generated/`: they are generated only by `make l10n` (#1329, ADR-0008).
 
 1. Merge a `chore(release): vX.Y.Z` PR that sets `version: X.Y.Z` in
    `app/pubspec.yaml`, without a build number (CI sets it), and adds the version's

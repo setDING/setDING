@@ -70,6 +70,8 @@ job_tools() {
   python3 -m unittest -q test_check_actions
   # Servers of the web and e2e tests start again on a taken port (#1321).
   python3 -m unittest -q test_start_server
+  # Builds never write the committed translations (#1329).
+  python3 -m unittest -q test_l10n
   # The test summary of the nightly CI run (#1249).
   cd "$ROOT/tool/ci"
   python3 -m unittest -q test_test_report
@@ -133,6 +135,8 @@ if 'ß' in open('lib/l10n/app_de.arb', encoding='utf-8').read():
     sys.exit(1)
 print('l10n: OK (%d keys)' % len(de))
 PY
+  # The committed translations are what the ARB files generate (#1329).
+  "$ROOT/tool/l10n.sh" --check
   dart format --output=none --set-exit-if-changed lib test test_screenshots integration_test test_driver
   flutter analyze --fatal-infos
 }
@@ -226,6 +230,9 @@ fi
 # missed (ADR-0071); any other change only warns, so a new upstream release
 # does not block unrelated changes (#684).
 DEPS_GRACE=10
+# Before any Flutter command: in a checkout built before #1329, Flutter would
+# delete the committed translations as stale outputs (tool/l10n.sh).
+"$ROOT/tool/l10n.sh" --forget-build-records
 step "dependencies"
 case "$deps_mode" in
   strict) DEPS_GRACE_DAYS=0 "$ROOT/tool/check-deps.sh" ;;
