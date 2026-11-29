@@ -113,6 +113,7 @@ map=(
   settings_app_menu_entry 52_settings_app_menu_entry
   settings_update_google_play 62_settings_update_google_play
   settings_update_install 62b_settings_update_install
+  settings_check_update 62c_settings_check_update
   overview 44_overview
   overview_readiness 44c_overview_readiness
   page_turner_offer 44d_page_turner_offer

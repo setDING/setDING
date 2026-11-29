@@ -1006,6 +1006,17 @@
     }
   },
   "updateAvailableDetails": "Details",
+  "updateCheckNow": "Auf Update prüfen",
+  "updateCheckNowHint": "setDING prüft sonst einmal am Tag von selbst.",
+  "updateUpToDate": "setDING ist aktuell ({version}).",
+  "@updateUpToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckFailed": "Prüfen nicht möglich. Versuche es wieder, wenn du online bist.",
   "updateAvailableInstalled": "Installiert: {current}.",
   "@updateAvailableInstalled": {
     "placeholders": {

@@ -84,20 +84,42 @@ class UpdateCheck extends Notifier<String?> {
 
   Future<void> _check(String current) async {
     try {
-      final config = await ref.read(syncBackendProvider).fetchServerConfig();
-      if (!ref.mounted) return;
-      final prefs = ref.read(sharedPreferencesProvider);
-      await prefs.setInt(_checkedAtKey, DateTime.now().millisecondsSinceEpoch);
-      // Kept when the server does not say (older server, working-tree
-      // deploy), so a known update does not disappear.
-      if (config.latestClientVersion case final latest?) {
-        await prefs.setString(_latestKey, latest);
-      }
-      if (!ref.mounted) return;
-      state = _available(prefs.getString(_latestKey), current);
+      await _fetch(current);
     } catch (e) {
       _log.info('Update check failed: $e');
     }
+  }
+
+  /// Asks the server now, regardless of [interval] (#1354), and returns
+  /// the newer version or null. The one-time hint is not shown for a
+  /// version found this way: the person asking sees the answer. Throws
+  /// when the server cannot be reached.
+  Future<String?> checkNow() async {
+    final current = ref.read(clientVersionProvider);
+    if (current == null || !ref.read(updateCheckEnabledProvider)) return null;
+    final latest = await _fetch(current, notified: true);
+    if (latest != null) _log.info('Update check by hand: $latest available');
+    return latest;
+  }
+
+  /// Fetches the latest version from the server, keeps it and updates the
+  /// state; [notified] marks a newer version as already hinted at.
+  Future<String?> _fetch(String current, {bool notified = false}) async {
+    final config = await ref.read(syncBackendProvider).fetchServerConfig();
+    if (!ref.mounted) return null;
+    final prefs = ref.read(sharedPreferencesProvider);
+    await prefs.setInt(_checkedAtKey, DateTime.now().millisecondsSinceEpoch);
+    // Kept when the server does not say (older server, working-tree
+    // deploy), so a known update does not disappear.
+    if (config.latestClientVersion case final latest?) {
+      await prefs.setString(_latestKey, latest);
+    }
+    final available = _available(prefs.getString(_latestKey), current);
+    if (notified && available != null) {
+      await prefs.setString(_notifiedKey, available);
+    }
+    if (ref.mounted) state = available;
+    return available;
   }
 
   static String? _available(String? latest, String current) =>

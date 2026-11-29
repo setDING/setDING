@@ -8,6 +8,7 @@ import '../../sync/update_check.dart';
 import '../../update/update_providers.dart';
 import '../../update/whats_new.dart';
 import 'app_update.dart';
+import 'dialogs.dart';
 import 'whats_new_dialog.dart';
 
 /// The notes of the running version, or of the newest one before it with
@@ -62,6 +63,58 @@ class UpdateAvailableTile extends ConsumerWidget {
         updatePageUrl(update, googlePlay: googlePlay),
         mode: LaunchMode.externalApplication,
       ),
+    );
+  }
+}
+
+/// Asks the server for a newer release now (#1354), instead of waiting for
+/// the daily check (ADR-0036), and says what it found: a newer version (its
+/// [UpdateAvailableTile] appears), that setDING is up to date, or that the
+/// server could not be reached. Under *Storage & info*, only where the
+/// update check is on.
+class CheckForUpdateTile extends ConsumerStatefulWidget {
+  const CheckForUpdateTile({super.key});
+
+  @override
+  ConsumerState<CheckForUpdateTile> createState() => _CheckForUpdateTileState();
+}
+
+class _CheckForUpdateTileState extends ConsumerState<CheckForUpdateTile> {
+  bool _checking = false;
+
+  Future<void> _check() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _checking = true);
+    String message;
+    try {
+      final update = await ref.read(updateCheckProvider.notifier).checkNow();
+      final current = ref.read(clientVersionProvider) ?? '';
+      message = update != null
+          ? l10n.updateAvailableTitle(update)
+          : l10n.updateUpToDate(current);
+    } catch (_) {
+      message = l10n.updateCheckFailed;
+    }
+    if (mounted) setState(() => _checking = false);
+    showMessageOn(messenger, message, key: const Key('check-update-result'));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ListTile(
+      leading: const Icon(Icons.update),
+      title: Text(l10n.updateCheckNow),
+      subtitle: Text(l10n.updateCheckNowHint),
+      trailing: _checking
+          ? const SizedBox.square(
+              dimension: 24,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : null,
+      enabled: !_checking,
+      onTap: _check,
     );
   }
 }

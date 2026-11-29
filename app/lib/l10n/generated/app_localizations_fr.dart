@@ -2129,6 +2129,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get updateAvailableDetails => 'Détails';
 
   @override
+  String get updateCheckNow => 'Rechercher une mise à jour';
+
+  @override
+  String get updateCheckNowHint =>
+      'setDING vérifie aussi de lui-même une fois par jour.';
+
+  @override
+  String updateUpToDate(String version) {
+    return 'setDING est à jour ($version).';
+  }
+
+  @override
+  String get updateCheckFailed =>
+      'Impossible de vérifier. Réessaie quand tu es en ligne.';
+
+  @override
   String updateAvailableInstalled(String current) {
     return 'Installée : $current.';
   }

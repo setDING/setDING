@@ -8,6 +8,7 @@ sidebar:
 import { Image } from 'astro:assets';
 import menuEntry from '../../../../../../docs/screenshots/settings_app_menu_entry.png';
 import updatePlay from '../../../../../../docs/screenshots/settings_update_google_play.png';
+import checkUpdate from '../../../../../../docs/screenshots/settings_check_update.png';
 import updateInstall from '../../../../../../docs/screenshots/settings_update_install.png';
 import GooglePlay from '../../../../components/GooglePlay.astro';
 import { googlePlayUrl } from '../../../../google-play.ts';
@@ -123,6 +124,12 @@ setDING checks once a day whether a newer version is available. A dot then
 appears on **Settings**, and **Settings → Storage & info** shows the new version
 with a link to its download page (with **Install** on Windows if you installed
 setDING with the setup, for the Linux AppImage and on macOS). The hint never appears in live mode.
+
+If you don't want to wait, tap **Check for update** under **Settings → Storage &
+info**: setDING asks right away and tells you whether a new version is
+available, whether it is up to date or whether it cannot reach the server.
+
+<Image src={checkUpdate} alt="Settings, Storage & info: under Help & info the entry Check for update, at the bottom the message setDING is up to date (0.25.0)." />
 
 If you installed setDING from Google Play, you update it there: the hint says so,
 and its link opens setDING in Google Play. Google Play sometimes offers a new

@@ -571,6 +571,44 @@ void main() {
     });
   }
 
+  // Checking for an update by hand (#1354) under *Storage & info*: the
+  // answer when setDING is up to date.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('settings check update $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {
+          'language': lang,
+          'themeMode': dark ? 'dark' : 'light',
+          'updateCheck.checkedAt': DateTime.now().millisecondsSinceEpoch,
+        },
+      );
+      app.backend.config = const ServerConfig(latestClientVersion: '0.25.0');
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(
+            home: const SettingsScreen(),
+            extra: [
+              clientVersionProvider.overrideWithValue('0.25.0'),
+              updateCheckEnabledProvider.overrideWithValue(true),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await openSettingsCategory(tester, SettingsCategory.about);
+      final tile = find.byKey(const Key('check-update'));
+      await tester.ensureVisible(tile);
+      await tester.pumpAndSettle();
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('check-update-result')), findsOneWidget);
+      await shot(tester, '${lang}_62c_settings_check_update');
+      await app.dispose(tester);
+    });
+  }
+
   // Restoring by replacing the local library (ADR-0054): the choice in the
   // import of a backup of the local library and the preview with the
   // safety backup.
