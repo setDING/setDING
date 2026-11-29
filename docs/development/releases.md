@@ -2,7 +2,8 @@
 
 How setDING is built for distribution: on GitHub Actions from a tag for Linux,
 Android and Windows (ADR-0021), and locally for Linux (ADR-0019). iOS and store
-releases are not covered yet.
+releases are not covered yet; iOS and macOS are built nightly as unsigned test
+builds ([apple-builds.md](apple-builds.md), ADR-0072).
 
 ## Releasing a version (CI)
 

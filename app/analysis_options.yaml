@@ -7,6 +7,7 @@ analyzer:
     - ios/**
     - windows/**
     - linux/**
+    - macos/**
     - lib/data/database.g.dart
     - lib/l10n/generated/**
     - web/**

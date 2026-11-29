@@ -150,6 +150,7 @@ elsewhere the rounded tile is used as it is:
 |---|---|
 | Android | Adaptive icon (`mipmap-anydpi-v26/ic_launcher.xml`): gradient background layer, glyph foreground and the glyph as monochrome layer for themed icons (Android 13+), all inside the 66 dp safe zone; legacy `ic_launcher.png` (the tile) per density |
 | iOS | Every size in `AppIcon.appiconset` (opaque, full-bleed; iOS rounds the corners) |
+| macOS | Every size in `macos/…/AppIcon.appiconset`: the mark on transparent with Apple's margin (an 824 px tile on 1024 px; macOS does not round the corners) |
 | Windows | `windows/runner/resources/app_icon.ico` (16–256 px) |
 | Linux | `linux/runner/resources/app_icon.png` and `.svg`, installed into the bundle's `data/`. The window icon is set in `my_application.cc`, which only works under X11. Under Wayland the icon comes from the desktop entry that `install-desktop-entry.sh` (in `linux/packaging/`, shipped in the bundle) installs. `make start` and `make dev` install a hidden entry if there is none yet. |
 | Web | `favicon.png`, `icons/Icon-*.png` (incl. maskable) |
