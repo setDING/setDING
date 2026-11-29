@@ -8,6 +8,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.24.0] - 2026-11-29
+
+Everything since 0.23.1, tried in the pre-releases 0.24.0-beta.1 to beta.5.
+
+### Added
+
+- **Project the lyrics** from live mode (ADR-0068): *Project lyrics* in the live controls serves the lyrics without chords to any browser in the same network – a projector laptop, a TV or OBS – with a QR code to open it. The slides follow the set and the page of the song; a projection bar names the projected section, moves to the previous or next slide, blanks the screen and shows a hint when a song has no `{copyright}`. Settings for colours, font, alignment, lines per slide, the copyright, a second language, set markers and a preview of the next slide; a lower-third page for livestreams in OBS; the page turner can move through the slides; the address stays the same on a device, *New address* locks out old links. Native apps only, not the web client ([#1173](https://github.com/setDING/setDING/pull/1173), [#1174](https://github.com/setDING/setDING/pull/1174), [#1175](https://github.com/setDING/setDING/pull/1175), [#1176](https://github.com/setDING/setDING/pull/1176), [#1177](https://github.com/setDING/setDING/pull/1177), [#1182](https://github.com/setDING/setDING/pull/1182), [#1184](https://github.com/setDING/setDING/pull/1184), [#1186](https://github.com/setDING/setDING/pull/1186), [#1190](https://github.com/setDING/setDING/pull/1190))
+- **setDING for macOS:** `setding-0.24.0-macos.zip` runs on Macs with Apple silicon and Intel. It is not notarised by Apple, so macOS asks once: *System Settings → Privacy & Security → Open Anyway*; the installation page of the handbook explains it ([#1331](https://github.com/setDING/setDING/pull/1331), [#1334](https://github.com/setDING/setDING/pull/1334))
+- **Images in songs:** `{image}` attachments are uploaded and synced like PDFs; the web client loads them on demand ([#1235](https://github.com/setDING/setDING/pull/1235), [#1236](https://github.com/setDING/setDING/pull/1236), [#1237](https://github.com/setDING/setDING/pull/1237))
+- **Storage limit per organization** (ADR-0070): an organization may keep up to 25 MB of PDFs and images on the server (`SETDING_ORG_STORAGE_LIMIT_MB` for self-hosters). The app shows the size limit and the storage used, names a full storage and uploads again once there is room, and names the PDFs an import skipped for their size; a single deleted PDF can be purged from the trash at once ([#1230](https://github.com/setDING/setDING/pull/1230), [#1231](https://github.com/setDING/setDING/pull/1231), [#1232](https://github.com/setDING/setDING/pull/1232), [#1233](https://github.com/setDING/setDING/pull/1233), [#1234](https://github.com/setDING/setDING/pull/1234))
+- A warning before you use plain `http` for a public server ([#1209](https://github.com/setDING/setDING/pull/1209))
+- Installs from Google Play are pointed to Google Play for updates ([#1151](https://github.com/setDING/setDING/pull/1151))
+- Pre-releases through Obtainium (*Include prereleases*) and the test server ([#1179](https://github.com/setDING/setDING/pull/1179))
+- Security headers for the web client and the landing page ([#1210](https://github.com/setDING/setDING/pull/1210))
+
+### Changed
+
+- Updated libraries ([#1239](https://github.com/setDING/setDING/pull/1239), [#1274](https://github.com/setDING/setDING/pull/1274), [#1299](https://github.com/setDING/setDING/pull/1299), [#1340](https://github.com/setDING/setDING/pull/1340))
+
+### Fixed
+
+- Changes the server refuses are no longer lost or sent again and again: refused song, set and adjustment changes are undone with a message, a refused new song stays in the local library, refused reports, contacts, arrangements, annotations, settings and attachment changes are handled, and a new entry that failed with a server error is kept and sent again ([#1228](https://github.com/setDING/setDING/pull/1228), [#1238](https://github.com/setDING/setDING/pull/1238), [#1262](https://github.com/setDING/setDING/pull/1262), [#1265](https://github.com/setDING/setDING/pull/1265), [#1270](https://github.com/setDING/setDING/pull/1270), [#1271](https://github.com/setDING/setDING/pull/1271), [#1272](https://github.com/setDING/setDING/pull/1272))
+- A set keeps its item when the song is deleted on another device; attachments the server no longer shows disappear from the device; song reports are loaded again when your role changes; and further sync differences between devices found by a long test are fixed ([#1207](https://github.com/setDING/setDING/pull/1207), [#1256](https://github.com/setDING/setDING/pull/1256), [#1266](https://github.com/setDING/setDING/pull/1266), [#1275](https://github.com/setDING/setDING/pull/1275))
+- Too many attempts at signing in, signing up, joining with an invitation or deleting the account now show "Too many attempts. Wait a minute, then try again." instead of a general server error ([#1325](https://github.com/setDING/setDING/pull/1325))
+- When a firewall or proxy in a company or school network blocks the connection (e.g. Zscaler refusing a newly registered domain), signing in says that the answer did not come from a setDING server instead of "Not allowed, or the band no longer exists.", and changes waiting to be synced are kept and sent again later ([#1336](https://github.com/setDING/setDING/pull/1336))
+- iOS: the app explains why it asks for the Local Network permission when it syncs with an own server at home ([#1326](https://github.com/setDING/setDING/pull/1326))
+- Server: invitations are revoked when their creator loses the right to invite; the invitation key is used at its full length and no tokens appear in the request log; the unused avatar field is gone and the e-mail visibility of users is locked ([#1205](https://github.com/setDING/setDING/pull/1205), [#1208](https://github.com/setDING/setDING/pull/1208), [#1215](https://github.com/setDING/setDING/pull/1215))
+- Self-hosting: the trusted proxy header is set with `SETDING_TRUSTED_PROXY_HEADER`, so the rate limits work behind a reverse proxy, and the reverse proxy docs no longer suggest `X-Real-IP` ([#1206](https://github.com/setDING/setDING/pull/1206), [#1325](https://github.com/setDING/setDING/pull/1325))
+
 ## [0.24.0-beta.5] - 2026-11-29
 
 Pre-release with the first macOS app before the final 0.24.0 (installed with Obtainium with *Include prereleases*; not on Google Play).
@@ -569,6 +598,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.24.0]: https://github.com/setDING/setDING/compare/v0.23.1...v0.24.0
 [0.24.0-beta.5]: https://github.com/setDING/setDING/compare/v0.24.0-beta.4...v0.24.0-beta.5
 [0.24.0-beta.4]: https://github.com/setDING/setDING/compare/v0.24.0-beta.3...v0.24.0-beta.4
 [0.24.0-beta.3]: https://github.com/setDING/setDING/compare/v0.24.0-beta.1...v0.24.0-beta.3
