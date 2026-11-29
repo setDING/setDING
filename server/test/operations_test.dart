@@ -251,10 +251,16 @@ void main() {
         headers: {'CF-Connecting-IP': ip},
       )).status;
 
-      // *:auth allows 20 sign-ins per minute and IP address.
+      // *:auth allows 20 sign-ins per minute and IP address. PocketBase's
+      // fixed window can let a request or two more through in a loaded full
+      // run (#1250), so the limit only has to be reached within a few more.
       for (var i = 0; i < 20; i++) {
         expect(await signIn('203.0.113.1'), 400);
       }
+      final extra = [for (var i = 0; i < 5; i++) await signIn('203.0.113.1')];
+      expect(extra, contains(429), reason: 'sign-ins 21 to 25: $extra');
+      expect(extra.toSet(), everyElement(isIn([400, 429])));
+      // Once refused, the same client stays refused, another one gets through.
       expect(await signIn('203.0.113.1'), 429);
       expect(await signIn('203.0.113.2'), 400);
     });
