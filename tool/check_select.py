@@ -73,6 +73,8 @@ RULES = [
     ('tool/coverage/', ['tools']),
     ('tool/ci/', ['tools']),  # nightly CI test summary (#1249)
     ('tool/build-web.sh', ['app-web']),
+    ('tool/l10n.sh', ['ops', 'tools', 'app-static']),
+    ('tool/test_l10n.py', ['tools']),
     ('tool/build-site.sh', ['website']),
     ('tool/check-ops.sh', ['ops']),
     ('tool/upgrade_guard.py', ['tools']),
@@ -104,7 +106,6 @@ RULES = [
     ('app/web/', APP),
     ('app/pubspec.lock', APP),
     ('app/analysis_options.yaml', APP),
-    ('app/l10n.yaml', APP),
     ('app/build.yaml', APP),
     ('app/', ['app-static', 'app-tests']),
     # Documentation that no job builds or tests.

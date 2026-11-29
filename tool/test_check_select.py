@@ -100,6 +100,11 @@ class SelectTest(unittest.TestCase):
         self.assertEqual(jobs('tool/sbom/lib/main.dart'), ['sbom'])
         self.assertEqual(jobs('tool/sbom.sh'), ['ops', 'sbom'])
 
+    def test_l10n_generator(self):
+        # The script generates and checks the committed translations (#1329).
+        self.assertEqual(jobs('tool/l10n.sh'), ['ops', 'tools', 'app-static'])
+        self.assertEqual(jobs('tool/test_l10n.py'), ['tools'])
+
     def test_check_files_run_everything(self):
         for f in ('Makefile', 'tool/check.sh', 'tool/check_select.py',
                   '.github/workflows/ci.yml'):

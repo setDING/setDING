@@ -133,6 +133,7 @@ setup: ## Install dependencies, generate code and translations
 	@test -x "$(FLUTTER)" || { echo "Flutter not found. Install it or set FLUTTER=/path/to/flutter"; exit 1; }
 	cd $(PACKAGE) && $(DART) pub get
 	cd $(ROOT)/server && $(DART) pub get
+	$(ROOT)/tool/l10n.sh --forget-build-records
 	cd $(APP) && $(FLUTTER) pub get
 	$(MAKE) codegen l10n
 
@@ -265,8 +266,8 @@ fuzz: ## Run the fuzz tests of the ChordPro parser, the archive import, the atta
 codegen: ## Regenerate the drift database code
 	cd $(APP) && $(DART) run build_runner build
 
-l10n: ## Regenerate the translations from the ARB files
-	cd $(APP) && $(FLUTTER) gen-l10n
+l10n: ## Regenerate the translations from the ARB files into app/lib/l10n/generated/ (run after changing them; builds do not)
+	$(ROOT)/tool/l10n.sh
 
 android-test: ## Run the Android integration tests on an own emulator, or on a USB device with DEVICE=<id> (docs/development/android-tests.md)
 	$(ROOT)/tool/android-test.sh
