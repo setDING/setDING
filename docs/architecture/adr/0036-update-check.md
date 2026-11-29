@@ -83,6 +83,12 @@ a banner in the middle of a set is not acceptable (ADR-0007).
   download link. The check itself is unchanged: the server's
   `latestClientVersion` may name a version Play does not offer yet (review,
   manual promotion), which is why it stays a hint.
+- 2026-11-29: Check by hand (#1354): *Check for update* under *Storage &
+  info* asks the server at once, regardless of the daily interval, wherever
+  the check is on. Unlike the silent daily check it always answers with a
+  message (the newer version, up to date, or not reachable); a version found
+  this way counts as hinted at, so the overview does not show its one-time
+  SnackBar again.
 
 ## Open points
 

@@ -98,6 +98,9 @@ class SettingsAboutSections extends ConsumerWidget {
               }
             },
           ),
+          // The update check by hand (#1354).
+          if (ref.watch(updateCheckEnabledProvider))
+            const CheckForUpdateTile(key: Key('check-update')),
           ListTile(
             key: const Key('app-version'),
             leading: const Icon(Icons.info_outline),

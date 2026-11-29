@@ -781,6 +781,17 @@
     }
   },
   "updateAvailableDetails": "Details",
+  "updateCheckNow": "Check for update",
+  "updateCheckNowHint": "setDING also checks once a day by itself.",
+  "updateUpToDate": "setDING is up to date ({version}).",
+  "@updateUpToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckFailed": "Could not check. Try again when you are online.",
   "updateAvailableInstalled": "Installed: {current}.",
   "@updateAvailableInstalled": {
     "placeholders": {

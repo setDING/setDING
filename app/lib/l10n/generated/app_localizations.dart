@@ -3754,6 +3754,30 @@ abstract class AppLocalizations {
   /// **'Details'**
   String get updateAvailableDetails;
 
+  /// No description provided for @updateCheckNow.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf Update prüfen'**
+  String get updateCheckNow;
+
+  /// No description provided for @updateCheckNowHint.
+  ///
+  /// In de, this message translates to:
+  /// **'setDING prüft sonst einmal am Tag von selbst.'**
+  String get updateCheckNowHint;
+
+  /// No description provided for @updateUpToDate.
+  ///
+  /// In de, this message translates to:
+  /// **'setDING ist aktuell ({version}).'**
+  String updateUpToDate(String version);
+
+  /// No description provided for @updateCheckFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Prüfen nicht möglich. Versuche es wieder, wenn du online bist.'**
+  String get updateCheckFailed;
+
   /// No description provided for @updateAvailableInstalled.
   ///
   /// In de, this message translates to:

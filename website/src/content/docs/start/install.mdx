@@ -9,6 +9,7 @@ import { Image } from 'astro:assets';
 import menuEntry from '../../../../../docs/screenshots/settings_app_menu_entry_de.png';
 import updatePlay from '../../../../../docs/screenshots/settings_update_google_play_de.png';
 import updateInstall from '../../../../../docs/screenshots/settings_update_install_de.png';
+import checkUpdate from '../../../../../docs/screenshots/settings_check_update_de.png';
 import GooglePlay from '../../../components/GooglePlay.astro';
 import { googlePlayUrl } from '../../../google-play.ts';
 
@@ -128,6 +129,12 @@ steht die neue Version mit einem Link zur Download-Seite (mit **Installieren**
 unter Windows, wenn du setDING mit der Setup-Datei installiert hast, beim
 Linux-AppImage und unter macOS). Im
 Live-Modus erscheint der Hinweis nie.
+
+Willst du nicht warten, tippe unter **Einstellungen → Speicher & Info** auf
+**Auf Update prüfen**: setDING fragt sofort nach und sagt dir, ob eine neue
+Version da ist, ob es aktuell ist oder ob es den Server nicht erreicht.
+
+<Image src={checkUpdate} alt="Einstellungen, Speicher & Info: unter Hilfe & Info der Eintrag Auf Update prüfen, unten die Meldung setDING ist aktuell (0.25.0)." />
 
 Hast du setDING aus Google Play installiert, aktualisierst du es dort: Der
 Hinweis sagt das, und der Link öffnet setDING in Google Play. Google Play bietet

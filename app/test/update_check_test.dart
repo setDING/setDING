@@ -221,4 +221,121 @@ void main() {
     expect(app.prefs.getInt('updateCheck.checkedAt'), isNull);
     await app.dispose(tester);
   });
+
+  /// The update check by hand under Storage & info (#1354).
+  group('check for update', () {
+    final checkTile = find.byKey(const Key('check-update'));
+    final result = find.byKey(const Key('check-update-result'));
+    final updateTile = find.byKey(const Key('update-available'));
+
+    // Checked a moment ago: the daily check does not ask again.
+    Future<TestApp> createChecked(WidgetTester tester) => create(
+      tester,
+      prefs: {'updateCheck.checkedAt': DateTime.now().millisecondsSinceEpoch},
+    );
+
+    Future<void> openAbout(WidgetTester tester) async {
+      await tester.tap(find.text('Settings').last);
+      await tester.pumpAndSettle();
+      final about = find.byKey(const Key('settings-category-about'));
+      await tester.scrollUntilVisible(
+        about,
+        300,
+        scrollable: find
+            .descendant(
+              of: find.byType(SettingsScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.ensureVisible(about);
+      await tester.pumpAndSettle();
+      await tester.tap(about);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> tapCheck(WidgetTester tester) async {
+      await tester.ensureVisible(checkTile);
+      await tester.pumpAndSettle();
+      await tester.tap(checkTile);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('finds a newer release at once and shows its tile', (
+      tester,
+    ) async {
+      final app = await createChecked(tester);
+      await tester.pumpWidget(build(app));
+      await afterStartDelay(tester);
+      await openAbout(tester);
+      expect(updateTile, findsNothing);
+
+      await tapCheck(tester);
+      expect(
+        find.descendant(
+          of: result,
+          matching: find.text('setDING 0.7.0 is available'),
+        ),
+        findsOneWidget,
+      );
+      expect(updateTile, findsOneWidget);
+      expect(dot, findsWidgets);
+      expect(app.prefs.getString('updateCheck.latest'), '0.7.0');
+      // The answer is the hint: not shown again by the overview.
+      expect(snackbar, findsNothing);
+      expect(app.prefs.getString('updateCheck.notified'), '0.7.0');
+      await app.dispose(tester);
+    });
+
+    testWidgets('says when setDING is up to date', (tester) async {
+      final app = await createChecked(tester);
+      app.backend.config = const ServerConfig(latestClientVersion: '0.6.0');
+      await tester.pumpWidget(build(app));
+      await afterStartDelay(tester);
+      await openAbout(tester);
+
+      await tapCheck(tester);
+      expect(
+        find.descendant(
+          of: result,
+          matching: find.text('setDING is up to date (0.6.0).'),
+        ),
+        findsOneWidget,
+      );
+      expect(updateTile, findsNothing);
+      expect(app.prefs.getString('updateCheck.latest'), '0.6.0');
+      await app.dispose(tester);
+    });
+
+    testWidgets('says when the server cannot be reached', (tester) async {
+      final app = await createChecked(tester);
+      app.backend.failWith = BackendErrorKind.network;
+      await tester.pumpWidget(build(app));
+      await afterStartDelay(tester);
+      await openAbout(tester);
+
+      await tapCheck(tester);
+      expect(
+        find.descendant(
+          of: result,
+          matching: find.text(
+            'Could not check. Try again when you are online.',
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(updateTile, findsNothing);
+      await app.dispose(tester);
+    });
+
+    testWidgets('not offered where the update check is off', (tester) async {
+      final app = await createChecked(tester);
+      await tester.pumpWidget(build(app, enabled: false));
+      await afterStartDelay(tester);
+      await openAbout(tester);
+      expect(find.byKey(const Key('app-version')), findsOneWidget);
+      expect(checkTile, findsNothing);
+      await app.dispose(tester);
+    });
+  });
 }
