@@ -34,6 +34,10 @@ only on the server, so a mistake in them would otherwise show up there first.
 - **Update from the previous release** (`upgrade_test.dart`, ADR-0063): runs
   only in the [server release test](releases.md#server-release-test), which
   passes the previous release's bundle and image; skipped in `make check`.
+- **Free ports of the Docker tests** (`start_on_free_port_test.dart`, #1321):
+  the image and upgrade tests start `docker compose up` through
+  `startOnFreePort` (`test/support/dist.dart`), which starts again on a new
+  port when Docker reports the chosen one taken meanwhile.
 - **Server image** (`image_test.dart`, ADR-0063): builds the image from a bundle
   (stub web build, fixed version) and starts it with the compose file of the
   self-hosting docs (*Docker*, `docker.mdx`; only the image and the host port

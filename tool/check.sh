@@ -68,6 +68,8 @@ job_tools() {
   python3 -m unittest -q test_release_gate
   # Every action of the workflows resolves (#1311).
   python3 -m unittest -q test_check_actions
+  # Servers of the web and e2e tests start again on a taken port (#1321).
+  python3 -m unittest -q test_start_server
   # The test summary of the nightly CI run (#1249).
   cd "$ROOT/tool/ci"
   python3 -m unittest -q test_test_report

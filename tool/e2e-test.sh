@@ -43,14 +43,6 @@ trap cleanup EXIT
 
 free_port() { python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])'; }
 
-wait_for() {
-  local _
-  for _ in $(seq 150); do
-    curl -s -o /dev/null "$1" && return 0
-    sleep 0.1
-  done
-  die "$2 did not start"
-}
 
 json() { python3 -c 'import json, sys; v = json.load(open(sys.argv[1])); [v := v[k] for k in sys.argv[2:]]; print(v)' "$@"; }
 

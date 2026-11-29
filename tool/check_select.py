@@ -79,6 +79,8 @@ RULES = [
     ('tool/test_upgrade_guard.py', ['tools']),
     ('tool/test_server_targets.py', ['tools']),
     ('tool/check_actions.py', ['ops', 'tools']),
+    ('tool/start-server.sh', ['ops', 'tools']),
+    ('tool/test_start_server.py', ['tools']),
     ('tool/test_check_actions.py', ['tools']),
     ('tool/systemd_verify_filter.py', ['ops', 'tools']),
     ('tool/test_systemd_verify_filter.py', ['tools']),
