@@ -10,6 +10,7 @@ import '../update/app_update.dart';
 SelfUpdateKind? detectSelfUpdateKind() {
   if (isInstalledWithSetup()) return SelfUpdateKind.windowsSetup;
   if (runningAppImage() != null) return SelfUpdateKind.appImage;
+  if (runningMacApp() != null) return SelfUpdateKind.macos;
   return null;
 }
 
@@ -31,6 +32,51 @@ String? runningAppImage({Map<String, String>? environment, bool? linux}) {
   final path = (environment ?? Platform.environment)['APPIMAGE'];
   if (path == null || path.isEmpty || !File(path).existsSync()) return null;
   return path;
+}
+
+/// Folder in the bundle where the new version is unpacked (#1349).
+const macUpdateFolder = '.setding-update';
+
+/// The old `Contents` of the bundle until the new version has started.
+const macOldContents = '.setding-old-contents';
+
+/// The `.app` bundle this app runs from (ADR-0072, #1349), or null: only
+/// when the app may write to the bundle, so it can swap its `Contents`. That
+/// holds in the user's own folders and in `/Applications` when the bundle
+/// belongs to the user; not for an app macOS runs from a read-only copy
+/// (App Translocation of a download that was never moved) or one installed
+/// by another user. Leftovers of an earlier update are removed.
+String? runningMacApp({String? executable, bool? macos}) {
+  if (!(macos ?? Platform.isMacOS)) return null;
+  // <bundle>.app/Contents/MacOS/<executable>
+  final contents = p.dirname(
+    p.dirname(executable ?? Platform.resolvedExecutable),
+  );
+  final bundle = p.dirname(contents);
+  if (p.basename(contents) != 'Contents' || p.extension(bundle) != '.app') {
+    return null;
+  }
+  if (!_writable(bundle)) return null;
+  for (final leftover in [macUpdateFolder, macOldContents]) {
+    final dir = Directory(p.join(bundle, leftover));
+    try {
+      if (dir.existsSync()) dir.deleteSync(recursive: true);
+    } on FileSystemException {
+      // Tried again at the next start.
+    }
+  }
+  return bundle;
+}
+
+bool _writable(String dir) {
+  final probe = File(p.join(dir, '.setding-write-test-$pid'));
+  try {
+    probe.writeAsStringSync('');
+    probe.deleteSync();
+    return true;
+  } on FileSystemException {
+    return false;
+  }
 }
 
 /// Downloads the file of [update] and returns its path: into a new temporary
@@ -117,6 +163,90 @@ Future<void> installUpdateAndExit(
         target,
       ], mode: ProcessStartMode.detached);
       exit(0);
+    case SelfUpdateKind.macos:
+      final bundle = runningMacApp();
+      if (bundle == null) throw const UpdateException('not a writable app');
+      // Unpacked in the bundle itself: on its volume, so the swap is two
+      // renames, and writable since runningMacApp checked it.
+      final staging = Directory(p.join(bundle, macUpdateFolder));
+      await staging.create();
+      try {
+        final zip = await downloadVerifiedUpdate(
+          client,
+          update,
+          onProgress: onProgress,
+          into: staging,
+        );
+        final app = await unpackMacApp(zip, staging.path);
+        await File(zip).delete();
+        await verifyMacApp(app);
+        await replaceMacAppContents(app, bundle);
+      } catch (_) {
+        if (await staging.exists()) await staging.delete(recursive: true);
+        rethrow;
+      }
+      // Started a moment after this app ended; the old contents are deleted
+      // only then, since the running app still uses them.
+      await Process.start('/bin/sh', [
+        '-c',
+        r'sleep 2; rm -rf "$1" "$2"; exec /usr/bin/open "$0"',
+        bundle,
+        p.join(bundle, macOldContents),
+        staging.path,
+      ], mode: ProcessStartMode.detached);
+      exit(0);
+  }
+}
+
+/// Unpacks the zip of a macOS release into [folder] with `ditto`, which
+/// keeps the symbolic links of the frameworks, and returns the path of the
+/// `.app` in it.
+Future<String> unpackMacApp(String zip, String folder) async {
+  final result = await Process.run('/usr/bin/ditto', ['-x', '-k', zip, folder]);
+  if (result.exitCode != 0) {
+    throw UpdateException('ditto: ${result.stderr}');
+  }
+  final apps = Directory(folder)
+      .listSync()
+      .whereType<Directory>()
+      .where((d) => p.extension(d.path) == '.app')
+      .toList();
+  if (apps.length != 1) {
+    throw UpdateException('${p.basename(zip)}: no single .app');
+  }
+  return apps.single.path;
+}
+
+/// Fails unless the code signature of [app] is intact (signed ad hoc,
+/// ADR-0072): a damaged unpack never replaces the installed app.
+Future<void> verifyMacApp(String app) async {
+  final result = await Process.run('/usr/bin/codesign', [
+    '--verify',
+    '--deep',
+    '--strict',
+    app,
+  ]);
+  if (result.exitCode != 0) {
+    throw UpdateException('codesign: ${result.stderr}');
+  }
+}
+
+/// Puts the `Contents` of the unpacked [app] in place of those of [bundle]
+/// in two renames; the old ones are kept as [macOldContents] (deleted after
+/// the restart). If the second rename fails, the old contents go back, so a
+/// failure never leaves a broken app.
+Future<void> replaceMacAppContents(String app, String bundle) async {
+  final contents = p.join(bundle, 'Contents');
+  final old = p.join(bundle, macOldContents);
+  if (await Directory(old).exists()) {
+    await Directory(old).delete(recursive: true);
+  }
+  await Directory(contents).rename(old);
+  try {
+    await Directory(p.join(app, 'Contents')).rename(contents);
+  } catch (_) {
+    await Directory(old).rename(contents);
+    rethrow;
   }
 }
 

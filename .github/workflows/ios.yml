@@ -115,6 +115,12 @@ jobs:
           flutter --version
           xcodebuild -version
 
+      # The self-update's unpack, signature check and swap with the real
+      # ditto and codesign (#1349); skipped by make check on Linux.
+      - name: Self-update test
+        working-directory: app
+        run: flutter test test/macos_self_update_test.dart
+
       # Universal (arm64 and x86_64), signed ad hoc (CODE_SIGN_IDENTITY "-"):
       # runs on any Mac after removing the download's quarantine
       # (docs/development/apple-builds.md).

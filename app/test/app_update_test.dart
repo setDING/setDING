@@ -176,6 +176,82 @@ void main() {
     );
   });
 
+  group('macOS app (ADR-0072, #1349)', () {
+    late Directory dir;
+    late String bundle;
+
+    setUp(() {
+      dir = Directory.systemTemp.createTempSync('setding_macos');
+      bundle = '${dir.path}/setDING.app';
+      Directory('$bundle/Contents/MacOS').createSync(recursive: true);
+      File('$bundle/Contents/MacOS/setDING').writeAsStringSync('old');
+    });
+
+    tearDown(() async {
+      await Process.run('chmod', ['-R', 'u+w', dir.path]);
+      dir.deleteSync(recursive: true);
+    });
+
+    String exe() => '$bundle/Contents/MacOS/setDING';
+
+    test('finds the zip of the version', () async {
+      final update = await fetchUpdate(
+        _github(sums: '${'b' * 64}  setding-0.9.0-macos.zip\n'),
+        '0.9.0',
+        SelfUpdateKind.macos,
+      );
+      expect(update.setupName, 'setding-0.9.0-macos.zip');
+      expect(update.sha256, 'b' * 64);
+    });
+
+    test('only an app bundle it may write to updates itself', () {
+      expect(runningMacApp(executable: exe(), macos: true), bundle);
+      expect(runningMacApp(executable: exe(), macos: false), isNull);
+      // `flutter run` and other builds outside a bundle.
+      expect(
+        runningMacApp(executable: '${dir.path}/MacOS/setDING', macos: true),
+        isNull,
+      );
+      // Installed by another user, or run from a read-only copy.
+      Process.runSync('chmod', ['555', bundle]);
+      expect(runningMacApp(executable: exe(), macos: true), isNull);
+    }, skip: Platform.isWindows);
+
+    test('removes the leftovers of an earlier update', () {
+      for (final leftover in [macUpdateFolder, macOldContents]) {
+        Directory('$bundle/$leftover/x').createSync(recursive: true);
+      }
+      expect(runningMacApp(executable: exe(), macos: true), bundle);
+      expect(Directory('$bundle/$macUpdateFolder').existsSync(), isFalse);
+      expect(Directory('$bundle/$macOldContents').existsSync(), isFalse);
+    });
+
+    test('the new Contents replace the old ones, which are kept', () async {
+      final app = '$bundle/$macUpdateFolder/setDING.app';
+      Directory('$app/Contents/MacOS').createSync(recursive: true);
+      File('$app/Contents/MacOS/setDING').writeAsStringSync('new');
+      await replaceMacAppContents(app, bundle);
+      expect(File(exe()).readAsStringSync(), 'new');
+      expect(
+        File('$bundle/$macOldContents/MacOS/setDING').readAsStringSync(),
+        'old',
+      );
+      expect(Directory('$app/Contents').existsSync(), isFalse);
+    });
+
+    test('a failed swap leaves the old app as it was', () async {
+      // The unpacked app has no Contents: the second rename fails.
+      final app = '$bundle/$macUpdateFolder/setDING.app';
+      Directory(app).createSync(recursive: true);
+      await expectLater(
+        replaceMacAppContents(app, bundle),
+        throwsA(isA<FileSystemException>()),
+      );
+      expect(File(exe()).readAsStringSync(), 'old');
+      expect(Directory('$bundle/$macOldContents').existsSync(), isFalse);
+    });
+  });
+
   test('a downloaded AppImage replaces the old one, executable', () async {
     final dir = Directory.systemTemp.createTempSync('setding_appimage');
     addTearDown(() => dir.deleteSync(recursive: true));

@@ -11,7 +11,8 @@ import 'dialogs.dart';
 
 const _log = Log('update');
 
-/// Downloads and installs [version] after asking (ADR-0035, ADR-0038):
+/// Downloads and installs [version] after asking (ADR-0035, ADR-0038,
+/// ADR-0072):
 /// setDING closes, the new version is installed and starts again. Never
 /// without a tap, so an update never restarts the app during a performance.
 Future<void> installAppUpdate(BuildContext context, String version) async {

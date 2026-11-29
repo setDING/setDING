@@ -8,6 +8,7 @@ sidebar:
 import { Image } from 'astro:assets';
 import menuEntry from '../../../../../../docs/screenshots/settings_app_menu_entry.png';
 import updatePlay from '../../../../../../docs/screenshots/settings_update_google_play.png';
+import updateInstall from '../../../../../../docs/screenshots/settings_update_install.png';
 import GooglePlay from '../../../../components/GooglePlay.astro';
 import { googlePlayUrl } from '../../../../google-play.ts';
 
@@ -102,16 +103,26 @@ icon is in the `data/` folder (`app_icon.png`, `app_icon.svg`).
    **Open Anyway** next to "setDING" at the bottom and confirm. From then on
    setDING starts normally.
 
-When a new version is available (see [Updates](#updates)), the link in the hint
-leads to its download page. Replace **setDING** in **Applications** with the new
-version; your data stays.
+When a new version is available (see [Updates](#updates)), setDING offers
+**Install** in the hint and under **Settings → Storage & info**. It downloads the
+new version, checks it, replaces the app, closes setDING and starts it again; your
+data stays, and macOS does not ask again.
+
+<Image src={updateInstall} alt="Settings, Storage & info: under Help & info the hint setDING 0.25.0 is available, Installed: 0.24.0, with the button Install" />
+
+**Install** only appears when setDING may replace its own app: usually in
+**Applications** if you dragged it there yourself, and always in a folder of your
+own such as the **Applications** folder in your home folder. If another user
+installed it, or you start it right from the Downloads folder, the link in the
+hint leads to the download page; then replace **setDING** in **Applications** with
+the new version by hand.
 
 ## Updates
 
 setDING checks once a day whether a newer version is available. A dot then
 appears on **Settings**, and **Settings → Storage & info** shows the new version
 with a link to its download page (with **Install** on Windows if you installed
-setDING with the setup, and for the Linux AppImage). The hint never appears in live mode.
+setDING with the setup, for the Linux AppImage and on macOS). The hint never appears in live mode.
 
 If you installed setDING from Google Play, you update it there: the hint says so,
 and its link opens setDING in Google Play. Google Play sometimes offers a new

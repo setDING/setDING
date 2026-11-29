@@ -1,5 +1,6 @@
 /// Updates of the installed app from the GitHub releases: the Windows app
-/// installed with the setup (ADR-0035) and the Linux AppImage (ADR-0038).
+/// installed with the setup (ADR-0035), the Linux AppImage (ADR-0038) and
+/// the macOS app (ADR-0072).
 ///
 /// Which version is current comes from the update check (ADR-0036); the app
 /// downloads that release's setup or AppImage, checks it against the
@@ -19,7 +20,11 @@ enum SelfUpdateKind {
   windowsSetup('-windows-x64-setup.exe'),
 
   /// The Linux AppImage (ADR-0038): the new AppImage replaces the file.
-  appImage('-linux-x64.AppImage');
+  appImage('-linux-x64.AppImage'),
+
+  /// The macOS app (ADR-0072): the contents of the new zip's `setDING.app`
+  /// replace those of the running bundle.
+  macos('-macos.zip');
 
   const SelfUpdateKind(this.suffix);
 

@@ -17,6 +17,8 @@ import 'package:setding/sync/auth_providers.dart';
 import 'package:setding/sync/sync_backend.dart';
 import 'package:setding/sync/update_check.dart';
 import 'package:setding/update/app_menu_entry.dart';
+import 'package:setding/update/app_update.dart';
+import 'package:setding/update/update_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -521,6 +523,50 @@ void main() {
         findsOneWidget,
       );
       await shot(tester, '${lang}_62_settings_update_google_play');
+      await app.dispose(tester);
+    });
+  }
+
+  // The update hint of an app that installs the new version itself, here
+  // the macOS app (ADR-0072, #1349); the same on Windows and Linux.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('settings update install $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {
+          'language': lang,
+          'themeMode': dark ? 'dark' : 'light',
+          'updateCheck.latest': '0.25.0',
+          'updateCheck.notified': '0.25.0',
+          'updateCheck.checkedAt': DateTime.now().millisecondsSinceEpoch,
+        },
+      );
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(
+            home: const SettingsScreen(),
+            extra: [
+              clientVersionProvider.overrideWithValue('0.24.0'),
+              updateCheckEnabledProvider.overrideWithValue(true),
+              selfUpdateKindProvider.overrideWithValue(SelfUpdateKind.macos),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await openSettingsCategory(tester, SettingsCategory.about);
+      final tile = find.byKey(const Key('update-available'));
+      await tester.ensureVisible(tile);
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: tile,
+          matching: find.text(lang == 'de' ? 'Installieren' : 'Install'),
+        ),
+        findsOneWidget,
+      );
+      await shot(tester, '${lang}_62b_settings_update_install');
       await app.dispose(tester);
     });
   }
