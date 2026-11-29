@@ -47,7 +47,6 @@ Android tests start is stopped at the end.
    | `setding-server-X.Y.Z-linux-amd64.tar.gz`, `…-arm64.tar.gz` | Server bundles ([Server bundle](#server-bundle), ADR-0063) |
    | `<file>.cdx.json` | CycloneDX SBOM of each file above ([SBOM](#sbom), ADR-0037) |
    | `SHA256SUMS` | Checksums of the files above |
-   | `SHA256SUMS.sigstore.json` | cosign signature of `SHA256SUMS` ([Release signatures](#release-signatures)) |
 
    After the GitHub Release, the job `play` uploads the same build as an AAB to
    the **internal track** of Google Play ([Google Play](#google-play), ADR-0067);
@@ -56,8 +55,7 @@ Android tests start is stopped at the end.
 
    After the GitHub Release, the job `server-image` pushes the server image
    `ghcr.io/setding/setding-server:X.Y.Z` for amd64 and arm64 (final releases also
-   as `X.Y` and `latest`), built from the same tested bundles, and signs it with
-   cosign ([Release signatures](#release-signatures)).
+   as `X.Y` and `latest`), built from the same tested bundles.
 
    **The build must pass.** Watch it with `gh run watch`; if a job fails, no release
    is published. The job `server` builds and tests the server bundles and images
@@ -71,8 +69,7 @@ Android tests start is stopped at the end.
 
    It waits for the tag's release build and refuses to deploy unless it passed and
    the GitHub Release exists. Then it installs the server bundle published with the
-   release on production (the cosign signature of `SHA256SUMS` verified, the bundle
-   checked against it, a backup of the data before; needs cosign on the machine)
+   release on production (checked against `SHA256SUMS`, a backup of the data before)
    and checks the version (`curl -s https://api.setding.app/api/setding/config` shows
    `"serverVersion":"X.Y.Z"`). From then on the server also reports
    `"latestClientVersion":"X.Y.Z"`, and the installed apps show that a new version
@@ -453,38 +450,6 @@ organization's Linked Artifacts page); check it with
 `gh attestation verify oci://ghcr.io/setding/setding-server:X.Y.Z --owner setDING
 --predicate-type https://cyclonedx.org/bom`. The `server` job needs Go and deps.dev
 in addition.
-
-## Release signatures
-
-The `server-image` job signs the pushed image with **cosign keyless** (ADR-0063,
-#1301): `cosign sign --yes <repo>@<digest>` with the job's GitHub OIDC token
-(`id-token: write`), no key or secret. The digest is the multi-platform index,
-which is what `docker pull` of a tag resolves; the certificate names
-`.github/workflows/release.yml` on the tag, and the signature is logged in
-Sigstore's Rekor and stored next to the image on ghcr.io. Right after signing,
-`tool/server-dist/verify-image.sh <repo>@<digest>` runs the `cosign verify`
-command of the self-hosting page *Docker* (block "cosign verify", the same on
-the German and the English page) against that digest; the job fails when it
-does not verify, so the published command is the one that works.
-`tool/server-dist/test_verify_image.py` (job `tools`) checks that the
-documented identity accepts the release workflow on a version tag of
-`setDING/setDING` only. The cosign version is set in the workflow
-(`cosign-release`) and kept current by Renovate (ADR-0071).
-
-**SHA256SUMS** (#1305): the `publish` job (`id-token: write`) signs the
-release's `SHA256SUMS` the same way, `cosign sign-blob --yes --bundle
-SHA256SUMS.sigstore.json SHA256SUMS`, and publishes the signature as a release
-asset. One signature covers every asset through its checksum, the server
-bundles and the apps. Before `gh release create`,
-`tool/server-dist/verify-sums.sh dist` runs the `cosign verify-blob` and
-`sha256sum` commands of the self-hosting page *Without Docker* (block "cosign
-verify-blob") in the release directory; the job fails, and nothing is
-published, when they do not verify. `tool/server-dist/test_verify_sums.py`
-checks that this block accepts the same identity as the image's. `make
-server-release` runs the same script on the downloaded bundle
-(`tool/server/deploy.sh`): it **requires cosign** and stops on a missing or
-bad signature; releases before 0.24.0 have none and are checked against
-`SHA256SUMS` only (`tool/test_deploy_release.py`).
 
 ## Server bundle
 

@@ -10,7 +10,7 @@ with the setDING-specific bump rules of
 
 ## [0.24.0-beta.2] - 2026-11-28
 
-Pre-release to try image attachments, the storage limit per organization, many sync fixes and the new release signatures before the final 0.24.0 (installed with Obtainium with *Include prereleases*; not on Google Play).
+Pre-release to try image attachments, the storage limit per organization and many sync fixes before the final 0.24.0 (installed with Obtainium with *Include prereleases*; not on Google Play).
 
 ### Added
 
@@ -19,7 +19,6 @@ Pre-release to try image attachments, the storage limit per organization, many s
 - A single deleted PDF can be purged from the trash at once ([#1233](https://github.com/setDING/setDING/pull/1233))
 - A warning before you use plain `http` for a public server ([#1209](https://github.com/setDING/setDING/pull/1209))
 - Security headers for the web client and the landing page ([#1210](https://github.com/setDING/setDING/pull/1210))
-- **Signed releases:** the server image and the release's `SHA256SUMS` are signed with cosign; the self-hosting pages show how to verify them ([#1304](https://github.com/setDING/setDING/pull/1304), [#1306](https://github.com/setDING/setDING/pull/1306))
 
 ### Changed
 
