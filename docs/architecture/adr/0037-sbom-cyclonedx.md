@@ -217,6 +217,8 @@ GitHub on the same data, from the repository:
 
 - 2026-11-26: Server SBOMs (#1062, ADR-0063): every server bundle gets `setding-server-<version>-linux-<arch>.tar.gz.cdx.json` (platform `server-linux-<arch>`): the web client's Dart packages from the source map of its `main.dart.js` (built with source maps, which are not shipped), its asset packages and `sqlite3.wasm`, PocketBase (`pkg:golang/…`, hash of the binary) with the Go modules of its build information and the Go runtime, licences of Go modules from deps.dev (unknown ids fail, like on pub.dev), and Flutter. The server image gets an SBOM of its own (`type: container`, the image digest as hash, both bundles' SBOMs and the distroless base) that is **attested to the image on ghcr.io** with `actions/attest-sbom` instead of a release asset (owner, 2026-11-26), since the image is pushed after the GitHub Release.
 - 2026-11-27: The server image's SBOM is attested with `actions/attest` (`sbom-path`) instead of the deprecated `actions/attest-sbom` (#1145); the job has `artifact-metadata: write`, so the attestation also creates the image's storage record (the organization's Linked Artifacts).
+- 2026-11-29: No storage record for the server image any more (#1345): `actions/attest@v4` could not create it ("no artifacts found"), and the organization does not use Linked Artifacts. The attestation sets `create-storage-record: false`, and the job no longer has `artifact-metadata: write`; the SBOM is still attested to the image.
+- 2026-11-29: The macOS app is a release asset with its own SBOM (`setding-<version>-macos.zip.cdx.json`, platform `macos`, the frameworks of the build hooks; ADR-0072, #1334).
 
 ## Open points
 

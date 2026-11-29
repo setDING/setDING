@@ -593,7 +593,7 @@ jobs:
           packageName: app.setding
           releaseFiles: dist-play/${{ needs.version.outputs.name }}-android.aab
           releaseName: ${{ needs.version.outputs.version }}
-          track: internal
+          tracks: internal
           status: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }}
           whatsNewDirectory: play-notes
 
@@ -611,8 +611,6 @@ jobs:
       packages: write
       id-token: write
       attestations: write
-      # The storage record of the pushed image (the org's Linked Artifacts).
-      artifact-metadata: write
     steps:
       - name: Check out
         uses: actions/checkout@v7
@@ -680,3 +678,6 @@ jobs:
           subject-digest: ${{ steps.sbom.outputs.digest }}
           sbom-path: setding-server-image.cdx.json
           push-to-registry: true
+          # No storage record in the organization's Linked Artifacts: not
+          # used, and GitHub finds no artifact for the image (#1345).
+          create-storage-record: false
