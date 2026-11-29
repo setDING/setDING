@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.24.0-beta.5] - 2026-11-29
+
+Pre-release with the first macOS app before the final 0.24.0 (installed with Obtainium with *Include prereleases*; not on Google Play).
+
+### Added
+
+- setDING for macOS: `setding-0.24.0-beta.5-macos.zip` runs on Macs with Apple silicon and Intel. It is not notarised by Apple, so macOS asks once: *System Settings → Privacy & Security → Open Anyway*; the installation page of the handbook explains it ([#1331](https://github.com/setDING/setDING/pull/1331), [#1334](https://github.com/setDING/setDING/pull/1334))
+
+### Fixed
+
+- When a firewall or proxy in a company or school network blocks the connection (e.g. Zscaler refusing a newly registered domain), signing in now says that the answer did not come from a setDING server instead of "Not allowed, or the band no longer exists.", and changes waiting to be synced are kept and sent again later ([#1336](https://github.com/setDING/setDING/pull/1336))
+
 ## [0.24.0-beta.4] - 2026-11-29
 
 Pre-release with the fixes since 0.24.0-beta.3 before the final 0.24.0 (installed with Obtainium with *Include prereleases*; not on Google Play).
@@ -557,6 +569,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.24.0-beta.5]: https://github.com/setDING/setDING/compare/v0.24.0-beta.4...v0.24.0-beta.5
 [0.24.0-beta.4]: https://github.com/setDING/setDING/compare/v0.24.0-beta.3...v0.24.0-beta.4
 [0.24.0-beta.3]: https://github.com/setDING/setDING/compare/v0.24.0-beta.1...v0.24.0-beta.3
 [0.24.0-beta.1]: https://github.com/setDING/setDING/compare/v0.23.1...v0.24.0-beta.1
