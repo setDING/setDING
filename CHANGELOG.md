@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.24.0-beta.4] - 2026-11-29
+
+Pre-release with the fixes since 0.24.0-beta.3 before the final 0.24.0 (installed with Obtainium with *Include prereleases*; not on Google Play).
+
+### Fixed
+
+- Too many attempts at signing in, signing up, joining with an invitation or deleting the account now show "Too many attempts. Wait a minute, then try again." instead of a general server error; the rate limits of sign-up, invitations and account deletion are tested, and the reverse proxy docs no longer suggest `X-Real-IP` ([#1325](https://github.com/setDING/setDING/pull/1325))
+- iOS: the app explains why it asks for the Local Network permission when it syncs with an own server at home ([#1326](https://github.com/setDING/setDING/pull/1326))
+
 ## [0.24.0-beta.3] - 2026-11-29
 
 Pre-release to try image attachments, the storage limit per organization and many sync fixes before the final 0.24.0 (installed with Obtainium with *Include prereleases*; not on Google Play). The release build of 0.24.0-beta.2 failed, so 0.24.0-beta.2 was never published: this is the first pre-release with these changes.
@@ -548,6 +557,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.24.0-beta.4]: https://github.com/setDING/setDING/compare/v0.24.0-beta.3...v0.24.0-beta.4
 [0.24.0-beta.3]: https://github.com/setDING/setDING/compare/v0.24.0-beta.1...v0.24.0-beta.3
 [0.24.0-beta.1]: https://github.com/setDING/setDING/compare/v0.23.1...v0.24.0-beta.1
 [0.23.1]: https://github.com/setDING/setDING/compare/v0.22.1...v0.23.1
