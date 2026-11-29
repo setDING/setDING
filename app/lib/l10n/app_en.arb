@@ -745,6 +745,7 @@
   "accountDeleted": "Your account was deleted.",
   "dangerZone": "Danger zone",
   "accountErrorNetwork": "No connection to the server. Check your internet connection.",
+  "accountErrorForeignResponse": "The answer did not come from a setDING server. Check the server address. In a company or school network, a firewall or proxy may block the connection; ask your IT to allow setding.app.",
   "accountErrorInvalidCredentials": "Wrong email or password.",
   "accountErrorEmailTaken": "An account with this email address already exists.",
   "accountErrorInvalidEmail": "The email address is not valid.",

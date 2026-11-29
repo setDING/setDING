@@ -6,6 +6,12 @@ enum BackendErrorKind {
   /// No connection to the server.
   network,
 
+  /// The answer did not come from a setDING server: a 4xx without
+  /// PocketBase's JSON error body, e.g. the block page of a proxy or
+  /// firewall (Zscaler refusing a newly registered domain) or a website at
+  /// a wrong server address (#1335).
+  foreignResponse,
+
   /// Wrong email or password.
   invalidCredentials,
 
@@ -92,10 +98,11 @@ class BackendException implements Exception {
   /// Whether the server refused the request for good (#1225): sending it
   /// again gets the same answer, e.g. no permission (403/404) or a
   /// validation error (400). False for errors that may go away by
-  /// themselves: no network, signed out, an app update needed (426), a
+  /// themselves: no network, a foreign answer (a proxy's block page), signed out, an app update needed (426), a
   /// conflict, a rate limit (429) or a server error (5xx).
   bool get refused => switch (kind) {
     BackendErrorKind.network ||
+    BackendErrorKind.foreignResponse ||
     BackendErrorKind.signedOut ||
     BackendErrorKind.updateRequired ||
     BackendErrorKind.rateLimited ||

@@ -2055,6 +2055,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'No hay conexión con el servidor. Comprueba tu conexión a Internet.';
 
   @override
+  String get accountErrorForeignResponse =>
+      'La respuesta no procede de un servidor setDING. Comprueba la dirección del servidor. En una red de empresa o de escuela, un cortafuegos o un proxy puede estar bloqueando la conexión; pide a tu departamento de informática que permita setding.app.';
+
+  @override
   String get accountErrorInvalidCredentials =>
       'Correo o contraseña incorrectos.';
 

@@ -589,6 +589,7 @@
   "accountDeleted": "Tu cuenta se ha eliminado.",
   "dangerZone": "Zona de peligro",
   "accountErrorNetwork": "No hay conexión con el servidor. Comprueba tu conexión a Internet.",
+  "accountErrorForeignResponse": "La respuesta no procede de un servidor setDING. Comprueba la dirección del servidor. En una red de empresa o de escuela, un cortafuegos o un proxy puede estar bloqueando la conexión; pide a tu departamento de informática que permita setding.app.",
   "accountErrorInvalidCredentials": "Correo o contraseña incorrectos.",
   "accountErrorEmailTaken": "Ya existe una cuenta con esta dirección de correo.",
   "accountErrorInvalidEmail": "La dirección de correo no es válida.",

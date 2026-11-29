@@ -967,6 +967,10 @@
   "accountDeleted": "Dein Konto wurde gelöscht.",
   "dangerZone": "Gefahrenzone",
   "accountErrorNetwork": "Keine Verbindung zum Server. Prüfe die Internetverbindung.",
+  "accountErrorForeignResponse": "Die Antwort kam nicht von einem setDING-Server. Prüfe die Server-Adresse. In einem Firmen- oder Schulnetz blockiert vielleicht eine Firewall oder ein Proxy die Verbindung; frag die IT nach einer Freigabe für setding.app.",
+  "@accountErrorForeignResponse": {
+    "description": "Sign-in or sync got an HTTP 4xx answer that is not from a setDING server, e.g. the block page of a company proxy (#1335)."
+  },
   "accountErrorInvalidCredentials": "E-Mail oder Passwort ist falsch.",
   "accountErrorEmailTaken": "Mit dieser E-Mail-Adresse gibt es bereits ein Konto.",
   "accountErrorInvalidEmail": "Die E-Mail-Adresse ist ungültig.",
