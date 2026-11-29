@@ -14,11 +14,14 @@ Hauptsache, er erfüllt die folgenden Punkte.
 
 - **HTTPS** mit einem gültigen Zertifikat. Die Apps verbinden sich nur
   verschlüsselt.
-- **Die IP-Adresse der Nutzer weitergeben** (`X-Forwarded-For` oder `X-Real-IP`) und
-  diesen Header in `SETDING_TRUSTED_PROXY_HEADER` nennen
-  ([Weitere Einstellungen](/self-hosting/operation/#weitere-einstellungen)). Sonst sieht
-  der Server alle Anfragen vom Proxy kommen, und seine Schutzgrenzen bremsen alle
-  Nutzer gemeinsam statt einzelne.
+- **Die IP-Adresse der Nutzer weitergeben**, meist in `X-Forwarded-For` (bei
+  Cloudflare `CF-Connecting-IP`), und diesen Header in `SETDING_TRUSTED_PROXY_HEADER`
+  nennen ([Weitere Einstellungen](/self-hosting/operation/#weitere-einstellungen)).
+  Sonst sieht der Server alle Anfragen vom Proxy kommen, und seine Schutzgrenzen
+  bremsen alle Nutzer gemeinsam statt einzelne. Nenne nur einen Header, den dein
+  Proxy **selbst setzt oder überschreibt**: Der Server glaubt ihm unbesehen. Setzt der
+  Proxy ihn nicht (Caddy zum Beispiel setzt `X-Real-IP` nicht), kann jeder Besucher ihn
+  selbst mitschicken und so die Schutzgrenzen umgehen.
 - **Grosse Uploads** zulassen: mindestens **25 MB** pro Anfrage, weil PDFs mitsamt
   Formular so gross werden können. Nginx erlaubt zum Beispiel nur 1 MB, wenn man
   nichts einstellt (`client_max_body_size 25m;`).

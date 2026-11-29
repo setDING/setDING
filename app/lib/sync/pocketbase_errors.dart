@@ -18,6 +18,10 @@ BackendException backendExceptionFrom(
   if (e.statusCode == 426) {
     return BackendException(BackendErrorKind.updateRequired, e.response);
   }
+  // Too many attempts (the server's rate limits, #1324).
+  if (e.statusCode == 429) {
+    return BackendException(BackendErrorKind.rateLimited, e.response, 429);
+  }
   if (invite && e.statusCode == 410) {
     final data = e.response['data'];
     final code = data is Map && data['token'] is Map

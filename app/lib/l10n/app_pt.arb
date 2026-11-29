@@ -594,6 +594,7 @@
   "accountErrorInvalidEmail": "O endereço de e-mail não é válido.",
   "accountErrorWeakPassword": "A palavra-passe não cumpre os requisitos do servidor.",
   "accountErrorServer": "O servidor comunicou um erro. Tenta novamente mais tarde.",
+  "accountErrorRateLimited": "Demasiadas tentativas. Espera um minuto e tenta novamente.",
   "accountErrorUpdateRequired": "Esta versão do setDING é demasiado antiga para o servidor. Atualiza a app.",
   "updateRequiredTitle": "Atualiza o setDING",
   "updateRequiredBody": "O servidor já não aceita esta versão, por isso nada é sincronizado. As tuas alterações ficam neste dispositivo e são enviadas após a atualização.",

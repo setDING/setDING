@@ -972,6 +972,7 @@
   "accountErrorInvalidEmail": "Die E-Mail-Adresse ist ungültig.",
   "accountErrorWeakPassword": "Das Passwort erfüllt die Anforderungen des Servers nicht.",
   "accountErrorServer": "Der Server hat einen Fehler gemeldet. Versuche es später nochmals.",
+  "accountErrorRateLimited": "Zu viele Versuche. Warte eine Minute und versuche es dann nochmals.",
   "accountErrorUpdateRequired": "Diese Version von setDING ist zu alt für den Server. Bitte aktualisiere die App.",
   "updateRequiredTitle": "Bitte setDING aktualisieren",
   "updateRequiredBody": "Der Server akzeptiert diese Version nicht mehr, deshalb wird nichts synchronisiert. Deine Änderungen bleiben auf diesem Gerät und werden nach dem Update übertragen.",

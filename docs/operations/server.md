@@ -264,14 +264,29 @@ superusers are never refused. After a release with a raised minimum, deploy the
 server only once the GitHub Release is published
 ([releases](../development/releases.md#releases-that-require-an-update)).
 
-**Rate limits** (Settings → Rate limits) are enabled by a migration: sign-up 5 per
-minute, sign-in 20 per minute and invitation routes 30 per minute per IP address.
-They rely on the trusted proxy header (`SETDING_TRUSTED_PROXY_HEADER`, see
-Backups below); without it, all requests seem to come from the tunnel and share one
-limit, and the server warns at every start (`journalctl -u setding`, admin UI logs).
-PocketBase's default rules stay active as well, e.g. `*:create` 20 requests per
-5 s and `/api/` 300 per 10 s. The app waits and retries when it hits them (up to
-about half a minute per request), so a large import syncs more slowly but completes.
+**Rate limits** (Settings → Rate limits) are enabled by migrations: sign-up 5 per
+minute, sign-in 20 per minute, deleting the own account 5 per minute (it checks the
+password) and invitation routes 30 per minute per IP address
+(`server/test/registration_test.dart` and `operations_test.dart` reach each of
+them through the API). They rely on the trusted proxy header
+(`SETDING_TRUSTED_PROXY_HEADER`, see Backups below); without it, all requests seem
+to come from the tunnel and share one limit, and the server warns at every start
+(`journalctl -u setding`, admin UI logs). PocketBase takes that header as it is, so
+it must be one the proxy sets or overwrites (`CF-Connecting-IP` behind Cloudflare,
+`X-Forwarded-For` behind Caddy), never one a client can send through unchanged
+(#1324). PocketBase's default rules stay active as well, e.g. `*:create` 20 requests
+per 5 s and `/api/` 300 per 10 s. The app waits and retries when it hits them during
+sync (up to about half a minute per request), so a large import syncs more slowly
+but completes; signing in, signing up and invitations are not retried and say
+*Too many attempts* instead.
+
+Limits of PocketBase's limiter to know: it counts in fixed one-minute windows, so
+up to twice a limit can get through around the end of a window; every limit is per
+full IP address, so an attacker with an IPv6 prefix (/64) gets many buckets (only a
+limit at the proxy or Cloudflare helps against that); sign-in counts per auth
+collection, so the admin UI sign-in (`_superusers`) has its own 20 per minute (keep
+`/_/` restricted at the proxy); and saving the settings (admin UI, or another
+PocketBase process on the same `pb_data`) resets all counters.
 
 ## 8. Website (owner, once)
 

@@ -3670,6 +3670,12 @@ abstract class AppLocalizations {
   /// **'Der Server hat einen Fehler gemeldet. Versuche es später nochmals.'**
   String get accountErrorServer;
 
+  /// No description provided for @accountErrorRateLimited.
+  ///
+  /// In de, this message translates to:
+  /// **'Zu viele Versuche. Warte eine Minute und versuche es dann nochmals.'**
+  String get accountErrorRateLimited;
+
   /// No description provided for @accountErrorUpdateRequired.
   ///
   /// In de, this message translates to:

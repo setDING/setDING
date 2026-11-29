@@ -132,6 +132,7 @@ class _ChaosBackend extends FakeSyncBackend {
     BackendException(BackendErrorKind.server, null, 500),
     BackendException(BackendErrorKind.server, null, 503),
     BackendException(BackendErrorKind.server, null, 429),
+    BackendException(BackendErrorKind.rateLimited, null, 429),
   ];
 
   BackendException _pick() =>

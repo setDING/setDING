@@ -13,11 +13,15 @@ as it does the following.
 ## What the proxy must do
 
 - **HTTPS** with a valid certificate. The apps only connect encrypted.
-- **Pass on the users' IP address** (`X-Forwarded-For` or `X-Real-IP`) and enter
-  this header in `SETDING_TRUSTED_PROXY_HEADER`
+- **Pass on the users' IP address**, usually in `X-Forwarded-For`
+  (`CF-Connecting-IP` with Cloudflare), and enter this header in
+  `SETDING_TRUSTED_PROXY_HEADER`
   ([More settings](/en/self-hosting/operation/#more-settings)). Otherwise the
   server sees every request coming from the proxy, and its protective limits slow
-  down all users together instead of single ones.
+  down all users together instead of single ones. Only name a header your proxy
+  **sets or overwrites itself**: the server believes it as it is. If the proxy does
+  not set it (Caddy, for example, does not set `X-Real-IP`), any visitor can send
+  their own and get around the protective limits.
 - **Allow large uploads**: at least **25 MB** per request, because PDFs and their
   form can get that big. Nginx, for example, allows only 1 MB unless configured
   (`client_max_body_size 25m;`).

@@ -1086,12 +1086,13 @@ void main() {
       final id = await songs.createSong(source: '{title: Song}');
       final a = await songs.addAttachment(id, name: 'Score', bytes: pdf);
       final other = await songs.createSong(source: '{title: Other}');
-      for (final status in [503, 429]) {
-        server.attachmentUploadError = BackendException(
-          BackendErrorKind.server,
-          null,
-          status,
-        );
+      for (final error in const [
+        BackendException(BackendErrorKind.server, null, 503),
+        BackendException(BackendErrorKind.server, null, 429),
+        // What the backend reports for HTTP 429 (#1324).
+        BackendException(BackendErrorKind.rateLimited, null, 429),
+      ]) {
+        server.attachmentUploadError = error;
         final report = await engine.sync();
         expect(report.error, isNull);
         expect(report.refusedUploads, isEmpty);
