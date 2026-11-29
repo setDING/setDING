@@ -42,6 +42,8 @@
 		<string>setDING uses the camera to scan the QR code of an invitation.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
 		<string>setDING reads the QR code of an invitation from a photo you choose.</string>
+		<key>NSLocalNetworkUsageDescription</key>
+		<string>setDING connects to your setDING server when it runs in your local network, for example at home or in the rehearsal room.</string>
 		<key>LSRequiresIPhoneOS</key>
 		<true/>
 		<key>UIApplicationSceneManifest</key>

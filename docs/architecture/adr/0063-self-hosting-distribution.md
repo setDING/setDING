@@ -312,6 +312,12 @@ web client excepted).
   overkill for this application. The image and the bundles are identified by
   their digest, `SHA256SUMS` and the attested SBOM (#1062). This closes the open
   point of signing them.
+- 2026-11-29: An app on iPhone or iPad that syncs with a server in the local
+  network makes outgoing connections to a local address, which needs the Local
+  Network permission (Apple TN3179). `Info.plist` now has
+  `NSLocalNetworkUsageDescription` (#1172), and the self-hosting page says to
+  allow the alert. No Bonjour or multicast, so no `NSBonjourServices` and no
+  multicast entitlement.
 
 ## Open points
 

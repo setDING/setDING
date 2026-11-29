@@ -247,6 +247,10 @@ Forces:
 - 2026-11-27: Owner request (#1189): the projection bar names the projected
   section above the slide position (e.g. *Chorus* over *3/8*), also when the page
   does not show it, so the presenter knows which block is on screen.
+- 2026-11-29: iOS needs **no Local Network permission** for the projection
+  (#1172): listening for and accepting incoming TCP connections and listing the
+  own interfaces are not local network operations (Apple TN3179), so no alert
+  appears when a display connects. Still to confirm in the device test of #1172.
 
 ## Open points
 
