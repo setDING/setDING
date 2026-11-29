@@ -28,6 +28,7 @@ fi
 OUT="$ROOT/app/build/web-e2e"
 BROWSER="${BROWSER:-chrome}"
 export BROWSER
+export WEB_TEST_SCREENSHOT="build/web-e2e-failure.png"
 if [ "${E2E_WINDOW:-}" = 1 ]; then export WEB_TEST_WINDOW=1; fi
 
 log() { printf 'e2e: %s\n' "$*"; }
@@ -170,6 +171,6 @@ for story in "${stories[@]}"; do
   run_story "$story" || failed+=("$story")
 done
 if [ "${#failed[@]}" -gt 0 ]; then
-  die "failed: ${failed[*]} (a screenshot of client b: app/build/web-itest-failure.png)"
+  die "failed: ${failed[*]} (a screenshot of client b: app/$WEB_TEST_SCREENSHOT)"
 fi
 log "all end-to-end stories passed (Linux desktop + $browser_version)"

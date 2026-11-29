@@ -25,10 +25,12 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 if ! command -v flutter >/dev/null 2>&1 && [ -x "$HOME/development/flutter/bin/flutter" ]; then
   export PATH="$HOME/development/flutter/bin:$PATH"
 fi
-OUT="$ROOT/app/build/web-itest"
-PLAIN_OUT="$ROOT/app/build/web-itest-plain"
 BROWSER="${BROWSER:-chrome}"
 export BROWSER
+# Per browser, so make release-gate can run Chrome and Firefox at the same time.
+OUT="$ROOT/app/build/web-itest-$BROWSER"
+PLAIN_OUT="$ROOT/app/build/web-itest-$BROWSER-plain"
+export WEB_TEST_SCREENSHOT="build/web-itest-$BROWSER-failure.png"
 
 log() { printf 'web-test: %s\n' "$*"; }
 die() { printf 'web-test: %s\n' "$*" >&2; exit 1; }
