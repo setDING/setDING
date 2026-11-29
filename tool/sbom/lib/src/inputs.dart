@@ -19,6 +19,10 @@ enum Platform {
   linuxX64('linux-x64', 'linux', 'linux_x64'),
   windowsX64('windows-x64', 'windows', 'windows_x64'),
 
+  /// The universal macOS app (ADR-0072): `native_assets.json` names the same
+  /// fat frameworks (`@rpath/<name>.framework/<name>`) for arm64 and x64.
+  macos('macos', 'macos', 'macos_arm64'),
+
   /// The server bundles (ADR-0063): PocketBase and the web client, whose
   /// plugins are the web ones; they have no native assets of build hooks.
   serverLinuxAmd64('server-linux-amd64', 'web', 'web'),

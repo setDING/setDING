@@ -91,6 +91,9 @@ final pluginsJson = jsonEncode({
     'windows': [
       {'name': 'path_provider_windows', 'dev_dependency': false},
     ],
+    'macos': [
+      {'name': 'path_provider_foundation', 'dev_dependency': false},
+    ],
   },
 });
 
@@ -107,6 +110,18 @@ final nativeAssetsJson = jsonEncode({
       'package:sqlite3/src/ffi/libsqlite3.g.dart': [
         'absolute',
         'libsqlite3.so',
+      ],
+    },
+    'macos_arm64': {
+      'package:sqlite3/src/ffi/libsqlite3.g.dart': [
+        'absolute',
+        '@rpath/sqlite3.framework/sqlite3',
+      ],
+    },
+    'macos_x64': {
+      'package:sqlite3/src/ffi/libsqlite3.g.dart': [
+        'absolute',
+        '@rpath/sqlite3.framework/sqlite3',
       ],
     },
   },
@@ -223,6 +238,9 @@ void main() {
         expect(pluginsFor(pluginsJson, Platform.windowsX64), {
           'path_provider_windows',
         });
+        expect(pluginsFor(pluginsJson, Platform.macos), {
+          'path_provider_foundation',
+        });
         expect(pluginsFor(pluginsJson, Platform.android), isEmpty);
       },
     );
@@ -232,12 +250,17 @@ void main() {
         'libsqlite3.so': 'package:sqlite3/src/ffi/libsqlite3.g.dart',
       });
       expect(nativeAssets(nativeAssetsJson, Platform.windowsX64), isEmpty);
+      // The universal macOS app ships one fat framework per library.
+      expect(nativeAssets(nativeAssetsJson, Platform.macos), {
+        'sqlite3': 'package:sqlite3/src/ffi/libsqlite3.g.dart',
+      });
       expect(assetPackage('package:sqlite3/src/x.dart'), 'sqlite3');
     });
 
     test('Platform.parse knows the release platforms', () {
       expect(Platform.parse('android'), Platform.android);
       expect(Platform.parse('linux-x64'), Platform.linuxX64);
+      expect(Platform.parse('macos'), Platform.macos);
       expect(() => Platform.parse('ios'), throwsA(isA<SbomException>()));
     });
   });
@@ -285,6 +308,24 @@ void main() {
       expect(
         () => readArchive('${dir.path}/app.exe'),
         throwsA(isA<SbomException>()),
+      );
+    });
+
+    test('readArchive skips symbolic links (macOS frameworks)', () {
+      final dir = Directory.systemTemp.createTempSync('sbom_test');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      const framework = 'setDING.app/Contents/Frameworks/sqlite3.framework';
+      final archive = Archive()
+        ..add(ArchiveFile.bytes('$framework/Versions/A/sqlite3', [1, 2, 3]))
+        ..add(
+          ArchiveFile.bytes('$framework/sqlite3', const [])
+            ..symbolicLink = 'Versions/Current/sqlite3',
+        );
+      final zip = File('${dir.path}/setding-macos.zip')
+        ..writeAsBytesSync(ZipEncoder().encode(archive));
+      expect(
+        readArchive(zip.path).fileHashes['sqlite3'],
+        '039058c6f2c0cb492c533b0a4d14ef77cc0f78abccced5287d84a1a2011cfb81',
       );
     });
   });
@@ -609,9 +650,8 @@ void main() {
         ),
       );
       expect(names.where((n) => n == 'sqlite3'), hasLength(1));
-      final tinkComponent = componentsOf(
-        bom,
-      ).firstWhere((c) => c['name'] == 'tink-android');
+      final tinkComponent = componentsOf(bom)
+          .firstWhere((c) => c['name'] == 'tink-android');
       expect(tinkComponent['properties'], isNull);
       // The plugin project's dependencies belong to its Dart package; spliced
       // nodes pass theirs on to the root.

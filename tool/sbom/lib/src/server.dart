@@ -150,9 +150,8 @@ Map<String, Object?> buildImageBom({
   if (!RegExp(r'^sha256:[0-9a-f]{64}$').hasMatch(digest)) {
     throw SbomException('image digest "$digest" is not sha256:<hex>');
   }
-  final base = RegExp(
-    r'^([^@]+?)(?::([^@:/]+))?@(sha256:[0-9a-f]{64})$',
-  ).firstMatch(baseImage);
+  final base = RegExp(r'^([^@]+?)(?::([^@:/]+))?@(sha256:[0-9a-f]{64})$')
+      .firstMatch(baseImage);
   if (base == null) {
     throw SbomException(
       'base image "$baseImage" is not <name>[:tag]@sha256:<hex>',

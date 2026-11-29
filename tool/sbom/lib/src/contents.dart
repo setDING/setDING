@@ -40,8 +40,12 @@ ArchiveContents readArchive(String path) {
     throw SbomException('$path: unsupported archive (apk, zip, tar.gz)');
   }
   return contentsOf([
+    // Symbolic links carry no content of their own: a macOS framework links
+    // `<name>.framework/<name>` to `Versions/A/<name>`, and hashing the link
+    // would make the library's name ambiguous.
     for (final entry in archive)
-      if (entry.isFile) (entry.name, entry.readBytes() ?? const <int>[]),
+      if (entry.isFile && !entry.isSymbolicLink)
+        (entry.name, entry.readBytes() ?? const <int>[]),
   ]);
 }
 

@@ -244,14 +244,12 @@ void main() {
 
   group('image SBOM', () {
     final amd64 = buildBom(serverInput());
-    final arm64 =
-        jsonDecode(
-              jsonEncode(amd64)
-                  .replaceAll('linux-amd64', 'linux-arm64')
-                  .replaceAll('"aaaa"', '"dddd"')
-                  .replaceAll('"0123"', '"4567"'),
-            )
-            as Map<String, Object?>;
+    final arm64 = jsonDecode(
+      jsonEncode(amd64)
+          .replaceAll('linux-amd64', 'linux-arm64')
+          .replaceAll('"aaaa"', '"dddd"')
+          .replaceAll('"0123"', '"4567"'),
+    ) as Map<String, Object?>;
     Map<String, Object?> image({List<Map<String, Object?>>? boms}) =>
         buildImageBom(
           bundleBoms: boms ?? [amd64, arm64],
@@ -308,9 +306,9 @@ void main() {
     });
 
     test('refuses bundles of another version, a bad digest or base', () {
-      final other =
-          jsonDecode(jsonEncode(amd64).replaceAll('"1.2.3"', '"1.2.4"'))
-              as Map<String, Object?>;
+      final other = jsonDecode(
+        jsonEncode(amd64).replaceAll('"1.2.3"', '"1.2.4"'),
+      ) as Map<String, Object?>;
       expect(() => image(boms: [other]), throwsA(isA<SbomException>()));
       expect(
         () => buildImageBom(

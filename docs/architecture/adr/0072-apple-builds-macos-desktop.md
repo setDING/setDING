@@ -67,19 +67,25 @@ runners cost nothing.
   ([guide](../../development/apple-builds.md)).
 - The app's platform branches must think of macOS: `defaultTargetPlatform ==
   TargetPlatform.macOS` and `Platform.isMacOS` take the desktop path.
-- The release workflow is unchanged: macOS is not a release asset yet.
+- Every release ships the macOS app (`setding-<version>-macos.zip`, with its
+  SBOM and in `SHA256SUMS`), built by `release.yml` like the test build of
+  `ios.yml`; the handbook's installation page explains Gatekeeper's *Open
+  Anyway*. The update check links to the release page; there is no self update.
 
 ## Decision log
 
 - 2026-11-29: Proposed (#1330), on the owner's wish to add macOS as a desktop
   app and build iOS and macOS on GitHub.
 - 2026-11-29: Accepted by the owner.
+- 2026-11-29: **macOS is a release asset** (#1333): a `macos` job in
+  `release.yml` builds the zip with its SBOM (`tool/sbom` platform `macos`;
+  symbolic links in archives are skipped, since a framework links its library
+  into `Versions/A/`); installation and Gatekeeper in the handbook.
 
 ## Open points
 
-- macOS in the release workflow (GitHub Release asset, SBOM, update path like
-  the Windows setup or the AppImage) and notarisation (needs the Developer
-  Program).
+- Notarisation (needs the Developer Program) and a self update like the
+  Windows setup or the AppImage.
 - Signed iOS builds and TestFlight (Developer Program, secrets).
 - iOS simulator integration tests in the workflow (`integration_test/` against a
   local PocketBase, `xcrun simctl openurl` for links), like `make android-test`.
