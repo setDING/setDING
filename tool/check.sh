@@ -66,6 +66,8 @@ job_tools() {
   python3 -m unittest -q test_systemd_verify_filter
   # The runner of make release-gate: strands, failures, order (#1312).
   python3 -m unittest -q test_release_gate
+  # Every action of the workflows resolves (#1311).
+  python3 -m unittest -q test_check_actions
   # The test summary of the nightly CI run (#1249).
   cd "$ROOT/tool/ci"
   python3 -m unittest -q test_test_report

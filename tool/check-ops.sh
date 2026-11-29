@@ -8,7 +8,9 @@
 # - the Caddyfile and systemd unit of the self-hosting docs (doc-example.py);
 # - the systemd unit of the docs' example (also the owner's servers) with `systemd-analyze verify`, if the
 #   machine has it (unknown keys, bad values; the installed binaries the units
-#   start are missing on a development machine and are ignored).
+#   start are missing on a development machine and are ignored);
+# - every GitHub Action the workflows use resolves to a tag, branch or commit
+#   (tool/check_actions.py, #1311; skipped without network).
 # ShellCheck and Caddy are pinned and fetched by tool/fetch-tool.sh. Their
 # behaviour (backup restore, the website server) is tested in server/test/.
 set -euo pipefail
@@ -31,6 +33,11 @@ else
   echo "ops: shellcheck: failed (see above; disable a check only with a reason: # shellcheck disable=SCxxxx)"
   status=1
 fi
+
+# --- GitHub Actions ---------------------------------------------------------
+# GitHub resolves an action only when the job starts; a missing tag broke the
+# release of 0.24.0-beta.2 after every build had passed (#1311).
+python3 "$ROOT/tool/check_actions.py" || status=1
 
 # --- Caddyfile --------------------------------------------------------------
 caddy="$("$ROOT/tool/fetch-tool.sh" caddy)"

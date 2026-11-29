@@ -17,6 +17,13 @@ only on the server, so a mistake in them would otherwise show up there first.
   *Reverse proxy* gets `caddy validate` and `caddy fmt`, the unit of *Without
   Docker* `systemd-analyze verify`; the compose file of *Docker* is run by the
   image test. `tool/server-dist/test_doc_example.py` (job `tools`) tests the script.
+- **GitHub Actions** of the workflows (`tool/check_actions.py`, #1311): every
+  `uses: owner/repo@ref` must be a tag or branch of the action's repository
+  (`git ls-remote`) or a full commit SHA. GitHub resolves an action only when
+  its job starts, so an action without the referenced tag (one that publishes
+  no moving major tag, e.g. `@v4` when only `v4.1.4` exists) broke the release
+  of 0.24.0-beta.2 after every build had passed. Skipped with a warning
+  without network; `tool/test_check_actions.py` (job `tools`) tests the script.
 - **systemd units** of `tool/server/` and the example unit of the self-hosting
   docs: `systemd-analyze verify` (unknown keys,
   bad values). Skipped on machines without systemd. The binaries the units
