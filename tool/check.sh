@@ -57,6 +57,8 @@ job_tools() {
   python3 -m unittest -q test_check_select
   # The grace period of the dependency check (ADR-0071).
   python3 -m unittest -q test_deps_age
+  # It skips an area whose registry answers with no JSON (#1347).
+  python3 -m unittest -q test_check_deps
   python3 -m unittest -q test_upgrade_guard
   # renovate.json ignores exactly the pinned packages (ADR-0071).
   python3 -m unittest -q test_renovate_config

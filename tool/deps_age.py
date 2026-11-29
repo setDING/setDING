@@ -107,6 +107,21 @@ def gradle_since(base, current, target):
     return email.utils.parsedate_to_datetime(modified).astimezone(dt.timezone.utc) if modified else None
 
 
+def registry_answer(text, area, registry, key=None):
+    """The JSON object a registry query printed (pub outdated --json, npm
+    outdated --json), or None after the usual "skipped" warning when it is
+    not one, e.g. during a network problem (#1347). With key, the object
+    must have that field."""
+    try:
+        data = json.loads(text)
+    except ValueError:
+        data = None
+    if not isinstance(data, dict) or (key is not None and key not in data):
+        print(f'deps: {area}: could not query {registry} (offline?), skipped', file=sys.stderr)
+        return None
+    return data
+
+
 def since(fetch, current, target):
     """first_newer over fetch(); None (with a warning) if the registry fails."""
     try:

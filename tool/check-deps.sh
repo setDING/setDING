@@ -48,10 +48,13 @@ for dir in packages/chordpro server tool/sbom app; do
     continue
   fi
   python3 - "$dir" "$json" <<'PY' || status=1
-import json, os, re, sys
+import os, re, sys
 sys.path.insert(0, os.environ['DEPS_TOOL'])
 import deps_age
-dir, data = sys.argv[1], json.loads(sys.argv[2])
+dir = sys.argv[1]
+data = deps_age.registry_answer(sys.argv[2], dir, 'pub.dev', 'packages')
+if data is None:
+    sys.exit(0)
 lines = open('pubspec.yaml', encoding='utf-8').read().splitlines()
 pinned = {
     m.group(1)
@@ -90,10 +93,12 @@ if [ -f "$ROOT/website/package.json" ]; then
     echo "deps: website: could not query npm (offline?), skipped" >&2
   else
     python3 - "$json" <<'PY' || status=1
-import json, os, sys
+import os, sys
 sys.path.insert(0, os.environ['DEPS_TOOL'])
 import deps_age
-data = json.loads(sys.argv[1] or '{}')
+data = deps_age.registry_answer(sys.argv[1] or '{}', 'website', 'npm')
+if data is None:
+    sys.exit(0)
 problems = [(name, p.get('current'), p['latest'])
             for name, p in sorted(data.items()) if p.get('current') != p.get('latest')]
 if not problems:

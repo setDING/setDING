@@ -37,6 +37,7 @@ FULL = (
     'tool/check-deps.sh',
     'tool/deps_age.py',
     'tool/test_deps_age.py',
+    'tool/test_check_deps.py',
     'tool/fetch-tool.sh',
     '.github/',
 )
