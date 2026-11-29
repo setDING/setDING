@@ -239,14 +239,8 @@ check: ## The test gate: the checks (dependencies, format, analysis, l10n, tests
 check-full: ## Run every check regardless of the changed files (larger changes; dependency check fatal)
 	CHECK_FULL=1 $(ROOT)/tool/check.sh
 
-release-gate: ## Before a release: every check, the Linux release build with its SBOMs, the server release test (bundle, image, update), then the web (Chrome and Firefox), end-to-end and Android integration tests (docs/development/releases.md)
-	CHECK_FULL=1 $(ROOT)/tool/check.sh
-	$(MAKE) sbom
-	$(ROOT)/tool/server-dist/release-test.sh
-	$(ROOT)/tool/web-test.sh
-	BROWSER=firefox $(ROOT)/tool/web-test.sh
-	$(ROOT)/tool/e2e-test.sh
-	$(ROOT)/tool/android-test.sh
+release-gate: ## Before a release: every check, the Linux release build with its SBOMs, the server release test (bundle, image, update), then the web (Chrome and Firefox), end-to-end and Android integration tests, in parallel after the check (RELEASE_GATE_PARALLEL=0: one after another; docs/development/releases.md)
+	MAKE="$(MAKE)" $(ROOT)/tool/release-gate.sh
 
 rules-golden: ## Rewrite server/test/golden/rules.txt, the effective API rules and fields of the server (review the diff; server/AGENTS.md)
 	cd $(ROOT)/server && SETDING_UPDATE_GOLDEN=1 $(DART) test test/rules_golden_test.dart

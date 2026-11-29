@@ -45,7 +45,13 @@ Future<void> main(List<String> args) async {
     stderr.writeln('web-test: $e');
   } finally {
     await driver.printConsole();
-    if (!passed) await driver.screenshot('build/web-itest-failure.png');
+    if (!passed) {
+      // Per run, so runs at the same time (make release-gate) keep their own.
+      await driver.screenshot(
+        Platform.environment['WEB_TEST_SCREENSHOT'] ??
+            'build/web-itest-failure.png',
+      );
+    }
     await driver.quit();
   }
   exit(passed ? 0 : 1);

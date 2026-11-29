@@ -39,8 +39,14 @@ locked="$(awk '$0 == "  sqlite3:" {p=1; next} p && /version:/ {gsub(/"/, "", $2)
 echo "$SQLITE3_WASM_SHA256  web/sqlite3.wasm" | sha256sum --check --status ||
   fail "web/sqlite3.wasm does not match the pinned checksum"
 
-dart compile js -O4 --no-source-maps -o web/drift_worker.js web/drift_worker.dart >/dev/null
-rm -f web/drift_worker.js.deps
+# Compiled outside web/ and moved in with one rename: builds running at the
+# same time (make release-gate) never read a half-written worker, and no
+# temporary file ends up in a build.
+mkdir -p build
+worker="$(mktemp -d build/drift-worker.XXXXXX)"
+dart compile js -O4 --no-source-maps -o "$worker/drift_worker.js" web/drift_worker.dart >/dev/null
+mv -f "$worker/drift_worker.js" web/drift_worker.js
+rm -rf "$worker"
 # Everything from this server: no CanvasKit or fonts from Google's CDN
 # (privacy, and cross-origin isolation, ADR-0018).
 maps=()

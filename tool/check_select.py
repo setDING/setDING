@@ -83,6 +83,9 @@ RULES = [
     # Renovate (ADR-0071): its ignoreDeps must equal the pubspecs' pins.
     ('tool/test_renovate_config.py', ['tools']),
     ('renovate.json', ['tools']),
+    # make release-gate (#1312): shellcheck and the test of its runner.
+    ('tool/release-gate.sh', ['ops', 'tools']),
+    ('tool/test_release_gate.py', ['tools']),
     ('tool/', []),  # other tools (perf, branding, integration test runners)
     ('website/', ['website']),
     ('docs/screenshots/', ['website']),

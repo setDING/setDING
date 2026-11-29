@@ -43,7 +43,7 @@ development machine and CI run Linux.
 1. starts a local PocketBase with the repository's schema and hooks
    ([`server/bin/itest_backend.dart`](../../server/bin/itest_backend.dart))
    with a user, a band and two songs, one with a two-page PDF. It serves
-   `app/build/web-itest` like the production server serves the web client:
+   `app/build/web-itest-<browser>` like the production server serves the web client:
    **same origin as the API, with the isolation and security headers
    (Content-Security-Policy, #1196)** of `server/pb_hooks/lib/web.js`;
    what the policy blocks shows up as "Content Security Policy" errors in
@@ -55,7 +55,9 @@ development machine and CI run Linux.
    geckodriver);
    [`app/test_driver/web_driver.dart`](../../app/test_driver/web_driver.dart)
    prints the browser console (the test's output) and waits for the result.
-   On a failure it saves a screenshot to `app/build/web-itest-failure.png`.
+   On a failure it saves a screenshot to `app/build/web-itest-<browser>-failure.png`
+   (one directory and screenshot per browser, so `make release-gate` runs
+   Chrome and Firefox at the same time).
 
 A test whose first line is `// web-test: no-isolation` is served by a plain
 static server (`python3 -m http.server`) on another port instead: without the

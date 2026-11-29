@@ -20,6 +20,26 @@ this machine's architecture and the update from the previous release, see
 ([e2e-tests.md](e2e-tests.md)) and `make android-test` ([android-tests.md](android-tests.md)). The emulator the
 Android tests start is stopped at the end.
 
+[`tool/release-gate.sh`](../../tool/release-gate.sh) runs the full check first; when
+it fails, nothing else runs. Then three strands run at the same time (#1312),
+each with its own log in `build/release-gate/<strand>.log`
+(`tail -f` follows one):
+
+| Strand | Steps |
+|---|---|
+| `docker` | `make sbom`, then the server release test |
+| `web` | the web integration tests in Chrome and in Firefox, side by side (each builds into its own `app/build/web-itest-<browser>`) |
+| `devices` | the end-to-end tests, then the Android integration tests: one after the other, so their timing-sensitive tests do not compete |
+
+A failing step does not stop the others: the gate prints each strand's result
+and duration (and of each of its steps), the last 200 lines of every failed
+strand's log, and fails. Ctrl-C stops every strand, and each test script
+cleans up after itself (servers, emulator). `RELEASE_GATE_PARALLEL=0 make
+release-gate` runs every step one after another with the output on the terminal
+and stops at the first failure. `tool/build-web.sh` moves the compiled
+`drift_worker.js` into `app/web/` with one rename, so web builds that run at the
+same time never read a half-written worker.
+
 1. Merge a `chore(release): vX.Y.Z` PR that sets `version: X.Y.Z` in
    `app/pubspec.yaml`, without a build number (CI sets it), and adds the version's
    section to [`CHANGELOG.md`](../../CHANGELOG.md) (see [Changelog](#changelog)) and its
