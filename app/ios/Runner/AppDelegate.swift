@@ -77,7 +77,7 @@ class BackupFolderChannel: NSObject, UIDocumentPickerDelegate {
         guard let name = args["name"] as? String,
           let bytes = args["bytes"] as? FlutterStandardTypedData
         else { throw FolderError(code: "failed", message: "Bad arguments") }
-        try self.withFolder(args) { folder in
+        return try self.withFolder(args) { folder in
           var failure: Error?
           var coordinatorError: NSError?
           NSFileCoordinator().coordinate(
@@ -108,7 +108,7 @@ class BackupFolderChannel: NSObject, UIDocumentPickerDelegate {
         guard let name = args["name"] as? String else {
           throw FolderError(code: "failed", message: "Bad arguments")
         }
-        try self.withFolder(args) { folder in
+        return try self.withFolder(args) { folder in
           let file = folder.appendingPathComponent(name)
           if FileManager.default.fileExists(atPath: file.path) {
             try FileManager.default.removeItem(at: file)
