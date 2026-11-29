@@ -429,8 +429,11 @@ The release contains `setding-X.Y.Z-macos.zip` with `setDING.app`, a universal
 build (arm64 and x86_64) of the `macos` job on `macos-latest` (ADR-0072). It is
 signed ad hoc and not notarised, so Gatekeeper refuses the first start of the
 downloaded app until the user clicks *Open Anyway* in *System Settings → Privacy
-& Security* (handbook: installation). The app has no self update: the update
-hint links to the release page.
+& Security* (handbook: installation). After that the app updates itself from
+the update hint (*Install*, #1349): it downloads `setding-X.Y.Z-macos.zip` of
+the release, checks it against `SHA256SUMS` and swaps the contents of its
+bundle, so every release must contain the zip under this name. An app that may
+not write to its bundle links to the release page instead.
 
 To try it before a release, start a test build
 (`gh workflow run release.yml --ref <branch>`) and download the `macos` artifact,

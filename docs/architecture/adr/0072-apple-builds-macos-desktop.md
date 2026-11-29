@@ -70,7 +70,8 @@ runners cost nothing.
 - Every release ships the macOS app (`setding-<version>-macos.zip`, with its
   SBOM and in `SHA256SUMS`), built by `release.yml` like the test build of
   `ios.yml`; the handbook's installation page explains Gatekeeper's *Open
-  Anyway*. The update check links to the release page; there is no self update.
+  Anyway*. The app updates itself (below) when it may write to its bundle;
+  otherwise the update hint links to the release page.
 
 ## Decision log
 
@@ -83,11 +84,22 @@ runners cost nothing.
   into `Versions/A/`); installation and Gatekeeper in the handbook.
 - 2026-11-29: The open point "signed iOS builds and TestFlight" is taken up by
   ADR-0073 (accepted, #1351).
+- 2026-11-29: **The macOS app updates itself** (#1349), like the Windows setup
+  (ADR-0035) and the AppImage (ADR-0038): `SelfUpdateKind.macos` when it runs
+  from a `.app` bundle it may write to (its own folder, or `/Applications`
+  when the bundle belongs to the user; not a translocated or another user's
+  app). After a tap on *Install* it downloads the zip of the version from the
+  update check, checks it against `SHA256SUMS`, unpacks it with `ditto` in
+  the bundle (`.setding-update`, keeping the frameworks' links), checks the
+  signature (`codesign --verify --deep --strict`), swaps `Contents` in two
+  renames (back on failure), ends and starts again with `open`; the old
+  contents are deleted after the restart. A download by the app carries no
+  quarantine, so Gatekeeper does not ask again. `ios.yml` runs the unpack and
+  swap with the real tools (`test/macos_self_update_test.dart`).
 
 ## Open points
 
-- Notarisation (needs the Developer Program) and a self update like the
-  Windows setup or the AppImage.
+- Notarisation (needs the Developer Program).
 - Signed iOS builds and TestFlight: see ADR-0073.
 - iOS simulator integration tests in the workflow (`integration_test/` against a
   local PocketBase, `xcrun simctl openurl` for links), like `make android-test`.

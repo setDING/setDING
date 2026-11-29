@@ -6,13 +6,14 @@ import '../sync/update_check.dart';
 import 'app_update.dart';
 
 /// How this app installs updates itself, or null: the Windows app installed
-/// with the setup (ADR-0035) and the Linux AppImage (ADR-0038).
+/// with the setup (ADR-0035), the Linux AppImage (ADR-0038) and the macOS
+/// app (ADR-0072).
 final selfUpdateKindProvider = Provider<SelfUpdateKind?>(
   (ref) => detectSelfUpdateKind(),
 );
 
 /// The newer version this app can install itself, or null (ADR-0035,
-/// ADR-0038).
+/// ADR-0038, ADR-0072).
 ///
 /// The version comes from the update check (ADR-0036); when the server
 /// refuses this version (ADR-0029) before the daily check knew of a newer

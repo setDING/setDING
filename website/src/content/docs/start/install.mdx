@@ -8,6 +8,7 @@ sidebar:
 import { Image } from 'astro:assets';
 import menuEntry from '../../../../../docs/screenshots/settings_app_menu_entry_de.png';
 import updatePlay from '../../../../../docs/screenshots/settings_update_google_play_de.png';
+import updateInstall from '../../../../../docs/screenshots/settings_update_install_de.png';
 import GooglePlay from '../../../components/GooglePlay.astro';
 import { googlePlayUrl } from '../../../google-play.ts';
 
@@ -106,17 +107,26 @@ den Eintrag im Anwendungsmenü mit Icon startest du im entpackten Ordner einmal
    «setDING» auf **Dennoch öffnen** und bestätige. Danach startet setDING
    normal.
 
-Ist eine neue Version verfügbar (siehe [Updates](#updates)), führt der Link im
-Hinweis zur Download-Seite. Ersetze **setDING** in **Programme** durch die neue
-Version; deine Daten bleiben erhalten.
+Ist eine neue Version verfügbar (siehe [Updates](#updates)), bietet setDING im
+Hinweis und unter **Einstellungen → Speicher & Info** **Installieren** an. Das lädt
+sie herunter, prüft sie, ersetzt die App, schliesst setDING und startet es wieder;
+deine Daten bleiben erhalten, und macOS fragt nicht nochmals nach.
+
+<Image src={updateInstall} alt="Einstellungen, Speicher & Info: unter Hilfe & Info der Hinweis setDING 0.25.0 ist verfügbar, Installiert: 0.24.0, mit der Schaltfläche Installieren" />
+
+**Installieren** erscheint nur, wenn setDING seine eigene App ersetzen darf: meist
+in **Programme**, wenn du die App selbst dorthin gezogen hast, und immer in einem
+eigenen Ordner wie **Programme** in deinem Benutzerordner. Hat ein anderer Benutzer sie installiert, oder startest du sie direkt aus
+dem Download-Ordner, führt der Link im Hinweis zur Download-Seite; ersetze dann
+**setDING** in **Programme** von Hand durch die neue Version.
 
 ## Updates
 
 setDING prüft einmal am Tag, ob eine neuere Version verfügbar ist. Dann erscheint
 ein Punkt bei **Einstellungen**, und unter **Einstellungen → Speicher & Info**
 steht die neue Version mit einem Link zur Download-Seite (mit **Installieren**
-unter Windows, wenn du setDING mit der Setup-Datei installiert hast, und beim
-Linux-AppImage). Im
+unter Windows, wenn du setDING mit der Setup-Datei installiert hast, beim
+Linux-AppImage und unter macOS). Im
 Live-Modus erscheint der Hinweis nie.
 
 Hast du setDING aus Google Play installiert, aktualisierst du es dort: Der
