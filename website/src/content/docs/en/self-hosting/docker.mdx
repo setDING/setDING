@@ -75,31 +75,6 @@ docker run -d --name setding --restart unless-stopped \
   ghcr.io/setding/setding-server:latest
 ```
 
-## Verify the image
-
-From version 0.24.0, every image is signed, without a secret key, with
-[cosign](https://docs.sigstore.dev/cosign/) and Sigstore. The signature confirms
-that the image was built by setDING's release workflow from a version tag.
-Check it with cosign (version 3 or newer) before you start a new version:
-
-```bash title="cosign verify"
-cosign verify ghcr.io/setding/setding-server:0.24.0 \
-  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  --certificate-identity-regexp '^https://github\.com/setDING/setDING/\.github/workflows/release\.yml@refs/tags/v[0-9]'
-```
-
-cosign reports `The cosign claims were validated` and prints the signature;
-otherwise it stops with an error. To start exactly the image you checked, put
-the digest cosign names into `docker-compose.yml` instead of the version
-(`ghcr.io/setding/setding-server@sha256:…`).
-
-The list of components (SBOM) is bound to the image as well:
-
-```bash
-gh attestation verify oci://ghcr.io/setding/setding-server:0.24.0 --owner setDING \
-  --predicate-type https://cyclonedx.org/bom
-```
-
 ## Commands in the container
 
 The admin commands run in the container with `docker compose exec`:
@@ -116,7 +91,7 @@ Update your band's apps first, then the server
 ([why](/en/self-hosting/overview/#which-version-goes-with-which-app)):
 
 1. Put the new version into `docker-compose.yml`, for example
-   `ghcr.io/setding/setding-server:0.22.0`, and [verify it](#verify-the-image).
+   `ghcr.io/setding/setding-server:0.22.0`.
 2. Pull and start it:
 
    ```bash

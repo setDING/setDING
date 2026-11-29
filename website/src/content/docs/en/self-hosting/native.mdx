@@ -19,31 +19,15 @@ setDING as a systemd service as described here. The commands run as `root`.
 ## Install
 
 1. Download the bundle for your processor (`amd64` or `arm64`) and the checksums
-   with their signature from the
-   [GitHub releases](https://github.com/setDING/setDING/releases/latest) and check
-   it:
+   from the [GitHub releases](https://github.com/setDING/setDING/releases/latest) and
+   check it:
 
    ```bash
-   v=0.24.0; a=amd64
+   v=0.22.0; a=amd64
    curl -fLO "https://github.com/setDING/setDING/releases/download/v$v/setding-server-$v-linux-$a.tar.gz"
    curl -fLO "https://github.com/setDING/setDING/releases/download/v$v/SHA256SUMS"
-   curl -fLO "https://github.com/setDING/setDING/releases/download/v$v/SHA256SUMS.sigstore.json"
-   ```
-
-   The checksums are signed, without a secret key, with
-   [cosign](https://docs.sigstore.dev/cosign/) and Sigstore. The signature confirms
-   that they come from setDING's release workflow on a version tag. Check the
-   signature with cosign (version 3 or newer) first, then the bundle:
-
-   ```bash title="cosign verify-blob"
-   cosign verify-blob SHA256SUMS --bundle SHA256SUMS.sigstore.json \
-     --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-     --certificate-identity-regexp '^https://github\.com/setDING/setDING/\.github/workflows/release\.yml@refs/tags/v[0-9]'
    sha256sum --ignore-missing -c SHA256SUMS
    ```
-
-   cosign reports `Verified OK`, then `sha256sum` `OK` for the bundle; otherwise
-   they stop with an error. Releases before 0.24.0 have no signature.
 
 2. Create an own user and the directories, unpack the bundle and point `current` to
    it:

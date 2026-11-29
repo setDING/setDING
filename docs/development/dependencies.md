@@ -60,8 +60,7 @@ configuration is [`renovate.json`](../../renovate.json) in the repository root.
   (a commit-pinned action keeps its pin with the version as a comment,
   `@<sha> # v1.2.3`) and the JDK of `setup-java` in `release.yml`, the server
   image's `Dockerfile` (digest), the SBOM's Gradle plugin, `FLUTTER_VERSION` in the
-  `Makefile`, the Caddy version of `tool/fetch-tool.sh` and the cosign version
-  (`cosign-release`) of `release.yml`.
+  `Makefile` and the Caddy version of `tool/fetch-tool.sh`.
 - **By hand:** the pinned packages (`ignoreDeps`), `PB_VERSION` (pinned with
   the `pocketbase` package, ADR-0004), ShellCheck and geckodriver (their
   SHA-256 sums in `tool/fetch-tool.sh`), the Android build files in

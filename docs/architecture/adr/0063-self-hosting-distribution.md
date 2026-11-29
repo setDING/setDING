@@ -59,11 +59,6 @@ setding-server-X.Y.Z/
   LICENSES/         licence notices of PocketBase and the bundled parts
 ```
 
-`SHA256SUMS` (it covers every release asset) is signed with **cosign keyless**
-by the release workflow (`SHA256SUMS.sigstore.json`, the same identity as the
-image); the self-hosting docs show how to verify it, and the release workflow and
-`make server-release` run that command.
-
 The bundle runs as it is: `./pocketbase serve --http=127.0.0.1:8090` creates
 `pb_data/` next to it. Its version is the app version, so "server X.Y.Z goes with
 app X.Y.Z" is always true. It is the single source for every way of running the
@@ -95,10 +90,6 @@ bundle:
 - Listens on **plain HTTP** on port 8090 inside the container.
 - `HEALTHCHECK` calls the binary itself (`pocketbase healthcheck`, a console
   command in the hooks), because distroless has no shell, `curl` or `wget`.
-- **Signed with cosign keyless** (Sigstore, the release workflow's GitHub OIDC
-  identity) by the digest of the multi-platform index; the self-hosting docs show
-  the `cosign verify` command, and the release workflow runs that command against
-  every image it signs.
 
 For both ways, configuration is only through **environment variables** (the
 existing `SETDING_*` variables, `SETDING_INVITE_KEY` included); the server refuses
@@ -315,22 +306,12 @@ web client excepted).
   `CF-Connecting-IP` on the owner's hosts.
 - 2026-11-28: `SETDING_ORG_STORAGE_LIMIT_MB` (ADR-0070, #1226) joins the configuration: the most PDF storage one organization may use, default 25, `0` or `off` for no limit; an invalid value stops the start, and the effective limit is logged at every start. The self-hosting page explains it with the disk sizing (limit × organizations × (1 + `SETDING_BACKUP_KEEP`)).
 
-- 2026-11-28: Image signature (#1301): the release workflow's `server-image` job
-  signs the image with **cosign keyless** by the digest of the multi-platform index
-  (no key or secret; the certificate names `release.yml` on the tag, logged in
-  Rekor) and then runs the `cosign verify` command of the self-hosting page
-  *Docker* against it (`tool/server-dist/verify-image.sh`), failing the job when it
-  does not verify; the page also shows how to verify the SBOM attestation. The owner
-  chose cosign only, without an additional build provenance attestation. This
-  resolves the image half of the open point; signing the bundles stays open.
-
-- 2026-11-28: Bundle signature (#1305): the `publish` job signs `SHA256SUMS`
-  with cosign keyless (`sign-blob`, `SHA256SUMS.sigstore.json` as a release asset)
-  and runs the `cosign verify-blob` and `sha256sum` commands of the page *Without
-  Docker* before the GitHub Release is created; one signature covers every asset
-  (owner: `SHA256SUMS` only, not each bundle). `make server-release` verifies it
-  and requires cosign (owner); releases before 0.24.0 have no signature. This
-  resolves the open point of signing the image and the bundles.
+- 2026-11-29: **No signatures** (owner decision, #1313): cosign signatures of
+  the image and of the release's `SHA256SUMS` were added on 2026-11-28 (#1301,
+  #1304, #1305, #1306) and removed again before any release published them, as
+  overkill for this application. The image and the bundles are identified by
+  their digest, `SHA256SUMS` and the attested SBOM (#1062). This closes the open
+  point of signing them.
 
 ## Open points
 

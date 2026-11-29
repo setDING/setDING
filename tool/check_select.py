@@ -52,16 +52,11 @@ RULES = [
     # The app's tests use the server's PocketBase harness and schema.
     ('server/', ['server', 'app-static', 'app-tests']),
     # Website server, backup and deploy files: ops checks, server tests.
-    ('tool/server/deploy.sh', ['ops', 'server', 'tools']),
     ('tool/server/', ['ops', 'server']),
     # Server bundle (ADR-0063): build script and example unit, tested by
     # server/test/bundle_test.dart.
     ('tool/server-dist/test_doc_example.py', ['tools']),
     ('tool/server-dist/test_previous_bundle.py', ['tools']),
-    ('tool/server-dist/test_verify_image.py', ['tools']),
-    ('tool/server-dist/verify-image.sh', ['ops', 'tools']),
-    ('tool/server-dist/test_verify_sums.py', ['tools']),
-    ('tool/server-dist/verify-sums.sh', ['ops', 'tools']),
     ('tool/server-dist/previous-bundle.sh', ['ops', 'server', 'tools']),
     ('tool/server-dist/doc-example.py', ['ops', 'server', 'tools']),
     ('tool/server-dist/', ['ops', 'server']),
@@ -69,8 +64,8 @@ RULES = [
     ('tool/site/', ['ops', 'server']),
     # The self-hosting docs hold the examples the server tests and the ops
     # checks run (ADR-0063 §5).
-    ('website/src/content/docs/self-hosting/', ['website', 'ops', 'server', 'tools']),
-    ('website/src/content/docs/en/self-hosting/', ['website', 'ops', 'server', 'tools']),
+    ('website/src/content/docs/self-hosting/', ['website', 'ops', 'server']),
+    ('website/src/content/docs/en/self-hosting/', ['website', 'ops', 'server']),
     ('tool/sbom', ['sbom']),
     ('tool/release/', ['changelog']),
     ('CHANGELOG.md', ['changelog']),
@@ -83,7 +78,6 @@ RULES = [
     ('tool/upgrade_guard.py', ['tools']),
     ('tool/test_upgrade_guard.py', ['tools']),
     ('tool/test_server_targets.py', ['tools']),
-    ('tool/test_deploy_release.py', ['tools']),
     ('tool/systemd_verify_filter.py', ['ops', 'tools']),
     ('tool/test_systemd_verify_filter.py', ['tools']),
     # Renovate (ADR-0071): its ignoreDeps must equal the pubspecs' pins.

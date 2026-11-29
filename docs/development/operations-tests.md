@@ -17,13 +17,6 @@ only on the server, so a mistake in them would otherwise show up there first.
   *Reverse proxy* gets `caddy validate` and `caddy fmt`, the unit of *Without
   Docker* `systemd-analyze verify`; the compose file of *Docker* is run by the
   image test. `tool/server-dist/test_doc_example.py` (job `tools`) tests the script.
-  The `cosign verify` command of *Docker* is run by the release workflow against
-  every signed image (`tool/server-dist/verify-image.sh`);
-  `tool/server-dist/test_verify_image.py` (job `tools`) runs it with a fake
-  cosign and checks the identity it accepts. Likewise the `cosign verify-blob`
-  block of *Without Docker* (`tool/server-dist/verify-sums.sh`, run by the release
-  workflow and `make server-release`; `test_verify_sums.py`, the same identity as
-  the image).
 - **systemd units** of `tool/server/` and the example unit of the self-hosting
   docs: `systemd-analyze verify` (unknown keys,
   bad values). Skipped on machines without systemd. The binaries the units
@@ -67,11 +60,6 @@ only on the server, so a mistake in them would otherwise show up there first.
   `SERVER_SITE`), that `server-install` needs `FORCE=1` for production, that remote
   commands run as root or with `sudo -n`, and that the old `SERVER`/`SITE_SERVER`
   are refused; the deploy scripts and `ssh` are stubs.
-- **Release deploy** (`tool/test_deploy_release.py`, job `tools`): `deploy.sh
-  --release` with stubs for `gh`, `ssh` and cosign: a signed release (pre-releases
-  of 0.24.0 included) is verified and sent; a bad or missing signature, a changed
-  bundle or missing cosign stop it before anything reaches the server; releases
-  before 0.24.0 are checked against `SHA256SUMS` only.
 - **Website server** (`site_server_test.dart`): runs Caddy with the real
   Caddyfile (only the port and site directory replaced) and checks the
   `www` redirect, the 404 page, compression and the cache headers.

@@ -10,8 +10,7 @@
 # build number. Test build files are named with it (setding-0.8.0-build42-…).
 # Every asset gets a CycloneDX SBOM next to it (<asset>.cdx.json, ADR-0037),
 # generated and checked in its build job and validated in the sbom job; the
-# server image gets one as an attestation on ghcr.io and is signed with
-# cosign (keyless, verified with the command of the self-hosting docs).
+# server image gets one as an attestation on ghcr.io.
 # The server (ADR-0063) is released as a bundle per architecture (an asset of
 # the GitHub Release) and as a multi-platform image on ghcr.io; both are tested
 # (also the update from the previous release) before anything is published,
@@ -464,8 +463,6 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
-      # Keyless cosign signature of SHA256SUMS (GitHub OIDC, #1305).
-      id-token: write
     steps:
       - name: Check out
         uses: actions/checkout@v7
@@ -475,11 +472,6 @@ jobs:
         with:
           path: dist
           merge-multiple: true
-
-      - name: Install cosign
-        uses: sigstore/cosign-installer@v4
-        with:
-          cosign-release: v3.1.6
 
       # Only tags with a suffix (v1.2.0-beta.1) become pre-releases: Obtainium
       # ignores pre-releases by default.
@@ -493,11 +485,6 @@ jobs:
           rm -f dist/*.aab
           cd dist
           sha256sum -- * > SHA256SUMS
-          # Keyless signature of the checksums (ADR-0063, #1305): it covers
-          # every asset through SHA256SUMS. Then the commands of the
-          # self-hosting docs must verify it.
-          cosign sign-blob --yes --bundle SHA256SUMS.sigstore.json SHA256SUMS
-          ../tool/server-dist/verify-sums.sh .
           prerelease=()
           [[ "$GITHUB_REF_NAME" == *-* ]] && prerelease=(--prerelease)
           gh release create "$GITHUB_REF_NAME" \
@@ -636,18 +623,3 @@ jobs:
           subject-digest: ${{ steps.sbom.outputs.digest }}
           sbom-path: setding-server-image.cdx.json
           push-to-registry: true
-
-      - name: Install cosign
-        uses: sigstore/cosign-installer@v4
-        with:
-          cosign-release: v3.1.6
-
-      # Keyless signature of the image's digest (the multi-platform index,
-      # ADR-0063): the certificate names this workflow and the tag, Rekor
-      # records it. Then the command of the self-hosting docs must verify it.
-      - name: Sign the image
-        env:
-          IMAGE: ${{ steps.sbom.outputs.repo }}@${{ steps.sbom.outputs.digest }}
-        run: |
-          cosign sign --yes "$IMAGE"
-          tool/server-dist/verify-image.sh "$IMAGE"
