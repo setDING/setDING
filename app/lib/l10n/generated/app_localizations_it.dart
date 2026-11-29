@@ -2053,6 +2053,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Nessuna connessione al server. Controlla la connessione a Internet.';
 
   @override
+  String get accountErrorForeignResponse =>
+      'La risposta non proviene da un server setDING. Controlla l\'indirizzo del server. In una rete aziendale o scolastica, un firewall o un proxy potrebbe bloccare la connessione; chiedi al reparto IT di consentire setding.app.';
+
+  @override
   String get accountErrorInvalidCredentials => 'E-mail o password errate.';
 
   @override

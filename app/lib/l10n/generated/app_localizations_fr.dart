@@ -2059,6 +2059,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Pas de connexion au serveur. Vérifie ta connexion Internet.';
 
   @override
+  String get accountErrorForeignResponse =>
+      'La réponse ne vient pas d\'un serveur setDING. Vérifie l\'adresse du serveur. Dans un réseau d\'entreprise ou d\'école, un pare-feu ou un proxy bloque peut-être la connexion ; demande à ton service informatique d\'autoriser setding.app.';
+
+  @override
   String get accountErrorInvalidCredentials =>
       'E-mail ou mot de passe incorrect.';
 

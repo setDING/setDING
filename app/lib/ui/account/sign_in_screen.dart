@@ -26,6 +26,7 @@ String backendErrorText(
   BackendErrorKind kind,
 ) => switch (kind) {
   BackendErrorKind.network => l10n.accountErrorNetwork,
+  BackendErrorKind.foreignResponse => l10n.accountErrorForeignResponse,
   BackendErrorKind.invalidCredentials => l10n.accountErrorInvalidCredentials,
   BackendErrorKind.emailTaken => l10n.accountErrorEmailTaken,
   BackendErrorKind.invalidEmail => l10n.accountErrorInvalidEmail,

@@ -3640,6 +3640,12 @@ abstract class AppLocalizations {
   /// **'Keine Verbindung zum Server. Prüfe die Internetverbindung.'**
   String get accountErrorNetwork;
 
+  /// Sign-in or sync got an HTTP 4xx answer that is not from a setDING server, e.g. the block page of a company proxy (#1335).
+  ///
+  /// In de, this message translates to:
+  /// **'Die Antwort kam nicht von einem setDING-Server. Prüfe die Server-Adresse. In einem Firmen- oder Schulnetz blockiert vielleicht eine Firewall oder ein Proxy die Verbindung; frag die IT nach einer Freigabe für setding.app.'**
+  String get accountErrorForeignResponse;
+
   /// No description provided for @accountErrorInvalidCredentials.
   ///
   /// In de, this message translates to:

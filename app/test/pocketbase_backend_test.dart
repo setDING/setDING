@@ -470,6 +470,49 @@ void main() {
     test('other server errors', () async {
       expect(await signUpFails({}), BackendErrorKind.server);
     });
+
+    // Regression test for #1335: Zscaler blocked a "newly registered
+    // domain" with its own 403 page, and the app said "Not allowed, or the
+    // band no longer exists."
+    test(
+      'a 4xx page of a proxy is a foreign response, not a refusal',
+      () async {
+        for (final status in [400, 401, 403, 404]) {
+          final b = backend(
+            MemorySessionStore(),
+            (r) async => http.Response(
+              '<html><body>Access denied by your organization</body></html>',
+              status,
+              headers: {'content-type': 'text/html'},
+            ),
+          );
+          try {
+            await b.signIn(email: 'a@b.test', password: 'x');
+            fail('no BackendException');
+          } on BackendException catch (e) {
+            expect(e.kind, BackendErrorKind.foreignResponse, reason: '$status');
+            expect(e.statusCode, status);
+            // Sync keeps the change and sends it again later (#1225).
+            expect(e.refused, isFalse, reason: '$status');
+          }
+        }
+      },
+    );
+
+    test('a refusal of PocketBase itself stays one', () async {
+      final b = backend(
+        MemorySessionStore(),
+        (r) async => _json(403, {
+          'status': 403,
+          'message': 'The request is not allowed.',
+          'data': <String, dynamic>{},
+        }),
+      );
+      expect(
+        await kindOf(() => b.signIn(email: 'a@b.test', password: 'x')),
+        BackendErrorKind.notAllowed,
+      );
+    });
   });
 
   test('signs up with first and last name and signs in', () async {

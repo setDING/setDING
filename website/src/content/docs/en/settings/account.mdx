@@ -15,6 +15,7 @@ import signUp from '../../../../../../docs/screenshots/sign_up.png';
 import changeName from '../../../../../../docs/screenshots/change_name.png';
 import httpServerWarning from '../../../../../../docs/screenshots/http_server_warning.png';
 import tooManyAttempts from '../../../../../../docs/screenshots/too_many_attempts.png';
+import foreignResponse from '../../../../../../docs/screenshots/foreign_response.png';
 
 setDING works without an account too, but only on your device. With an account you
 share songs and sets with your band, and your personal adjustments and settings are
@@ -48,6 +49,15 @@ again.** This can also happen when many people sign in on the same Wi-Fi at once
 for example at a rehearsal.
 
 <Image src={tooManyAttempts} alt="“Sign in” with the hint “Too many attempts. Wait a minute, then try again.”" />
+
+In a company or school network, a firewall or proxy (such as Zscaler) often
+checks every connection and blocks new or unknown addresses. Then the block
+answers instead of the setDING server, and setDING shows **The answer did not
+come from a setDING server.** Check the server address first (see
+[Server](#server)); if it is right, ask your IT to allow `setding.app`, or sign in
+from another network (for example over mobile data).
+
+<Image src={foreignResponse} alt="“Sign in” with the hint “The answer did not come from a setDING server. Check the server address.”" />
 
 ## Sync
 

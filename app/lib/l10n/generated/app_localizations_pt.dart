@@ -2053,6 +2053,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Sem ligação ao servidor. Verifica a tua ligação à Internet.';
 
   @override
+  String get accountErrorForeignResponse =>
+      'A resposta não veio de um servidor setDING. Verifica o endereço do servidor. Numa rede de empresa ou de escola, uma firewall ou um proxy pode estar a bloquear a ligação; pede ao teu departamento de informática que permita setding.app.';
+
+  @override
   String get accountErrorInvalidCredentials =>
       'E-mail ou palavra-passe errados.';
 

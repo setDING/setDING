@@ -15,6 +15,7 @@ import signUp from '../../../../../docs/screenshots/sign_up_de.png';
 import changeName from '../../../../../docs/screenshots/change_name_de.png';
 import httpServerWarning from '../../../../../docs/screenshots/http_server_warning_de.png';
 import tooManyAttempts from '../../../../../docs/screenshots/too_many_attempts_de.png';
+import foreignResponse from '../../../../../docs/screenshots/foreign_response_de.png';
 
 setDING funktioniert auch ohne Konto, aber nur auf deinem Gerät. Mit einem Konto
 teilst du Songs und Sets mit deiner Band, und deine persönlichen Anpassungen und
@@ -49,6 +50,15 @@ es dann nochmals.** Das kann auch passieren, wenn sich viele im gleichen WLAN
 gleichzeitig anmelden, etwa an einer Probe.
 
 <Image src={tooManyAttempts} alt="«Anmelden» mit dem Hinweis «Zu viele Versuche. Warte eine Minute und versuche es dann nochmals.»" />
+
+In einem Firmen- oder Schulnetz prüft oft eine Firewall oder ein Proxy (etwa
+Zscaler) jede Verbindung und sperrt neue oder unbekannte Adressen. Dann antwortet
+nicht der setDING-Server, sondern die Sperre, und setDING zeigt **Die Antwort kam
+nicht von einem setDING-Server.** Prüfe zuerst die Server-Adresse (siehe
+[Server](#server)); stimmt sie, bitte die IT, `setding.app` freizugeben, oder
+melde dich in einem anderen Netz an (etwa über das Mobilnetz).
+
+<Image src={foreignResponse} alt="«Anmelden» mit dem Hinweis «Die Antwort kam nicht von einem setDING-Server. Prüfe die Server-Adresse.»" />
 
 ## Synchronisation
 

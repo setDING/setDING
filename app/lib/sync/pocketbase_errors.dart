@@ -22,6 +22,16 @@ BackendException backendExceptionFrom(
   if (e.statusCode == 429) {
     return BackendException(BackendErrorKind.rateLimited, e.response, 429);
   }
+  // A 4xx without PocketBase's error body ({"status", "message", "data"})
+  // came from something in between or from another server: the SDK turns a
+  // body that is not JSON into an empty map (#1335).
+  if (e.statusCode >= 400 && e.statusCode < 500 && !_fromPocketBase(e)) {
+    return BackendException(
+      BackendErrorKind.foreignResponse,
+      e.response,
+      e.statusCode,
+    );
+  }
   if (invite && e.statusCode == 410) {
     final data = e.response['data'];
     final code = data is Map && data['token'] is Map
@@ -102,3 +112,7 @@ BackendException backendExceptionFrom(
   }
   return BackendException(BackendErrorKind.server, e.response, e.statusCode);
 }
+
+/// Whether [e] carries PocketBase's JSON error body.
+bool _fromPocketBase(ClientException e) =>
+    e.response.containsKey('status') || e.response.containsKey('message');
