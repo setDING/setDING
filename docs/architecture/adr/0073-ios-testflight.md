@@ -1,0 +1,86 @@
+# ADR-0073: Signed iOS builds through TestFlight
+
+- **Status:** Proposed
+- **Date:** 2026-11-29
+
+## Context
+
+ADR-0072 builds iOS every night, but only unsigned: a device build as a compile
+check and a simulator build. A real iPad needs a signed build. The owner wants
+band members to install setDING on their iPads, the way Android testers use the
+Play internal track (ADR-0067) or the APK.
+
+Apple has no minimum tester count before an App Store release (unlike Google
+Play's closed test for personal accounts), but every build that leaves the
+developer's own devices goes through Apple: TestFlight for tests, App Review for
+the App Store. Both need the Apple Developer Program (99 USD/year). Outside the
+store there is only ad hoc distribution: devices are registered by UDID, at
+most 100 per device type and year, and the profile has to be rebuilt for each
+new device.
+
+The development machines run Linux, so signing must work entirely on GitHub's
+macOS runners (ADR-0072), without a Mac keychain kept by hand.
+
+## Decision
+
+- **Distribution through TestFlight.** The Release workflow (ADR-0021) gets an
+  `ios` job that builds a signed IPA and uploads it to App Store Connect. The
+  owner releases a build to the TestFlight groups. **External testers** (up to
+  10,000, by e-mail or public link) are the band members; the first build of
+  every version goes through Apple's Beta App Review, with the demo account on
+  the test server.
+- **Pre-releases and final releases** (ADR-0069) both go to TestFlight;
+  pre-release builds point at the test server, as on Android. Submitting a
+  build to the **App Store** stays a manual owner step (outward-facing,
+  git-workflow section 9) and a later decision.
+- **Automatic signing with the App Store Connect API key**: `xcodebuild
+  -allowProvisioningUpdates` with `-authenticationKeyPath/-ID/-IssuerID`, and
+  a **cloud-managed distribution certificate**. No `.p12`, no provisioning
+  profile, no keychain import in CI; nothing in the repository expires. The
+  key and the team ID are secrets of a GitHub environment `app-store`; the team
+  ID is set at build time, not committed.
+- **Build number:** the Release workflow's run number, the one counter of all
+  platforms (git-workflow section 10); TestFlight requires it to grow within a
+  version, which it does.
+- **Upload** with `xcrun altool --upload-app` and the same API key.
+- **Project prerequisites:** `ITSAppUsesNonExemptEncryption = NO` (the app only
+  uses HTTPS, which is exempt), an app privacy manifest
+  (`PrivacyInfo.xcprivacy`) for the required-reason APIs the app itself uses,
+  a usage description for every protected API a plugin links, an app icon
+  without alpha.
+- `ios.yml` stays unsigned and needs no secrets, so its scheduled runs and
+  runs on branches never touch the Apple account.
+
+## Alternatives considered
+
+| Option | Pros | Cons |
+|---|---|---|
+| **TestFlight, automatic signing with the API key** (chosen) | One secret set, no certificate or profile to renew, nothing to do on a Mac, up to 10,000 testers | Needs an API key with enough rights for cloud-managed certificates; Beta App Review for the first build of each version; builds expire after 90 days |
+| TestFlight, manual signing (`.p12` and profile as secrets) | Independent of cloud-managed signing, well-known | Certificate and profile expire every year; a temporary keychain in CI; more secrets |
+| fastlane (`match`, `pilot`) | Handles certificates, upload and tester groups | Ruby toolchain and an extra repository or storage for `match`; more than one app needs |
+| Ad hoc builds as release assets | No Apple review | Every iPad registered by UDID, at most 100 per year, a new build per new device |
+| Only the App Store | One channel | Every build through App Review; no way to test a pre-release before users get it |
+
+## Consequences
+
+- Band members install TestFlight and setDING from an invitation link; updates
+  arrive through TestFlight. A build stops working after 90 days, so a band
+  that wants iOS needs a release at least that often, or the App Store later.
+- The owner pays the Developer Program and keeps the API key; revoking the key
+  stops uploads, not installed builds.
+- The demo account on the test server must stay valid for Beta App Review.
+- The website's installation page gets an iOS section (TestFlight link).
+- A later App Store release builds on the same job; only the submission is new.
+
+## Decision log
+
+- 2026-11-29: Proposed (#1351, owner setup #1350), resolving ADR-0072's open
+  point "signed iOS builds and TestFlight".
+
+## Open points
+
+- App Store release (App Review, store listing, screenshots in the App Store
+  sizes, privacy labels) and when to do it.
+- Whether the API key role *App Manager* suffices for cloud-managed signing or
+  *Admin* is needed (found out in #1351).
+- Automating the TestFlight group assignment through the App Store Connect API.

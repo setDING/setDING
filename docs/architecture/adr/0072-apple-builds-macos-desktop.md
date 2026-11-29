@@ -81,12 +81,14 @@ runners cost nothing.
   `release.yml` builds the zip with its SBOM (`tool/sbom` platform `macos`;
   symbolic links in archives are skipped, since a framework links its library
   into `Versions/A/`); installation and Gatekeeper in the handbook.
+- 2026-11-29: The open point "signed iOS builds and TestFlight" is taken up by
+  ADR-0073 (proposed, #1351).
 
 ## Open points
 
 - Notarisation (needs the Developer Program) and a self update like the
   Windows setup or the AppImage.
-- Signed iOS builds and TestFlight (Developer Program, secrets).
+- Signed iOS builds and TestFlight: see ADR-0073.
 - iOS simulator integration tests in the workflow (`integration_test/` against a
   local PocketBase, `xcrun simctl openurl` for links), like `make android-test`.
 - Page turner device list (`app.setding/input_devices`) and MIDI on macOS.
