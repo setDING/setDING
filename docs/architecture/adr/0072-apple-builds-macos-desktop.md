@@ -82,7 +82,7 @@ runners cost nothing.
   symbolic links in archives are skipped, since a framework links its library
   into `Versions/A/`); installation and Gatekeeper in the handbook.
 - 2026-11-29: The open point "signed iOS builds and TestFlight" is taken up by
-  ADR-0073 (proposed, #1351).
+  ADR-0073 (accepted, #1351).
 
 ## Open points
 

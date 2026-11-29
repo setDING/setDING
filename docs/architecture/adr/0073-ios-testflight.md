@@ -1,6 +1,6 @@
 # ADR-0073: Signed iOS builds through TestFlight
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-29
 
 ## Context
@@ -76,6 +76,7 @@ macOS runners (ADR-0072), without a Mac keychain kept by hand.
 
 - 2026-11-29: Proposed (#1351, owner setup #1350), resolving ADR-0072's open
   point "signed iOS builds and TestFlight".
+- 2026-11-29: Accepted by the owner.
 
 ## Open points
 
