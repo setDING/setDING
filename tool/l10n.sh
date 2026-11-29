@@ -12,9 +12,11 @@
 # former gen_localizations step (stamp and depfile per build configuration in
 # app/.dart_tool/flutter_build/ and app/build/). In a checkout built before
 # #1329, the next build or pub get would delete them as stale outputs, once
-# per configuration, in the middle of another build. --forget-build-records
-# deletes these records; every mode does it first, and make check runs it
-# before it starts any Flutter command.
+# per configuration, in the middle of another build; the same holds for the
+# list of the last build's outputs (outputs.json, #1341). --forget-build-records
+# deletes these records and takes the translations out of these lists; every
+# mode does it first, and make check runs it before it starts any Flutter
+# command.
 #
 # Usage: tool/l10n.sh           regenerate app/lib/l10n/generated/
 #        tool/l10n.sh --check   fail when the committed files are not what the
@@ -51,6 +53,24 @@ forget_build_records() {
     [ -d "$dir" ] || continue
     find "$dir" -mindepth 2 -maxdepth 2 \
       \( -name gen_localizations.stamp -o -name gen_localizations.d \) -delete
+    # outputs.json lists what the configuration's last build wrote; Flutter
+    # deletes every file in it that the next build does not write (#1341).
+    find "$dir" -mindepth 2 -maxdepth 2 -name outputs.json -exec python3 -I -c '
+import json, sys
+for path in sys.argv[1:]:
+    try:
+        with open(path, encoding="utf-8") as f:
+            outputs = json.load(f)
+    except (OSError, ValueError):
+        continue
+    if not isinstance(outputs, list):
+        continue
+    kept = [o for o in outputs
+            if not (isinstance(o, str) and "/lib/l10n/generated/" in o.replace("\\", "/"))]
+    if len(kept) != len(outputs):
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(kept, f)
+' {} +
   done
 }
 

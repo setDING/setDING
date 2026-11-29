@@ -8,6 +8,7 @@ instead, and deletes the build records with which Flutter would otherwise
 delete them as stale outputs in a checkout built before.
 """
 
+import json
 import os
 import subprocess
 import tempfile
@@ -63,6 +64,32 @@ class ForgetBuildRecordsTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         for path in records:
             self.assertFalse(os.path.exists(path), path)
+
+    # Regression test for #1341: Flutter deletes every file of a
+    # configuration's outputs.json that its next build does not produce, so
+    # a build of a configuration last built before #1329 deleted the
+    # committed translations in the middle of make release-gate.
+    def test_forgets_the_translations_in_the_outputs_of_every_configuration(self):
+        generated = os.path.join(self.app, 'lib/l10n/generated')
+        other = os.path.join(self.app, 'build/app/intermediates/flutter/debug/app.so')
+        files = {}
+        for base in ('.dart_tool/flutter_build', 'build'):
+            for config in ('0a1b', '2c3d'):
+                path = self.write(base, config, 'outputs.json')
+                with open(path, 'w', encoding='utf-8') as f:
+                    json.dump([os.path.join(generated, 'app_localizations.dart'),
+                               os.path.join(generated, 'app_localizations_de.dart'),
+                               other], f)
+                files[path] = [other]
+        only = self.write('.dart_tool/flutter_build/4e5f/outputs.json')
+        with open(only, 'w', encoding='utf-8') as f:
+            json.dump([os.path.join(generated, 'app_localizations.dart')], f)
+        files[only] = []
+        result = self.run_script('--forget-build-records')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for path, expected in files.items():
+            with open(path, encoding='utf-8') as f:
+                self.assertEqual(json.load(f), expected, path)
 
     def test_keeps_everything_else(self):
         kept = [
