@@ -243,6 +243,7 @@ prints the runner's CPUs and memory.
 |---|---|---|
 | `test` | `tool/check.sh`: format (`dart format --set-exit-if-changed`), `analyze` without infos, `l10n` (all ARB keys in German and English, no "ß"), unit and widget tests of `packages/chordpro` and `app` | **Manual only** (required again towards version 1) |
 | `build` | Android build (APK); iOS and Windows builds at least on `main` | Planned (needs the Android SDK, a macOS and a Windows runner) |
+| `ios` | `ios.yml`: iOS (unsigned device build, simulator build) and macOS desktop builds on `macos-latest`, artifacts to test on a Mac ([apple-builds.md](apple-builds.md), ADR-0072) | **Every night** and by hand (not a required check) |
 | `nightly` | `nightly.yml`: `tool/check.sh` with `CHECK_FULL=1`, `make coverage` and the coverage ratchet on `main`, and in a second job the long fuzz run (`make fuzz`, 5000 sync convergence scenarios, #1267), summary on the run's page, issue on failure | **Every night** (not a required check) |
 | `commit-lint` | PR title follows Conventional Commits | Planned |
 

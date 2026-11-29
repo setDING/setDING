@@ -40,7 +40,15 @@ abstract class SessionStore {
 /// Windows Credential Manager / DPAPI, libsecret on Linux).
 class SecureSessionStore implements SessionStore {
   SecureSessionStore([FlutterSecureStorage? storage])
-    : _storage = storage ?? const FlutterSecureStorage();
+    : _storage = storage ?? defaultStorage;
+
+  /// The platform's secure storage. On macOS the file-based login keychain
+  /// instead of the data protection keychain (ADR-0072): the latter needs a
+  /// keychain access group entitlement, which an app signed without an Apple
+  /// developer team (ad hoc) cannot carry, so every read and write would fail.
+  static const defaultStorage = FlutterSecureStorage(
+    mOptions: MacOsOptions(usesDataProtectionKeychain: false),
+  );
 
   static const _key = 'setding.session';
 

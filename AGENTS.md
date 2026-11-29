@@ -142,3 +142,4 @@ document before using a target of its area:
 - [`coverage.md`](docs/development/coverage.md) `make coverage`, `make coverage-ratchet` · [`performance.md`](docs/development/performance.md) `make perf` · [`fuzz-tests.md`](docs/development/fuzz-tests.md) `make fuzz`
 - [`e2e-tests.md`](docs/development/e2e-tests.md): `make e2e` (the Linux desktop app and the web client at the same time against one local PocketBase)
 - [`android-tests.md`](docs/development/android-tests.md): `make android-test` (integration tests on an own emulator or `DEVICE=<id>`, as the separate app `app.setding.itest`) · [`web-tests.md`](docs/development/web-tests.md): `make web-test` (web client in headless Chrome or `BROWSER=firefox`, served by a local PocketBase)
+- [`apple-builds.md`](docs/development/apple-builds.md): `gh workflow run ios.yml` (iOS and macOS builds on GitHub's macOS runners, artifacts to test on a Mac; ADR-0072)

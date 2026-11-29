@@ -3,7 +3,7 @@
 # (docs/development/branding.md): the PNGs of the native splash screens
 # (Android, iOS, via flutter_native_splash), the web splash images, the
 # favicon, the web app icons, the README logo and the app icons of Android,
-# iOS, Windows and Linux. The results are checked in, so only run
+# iOS, macOS, Windows and Linux. The results are checked in, so only run
 # this after changing the logo.
 #
 # Needs rsvg-convert (librsvg) and ImageMagick (magick).
@@ -105,6 +105,18 @@ IOS="$APP/ios/Runner/Assets.xcassets/AppIcon.appiconset"
 for f in "$IOS"/Icon-App-*.png; do
   size=$(command magick identify -format '%w' "$f")
   full "$size" 1 "$f"
+done
+
+# macOS: every size listed in AppIcon.appiconset, the rounded mark on
+# transparent with Apple's margin (an 824 px tile on a 1024 px canvas); macOS
+# does not round the corners itself. The tile fills 432 of mark.svg's 512 px.
+MACOS="$APP/macos/Runner/Assets.xcassets/AppIcon.appiconset"
+for f in "$MACOS"/app_icon_*.png; do
+  size=$(command magick identify -format '%w' "$f")
+  mark=$(( (size * 824 * 512 + 1024 * 216) / (1024 * 432) ))
+  svg -w "$mark" -h "$mark" "$SRC/mark.svg" -o "$OUT/tmp-mac.png"
+  magick -size "${size}x${size}" xc:none "$OUT/tmp-mac.png" -gravity center \
+    -composite "$f"
 done
 
 # Windows: multi-size .ico, the mark on transparent.

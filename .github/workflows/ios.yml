@@ -1,0 +1,143 @@
+# iOS and macOS builds on GitHub's macOS runners (ADR-0072, #1330,
+# docs/development/apple-builds.md).
+#
+# Nobody builds the Apple platforms locally (the development machines run
+# Linux), so this workflow keeps them compiling and hands out builds to test
+# on a Mac, without an Apple developer account:
+# - iOS: a release build without signing (the compile check of the device
+#   build) and a simulator build, an artifact to install with
+#   `xcrun simctl install booted Runner.app`;
+# - macOS: the release app, signed ad hoc, as a zip artifact.
+# It runs by hand (`gh workflow run ios.yml`, any branch) and every night on
+# main. macOS runners are free for public repositories. It is not a required
+# check, and it publishes nothing: signed builds, TestFlight and notarisation
+# are open points of ADR-0072.
+name: iOS and macOS
+
+on:
+  schedule:
+    # 03:41 UTC, after the nightly full check, outside the full hour.
+    - cron: '41 3 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: apple-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      flutter: ${{ steps.version.outputs.flutter }}
+      name: ${{ steps.version.outputs.name }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      # Named like the test builds of the release workflow
+      # (setding-0.24.0-build42-…), the run number of this workflow.
+      - name: Version (pubspec.yaml) and Flutter version (Makefile)
+        id: version
+        run: |
+          version="$(sed -n 's/^version: *\([^+]*\).*/\1/p' app/pubspec.yaml)"
+          echo "flutter=$(sed -n 's/^FLUTTER_VERSION *?= *//p' Makefile)" >> "$GITHUB_OUTPUT"
+          echo "name=setding-$version-build$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+
+  ios:
+    needs: version
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ needs.version.outputs.flutter }}
+          cache: true
+
+      - name: Versions
+        run: |
+          flutter config --no-analytics >/dev/null
+          flutter --version
+          xcodebuild -version
+
+      # The device build as a release would compile it (AOT, every plugin),
+      # without signing: no Apple developer team needed.
+      - name: Build (device, unsigned)
+        working-directory: app
+        run: flutter build ios --release --no-codesign --build-number "$GITHUB_RUN_NUMBER"
+
+      # Simulator builds are debug builds (Flutter has no release mode for the
+      # simulator); they need no signing and install on any Mac with Xcode.
+      - name: Build (simulator)
+        working-directory: app
+        run: flutter build ios --simulator --debug --build-number "$GITHUB_RUN_NUMBER"
+
+      - name: Package
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent \
+            app/build/ios/iphonesimulator/Runner.app \
+            "${{ needs.version.outputs.name }}-ios-simulator.zip"
+
+      - name: Upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-simulator
+          path: ${{ needs.version.outputs.name }}-ios-simulator.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  macos:
+    needs: version
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ needs.version.outputs.flutter }}
+          cache: true
+
+      - name: Versions
+        run: |
+          flutter config --no-analytics >/dev/null
+          flutter --version
+          xcodebuild -version
+
+      # Universal (arm64 and x86_64), signed ad hoc (CODE_SIGN_IDENTITY "-"):
+      # runs on any Mac after removing the download's quarantine
+      # (docs/development/apple-builds.md).
+      - name: Build
+        working-directory: app
+        run: flutter build macos --release --build-number "$GITHUB_RUN_NUMBER"
+
+      - name: Check signature
+        run: |
+          app=app/build/macos/Build/Products/Release/setDING.app
+          codesign --verify --deep --strict --verbose=2 "$app"
+          lipo -info "$app/Contents/MacOS/setDING"
+
+      - name: Package
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent \
+            app/build/macos/Build/Products/Release/setDING.app \
+            "${{ needs.version.outputs.name }}-macos.zip"
+
+      - name: Upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: macos
+          path: ${{ needs.version.outputs.name }}-macos.zip
+          if-no-files-found: error
+          retention-days: 14
