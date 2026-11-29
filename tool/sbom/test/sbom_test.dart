@@ -650,8 +650,9 @@ void main() {
         ),
       );
       expect(names.where((n) => n == 'sqlite3'), hasLength(1));
-      final tinkComponent = componentsOf(bom)
-          .firstWhere((c) => c['name'] == 'tink-android');
+      final tinkComponent = componentsOf(
+        bom,
+      ).firstWhere((c) => c['name'] == 'tink-android');
       expect(tinkComponent['properties'], isNull);
       // The plugin project's dependencies belong to its Dart package; spliced
       // nodes pass theirs on to the root.
