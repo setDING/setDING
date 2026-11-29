@@ -309,7 +309,57 @@ class PocketBase {
       throw StateError('superuser upsert failed: ${upsert.stderr}');
     }
 
-    final port = await _freePort();
+    // The port is free when chosen, but another process (the other tests run
+    // in parallel) may take it before PocketBase binds it; then start again
+    // on a new port (#1319). Every other start error fails at once.
+    late final Process process;
+    late final Uri baseUrl;
+    for (var attempt = 1; ; attempt++) {
+      final port = await portPicker();
+      final started = await _serve(
+        binary: binary,
+        flags: flags,
+        port: port,
+        workingDirectory: workingDirectory,
+        environment: environment,
+      );
+      if (started.error == null) {
+        process = started.process;
+        baseUrl = started.baseUrl;
+        break;
+      }
+      if (attempt < portAttempts &&
+          started.error!.message.contains('address already in use')) {
+        continue;
+      }
+      throw started.error!;
+    }
+
+    final token = await _signIn(baseUrl);
+    final pb = PocketBase._(
+      process,
+      dir,
+      binary,
+      environment,
+      restartFlags,
+      workingDirectory,
+      dataDir,
+      baseUrl,
+      token,
+    );
+    if (!rateLimits) await pb._disableRateLimits();
+    return pb;
+  }
+
+  /// Starts `serve` on [port] and waits until it answers its health check.
+  /// On failure, [error] holds the reason and PocketBase's output.
+  static Future<({Process process, Uri baseUrl, StateError? error})> _serve({
+    required String binary,
+    required List<String> flags,
+    required int port,
+    required String? workingDirectory,
+    required Map<String, String> environment,
+  }) async {
     final process = await Process.start(
       environment: environment,
       workingDirectory: workingDirectory,
@@ -330,41 +380,53 @@ class PocketBase {
     unawaited(process.exitCode.then((code) => exitCode = code));
 
     final baseUrl = Uri.parse('http://127.0.0.1:$port');
+    // Up means: this process says it listens on the port, and the port
+    // answers. The answer alone could come from whoever took the port
+    // (#1319); that one may also never answer, hence the timeout.
+    final started = 'Server started at $baseUrl';
     final deadline = DateTime.now().add(const Duration(seconds: 20));
     while (true) {
-      try {
-        final r = await http.get(baseUrl.resolve('/api/health'));
-        if (r.statusCode == 200) break;
-      } on SocketException {
-        // not up yet
+      if (exitCode == null && '$log'.contains(started)) {
+        try {
+          final r = await http
+              .get(baseUrl.resolve('/api/health'))
+              .timeout(const Duration(seconds: 2));
+          if (r.statusCode == 200) {
+            return (process: process, baseUrl: baseUrl, error: null);
+          }
+        } on SocketException {
+          // not up yet
+        } on TimeoutException {
+          // not up yet
+        }
       }
       if (exitCode != null) {
         // Give the output streams a moment to deliver the last lines.
         await Future<void>.delayed(const Duration(milliseconds: 100));
-        throw StateError('PocketBase exited with $exitCode:\n$log');
+        return (
+          process: process,
+          baseUrl: baseUrl,
+          error: StateError('PocketBase exited with $exitCode:\n$log'),
+        );
       }
       if (DateTime.now().isAfter(deadline)) {
         process.kill();
-        throw StateError('PocketBase did not start:\n$log');
+        return (
+          process: process,
+          baseUrl: baseUrl,
+          error: StateError('PocketBase did not start:\n$log'),
+        );
       }
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
-
-    final token = await _signIn(baseUrl);
-    final pb = PocketBase._(
-      process,
-      dir,
-      binary,
-      environment,
-      restartFlags,
-      workingDirectory,
-      dataDir,
-      baseUrl,
-      token,
-    );
-    if (!rateLimits) await pb._disableRateLimits();
-    return pb;
   }
+
+  /// Chooses the port of a new server: a free one of the system. Replaced
+  /// only by the harness's own tests (harness_test.dart).
+  static Future<int> Function() portPicker = _freePort;
+
+  /// How often a start is tried when its port was taken meanwhile (#1319).
+  static const portAttempts = 5;
 
   /// Runs a console command of the server's binary on its data, with its
   /// hooks (e.g. `founder-invite`, ADR-0024).
