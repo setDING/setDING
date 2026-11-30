@@ -6,7 +6,13 @@ final _wordPattern = RegExp(r'\S+\s*|\s+');
 
 /// A word of a chord/lyrics line, with the chord above its start.
 class LinePiece {
-  const LinePiece(this.chordParts, this.chordMarkup, this.runs);
+  const LinePiece(
+    this.chordParts,
+    this.chordMarkup,
+    this.runs, {
+    this.root,
+    this.lead = const [],
+  });
 
   /// Formatted chord, or null.
   final List<ChordPart>? chordParts;
@@ -17,10 +23,20 @@ class LinePiece {
   /// Markup style of the chord (e.g. `[<b>C</b>]`).
   final MarkupStyle chordMarkup;
 
-  /// The word with its markup runs (may be empty).
+  /// The word with its markup runs (may be empty), without [lead].
   final List<MarkupRun> runs;
 
-  String get text => runs.map((r) => r.text).join();
+  /// A chord over a space (`[Am7b5] Es`): the root of the chord (`A`) and
+  /// the spaces under it. The word starts behind the root or the spaces,
+  /// whichever is wider, and the rest of the chord hangs over the word
+  /// (#1379). Null and empty otherwise.
+  final String? root;
+  final List<MarkupRun> lead;
+
+  /// The spaces of [lead] as plain text.
+  String get leadText => lead.map((r) => r.text).join();
+
+  String get text => leadText + runs.map((r) => r.text).join();
 }
 
 /// The columns of [line] to show: all but an empty first one (no chord,
@@ -56,13 +72,25 @@ List<LinePiece> chordLinePieces(LyricLine line, ChordFormatter formatter) {
       pieces.add(LinePiece(chord, chordMarkup, const []));
       continue;
     }
-    for (var i = 0; i < words.length; i++) {
+    // A chord over a space followed by a word: one piece, the word
+    // indented by the root (#1379).
+    final overSpace =
+        chordToken != null &&
+        words.length > 1 &&
+        words.first.group(0)!.trim().isEmpty;
+    final firstWord = overSpace ? 1 : 0;
+    for (var i = firstWord; i < words.length; i++) {
       final w = words[i];
+      final first = i == firstWord;
       pieces.add(
         LinePiece(
-          i == 0 ? chord : null,
+          first ? chord : null,
           chordMarkup,
           markup.slice(start + w.start, start + w.end),
+          root: first && overSpace ? formatter.rootText(chordToken) : null,
+          lead: first && overSpace
+              ? markup.slice(start + words.first.start, start + w.start)
+              : const [],
         ),
       );
     }

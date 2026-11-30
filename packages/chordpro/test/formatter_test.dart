@@ -229,4 +229,51 @@ void main() {
       expect(f.chordName(Chord.tryParse('Am7')!), 'A−7');
     });
   });
+
+  // Regression test for #1379: lyrics after a chord over a space start
+  // behind the root, not behind the whole chord.
+  group('root text', () {
+    String root(String chord, [ChordFormatter f = const ChordFormatter()]) =>
+        f.rootText(ChordToken(chord));
+
+    test('as written', () {
+      expect(root('Am7b5'), 'A');
+      expect(root('F#m7'), 'F#');
+      expect(root('Bbmaj7/D'), 'Bb');
+      expect(root('C'), 'C');
+      expect(root('(Bb/D)'), '(Bb');
+    });
+
+    test('transposed, in another notation and style', () {
+      expect(root('Am7b5', const ChordFormatter(transpose: 1)), 'A#');
+      expect(
+        root('Bm7', const ChordFormatter(notation: ChordNotation.german)),
+        'H',
+      );
+      expect(root('Am7b5', const ChordFormatter(style: ChordStyle.jazz)), 'A');
+    });
+
+    test('degrees', () {
+      final key = Key.tryParse('C')!;
+      expect(
+        root('Am7', ChordFormatter(view: ChordView.nashville, key: key)),
+        '6',
+      );
+      expect(
+        root('Am7', ChordFormatter(view: ChordView.numerals, key: key)),
+        'vi',
+      );
+    });
+
+    test('annotations and unknown chords stay whole', () {
+      expect(root('*Riff'), 'Riff');
+      expect(root('N.C.'), 'N.C.');
+    });
+
+    test('the formatted chord is unchanged', () {
+      const f = ChordFormatter(style: ChordStyle.standard, superscript: true);
+      expect(f.format(ChordToken('Am7b5')), 'Am7b5');
+      expect(const ChordFormatter().format(ChordToken('(Bb/D)')), '(Bb/D)');
+    });
+  });
 }

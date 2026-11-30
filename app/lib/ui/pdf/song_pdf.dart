@@ -509,13 +509,25 @@ class _SongRenderer {
                   ),
                   child: pw.Text(piece.chord ?? ' ', style: chord),
                 ),
-                pw.RichText(
-                  text: pw.TextSpan(
-                    style: lyrics,
-                    children: piece.runs.isEmpty
-                        ? [const pw.TextSpan(text: ' ')]
-                        : [for (final r in piece.runs) _run(r, lyrics)],
-                  ),
+                pw.Row(
+                  mainAxisSize: pw.MainAxisSize.min,
+                  children: [
+                    // A chord over a space: the word starts behind the
+                    // root (#1379).
+                    if (piece.root case final root?)
+                      _WidthOf([
+                        pw.Text(root, style: chord),
+                        pw.Text(piece.leadText, style: lyrics),
+                      ]),
+                    pw.RichText(
+                      text: pw.TextSpan(
+                        style: lyrics,
+                        children: piece.runs.isEmpty
+                            ? [const pw.TextSpan(text: ' ')]
+                            : [for (final r in piece.runs) _run(r, lyrics)],
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -853,5 +865,27 @@ class _SongRenderer {
         }
       },
     );
+  }
+}
+
+/// As wide as the widest of [children], without height and not painted:
+/// the indent of a word behind the root of a chord over a space (#1379).
+class _WidthOf extends pw.Widget {
+  _WidthOf(this.children);
+
+  final List<pw.Widget> children;
+
+  @override
+  void layout(
+    pw.Context context,
+    pw.BoxConstraints constraints, {
+    bool parentUsesSize = false,
+  }) {
+    var width = 0.0;
+    for (final child in children) {
+      child.layout(context, const pw.BoxConstraints(), parentUsesSize: true);
+      width = math.max(width, child.box!.width);
+    }
+    box = PdfRect(0, 0, width, 0);
   }
 }

@@ -708,6 +708,30 @@ class _ChordLyricLine extends StatelessWidget {
       starts.add(start);
       pos = start + text.length;
     }
+    // A chord over a space: the word starts behind the root (#1379).
+    final painter = TextPainter(
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    );
+    double measure(String text, TextStyle style) {
+      painter.text = TextSpan(text: text, style: style);
+      painter.layout();
+      return painter.width;
+    }
+
+    final indents = [
+      for (final piece in pieces)
+        piece.root == null
+            ? 0.0
+            : math.max(
+                measure(
+                  piece.root!,
+                  applyMarkupStyle(chordStyle, piece.chordMarkup),
+                ),
+                measure(piece.leadText, lyricStyle),
+              ),
+    ];
+    painter.dispose();
     return Padding(
       padding: EdgeInsets.only(top: size * SongSpacing.chordLineTop),
       child: Wrap(
@@ -735,13 +759,18 @@ class _ChordLyricLine extends StatelessWidget {
                   _TextAt(starts[i]).wrap(Text(' ', style: lyricStyle))
                 else
                   _TextAt(starts[i]).wrap(
-                    Text.rich(
-                      TextSpan(
-                        style: lyricStyle,
-                        children: [
-                          for (final run in piece.runs)
-                            runSpan(run, lyricStyle, (s) => s, false),
-                        ],
+                    Padding(
+                      padding: EdgeInsets.only(left: indents[i]),
+                      child: _TextAt(starts[i] + piece.leadText.length).wrap(
+                        Text.rich(
+                          TextSpan(
+                            style: lyricStyle,
+                            children: [
+                              for (final run in piece.runs)
+                                runSpan(run, lyricStyle, (s) => s, false),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),

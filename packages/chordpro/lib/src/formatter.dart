@@ -123,6 +123,22 @@ class ChordFormatter {
     }
     final chord = token.chord;
     if (chord == null) return [ChordPart(stripMarkup(token.raw))];
+    return mergeChordParts(_chordParts(token, chord), superscript: superscript);
+  }
+
+  /// The start of [formatParts] up to the end of the chord's root (`A` of
+  /// `Am7b5`, `F#` of `F#m7`, `(Bb` of `(Bb/D)`), as plain text: lyrics
+  /// after a chord over a space start behind it (#1379). The whole chord
+  /// for annotations and chords that are not understood.
+  String rootText(ChordToken token) {
+    final chord = token.chord;
+    if (token.isAnnotation || chord == null) return format(token);
+    final parts = _chordParts(token, chord);
+    return parts.take(token.parenthesized ? 2 : 1).map((p) => p.text).join();
+  }
+
+  /// The chord as unmerged parts: an optional `(`, the root, the rest.
+  List<ChordPart> _chordParts(ChordToken token, Chord chord) {
     final tokenKey = token.key ?? key;
     List<ChordPart> parts;
     if (view.isDegrees && tokenKey != null) {
@@ -139,7 +155,18 @@ class ChordFormatter {
       if (total == 0 &&
           notation == ChordNotation.international &&
           style == ChordStyle.asWritten) {
-        return [ChordPart(stripMarkup(token.raw))];
+        // As written; split behind the root as the parser read it.
+        final raw = stripMarkup(token.raw);
+        final open = token.parenthesized ? raw.indexOf('(') + 1 : 0;
+        final body = raw.substring(open);
+        final lead = body.length - body.trimLeft().length;
+        final used = parseNote(body.trimLeft())?.$2 ?? body.trimLeft().length;
+        final end = open + lead + used;
+        return [
+          ChordPart(raw.substring(0, open)),
+          ChordPart(raw.substring(open, end)),
+          ChordPart(raw.substring(end)),
+        ].where((p) => p.text.isNotEmpty).toList();
       }
       bool? useFlats;
       if (total != 0) {
@@ -154,11 +181,11 @@ class ChordFormatter {
           .transpose(total, useFlats: useFlats)
           .formatParts(notation, style: style);
     }
-    return mergeChordParts([
+    return [
       if (token.parenthesized) const ChordPart('('),
       ...parts,
       if (token.parenthesized) const ChordPart(')'),
-    ], superscript: superscript);
+    ];
   }
 
   /// The chord as played (after transposition and capo), e.g. for chord
