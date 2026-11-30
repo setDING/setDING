@@ -15,7 +15,7 @@
   "semanticCommitScope": "deps",
   "labels": ["type:chore"],
   "enabledManagers": ["pub", "npm", "github-actions", "dockerfile", "gradle", "custom.regex"],
-  "ignoreDeps": ["jni", "jni_flutter", "pocketbase"],
+  "ignoreDeps": ["jni", "jni_flutter", "pocketbase", "vector_graphics_compiler"],
   "gradle": {
     "managerFilePatterns": ["/^tool/sbom/gradle/cyclonedx\\.init\\.gradle$/"]
   },
