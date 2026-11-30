@@ -3894,5 +3894,16 @@
       }
     }
   },
-  "songPdfHeadingInclude": "In the PDF"
+  "songPdfHeadingInclude": "In the PDF",
+  "setExportAttachSongs": "Attach the songs",
+  "setExportAttachSongsHint": "Every song as a song sheet after the set list; the list names its page",
+  "pdfSongSheetsOrientation": "Song sheets",
+  "pdfPageRef": "p. {page}",
+  "@pdfPageRef": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  }
 }

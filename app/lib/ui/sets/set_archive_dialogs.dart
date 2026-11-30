@@ -25,26 +25,42 @@ import '../widgets/section_header.dart';
 import '../routes.dart';
 import '../backup/skipped_files.dart';
 
+/// What the set list PDF holds (ADR-0074 §4, §7): its page and, with
+/// [attachSongs], the song sheets after it in [songOrientation], with the
+/// person's adjustments [withAdjustments].
+typedef SetListPdfOptions = ({
+  PdfPageSetup setup,
+  bool attachSongs,
+  PaperOrientation songOrientation,
+  bool withAdjustments,
+});
+
 /// Exports [set]: as the printable set list ([exportPdf], if given, on the
-/// chosen page, ADR-0074 §4) or as a setDING archive with options
-/// (ADR-0043 §1b, issue #870).
+/// chosen page and with the songs attached if chosen, ADR-0074 §4, §7) or
+/// as a setDING archive with options (ADR-0043 §1b, issue #870).
 Future<void> exportSet(
   BuildContext context,
   WidgetRef ref,
   SetlistEntry set, {
-  Future<void> Function(PdfPageSetup setup)? exportPdf,
+  Future<void> Function(SetListPdfOptions options)? exportPdf,
 }) async {
   final pageSetup = pdfPageSetupProvider(PdfKind.setList);
+  final songSetup = pdfPageSetupProvider(PdfKind.songs);
   final formats = [
     if (exportPdf != null) ExportFormat.setListPdf,
     ExportFormat.archive,
   ];
   final choice =
-      await showDialog<(ExportFormat, SetArchiveOptions, PdfPageSetup)>(
+      await showDialog<(ExportFormat, SetArchiveOptions, SetListPdfOptions)>(
         context: context,
         builder: (_) => _ExportDialog(
           formats: formats,
-          pageSetup: ref.read(pageSetup),
+          pdf: (
+            setup: ref.read(pageSetup),
+            attachSongs: ref.read(pdfAttachSongsProvider),
+            songOrientation: ref.read(songSetup).orientation,
+            withAdjustments: false,
+          ),
           initial: initialExportFormat(
             formats,
             ref.read(lastSetExportFormatProvider),
@@ -52,11 +68,22 @@ Future<void> exportSet(
         ),
       );
   if (choice == null || !context.mounted) return;
-  final (format, options, setup) = choice;
+  final (format, options, pdf) = choice;
   ref.read(lastSetExportFormatProvider.notifier).choose(format);
   if (format == ExportFormat.setListPdf) {
-    await ref.read(pageSetup.notifier).choose(setup);
-    return exportPdf!(setup);
+    await ref.read(pageSetup.notifier).choose(pdf.setup);
+    await ref.read(pdfAttachSongsProvider.notifier).choose(pdf.attachSongs);
+    if (pdf.attachSongs) {
+      await ref
+          .read(songSetup.notifier)
+          .choose(
+            PdfPageSetup(
+              paper: pdf.setup.paper,
+              orientation: pdf.songOrientation,
+            ),
+          );
+    }
+    return exportPdf!(pdf);
   }
   final web = ref.read(webClientProvider);
   final fetcher = ref.read(attachmentFetcherProvider);
@@ -83,14 +110,14 @@ class _ExportDialog extends StatefulWidget {
   const _ExportDialog({
     required this.formats,
     required this.initial,
-    required this.pageSetup,
+    required this.pdf,
   });
 
   final List<ExportFormat> formats;
   final ExportFormat initial;
 
-  /// The page of the set list PDF chosen last on this device.
-  final PdfPageSetup pageSetup;
+  /// The set list PDF as chosen last on this device.
+  final SetListPdfOptions pdf;
 
   @override
   State<_ExportDialog> createState() => _ExportDialogState();
@@ -99,7 +126,7 @@ class _ExportDialog extends StatefulWidget {
 class _ExportDialogState extends State<_ExportDialog> {
   late var _format = widget.initial;
   var _options = const SetArchiveOptions();
-  late var _pageSetup = widget.pageSetup;
+  late var _pdf = widget.pdf;
 
   @override
   Widget build(BuildContext context) {
@@ -121,11 +148,73 @@ class _ExportDialogState extends State<_ExportDialog> {
                 value: _format,
                 onChanged: (f) => setState(() => _format = f),
               ),
-              if (_format == ExportFormat.setListPdf)
+              if (_format == ExportFormat.setListPdf) ...[
                 PageSetupChoice(
-                  value: _pageSetup,
-                  onChanged: (s) => setState(() => _pageSetup = s),
+                  value: _pdf.setup,
+                  onChanged: (s) => setState(
+                    () => _pdf = (
+                      setup: s,
+                      attachSongs: _pdf.attachSongs,
+                      songOrientation: _pdf.songOrientation,
+                      withAdjustments: _pdf.withAdjustments,
+                    ),
+                  ),
                 ),
+                // The songs after the set list (ADR-0074 §7).
+                SectionHeader(
+                  l10n.songPdfHeadingInclude,
+                  padding: SectionHeader.insetPadding,
+                ),
+                ArchiveOptionTile(
+                  key: const Key('set-export-attach-songs'),
+                  value: _pdf.attachSongs,
+                  title: l10n.setExportAttachSongs,
+                  subtitle: l10n.setExportAttachSongsHint,
+                  onChanged: (v) => setState(
+                    () => _pdf = (
+                      setup: _pdf.setup,
+                      attachSongs: v ?? false,
+                      songOrientation: _pdf.songOrientation,
+                      withAdjustments: _pdf.withAdjustments,
+                    ),
+                  ),
+                ),
+                if (_pdf.attachSongs) ...[
+                  Padding(
+                    padding: const EdgeInsets.only(left: 32),
+                    child: OrientationChoice(
+                      label: l10n.pdfSongSheetsOrientation,
+                      buttonKey: const Key('set-export-song-orientation'),
+                      value: _pdf.songOrientation,
+                      onChanged: (o) => setState(
+                        () => _pdf = (
+                          setup: _pdf.setup,
+                          attachSongs: _pdf.attachSongs,
+                          songOrientation: o,
+                          withAdjustments: _pdf.withAdjustments,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 32),
+                    child: ArchiveOptionTile(
+                      key: const Key('set-export-pdf-adjustments'),
+                      value: _pdf.withAdjustments,
+                      title: l10n.songPdfWithAdjustments,
+                      subtitle: l10n.songPdfWithAdjustmentsHint,
+                      onChanged: (v) => setState(
+                        () => _pdf = (
+                          setup: _pdf.setup,
+                          attachSongs: _pdf.attachSongs,
+                          songOrientation: _pdf.songOrientation,
+                          withAdjustments: v ?? false,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
               if (archive) ...[
                 SectionHeader(
                   l10n.setExportHeadingInclude,
@@ -149,8 +238,7 @@ class _ExportDialogState extends State<_ExportDialog> {
         ),
         FilledButton(
           key: const Key('set-export-start'),
-          onPressed: () =>
-              Navigator.pop(context, (_format, _options, _pageSetup)),
+          onPressed: () => Navigator.pop(context, (_format, _options, _pdf)),
           child: Text(l10n.setExportStart),
         ),
       ],

@@ -4583,5 +4583,26 @@
   "songPdfHeadingInclude": "Im PDF",
   "@songPdfHeadingInclude": {
     "description": "Heading of the options of a song PDF in the export dialog."
+  },
+  "setExportAttachSongs": "Songs anhängen",
+  "@setExportAttachSongs": {
+    "description": "Option of the set list PDF: the song sheets follow the set list (ADR-0074 \u00a77)."
+  },
+  "setExportAttachSongsHint": "Jeder Song als Songblatt nach der Set-Liste; die Liste nennt seine Seite",
+  "@setExportAttachSongsHint": {
+    "description": "Hint below setExportAttachSongs."
+  },
+  "pdfSongSheetsOrientation": "Songblätter",
+  "@pdfSongSheetsOrientation": {
+    "description": "Label above the orientation of the attached song sheets."
+  },
+  "pdfPageRef": "S. {page}",
+  "@pdfPageRef": {
+    "description": "Page of a song in the set list PDF with the songs attached; page is a number.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
   }
 }

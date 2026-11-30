@@ -10696,6 +10696,30 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Im PDF'**
   String get songPdfHeadingInclude;
+
+  /// Option of the set list PDF: the song sheets follow the set list (ADR-0074 §7).
+  ///
+  /// In de, this message translates to:
+  /// **'Songs anhängen'**
+  String get setExportAttachSongs;
+
+  /// Hint below setExportAttachSongs.
+  ///
+  /// In de, this message translates to:
+  /// **'Jeder Song als Songblatt nach der Set-Liste; die Liste nennt seine Seite'**
+  String get setExportAttachSongsHint;
+
+  /// Label above the orientation of the attached song sheets.
+  ///
+  /// In de, this message translates to:
+  /// **'Songblätter'**
+  String get pdfSongSheetsOrientation;
+
+  /// Page of a song in the set list PDF with the songs attached; page is a number.
+  ///
+  /// In de, this message translates to:
+  /// **'S. {page}'**
+  String pdfPageRef(int page);
 }
 
 class _AppLocalizationsDelegate

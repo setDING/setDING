@@ -108,3 +108,21 @@ final pdfPageSetupProvider =
     NotifierProvider.family<PdfPageSetupNotifier, PdfPageSetup, PdfKind>(
       PdfPageSetupNotifier.new,
     );
+
+/// Whether the set list PDF had the songs attached last time on this device
+/// (ADR-0074 §7): off until chosen.
+class PdfAttachSongsNotifier extends Notifier<bool> {
+  static const _key = 'pdfAttachSongs';
+
+  @override
+  bool build() => ref.watch(sharedPreferencesProvider).getBool(_key) ?? false;
+
+  Future<void> choose(bool attach) async {
+    state = attach;
+    await ref.read(sharedPreferencesProvider).setBool(_key, attach);
+  }
+}
+
+final pdfAttachSongsProvider = NotifierProvider<PdfAttachSongsNotifier, bool>(
+  PdfAttachSongsNotifier.new,
+);

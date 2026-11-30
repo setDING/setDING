@@ -1782,5 +1782,16 @@
       }
     }
   },
-  "songPdfHeadingInclude": "Dans le PDF"
+  "songPdfHeadingInclude": "Dans le PDF",
+  "setExportAttachSongs": "Joindre les chants",
+  "setExportAttachSongsHint": "Chaque chant en feuille après la setlist ; la liste indique sa page",
+  "pdfSongSheetsOrientation": "Feuilles de chant",
+  "pdfPageRef": "p. {page}",
+  "@pdfPageRef": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  }
 }

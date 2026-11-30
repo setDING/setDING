@@ -4,6 +4,12 @@ import 'package:setding/data/marker_icons.dart';
 import 'package:setding/ui/pdf/page_setup.dart';
 import 'package:setding/ui/pdf/pdf_branding.dart';
 import 'package:setding/ui/sets/set_list_pdf.dart';
+import 'package:flutter/widgets.dart' show Locale;
+import 'package:setding/data/database.dart';
+import 'package:setding/data/set_repository.dart';
+import 'package:setding/l10n/generated/app_localizations.dart';
+import 'package:setding/settings/settings.dart';
+import 'package:setding/ui/pdf/song_pdf_export.dart';
 import 'package:setding/ui/sets/set_list.dart';
 import 'package:chordpro/chordpro.dart' as cp;
 import 'package:flutter_test/flutter_test.dart';
@@ -289,6 +295,126 @@ void main() {
       ))!;
       expect(missing, isEmpty);
       expect(String.fromCharCodes(pdf.bytes), contains('NotoMusic'));
+    });
+
+    group('with the songs attached (ADR-0074 §7)', () {
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      SongEntry song(String title, String source) => SongEntry(
+        id: title,
+        libraryId: 'l',
+        chordproSource: '{title: $title}\n$source',
+        title: title,
+        chordproProblems: 0,
+        chordproConversions: 0,
+        revision: 0,
+        updatedAt: DateTime(2026),
+        deleted: false,
+        purged: false,
+      );
+      SetItemView item(SongEntry? s, {int transpose = 0, String? sequence}) =>
+          SetItemView(
+            SetItemEntry(
+              id: s?.id ?? 'x',
+              setId: 'set',
+              songId: s?.id,
+              position: 0,
+              transpose: transpose,
+              sequence: sequence,
+              type: SetItemType.song,
+            ),
+            s,
+          );
+      final long = [
+        for (var i = 1; i <= 90; i++)
+          '{start_of_verse: Verse $i}\n[G]Line $i with [C]some more words\n'
+              '{end_of_verse}',
+      ].join('\n');
+
+      test('the songs keep their numbers in the set list', () {
+        final a = song('Alpha', '[C]x');
+        final sources = setListSongSources([
+          item(a, transpose: 2, sequence: 'V, C'),
+          const SetItemView(
+            SetItemEntry(
+              id: 'm',
+              setId: 'set',
+              position: 1,
+              transpose: 0,
+              type: SetItemType.marker,
+            ),
+            null,
+          ),
+          item(null),
+          item(song('Sheet only', '').copyWith(chordproSource: '')),
+          item(song('Beta', '[G]y')),
+        ]);
+        expect(
+          [for (final (n, s) in sources) (n, s.song.title)],
+          [(1, 'Alpha'), (4, 'Beta')],
+        );
+        expect(sources.first.$2.setTranspose, 2);
+        expect(sources.first.$2.setSequence, 'V, C');
+      });
+
+      testWidgets('the songs follow on their own pages, named in the list', (
+        tester,
+      ) async {
+        final pdf = (await tester.runAsync(() async {
+          final songs = [
+            (1, song('Alpha', '[C]Short')),
+            (3, song('Epic', long)),
+            (4, song('Beta', '[G]Short too')),
+          ];
+          return setListPdf(
+            list(5),
+            await PdfAssets.load(),
+            songs: SetListSongs(
+              [
+                for (final (n, s) in songs)
+                  (
+                    n,
+                    songPdfSong(
+                      SongPdfSource(s),
+                      l10n: l10n,
+                      settings: const AppSettings(),
+                    ),
+                  ),
+              ],
+              texts: songPdfTexts(l10n),
+              pageLabel: l10n.pdfPageRef,
+            ),
+          );
+        }))!;
+        // The set list on page 1, Alpha on 2, the long song from 3 over
+        // several pages, then Beta.
+        expect(pdf.songPages[1], 2);
+        expect(pdf.songPages[3], 3);
+        expect(pdf.songPages[4], greaterThan(4));
+        expect(pdf.pages, pdf.songPages[4]);
+        // The set list landscape, the songs portrait, one paper (§4).
+        final sizes = pageSizes(pdf.bytes);
+        expect(sizes.first, (842, 595));
+        expect(sizes.skip(1).toSet(), {(595, 842)});
+        expect(String.fromCharCodes(pdf.bytes), contains('/Outlines'));
+      });
+
+      testWidgets('without songs to attach, the set list alone', (
+        tester,
+      ) async {
+        final pdf = (await tester.runAsync(() async {
+          return setListPdf(
+            list(5),
+            await PdfAssets.load(),
+            songs: SetListSongs(
+              const [],
+              texts: songPdfTexts(l10n),
+              pageLabel: l10n.pdfPageRef,
+            ),
+          );
+        }))!;
+        expect(pdf.pages, 1);
+        expect(pdf.songPages, isEmpty);
+      });
     });
   });
 }

@@ -22,6 +22,8 @@ import 'package:setding/l10n/generated/app_localizations.dart';
 import 'package:setding/ui/pdf/pdf_branding.dart';
 import 'package:setding/ui/sets/set_list.dart';
 import 'package:setding/ui/sets/set_list_pdf.dart';
+import 'package:setding/ui/pdf/song_pdf_export.dart';
+import 'package:setding/settings/settings.dart';
 import 'package:pdfrx/pdfrx.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -342,6 +344,9 @@ void main() {
       await tester.tap(find.byKey(const Key('set-export-menu')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('pdf-paper')), findsOneWidget);
+      // The songs attached after the set list (ADR-0074 §7).
+      await tester.tap(find.byKey(const Key('set-export-attach-songs')));
+      await tester.pumpAndSettle();
       await shot(tester, '${lang}_28b_set_export_pdf');
       await tester.tap(find.byKey(const Key('set-export-start')));
       // The PDF is built outside the fake clock (fonts, isolates).
@@ -627,9 +632,43 @@ void main() {
         ],
       );
       final image = (await tester.runAsync(() async {
+        // The songs attached, so the list names their pages (§7).
+        final songs = [
+          for (final (i, (title, key, sequence)) in titles.indexed)
+            (
+              i + 1,
+              songPdfSong(
+                SongPdfSource(
+                  SongEntry(
+                    id: title,
+                    libraryId: 'l',
+                    chordproSource:
+                        '{title: $title}\n{key: $key}\n'
+                        '{start_of_verse: Verse 1}\n[$key]$title\n'
+                        '{end_of_verse}',
+                    title: title,
+                    chordproProblems: 0,
+                    chordproConversions: 0,
+                    revision: 0,
+                    updatedAt: DateTime(2026),
+                    deleted: false,
+                    purged: false,
+                  ),
+                  setSequence: sequence,
+                ),
+                l10n: l10n,
+                settings: const AppSettings(),
+              ),
+            ),
+        ];
         final pdf = await setListPdf(
           list,
           await PdfAssets.load(),
+          songs: SetListSongs(
+            songs,
+            texts: songPdfTexts(l10n),
+            pageLabel: l10n.pdfPageRef,
+          ),
           footer: PdfFooterTexts(
             madeWith: l10n.pdfMadeWith,
             left: l10n.pdfAsOf(de ? '30.11.2026' : 'Nov 30, 2026'),

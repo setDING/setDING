@@ -84,3 +84,58 @@ class PageSetupChoice extends StatelessWidget {
     );
   }
 }
+
+/// The orientation of a second kind of pages in the same PDF, e.g. the song
+/// sheets attached to a set list (ADR-0074 §7), with [label] above it.
+class OrientationChoice extends StatelessWidget {
+  const OrientationChoice({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    this.buttonKey,
+  });
+
+  final String label;
+  final PaperOrientation value;
+
+  /// Key of the segmented button, for tests.
+  final Key? buttonKey;
+  final ValueChanged<PaperOrientation> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 8, bottom: 4),
+          child: Text(label, style: theme.textTheme.bodyMedium),
+        ),
+        SizedBox(
+          width: double.infinity,
+          child: SegmentedButton<PaperOrientation>(
+            key: buttonKey,
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(
+                value: PaperOrientation.portrait,
+                icon: const Icon(Icons.crop_portrait),
+                label: Text(l10n.pdfPortrait),
+              ),
+              ButtonSegment(
+                value: PaperOrientation.landscape,
+                icon: const Icon(Icons.crop_landscape),
+                label: Text(l10n.pdfLandscape),
+              ),
+            ],
+            selected: {value},
+            onSelectionChanged: (v) => onChanged(v.single),
+          ),
+        ),
+      ],
+    );
+  }
+}

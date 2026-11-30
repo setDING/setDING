@@ -7060,4 +7060,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get songPdfHeadingInclude => 'No PDF';
+
+  @override
+  String get setExportAttachSongs => 'Anexar as músicas';
+
+  @override
+  String get setExportAttachSongsHint =>
+      'Cada música como folha depois do alinhamento; a lista indica a sua página';
+
+  @override
+  String get pdfSongSheetsOrientation => 'Folhas das músicas';
+
+  @override
+  String pdfPageRef(int page) {
+    return 'pág. $page';
+  }
 }
