@@ -1745,5 +1745,20 @@
   "reportRefusalNotAllowed": "sem permissão para reportar erros",
   "reportRefusalTooLarge": "a captura de ecrã é demasiado grande para o servidor",
   "reportSendAgain": "Enviar de novo",
-  "reportSentAgainMessage": "O relato é enviado de novo"
+  "reportSentAgainMessage": "O relato é enviado de novo",
+  "pdfPageSetup": "Página",
+  "pdfPaperLetter": "US Letter",
+  "pdfPortrait": "Retrato",
+  "pdfLandscape": "Paisagem",
+  "pdfMadeWith": "Criado com setDING",
+  "pdfAsOf": "Atualizado em {date}",
+  "@pdfAsOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfQrOpenSet": "Abrir o set no setDING",
+  "pdfQrWebsite": "Saiba mais sobre o setDING"
 }

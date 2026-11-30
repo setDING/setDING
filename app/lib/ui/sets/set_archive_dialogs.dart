@@ -19,36 +19,45 @@ import '../widgets/export_file.dart';
 import '../widgets/export_format.dart';
 import '../widgets/file_actions.dart';
 import '../widgets/loading_indicator.dart';
+import '../widgets/page_setup_choice.dart';
+import '../pdf/page_setup.dart';
 import '../widgets/section_header.dart';
 import '../routes.dart';
 import '../backup/skipped_files.dart';
 
-/// Exports [set]: as the printable set list ([exportPdf], if given) or as a
-/// setDING archive with options (ADR-0043 §1b, issue #870).
+/// Exports [set]: as the printable set list ([exportPdf], if given, on the
+/// chosen page, ADR-0074 §4) or as a setDING archive with options
+/// (ADR-0043 §1b, issue #870).
 Future<void> exportSet(
   BuildContext context,
   WidgetRef ref,
   SetlistEntry set, {
-  Future<void> Function()? exportPdf,
+  Future<void> Function(PdfPageSetup setup)? exportPdf,
 }) async {
+  final pageSetup = pdfPageSetupProvider(PdfKind.setList);
   final formats = [
     if (exportPdf != null) ExportFormat.setListPdf,
     ExportFormat.archive,
   ];
-  final choice = await showDialog<(ExportFormat, SetArchiveOptions)>(
-    context: context,
-    builder: (_) => _ExportDialog(
-      formats: formats,
-      initial: initialExportFormat(
-        formats,
-        ref.read(lastSetExportFormatProvider),
-      ),
-    ),
-  );
+  final choice =
+      await showDialog<(ExportFormat, SetArchiveOptions, PdfPageSetup)>(
+        context: context,
+        builder: (_) => _ExportDialog(
+          formats: formats,
+          pageSetup: ref.read(pageSetup),
+          initial: initialExportFormat(
+            formats,
+            ref.read(lastSetExportFormatProvider),
+          ),
+        ),
+      );
   if (choice == null || !context.mounted) return;
-  final (format, options) = choice;
+  final (format, options, setup) = choice;
   ref.read(lastSetExportFormatProvider.notifier).choose(format);
-  if (format == ExportFormat.setListPdf) return exportPdf!();
+  if (format == ExportFormat.setListPdf) {
+    await ref.read(pageSetup.notifier).choose(setup);
+    return exportPdf!(setup);
+  }
   final web = ref.read(webClientProvider);
   final fetcher = ref.read(attachmentFetcherProvider);
   final service = ref.read(setArchiveServiceProvider);
@@ -71,10 +80,17 @@ Future<void> exportSet(
 
 /// The format and options of a set export.
 class _ExportDialog extends StatefulWidget {
-  const _ExportDialog({required this.formats, required this.initial});
+  const _ExportDialog({
+    required this.formats,
+    required this.initial,
+    required this.pageSetup,
+  });
 
   final List<ExportFormat> formats;
   final ExportFormat initial;
+
+  /// The page of the set list PDF chosen last on this device.
+  final PdfPageSetup pageSetup;
 
   @override
   State<_ExportDialog> createState() => _ExportDialogState();
@@ -83,6 +99,7 @@ class _ExportDialog extends StatefulWidget {
 class _ExportDialogState extends State<_ExportDialog> {
   late var _format = widget.initial;
   var _options = const SetArchiveOptions();
+  late var _pageSetup = widget.pageSetup;
 
   @override
   Widget build(BuildContext context) {
@@ -104,6 +121,11 @@ class _ExportDialogState extends State<_ExportDialog> {
                 value: _format,
                 onChanged: (f) => setState(() => _format = f),
               ),
+              if (_format == ExportFormat.setListPdf)
+                PageSetupChoice(
+                  value: _pageSetup,
+                  onChanged: (s) => setState(() => _pageSetup = s),
+                ),
               if (archive) ...[
                 SectionHeader(
                   l10n.setExportHeadingInclude,
@@ -127,7 +149,8 @@ class _ExportDialogState extends State<_ExportDialog> {
         ),
         FilledButton(
           key: const Key('set-export-start'),
-          onPressed: () => Navigator.pop(context, (_format, _options)),
+          onPressed: () =>
+              Navigator.pop(context, (_format, _options, _pageSetup)),
           child: Text(l10n.setExportStart),
         ),
       ],

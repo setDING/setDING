@@ -32,6 +32,8 @@ import '../widgets/export_file.dart';
 import '../widgets/key_picker.dart';
 import '../widgets/sequence_dialog.dart';
 import 'set_list_pdf.dart';
+import '../pdf/page_setup.dart';
+import '../pdf/pdf_branding.dart';
 import '../widgets/app_shortcuts.dart';
 import 'set_archive_dialogs.dart';
 import 'lineup_dialog.dart';
@@ -83,8 +85,12 @@ class _SetScreenState extends ConsumerState<SetScreen> {
   }
 
   /// The set list as PDF or the set as archive (issue #870).
-  Future<void> _export(SetlistEntry set) =>
-      exportSet(context, ref, set, exportPdf: () => _exportSetListPdf(set));
+  Future<void> _export(SetlistEntry set) => exportSet(
+    context,
+    ref,
+    set,
+    exportPdf: (setup) => _exportSetListPdf(set, setup),
+  );
 
   /// The set list: one row per song with title, key and sequence.
   Future<SetList?> _setList(SetlistEntry set) async {
@@ -112,18 +118,37 @@ class _SetScreenState extends ConsumerState<SetScreen> {
     );
   }
 
-  /// Printable set list as PDF (ADR-0013).
-  Future<void> _exportSetListPdf(SetlistEntry set) async {
+  /// Printable set list as PDF (ADR-0013) on the page of [setup], with the
+  /// setDING footer and a QR code to the set (ADR-0074 §4, §10).
+  Future<void> _exportSetListPdf(SetlistEntry set, PdfPageSetup setup) async {
+    final l10n = AppLocalizations.of(context);
     final list = await _setList(set);
     if (list == null || !mounted) return;
+    final footer = PdfFooterTexts(
+      madeWith: l10n.pdfMadeWith,
+      left: l10n.pdfAsOf(formatGigDate(context, DateTime.now())),
+    );
+    // The local band has no share link: nobody else can open its sets.
+    final SetListQr qr = ref.read(currentBandProvider).isLocal
+        ? (link: setdingWebsite, label: l10n.pdfQrWebsite)
+        : (
+            link: await recordLink(ref, AppPaths.set(set.id)),
+            label: l10n.pdfQrOpenSet,
+          );
+    if (!mounted) return;
     await exportFile(
       context,
       ref,
       fileName: '${safeFileName(set.name)}.pdf',
       mimeType: 'application/pdf',
       openable: true,
-      build: () async =>
-          (await setListPdf(list, await SetListFonts.load())).bytes,
+      build: () async => (await setListPdf(
+        list,
+        await PdfAssets.load(),
+        setup: setup,
+        footer: footer,
+        qr: qr,
+      )).bytes,
     );
   }
 

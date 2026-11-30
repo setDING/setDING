@@ -66,7 +66,9 @@ Constraints and forces:
    have their own orientation in the same file (one paper size). The last choice
    is remembered on the device per kind (set list, songs). Layouts follow the page:
    the set list fits its font to the page width and height, songs choose one or two
-   columns from the page.
+   columns from the page. In landscape the set list fills **two columns** side by
+   side (owner decision, 2026-11-30); a set too long for two columns at the smallest
+   size, and a long set in portrait, continue in one column on further pages.
 5. **Layout:** black on white. A header with title, artist, key for
    the set, tempo, time and sequence; the body in one or two columns (two when the
    song then fits on one page, as in live mode's fit); the font size fitted like live
@@ -174,6 +176,10 @@ Constraints and forces:
   no option (§5); sheet music included by default (§8); font size fitted to the page
   between about 9 and 14 pt (§5).
 - 2026-11-30: Accepted by the owner (#1358).
+- 2026-11-30: Owner decision during #1363: the set list fills two columns in
+  landscape, because one column leaves too little height (16 songs already fell to
+  12 pt, 20 songs took two pages). Implemented in #1363 with paper size,
+  orientation, footer and QR code of the set list PDF.
 
 ## Open points
 

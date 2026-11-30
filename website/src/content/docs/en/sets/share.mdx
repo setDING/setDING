@@ -8,6 +8,8 @@ sidebar:
 import { Image } from 'astro:assets';
 import menu from '../../../../../../docs/screenshots/set_menu.png';
 import pdfExported from '../../../../../../docs/screenshots/set_pdf_exported.png';
+import exportPdf from '../../../../../../docs/screenshots/set_export_pdf.png';
+import pdfPage from '../../../../../../docs/screenshots/set_list_pdf_page.png';
 import exportDialog from '../../../../../../docs/screenshots/set_export.png';
 import importDialog from '../../../../../../docs/screenshots/set_import.png';
 import newSetImport from '../../../../../../docs/screenshots/new_set_import.png';
@@ -71,7 +73,7 @@ and **Forward** go through the app's pages, and a page stays open when you reloa
 ## Print the set list
 
 In the set's ⋮ menu, **Export …** opens the export dialog. The format **Set list as
-PDF** creates an A4 page in
+PDF** creates a page in
 large type: the set's name, date and venue, then every song with its number, key and
 song sequence, as the band plays it in this set. Every marker – break, announcement,
 encore and so on – is a divider line with its text in the middle, so the blocks of the
@@ -80,6 +82,22 @@ Save the file and print or share it with your device's PDF viewer – for the mi
 desk or the edge of the stage, for example.
 
 <Image src={menu} alt="The ⋮ menu of a set with the entry Export …" />
+
+Under **Page**, choose the paper size – **A4**, **A5** or **US Letter** – and the
+orientation. The default is A4 in **landscape**: the songs then stand in two columns
+side by side, so even a long set fits on one page in large type. In **portrait** they
+stand one below the other. The type is as large as the page allows; a very long set
+continues on further pages. setDING remembers your choice on this device.
+
+<Image src={exportPdf} alt="The export dialog with the format Set list as PDF and, under Page, the choice of A4, A5 and US Letter and of portrait and landscape" />
+
+At the bottom of every page, in small print, are the date the list was made, “Made
+with setDING · setding.app” and the page number. At the bottom right of the set list,
+a **QR code** leads to the set: band members scan it with their phone and the set
+opens in setDING – like the link above, granting nothing to anyone else. For sets of
+the local library, the QR code leads to the setDING website.
+
+<Image src={pdfPage} alt="A set list PDF in landscape: twelve songs in two columns with key and sequence, divider lines for a break and an encore, a QR code “Open the set in setDING” at the bottom right and the footer with the date, “Made with setDING · setding.app” and the page number" />
 
 Once the file is saved, the message at the bottom offers **Open** for a few seconds:
 it opens the PDF straight away in your device's default app for PDFs, ready to print

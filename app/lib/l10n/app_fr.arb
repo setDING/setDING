@@ -1745,5 +1745,20 @@
   "reportRefusalNotAllowed": "pas d'autorisation pour signaler des erreurs",
   "reportRefusalTooLarge": "la capture d'écran est trop volumineuse pour le serveur",
   "reportSendAgain": "Envoyer à nouveau",
-  "reportSentAgainMessage": "Le signalement est envoyé à nouveau"
+  "reportSentAgainMessage": "Le signalement est envoyé à nouveau",
+  "pdfPageSetup": "Page",
+  "pdfPaperLetter": "US Letter",
+  "pdfPortrait": "Portrait",
+  "pdfLandscape": "Paysage",
+  "pdfMadeWith": "Créé avec setDING",
+  "pdfAsOf": "État au {date}",
+  "@pdfAsOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfQrOpenSet": "Ouvrir le set dans setDING",
+  "pdfQrWebsite": "En savoir plus sur setDING"
 }

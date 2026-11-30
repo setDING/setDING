@@ -72,6 +72,8 @@ map=(
   set_import 27b_set_import
   set_import_result 27c_set_import_result
   set_pdf_exported 28_set_pdf_exported
+  set_export_pdf 28b_set_export_pdf
+  set_list_pdf_page 28c_set_list_pdf_page
   lilypond 29_lilypond
   shortcuts 30_shortcuts
   editor_auto_close 31_editor_auto_close

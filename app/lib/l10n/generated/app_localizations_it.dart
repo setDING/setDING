@@ -7012,4 +7012,30 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get reportSentAgainMessage => 'La segnalazione viene inviata di nuovo';
+
+  @override
+  String get pdfPageSetup => 'Pagina';
+
+  @override
+  String get pdfPaperLetter => 'US Letter';
+
+  @override
+  String get pdfPortrait => 'Verticale';
+
+  @override
+  String get pdfLandscape => 'Orizzontale';
+
+  @override
+  String get pdfMadeWith => 'Creato con setDING';
+
+  @override
+  String pdfAsOf(String date) {
+    return 'Aggiornato al $date';
+  }
+
+  @override
+  String get pdfQrOpenSet => 'Apri il set in setDING';
+
+  @override
+  String get pdfQrWebsite => 'Scopri setDING';
 }

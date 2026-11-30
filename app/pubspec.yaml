@@ -80,6 +80,8 @@ flutter:
     - assets/fonts/NotoSans-Regular.ttf
     - assets/fonts/NotoSans-Bold.ttf
     - assets/fonts/NotoSans-OFL.txt
+    # The setDING mark in the footer of the PDF exports (ADR-0074 §10).
+    - branding/imprint/imprint-stamp.svg
     # Compiled into flutter_zxing (QR scanner, ADR-0005): their notices for
     # the licence page; the package's own LICENSE is listed by Flutter.
     - assets/licenses/zxing-cpp-LICENSE.txt

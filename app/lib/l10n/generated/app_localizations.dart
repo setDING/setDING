@@ -10600,6 +10600,54 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Die Meldung wird erneut gesendet'**
   String get reportSentAgainMessage;
+
+  /// Heading of the paper size and orientation in a PDF export (ADR-0074 §4).
+  ///
+  /// In de, this message translates to:
+  /// **'Seite'**
+  String get pdfPageSetup;
+
+  /// The US Letter paper size.
+  ///
+  /// In de, this message translates to:
+  /// **'US Letter'**
+  String get pdfPaperLetter;
+
+  /// Page orientation.
+  ///
+  /// In de, this message translates to:
+  /// **'Hochformat'**
+  String get pdfPortrait;
+
+  /// Page orientation.
+  ///
+  /// In de, this message translates to:
+  /// **'Querformat'**
+  String get pdfLandscape;
+
+  /// Footer of every PDF export, followed by ' · setding.app' (ADR-0074 §10).
+  ///
+  /// In de, this message translates to:
+  /// **'Erstellt mit setDING'**
+  String get pdfMadeWith;
+
+  /// Left of the footer of the set list PDF: the export date (ADR-0074 §10).
+  ///
+  /// In de, this message translates to:
+  /// **'Stand {date}'**
+  String pdfAsOf(String date);
+
+  /// Label below the QR code with the set's link on the set list PDF.
+  ///
+  /// In de, this message translates to:
+  /// **'Set in setDING öffnen'**
+  String get pdfQrOpenSet;
+
+  /// Label below the QR code to the website on the set list PDF of a local set.
+  ///
+  /// In de, this message translates to:
+  /// **'Mehr über setDING'**
+  String get pdfQrWebsite;
 }
 
 class _AppLocalizationsDelegate

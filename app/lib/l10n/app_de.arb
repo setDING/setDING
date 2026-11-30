@@ -4504,5 +4504,42 @@
   "reportSentAgainMessage": "Die Meldung wird erneut gesendet",
   "@reportSentAgainMessage": {
     "description": "Message after reportSendAgain (#1269)."
+  },
+  "pdfPageSetup": "Seite",
+  "@pdfPageSetup": {
+    "description": "Heading of the paper size and orientation in a PDF export (ADR-0074 \u00a74)."
+  },
+  "pdfPaperLetter": "US Letter",
+  "@pdfPaperLetter": {
+    "description": "The US Letter paper size."
+  },
+  "pdfPortrait": "Hochformat",
+  "@pdfPortrait": {
+    "description": "Page orientation."
+  },
+  "pdfLandscape": "Querformat",
+  "@pdfLandscape": {
+    "description": "Page orientation."
+  },
+  "pdfMadeWith": "Erstellt mit setDING",
+  "@pdfMadeWith": {
+    "description": "Footer of every PDF export, followed by ' \u00b7 setding.app' (ADR-0074 \u00a710)."
+  },
+  "pdfAsOf": "Stand {date}",
+  "@pdfAsOf": {
+    "description": "Left of the footer of the set list PDF: the export date (ADR-0074 §10).",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfQrOpenSet": "Set in setDING öffnen",
+  "@pdfQrOpenSet": {
+    "description": "Label below the QR code with the set's link on the set list PDF."
+  },
+  "pdfQrWebsite": "Mehr über setDING",
+  "@pdfQrWebsite": {
+    "description": "Label below the QR code to the website on the set list PDF of a local set."
   }
 }
