@@ -84,12 +84,21 @@ Constraints:
   the default app (ADR-0048, #721).
 - 2026-11-22: The PDF is one format of the set's "Export …" dialog, next to the
   set archive (ADR-0043, #870).
+- 2026-11-30: ADR-0074 (accepted, #1358) adds song PDFs and an option to attach the
+  songs of the set to the set list PDF, reusing this generator and font.
+- 2026-11-30: Owner decision (ADR-0074 §4, #1363): the export chooses the paper
+  size (A4, A5, Letter; A4 by default) and the orientation; the set list is in
+  **landscape by default**. Replaces the fixed A4 portrait of §4 and resolves the
+  open points on the paper size and on export options for the page.
+- 2026-11-30: Owner decision (ADR-0074 §10, #1363): a setDING footer on every page
+  (export date, setDING mark and *Made with setDING · setding.app*, page number
+  *n / m*, replacing the page number of §3) and a QR code with the set's share link
+  (ADR-0065) bottom right.
 
 ## Open points
 
-- Paper size: always A4, or Letter for an English locale (`en-US`)?
 - Options in the export: font size (normal/large), with or without sequence and key,
-  one page forced?
+  one page forced? (Paper size and orientation: decided, ADR-0074 §4.)
 - Native print dialog via `printing`: check whether it can share the PDFium of
   `pdfrx` on Windows/Linux.
 - Font choice: Noto Sans (wide coverage) or the app's UI font for a consistent look.
