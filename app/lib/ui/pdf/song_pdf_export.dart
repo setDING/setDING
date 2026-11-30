@@ -202,3 +202,12 @@ double _aspect(Uint8List bytes, bool svg) {
   final w = image.width, h = image.height;
   return w == null || h == null || h == 0 ? 1 : w / h;
 }
+
+/// The texts of a song PDF in the person's language.
+SongPdfTexts songPdfTexts(AppLocalizations l10n) => SongPdfTexts(
+  madeWith: l10n.pdfMadeWith,
+  delegatePlaceholder: (type) => l10n.pdfNotationPlaceholder(
+    type == DelegateType.abc ? 'ABC' : 'LilyPond',
+  ),
+  imagePlaceholder: l10n.pdfImageMissing,
+);

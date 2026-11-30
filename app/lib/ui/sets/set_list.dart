@@ -2,6 +2,7 @@ import 'package:chordpro/chordpro.dart' as cp;
 
 import '../../data/database.dart';
 import '../../data/set_repository.dart';
+import '../pdf/song_pdf_export.dart' show SongPdfSource;
 import '../widgets/dialogs.dart';
 import '../widgets/key_picker.dart';
 import 'set_item_label.dart';
@@ -113,4 +114,33 @@ SetList buildSetList(
     rows,
     lineup: lineup,
   );
+}
+
+/// The songs of a set for the song sheets after its set list (ADR-0074 §7):
+/// each with its number in [buildSetList], the band's arrangement and the
+/// set's transposition and sequence. Missing songs and songs with sheet
+/// music only (no ChordPro text) are left out.
+List<(int, SongPdfSource)> setListSongSources(
+  List<SetItemView> items, {
+  Map<String, BandArrangement> arrangements = const {},
+}) {
+  final sources = <(int, SongPdfSource)>[];
+  var number = 0;
+  for (final view in items) {
+    final item = view.item;
+    if (item.type != SetItemType.song) continue;
+    number++;
+    final song = view.song;
+    if (song == null || song.chordproSource.trim().isEmpty) continue;
+    sources.add((
+      number,
+      SongPdfSource(
+        song,
+        arrangement: arrangements[song.id],
+        setTranspose: item.transpose,
+        setSequence: item.sequence,
+      ),
+    ));
+  }
+  return sources;
 }

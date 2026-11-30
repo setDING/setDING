@@ -7074,4 +7074,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get songPdfHeadingInclude => 'En el PDF';
+
+  @override
+  String get setExportAttachSongs => 'Adjuntar las canciones';
+
+  @override
+  String get setExportAttachSongsHint =>
+      'Cada canción como hoja tras el setlist; la lista indica su página';
+
+  @override
+  String get pdfSongSheetsOrientation => 'Hojas de canciones';
+
+  @override
+  String pdfPageRef(int page) {
+    return 'pág. $page';
+  }
 }

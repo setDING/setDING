@@ -192,6 +192,11 @@ Constraints and forces:
   arrows of grids need a second fallback font, Noto Sans Math cut down to arrows
   (`tool/pdf_fallback_fonts.py`). `feature-showcase.cho` is rendered in
   `song_pdf_test.dart` and must print without missing glyphs.
+- 2026-11-30: Implemented in #1360: *Attach songs* in the set list PDF (remembered
+  on the device, off by default) with its own orientation of the song sheets (the
+  paper of the set list) and *With my adjustments*; the song pages are counted first,
+  so each set list row names the page its song starts on; the set list and every
+  song are bookmarks. Songs with sheet music only are left out until #1361.
 
 ## Open points
 

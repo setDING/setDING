@@ -1782,5 +1782,16 @@
       }
     }
   },
-  "songPdfHeadingInclude": "No PDF"
+  "songPdfHeadingInclude": "No PDF",
+  "setExportAttachSongs": "Anexar as músicas",
+  "setExportAttachSongsHint": "Cada música como folha depois do alinhamento; a lista indica a sua página",
+  "pdfSongSheetsOrientation": "Folhas das músicas",
+  "pdfPageRef": "pág. {page}",
+  "@pdfPageRef": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  }
 }

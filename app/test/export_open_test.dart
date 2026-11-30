@@ -180,6 +180,42 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('the songs are attached when chosen, and it is remembered', (
+    tester,
+  ) async {
+    final bytes = <Uint8List>[];
+    final (app, _) = await exportPdf(
+      tester,
+      savedBytes: bytes,
+      inDialog: () async {
+        // Off by default (ADR-0074 §7).
+        expect(
+          find.byKey(const Key('set-export-song-orientation')),
+          findsNothing,
+        );
+        await tester.tap(find.byKey(const Key('set-export-attach-songs')));
+        await tester.pump();
+        expect(
+          selected(
+            tester,
+            'set-export-song-orientation',
+            PaperOrientation.portrait,
+          ),
+          isTrue,
+        );
+        expect(
+          find.byKey(const Key('set-export-pdf-adjustments')),
+          findsOneWidget,
+        );
+      },
+    );
+    // The set list in landscape, the song in portrait.
+    expect(pageSizes(bytes.single), [(842, 595), (595, 842)]);
+    expect(app.prefs.getBool('pdfAttachSongs'), isTrue);
+    expect(app.prefs.getString('pdfPageSetup.songs'), 'a4-portrait');
+    await app.dispose(tester);
+  });
+
   test('a page setup is stored and read back; anything else is ignored', () {
     for (final paper in PaperSize.values) {
       for (final orientation in PaperOrientation.values) {

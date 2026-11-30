@@ -6,6 +6,7 @@ import 'package:pdf/widgets.dart' as pw;
 import '../../data/marker_icons.dart';
 import '../pdf/page_setup.dart';
 import '../pdf/pdf_branding.dart';
+import '../pdf/song_pdf.dart';
 import 'set_list.dart';
 
 /// Largest and smallest font size of the song rows, in points.
@@ -18,11 +19,34 @@ typedef SetListPdf = ({
   double fontSize,
   int pages,
   int columns,
+
+  /// The page each attached song starts on, by its number in the set list.
+  Map<int, int> songPages,
 });
 
 /// The QR code of a set list (ADR-0074 §10): the set's share link, or the
 /// website for a set of the local library, and the label below it.
 typedef SetListQr = ({String link, String label});
+
+/// Songs attached to a set list PDF (ADR-0074 §7).
+class SetListSongs {
+  const SetListSongs(
+    this.songs, {
+    required this.texts,
+    required this.pageLabel,
+    this.orientation = PaperOrientation.portrait,
+  });
+
+  /// Each printed song with its number in the set list, in set order.
+  final List<(int, SongPdfSong)> songs;
+
+  /// Orientation of the song pages; the paper is that of the set list.
+  final PaperOrientation orientation;
+  final SongPdfTexts texts;
+
+  /// The page reference of a song in the set list, e.g. "p. 4".
+  final String Function(int page) pageLabel;
+}
 
 /// Printable set list (ADR-0013): black on white on the page of [setup]
 /// (landscape A4 by default, ADR-0074 §4), one row per song with number,
@@ -32,21 +56,123 @@ typedef SetListQr = ({String link, String label});
 /// at the smallest size, and a long set in portrait, continue in one column
 /// on further pages. Every page has the setDING [footer], the first page the
 /// [qr] code bottom right (ADR-0074 §10).
+///
+/// With [songs], the song sheets follow the set list in the same file
+/// (ADR-0074 §7), each on a new page in its own orientation, and every song
+/// row of the set list names the page its song starts on. The set list and
+/// each song are bookmarks.
 Future<SetListPdf> setListPdf(
   SetList list,
   PdfAssets assets, {
   PdfPageSetup? setup,
   PdfFooterTexts footer = const PdfFooterTexts(madeWith: 'Made with setDING'),
   SetListQr? qr,
+  SetListSongs? songs,
 }) async {
   final page = setup ?? PdfKind.setList.defaultSetup;
+  final attached = songs != null && songs.songs.isNotEmpty ? songs : null;
+  // Room for the page references while fitting: wider than any real one.
+  final fit = await _fit(
+    list,
+    assets,
+    page,
+    footer,
+    qr,
+    attached == null
+        ? null
+        : (
+            pages: {for (final (n, _) in attached.songs) n: 9999},
+            label: attached.pageLabel,
+          ),
+  );
+  if (attached == null) return fit;
+
+  final songSetup = PdfPageSetup(
+    paper: page.paper,
+    orientation: attached.orientation,
+  );
+  final printed = [for (final (_, song) in attached.songs) song];
+  final layouts = await songPdfLayouts(
+    printed,
+    assets,
+    songSetup,
+    attached.texts,
+  );
+  // Where each song starts, counted after the pages of the set list.
+  final starts = addSongPages(
+    pw.Document(theme: assets.theme),
+    printed,
+    layouts,
+    assets,
+    songSetup,
+    attached.texts,
+  );
+  final songPages = {
+    for (final (i, (n, _)) in attached.songs.indexed) n: fit.pages + starts[i],
+  };
+  final doc = _document(list, assets);
+  _addSetList(
+    doc,
+    list,
+    assets,
+    fit.fontSize,
+    page,
+    footer,
+    qr,
+    columns: fit.columns,
+    pages: (pages: songPages, label: attached.pageLabel),
+  );
+  addSongPages(doc, printed, layouts, assets, songSetup, attached.texts);
+  return (
+    bytes: await doc.save(),
+    fontSize: fit.fontSize,
+    pages: doc.document.pdfPageList.pages.length,
+    columns: fit.columns,
+    songPages: songPages,
+  );
+}
+
+/// The page each song starts on, by its number, and how it is written.
+typedef _SongPages = ({Map<int, int> pages, String Function(int) label});
+
+/// The set list alone, at the largest size that fits one page.
+Future<SetListPdf> _fit(
+  SetList list,
+  PdfAssets assets,
+  PdfPageSetup page,
+  PdfFooterTexts footer,
+  SetListQr? qr,
+  _SongPages? pages,
+) async {
+  pw.Document build(double size, int columns) {
+    final doc = _document(list, assets);
+    _addSetList(
+      doc,
+      list,
+      assets,
+      size,
+      page,
+      footer,
+      qr,
+      columns: columns,
+      pages: pages,
+    );
+    return doc;
+  }
+
   if (page.orientation == PaperOrientation.landscape) {
     for (var size = setListMaxFontSize; size >= setListMinFontSize; size--) {
       try {
-        final doc = _build(list, assets, size, page, footer, qr, columns: 2);
+        final doc = build(size, 2);
         final bytes = await doc.save();
         if (doc.document.pdfPageList.pages.length == 1) {
-          return (bytes: bytes, fontSize: size, pages: 1, columns: 2);
+          return (
+            bytes: bytes,
+            fontSize: size,
+            pages: 1,
+            columns: 2,
+            songPages: const <int, int>{},
+          );
         }
       } on PdfException {
         // The two columns are taller than the page: try a smaller size.
@@ -54,19 +180,29 @@ Future<SetListPdf> setListPdf(
     }
   }
   for (var size = setListMaxFontSize; ; size--) {
-    final doc = _build(list, assets, size, page, footer, qr, columns: 1);
+    final doc = build(size, 1);
     final bytes = await doc.save();
-    final pages = doc.document.pdfPageList.pages.length;
-    if (pages == 1 || size <= setListMinFontSize) {
-      return (bytes: bytes, fontSize: size, pages: pages, columns: 1);
+    final count = doc.document.pdfPageList.pages.length;
+    if (count == 1 || size <= setListMinFontSize) {
+      return (
+        bytes: bytes,
+        fontSize: size,
+        pages: count,
+        columns: 1,
+        songPages: const <int, int>{},
+      );
     }
   }
 }
 
+pw.Document _document(SetList list, PdfAssets assets) =>
+    pw.Document(title: list.name, creator: 'setDING', theme: assets.theme);
+
 const _muted = pdfMuted;
 const _line = pdfLine;
 
-pw.Document _build(
+void _addSetList(
+  pw.Document doc,
   SetList list,
   PdfAssets assets,
   double size,
@@ -74,12 +210,8 @@ pw.Document _build(
   PdfFooterTexts footer,
   SetListQr? qr, {
   required int columns,
+  _SongPages? pages,
 }) {
-  final doc = pw.Document(
-    title: list.name,
-    creator: 'setDING',
-    theme: assets.theme,
-  );
   final regular = pw.TextStyle(fontSize: size);
   final bold = pw.TextStyle(fontSize: size, fontWeight: pw.FontWeight.bold);
   final muted = pw.TextStyle(fontSize: size * 0.8, color: _muted);
@@ -91,6 +223,7 @@ pw.Document _build(
       1: const pw.FlexColumnWidth(5),
       2: pw.FixedColumnWidth(size * 3),
       3: const pw.FlexColumnWidth(4),
+      if (pages != null) 4: pw.FixedColumnWidth(size * 2.8),
     },
     border: const pw.TableBorder(
       horizontalInside: pw.BorderSide(color: _line, width: 0.5),
@@ -120,6 +253,18 @@ pw.Document _build(
               padding: cellPadding,
               child: pw.Text(song.sequence ?? '', style: regular),
             ),
+            if (pages != null)
+              pw.Padding(
+                padding: cellPadding,
+                child: pw.Text(
+                  switch (pages.pages[song.number]) {
+                    final p? => pages.label(p),
+                    null => '',
+                  },
+                  style: muted,
+                  textAlign: pw.TextAlign.right,
+                ),
+              ),
           ],
         ),
     ],
@@ -211,11 +356,15 @@ pw.Document _build(
         ],
       ),
       build: (context) => [
-        pw.Text(
-          list.name,
-          style: pw.TextStyle(
-            fontSize: size * 1.6,
-            fontWeight: pw.FontWeight.bold,
+        pw.Outline(
+          name: 'set-list',
+          title: list.name,
+          child: pw.Text(
+            list.name,
+            style: pw.TextStyle(
+              fontSize: size * 1.6,
+              fontWeight: pw.FontWeight.bold,
+            ),
           ),
         ),
         if (list.details case final details?)
@@ -233,7 +382,6 @@ pw.Document _build(
       ],
     ),
   );
-  return doc;
 }
 
 /// [text] shortened with an ellipsis to the longest marker text

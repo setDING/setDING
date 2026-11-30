@@ -1782,5 +1782,16 @@
       }
     }
   },
-  "songPdfHeadingInclude": "Nel PDF"
+  "songPdfHeadingInclude": "Nel PDF",
+  "setExportAttachSongs": "Allega i brani",
+  "setExportAttachSongsHint": "Ogni brano come foglio dopo la scaletta; la lista indica la sua pagina",
+  "pdfSongSheetsOrientation": "Fogli dei brani",
+  "pdfPageRef": "p. {page}",
+  "@pdfPageRef": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  }
 }

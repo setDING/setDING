@@ -128,19 +128,42 @@ Future<SongsPdf> songsPdf(
   required SongPdfTexts texts,
 }) async {
   final page = setup ?? PdfKind.songs.defaultSetup;
-  final layouts = [
-    for (final song in songs) await _fit(song, assets, page, texts),
-  ];
+  final layouts = await songPdfLayouts(songs, assets, page, texts);
   final doc = _document(assets, songs.length == 1 ? songs.single.title : null);
-  for (final (i, song) in songs.indexed) {
-    _addSong(doc, song, i, assets, page, texts, layouts[i]);
-  }
+  addSongPages(doc, songs, layouts, assets, page, texts);
   final bytes = await doc.save();
   return (
     bytes: bytes,
     layouts: layouts,
     pages: doc.document.pdfPageList.pages.length,
   );
+}
+
+/// The layout of each of [songs] on [setup] (see [songsPdf]).
+Future<List<SongPdfLayout>> songPdfLayouts(
+  List<SongPdfSong> songs,
+  PdfAssets assets,
+  PdfPageSetup setup,
+  SongPdfTexts texts,
+) async => [for (final song in songs) await _fit(song, assets, setup, texts)];
+
+/// Adds [songs] in their [layouts] to [doc], each starting on a new page
+/// (see [songsPdf]); returns the number of the first page of each song in
+/// [doc].
+List<int> addSongPages(
+  pw.Document doc,
+  List<SongPdfSong> songs,
+  List<SongPdfLayout> layouts,
+  PdfAssets assets,
+  PdfPageSetup setup,
+  SongPdfTexts texts,
+) {
+  final firstPages = <int>[];
+  for (final (i, song) in songs.indexed) {
+    firstPages.add(doc.document.pdfPageList.pages.length + 1);
+    _addSong(doc, song, i, assets, setup, texts, layouts[i]);
+  }
+  return firstPages;
 }
 
 pw.Document _document(PdfAssets assets, String? title) =>

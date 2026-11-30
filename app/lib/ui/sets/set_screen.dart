@@ -32,8 +32,8 @@ import '../widgets/export_file.dart';
 import '../widgets/key_picker.dart';
 import '../widgets/sequence_dialog.dart';
 import 'set_list_pdf.dart';
-import '../pdf/page_setup.dart';
 import '../pdf/pdf_branding.dart';
+import '../pdf/song_pdf_export.dart';
 import '../widgets/app_shortcuts.dart';
 import 'set_archive_dialogs.dart';
 import 'lineup_dialog.dart';
@@ -89,7 +89,7 @@ class _SetScreenState extends ConsumerState<SetScreen> {
     context,
     ref,
     set,
-    exportPdf: (setup) => _exportSetListPdf(set, setup),
+    exportPdf: (options) => _exportSetListPdf(set, options),
   );
 
   /// The set list: one row per song with title, key and sequence.
@@ -118,12 +118,26 @@ class _SetScreenState extends ConsumerState<SetScreen> {
     );
   }
 
-  /// Printable set list as PDF (ADR-0013) on the page of [setup], with the
-  /// setDING footer and a QR code to the set (ADR-0074 §4, §10).
-  Future<void> _exportSetListPdf(SetlistEntry set, PdfPageSetup setup) async {
+  /// Printable set list as PDF (ADR-0013) on the chosen page, with the
+  /// setDING footer and a QR code to the set (ADR-0074 §4, §10) and, if
+  /// chosen, the song sheets after it (§7).
+  Future<void> _exportSetListPdf(
+    SetlistEntry set,
+    SetListPdfOptions options,
+  ) async {
     final l10n = AppLocalizations.of(context);
     final list = await _setList(set);
     if (list == null || !mounted) return;
+    var sources = const <(int, SongPdfSource)>[];
+    if (options.attachSongs) {
+      sources = setListSongSources(
+        await _repo.getItems(set.id),
+        arrangements: await ref
+            .read(arrangementRepositoryProvider)
+            .forBand(set.bandId),
+      );
+      if (!mounted) return;
+    }
     final footer = PdfFooterTexts(
       madeWith: l10n.pdfMadeWith,
       left: l10n.pdfAsOf(formatGigDate(context, DateTime.now())),
@@ -145,9 +159,22 @@ class _SetScreenState extends ConsumerState<SetScreen> {
       build: () async => (await setListPdf(
         list,
         await PdfAssets.load(),
-        setup: setup,
+        setup: options.setup,
         footer: footer,
         qr: qr,
+        songs: !options.attachSongs
+            ? null
+            : SetListSongs(
+                [
+                  for (final (i, song) in (await prepareSongPdfs(ref, l10n, [
+                    for (final (_, s) in sources) s,
+                  ], withAdjustments: options.withAdjustments)).indexed)
+                    (sources[i].$1, song),
+                ],
+                orientation: options.songOrientation,
+                texts: songPdfTexts(l10n),
+                pageLabel: l10n.pdfPageRef,
+              ),
       )).bytes,
     );
   }

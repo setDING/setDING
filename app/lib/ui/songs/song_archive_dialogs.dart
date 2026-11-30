@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 
-import 'package:chordpro/chordpro.dart' show DelegateType;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -154,13 +153,7 @@ Future<void> _exportSongPdf(
       ),
       await PdfAssets.load(),
       setup: setup,
-      texts: SongPdfTexts(
-        madeWith: l10n.pdfMadeWith,
-        delegatePlaceholder: (type) => l10n.pdfNotationPlaceholder(
-          type == DelegateType.abc ? 'ABC' : 'LilyPond',
-        ),
-        imagePlaceholder: l10n.pdfImageMissing,
-      ),
+      texts: songPdfTexts(l10n),
     )).bytes,
   );
 }
