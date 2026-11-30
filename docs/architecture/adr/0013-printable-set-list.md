@@ -90,6 +90,10 @@ Constraints:
   size (A4, A5, Letter; A4 by default) and the orientation; the set list is in
   **landscape by default**. Replaces the fixed A4 portrait of §4 and resolves the
   open points on the paper size and on export options for the page.
+- 2026-11-30: Owner decision (ADR-0074 §10, #1363): a setDING footer on every page
+  (export date, setDING mark and *Made with setDING · setding.app*, page number
+  *n / m*, replacing the page number of §3) and a QR code with the set's share link
+  (ADR-0065) bottom right.
 
 ## Open points
 

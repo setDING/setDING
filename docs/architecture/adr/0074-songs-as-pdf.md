@@ -62,15 +62,15 @@ Constraints and forces:
    dialog lets people choose the **paper size** (A4, A5, Letter; **A4 by default**)
    and the **orientation** of every PDF it makes, also of the set list PDF of
    ADR-0013. Defaults: the **set list in landscape**, **songs in portrait**. When
-   the songs are attached to the set list (§6), the set list and the songs each
+   the songs are attached to the set list (§8), the set list and the songs each
    have their own orientation in the same file (one paper size). The last choice
    is remembered on the device per kind (set list, songs). Layouts follow the page:
    the set list fits its font to the page width and height, songs choose one or two
    columns from the page.
 5. **Layout:** black on white. A header with title, artist, key for
    the set, tempo, time and sequence; the body in one or two columns (two when the
-   song then fits on one page, as in live mode's fit); page numbers *title · n/m*
-   on songs longer than a page. Sections keep their styles (ADR-0033) in greyscale.
+   song then fits on one page, as in live mode's fit); the title repeated
+   at the top of further pages; page numbers in the footer (§10). Sections keep their styles (ADR-0033) in greyscale.
 6. **Song export:** a new format **Song as PDF** in the *Export …* dialog of one or
    several songs; several songs become one PDF, one song per new page, with PDF
    bookmarks (outline) per song.
@@ -86,6 +86,27 @@ Constraints and forces:
 9. **Not in the first version:** ABC and LilyPond notation print as a placeholder
    line naming the notation (the rendered image follows later); chord diagrams are
    printed; `{image}` images are printed.
+10. **setDING footer and QR code** (owner decision, 2026-11-30): a small advert for
+    setDING on every PDF export, always printed, no switch.
+    - **Footer on every page**, because song sheets are passed on one by one:
+      a hairline above one line of about 7–8 pt in grey, inside the page margin
+      (about 5 mm). In the middle the setDING mark (`app/branding/mark.svg`, the
+      bell in front of the set list, single-coloured, about as high as the text)
+      and *Made with setDING · setding.app* in the exporting person's UI language,
+      `setding.app` as a link annotation. On the right the page number *n / m*. On
+      the left the song's copyright line (`{copyright}`, CCLI number) on song
+      pages, the export date on set list pages. No brand colours (black on white,
+      grey on paper).
+    - **QR code on the set list page**, about 15 mm, bottom right above the footer,
+      labelled *Open the set in setDING*. It holds the set's **share link** of
+      ADR-0065 (`<SETDING_WEB_URL>/sets/<id>`, the server's own URL on self-hosted
+      servers): band members scan the printed set list and the set opens in the app
+      (App Link / Universal Link) or the web client; the link holds the ID only and
+      grants nothing (#632). Sets of the local library have no share link; their
+      QR code points to `https://setding.app`. No QR code on song pages.
+    - The **web client's sign-in page** shows people who arrive through a set or
+      song link a short hint *What is setDING?* with a link to the website, so the
+      QR code also introduces setDING to guests without an account.
 
 ## Alternatives considered
 
@@ -107,13 +128,25 @@ Constraints and forces:
   of `app/lib/ui/render/` with its own tests.
 - Combining attachments relies on `pdfrx`'s document editing; its behaviour on web
   (PDFium as WebAssembly) must be checked.
+- Every exported PDF carries the setDING footer; the set list carries a QR code
+  that only works for people with access to the set.
 - The website (both languages) gets a section on song and set PDFs with screenshots
   of the export dialog and a rendered page.
 
 ## Decision log
 
 - 2026-11-30: Proposed (#1358), after the owner asked for the songs of a set as an
-  attached PDF and suggested a song-level export first.
+  attached PDF and suggested a song-level export first. Implementation issues: song
+  PDF #1359, set list with songs #1360, sheet music #1361.
+- 2026-11-30: Owner decision: paper size and orientation are chosen in the export
+  of every PDF, A4 by default, the set list in landscape and songs in portrait by
+  default (§4); this resolves the open point on the paper size. Implementation for
+  the existing set list PDF: #1363.
+- 2026-11-30: Owner decision: a setDING footer on every page of every PDF export,
+  always printed, and a QR code with the set's share link on the set list page
+  (§10); a hint on the web client's sign-in page for people arriving through a link.
+  Implementation: footer and QR code on the set list PDF #1363, footer on songs
+  #1359, sign-in hint #1364.
 
 ## Open points
 
