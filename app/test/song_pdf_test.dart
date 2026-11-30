@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:chordpro/chordpro.dart' show DelegateType;
+import 'package:chordpro/chordpro.dart' show DelegateType, SectionRole;
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
@@ -157,6 +157,15 @@ void main() {
       expect(own.blocks.first.text, 'Watch the drums');
       expect(prepared(song).blocks.first.text, isNull);
     });
+  });
+
+  test('one section style for everyone: no background, a bar at the '
+      'chorus only (ADR-0074 §5)', () {
+    for (final role in SectionRole.values) {
+      final style = pdfSectionStyle(role);
+      expect(style.tint, isFalse, reason: role.name);
+      expect(style.bar, role == SectionRole.chorus, reason: role.name);
+    }
   });
 
   group('PDF', () {

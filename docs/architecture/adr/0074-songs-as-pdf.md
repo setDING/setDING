@@ -74,7 +74,10 @@ Constraints and forces:
    song then fits on one page, as in live mode's fit); the font size fitted like live
    mode, the largest size up to about 14 pt at which the song fits on one page, never
    below about 9 pt, longer songs continuing on further pages; the title repeated
-   at the top of further pages; page numbers in the footer (§10). Sections keep their styles (ADR-0033) in greyscale.
+   at the top of further pages; page numbers in the footer (§10). Every PDF uses the same
+   section style, the classic one: no background, a vertical bar at the chorus only;
+   the exporting person's song display (ADR-0033) does not apply (owner decision,
+   2026-11-30, replacing "sections keep their styles in greyscale").
 6. **Song export:** a new format **Song as PDF** in the *Export …* dialog of one or
    several songs; several songs become one PDF, one song per new page, with PDF
    bookmarks (outline) per song.
@@ -200,6 +203,10 @@ Constraints and forces:
 - 2026-11-30: Implemented in #1364: the web client's sign-in for a visitor who
   opened a set or song link (`next` parameter) shows *What is setDING?* with a link
   to the website; the sign-in follows the browser's language.
+- 2026-11-30: Owner decision after testing 0.25.0-beta.1: song PDFs no longer follow
+  the exporting person's song display; every PDF uses the classic section style (no
+  background, a bar at the chorus only), so it looks the same whoever exports it
+  (§5, #1375).
 
 ## Open points
 
