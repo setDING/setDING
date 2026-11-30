@@ -216,6 +216,27 @@ void main() {
     await app.dispose(tester);
   });
 
+  // Regression test for #1379: a chord over a space pushed the next word
+  // behind the whole chord; the word starts behind its root instead.
+  testWidgets('a word after a chord over a space starts behind the root', (
+    tester,
+  ) async {
+    final app = await pumpSong(tester, '[Am7b5] Es [G]isch\n[Am7b5]Wer');
+    final chord = tester.getRect(find.text('Am7b5').first);
+    final word = tester.getRect(find.text('Es ', findRichText: true));
+    expect(word.left, greaterThan(chord.left));
+    // The rest of the chord hangs over the word.
+    expect(word.left, lessThan(chord.left + chord.width / 2));
+    // The next chord still stays clear of the whole chord.
+    expect(tester.getRect(find.text('G')).left, greaterThan(chord.right));
+    // A chord directly on a word stays over its start.
+    expect(
+      tester.getRect(find.text('Wer', findRichText: true)).left,
+      tester.getRect(find.text('Am7b5').last).left,
+    );
+    await app.dispose(tester);
+  });
+
   testWidgets('chord style without superscript is plain text', (tester) async {
     final app = await pumpSong(
       tester,

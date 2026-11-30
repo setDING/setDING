@@ -264,6 +264,13 @@ BlockMetrics _measure(
                     ],
                   ),
                 );
+          if (p.root != null) {
+            // The word starts behind the root of the chord (#1379).
+            w += math.max(
+              width(p.root!, applyMarkupStyle(chord, p.chordMarkup)),
+              width(p.leadText, lyric),
+            );
+          }
           for (final r in p.runs) {
             final size = applyMarkupStyle(lyric, r.style).fontSize ?? f;
             tallestLyric = math.max(tallestLyric, size * lh / f);
