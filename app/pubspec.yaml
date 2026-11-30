@@ -1,7 +1,7 @@
 name: setding
 description: "setDING – chords and sets for bands on stage."
 publish_to: 'none'
-version: 0.25.0-beta.2
+version: 0.25.0-beta.3
 
 environment:
   sdk: ^3.14.0
@@ -71,6 +71,11 @@ dev_dependencies:
   sqlite3: ^3.9.2
   # Generates the native splash screens (make branding, docs/development/branding.md).
   flutter_native_splash: ^2.4.8
+
+dependency_overrides:
+  # The SBOM of the release build refuses 1.3.8 until pub.dev reports its
+  # licence (#1391). Pinned until then; release the pin afterwards.
+  vector_graphics_compiler: 1.3.7
 
 flutter:
   generate: true
