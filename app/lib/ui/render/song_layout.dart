@@ -83,6 +83,38 @@ class BlockMetrics {
   }
 }
 
+/// Height in pixels of [diagrams] wrapped in rows in a column of
+/// [available] pixels at [fontSize], as the Wrap of song_view.dart lays
+/// them out.
+double diagramRowsHeight(
+  List<DiagramData> diagrams,
+  double fontSize,
+  double available,
+) {
+  // Wrap's tolerance for rounding errors.
+  const tolerance = 1e-10;
+  final spacing = diagramSpacing * fontSize;
+  var height = 0.0;
+  var rows = 0;
+  var x = 0.0;
+  var rowHeight = 0.0;
+  for (final d in diagrams) {
+    final w = d.widthUnits * fontSize;
+    final h = d.heightUnits * fontSize;
+    if (rows > 0 && x + spacing + w <= available + tolerance) {
+      x += spacing + w;
+      rowHeight = math.max(rowHeight, h);
+    } else {
+      height += rowHeight;
+      rows++;
+      x = w;
+      rowHeight = h;
+    }
+  }
+  height += rowHeight;
+  return rows == 0 ? 0 : height + (rows - 1) * diagramRunSpacing * fontSize;
+}
+
 /// Number of [measureBlocks] calls, for tests of the render caches.
 int debugMeasureBlocksCalls = 0;
 
@@ -168,24 +200,13 @@ BlockMetrics _measure(
 
   final diagrams = block.diagrams;
   if (diagrams != null) {
-    // Diagrams wrap in rows; modelled as one wrapping "line".
-    final tallest = diagrams.fold<double>(
-      0,
-      (h, d) => math.max(h, d.heightUnits),
-    );
+    // Diagrams wrap in rows exactly like the Wrap of song_view.dart: the
+    // spacing only between diagrams, each row as high as its tallest.
     return BlockMetrics(
-      fixedHeight: SongSpacing.diagramsBlockGap - diagramRunSpacing,
-      wrapping: [
-        (
-          width: diagrams.fold<double>(
-            0,
-            (w, d) => w + d.widthUnits + diagramSpacing,
-          ),
-          lineHeight: tallest + diagramRunSpacing,
-          padding: 0,
-        ),
-      ],
+      fixedHeight: SongSpacing.diagramsBlockGap,
+      wrapping: const [],
       minWidth: diagrams.fold<double>(0, (w, d) => math.max(w, d.widthUnits)),
+      custom: [(f, available) => diagramRowsHeight(diagrams, f, available)],
     );
   }
 
