@@ -1745,5 +1745,20 @@
   "reportRefusalNotAllowed": "nessuna autorizzazione a segnalare errori",
   "reportRefusalTooLarge": "lo screenshot è troppo grande per il server",
   "reportSendAgain": "Invia di nuovo",
-  "reportSentAgainMessage": "La segnalazione viene inviata di nuovo"
+  "reportSentAgainMessage": "La segnalazione viene inviata di nuovo",
+  "pdfPageSetup": "Pagina",
+  "pdfPaperLetter": "US Letter",
+  "pdfPortrait": "Verticale",
+  "pdfLandscape": "Orizzontale",
+  "pdfMadeWith": "Creato con setDING",
+  "pdfAsOf": "Aggiornato al {date}",
+  "@pdfAsOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfQrOpenSet": "Apri il set in setDING",
+  "pdfQrWebsite": "Scopri setDING"
 }

@@ -8,6 +8,8 @@ sidebar:
 import { Image } from 'astro:assets';
 import menu from '../../../../../docs/screenshots/set_menu_de.png';
 import pdfExported from '../../../../../docs/screenshots/set_pdf_exported_de.png';
+import exportPdf from '../../../../../docs/screenshots/set_export_pdf_de.png';
+import pdfPage from '../../../../../docs/screenshots/set_list_pdf_page_de.png';
 import exportDialog from '../../../../../docs/screenshots/set_export_de.png';
 import importDialog from '../../../../../docs/screenshots/set_import_de.png';
 import newSetImport from '../../../../../docs/screenshots/new_set_import_de.png';
@@ -76,13 +78,30 @@ Neuladen offen.
 
 Im Menü ⋮ des Sets öffnet **Exportieren …** den Export-Dialog. Das Format
 **Set-Liste als PDF** erstellt eine
-A4-Seite in grosser Schrift: Name, Datum und Ort des Sets, dann jeder Song mit
+Seite in grosser Schrift: Name, Datum und Ort des Sets, dann jeder Song mit
 Nummer, Tonart und Songablauf, so wie die Band ihn in diesem Set spielt. Jeder
 Hinweis – Pause, Ansage, Zugabe und so weiter – ist eine Trennlinie mit seinem Text
 in der Mitte; so siehst du die Blöcke des Auftritts auf einen Blick. Speichere die Datei und drucke oder teile sie mit dem
 PDF-Betrachter deines Geräts – zum Beispiel für das Mischpult oder die Bühnenkante.
 
 <Image src={menu} alt="Das Menü ⋮ eines Sets mit dem Eintrag Exportieren …" />
+
+Unter **Seite** wählst du das Papierformat – **A4**, **A5** oder **US Letter** – und
+die Ausrichtung. Standard ist A4 im **Querformat**: Die Songs stehen dann in zwei
+Spalten nebeneinander, so passt auch ein langes Set gross auf eine Seite. Im
+**Hochformat** stehen sie untereinander. Die Schrift wird so gross, wie es die Seite
+erlaubt; ein sehr langes Set geht auf weiteren Seiten weiter. setDING merkt sich
+deine Wahl auf diesem Gerät.
+
+<Image src={exportPdf} alt="Der Export-Dialog mit dem Format Set-Liste als PDF und unter Seite der Wahl zwischen A4, A5 und US Letter sowie Hochformat und Querformat" />
+
+Unten auf jeder Seite steht klein, wann die Liste erstellt wurde, «Erstellt mit
+setDING · setding.app» und die Seitenzahl. Unten rechts auf der Set-Liste führt ein
+**QR-Code** zum Set: Wer in der Band ist, scannt ihn mit dem Handy, und das Set öffnet
+sich in setDING – wie beim Link oben, ohne Rechte für andere. Bei Sets der lokalen
+Bibliothek führt der QR-Code zur Website von setDING.
+
+<Image src={pdfPage} alt="Eine Set-Liste als PDF im Querformat: zwölf Songs in zwei Spalten mit Tonart und Ablauf, Trennlinien für Pause und Zugabe, unten rechts ein QR-Code «Set in setDING öffnen» und die Fusszeile mit Datum, «Erstellt mit setDING · setding.app» und Seitenzahl" />
 
 Sobald die Datei gespeichert ist, bietet die Meldung unten einige Sekunden lang
 **Öffnen** an: Damit öffnet sich das PDF sofort in der Standard-App deines Geräts für

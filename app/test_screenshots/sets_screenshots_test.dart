@@ -18,6 +18,11 @@ import 'package:setding/ui/sets/set_screen.dart';
 import 'package:setding/ui/sets/sets_screen.dart';
 import 'package:setding/ui/songs/import_dialog.dart';
 import 'package:setding/ui/widgets/logo.dart';
+import 'package:setding/l10n/generated/app_localizations.dart';
+import 'package:setding/ui/pdf/pdf_branding.dart';
+import 'package:setding/ui/sets/set_list.dart';
+import 'package:setding/ui/sets/set_list_pdf.dart';
+import 'package:pdfrx/pdfrx.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -331,10 +336,13 @@ void main() {
         await tester.pumpAndSettle();
       }
 
+      // The set list PDF with its paper size and orientation (ADR-0074 §4).
       // After the PDF export, the message offers "Open" (#721).
       await openSetMenu();
       await tester.tap(find.byKey(const Key('set-export-menu')));
       await tester.pumpAndSettle();
+      expect(find.byKey(const Key('pdf-paper')), findsOneWidget);
+      await shot(tester, '${lang}_28b_set_export_pdf');
       await tester.tap(find.byKey(const Key('set-export-start')));
       // The PDF is built outside the fake clock (fonts, isolates).
       for (var i = 0; i < 200 && !pdfSaved; i++) {
@@ -577,6 +585,88 @@ void main() {
       expect(find.byIcon(Icons.domain), findsNWidgets(2));
       await shot(tester, '${lang}_43b_band_switcher');
       await app.dispose(tester);
+    });
+  }
+
+  // A page of the set list PDF: two columns in landscape, the setDING footer
+  // and the QR code to the set (ADR-0074 §4, §10).
+  for (final lang in ['de', 'en']) {
+    screenshotTest('set list pdf page $lang', (tester) async {
+      final cache = Directory.systemTemp.createTempSync('setding_pdfrx');
+      addTearDown(() => cache.deleteSync(recursive: true));
+      Pdfrx.cacheDirectoryPath = cache.path;
+      final l10n = lookupAppLocalizations(Locale(lang));
+      final de = lang == 'de';
+      const titles = [
+        ('Morning Light', 'E', 'V1, C, V2, C'),
+        ('Amazing Grace', 'G', 'V1, V2, V3'),
+        ('Blue Horizon', 'Am', 'I, V1, C, V2, C, O'),
+        ('City Lights', 'D', 'V1, PC, C, V2, PC, C, B, C'),
+        ('River Song', 'C', 'V1, C, V2, C, C'),
+        ('Golden Hour', 'F', 'I, V1, V2, C, O'),
+        ('Long Road Home', 'Bb', 'V1, C, V2, C, B, C'),
+        ('Northern Star', 'A', 'V1, V2, C, V3, C'),
+        ('Summer Rain', 'G', 'I, V1, C, V2, C, O'),
+        ('Wildflower', 'D', 'V1, C, V2, C'),
+        ('Last Dance', 'E', 'V1, C, V2, C, C'),
+        ('Goodnight', 'C', 'V1, C'),
+      ];
+      final list = SetList(
+        de ? 'Sommerfest' : 'Summer party',
+        '21.6.2027 · Bern',
+        [
+          for (final (i, (title, key, sequence)) in titles.indexed) ...[
+            SetListSong(i + 1, title, key: key, sequence: sequence),
+            if (i == 5)
+              SetListMarker(
+                de ? 'Pause' : 'Break',
+                icon: MarkerIcons.breakIcon,
+              ),
+          ],
+          SetListMarker(de ? 'Zugabe' : 'Encore', icon: MarkerIcons.breakIcon),
+        ],
+      );
+      final image = (await tester.runAsync(() async {
+        final pdf = await setListPdf(
+          list,
+          await PdfAssets.load(),
+          footer: PdfFooterTexts(
+            madeWith: l10n.pdfMadeWith,
+            left: l10n.pdfAsOf(de ? '30.11.2026' : 'Nov 30, 2026'),
+          ),
+          qr: (
+            link: 'https://app.setding.app/sets/k3x9q2m7p1z8w4t',
+            label: l10n.pdfQrOpenSet,
+          ),
+        );
+        final doc = await PdfDocument.openData(pdf.bytes);
+        final page = doc.pages.first;
+        const width = 1123;
+        final height = (width * page.height / page.width).round();
+        final rendered = await page.render(
+          fullWidth: width.toDouble(),
+          fullHeight: height.toDouble(),
+          backgroundColor: 0xffffffff,
+        );
+        final image = await rendered!.createImage();
+        rendered.dispose();
+        await doc.dispose();
+        return image;
+      }))!;
+      tester.view.physicalSize = Size(image.width + 48, image.height + 48);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        RepaintBoundary(
+          child: Container(
+            color: const Color(0xff8a8f98),
+            alignment: Alignment.center,
+            child: RawImage(image: image),
+          ),
+        ),
+      );
+      await shot(tester, '${lang}_28c_set_list_pdf_page');
+      image.dispose();
     });
   }
 }

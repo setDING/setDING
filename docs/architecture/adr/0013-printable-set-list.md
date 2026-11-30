@@ -94,9 +94,15 @@ Constraints:
   (export date, setDING mark and *Made with setDING · setding.app*, page number
   *n / m*, replacing the page number of §3) and a QR code with the set's share link
   (ADR-0065) bottom right.
+- 2026-11-30: Implemented in #1363: paper size and orientation in the export
+  dialog (remembered on the device), two columns in landscape, the setDING footer
+  and the QR code. The Noto Sans fonts lack ♭ and ♯ (U+266D, U+266F), so these
+  characters in titles or sequences do not print (open point).
 
 ## Open points
 
+- Fonts: add a font with ♭ and ♯ (e.g. Noto Sans Symbols 2 or Noto Music) as a
+  fallback; keys print as `Bb` today, but user text may contain the signs.
 - Options in the export: font size (normal/large), with or without sequence and key,
   one page forced? (Paper size and orientation: decided, ADR-0074 §4.)
 - Native print dialog via `printing`: check whether it can share the PDFium of

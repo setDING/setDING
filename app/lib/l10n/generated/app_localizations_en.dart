@@ -6974,4 +6974,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportSentAgainMessage => 'The report is sent again';
+
+  @override
+  String get pdfPageSetup => 'Page';
+
+  @override
+  String get pdfPaperLetter => 'US Letter';
+
+  @override
+  String get pdfPortrait => 'Portrait';
+
+  @override
+  String get pdfLandscape => 'Landscape';
+
+  @override
+  String get pdfMadeWith => 'Made with setDING';
+
+  @override
+  String pdfAsOf(String date) {
+    return 'As of $date';
+  }
+
+  @override
+  String get pdfQrOpenSet => 'Open the set in setDING';
+
+  @override
+  String get pdfQrWebsite => 'More about setDING';
 }

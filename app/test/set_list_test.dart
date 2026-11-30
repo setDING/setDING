@@ -1,4 +1,6 @@
 import 'package:setding/data/marker_icons.dart';
+import 'package:setding/ui/pdf/page_setup.dart';
+import 'package:setding/ui/pdf/pdf_branding.dart';
 import 'package:setding/ui/sets/set_list_pdf.dart';
 import 'package:setding/ui/sets/set_list.dart';
 import 'package:chordpro/chordpro.dart' as cp;
@@ -143,10 +145,24 @@ void main() {
       ],
     ]);
 
+    const portrait = PdfPageSetup();
+
+    /// The page sizes of [bytes] in points, from the pages' `/MediaBox`.
+    List<(int, int)> pageSizes(List<int> bytes) => [
+      for (final m in RegExp(
+        r'/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)\s*\]',
+      ).allMatches(String.fromCharCodes(bytes)))
+        (double.parse(m[1]!).round(), double.parse(m[2]!).round()),
+    ];
+
     testWidgets('fits a typical set on one page in large type', (tester) async {
       final pdf = (await tester.runAsync(() async {
-        final fonts = await SetListFonts.load();
-        return setListPdf(list(12, sequence: 'V1, C, V2, C'), fonts);
+        final fonts = await PdfAssets.load();
+        return setListPdf(
+          list(12, sequence: 'V1, C, V2, C'),
+          fonts,
+          setup: portrait,
+        );
       }))!;
       expect(String.fromCharCodes(pdf.bytes.take(5)), '%PDF-');
       expect(pdf.pages, 1);
@@ -155,8 +171,8 @@ void main() {
 
     testWidgets('shrinks the font for longer sets', (tester) async {
       final pdf = (await tester.runAsync(() async {
-        final fonts = await SetListFonts.load();
-        return setListPdf(list(28), fonts);
+        final fonts = await PdfAssets.load();
+        return setListPdf(list(28), fonts, setup: portrait);
       }))!;
       expect(pdf.pages, 1);
       expect(pdf.fontSize, lessThan(setListMaxFontSize));
@@ -165,11 +181,88 @@ void main() {
 
     testWidgets('continues on more pages at the minimum size', (tester) async {
       final pdf = (await tester.runAsync(() async {
-        final fonts = await SetListFonts.load();
-        return setListPdf(list(80), fonts);
+        final fonts = await PdfAssets.load();
+        return setListPdf(list(80), fonts, setup: portrait);
       }))!;
       expect(pdf.fontSize, setListMinFontSize);
       expect(pdf.pages, greaterThan(1));
+    });
+
+    testWidgets('is landscape A4 by default', (tester) async {
+      final pdf = (await tester.runAsync(() async {
+        return setListPdf(list(12), await PdfAssets.load());
+      }))!;
+      expect(pageSizes(pdf.bytes), [(842, 595)]);
+    });
+
+    testWidgets('uses the chosen paper size and orientation', (tester) async {
+      final sizes = (await tester.runAsync(() async {
+        final assets = await PdfAssets.load();
+        return {
+          for (final paper in PaperSize.values)
+            for (final orientation in PaperOrientation.values)
+              (paper, orientation): pageSizes(
+                (await setListPdf(
+                  list(5),
+                  assets,
+                  setup: PdfPageSetup(paper: paper, orientation: orientation),
+                )).bytes,
+              ).single,
+        };
+      }))!;
+      expect(sizes, {
+        (PaperSize.a4, PaperOrientation.portrait): (595, 842),
+        (PaperSize.a4, PaperOrientation.landscape): (842, 595),
+        (PaperSize.a5, PaperOrientation.portrait): (420, 595),
+        (PaperSize.a5, PaperOrientation.landscape): (595, 420),
+        (PaperSize.letter, PaperOrientation.portrait): (612, 792),
+        (PaperSize.letter, PaperOrientation.landscape): (792, 612),
+      });
+    });
+
+    testWidgets('fills two columns in landscape', (tester) async {
+      final pdf = (await tester.runAsync(() async {
+        return setListPdf(
+          list(20, sequence: 'V1, C, V2, C'),
+          await PdfAssets.load(),
+        );
+      }))!;
+      expect(pdf.columns, 2);
+      expect(pdf.pages, 1);
+      expect(pdf.fontSize, greaterThan(setListMinFontSize));
+    });
+
+    testWidgets('continues a long landscape set in one column', (tester) async {
+      final pdf = (await tester.runAsync(() async {
+        return setListPdf(list(80), await PdfAssets.load());
+      }))!;
+      expect(pdf.columns, 1);
+      expect(pdf.fontSize, setListMinFontSize);
+      expect(pdf.pages, greaterThan(1));
+      expect(pageSizes(pdf.bytes).toSet(), {(842, 595)});
+    });
+
+    testWidgets('links the footer to the website and the QR code to the set', (
+      tester,
+    ) async {
+      const link = 'https://app.setding.app/sets/abc123def456ghi';
+      final (withQr, without) = (await tester.runAsync(() async {
+        final assets = await PdfAssets.load();
+        return (
+          await setListPdf(
+            list(5),
+            assets,
+            qr: (link: link, label: 'Open the set in setDING'),
+          ),
+          await setListPdf(list(5), assets),
+        );
+      }))!;
+      final text = String.fromCharCodes(withQr.bytes);
+      expect(text, contains('($setdingWebsite)'));
+      expect(text, contains('($link)'));
+      final plain = String.fromCharCodes(without.bytes);
+      expect(plain, contains('($setdingWebsite)'));
+      expect(plain, isNot(contains(link)));
     });
   });
 }

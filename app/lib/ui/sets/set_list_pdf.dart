@@ -4,52 +4,81 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../../data/marker_icons.dart';
+import '../pdf/page_setup.dart';
+import '../pdf/pdf_branding.dart';
 import 'set_list.dart';
-
-/// Fonts embedded in the PDF (ADR-0013): the standard PDF fonts only cover
-/// Latin-1.
-class SetListFonts {
-  const SetListFonts(this.regular, this.bold);
-
-  final pw.Font regular;
-  final pw.Font bold;
-
-  static Future<SetListFonts> load() async => SetListFonts(
-    pw.Font.ttf(await rootBundle.load('assets/fonts/NotoSans-Regular.ttf')),
-    pw.Font.ttf(await rootBundle.load('assets/fonts/NotoSans-Bold.ttf')),
-  );
-}
 
 /// Largest and smallest font size of the song rows, in points.
 const setListMaxFontSize = 18.0;
 const setListMinFontSize = 12.0;
 
 /// A rendered set list PDF and the font size of its song rows.
-typedef SetListPdf = ({Uint8List bytes, double fontSize, int pages});
+typedef SetListPdf = ({
+  Uint8List bytes,
+  double fontSize,
+  int pages,
+  int columns,
+});
 
-/// Printable set list (ADR-0013): A4 portrait, black on white, one row per
-/// song with number, title, key and sequence. The font shrinks from
-/// [setListMaxFontSize] down to [setListMinFontSize] so that the set fits on
-/// one page; longer sets continue on further pages with page numbers.
-Future<SetListPdf> setListPdf(SetList list, SetListFonts fonts) async {
+/// The QR code of a set list (ADR-0074 §10): the set's share link, or the
+/// website for a set of the local library, and the label below it.
+typedef SetListQr = ({String link, String label});
+
+/// Printable set list (ADR-0013): black on white on the page of [setup]
+/// (landscape A4 by default, ADR-0074 §4), one row per song with number,
+/// title, key and sequence. The font shrinks from [setListMaxFontSize] down
+/// to [setListMinFontSize] so that the set fits on one page. In landscape
+/// the songs fill two columns side by side; a set too long for two columns
+/// at the smallest size, and a long set in portrait, continue in one column
+/// on further pages. Every page has the setDING [footer], the first page the
+/// [qr] code bottom right (ADR-0074 §10).
+Future<SetListPdf> setListPdf(
+  SetList list,
+  PdfAssets assets, {
+  PdfPageSetup? setup,
+  PdfFooterTexts footer = const PdfFooterTexts(madeWith: 'Made with setDING'),
+  SetListQr? qr,
+}) async {
+  final page = setup ?? PdfKind.setList.defaultSetup;
+  if (page.orientation == PaperOrientation.landscape) {
+    for (var size = setListMaxFontSize; size >= setListMinFontSize; size--) {
+      try {
+        final doc = _build(list, assets, size, page, footer, qr, columns: 2);
+        final bytes = await doc.save();
+        if (doc.document.pdfPageList.pages.length == 1) {
+          return (bytes: bytes, fontSize: size, pages: 1, columns: 2);
+        }
+      } on PdfException {
+        // The two columns are taller than the page: try a smaller size.
+      }
+    }
+  }
   for (var size = setListMaxFontSize; ; size--) {
-    final doc = _build(list, fonts, size);
+    final doc = _build(list, assets, size, page, footer, qr, columns: 1);
     final bytes = await doc.save();
     final pages = doc.document.pdfPageList.pages.length;
     if (pages == 1 || size <= setListMinFontSize) {
-      return (bytes: bytes, fontSize: size, pages: pages);
+      return (bytes: bytes, fontSize: size, pages: pages, columns: 1);
     }
   }
 }
 
-const _muted = PdfColor.fromInt(0xff555555);
-const _line = PdfColor.fromInt(0xffbbbbbb);
+const _muted = pdfMuted;
+const _line = pdfLine;
 
-pw.Document _build(SetList list, SetListFonts fonts, double size) {
+pw.Document _build(
+  SetList list,
+  PdfAssets assets,
+  double size,
+  PdfPageSetup setup,
+  PdfFooterTexts footer,
+  SetListQr? qr, {
+  required int columns,
+}) {
   final doc = pw.Document(
     title: list.name,
     creator: 'setDING',
-    theme: pw.ThemeData.withFont(base: fonts.regular, bold: fonts.bold),
+    theme: pw.ThemeData.withFont(base: assets.regular, bold: assets.bold),
   );
   final regular = pw.TextStyle(fontSize: size);
   final bold = pw.TextStyle(fontSize: size, fontWeight: pw.FontWeight.bold);
@@ -113,43 +142,74 @@ pw.Document _build(SetList list, SetListFonts fonts, double size) {
   );
 
   // Consecutive songs form one table; markers sit between the tables.
-  final body = <pw.Widget>[];
-  var songs = <SetListSong>[];
-  void flush() {
-    if (songs.isNotEmpty) body.add(songTable(songs));
-    songs = [];
+  List<pw.Widget> rows(Iterable<SetListRow> rows) {
+    final body = <pw.Widget>[];
+    var songs = <SetListSong>[];
+    void flush() {
+      if (songs.isNotEmpty) body.add(songTable(songs));
+      songs = [];
+    }
+
+    for (final row in rows) {
+      switch (row) {
+        case SetListSong():
+          songs.add(row);
+        case SetListMarker():
+          flush();
+          body.add(marker(row));
+      }
+    }
+    flush();
+    return body;
   }
 
-  for (final row in list.rows) {
-    switch (row) {
-      case SetListSong():
-        songs.add(row);
-      case SetListMarker():
-        flush();
-        body.add(marker(row));
-    }
-  }
-  flush();
+  // Two columns (landscape): the first half of the rows on the left, the
+  // rest on the right, on one page.
+  final half = (list.rows.length + 1) ~/ 2;
+  final body = columns == 1
+      ? rows(list.rows)
+      : [
+          pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Expanded(
+                child: pw.Column(children: rows(list.rows.take(half))),
+              ),
+              pw.SizedBox(width: size * 1.5),
+              pw.Expanded(
+                child: pw.Column(children: rows(list.rows.skip(half))),
+              ),
+            ],
+          ),
+        ];
 
   doc.addPage(
     pw.MultiPage(
-      pageFormat: PdfPageFormat.a4,
-      margin: const pw.EdgeInsets.all(15 * PdfPageFormat.mm),
+      pageFormat: setup.format,
+      // The footer sits in the lower margin (ADR-0074 §10).
+      margin: const pw.EdgeInsets.fromLTRB(
+        15 * PdfPageFormat.mm,
+        15 * PdfPageFormat.mm,
+        15 * PdfPageFormat.mm,
+        8 * PdfPageFormat.mm,
+      ),
       header: (context) => context.pageNumber > 1
           ? pw.Padding(
               padding: pw.EdgeInsets.only(bottom: size * 0.5),
               child: pw.Text(list.name, style: muted),
             )
           : pw.SizedBox(),
-      footer: (context) => context.pagesCount > 1
-          ? pw.Align(
-              alignment: pw.Alignment.centerRight,
-              child: pw.Text(
-                '${context.pageNumber} / ${context.pagesCount}',
-                style: muted,
-              ),
-            )
-          : pw.SizedBox(),
+      footer: (context) => pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.end,
+        children: [
+          if (qr != null && context.pageNumber == 1)
+            pw.Padding(
+              padding: const pw.EdgeInsets.only(top: 6, bottom: 4),
+              child: pdfQrCode(qr.link, qr.label),
+            ),
+          pdfFooter(context, assets, footer),
+        ],
+      ),
       build: (context) => [
         pw.Text(
           list.name,
