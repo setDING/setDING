@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:setding/data/marker_icons.dart';
 import 'package:setding/ui/pdf/page_setup.dart';
 import 'package:setding/ui/pdf/pdf_branding.dart';
@@ -263,6 +265,30 @@ void main() {
       final plain = String.fromCharCodes(without.bytes);
       expect(plain, contains('($setdingWebsite)'));
       expect(plain, isNot(contains(link)));
+    });
+
+    testWidgets('prints ♭, ♮ and ♯ with the fallback font (#1366)', (
+      tester,
+    ) async {
+      final missing = <String>[];
+      final pdf = (await tester.runAsync(
+        () => runZoned(
+          () async => setListPdf(
+            SetList('B♭ night ♯1', 'F♯ · E♭ · G♮', [
+              const SetListSong(1, 'Song in B♭', key: 'B♭', sequence: 'V1 ♯'),
+              const SetListMarker('♭ break ♯', icon: MarkerIcons.breakIcon),
+            ]),
+            await PdfAssets.load(),
+          ),
+          zoneSpecification: ZoneSpecification(
+            print: (self, parent, zone, line) {
+              if (line.contains('Unable to find a font')) missing.add(line);
+            },
+          ),
+        ),
+      ))!;
+      expect(missing, isEmpty);
+      expect(String.fromCharCodes(pdf.bytes), contains('NotoMusic'));
     });
   });
 }

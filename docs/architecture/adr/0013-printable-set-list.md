@@ -98,11 +98,13 @@ Constraints:
   dialog (remembered on the device), two columns in landscape, the setDING footer
   and the QR code. The Noto Sans fonts lack ♭ and ♯ (U+266D, U+266F), so these
   characters in titles or sequences do not print (open point).
+- 2026-11-30: Fixed in #1366: Noto Music (SIL OFL 1.1) cut down to ♭ ♮ ♯ 𝄪 𝄫,
+  with the line metrics of Noto Sans so rows keep their height, is the fallback
+  font of every PDF export (`app/assets/fonts/NotoMusic-Accidentals.ttf`, built by
+  `tool/pdf_accidentals_font.py`).
 
 ## Open points
 
-- Fonts: add a font with ♭ and ♯ (e.g. Noto Sans Symbols 2 or Noto Music) as a
-  fallback; keys print as `Bb` today, but user text may contain the signs.
 - Options in the export: font size (normal/large), with or without sequence and key,
   one page forced? (Paper size and orientation: decided, ADR-0074 §4.)
 - Native print dialog via `printing`: check whether it can share the PDFium of
