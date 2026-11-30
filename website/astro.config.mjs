@@ -42,6 +42,11 @@ export default defineConfig({
           items: [{ autogenerate: { directory: 'start' } }],
         },
         {
+          label: 'Songs',
+          translations: { en: 'Songs' },
+          items: [{ autogenerate: { directory: 'songs' } }],
+        },
+        {
           label: 'Sets',
           translations: { en: 'Sets' },
           items: [{ autogenerate: { directory: 'sets' } }],
@@ -50,11 +55,6 @@ export default defineConfig({
           label: 'Live-Modus',
           translations: { en: 'Live mode' },
           items: [{ autogenerate: { directory: 'live' } }],
-        },
-        {
-          label: 'Songs',
-          translations: { en: 'Songs' },
-          items: [{ autogenerate: { directory: 'songs' } }],
         },
         {
           label: 'Bands und Rollen',

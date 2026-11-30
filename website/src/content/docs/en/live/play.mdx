@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import { Image } from 'astro:assets';
+import readiness from '../../../../../../docs/screenshots/overview_readiness.png';
 import live from '../../../../../../docs/screenshots/live.png';
 import pageTurner from '../../../../../../docs/screenshots/settings_page_turner.png';
 import pageTurnerOffer from '../../../../../../docs/screenshots/page_turner_offer.png';
@@ -50,7 +51,7 @@ further setup. One press turns exactly once, even if you hold the pedal down.
 
 Switch on **I use a page turner** under **Settings › Screen & live mode**;
 then you can **pair** your pedal under **Page turner**: tap **Pair** and press the pedal. setDING remembers the device, and
-[Ready to play](/en/start/overview/#ready-to-play) on the overview then shows
+[Ready to play](/en/live/play/#ready-to-play) on the overview then shows
 before the gig whether your pedal is connected. Use **⋮** to pair it again or
 forget it.
 
@@ -116,6 +117,32 @@ Changes that arrive from the server during the gig are applied only when you lea
 live mode, so nothing changes unexpectedly on stage.
 
 Every band member turns the pages on their own device; the devices are not linked.
+
+## Ready to play
+
+**Ready to play** on the overview shows whether this device is ready for the next gig. When
+everything is fine, it only says **All set**. Whatever you should fix before the
+gig is always shown, marked in orange. **Show details** shows every point:
+
+<Image src={readiness} alt="Ready to play with details: musician, MIDI keyboard not connected, next set available offline and the page turner" />
+
+- **Musician:** your instrument and your name.
+- **MIDI:** only for keyboard players with MIDI program changes on: whether your
+  keyboard is connected and which profile applies.
+- **Next set offline:** whether all songs and PDFs of the next gig are on this
+  device.
+- **Sync:** when this device last synced and whether changes have not reached
+  the server yet (only when signed in).
+- **Page turner** (only when you use one): when it was last used and whether it turns full or half
+  pages. Press the pedal on the overview: if it works, it says **Page turner
+  responds**. That way you test it before the gig without opening a set. Once you
+  [paired](/en/live/play/#with-a-foot-pedal) your pedal, the line shows whether
+  it is connected; on Android and Windows without a pairing it says **Page
+  turner not paired**.
+- **Automatic backup:** when the last one was made or why it failed (only when
+  switched on).
+
+Tap a point to go straight to its setting, or to the set for the next set.
 
 ## Tips for the gig
 

@@ -1,6 +1,6 @@
 ---
 title: First steps
-description: How setDING is organized and how to join a band.
+description: How setDING is organized, how to join a band and how a song gets from the library through a set onto the stage.
 sidebar:
   order: 1
 ---
@@ -8,7 +8,10 @@ sidebar:
 import { Image } from 'astro:assets';
 import shortcuts from '../../../../../../docs/screenshots/shortcuts.png';
 import overview from '../../../../../../docs/screenshots/overview.png';
-import readiness from '../../../../../../docs/screenshots/overview_readiness.png';
+import songs from '../../../../../../docs/screenshots/songs.png';
+import editor from '../../../../../../docs/screenshots/editor.png';
+import songPicker from '../../../../../../docs/screenshots/song_picker.png';
+import set from '../../../../../../docs/screenshots/set.png';
 
 ## The terms
 
@@ -45,7 +48,8 @@ When it starts, setDING shows your band's **Overview**:
 <Image src={overview} alt="The overview with the next set, Ready to play, more sets, the newest songs and the songs not played for a while" />
 
 - **Next set:** the next gig, with **Start live** and **Open set**.
-- **Ready to play:** whether this device is ready to play (see below).
+- **Ready to play:** whether this device is ready to play (see
+  [Ready to play](/en/live/play/#ready-to-play)).
 - **More sets:** the next three gigs after it.
 - **To do** and **Recent changes**, when there is something to fix or others
   changed something.
@@ -64,31 +68,66 @@ At the bottom of the screen you switch between **Overview**, **Sets**, **Songs**
 and **Settings**. On a tablet or computer this bar is on the left: the overview,
 the sets and the songs at the top, the **Settings** at the very bottom.
 
-### Ready to play
+## From song to gig
 
-**Ready to play** shows whether this device is ready for the next gig. When
-everything is fine, it only says **All set**. Whatever you should fix before the
-gig is always shown, marked in orange. **Show details** shows every point:
+This is how a song gets on stage. What you do yourself depends on your
+[role](/en/bands/roles/): everyone finds and plays songs, the librarians look after
+them, band leaders and set planners put the sets together.
 
-<Image src={readiness} alt="Ready to play with details: musician, MIDI keyboard not connected, next set available offline and the page turner" />
+### 1. Find songs
 
-- **Musician:** your instrument and your name.
-- **MIDI:** only for keyboard players with MIDI program changes on: whether your
-  keyboard is connected and which profile applies.
-- **Next set offline:** whether all songs and PDFs of the next gig are on this
-  device.
-- **Sync:** when this device last synced and whether changes have not reached
-  the server yet (only when signed in).
-- **Page turner** (only when you use one): when it was last used and whether it turns full or half
-  pages. Press the pedal on the overview: if it works, it says **Page turner
-  responds**. That way you test it before the gig without opening a set. Once you
-  [paired](/en/live/play/#with-a-foot-pedal) your pedal, the line shows whether
-  it is connected; on Android and Windows without a pairing it says **Page
-  turner not paired**.
-- **Automatic backup:** when the last one was made or why it failed (only when
-  switched on).
+**Songs** lists all songs of the organization. **Search songs** finds them by title,
+artist or a line of the lyrics. You can sort by title, artist or key and filter by
+tags, language or when your band last played a song.
 
-Tap a point to go straight to its setting, or to the set for the next set.
+<Image src={songs} alt="The song list with key, artist and icons for attachments and sets" />
+
+Tap a song to open it. You set the key, capo, font size and notes
+[for yourself](/en/songs/personal/), without changing the song for the others.
+More in [Find songs](/en/songs/library/#find-songs).
+
+### 2. Add songs
+
+If a song is missing, create it under **Songs** with **New song**, or bring it in
+from ChordPro files with **Import files**
+([Import ChordPro files](/en/songs/library/#import-chordpro-files)). The built-in
+[ChordPro editor](/en/songs/editor/) helps you write: insert menus for sections and
+chords, [suggestions while you type](/en/songs/editor/#insert-instead-of-typing)
+and a [preview](/en/songs/editor/#text-and-preview) that shows the song the way
+the band sees it. [ChordPro syntax](/en/songs/chordpro/) explains how to write it.
+
+<Image src={editor} alt="The ChordPro editor with insert menus, syntax highlighting and a live preview" />
+
+Librarians, organization admins and band leaders may add songs.
+
+### 3. Plan a set
+
+Under **Sets**, **New set** creates a set with a name, place and date
+([Create a new set](/en/sets/create/#create-a-new-set)). In the set, **Add songs**
+lets you pick the songs: the picker searches and filters like the song list and
+shows when the band last played each song ([Add songs](/en/sets/create/#add-songs)).
+
+<Image src={songPicker} alt="The Select songs picker with the filters Title, Tags and Played, the songs in two columns and two songs selected" />
+
+You change the order by dragging an item by its handle on the right; breaks,
+announcements or the encore go in as [markers](/en/sets/create/). For each song you
+choose the [key and sequence](/en/sets/key-and-sequence/) your band plays, and with
+the [lineup](/en/sets/lineup/) who plays the gig, substitutes included.
+
+<Image src={set} alt="A set with two songs, their keys, and a break" />
+
+Everyone in the band then has the set on their device. You can also
+[share it as a link, print or export it](/en/sets/share/). Band leaders, set
+planners and organization admins may plan sets.
+
+### 4. Play live
+
+Open the set and tap **Live** at the top right, or **Start live** at the next set on
+the overview. [Live mode](/en/live/play/) shows one song after another in full
+screen; you turn pages by tapping, swiping or with a
+[foot pedal](/en/live/play/#with-a-foot-pedal). [Ready to play](/en/live/play/#ready-to-play)
+shows whether your device is ready for the gig. On drums you see
+[tempo, time signature and song sequence](/en/live/beat/) instead of chords.
 
 ## With a keyboard
 

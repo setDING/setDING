@@ -1,6 +1,6 @@
 ---
 title: Screenshots
-description: "What setDING looks like: live mode, sets, lineup, songs and the editor."
+description: "What setDING looks like: live mode, songs, the editor, sets and lineup."
 sidebar:
   order: 3
 ---
@@ -12,7 +12,9 @@ import annotationsLive from '../../../../../../docs/screenshots/annotations_live
 import liveMidi from '../../../../../../docs/screenshots/live_midi.png';
 import set from '../../../../../../docs/screenshots/set.png';
 import setLineup from '../../../../../../docs/screenshots/set_lineup.png';
-import overviewReadiness from '../../../../../../docs/screenshots/overview_readiness.png';
+import songs from '../../../../../../docs/screenshots/songs.png';
+import sets from '../../../../../../docs/screenshots/sets.png';
+import songPicker from '../../../../../../docs/screenshots/song_picker.png';
 import song from '../../../../../../docs/screenshots/song.png';
 import chordViewNashville from '../../../../../../docs/screenshots/chord_view_nashville.png';
 import editor from '../../../../../../docs/screenshots/editor.png';
@@ -45,21 +47,11 @@ This is what setDING looks like. Each heading leads to the page that explains th
 
 <Image src={liveMidi} alt="Live mode with the control bar: the keyboard program icon and, at the bottom right, the icon of the connected keyboard" />
 
-## Sets and band
-
-### [A set](/en/sets/create/)
-
-<Image src={set} alt="A set with two songs, their keys, and a break" />
-
-### [Lineup and substitutes](/en/sets/lineup/)
-
-<Image src={setLineup} alt="A set with the line Lineup: Anna, Beat, Carla (Substitute)" />
-
-### [Ready to play](/en/start/overview/)
-
-<Image src={overviewReadiness} alt="Ready to play with details: musician, MIDI keyboard not connected, next set available offline and the page turner" />
-
 ## Songs
+
+### [The song list](/en/songs/library/#find-songs)
+
+<Image src={songs} alt="The song list with key, artist and icons for attachments and sets" />
 
 ### [Personal adjustments](/en/songs/personal/)
 
@@ -108,3 +100,21 @@ The built-in editor writes ChordPro for you: insert menus, suggestions, a previe
 ### [Checking the ChordPro on save](/en/songs/editor/#save)
 
 <Image src={editorInvalidKey} alt="Check the ChordPro? with line 2: the key directive names no key" />
+
+## Sets and band
+
+### [The list of sets](/en/sets/create/#the-list-of-sets)
+
+<Image src={sets} alt="The list of sets with the next gig beside it" />
+
+### [Picking songs for a set](/en/sets/create/#add-songs)
+
+<Image src={songPicker} alt="The Select songs picker with the filters Title, Tags and Played, the songs in two columns and two songs selected" />
+
+### [A set](/en/sets/create/)
+
+<Image src={set} alt="A set with two songs, their keys, and a break" />
+
+### [Lineup and substitutes](/en/sets/lineup/)
+
+<Image src={setLineup} alt="A set with the line Lineup: Anna, Beat, Carla (Substitute)" />

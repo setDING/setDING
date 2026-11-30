@@ -1,6 +1,6 @@
 ---
 title: Erste Schritte
-description: Wie setDING aufgebaut ist und wie du einer Band beitrittst.
+description: Wie setDING aufgebaut ist, wie du einer Band beitrittst und wie ein Song vom Erfassen über das Set auf die Bühne kommt.
 sidebar:
   order: 1
 ---
@@ -8,7 +8,10 @@ sidebar:
 import { Image } from 'astro:assets';
 import shortcuts from '../../../../../docs/screenshots/shortcuts_de.png';
 import overview from '../../../../../docs/screenshots/overview_de.png';
-import readiness from '../../../../../docs/screenshots/overview_readiness_de.png';
+import songs from '../../../../../docs/screenshots/songs_de.png';
+import editor from '../../../../../docs/screenshots/editor_de.png';
+import songPicker from '../../../../../docs/screenshots/song_picker_de.png';
+import set from '../../../../../docs/screenshots/set_de.png';
 
 ## Die Begriffe
 
@@ -49,7 +52,8 @@ Beim Start zeigt setDING die **Übersicht** deiner Band:
 <Image src={overview} alt="Die Übersicht mit dem nächsten Set, dem Bühnencheck, weiteren Sets, den neuesten Songs und den Songs, die länger nicht gespielt wurden" />
 
 - **Nächstes Set:** der nächste Auftritt mit **Live starten** und **Set öffnen**.
-- **Bühnencheck:** ob dieses Gerät bereit ist zum Spielen (siehe unten).
+- **Bühnencheck:** ob dieses Gerät bereit ist zum Spielen (siehe
+  [Bühnencheck](/live/play/#bühnencheck)).
 - **Weitere Sets:** die nächsten drei Auftritte danach.
 - **Zu erledigen** und **Letzte Änderungen**, wenn es etwas zu tun gibt oder
   andere etwas geändert haben.
@@ -69,33 +73,70 @@ Unten am Bildschirm wechselst du zwischen **Übersicht**, **Sets**, **Songs** un
 **Einstellungen**. Auf einem Tablet oder Computer steht diese Leiste links: oben
 die Übersicht, die Sets und die Songs, ganz unten die **Einstellungen**.
 
-### Bühnencheck
+## Vom Song zum Auftritt
 
-Der **Bühnencheck** zeigt, ob dieses Gerät bereit ist für den nächsten Auftritt.
-Ist alles in Ordnung, steht dort nur **Alles bereit**. Was du vor dem Auftritt
-beheben solltest, steht immer da, orange markiert. **Details anzeigen** zeigt
-alle Punkte:
+So kommt ein Song auf die Bühne. Was du davon selbst machst, hängt von deiner
+[Rolle](/bands/roles/) ab: Alle suchen und spielen Songs, die Bibliothek pflegt
+sie, die Leitung und die Setplanung stellen die Sets zusammen.
 
-<Image src={readiness} alt="Der Bühnencheck mit Details: Musiker, MIDI-Keyboard nicht verbunden, nächstes Set offline verfügbar und der Seitenwender" />
+### 1. Songs finden
 
-- **Musiker:** dein Instrument und dein Name.
-- **MIDI:** nur für Keyboarder mit eingeschalteten MIDI-Programmwechseln: ob dein
-  Keyboard verbunden ist und welches Profil gilt.
-- **Nächstes Set offline:** ob alle Songs und PDFs des nächsten Auftritts auf
-  diesem Gerät sind.
-- **Synchronisation:** wann dieses Gerät zuletzt synchronisiert hat und ob
-  Änderungen noch nicht auf dem Server sind (nur angemeldet).
-- **Seitenwender** (nur wenn du einen verwendest): wann er zuletzt benutzt wurde und ob er ganze oder halbe
-  Seiten blättert. Tritt auf der Übersicht aufs Pedal: Reagiert er, steht dort
-  **Seitenwender reagiert**. So testest du ihn vor dem Auftritt, ohne ein Set zu
-  öffnen. Hast du dein Pedal [zugeordnet](/live/play/#mit-einem-fusspedal),
-  zeigt die Zeile, ob es verbunden ist; unter Android und Windows steht ohne
-  Zuordnung **Seitenwender nicht zugeordnet**.
-- **Automatische Sicherung:** wann die letzte gemacht wurde oder warum sie
-  fehlgeschlagen ist (nur wenn eingeschaltet).
+Unter **Songs** stehen alle Songs der Organisation. **Songs suchen** findet sie
+nach Titel, Interpret oder einer Zeile aus dem Liedtext. Du kannst nach Titel,
+Interpret oder Tonart sortieren und nach Tags, Sprache oder danach filtern, wann
+deine Band einen Song zuletzt gespielt hat.
 
-Tippe auf einen Punkt, um direkt zur passenden Einstellung zu kommen, beim
-nächsten Set zum Set.
+<Image src={songs} alt="Die Songliste mit Tonart, Interpret und Symbolen für Anhänge und Sets" />
+
+Tippe auf einen Song, um ihn zu öffnen. Tonart, Kapodaster, Schriftgrösse und
+Notizen stellst du [für dich selbst](/songs/personal/) ein, ohne den Song für die
+anderen zu ändern. Mehr dazu unter [Songs finden](/songs/library/#songs-finden).
+
+### 2. Songs erfassen
+
+Fehlt ein Song, legst du ihn unter **Songs** mit **Neuer Song** an oder holst ihn
+mit **Dateien importieren** aus ChordPro-Dateien
+([ChordPro-Dateien importieren](/songs/library/#chordpro-dateien-importieren)).
+Der eingebaute [ChordPro-Editor](/songs/editor/) hilft beim Schreiben: Einfügemenüs
+für Abschnitte und Akkorde, [Vorschläge beim Tippen](/songs/editor/#einfügen-statt-tippen)
+und eine [Vorschau](/songs/editor/#text-und-vorschau), die den Song so zeigt, wie
+ihn die Band sieht. Die Schreibweise erklärt [ChordPro-Syntax](/songs/chordpro/).
+
+<Image src={editor} alt="Der ChordPro-Editor mit Einfügemenüs, Syntaxhervorhebung und Live-Vorschau" />
+
+Songs erfassen dürfen die Bibliothek, die Admins der Organisation und die Leitung
+einer Band.
+
+### 3. Ein Set planen
+
+Unter **Sets** legst du mit **Neues Set** ein Set an, mit Name, Ort und Datum
+([Ein neues Set anlegen](/sets/create/#ein-neues-set-anlegen)). Im Set wählst du
+mit **Songs hinzufügen** die Songs aus: Die Auswahl sucht und filtert wie die
+Songliste und zeigt bei jedem Song, wann die Band ihn zuletzt gespielt hat
+([Songs hinzufügen](/sets/create/#songs-hinzufügen)).
+
+<Image src={songPicker} alt="Die Auswahl «Songs auswählen» mit den Filtern Titel, Tags und Gespielt, den Songs in zwei Spalten und zwei ausgewählten Songs" />
+
+Die Reihenfolge änderst du, indem du einen Eintrag am Griff rechts ziehst; Pausen,
+Ansagen oder die Zugabe fügst du als [Hinweise](/sets/create/) ein. Für jeden Song
+legst du fest, in welcher [Tonart und mit welchem Ablauf](/sets/key-and-sequence/)
+deine Band ihn spielt, und mit der [Besetzung](/sets/lineup/), wer den Auftritt
+spielt, auch mit Aushilfen.
+
+<Image src={set} alt="Ein Set mit zwei Songs, ihren Tonarten, und einer Pause" />
+
+Alle in der Band haben das Set danach auf ihrem Gerät. Du kannst es auch
+[per Link teilen, drucken oder exportieren](/sets/share/). Sets planen dürfen die
+Leitung und die Setplanung der Band sowie die Admins der Organisation.
+
+### 4. Live spielen
+
+Öffne das Set und tippe oben rechts auf **Live**, oder auf der Übersicht beim
+nächsten Set auf **Live starten**. Der [Live-Modus](/live/play/) zeigt Song für
+Song im Vollbild; du blätterst per Tippen, Wischen oder
+[Fusspedal](/live/play/#mit-einem-fusspedal). Ob dein Gerät für den Auftritt
+bereit ist, zeigt der [Bühnencheck](/live/play/#bühnencheck). Am Schlagzeug
+siehst du statt Akkorden [Tempo, Taktart und Songablauf](/live/beat/).
 
 ## Mit der Tastatur
 
