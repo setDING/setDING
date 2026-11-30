@@ -115,6 +115,38 @@ double diagramRowsHeight(
   return rows == 0 ? 0 : height + (rows - 1) * diagramRunSpacing * fontSize;
 }
 
+/// Number of lines of [paragraphs] wrapped word by word in [available]
+/// (all in the same unit): a word goes on the next line when its [width]
+/// (without the space after it) does not fit; a word wider than a line
+/// breaks over several lines. Every paragraph has at least one line.
+int wrappedLines(
+  List<List<({double width, double advance})>> paragraphs,
+  double available,
+) {
+  // Text layout rounds; a little tolerance keeps exact fits on one line.
+  const tolerance = 0.01;
+  var lines = 0;
+  for (final words in paragraphs) {
+    lines++;
+    var x = 0.0;
+    for (final w in words) {
+      if (x > 0 && x + w.width > available + tolerance) {
+        lines++;
+        x = 0;
+      }
+      if (x == 0 && w.width > available + tolerance && available > 0) {
+        // A word wider than the line breaks inside it.
+        final extra = (w.width / available).ceil() - 1;
+        lines += extra;
+        x = w.advance - extra * available;
+      } else {
+        x += w.advance;
+      }
+    }
+  }
+  return lines;
+}
+
 /// Number of [measureBlocks] calls, for tests of the render caches.
 int debugMeasureBlocksCalls = 0;
 
@@ -215,19 +247,32 @@ BlockMetrics _measure(
     final noteStyle = styles.lyrics.copyWith(
       fontSize: f * SongSpacing.smallText,
     );
+    // Wrapped word by word like the Text of song_view.dart.
+    final words = [
+      for (final paragraph in block.text!.split('\n'))
+        [
+          for (final m in RegExp(r'\S+\s*').allMatches(paragraph))
+            (
+              width: width(m.group(0)!.trimRight(), noteStyle),
+              advance: width(m.group(0)!, noteStyle),
+            ),
+        ],
+    ];
+    const padding =
+        2 * SongSpacing.notesPadding +
+        SongSpacing.notesIcon +
+        SongSpacing.notesIconGap;
     return BlockMetrics(
       fixedHeight: SongSpacing.blockGap + 2 * SongSpacing.notesPadding,
-      wrapping: [
-        (
-          width: width(block.text!, noteStyle),
-          lineHeight: SongSpacing.smallText * lh,
-          padding:
-              2 * SongSpacing.notesPadding +
-              SongSpacing.notesIcon +
-              SongSpacing.notesIconGap,
-        ),
-      ],
+      wrapping: const [],
       minWidth: 0,
+      custom: [
+        (fontSize, available) =>
+            wrappedLines(words, available / fontSize - padding) *
+            SongSpacing.smallText *
+            lh *
+            fontSize,
+      ],
     );
   }
 

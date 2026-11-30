@@ -86,6 +86,21 @@ void main() {
     }
   });
 
+  // Regression test: the notes wrap word by word; the estimate from their
+  // total width was a line short in narrow columns.
+  testWidgets('measured heights match the rendered notes', (tester) async {
+    for (var width = 160.0; width <= 1400; width += 60) {
+      await checkSong(
+        tester,
+        '{title: Notes}\n[C]x\n',
+        const SongDisplay.preset(SongDisplayPreset.classic),
+        width: width,
+        label: 'width $width',
+        only: (b) => b.text != null,
+      );
+    }
+  });
+
   for (final MapEntry(key: name, value: source) in songs.entries) {
     for (final display in displays) {
       testWidgets('measured heights match the rendered blocks: $name, '
