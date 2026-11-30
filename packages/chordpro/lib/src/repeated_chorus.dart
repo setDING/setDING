@@ -1,5 +1,4 @@
 import 'section_heading.dart';
-import 'sequence.dart';
 import 'song.dart';
 
 /// [song] without the choruses that repeat an earlier one word for word
@@ -23,32 +22,15 @@ Song withoutRepeatedChoruses(Song song) =>
 /// out when an earlier section of the same role has the same lines, by the
 /// rules of [withoutRepeatedChoruses]. Lines outside any section are never
 /// left out. Returns [song] itself when nothing is left out; the order of
-/// the parts stays visible through [printedSequence].
+/// the parts stays visible through `printedSequence`.
 Song withoutRepeatedSections(Song song) =>
     _without(song, _repeats(song, (s) => s.kind != SectionKind.none));
 
-/// The order of the parts of [song] as sequence codes (`I, V1, C, V2, C`),
-/// for a song without `{x_sequence}` printed with every part once
-/// (ADR-0074 §11): the parts in document order, a chorus recall repeating
-/// the chorus (see [playedParts]), and a section that repeats an earlier
-/// one (see [withoutRepeatedSections]) named like that earlier one. Null
-/// when the song has no parts.
-String? printedSequence(Song song) {
-  final repeats = _repeats(song, (s) => s.kind != SectionKind.none);
-  final parts = playedParts(song, const []);
-  if (parts.isEmpty) return null;
-  final codes = {
-    for (final p in parts)
-      if (p.section != null) p.section!: p.part.code,
-  };
-  return [
-    for (final p in parts)
-      switch (repeats[p.section]) {
-        final Section first? => codes[first] ?? p.part.code,
-        null => p.part.code,
-      },
-  ].join(', ');
-}
+/// Each section of [song] that repeats an earlier section of the same role
+/// word for word (see [withoutRepeatedSections]), mapped to that earlier
+/// one.
+Map<Section, Section> repeatedSections(Song song) =>
+    _repeats(song, (s) => s.kind != SectionKind.none);
 
 /// Each section of [song] for which [counts] that repeats an earlier one of
 /// the same role word for word, mapped to the first one.

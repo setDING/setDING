@@ -4579,5 +4579,9 @@
         "type": "String"
       }
     }
+  },
+  "songPdfHeadingInclude": "Im PDF",
+  "@songPdfHeadingInclude": {
+    "description": "Heading of the options of a song PDF in the export dialog."
   }
 }

@@ -158,7 +158,7 @@ Und [C]wenn e[G]mal
     test('the printed sequence names a left-out repeat like the first', () {
       expect(
         printedSequence(parseChordPro(source)),
-        'V1, C1, B1, V2, C1, B1, V1, C1',
+        'V1, C, B, V2, C, B, V1, C',
       );
     });
 

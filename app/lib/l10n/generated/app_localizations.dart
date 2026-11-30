@@ -10690,6 +10690,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Bild «{name}» nicht verfügbar'**
   String pdfImageMissing(String name);
+
+  /// Heading of the options of a song PDF in the export dialog.
+  ///
+  /// In de, this message translates to:
+  /// **'Im PDF'**
+  String get songPdfHeadingInclude;
 }
 
 class _AppLocalizationsDelegate

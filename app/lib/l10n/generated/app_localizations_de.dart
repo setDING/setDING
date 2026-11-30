@@ -7083,4 +7083,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String pdfImageMissing(String name) {
     return 'Bild «$name» nicht verfügbar';
   }
+
+  @override
+  String get songPdfHeadingInclude => 'Im PDF';
 }

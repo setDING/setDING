@@ -106,7 +106,9 @@ deliberate exception changes the rules document first.
 ## ChordPro features
 
 `docs/examples/feature-showcase.cho` uses every supported ChordPro feature and is a
-regression test (package and app). When adding or changing a ChordPro feature, extend
+regression test (package and app). The song PDF (`app/lib/ui/pdf/song_pdf.dart`,
+ADR-0074) is a second renderer: a new or changed feature prints there too
+(`song_pdf_test.dart` renders the showcase). When adding or changing a ChordPro feature, extend
 the showcase and its tests, and run `make examples` to rebuild the ZIP.
 
 setDING-specific directives are custom directives in the sense of the ChordPro

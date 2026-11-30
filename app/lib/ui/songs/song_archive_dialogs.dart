@@ -241,7 +241,7 @@ class _ExportDialogState extends State<_ExportDialog> {
                   onChanged: (s) => setState(() => _pageSetup = s),
                 ),
                 SectionHeader(
-                  l10n.setExportHeadingInclude,
+                  l10n.songPdfHeadingInclude,
                   padding: SectionHeader.insetPadding,
                 ),
                 ArchiveOptionTile(

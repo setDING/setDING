@@ -117,7 +117,7 @@ void main() {
       expect(sections, ['Verse 1', 'Chorus', 'Verse 2']);
       // The recall is a label, not the lines again.
       expect(s.blocks.last.isRecallLabel, isTrue);
-      expect(s.sequence, 'V1, C1, V2, C1, C1');
+      expect(s.sequence, 'V1, C, V2, C, C');
     });
 
     test('the sequence of the set, the band or the song wins', () {

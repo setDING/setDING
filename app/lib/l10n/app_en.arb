@@ -3893,5 +3893,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "songPdfHeadingInclude": "In the PDF"
 }

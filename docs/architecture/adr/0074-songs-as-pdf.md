@@ -180,6 +180,18 @@ Constraints and forces:
   landscape, because one column leaves too little height (16 songs already fell to
   12 pt, 20 songs took two pages). Implemented in #1363 with paper size,
   orientation, footer and QR code of the set list PDF.
+- 2026-11-30: Implemented in #1359: `songsPdf` (`app/lib/ui/pdf/song_pdf.dart`) draws
+  the `SongBlock`s of `buildSongBlocks`; the block model, the column logic, the
+  chord/lyrics pieces (`line_pieces.dart`) and the diagram data (`diagram_data.dart`)
+  are free of Flutter widgets. Details settled on the way: the size is searched in
+  half points from 14 down to 9 pt, two columns only when they print larger than one;
+  a song too long for one page continues in one column at 11 pt with its title on
+  every further page; `withoutRepeatedSections` and `printedSequence` in the
+  `chordpro` package (a chorus written out twice is `C` in the derived sequence, not
+  `C1, C2`); italic markup prints upright (no italic font is embedded); the strum
+  arrows of grids need a second fallback font, Noto Sans Math cut down to arrows
+  (`tool/pdf_fallback_fonts.py`). `feature-showcase.cho` is rendered in
+  `song_pdf_test.dart` and must print without missing glyphs.
 
 ## Open points
 

@@ -1781,5 +1781,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "songPdfHeadingInclude": "Dans le PDF"
 }
