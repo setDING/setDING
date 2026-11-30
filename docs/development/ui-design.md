@@ -50,8 +50,8 @@ the others are checked in review.
   a list is **16**, aligned with the text of a `ListTile`; the gap between an icon and
   its text is **8**. The only smaller value is **2**, the inner padding of small badges
   and key caps. This covers literal paddings, gaps (`SizedBox` with one dimension) and
-  `spacing`; the song renderer and the set list PDF scale with their font size and
-  paper and are exempt.
+  `spacing`; the song renderer and the PDF exports (`lib/ui/pdf/`, the set list
+  PDF) scale with their font size and paper and are exempt.
 - **Lists of tiles** (`ListView` of `ListTile`s) are the default for management
   screens. A `Card` is for a self-contained item among others (a set, a to-do on the
   overview), not for wrapping a whole page.

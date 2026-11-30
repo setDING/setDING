@@ -121,7 +121,8 @@ void main() {
   test('spacing follows the scale in steps of 4', () {
     // Literal paddings, gaps and spacings are 0, 2 (the inner padding of
     // small badges and key caps) or a multiple of 4. The song renderer and
-    // the PDF scale with their font size and paper (ADR-0007).
+    // the PDF exports scale with their font size and paper (ADR-0007,
+    // ADR-0074).
     bool onScale(String n) {
       final v = double.parse(n);
       return v == 0 || v == 2 || v % 4 == 0;
@@ -131,7 +132,9 @@ void main() {
     final offenders = <String>[];
     for (final f in files) {
       final path = f.path.replaceAll(r'\', '/');
-      if (path.contains('ui/render/') || path.endsWith('set_list_pdf.dart')) {
+      if (path.contains('ui/render/') ||
+          path.contains('ui/pdf/') ||
+          path.endsWith('set_list_pdf.dart')) {
         continue;
       }
       final source = f.readAsStringSync();
