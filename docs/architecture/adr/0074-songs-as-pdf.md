@@ -1,6 +1,6 @@
 # ADR-0074: Songs as PDF and a set list with songs
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-30
 
 ## Context
@@ -173,6 +173,7 @@ Constraints and forces:
   export option *With my adjustments* (§3); one or two columns chosen automatically,
   no option (§5); sheet music included by default (§8); font size fitted to the page
   between about 9 and 14 pt (§5).
+- 2026-11-30: Accepted by the owner (#1358).
 
 ## Open points
 
