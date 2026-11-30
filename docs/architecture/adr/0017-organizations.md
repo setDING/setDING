@@ -59,8 +59,8 @@ erDiagram
 - An organization must always keep at least one admin, like a band (ADR-0005).
 - Removing a person from an organization (or leaving it) also removes their band
   memberships in that organization.
-- Songs are copied between organizations by export/import or "copy to band", never
-  shared by reference.
+- Songs are copied between organizations by export/import or "copy to song
+  library", never shared by reference.
 
 ### Server (ADR-0015)
 
@@ -120,6 +120,10 @@ by band.
 - 2026-11-17: **ADR-0023** (accepted): organization roles admin > librarian > member instead of an organization-wide editing switch; existing songs are edited by organization admins and librarians, band leaders create songs and edit only their own; organization admins keep all rights.
 - 2026-11-20: **ADR-0044** (accepted): an organization can be closed by any of its admins, with 30 days to restore it before everything is purged; bands can be deleted by organization admins.
 - 2026-11-20: Closing an organization implemented (#629, ADR-0044): *Close organization* for its admins, *Closed organizations* to restore it within 30 days; the last admin who wants to end an organization closes it instead of leaving.
+- 2026-11-30: Naming (#1378): copying songs is called "Copy to song library", since
+  its target is a song library (an organization's or the local one), not a band.
+  "Copy to band" stays for sets, whose picker groups the bands under their
+  organization, as a set may go into another organization.
 
 ## Open points
 

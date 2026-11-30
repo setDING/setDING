@@ -9,6 +9,7 @@ import 'package:setding/data/set_archive.dart';
 import 'package:setding/data/backup.dart';
 import 'package:setding/data/import_export.dart';
 import 'package:setding/data/database.dart';
+import 'package:setding/data/set_repository.dart';
 import 'package:setding/data/marker_icons.dart';
 import 'package:setding/sync/sync_backend.dart';
 import 'package:setding/sync/sync_controller.dart' show syncClockProvider;
@@ -589,6 +590,62 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.domain), findsNWidgets(2));
       await shot(tester, '${lang}_43b_band_switcher');
+      await app.dispose(tester);
+    });
+  }
+
+  // Copying a set into another band: the bands grouped by organization,
+  // also across organizations (#1378).
+  for (final lang in ['de', 'en']) {
+    screenshotTest('set copy to band $lang', (tester) async {
+      useTabletSize(tester, landscape: false);
+      const ann = AuthUser(id: 'ann', email: 'ann@example.test', name: 'Ann');
+      const bob = AuthUser(id: 'bob', email: 'bob@example.test', name: 'Bob');
+      final de = lang == 'de';
+      final app = await TestApp.create(
+        prefs: {
+          'language': lang,
+          'themeMode': de ? 'light' : 'dark',
+          'currentBandId': 'b1',
+        },
+        user: ann,
+      );
+      app.backend
+        ..addOrganization('o1', de ? 'Musikschule' : 'Music School', admin: ann)
+        ..addBand('b1', 'Rockband', admin: ann, organizationId: 'o1')
+        ..addBand('b2', 'Jazz Combo', admin: ann, organizationId: 'o1')
+        ..addOrganization('o2', de ? 'Kirchgemeinde' : 'Parish', admin: bob)
+        ..addBand(
+          'b3',
+          de ? 'Lobpreis' : 'Worship',
+          admin: bob,
+          organizationId: 'o2',
+        )
+        ..addMember('b3', ann, BandRole.planner);
+      await tester.pumpWidget(
+        RepaintBoundary(key: UniqueKey(), child: app.build()),
+      );
+      await tester.pumpAndSettle();
+      await syncNow(tester);
+      final id = await SetRepository(
+        app.db,
+        app.storage,
+        bandId: 'b1',
+        userId: 'ann',
+      ).createSet(name: de ? 'Sommerkonzert' : 'Summer concert');
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: SetScreen(setId: id)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(PopupMenuButton<String>).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(de ? 'In Band kopieren' : 'Copy to band'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SimpleDialog), findsOneWidget);
+      await shot(tester, '${lang}_43c_set_copy_to_band');
       await app.dispose(tester);
     });
   }

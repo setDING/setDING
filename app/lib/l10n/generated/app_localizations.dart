@@ -4240,6 +4240,18 @@ abstract class AppLocalizations {
   /// **'Alle Bands der Organisation teilen dieselben Songs.'**
   String get orgSongsShared;
 
+  /// No description provided for @copyToLibrary.
+  ///
+  /// In de, this message translates to:
+  /// **'In Songbibliothek kopieren'**
+  String get copyToLibrary;
+
+  /// No description provided for @copyToLibraryNoTarget.
+  ///
+  /// In de, this message translates to:
+  /// **'Es gibt keine andere Songbibliothek, in die du kopieren darfst.'**
+  String get copyToLibraryNoTarget;
+
   /// No description provided for @copyToLibraryTitle.
   ///
   /// In de, this message translates to:

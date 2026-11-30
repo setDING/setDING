@@ -689,6 +689,8 @@
   "orgLeaveTitle": "Quitter {org} ?",
   "orgLeaveMessage": "Tu quitteras aussi tous ses groupes et ne verras plus ses morceaux.",
   "orgSongsShared": "Tous les groupes de l'organisation partagent les mêmes morceaux.",
+  "copyToLibrary": "Copier dans une bibliothèque de morceaux",
+  "copyToLibraryNoTarget": "Il n'y a aucune autre bibliothèque de morceaux dans laquelle tu peux copier.",
   "copyToLibraryTitle": "Copier dans quelle bibliothèque de morceaux ?",
   "inviteCreate": "Inviter des personnes",
   "inviteCreateHint": "Crée un lien valable 7 jours. Quiconque l'ouvre rejoint l'organisation en tant que membre, mais pas encore de groupe. Ajoute-le ensuite à un groupe ; sous Personnes, tu peux changer son rôle.",

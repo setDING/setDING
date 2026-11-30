@@ -2443,6 +2443,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Tutte le band dell\'organizzazione condividono gli stessi brani.';
 
   @override
+  String get copyToLibrary => 'Copia in una libreria di brani';
+
+  @override
+  String get copyToLibraryNoTarget =>
+      'Non c\'è nessun\'altra libreria di brani in cui puoi copiare.';
+
+  @override
   String get copyToLibraryTitle => 'Copiare in quale libreria di brani?';
 
   @override

@@ -113,6 +113,7 @@ map=(
   songs_played 42b_songs_played
   no_band 43_no_band
   band_switcher 43b_band_switcher
+  set_copy_to_band 43c_set_copy_to_band
   settings_auto_backup 43_settings_auto_backup
   settings_help 51_settings_help
   settings_app_menu_entry 52_settings_app_menu_entry

@@ -616,7 +616,7 @@ class _SongScreenState extends ConsumerState<SongScreen> {
                       song,
                     ),
                     'export' => exportSongs(context, ref, [song.id]),
-                    'copyToBand' => copySongsToBand(context, ref, [
+                    'copyToLibrary' => copySongsToLibrary(context, ref, [
                       song.id,
                     ], fromLibraryId: song.libraryId),
                     'delete' => _delete(song),
@@ -689,9 +689,9 @@ class _SongScreenState extends ConsumerState<SongScreen> {
                       label: l10n.exportMenu,
                     ),
                     MenuAction(
-                      value: 'copyToBand',
+                      value: 'copyToLibrary',
                       icon: Icons.copy_all_outlined,
-                      label: l10n.copyToBand,
+                      label: l10n.copyToLibrary,
                     ),
                     if (library.canDeleteSongs) ...[
                       const PopupMenuDivider(),

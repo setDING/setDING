@@ -5,20 +5,24 @@ import '../../data/band_providers.dart';
 import '../../data/band_view.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../widgets/dialogs.dart';
+import '../widgets/section_header.dart';
 import 'band_labels.dart';
 
 /// A song library songs can be copied to: the local library or an
 /// organization's library (ADR-0017).
 typedef _Library = ({String id, String label, bool isLocal});
 
+/// Shows [sections] of targets to pick from, each under its heading (none
+/// for a null heading), or [noTarget] when there is nothing to pick.
 Future<T?> _pick<T>(
   BuildContext context, {
   required String title,
-  required List<T> options,
+  required String noTarget,
+  required List<(String?, List<T>)> sections,
   required Widget Function(T option) tile,
 }) {
-  if (options.isEmpty) {
-    showMessage(context, AppLocalizations.of(context).copyToBandNoTarget);
+  if (sections.every((s) => s.$2.isEmpty)) {
+    showMessage(context, noTarget);
     return Future.value();
   }
   return showDialog<T>(
@@ -26,11 +30,21 @@ Future<T?> _pick<T>(
     builder: (context) => SimpleDialog(
       title: Text(title),
       children: [
-        for (final o in options)
-          SimpleDialogOption(
-            onPressed: () => Navigator.pop(context, o),
-            child: tile(o),
-          ),
+        for (final (heading, options) in sections) ...[
+          if (heading != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: SectionHeader(
+                heading,
+                padding: SectionHeader.insetPadding,
+              ),
+            ),
+          for (final o in options)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, o),
+              child: tile(o),
+            ),
+        ],
       ],
     ),
   );
@@ -39,7 +53,7 @@ Future<T?> _pick<T>(
 /// Copies songs of the library [fromLibraryId] into another song library
 /// the user may edit: an organization's library (shared by its bands) or
 /// the local library.
-Future<void> copySongsToBand(
+Future<void> copySongsToLibrary(
   BuildContext context,
   WidgetRef ref,
   List<String> songIds, {
@@ -58,7 +72,8 @@ Future<void> copySongsToBand(
   final target = await _pick<_Library>(
     context,
     title: l10n.copyToLibraryTitle,
-    options: libraries.values.toList(),
+    noTarget: l10n.copyToLibraryNoTarget,
+    sections: [(null, libraries.values.toList())],
     tile: (l) => ListTile(
       leading: Icon(l.isLocal ? Icons.phone_android : Icons.domain),
       title: Text(l.label),
@@ -73,7 +88,9 @@ Future<void> copySongsToBand(
 }
 
 /// Copies a set into another band the user may manage sets of; its songs go
-/// into that band's song library (unless it is the current one).
+/// into that band's song library (unless it is the current one). The bands
+/// are grouped by organization, since a set may go into another
+/// organization and band names repeat across organizations.
 Future<void> copySetToBand(
   BuildContext context,
   WidgetRef ref,
@@ -88,11 +105,12 @@ Future<void> copySetToBand(
   final target = await _pick<BandView>(
     context,
     title: l10n.copyToBandTitle,
-    options: targets,
+    noTarget: l10n.copyToBandNoTarget,
+    sections: _byOrganization(targets),
     tile: (b) => ListTile(
       leading: Icon(b.isLocal ? Icons.phone_android : Icons.groups_outlined),
       title: Text(bandLabel(l10n, b)),
-      subtitle: Text(bandSubtitle(l10n, b)),
+      subtitle: Text(b.isLocal ? l10n.bandLocalHint : bandRoleLabel(l10n, b)),
     ),
   );
   if (target == null || !context.mounted) return;
@@ -107,4 +125,29 @@ Future<void> copySetToBand(
   if (context.mounted) {
     showMessage(context, l10n.copiedSet(bandLabel(l10n, target)));
   }
+}
+
+/// [bands] grouped by organization, headed by the organization's name and
+/// sorted by it; the local library comes first without a heading.
+List<(String?, List<BandView>)> _byOrganization(List<BandView> bands) {
+  final local = [
+    for (final b in bands)
+      if (b.isLocal) b,
+  ];
+  final byOrg = <String, List<BandView>>{};
+  final names = <String, String>{};
+  for (final b in bands) {
+    if (b.isLocal) continue;
+    final org = b.organizationId ?? '';
+    (byOrg[org] ??= []).add(b);
+    names[org] = b.organizationName;
+  }
+  final orgs = byOrg.keys.toList()
+    ..sort(
+      (a, b) => names[a]!.toLowerCase().compareTo(names[b]!.toLowerCase()),
+    );
+  return [
+    if (local.isNotEmpty) (null, local),
+    for (final org in orgs) (names[org], byOrg[org]!),
+  ];
 }

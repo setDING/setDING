@@ -689,6 +689,8 @@
   "orgLeaveTitle": "Sair de {org}?",
   "orgLeaveMessage": "Sairás também de todas as suas bandas e deixarás de ver as suas músicas.",
   "orgSongsShared": "Todas as bandas da organização partilham as mesmas músicas.",
+  "copyToLibrary": "Copiar para biblioteca de músicas",
+  "copyToLibraryNoTarget": "Não há outra biblioteca de músicas para onde possas copiar.",
   "copyToLibraryTitle": "Copiar para que biblioteca de músicas?",
   "inviteCreate": "Convidar pessoas",
   "inviteCreateHint": "Cria um link válido durante 7 dias. Quem o abrir entra na organização como membro, mas ainda em nenhuma banda. Depois adiciona-o a uma banda; em Pessoas podes alterar o seu papel.",

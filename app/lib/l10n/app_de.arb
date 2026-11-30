@@ -1219,6 +1219,8 @@
   },
   "orgLeaveMessage": "Du verlässt damit auch alle ihre Bands und siehst ihre Songs nicht mehr.",
   "orgSongsShared": "Alle Bands der Organisation teilen dieselben Songs.",
+  "copyToLibrary": "In Songbibliothek kopieren",
+  "copyToLibraryNoTarget": "Es gibt keine andere Songbibliothek, in die du kopieren darfst.",
   "copyToLibraryTitle": "In welche Songbibliothek kopieren?",
   "inviteCreate": "Personen einladen",
   "inviteCreateHint": "Erstellt einen Link, der 7 Tage gilt. Wer ihn öffnet, kommt als Mitglied in die Organisation, aber noch in keine Band. Füge die Person danach einer Band hinzu; unter Personen kannst du ihre Rolle ändern.",
