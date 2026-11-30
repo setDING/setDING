@@ -225,7 +225,7 @@ Second verse
 
     test('follows the sequence and keeps only lyrics', () {
       final sections = lyricSections(song, sequence: song.sequence);
-      expect(codes(sections), ['V1', 'C', 'C x2', 'B', 'O']);
+      expect(codes(sections), ['V1', 'C', 'C x2', 'B', 'Outro']);
       final lines = sections.expand((s) => s.lines).toList();
       expect(lines, isNot(contains(contains('<'))));
       expect(lines.first, startsWith('Markup in lyrics: bold, italic'));

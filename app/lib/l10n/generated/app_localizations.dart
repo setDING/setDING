@@ -3271,13 +3271,13 @@ abstract class AppLocalizations {
   /// No description provided for @sequenceHint.
   ///
   /// In de, this message translates to:
-  /// **'z. B. I, V1, C, V2, PC, C x2, B, O'**
+  /// **'z. B. Intro, V1, C, V2, PreC, C x2, B, Outro'**
   String get sequenceHint;
 
   /// No description provided for @sequenceAbbreviations.
   ///
   /// In de, this message translates to:
-  /// **'I Intro · V Verse · PC Pre-chorus · C Chorus · B Bridge · Int Interlude · Solo · T Tag · O Outro · C x2 = zweimal'**
+  /// **'Intro · V Verse · PreC Pre-chorus · C Chorus · PostC Post-chorus · B Bridge · Inter Interlude · Inst Instrumental · Solo · Tag · Turn Turnaround · Break Breakdown · Outro · C x2 = zweimal'**
   String get sequenceAbbreviations;
 
   /// No description provided for @sequenceEmpty.

@@ -28,7 +28,7 @@ void tourScreenshots(String lang, bool dark) {
     final ids = await tester.runAsync(() async {
       final a = await app.songs.createSong(source: demoSongSource);
       final b = await app.songs.createSong(
-        source: '{title: Blue Monday Groove}\n{artist: House Band}\n{key: Bb}\n{tag: Blues}\n{x_sequence: I, V, PC, C, V, PC, C x2, B, O}\n[Bb7]Blues [Eb7]line\n',
+        source: '{title: Blue Monday Groove}\n{artist: House Band}\n{key: Bb}\n{tag: Blues}\n{x_sequence: Intro, V, PreC, C, V, PreC, C x2, B, Outro}\n[Bb7]Blues [Eb7]line\n',
       );
       await app.songs.saveOverlay(
         (await app.songs.getOverlay(a))
@@ -271,6 +271,21 @@ void tourScreenshots(String lang, bool dark) {
       await tester.pump();
     }
     await shot(tester, '${lang}_10_set_sequence');
+    // The sequence as text with the part codes (#1377), for the second set
+    // item, a song with a sequence but no sections.
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find
+          .byWidgetPredicate((w) => '${w.key}'.contains('set-item-menu-'))
+          .at(1),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('set-item-action-sequence')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.edit_note));
+    await tester.pumpAndSettle();
+    await shot(tester, '${lang}_10b_sequence_codes');
     await app.dispose(tester);
   });
 }

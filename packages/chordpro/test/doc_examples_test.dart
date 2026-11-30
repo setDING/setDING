@@ -40,7 +40,7 @@ void main() {
         final map = songMap(drums, drums.sequence);
         expect(
           [for (final e in map) e.part.code],
-          ['I', 'V1', 'C', 'V2', 'C', 'O'],
+          ['Intro', 'V1', 'C', 'V2', 'C', 'Outro'],
         );
         for (final e in map) {
           expect(e.cue, isNotNull, reason: e.part.code);
@@ -81,10 +81,22 @@ void main() {
 
       test('the sequence uses every part of the song', () {
         final codes = {for (final p in songParts(song)) p.code};
-        expect(codes, {'I', 'V1', 'V2', 'PC', 'C', 'Solo', 'B', 'O'});
+        expect(codes, {'Intro', 'V1', 'V2', 'PreC', 'C', 'Solo', 'B', 'Outro'});
         expect(
           [for (final i in song.sequence) i.code],
-          ['I', 'V1', 'PC', 'C', 'V2', 'PC', 'C', 'Solo', 'B', 'C x2', 'O'],
+          [
+            'Intro',
+            'V1',
+            'PreC',
+            'C',
+            'V2',
+            'PreC',
+            'C',
+            'Solo',
+            'B',
+            'C x2',
+            'Outro',
+          ],
         );
         expect(
           filterBySequence(song, song.sequence, keepOutside: true).outside,

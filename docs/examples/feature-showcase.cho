@@ -27,7 +27,7 @@
 # setDING custom directive (x_ prefix, ignored by other ChordPro tools):
 # song sequence, shown below the subtitle
 # (C=Chorus, V=Verse, PC=Pre-chorus, B=Bridge, I=Intro, O=Outro, …).
-{x_sequence: I, V1, C, V2, PC, C x2, B, O}
+{x_sequence: Intro, V1, C, V2, PreC, C x2, B, Outro}
 # Sources (recordings), listed in the song's Sources panel: URL, then an
 # optional label after "|". The URL may contain spaces.
 {x_link: https://www.youtube.com/results?search_query=setding | Live video}

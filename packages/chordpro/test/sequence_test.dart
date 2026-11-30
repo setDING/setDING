@@ -33,6 +33,52 @@ void main() {
     expect(items.last.code, 'Coda');
   });
 
+  test('old one-letter codes and the new short words are read (#1377)', () {
+    final items = parseSequence(
+      'I, Intro, PC, PreC, PoC, PostC, Int, Inter, Inst, T, Tag, '
+      'Turn, Turnaround 2, Break, Breakdown, O, Outro',
+    );
+    expect(items.map((i) => i.part), [
+      SequencePart.intro,
+      SequencePart.intro,
+      SequencePart.preChorus,
+      SequencePart.preChorus,
+      SequencePart.postChorus,
+      SequencePart.postChorus,
+      SequencePart.interlude,
+      SequencePart.interlude,
+      SequencePart.instrumental,
+      SequencePart.tag,
+      SequencePart.tag,
+      SequencePart.turnaround,
+      SequencePart.turnaround,
+      SequencePart.breakdown,
+      SequencePart.breakdown,
+      SequencePart.outro,
+      SequencePart.outro,
+    ]);
+    expect(items[12].number, 2);
+  });
+
+  test('only verse, chorus and bridge have one-letter codes (#1377)', () {
+    expect(
+      sequenceAbbreviations.entries
+          .where((e) => e.value.length == 1)
+          .map((e) => e.key),
+      unorderedEquals([
+        SequencePart.verse,
+        SequencePart.chorus,
+        SequencePart.bridge,
+      ]),
+    );
+    // Every code is read back as its own part, also with a number.
+    for (final MapEntry(key: part, value: code)
+        in sequenceAbbreviations.entries) {
+      final item = parseSequence('${code}2').single;
+      expect((item.part, item.number), (part, 2), reason: code);
+    }
+  });
+
   test('metadata substitution with %{x_sequence}', () {
     final song = parseChordPro('{x_sequence: V, C}\n{c: Order: %{x_sequence}}');
     expect(song.sequence.map((i) => i.code), ['V', 'C']);
@@ -83,7 +129,7 @@ void main() {
           '{start_of_verse: Coda}\na\n{end_of_verse}\n'
           '{comment: Chorus 2}\n[C]x',
         ),
-        ['I', 'V1', 'PC', 'C', 'O', 'Coda', 'C2'],
+        ['Intro', 'V1', 'PreC', 'C', 'Outro', 'Coda', 'C2'],
       );
     });
 
@@ -122,13 +168,13 @@ void main() {
         parseSequence('V1, C x2, V2, C, Coda'),
       );
       expect(shown(s), ['Capo 2', 'v1', 'c', 'v2', 'recall', 'x', 'e|--|']);
-      expect(s.hidden, ['I', 'V3', 'B']);
+      expect(s.hidden, ['Intro', 'V3', 'B']);
     });
 
     test('a part without number matches all its numbers', () {
       final s = filterBySequence(parseChordPro(source), parseSequence('V'));
       expect(shown(s), ['Capo 2', 'v1', 'v2', 'v3', 'e|--|']);
-      expect(s.hidden, ['I', 'C', 'B', 'Coda']);
+      expect(s.hidden, ['Intro', 'C', 'B', 'Coda']);
     });
 
     test('unchanged without sequence or without any matching part', () {
@@ -166,7 +212,7 @@ void main() {
         );
         expect(s.song, same(song));
         expect(s.hidden, isEmpty);
-        expect(s.outside, ['I', 'V3', 'B']);
+        expect(s.outside, ['Intro', 'V3', 'B']);
         expect(outsideTexts(s), ['a', 'v3', 'b']);
       });
 

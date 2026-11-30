@@ -402,7 +402,7 @@ const _drums = '''{title: Highway Lights}
 {key: E}
 {tempo: 118}
 {time: 4/4}
-{x_sequence: I, V1, PC, C, V2, PC, C x2, B, O}
+{x_sequence: Intro, V1, PreC, C, V2, PreC, C x2, B, Outro}
 {start_of_verse: Intro}
 {comment-drums: Toms, four bars, then full groove}
 {end_of_verse}

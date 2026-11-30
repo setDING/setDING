@@ -2,7 +2,7 @@
 {artist: setDING}
 {key: G}
 {tempo: 96}
-{x_sequence: I, V1, PC, C, V2, PC, C, Solo, B, C x2, O}
+{x_sequence: Intro, V1, PreC, C, V2, PreC, C, Solo, B, C x2, Outro}
 
 {start_of_intro: label="Intro"}
 [G]  [C]  [Em]  [D]

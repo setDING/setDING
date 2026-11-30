@@ -22,6 +22,7 @@ map=(
   song 3_song
   songs 3_songs
   sequence 10_set_sequence
+  sequence_codes 10b_sequence_codes
   editor 9_editor
   drums 11_live_drums
   drums_phone 11b_live_drums_phone

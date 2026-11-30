@@ -5,7 +5,7 @@
 {tempo: 168}
 # Ein ungerader Takt in Achteln; die Betonungen für Taktanzeige und Klick:
 {x_time_grouping: 2+2+3}
-{x_sequence: I, V1, C, V2, C, O}
+{x_sequence: Intro, V1, C, V2, C, Outro}
 
 {start_of_intro: label="Intro"}
 {comment-drums: Nur Hi-Hat, 2+2+3 zählen}

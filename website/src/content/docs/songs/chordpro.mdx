@@ -130,7 +130,7 @@ ChordPro-Programme ignorieren sie, deine Songs bleiben also austauschbar.
 Der Songablauf sagt, in welcher Reihenfolge die Band die Teile spielt:
 
 ```
-{x_sequence: I, V1, C, V2, PC, C x2, B, O}
+{x_sequence: Intro, V1, C, V2, PreC, C x2, B, Outro}
 ```
 
 - Die Teile werden durch Kommas getrennt.
@@ -142,17 +142,24 @@ Der Songablauf sagt, in welcher Reihenfolge die Band die Teile spielt:
 
 | Teil | Abkürzungen |
 |---|---|
-| Intro | `I`, `In`, `Intro` |
+| Intro | `Intro`, `I`, `In` |
 | Verse | `V`, `Vs`, `Verse`, `S`, `Str`, `Strophe` |
-| Pre-chorus | `PC`, `Pre`, `PR`, `Pre-Chorus`, `Prerefrain` |
+| Pre-chorus | `PreC`, `PC`, `Pre`, `PR`, `Pre-Chorus`, `Prerefrain` |
 | Chorus | `C`, `Ch`, `Chorus`, `R`, `Ref`, `Refrain` |
-| Post-chorus | `PoC`, `Post-Chorus` |
+| Post-chorus | `PostC`, `PoC`, `Post-Chorus` |
 | Bridge | `B`, `Br`, `Bridge` |
-| Interlude | `Int`, `Interlude`, `Zw`, `Zwischenspiel` |
+| Interlude | `Inter`, `Int`, `Interlude`, `Zw`, `Zwischenspiel` |
 | Instrumental | `Inst`, `Instr`, `Instrumental` |
 | Solo | `Solo` |
-| Tag | `T`, `Tag` |
-| Outro | `O`, `Out`, `Outro`, `End`, `Ending`, `Schluss` |
+| Tag | `Tag`, `T` |
+| Turnaround | `Turn`, `Turnaround` |
+| Breakdown | `Break`, `Breakdown` |
+| Outro | `Outro`, `O`, `Out`, `End`, `Ending`, `Schluss` |
+
+setDING schreibt jeweils das erste Kürzel. Nur Verse, Chorus und Bridge haben einen
+Buchstaben, alle anderen Teile ein kurzes Wort, damit sich `Intro`, `Inter` und
+`Inst` nicht verwechseln lassen. Die übrigen Kürzel liest setDING weiterhin, ältere
+Songs mit `I`, `PC` oder `O` funktionieren also unverändert.
 
 Den Ablauf siehst du unter dem Untertitel des Songs. Im Live-Modus zeigt setDING nur
 die Teile, die darin vorkommen, und die Song-Landkarte fürs Schlagzeug folgt genau
@@ -216,7 +223,7 @@ Ablauf. Daraus macht setDING im Live-Modus Taktanzeige, Einzählen, Klick und di
 {key: E}
 {tempo: 128}
 {time: 4/4}
-{x_sequence: I, V1, C, V2, C, B, C x2, O}
+{x_sequence: Intro, V1, C, V2, C, B, C x2, Outro}
 
 {start_of_intro}
 {comment-drums: 4 Takte nur Toms, dann voll}

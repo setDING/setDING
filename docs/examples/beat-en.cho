@@ -5,7 +5,7 @@
 {tempo: 168}
 # An odd meter counted in eighths; the accents of the beat display and click:
 {x_time_grouping: 2+2+3}
-{x_sequence: I, V1, C, V2, C, O}
+{x_sequence: Intro, V1, C, V2, C, Outro}
 
 {start_of_intro: label="Intro"}
 {comment-drums: Hi-hat only, count 2+2+3}
