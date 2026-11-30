@@ -10,6 +10,7 @@ import 'package:setding/ui/live/live_play_button.dart';
 import 'package:setding/ui/sets/set_screen.dart';
 import 'package:setding/ui/sets/sets_screen.dart';
 import 'package:setding/ui/songs/song_screen.dart';
+import 'package:setding/ui/widgets/section_header.dart';
 
 import 'sync_ui_test.dart' show syncNow;
 import 'test_app.dart';
@@ -309,7 +310,7 @@ void main() {
     await tester.tap(find.text('Beta'));
     await tester.pumpAndSettle();
     expect(find.text('2 selected'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('songs-copy-to-band')));
+    await tester.tap(find.byKey(const Key('songs-copy-to-library')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rock').last);
     await tester.pumpAndSettle();
@@ -318,6 +319,26 @@ void main() {
     await switchLibrary(tester, 'Rock');
     expect(find.text('Alpha'), findsOneWidget);
     expect(find.text('Beta'), findsOneWidget);
+    await app.dispose(tester);
+  });
+
+  testWidgets('song copying names song libraries, not bands (#1378)', (
+    tester,
+  ) async {
+    // Signed out, only the local library exists: no other target.
+    final app = await start(tester);
+    await app.songs.createSong(source: '{title: Alpha}');
+    await openSongs(tester);
+    await tester.longPress(find.text('Alpha'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Copy to song library'), findsOneWidget);
+    expect(find.byTooltip('Copy to band'), findsNothing);
+    await tester.tap(find.byKey(const Key('songs-copy-to-library')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('There is no other song library you may copy to.'),
+      findsOneWidget,
+    );
     await app.dispose(tester);
   });
 
@@ -381,7 +402,7 @@ void main() {
     await tester.longPress(find.text('Shared'));
     await tester.pumpAndSettle();
     expect(find.text('1 selected'), findsOneWidget);
-    expect(find.byKey(const Key('songs-copy-to-band')), findsOneWidget);
+    expect(find.byKey(const Key('songs-copy-to-library')), findsOneWidget);
     expect(find.byKey(const Key('songs-delete-selected')), findsNothing);
     await app.dispose(tester);
   });
@@ -987,7 +1008,7 @@ void main() {
     expect(find.byKey(const Key('edit-song-divider')), findsOneWidget);
     await tester.tap(find.byType(PopupMenuButton<String>).first);
     await tester.pumpAndSettle();
-    expect(find.text('Copy to band'), findsOneWidget);
+    expect(find.text('Copy to song library'), findsOneWidget);
     expect(find.text('Delete'), findsNothing);
     await app.dispose(tester);
   });
@@ -1020,6 +1041,65 @@ void main() {
     await tester.tap(find.byType(PopupMenuButton<String>).first);
     await tester.pumpAndSettle();
     expect(find.text('Edit ChordPro'), findsNothing);
+    await app.dispose(tester);
+  });
+
+  testWidgets('the set copy picker groups bands by organization (#1378)', (
+    tester,
+  ) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(
+      prefs: {'language': 'en', 'currentBandId': 'b1'},
+      user: _bob,
+    );
+    app.backend.addOrganization('o1', 'School', admin: _ann);
+    app.backend.addOrganization('o2', 'Choir', admin: _ann);
+    app.backend.addBand('b1', 'Rock', admin: _ann, organizationId: 'o1');
+    app.backend.addBand('b2', 'Jazz', admin: _ann, organizationId: 'o1');
+    // The same band name in another organization.
+    app.backend.addBand('b3', 'Rock', admin: _ann, organizationId: 'o2');
+    for (final band in ['b1', 'b2', 'b3']) {
+      app.backend.addMember(band, _bob, BandRole.admin);
+    }
+    await tester.pumpWidget(app.build(home: const Scaffold()));
+    await syncNow(tester);
+    final id = await SetRepository(
+      app.db,
+      app.storage,
+      bandId: 'b1',
+      userId: 'bob',
+    ).createSet(name: 'Gig');
+    await tester.pumpWidget(app.build(home: SetScreen(setId: id)));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(PopupMenuButton<String>).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Copy to band'));
+    await tester.pumpAndSettle();
+
+    final dialog = find.byType(SimpleDialog);
+    Finder inDialog(String text) =>
+        find.descendant(of: dialog, matching: find.text(text));
+    double top(Finder f) => tester.getTopLeft(f).dy;
+    // The local library first, without a heading.
+    expect(inDialog('On this device'), findsOneWidget);
+    // Each organization heads its bands; the band shows the role only.
+    final school = find.widgetWithText(SectionHeader, 'School');
+    final choir = find.widgetWithText(SectionHeader, 'Choir');
+    expect(school, findsOneWidget);
+    expect(choir, findsOneWidget);
+    expect(inDialog('Rock'), findsOneWidget);
+    // Organizations in alphabetical order.
+    expect(top(inDialog('On this device')), lessThan(top(choir)));
+    expect(top(choir), lessThan(top(inDialog('Rock'))));
+    expect(top(inDialog('Rock')), lessThan(top(school)));
+    expect(top(school), lessThan(top(inDialog('Jazz'))));
+    expect(inDialog('Leader'), findsNWidgets(2));
+    expect(find.textContaining('School ·'), findsNothing);
+
+    await tester.tap(inDialog('Rock'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Rock'), findsWidgets);
     await app.dispose(tester);
   });
 

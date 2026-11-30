@@ -2427,6 +2427,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'All bands of the organization share the same songs.';
 
   @override
+  String get copyToLibrary => 'Copy to song library';
+
+  @override
+  String get copyToLibraryNoTarget =>
+      'There is no other song library you may copy to.';
+
+  @override
   String get copyToLibraryTitle => 'Copy to which song library?';
 
   @override

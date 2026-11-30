@@ -994,6 +994,8 @@
   },
   "orgLeaveMessage": "You will also leave all its bands and no longer see its songs.",
   "orgSongsShared": "All bands of the organization share the same songs.",
+  "copyToLibrary": "Copy to song library",
+  "copyToLibraryNoTarget": "There is no other song library you may copy to.",
   "copyToLibraryTitle": "Copy to which song library?",
   "inviteCreate": "Invite people",
   "inviteCreateHint": "Creates a link that is valid for 7 days. Whoever opens it joins the organization as a member, but no band yet. Then add them to a band; under People you can change their role.",

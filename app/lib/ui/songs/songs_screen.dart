@@ -252,11 +252,11 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
                     ),
                   ),
                   IconButton(
-                    key: const Key('songs-copy-to-band'),
-                    tooltip: l10n.copyToBand,
+                    key: const Key('songs-copy-to-library'),
+                    tooltip: l10n.copyToLibrary,
                     icon: const Icon(Icons.drive_file_move_outline),
                     onPressed: () async {
-                      await copySongsToBand(
+                      await copySongsToLibrary(
                         context,
                         ref,
                         selected.toList(),

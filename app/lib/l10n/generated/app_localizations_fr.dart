@@ -2450,6 +2450,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Tous les groupes de l\'organisation partagent les mêmes morceaux.';
 
   @override
+  String get copyToLibrary => 'Copier dans une bibliothèque de morceaux';
+
+  @override
+  String get copyToLibraryNoTarget =>
+      'Il n\'y a aucune autre bibliothèque de morceaux dans laquelle tu peux copier.';
+
+  @override
   String get copyToLibraryTitle =>
       'Copier dans quelle bibliothèque de morceaux ?';
 

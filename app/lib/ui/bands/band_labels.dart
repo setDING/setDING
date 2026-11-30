@@ -28,9 +28,3 @@ String bandRoleLabel(AppLocalizations l10n, BandView band) => band.substitute
     : band.role == null
     ? l10n.bandRoleOrgAdmin
     : roleLabel(l10n, band.role!);
-
-/// Second line for a band in lists: organization and role, or the hint for
-/// the local library.
-String bandSubtitle(AppLocalizations l10n, BandView band) => band.isLocal
-    ? l10n.bandLocalHint
-    : '${band.organizationName} · ${bandRoleLabel(l10n, band)}';
