@@ -197,6 +197,9 @@ Constraints and forces:
   song are bookmarks. Songs with sheet music only are left out.
 - 2026-11-30: Owner decision: no sheet music in song and set PDFs (§8); it can be
   downloaded as a file and printed when needed. #1361 closed as not planned (#1370).
+- 2026-11-30: Implemented in #1364: the web client's sign-in for a visitor who
+  opened a set or song link (`next` parameter) shows *What is setDING?* with a link
+  to the website; the sign-in follows the browser's language.
 
 ## Open points
 
