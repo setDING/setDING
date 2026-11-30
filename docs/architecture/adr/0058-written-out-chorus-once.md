@@ -68,6 +68,8 @@ is shown in full or as a label by the device setting *Repeated chorus*.
   duplicates anywhere in the song, left out entirely, a personal switch off by
   default, in the song view and live mode.
 - 2026-11-23: Accepted by the owner (#955, #962).
+- 2026-11-30: PDF exports always print each part once, regardless of this
+  switch, and for every section role (ADR-0074 §11, proposed).
 
 ## Open points
 

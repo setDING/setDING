@@ -54,8 +54,8 @@ Constraints and forces:
 3. **What is printed:** the song **as the set or band shows it to the band**: shared
    song, band arrangement, set transposition and set sequence when exported from a
    set; shared song and band arrangement when exported from the song list. Chord
-   style, stacked verses and the written-out chorus follow the exporting person's
-   display settings. **Personal adjustments and freehand annotations are not
+   style and stacked verses follow the exporting person's display settings;
+   repeated parts are printed once (§11). **Personal adjustments and freehand annotations are not
    printed** by default; an export option *With my adjustments* adds the personal
    overlay for one's own use.
 4. **Page setup for every PDF export** (owner decision, 2026-11-30): the *Export …*
@@ -107,6 +107,22 @@ Constraints and forces:
     - The **web client's sign-in page** shows people who arrive through a set or
       song link a short hint *What is setDING?* with a link to the website, so the
       QR code also introduces setDING to guests without an account.
+11. **Each part printed once** (owner decision, 2026-11-30): paper has no page
+    turner and space counts, and the sequence in the header already shows the
+    order. So in every PDF, independent of the personal switch of ADR-0058:
+    - A section **written out again** with the same lines as an earlier section of
+      the same role (ADR-0033: chorus, pre-chorus, bridge, …; same rules as
+      ADR-0058 §3) is left out. `withoutRepeatedChoruses` in the `chordpro`
+      package is generalized to all roles for this; a section that differs, even
+      by one chord, stays.
+    - A **`{chorus}` recall** prints as a one-line label (as *Repeated chorus:
+      label* in live mode), not the lines again.
+    - The **sequence** in the header is the set's, the band's or the song's
+      (`{x_sequence}`). A song without one gets a sequence derived from the order
+      of its sections in the source, including the parts left out and the
+      recalls, so the order is never lost.
+    - Sections outside the sequence are printed as they are (not dimmed, not
+      expanded in sequence order).
 
 ## Alternatives considered
 
@@ -147,6 +163,10 @@ Constraints and forces:
   (§10); a hint on the web client's sign-in page for people arriving through a link.
   Implementation: footer and QR code on the set list PDF #1363, footer on songs
   #1359, sign-in hint #1364.
+- 2026-11-30: Owner decision: every part is printed once in a PDF (§11): written-out
+  repeats of any section role are left out, `{chorus}` recalls print as a label, and
+  a song without a sequence gets one derived from its sections; replaces the
+  personal switch of ADR-0058 for PDFs. Implementation in #1359.
 
 ## Open points
 
