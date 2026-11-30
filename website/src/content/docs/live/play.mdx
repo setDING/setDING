@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import { Image } from 'astro:assets';
+import readiness from '../../../../../docs/screenshots/overview_readiness_de.png';
 import live from '../../../../../docs/screenshots/live_de.png';
 import pageTurner from '../../../../../docs/screenshots/settings_page_turner_de.png';
 import pageTurnerOffer from '../../../../../docs/screenshots/page_turner_offer_de.png';
@@ -55,7 +56,7 @@ du das Pedal länger hältst.
 Schalte unter **Einstellungen › Bildschirm & Live-Modus** **Ich verwende einen
 Seitenwender** ein; dann kannst du unter **Seitenwender** dein Pedal
 **zuordnen**: Tippe auf **Zuordnen** und tritt aufs Pedal. setDING merkt
-sich das Gerät, und der [Bühnencheck](/start/overview/#bühnencheck) auf der
+sich das Gerät, und der [Bühnencheck](/live/play/#bühnencheck) auf der
 Übersicht zeigt dann vor dem Auftritt, ob dein Pedal verbunden ist. Über **⋮**
 ordnest du es neu zu oder vergisst es.
 
@@ -124,6 +125,34 @@ wenn du den Live-Modus verlässt. So ändert sich auf der Bühne nichts unerwart
 
 Jedes Bandmitglied blättert auf seinem Gerät selbst; die Geräte sind nicht
 miteinander gekoppelt.
+
+## Bühnencheck
+
+Der **Bühnencheck** auf der Übersicht zeigt, ob dieses Gerät bereit ist für den nächsten Auftritt.
+Ist alles in Ordnung, steht dort nur **Alles bereit**. Was du vor dem Auftritt
+beheben solltest, steht immer da, orange markiert. **Details anzeigen** zeigt
+alle Punkte:
+
+<Image src={readiness} alt="Der Bühnencheck mit Details: Musiker, MIDI-Keyboard nicht verbunden, nächstes Set offline verfügbar und der Seitenwender" />
+
+- **Musiker:** dein Instrument und dein Name.
+- **MIDI:** nur für Keyboarder mit eingeschalteten MIDI-Programmwechseln: ob dein
+  Keyboard verbunden ist und welches Profil gilt.
+- **Nächstes Set offline:** ob alle Songs und PDFs des nächsten Auftritts auf
+  diesem Gerät sind.
+- **Synchronisation:** wann dieses Gerät zuletzt synchronisiert hat und ob
+  Änderungen noch nicht auf dem Server sind (nur angemeldet).
+- **Seitenwender** (nur wenn du einen verwendest): wann er zuletzt benutzt wurde und ob er ganze oder halbe
+  Seiten blättert. Tritt auf der Übersicht aufs Pedal: Reagiert er, steht dort
+  **Seitenwender reagiert**. So testest du ihn vor dem Auftritt, ohne ein Set zu
+  öffnen. Hast du dein Pedal [zugeordnet](/live/play/#mit-einem-fusspedal),
+  zeigt die Zeile, ob es verbunden ist; unter Android und Windows steht ohne
+  Zuordnung **Seitenwender nicht zugeordnet**.
+- **Automatische Sicherung:** wann die letzte gemacht wurde oder warum sie
+  fehlgeschlagen ist (nur wenn eingeschaltet).
+
+Tippe auf einen Punkt, um direkt zur passenden Einstellung zu kommen, beim
+nächsten Set zum Set.
 
 ## Tipps für den Auftritt
 
