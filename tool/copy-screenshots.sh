@@ -160,6 +160,7 @@ map=(
   chord_grid 57_chord_grid
   set_share_link 61_set_share_link
   link_not_available 61b_link_not_available
+  web_sign_in_link 61c_web_sign_in_link
 )
 
 copied=0

@@ -27,7 +27,13 @@ class StartScreen extends ConsumerWidget {
       return HomeScreen(navigation: navigation);
     }
     if (ref.watch(authProvider) == null) {
-      return const SignInScreen(key: Key('web-sign-in'), gate: true);
+      return SignInScreen(
+        key: const Key('web-sign-in'),
+        gate: true,
+        fromLink: isRecordLink(
+          GoRouterState.of(context).uri.queryParameters[AppPaths.nextParameter],
+        ),
+      );
     }
     final bands = ref.watch(bandsProvider).value;
     if (bands != null && bands.isNotEmpty) {
@@ -87,3 +93,9 @@ class _NoBandScreen extends ConsumerWidget {
     );
   }
 }
+
+/// Whether [path] is a link to a set or a song (ADR-0065), e.g. from the QR
+/// code of a printed set list (ADR-0074 §10).
+bool isRecordLink(String? path) =>
+    path != null &&
+    (path.startsWith(AppPaths.set('')) || path.startsWith(AppPaths.song('')));

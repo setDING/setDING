@@ -9,6 +9,7 @@ import 'package:setding/ui/home_screen.dart';
 import 'package:setding/ui/home_tab.dart';
 import 'package:setding/ui/live/live_screen.dart';
 import 'package:setding/ui/routes.dart';
+import 'package:setding/ui/start_screen.dart' show isRecordLink;
 import 'package:setding/ui/sets/set_screen.dart';
 import 'package:setding/ui/sets/sets_screen.dart';
 import 'package:setding/ui/settings_screen.dart';
@@ -230,6 +231,31 @@ void main() {
       if (path == AppPaths.songNew) await go(tester, AppPaths.overview);
     }
     await app.dispose(tester);
+  });
+
+  testWidgets('a signed-out web visitor of a set or song link learns what '
+      'setDING is (ADR-0074 §10)', (tester) async {
+    final app = await start(tester, web: true);
+    for (final path in [AppPaths.set('s1'), AppPaths.song('x1')]) {
+      await go(tester, path);
+      expect(find.byKey(const Key('web-sign-in')), findsOneWidget);
+      expect(find.byKey(const Key('web-link-hint')), findsOneWidget);
+      expect(find.text('What is setDING?'), findsOneWidget);
+    }
+    // Not on a plain visit or another link.
+    for (final path in [AppPaths.overview, AppPaths.recentChanges]) {
+      await go(tester, path);
+      expect(find.byKey(const Key('web-sign-in')), findsOneWidget);
+      expect(find.byKey(const Key('web-link-hint')), findsNothing);
+    }
+    await app.dispose(tester);
+  });
+
+  test('set and song links are record links', () {
+    expect(isRecordLink(AppPaths.set('s1')), isTrue);
+    expect(isRecordLink(AppPaths.song('x1')), isTrue);
+    expect(isRecordLink(AppPaths.recentChanges), isFalse);
+    expect(isRecordLink(null), isFalse);
   });
 
   testWidgets('a signed-out web visitor signs in and lands on the link', (

@@ -1793,5 +1793,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "webLinkHintTitle": "¿Qué es setDING?",
+  "webLinkHint": "Alguien te ha enviado un set o una canción de setDING. Con setDING, una banda tiene los acordes de sus canciones en tableta, móvil y ordenador, en el orden y la tonalidad correctos – incluso sin wifi. Si estás en la banda, inicia sesión para abrirlo.",
+  "webLinkHintWebsite": "Más en setding.app"
 }

@@ -7084,4 +7084,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String pdfPageRef(int page) {
     return 'p. $page';
   }
+
+  @override
+  String get webLinkHintTitle => 'Che cos\'è setDING?';
+
+  @override
+  String get webLinkHint =>
+      'Qualcuno ti ha inviato un set o un brano da setDING. Con setDING una band ha gli accordi dei suoi brani su tablet, telefono e computer, nell\'ordine e nella tonalità giusti – anche senza Wi-Fi. Se fai parte della band, accedi per aprirlo.';
+
+  @override
+  String get webLinkHintWebsite => 'Scopri di più su setding.app';
 }

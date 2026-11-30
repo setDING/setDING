@@ -98,4 +98,29 @@ void main() {
       await app.dispose(tester);
     });
   }
+
+  // The web client's sign-in for a visitor who opened a set link, e.g. from
+  // the QR code of a printed set list (ADR-0074 §10, #1364).
+  for (final lang in ['de', 'en']) {
+    screenshotTest('web sign-in from a link $lang', (tester) async {
+      useTabletSize(tester, landscape: false);
+      // Signed out, the web client speaks the browser's language.
+      tester.platformDispatcher.localesTestValue = [Locale(lang)];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': lang == 'de' ? 'light' : 'dark'},
+        web: true,
+      );
+      await tester.pumpWidget(
+        RepaintBoundary(key: UniqueKey(), child: app.build()),
+      );
+      await tester.pumpAndSettle();
+      GoRouter.of(tester.element(find.byType(Navigator).first))
+          .go(AppPaths.set('k3x9q2m7p1z8w4t'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('web-link-hint')), findsOneWidget);
+      await shot(tester, '${lang}_61c_web_sign_in_link');
+      await app.dispose(tester);
+    });
+  }
 }
