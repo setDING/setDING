@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:chordpro/chordpro.dart';
 
 import '../../l10n/generated/app_localizations.dart';
-import 'chord_diagram.dart';
+import 'diagram_data.dart';
 
 /// A unit of the song layout that is placed as a whole into a column.
 class SongBlock {

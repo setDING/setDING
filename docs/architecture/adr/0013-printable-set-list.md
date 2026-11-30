@@ -101,7 +101,7 @@ Constraints:
 - 2026-11-30: Fixed in #1366: Noto Music (SIL OFL 1.1) cut down to ♭ ♮ ♯ 𝄪 𝄫,
   with the line metrics of Noto Sans so rows keep their height, is the fallback
   font of every PDF export (`app/assets/fonts/NotoMusic-Accidentals.ttf`, built by
-  `tool/pdf_accidentals_font.py`).
+  `tool/pdf_fallback_fonts.py`).
 
 ## Open points
 

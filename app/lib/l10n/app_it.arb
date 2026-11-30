@@ -1760,5 +1760,26 @@
     }
   },
   "pdfQrOpenSet": "Apri il set in setDING",
-  "pdfQrWebsite": "Scopri setDING"
+  "pdfQrWebsite": "Scopri setDING",
+  "exportFormatSongPdf": "Foglio del brano in PDF",
+  "exportFormatSongPdfHint": "Per stampare o passare ad altri, anche a chi non usa setDING",
+  "songExportHintPdf": "Ogni brano inizia su una nuova pagina, con la tonalità e la struttura della band. Ogni parte è stampata una sola volta; la struttura mostra l'ordine.",
+  "songPdfWithAdjustments": "Con i miei adattamenti",
+  "songPdfWithAdjustmentsHint": "La tua tonalità, visualizzazione e note di questi brani – solo per te",
+  "pdfNotationPlaceholder": "Notazione {kind}: visibile solo nell'app",
+  "@pdfNotationPlaceholder": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfImageMissing": "Immagine «{name}» non disponibile",
+  "@pdfImageMissing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

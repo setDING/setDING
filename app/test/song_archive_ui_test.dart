@@ -9,6 +9,7 @@ import 'package:setding/data/database.dart';
 import 'package:setding/data/import_export.dart';
 import 'package:setding/data/song_archive.dart';
 import 'package:setding/data/song_attachments.dart';
+import 'package:setding/ui/pdf/page_setup.dart';
 import 'package:setding/ui/songs/import_dialog.dart';
 import 'package:setding/ui/songs/song_screen.dart';
 import 'package:setding/ui/songs/songs_screen.dart';
@@ -153,6 +154,62 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('songs are exported as song sheets in one PDF (ADR-0074)', (
+    tester,
+  ) async {
+    useTabletSize(tester);
+    final saved = <(String, Uint8List)>[];
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    await tester.runAsync(() async {
+      await app.songs.createSong(source: '{title: Alpha}\n[C]x');
+      await app.songs.createSong(source: '{title: Beta}\n[G]y');
+    });
+    await tester.pumpWidget(
+      app.build(home: const SongsScreen(), extra: [saveTo(saved)]),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('songs-menu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Select'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.select_all));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('songs-export-selected')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('export-format-songPdf')));
+    await tester.pumpAndSettle();
+    // Portrait A4 and no personal adjustments by default (ADR-0074 §3, §4).
+    expect(find.text('Page'), findsOneWidget);
+    bool selected<T>(String key, T value) => tester
+        .widget<SegmentedButton<T>>(find.byKey(Key(key)))
+        .selected
+        .contains(value);
+    expect(selected('pdf-paper', PaperSize.a4), isTrue);
+    expect(selected('pdf-orientation', PaperOrientation.portrait), isTrue);
+    expect(
+      tester
+          .widget<CheckboxListTile>(
+            find.descendant(
+              of: find.byKey(const Key('song-export-pdf-adjustments')),
+              matching: find.byType(CheckboxListTile),
+            ),
+          )
+          .value,
+      isFalse,
+    );
+    expect(find.byKey(const Key('song-export-attachments')), findsNothing);
+    await tester.tap(find.byKey(const Key('song-export-start')));
+    await waitFor(tester, () => saved.isNotEmpty);
+
+    expect(saved.single.$1, allOf(startsWith('Songs '), endsWith('.pdf')));
+    final text = String.fromCharCodes(saved.single.$2);
+    expect(text, startsWith('%PDF-'));
+    // One page per song, the chosen page remembered on the device.
+    expect(RegExp('/MediaBox').allMatches(text), hasLength(2));
+    expect(app.prefs.getString('pdfPageSetup.songs'), 'a4-portrait');
+    await app.dispose(tester);
+  });
+
   testWidgets('selected songs are exported together from the song list', (
     tester,
   ) async {
@@ -176,8 +233,12 @@ void main() {
     await tester.tap(find.byKey(const Key('songs-export-selected')));
     await tester.pumpAndSettle();
     expect(find.text('Export 2 songs'), findsOneWidget);
-    // Several songs: only the archive, so no format choice (#870).
-    expect(find.byKey(const Key('export-format-archive')), findsNothing);
+    // Several songs: song sheets as PDF or the archive, no ChordPro file
+    // (#870, ADR-0074).
+    expect(find.byKey(const Key('export-format-chordPro')), findsNothing);
+    expect(find.byKey(const Key('export-format-songPdf')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('export-format-archive')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('song-export-attachments')), findsOneWidget);
     await tester.tap(find.byKey(const Key('song-export-start')));
     await waitFor(tester, () => saved.isNotEmpty);

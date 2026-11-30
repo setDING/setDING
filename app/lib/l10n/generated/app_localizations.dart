@@ -10648,6 +10648,48 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Mehr über setDING'**
   String get pdfQrWebsite;
+
+  /// Export format: song sheets as one PDF (ADR-0074).
+  ///
+  /// In de, this message translates to:
+  /// **'Songblatt als PDF'**
+  String get exportFormatSongPdf;
+
+  /// Hint below exportFormatSongPdf.
+  ///
+  /// In de, this message translates to:
+  /// **'Zum Ausdrucken oder Weitergeben, auch an Leute ohne setDING'**
+  String get exportFormatSongPdfHint;
+
+  /// Text at the top of the song export dialog for the PDF format.
+  ///
+  /// In de, this message translates to:
+  /// **'Jeder Song beginnt auf einer neuen Seite, mit Tonart und Ablauf der Band. Jeder Teil steht nur einmal; der Ablauf zeigt die Reihenfolge.'**
+  String get songExportHintPdf;
+
+  /// Option of the song PDF: include personal adjustments (ADR-0074 §3).
+  ///
+  /// In de, this message translates to:
+  /// **'Mit meinen Anpassungen'**
+  String get songPdfWithAdjustments;
+
+  /// Hint below songPdfWithAdjustments.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine eigene Tonart, Darstellung und Notizen dieser Songs – nur für dich'**
+  String get songPdfWithAdjustmentsHint;
+
+  /// Printed in a song PDF instead of ABC or LilyPond notation; kind is ABC or LilyPond.
+  ///
+  /// In de, this message translates to:
+  /// **'{kind}-Noten: nur in der App sichtbar'**
+  String pdfNotationPlaceholder(String kind);
+
+  /// Printed in a song PDF for an {image} that is not available; name is the file name.
+  ///
+  /// In de, this message translates to:
+  /// **'Bild «{name}» nicht verfügbar'**
+  String pdfImageMissing(String name);
 }
 
 class _AppLocalizationsDelegate

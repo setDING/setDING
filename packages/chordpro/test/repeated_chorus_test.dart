@@ -98,4 +98,72 @@ Und [C]wenn e[G]mal
     final selected = filterBySequence(parsed, parseSequence('V1, C2')).song;
     expect(labels(withoutRepeatedChoruses(selected)), ['Verse 1', 'Chorus 2']);
   });
+
+  group('every part once (ADR-0074 §11)', () {
+    const source = '''
+{title: X}
+{start_of_verse: Verse 1}
+[G]One
+{end_of_verse}
+{start_of_chorus}
+[C]Sing
+{end_of_chorus}
+{start_of_bridge}
+[Em]Over
+{end_of_bridge}
+{start_of_verse: Verse 2}
+[G]Two
+{end_of_verse}
+{start_of_chorus}
+[C]Sing
+{end_of_chorus}
+{start_of_bridge}
+[Em]Over
+{end_of_bridge}
+{start_of_verse: Verse 3}
+[G]One
+{end_of_verse}
+{chorus}
+''';
+
+    test('leaves out repeated sections of every role', () {
+      final song = withoutRepeatedSections(parseChordPro(source));
+      expect(labels(song), ['Verse 1', null, null, 'Verse 2', '{chorus}']);
+      expect(
+        [for (final s in song.sections) s.kind],
+        [
+          SectionKind.verse,
+          SectionKind.chorus,
+          SectionKind.bridge,
+          SectionKind.verse,
+        ],
+      );
+    });
+
+    test('keeps a section that differs by one chord', () {
+      final song = withoutRepeatedSections(
+        parseChordPro(
+          '{start_of_bridge}\n[Em]Over\n{end_of_bridge}\n'
+          '{start_of_bridge}\n[Am]Over\n{end_of_bridge}\n',
+        ),
+      );
+      expect(song.sections, hasLength(2));
+    });
+
+    test('keeps lines outside sections and returns an unchanged song', () {
+      final parsed = parseChordPro('{c: Repeat}\n\n[G]x\n{c: Repeat}\n');
+      expect(withoutRepeatedSections(parsed), same(parsed));
+    });
+
+    test('the printed sequence names a left-out repeat like the first', () {
+      expect(
+        printedSequence(parseChordPro(source)),
+        'V1, C1, B1, V2, C1, B1, V1, C1',
+      );
+    });
+
+    test('no printed sequence for a song without parts', () {
+      expect(printedSequence(parseChordPro('[G]Just a line')), isNull);
+    });
+  });
 }

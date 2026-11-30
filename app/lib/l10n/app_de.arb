@@ -4541,5 +4541,43 @@
   "pdfQrWebsite": "Mehr über setDING",
   "@pdfQrWebsite": {
     "description": "Label below the QR code to the website on the set list PDF of a local set."
+  },
+  "exportFormatSongPdf": "Songblatt als PDF",
+  "@exportFormatSongPdf": {
+    "description": "Export format: song sheets as one PDF (ADR-0074)."
+  },
+  "exportFormatSongPdfHint": "Zum Ausdrucken oder Weitergeben, auch an Leute ohne setDING",
+  "@exportFormatSongPdfHint": {
+    "description": "Hint below exportFormatSongPdf."
+  },
+  "songExportHintPdf": "Jeder Song beginnt auf einer neuen Seite, mit Tonart und Ablauf der Band. Jeder Teil steht nur einmal; der Ablauf zeigt die Reihenfolge.",
+  "@songExportHintPdf": {
+    "description": "Text at the top of the song export dialog for the PDF format."
+  },
+  "songPdfWithAdjustments": "Mit meinen Anpassungen",
+  "@songPdfWithAdjustments": {
+    "description": "Option of the song PDF: include personal adjustments (ADR-0074 \u00a73)."
+  },
+  "songPdfWithAdjustmentsHint": "Deine eigene Tonart, Darstellung und Notizen dieser Songs – nur für dich",
+  "@songPdfWithAdjustmentsHint": {
+    "description": "Hint below songPdfWithAdjustments."
+  },
+  "pdfNotationPlaceholder": "{kind}-Noten: nur in der App sichtbar",
+  "@pdfNotationPlaceholder": {
+    "description": "Printed in a song PDF instead of ABC or LilyPond notation; kind is ABC or LilyPond.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfImageMissing": "Bild «{name}» nicht verfügbar",
+  "@pdfImageMissing": {
+    "description": "Printed in a song PDF for an {image} that is not available; name is the file name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

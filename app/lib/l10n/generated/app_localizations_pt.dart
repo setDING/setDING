@@ -7029,4 +7029,32 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pdfQrWebsite => 'Saiba mais sobre o setDING';
+
+  @override
+  String get exportFormatSongPdf => 'Folha da música em PDF';
+
+  @override
+  String get exportFormatSongPdfHint =>
+      'Para imprimir ou partilhar, também com pessoas sem setDING';
+
+  @override
+  String get songExportHintPdf =>
+      'Cada música começa numa nova página, com o tom e a estrutura da banda. Cada parte é impressa uma só vez; a estrutura mostra a ordem.';
+
+  @override
+  String get songPdfWithAdjustments => 'Com os meus ajustes';
+
+  @override
+  String get songPdfWithAdjustmentsHint =>
+      'O teu próprio tom, visualização e notas destas músicas – só para ti';
+
+  @override
+  String pdfNotationPlaceholder(String kind) {
+    return 'Notação $kind: visível só na app';
+  }
+
+  @override
+  String pdfImageMissing(String name) {
+    return 'Imagem «$name» não disponível';
+  }
 }

@@ -7050,4 +7050,32 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pdfQrWebsite => 'En savoir plus sur setDING';
+
+  @override
+  String get exportFormatSongPdf => 'Feuille de chant en PDF';
+
+  @override
+  String get exportFormatSongPdfHint =>
+      'Pour imprimer ou transmettre, aussi à des personnes sans setDING';
+
+  @override
+  String get songExportHintPdf =>
+      'Chaque chant commence sur une nouvelle page, avec la tonalité et la structure du groupe. Chaque partie n\'est imprimée qu\'une fois ; la structure montre l\'ordre.';
+
+  @override
+  String get songPdfWithAdjustments => 'Avec mes ajustements';
+
+  @override
+  String get songPdfWithAdjustmentsHint =>
+      'Ta propre tonalité, ton affichage et tes notes pour ces chants – pour toi seulement';
+
+  @override
+  String pdfNotationPlaceholder(String kind) {
+    return 'Notation $kind : visible seulement dans l\'app';
+  }
+
+  @override
+  String pdfImageMissing(String name) {
+    return 'Image « $name » non disponible';
+  }
 }
