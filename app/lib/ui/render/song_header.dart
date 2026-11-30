@@ -407,6 +407,8 @@ class SongSequenceView extends StatelessWidget {
       SequencePart.instrumental => l10n.sectionInstrumental,
       SequencePart.solo => l10n.sectionSolo,
       SequencePart.tag => l10n.sectionTag,
+      SequencePart.turnaround => l10n.sectionTurnaround,
+      SequencePart.breakdown => l10n.sectionBreakdown,
       SequencePart.outro => l10n.sectionOutro,
       SequencePart.other => item.code,
     };

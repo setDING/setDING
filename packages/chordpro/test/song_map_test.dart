@@ -32,7 +32,7 @@ the sound
       selectors: const SelectorContext(instrument: 'drums'),
     );
     final map = songMap(song, const []);
-    expect(codes(map), ['I', 'V1', 'C', 'V2', 'C']);
+    expect(codes(map), ['Intro', 'V1', 'C', 'V2', 'C']);
     expect(map[0].notes, ['Toms, four bars']);
     expect(map[1].cue, 'Amazing grace, how sweet');
     expect(map[2].notes, ['Crash on 1']);
@@ -69,7 +69,7 @@ the sound
       'Amazing grace, how sweet',
     ]);
     expect(codes(songMap(song, parseSequence('X, Y'))), [
-      'I',
+      'Intro',
       'V1',
       'C',
       'V2',

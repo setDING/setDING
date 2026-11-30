@@ -866,7 +866,7 @@ void main() {
       await songs.createSong(
         source:
             '{title: Blue Monday Groove}\n{artist: House Band}\n{key: Bb}\n'
-            '{tempo: 92}\n{tag: Blues}\n{x_sequence: I, V, C, V, C x2, O}\n',
+            '{tempo: 92}\n{tag: Blues}\n{x_sequence: Intro, V, C, V, C x2, Outro}\n',
       );
       await ArrangementRepository(app.db)
           .save('b1', id, transpose: 2, sequence: 'I, V, C, C, O', tempo: 104);

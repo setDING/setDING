@@ -210,6 +210,13 @@ Each phase is a separate branch and merge (ADR-0010).
   each and counted toward the organization's storage (ADR-0070), so `{image}` finds the
   image on every device of the band. SVG is drawn only with `flutter_svg` (no scripts,
   no web view); the server serves an SVG as a protected download in a sandbox.
+- 2026-11-30: Unambiguous song sequence codes (owner, #1377). `I`, `Int` and `Inst` were
+  easy to mix up, so only verse, chorus and bridge keep a one-letter code (`V`, `C`, `B`);
+  every other part is written as a short word: `Intro`, `PreC`, `PostC`, `Inter`, `Inst`,
+  `Solo`, `Tag`, `Outro`, and the new parts Turnaround (`Turn`) and Breakdown (`Break`).
+  These are the codes setDING writes (sequence dialog, song parts) and shows in the
+  hint; the older codes (`I`, `PC`, `PoC`, `Int`, `T`, `O` …) are still read, so existing
+  songs keep working.
 
 ## Open points
 

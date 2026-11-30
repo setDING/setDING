@@ -129,7 +129,7 @@ ChordPro programs ignore them, so your songs stay portable.
 The song sequence says in which order the band plays the parts:
 
 ```
-{x_sequence: I, V1, C, V2, PC, C x2, B, O}
+{x_sequence: Intro, V1, C, V2, PreC, C x2, B, Outro}
 ```
 
 - Parts are separated by commas.
@@ -139,17 +139,24 @@ The song sequence says in which order the band plays the parts:
 
 | Part | Abbreviations |
 |---|---|
-| Intro | `I`, `In`, `Intro` |
+| Intro | `Intro`, `I`, `In` |
 | Verse | `V`, `Vs`, `Verse`, `S`, `Str`, `Strophe` |
-| Pre-chorus | `PC`, `Pre`, `PR`, `Pre-Chorus`, `Prerefrain` |
+| Pre-chorus | `PreC`, `PC`, `Pre`, `PR`, `Pre-Chorus`, `Prerefrain` |
 | Chorus | `C`, `Ch`, `Chorus`, `R`, `Ref`, `Refrain` |
-| Post-chorus | `PoC`, `Post-Chorus` |
+| Post-chorus | `PostC`, `PoC`, `Post-Chorus` |
 | Bridge | `B`, `Br`, `Bridge` |
-| Interlude | `Int`, `Interlude`, `Zw`, `Zwischenspiel` |
+| Interlude | `Inter`, `Int`, `Interlude`, `Zw`, `Zwischenspiel` |
 | Instrumental | `Inst`, `Instr`, `Instrumental` |
 | Solo | `Solo` |
-| Tag | `T`, `Tag` |
-| Outro | `O`, `Out`, `Outro`, `End`, `Ending`, `Schluss` |
+| Tag | `Tag`, `T` |
+| Turnaround | `Turn`, `Turnaround` |
+| Breakdown | `Break`, `Breakdown` |
+| Outro | `Outro`, `O`, `Out`, `End`, `Ending`, `Schluss` |
+
+setDING writes the first code of each part. Only verse, chorus and bridge have one
+letter; every other part gets a short word, so `Intro`, `Inter` and `Inst` cannot be
+mixed up. setDING still reads the other codes, so older songs with `I`, `PC` or `O`
+keep working.
 
 The sequence is shown below the song's subtitle. In live mode setDING shows only the
 parts it contains, and the song map for drums follows exactly this order. If your
@@ -212,7 +219,7 @@ From these, setDING builds the beat display, the count-in, the click and the
 {key: E}
 {tempo: 128}
 {time: 4/4}
-{x_sequence: I, V1, C, V2, C, B, C x2, O}
+{x_sequence: Intro, V1, C, V2, C, B, C x2, Outro}
 
 {start_of_intro}
 {comment-drums: 4 bars toms only, then full kit}

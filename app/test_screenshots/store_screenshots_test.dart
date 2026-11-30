@@ -210,9 +210,9 @@ Future<({String demo, String set})> _fill(TestApp app, String lang) async {
 /// Further songs of the set and the library, written for these screenshots.
 const _songs = [
   '{title: Blue Monday Groove}\n{artist: House Band}\n{key: Bb}\n{tempo: 84}\n'
-      '{x_sequence: I, V, C, V, C x2, O}\n[Bb7]Blues [Eb7]line\n',
+      '{x_sequence: Intro, V, C, V, C x2, Outro}\n[Bb7]Blues [Eb7]line\n',
   '{title: Highway Lights}\n{artist: House Band}\n{key: E}\n{tempo: 118}\n'
-      '{x_sequence: I, V1, PC, C, V2, PC, C x2, B, O}\n[E]Headlights on the [A]road\n',
+      '{x_sequence: Intro, V1, PreC, C, V2, PreC, C x2, B, Outro}\n[E]Headlights on the [A]road\n',
   '{title: Paper Boats}\n{artist: The Harbour Choir}\n{key: D}\n{tempo: 72}\n'
       '[D]Paper boats on the [G]river\n',
   '{title: Northern Sky}\n{artist: Ann Trainor}\n{key: Am}\n{tempo: 100}\n'
@@ -230,7 +230,7 @@ const _drums = '''{title: Highway Lights}
 {key: E}
 {tempo: 118}
 {time: 4/4}
-{x_sequence: I, V1, PC, C, V2, PC, C x2, B, O}
+{x_sequence: Intro, V1, PreC, C, V2, PreC, C x2, B, Outro}
 {start_of_verse: Intro}
 {comment-drums: Toms, four bars, then full groove}
 {end_of_verse}

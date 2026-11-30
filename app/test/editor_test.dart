@@ -240,7 +240,7 @@ void main() {
     await choose(tester, 'Song info', 'Song sequence');
     await tester.tap(find.byKey(const ValueKey('sequence-part-V')));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('sequence-part-PC')));
+    await tester.tap(find.byKey(const ValueKey('sequence-part-PreC')));
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('sequence-part-C')));
     await tester.pump();
@@ -252,7 +252,7 @@ void main() {
       field.controller!.text,
       source.replaceFirst(
         '{title: T}\n',
-        '{title: T}\n{x_sequence: V, PC, C x2}\n',
+        '{title: T}\n{x_sequence: V, PreC, C x2}\n',
       ),
     );
 

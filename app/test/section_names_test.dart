@@ -1,3 +1,4 @@
+import 'package:chordpro/chordpro.dart' show sequenceAbbreviations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:setding/l10n/generated/app_localizations.dart';
@@ -53,7 +54,21 @@ void main() {
   test('the sequence legend uses the English section names', () {
     expect(de.sequenceAbbreviations, contains('V Verse'));
     expect(de.sequenceAbbreviations, contains('C Chorus'));
-    expect(de.sequenceAbbreviations, contains('Int Interlude'));
+    expect(de.sequenceAbbreviations, contains('Inter Interlude'));
+  });
+
+  // #1377: the legend names every code setDING writes, in every language.
+  test('the sequence legend lists every part code', () {
+    for (final locale in AppLocalizations.supportedLocales) {
+      final legend = lookupAppLocalizations(locale).sequenceAbbreviations;
+      final words = legend.split(RegExp(r'[\s·]+')).toSet();
+      for (final code in sequenceAbbreviations.values) {
+        expect(words, contains(code), reason: '$locale: $code');
+      }
+      for (final old in ['I', 'PC', 'PoC', 'Int', 'T', 'O']) {
+        expect(words, isNot(contains(old)), reason: '$locale: $old');
+      }
+    }
   });
 
   test('the German editor inserts English section labels', () {

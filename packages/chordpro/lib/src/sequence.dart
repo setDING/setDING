@@ -1,5 +1,5 @@
 /// Song sequence (arrangement): setDING' custom directive `{x_sequence}`,
-/// e.g. `{x_sequence: I, V1, C, V2, PC, C x2, B, C, O}`.
+/// e.g. `{x_sequence: Intro, V1, C, V2, PreC, C x2, B, C, Outro}`.
 library;
 
 import 'repeated_chorus.dart';
@@ -19,6 +19,8 @@ enum SequencePart {
   instrumental,
   solo,
   tag,
+  turnaround,
+  breakdown,
   outro,
   other,
 }
@@ -76,6 +78,7 @@ const _parts = {
   'br': SequencePart.bridge,
   'bridge': SequencePart.bridge,
   'int': SequencePart.interlude,
+  'inter': SequencePart.interlude,
   'interlude': SequencePart.interlude,
   'zw': SequencePart.interlude, // Zwischenspiel
   'zwischenspiel': SequencePart.interlude,
@@ -86,6 +89,10 @@ const _parts = {
   'sol': SequencePart.solo,
   't': SequencePart.tag,
   'tag': SequencePart.tag,
+  'turn': SequencePart.turnaround,
+  'turnaround': SequencePart.turnaround,
+  'break': SequencePart.breakdown,
+  'breakdown': SequencePart.breakdown,
   'o': SequencePart.outro,
   'out': SequencePart.outro,
   'outro': SequencePart.outro,
@@ -132,22 +139,27 @@ String? findSequence(String source) {
 }
 
 /// Short code of each part, used for sequences built from a song's parts.
+/// Only verse, chorus and bridge have a one-letter code; the other parts
+/// get a short word, so `Intro`, `Inter` and `Inst` cannot be mixed up
+/// (#1377). Older codes such as `I`, `PC` or `Int` are still read.
 const sequenceAbbreviations = {
-  SequencePart.intro: 'I',
+  SequencePart.intro: 'Intro',
   SequencePart.verse: 'V',
-  SequencePart.preChorus: 'PC',
+  SequencePart.preChorus: 'PreC',
   SequencePart.chorus: 'C',
-  SequencePart.postChorus: 'PoC',
+  SequencePart.postChorus: 'PostC',
   SequencePart.bridge: 'B',
-  SequencePart.interlude: 'Int',
+  SequencePart.interlude: 'Inter',
   SequencePart.instrumental: 'Inst',
   SequencePart.solo: 'Solo',
-  SequencePart.tag: 'T',
-  SequencePart.outro: 'O',
+  SequencePart.tag: 'Tag',
+  SequencePart.turnaround: 'Turn',
+  SequencePart.breakdown: 'Break',
+  SequencePart.outro: 'Outro',
 };
 
 /// The parts that exist in [song] (its sections), in document order and
-/// without duplicates, as sequence items with short codes (`V1`, `PC`, `C`).
+/// without duplicates, as sequence items with short codes (`V1`, `PreC`, `C`).
 ///
 /// The part is detected from the section label (`Verse 2`, `Pre-Chorus`,
 /// `Refrain`) or, without a label, from the section type. Unlabelled

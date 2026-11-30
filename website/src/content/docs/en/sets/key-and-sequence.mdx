@@ -8,6 +8,7 @@ sidebar:
 import { Image } from 'astro:assets';
 import ExampleSong from '../../../../components/ExampleSong.astro';
 import sequence from '../../../../../../docs/screenshots/sequence.png';
+import sequenceCodes from '../../../../../../docs/screenshots/sequence_codes.png';
 import setLanguageVersion from '../../../../../../docs/screenshots/set_language_version.png';
 import songsPlayed from '../../../../../../docs/screenshots/songs_played.png';
 import setsMenu from '../../../../../../docs/screenshots/sets_tools.png';
@@ -51,7 +52,7 @@ key is the starting point: "−2" means two semitones below the band's key.
 ## The song sequence in the set
 
 The song sequence says in which order the parts of the song are played, e.g.
-`I, V1, C, V2, C x2, B, O` (intro, verse 1, chorus, verse 2, chorus twice, bridge,
+`Intro, V1, C, V2, C x2, B, Outro` (intro, verse 1, chorus, verse 2, chorus twice, bridge,
 outro).
 
 1. In the song's ⋮ menu, tap **Song sequence for this set**.
@@ -60,6 +61,14 @@ outro).
 3. **Edit as text** lets you type the sequence directly.
 
 <Image src={sequence} alt="Building the song sequence for a set from the parts of the song" />
+
+Below the text field you find the codes of the parts. Only verse (`V`), chorus (`C`)
+and bridge (`B`) have one letter; every other part gets a short word such as
+`Intro`, `PreC`, `Inter`, `Inst`, `Turn`, `Break` or `Outro`, so nobody in the band
+mixes them up. setDING still understands older codes such as `I`, `PC` or `O`; all
+spellings are listed under [ChordPro syntax](/en/songs/chordpro/#song-sequence-x_sequence).
+
+<Image src={sequenceCodes} alt="The song sequence as text with the codes below: Intro, V Verse, PreC Pre-chorus, C Chorus, PostC Post-chorus, B Bridge, Inter Interlude, Inst Instrumental, Solo, Tag, Turn Turnaround, Break Breakdown, Outro" />
 
 **Use the song's sequence** removes a set sequence again. In live mode, an icon next
 to the sequence shows where it comes from: **Sequence changed for this set** or
@@ -76,7 +85,7 @@ song is written there.
 ### Try it yourself
 
 This song has every kind of part, from the intro through pre-chorus, solo and bridge
-to the outro, and the sequence `I, V1, PC, C, V2, PC, C, Solo, B, C x2, O`. Add it
+to the outro, and the sequence `Intro, V1, PreC, C, V2, PreC, C, Solo, B, C x2, Outro`. Add it
 to a set and try it: drop the solo from the song sequence, play the bridge before
 the second verse, or give it another key and tempo in the band arrangement. In live
 mode the parts outside the sequence are then dimmed.

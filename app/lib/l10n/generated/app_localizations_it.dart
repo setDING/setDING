@@ -1846,11 +1846,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sequenceRestore => 'Usa la sequenza del brano';
 
   @override
-  String get sequenceHint => 'p. es. I, V1, C, V2, PC, C x2, B, O';
+  String get sequenceHint => 'p. es. Intro, V1, C, V2, PreC, C x2, B, Outro';
 
   @override
   String get sequenceAbbreviations =>
-      'I Intro · V Verse · PC Pre-chorus · C Chorus · B Bridge · Int Interlude · Solo · T Tag · O Outro · C x2 = due volte';
+      'Intro · V Verse · PreC Pre-chorus · C Chorus · PostC Post-chorus · B Bridge · Inter Interlude · Inst Instrumental · Solo · Tag · Turn Turnaround · Break Breakdown · Outro · C x2 = due volte';
 
   @override
   String get sequenceEmpty =>

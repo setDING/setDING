@@ -8,6 +8,7 @@ sidebar:
 import { Image } from 'astro:assets';
 import ExampleSong from '../../../components/ExampleSong.astro';
 import sequence from '../../../../../docs/screenshots/sequence_de.png';
+import sequenceCodes from '../../../../../docs/screenshots/sequence_codes_de.png';
 import setLanguageVersion from '../../../../../docs/screenshots/set_language_version_de.png';
 import songsPlayed from '../../../../../docs/screenshots/songs_played_de.png';
 import setsMenu from '../../../../../docs/screenshots/sets_tools_de.png';
@@ -53,7 +54,7 @@ der Tonart der Band.
 ## Der Songablauf im Set
 
 Der Songablauf sagt, in welcher Reihenfolge die Teile des Songs gespielt werden,
-z. B. `I, V1, C, V2, C x2, B, O` (Intro, Verse 1, Chorus, Verse 2, zweimal
+z. B. `Intro, V1, C, V2, C x2, B, Outro` (Intro, Verse 1, Chorus, Verse 2, zweimal
 Chorus, Bridge, Outro). Die Teile heissen in setDING in jeder Sprache
 englisch, so wie Musikerinnen und Musiker sie nennen.
 
@@ -64,6 +65,14 @@ englisch, so wie Musikerinnen und Musiker sie nennen.
 3. Mit **Als Text bearbeiten** tippst du den Ablauf auch direkt ein.
 
 <Image src={sequence} alt="Der Songablauf für ein Set wird aus den Teilen des Songs zusammengestellt" />
+
+Unter dem Textfeld stehen die Kürzel der Teile. Nur Verse (`V`), Chorus (`C`) und
+Bridge (`B`) haben einen Buchstaben, alle anderen Teile ein kurzes Wort wie `Intro`,
+`PreC`, `Inter`, `Inst`, `Turn`, `Break` oder `Outro`; so verwechselt die Band
+nichts. Ältere Kürzel wie `I`, `PC` oder `O` versteht setDING weiterhin, alle
+Schreibweisen stehen unter [ChordPro-Syntax](/songs/chordpro/#songablauf-x_sequence).
+
+<Image src={sequenceCodes} alt="Der Songablauf als Text, darunter die Kürzel: Intro, V Verse, PreC Pre-chorus, C Chorus, PostC Post-chorus, B Bridge, Inter Interlude, Inst Instrumental, Solo, Tag, Turn Turnaround, Break Breakdown, Outro" />
 
 **Ablauf des Songs verwenden** nimmt einen eigenen Ablauf wieder zurück. Im
 Live-Modus markiert ein Symbol beim Ablauf, woher er kommt: **Ablauf für dieses Set
@@ -82,7 +91,7 @@ geschrieben ist.
 
 Dieser Song hat jede Art von Teil, vom Intro über Pre-Chorus, Solo und Bridge bis
 zum Outro, und den Ablauf
-`I, V1, PC, C, V2, PC, C, Solo, B, C x2, O`. Nimm ihn in ein Set auf und probiere
+`Intro, V1, PreC, C, V2, PreC, C, Solo, B, C x2, Outro`. Nimm ihn in ein Set auf und probiere
 es: Lass im Songablauf das Solo weg, spiele die Bridge vor dem zweiten Verse, oder
 lege im Band-Arrangement eine andere Tonart und ein anderes Tempo fest. Im
 Live-Modus siehst du dann die Teile ausserhalb des Ablaufs abgeschwächt.

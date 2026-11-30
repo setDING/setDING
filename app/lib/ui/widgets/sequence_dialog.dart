@@ -43,7 +43,7 @@ Future<SequenceChoice?> editSequence(
 const sequenceDragDelay = Duration(milliseconds: 250);
 
 /// Parts offered when a song has no sections yet.
-final _commonParts = parseSequence('I, V, PC, C, B, Solo, O');
+final _commonParts = parseSequence('Intro, V, PreC, C, B, Solo, Outro');
 
 /// One entry of the edited sequence: the part as written and how often.
 typedef _Entry = ({String code, int repeat});
