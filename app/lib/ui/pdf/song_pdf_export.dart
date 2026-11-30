@@ -38,8 +38,8 @@ class SongPdfSource {
 
 /// The songs of [sources] prepared for [songsPdf] as the band plays them:
 /// the shared song, the band's arrangement and the set's transposition and
-/// sequence, every part once (ADR-0074 §11), in the chord style of the
-/// person's display settings. Personal adjustments (ADR-0006) only
+/// sequence, every part once (ADR-0074 §11), in the chord notation of the
+/// person's settings and the same section style for everyone (§5). Personal adjustments (ADR-0006) only
 /// [withAdjustments] (§3); freehand annotations never.
 Future<List<SongPdfSong>> prepareSongPdfs(
   WidgetRef ref,
@@ -149,7 +149,6 @@ SongPdfSong songPdfSong(
       diagramsOnTop: diagrams == DiagramsPosition.top,
     ),
     formatter: formatter,
-    display: settings.songDisplay,
     lyricsOnly: lyricsOnly,
     resolver: resolver,
     images: images,

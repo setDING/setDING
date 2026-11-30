@@ -56,7 +56,6 @@ class SongPdfSong {
     this.info,
     this.sequence,
     this.copyright,
-    this.display = SongDisplay.classic,
     this.lyricsOnly = false,
     this.resolver,
     this.images = const {},
@@ -79,8 +78,6 @@ class SongPdfSong {
   final List<SongBlock> blocks;
   final ChordFormatter formatter;
 
-  /// Section styles (ADR-0033), printed in greyscale.
-  final SongDisplay display;
   final bool lyricsOnly;
 
   /// Diagrams for `{chord}` lines.
@@ -89,6 +86,13 @@ class SongPdfSong {
   /// Images of `{image}` by their `src`.
   final Map<String, SongPdfImage> images;
 }
+
+/// The style of a section of [role] in every song PDF (ADR-0074 §5): the
+/// classic style for everyone, whatever display the exporting person uses
+/// (ADR-0033), so a PDF looks the same whoever exports it: no background,
+/// a vertical bar at the chorus only.
+SectionStyle pdfSectionStyle(SectionRole role) =>
+    SongDisplay.classic.styleOf(role);
 
 /// Texts of a song PDF that do not belong to one song.
 class SongPdfTexts {
@@ -403,7 +407,7 @@ class _SongRenderer {
     if (block.delegate case final d?) {
       return [_delegate(d), gap];
     }
-    final style = song.display.styleOf(block.role);
+    final style = pdfSectionStyle(block.role);
     if (block.isRecallLabel) {
       return [
         _frame(style, _label(block.label ?? '', style, recall: true)),
