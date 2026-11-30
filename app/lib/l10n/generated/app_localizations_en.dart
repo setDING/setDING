@@ -7000,4 +7000,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pdfQrWebsite => 'More about setDING';
+
+  @override
+  String get exportFormatSongPdf => 'Song sheet as PDF';
+
+  @override
+  String get exportFormatSongPdfHint =>
+      'For printing or passing on, also to people without setDING';
+
+  @override
+  String get songExportHintPdf =>
+      'Every song starts on a new page, with the band\'s key and sequence. Every part is printed once; the sequence shows the order.';
+
+  @override
+  String get songPdfWithAdjustments => 'With my adjustments';
+
+  @override
+  String get songPdfWithAdjustmentsHint =>
+      'Your own key, display and notes of these songs – for yourself only';
+
+  @override
+  String pdfNotationPlaceholder(String kind) {
+    return '$kind notation: shown in the app only';
+  }
+
+  @override
+  String pdfImageMissing(String name) {
+    return 'Image “$name” not available';
+  }
+
+  @override
+  String get songPdfHeadingInclude => 'In the PDF';
 }

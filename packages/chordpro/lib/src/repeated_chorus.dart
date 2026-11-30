@@ -14,24 +14,49 @@ import 'song.dart';
 /// sections and stay (they follow the *repeated chorus* setting). Applied
 /// after the sequence, so a chorus the sequence leaves out does not hide a
 /// later one. Returns [song] itself when nothing is left out.
-Song withoutRepeatedChoruses(Song song) {
-  final seen = <String>{};
-  var changed = false;
-  final elements = <SongElement>[];
+Song withoutRepeatedChoruses(Song song) =>
+    _without(song, _repeats(song, (s) => s.role == SectionRole.chorus));
+
+/// [song] with every part printed once (ADR-0074 §11, PDF exports): a
+/// section of any role (verse, chorus, pre-chorus, bridge, tab, …) is left
+/// out when an earlier section of the same role has the same lines, by the
+/// rules of [withoutRepeatedChoruses]. Lines outside any section are never
+/// left out. Returns [song] itself when nothing is left out; the order of
+/// the parts stays visible through `printedSequence`.
+Song withoutRepeatedSections(Song song) =>
+    _without(song, _repeats(song, (s) => s.kind != SectionKind.none));
+
+/// Each section of [song] that repeats an earlier section of the same role
+/// word for word (see [withoutRepeatedSections]), mapped to that earlier
+/// one.
+Map<Section, Section> repeatedSections(Song song) =>
+    _repeats(song, (s) => s.kind != SectionKind.none);
+
+/// Each section of [song] for which [counts] that repeats an earlier one of
+/// the same role word for word, mapped to the first one.
+Map<Section, Section> _repeats(Song song, bool Function(Section) counts) {
+  final first = <(SectionRole, String), Section>{};
+  final repeats = <Section, Section>{};
   for (final e in song.elements) {
-    if (e is Section && e.role == SectionRole.chorus) {
+    if (e is Section && counts(e)) {
       final key = _contentKey(e);
-      if (key.isNotEmpty && !seen.add(key)) {
-        changed = true;
-        continue;
-      }
+      if (key.isEmpty) continue;
+      final original = first.putIfAbsent((e.role, key), () => e);
+      if (!identical(original, e)) repeats[e] = original;
     }
-    elements.add(e);
   }
-  if (!changed) return song;
+  return repeats;
+}
+
+/// [song] without the sections in [repeats].
+Song _without(Song song, Map<Section, Section> repeats) {
+  if (repeats.isEmpty) return song;
   return Song(
     meta: song.meta,
-    elements: elements,
+    elements: [
+      for (final e in song.elements)
+        if (!repeats.containsKey(e)) e,
+    ],
     definitions: song.definitions,
     columns: song.columns,
     diagrams: song.diagrams,

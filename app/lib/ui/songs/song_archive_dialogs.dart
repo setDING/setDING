@@ -1,15 +1,18 @@
 import 'dart:typed_data';
 
+import 'package:chordpro/chordpro.dart' show DelegateType;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/backup.dart';
+import '../../data/arrangement_providers.dart';
 import '../../data/backup_providers.dart';
 import '../../data/band_providers.dart';
 import '../../data/band_view.dart';
 import '../../data/database.dart';
 import '../../data/song_archive.dart';
+import '../../data/import_export.dart' show safeFileName;
 import '../../data/song_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../platform/web_client.dart';
@@ -19,12 +22,18 @@ import '../widgets/dialogs.dart';
 import '../widgets/export_file.dart';
 import '../widgets/export_format.dart';
 import '../widgets/loading_indicator.dart';
+import '../widgets/page_setup_choice.dart';
+import '../pdf/page_setup.dart';
+import '../pdf/pdf_branding.dart';
+import '../pdf/song_pdf.dart';
+import '../pdf/song_pdf_export.dart';
 import '../widgets/section_header.dart';
 import '../routes.dart';
 import '../backup/skipped_files.dart';
 
-/// Exports [songIds]: as one ChordPro file (a single song, not on web) or
-/// as a setDING archive with options (ADR-0043 §1c, issue #870).
+/// Exports [songIds]: as one ChordPro file (a single song, not on web), as
+/// song sheets in one PDF (ADR-0074) or as a setDING archive with options
+/// (ADR-0043 §1c, issue #870).
 Future<void> exportSongs(
   BuildContext context,
   WidgetRef ref,
@@ -40,16 +49,20 @@ Future<void> exportSongs(
         songs.single.chordproSource.trim().isNotEmpty &&
         !web)
       ExportFormat.chordPro,
+    if (songs.any((s) => s.chordproSource.trim().isNotEmpty))
+      ExportFormat.songPdf,
     ExportFormat.archive,
   ];
   // The arrangements are those of the current band, if the songs are in
   // its library.
   final band = ref.read(currentBandProvider);
   final arrangementsOf = band.libraryId == songs.first.libraryId ? band : null;
-  final choice = await showDialog<(ExportFormat, SongArchiveOptions)>(
+  final pageSetup = pdfPageSetupProvider(PdfKind.songs);
+  final choice = await showDialog<_ExportChoice>(
     context: context,
     builder: (_) => _ExportDialog(
       count: songs.length,
+      pageSetup: ref.read(pageSetup),
       band: arrangementsOf,
       formats: formats,
       initial: initialExportFormat(
@@ -59,8 +72,21 @@ Future<void> exportSongs(
     ),
   );
   if (choice == null || !context.mounted) return;
-  final (format, options) = choice;
+  final (format, options, setup, withAdjustments) = choice;
   ref.read(lastSongExportFormatProvider.notifier).choose(format);
+  if (format == ExportFormat.songPdf) {
+    await ref.read(pageSetup.notifier).choose(setup);
+    if (!context.mounted) return;
+    await _exportSongPdf(
+      context,
+      ref,
+      songs,
+      band: arrangementsOf,
+      setup: setup,
+      withAdjustments: withAdjustments,
+    );
+    return;
+  }
   if (format == ExportFormat.chordPro) {
     final service = ref.read(importExportProvider);
     final song = songs.single;
@@ -93,18 +119,80 @@ Future<void> exportSongs(
   );
 }
 
+/// Song sheets of [songs] in one PDF (ADR-0074), with the arrangements of
+/// [band] and, [withAdjustments], the person's own adjustments.
+Future<void> _exportSongPdf(
+  BuildContext context,
+  WidgetRef ref,
+  List<SongEntry> songs, {
+  required BandView? band,
+  required PdfPageSetup setup,
+  required bool withAdjustments,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final arrangements = band == null
+      ? const <String, BandArrangement>{}
+      : await ref.read(arrangementRepositoryProvider).forBand(band.id);
+  if (!context.mounted) return;
+  final sources = [
+    for (final s in songs)
+      if (s.chordproSource.trim().isNotEmpty)
+        SongPdfSource(s, arrangement: arrangements[s.id]),
+  ];
+  await exportFile(
+    context,
+    ref,
+    fileName: songPdfFileName(songs),
+    mimeType: 'application/pdf',
+    openable: true,
+    build: () async => (await songsPdf(
+      await prepareSongPdfs(
+        ref,
+        l10n,
+        sources,
+        withAdjustments: withAdjustments,
+      ),
+      await PdfAssets.load(),
+      setup: setup,
+      texts: SongPdfTexts(
+        madeWith: l10n.pdfMadeWith,
+        delegatePlaceholder: (type) => l10n.pdfNotationPlaceholder(
+          type == DelegateType.abc ? 'ABC' : 'LilyPond',
+        ),
+        imagePlaceholder: l10n.pdfImageMissing,
+      ),
+    )).bytes,
+  );
+}
+
+/// The file name of a song PDF: the title of a single song, else the date.
+String songPdfFileName(List<SongEntry> songs, {DateTime? now}) {
+  if (songs.length == 1) return '${safeFileName(songs.single.title)}.pdf';
+  final d = now ?? DateTime.now();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return 'Songs ${d.year}-${two(d.month)}-${two(d.day)}.pdf';
+}
+
+/// The choice of the song export dialog: format, archive options, page of
+/// a PDF and whether the PDF includes the person's adjustments.
+typedef _ExportChoice = (ExportFormat, SongArchiveOptions, PdfPageSetup, bool);
+
 /// The format and options of a song export.
 class _ExportDialog extends StatefulWidget {
   const _ExportDialog({
     required this.count,
     required this.formats,
     required this.initial,
+    required this.pageSetup,
     this.band,
   });
 
   final int count;
   final List<ExportFormat> formats;
   final ExportFormat initial;
+
+  /// The page of a song PDF chosen last on this device (ADR-0074 §4).
+  final PdfPageSetup pageSetup;
 
   /// The band whose arrangements may be exported.
   final BandView? band;
@@ -116,6 +204,11 @@ class _ExportDialog extends StatefulWidget {
 class _ExportDialogState extends State<_ExportDialog> {
   late var _format = widget.initial;
   var _options = const SongArchiveOptions();
+  late var _pageSetup = widget.pageSetup;
+
+  /// A song PDF with the person's adjustments (ADR-0074 §3): off by
+  /// default.
+  var _withAdjustments = false;
 
   @override
   Widget build(BuildContext context) {
@@ -132,12 +225,34 @@ class _ExportDialogState extends State<_ExportDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(archive ? l10n.songExportHint : l10n.songExportHintChordPro),
+              Text(switch (_format) {
+                ExportFormat.archive => l10n.songExportHint,
+                ExportFormat.songPdf => l10n.songExportHintPdf,
+                _ => l10n.songExportHintChordPro,
+              }),
               ExportFormatChoice(
                 available: widget.formats,
                 value: _format,
                 onChanged: (f) => setState(() => _format = f),
               ),
+              if (_format == ExportFormat.songPdf) ...[
+                PageSetupChoice(
+                  value: _pageSetup,
+                  onChanged: (s) => setState(() => _pageSetup = s),
+                ),
+                SectionHeader(
+                  l10n.songPdfHeadingInclude,
+                  padding: SectionHeader.insetPadding,
+                ),
+                ArchiveOptionTile(
+                  key: const Key('song-export-pdf-adjustments'),
+                  value: _withAdjustments,
+                  title: l10n.songPdfWithAdjustments,
+                  subtitle: l10n.songPdfWithAdjustmentsHint,
+                  onChanged: (v) =>
+                      setState(() => _withAdjustments = v ?? false),
+                ),
+              ],
               if (archive) ...[
                 SectionHeader(
                   l10n.setExportHeadingInclude,
@@ -182,7 +297,12 @@ class _ExportDialogState extends State<_ExportDialog> {
         ),
         FilledButton(
           key: const Key('song-export-start'),
-          onPressed: () => Navigator.pop(context, (_format, _options)),
+          onPressed: () => Navigator.pop<_ExportChoice>(context, (
+            _format,
+            _options,
+            _pageSetup,
+            _withAdjustments,
+          )),
           child: Text(l10n.setExportStart),
         ),
       ],

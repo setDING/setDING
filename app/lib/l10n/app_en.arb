@@ -3872,5 +3872,27 @@
     }
   },
   "pdfQrOpenSet": "Open the set in setDING",
-  "pdfQrWebsite": "More about setDING"
+  "pdfQrWebsite": "More about setDING",
+  "exportFormatSongPdf": "Song sheet as PDF",
+  "exportFormatSongPdfHint": "For printing or passing on, also to people without setDING",
+  "songExportHintPdf": "Every song starts on a new page, with the band's key and sequence. Every part is printed once; the sequence shows the order.",
+  "songPdfWithAdjustments": "With my adjustments",
+  "songPdfWithAdjustmentsHint": "Your own key, display and notes of these songs – for yourself only",
+  "pdfNotationPlaceholder": "{kind} notation: shown in the app only",
+  "@pdfNotationPlaceholder": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfImageMissing": "Image “{name}” not available",
+  "@pdfImageMissing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "songPdfHeadingInclude": "In the PDF"
 }

@@ -12,6 +12,9 @@ enum ExportFormat {
   /// The printable set list (ADR-0013).
   setListPdf,
 
+  /// Song sheets as one PDF (ADR-0074).
+  songPdf,
+
   /// A setDING archive with options (ADR-0043).
   archive,
 }
@@ -80,11 +83,13 @@ class ExportFormatChoice extends StatelessWidget {
                   title: Text(switch (format) {
                     ExportFormat.chordPro => l10n.exportFormatChordPro,
                     ExportFormat.setListPdf => l10n.exportFormatSetListPdf,
+                    ExportFormat.songPdf => l10n.exportFormatSongPdf,
                     ExportFormat.archive => l10n.exportFormatArchive,
                   }, style: theme.textTheme.bodyMedium),
                   subtitle: Text(switch (format) {
                     ExportFormat.chordPro => l10n.exportFormatChordProHint,
                     ExportFormat.setListPdf => l10n.exportFormatSetListPdfHint,
+                    ExportFormat.songPdf => l10n.exportFormatSongPdfHint,
                     ExportFormat.archive => l10n.exportFormatArchiveHint,
                   }),
                 ),

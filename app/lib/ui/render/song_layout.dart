@@ -30,10 +30,6 @@ const _referenceFontSize = 20.0;
 /// pixels (about 1 %).
 const fitSafety = 0.98;
 
-/// Spacing between chord diagrams, relative to the font size.
-const diagramSpacing = 0.8;
-const diagramRunSpacing = 0.6;
-
 /// Size information of a [SongBlock], independent of the font size.
 class BlockMetrics {
   const BlockMetrics({

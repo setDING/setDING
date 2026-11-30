@@ -26,6 +26,12 @@ import 'package:setding/ui/songs/song_screen.dart';
 import 'package:setding/ui/songs/song_list.dart';
 import 'package:setding/ui/songs/songs_screen.dart';
 import 'package:setding/ui/trash/trash_screen.dart';
+import 'package:setding/l10n/generated/app_localizations.dart';
+import 'package:setding/settings/settings.dart';
+import 'package:setding/ui/pdf/pdf_branding.dart';
+import 'package:setding/ui/pdf/song_pdf.dart';
+import 'package:setding/ui/pdf/song_pdf_export.dart';
+import 'package:pdfrx/pdfrx.dart';
 import 'package:setding/sync/sync_backend.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -1014,6 +1020,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('song-export')), findsOneWidget);
       await shot(tester, '${lang}_37_song_export');
+      // Song sheets as PDF (ADR-0074): the page and the adjustments.
+      await tester.tap(find.byKey(const Key('export-format-songPdf')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('pdf-paper')), findsOneWidget);
+      await shot(tester, '${lang}_37d_song_export_pdf');
 
       await tester.pumpWidget(
         RepaintBoundary(
@@ -1165,6 +1176,104 @@ void songsTrashPdfScreenshots() {
       await tester.pumpAndSettle();
       await shot(tester, '${lang}_45c_songs_trash_pdf');
       await app.dispose(tester);
+    });
+  }
+
+  // A song sheet as PDF (ADR-0074): every part once, the repeated chorus as
+  // a label, the order in the sequence and the footer with the copyright.
+  for (final lang in ['de', 'en']) {
+    screenshotTest('song pdf page $lang', (tester) async {
+      final cache = Directory.systemTemp.createTempSync('setding_pdfrx');
+      addTearDown(() => cache.deleteSync(recursive: true));
+      Pdfrx.cacheDirectoryPath = cache.path;
+      final l10n = lookupAppLocalizations(Locale(lang));
+      const source = '''
+{title: Morning Light}
+{artist: Ann Trainor}
+{key: D}
+{tempo: 96}
+{time: 4/4}
+{copyright: 2024 Ann Trainor Music}
+{x_ccli: 7654321}
+{start_of_verse: Verse 1}
+[D]Morning light on the [G]hill, the [A]world is waking [D]still
+[Bm]Birds are singing [G]soft and [A]low, the [D]river [A]slow
+{end_of_verse}
+{start_of_chorus}
+[G]Sing it [D]out, [A]sing it [Bm]loud
+[G]Morning [A]light above the [D]crowd
+{end_of_chorus}
+{start_of_verse: Verse 2}
+[D]Coffee steaming [G]on the sill, the [A]town is lying [D]still
+[Bm]Footsteps on the [G]wooden [A]floor, the [D]open [A]door
+{end_of_verse}
+{start_of_chorus}
+[G]Sing it [D]out, [A]sing it [Bm]loud
+[G]Morning [A]light above the [D]crowd
+{end_of_chorus}
+{start_of_bridge}
+[Em]Every day a [G]brand new [A]start
+[Em]Every song a [G]beating [A]heart
+{end_of_bridge}
+{chorus}
+''';
+      final song = SongEntry(
+        id: 'morning',
+        libraryId: 'l',
+        chordproSource: source,
+        title: 'Morning Light',
+        artist: 'Ann Trainor',
+        chordproProblems: 0,
+        chordproConversions: 0,
+        revision: 0,
+        updatedAt: DateTime(2026),
+        deleted: false,
+        purged: false,
+      );
+      final image = (await tester.runAsync(() async {
+        final pdf = await songsPdf(
+          [
+            songPdfSong(
+              SongPdfSource(song),
+              l10n: l10n,
+              settings: const AppSettings(),
+            ),
+          ],
+          await PdfAssets.load(),
+          texts: SongPdfTexts(
+            madeWith: l10n.pdfMadeWith,
+            delegatePlaceholder: (_) => '',
+            imagePlaceholder: l10n.pdfImageMissing,
+          ),
+        );
+        final doc = await PdfDocument.openData(pdf.bytes);
+        final page = doc.pages.first;
+        const width = 794;
+        final height = (width * page.height / page.width).round();
+        final rendered = await page.render(
+          fullWidth: width.toDouble(),
+          fullHeight: height.toDouble(),
+          backgroundColor: 0xffffffff,
+        );
+        final image = await rendered!.createImage();
+        rendered.dispose();
+        await doc.dispose();
+        return image;
+      }))!;
+      tester.view.physicalSize = Size(image.width + 48, image.height + 48);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        RepaintBoundary(
+          child: Container(
+            color: const Color(0xff8a8f98),
+            alignment: Alignment.center,
+            child: RawImage(image: image),
+          ),
+        ),
+      );
+      await shot(tester, '${lang}_37e_song_pdf_page');
+      image.dispose();
     });
   }
 }

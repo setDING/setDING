@@ -14,6 +14,8 @@ import importKeys from '../../../../../docs/screenshots/import_keys_de.png';
 import importDialog from '../../../../../docs/screenshots/import_dialog_de.png';
 import songsSelected from '../../../../../docs/screenshots/songs_selected_de.png';
 import songExport from '../../../../../docs/screenshots/song_export_de.png';
+import songExportPdf from '../../../../../docs/screenshots/song_export_pdf_de.png';
+import songPdfPage from '../../../../../docs/screenshots/song_pdf_page_de.png';
 import songImport from '../../../../../docs/screenshots/song_import_de.png';
 import songImportSkipped from '../../../../../docs/screenshots/song_import_skipped_de.png';
 import songsConversions from '../../../../../docs/screenshots/songs_conversions_de.png';
@@ -197,8 +199,9 @@ Liste, wenn es solche Songs gibt; ein zweiter Tipp auf den Filter zeigt wieder a
 
 Im Menü ⋮ eines Songs:
 
-- **Exportieren …** speichert den Song als ChordPro-Datei für andere Apps oder als
-  setDING-Archiv, wahlweise mit Anhängen (siehe unten).
+- **Exportieren …** speichert den Song als ChordPro-Datei für andere Apps, als
+  [Songblatt im PDF](#songblätter-als-pdf) zum Ausdrucken oder als setDING-Archiv,
+  wahlweise mit Anhängen (siehe unten).
 - **In Band kopieren** kopiert den Song in die Songbibliothek einer anderen
   Organisation, in der du Songs erstellen darfst. Bands derselben Organisation
   teilen ihre Songs ohnehin. Mehrere Songs auf einmal: Menü ⋮ der Songliste →
@@ -222,10 +225,12 @@ zurück.
 **Exportieren …** im Menü ⋮ eines Songs fragt zuerst nach dem **Format**:
 
 - **ChordPro-Datei** – nur Text und Akkorde, für jede App, die ChordPro kennt.
+- **Songblatt als PDF** – zum Ausdrucken oder Weitergeben, siehe
+  [Songblätter als PDF](#songblätter-als-pdf).
 - **setDING-Archiv (ZIP)** – jeden Song als ChordPro-Datei und eine Beschreibung,
   mit der setDING die Songs wieder importiert.
 
-Für ausgewählte Songs in der Songliste speichert **Exportieren** immer ein
+Für ausgewählte Songs in der Songliste gibt es das Songblatt als PDF und das
 setDING-Archiv. Das zuletzt gewählte Format ist beim nächsten Mal schon gewählt. Für
 das Archiv wählst du, was hineinkommt:
 
@@ -260,6 +265,35 @@ gesondert. Das gilt für Song- und Set-Archive, für Backups und für die Bilder
 ZIP mit ChordPro-Dateien über `{image}` anhängt; PDFs hängt ein solches ZIP nie an.
 
 <Image src={songImportSkipped} alt="Die Zusammenfassung «Songs importiert»: ein Song und ein Anhang importiert; das Bild «Bandfoto.jpg» (1.8 MB) und das PDF «Partitur (Scan)» (2.4 MB) von «Morning Light» wurden nicht importiert, weil sie grösser als 1 MB sind, das Bild «logo.svg», weil sein Inhalt nicht zu seinem Dateityp passt" />
+
+## Songblätter als PDF
+
+Das Format **Songblatt als PDF** im Dialog **Exportieren …** macht aus einem oder
+mehreren Songs ein PDF zum Ausdrucken oder zum Weitergeben, auch an Leute ohne
+setDING. Jeder Song beginnt auf einer neuen Seite und ist im PDF ein Lesezeichen.
+
+- **So, wie die Band ihn spielt:** Tonart, Ablauf und Tempo des Band-Arrangements,
+  die Akkorde in deiner Schreibweise (H/B, Nashville und so weiter) und die Abschnitte
+  im Stil deiner Darstellung, in Graustufen.
+- **Jeder Teil nur einmal:** Ein Refrain oder eine Bridge, die genau gleich noch einmal
+  ausgeschrieben ist, steht nur einmal da; ein wiederholter Refrain ist eine Zeile mit
+  seinem Namen. Die Reihenfolge zeigt der **Ablauf** oben – hat der Song keinen, leitet
+  setDING ihn aus den Teilen ab.
+- **So gross wie möglich:** Die Schrift wird so gross, dass der Song auf eine Seite
+  passt, wenn nötig in zwei Spalten. Ist er auch so zu lang, geht er in einer Spalte
+  auf weiteren Seiten weiter, mit seinem Titel oben.
+- Unter **Seite** wählst du Papierformat und Ausrichtung, standardmässig A4 hoch.
+- **Mit meinen Anpassungen** – standardmässig aus – druckt deine eigene Tonart, deine
+  Darstellung und deine Notizen. Lass das aus, wenn du das PDF weitergibst.
+  Freihand-Notizen werden nie gedruckt.
+
+Unten auf jeder Seite stehen das Copyright des Songs mit der CCLI-Nummer, «Erstellt
+mit setDING · setding.app» und die Seitenzahl. ABC- und LilyPond-Noten erscheinen im
+PDF als Hinweis; sie sind nur in der App zu sehen.
+
+<Image src={songExportPdf} alt="Der Dialog «Song exportieren» mit dem Format Songblatt als PDF, der Wahl von Papierformat und Ausrichtung und der Option Mit meinen Anpassungen" />
+
+<Image src={songPdfPage} alt="Ein Songblatt als PDF: Titel, Tonart, Tempo und Ablauf oben, die Strophen und der Refrain mit Akkorden über dem Text, der wiederholte Refrain als Zeile mit seinem Namen und unten die Fusszeile mit Copyright, «Erstellt mit setDING · setding.app» und Seitenzahl" />
 
 ## Papierkorb
 

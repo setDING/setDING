@@ -2,6 +2,7 @@
 /// e.g. `{x_sequence: I, V1, C, V2, PC, C x2, B, C, O}`.
 library;
 
+import 'repeated_chorus.dart';
 import 'markup.dart';
 import 'parser.dart' show sourceLineOf;
 import 'song.dart';
@@ -457,3 +458,24 @@ List<String> _notes(Section section) => [
     if (line is CommentLine && stripMarkup(line.text).trim().isNotEmpty)
       stripMarkup(line.text).trim(),
 ];
+
+/// The order of the parts of [song] as sequence codes (`I, V1, C, V2, C`),
+/// for a song without `{x_sequence}` printed with every part once
+/// (ADR-0074 §11): the parts in document order, a chorus recall repeating
+/// the chorus (see [playedParts]). The codes are those of the printed song
+/// (see [withoutRepeatedSections]), and a section left out as a repeat is
+/// named like the one it repeats: a chorus written out twice is `C`, not
+/// `C1` and `C2`. Null when the song has no parts.
+String? printedSequence(Song song) {
+  final parts = playedParts(song, const []);
+  if (parts.isEmpty) return null;
+  final repeats = repeatedSections(song);
+  final codes = _sectionParts(withoutRepeatedSections(song));
+  return [
+    for (final p in parts)
+      switch (p.section) {
+        final s? => codes[repeats[s] ?? s]?.code ?? p.part.code,
+        null => p.part.code,
+      },
+  ].join(', ');
+}
