@@ -69,7 +69,9 @@ Constraints and forces:
    columns from the page.
 5. **Layout:** black on white. A header with title, artist, key for
    the set, tempo, time and sequence; the body in one or two columns (two when the
-   song then fits on one page, as in live mode's fit); the title repeated
+   song then fits on one page, as in live mode's fit); the font size fitted like live
+   mode, the largest size up to about 14 pt at which the song fits on one page, never
+   below about 9 pt, longer songs continuing on further pages; the title repeated
    at the top of further pages; page numbers in the footer (§10). Sections keep their styles (ADR-0033) in greyscale.
 6. **Song export:** a new format **Song as PDF** in the *Export …* dialog of one or
    several songs; several songs become one PDF, one song per new page, with PDF
@@ -167,10 +169,11 @@ Constraints and forces:
   repeats of any section role are left out, `{chorus}` recalls print as a label, and
   a song without a sequence gets one derived from its sections; replaces the
   personal switch of ADR-0058 for PDFs. Implementation in #1359.
+- 2026-11-30: Owner answers to the open points: personal adjustments only with the
+  export option *With my adjustments* (§3); one or two columns chosen automatically,
+  no option (§5); sheet music included by default (§9); font size fitted to the page
+  between about 9 and 14 pt (§5).
 
 ## Open points
 
-- Personal adjustments: printed only on request (proposed), never, or always?
-- Two columns: decided automatically (proposed) or an export option?
-- Sheet music included by default (proposed) or off by default because of size?
-- Font size: fitted to one page where possible like live mode, or a fixed size?
+- None at the moment.
