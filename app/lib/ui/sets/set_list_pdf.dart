@@ -78,7 +78,7 @@ pw.Document _build(
   final doc = pw.Document(
     title: list.name,
     creator: 'setDING',
-    theme: pw.ThemeData.withFont(base: assets.regular, bold: assets.bold),
+    theme: assets.theme,
   );
   final regular = pw.TextStyle(fontSize: size);
   final bold = pw.TextStyle(fontSize: size, fontWeight: pw.FontWeight.bold);

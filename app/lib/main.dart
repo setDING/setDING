@@ -42,6 +42,10 @@ Future<void> main() async {
     yield LicenseEntryWithLineBreaks([
       'Noto Sans',
     ], await rootBundle.loadString('assets/fonts/NotoSans-OFL.txt'));
+    // Fallback for ♭ and ♯ in the PDF exports (#1366).
+    yield LicenseEntryWithLineBreaks([
+      'Noto Music',
+    ], await rootBundle.loadString('assets/fonts/NotoMusic-OFL.txt'));
     // Compiled into flutter_zxing, the QR scanner (ADR-0005).
     yield LicenseEntryWithLineBreaks([
       'zxing-cpp',

@@ -80,6 +80,11 @@ flutter:
     - assets/fonts/NotoSans-Regular.ttf
     - assets/fonts/NotoSans-Bold.ttf
     - assets/fonts/NotoSans-OFL.txt
+    # Fallback for ♭ ♮ ♯ in the PDF exports (#1366): Noto Music cut down to the
+    # accidentals by tool/pdf_accidentals_font.py; SIL OFL 1.1, see
+    # NotoMusic-OFL.txt.
+    - assets/fonts/NotoMusic-Accidentals.ttf
+    - assets/fonts/NotoMusic-OFL.txt
     # The setDING mark in the footer of the PDF exports (ADR-0074 §10).
     - branding/imprint/imprint-stamp.svg
     # Compiled into flutter_zxing (QR scanner, ADR-0005): their notices for
