@@ -8,6 +8,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.25.0-beta.2] - 2026-11-30
+
+Pre-release with the feedback on 0.25.0-beta.1 before the final 0.25.0 (installed with Obtainium with *Include prereleases*; not on Google Play).
+
+### Changed
+
+- **Song PDFs look the same whoever exports them:** every part is printed in one style, without background colours and with a bar only at the chorus, instead of following your own song display (ADR-0074) ([#1376](https://github.com/setDING/setDING/pull/1376))
+- **Clearer sequence codes:** only verse (`V`), chorus (`C`) and bridge (`B`) keep a single letter; the other parts are short words – `Intro`, `PreC`, `PostC`, `Inter`, `Tag`, `Outro` – so Intro, Interlude and Instrumental no longer get mixed up. New parts *Turnaround* (`Turn`) and *Breakdown* (`Break`). Songs with the old codes keep working ([#1380](https://github.com/setDING/setDING/pull/1380))
+- **Copy to song library:** copying songs is now called *Copy to song library*, and the band picker for copying a set groups the bands by organization ([#1381](https://github.com/setDING/setDING/pull/1381))
+
+### Fixed
+
+- A chord over a space (`[Am7b5] Es`) no longer pushes the next word behind the whole chord: the word starts behind the root of the chord, as in ChordPro, in the app and in the song PDF ([#1382](https://github.com/setDING/setDING/pull/1382))
+- Live mode no longer lets a song run off the screen when it shows many chord diagrams or a personal note in a narrow column ([#1384](https://github.com/setDING/setDING/pull/1384), [#1386](https://github.com/setDING/setDING/pull/1386))
+
 ## [0.25.0-beta.1] - 2026-11-30
 
 Pre-release to try the PDF exports before the final 0.25.0 (installed with Obtainium with *Include prereleases*; not on Google Play).
@@ -614,6 +629,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.25.0-beta.2]: https://github.com/setDING/setDING/compare/v0.25.0-beta.1...v0.25.0-beta.2
 [0.25.0-beta.1]: https://github.com/setDING/setDING/compare/v0.24.0...v0.25.0-beta.1
 [0.24.0]: https://github.com/setDING/setDING/compare/v0.23.1...v0.24.0
 [0.24.0-beta.5]: https://github.com/setDING/setDING/compare/v0.24.0-beta.4...v0.24.0-beta.5
