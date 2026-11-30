@@ -82,11 +82,11 @@ Constraints and forces:
    songs**. The set list page comes first, with the page number of each song; then
    each song of the set in set order, starting on a new page, with its key and
    sequence for the set. Markers stay in the set list only. Bookmarks per song.
-8. **Sheet music:** PDF attachments are appended after their song (or stand alone
-   for PDF-only songs) by combining the generated document and the attachment pages
-   with `pdfrx` (`assemble`, `encodePdf`), vector pages unchanged. An export option
-   *Include sheet music* (on by default). This comes as its own step after the song
-   PDF, once it is verified on Android, iOS, Windows, macOS, Linux and web.
+8. **No sheet music** (owner decision, 2026-11-30, replacing the first version of
+   this point): PDF attachments are not appended to song and set PDFs, and songs
+   with sheet music only are left out. Whoever needs the sheet music downloads the
+   attachment and prints it separately. (Appending them with `pdfrx`'s `assemble`
+   and `encodePdf` remains possible if the need comes up.)
 9. **Not in the first version:** ABC and LilyPond notation print as a placeholder
    line naming the notation (the rendered image follows later); chord diagrams are
    printed; `{image}` images are printed.
@@ -146,8 +146,6 @@ Constraints and forces:
   ChordPro feature.
 - Moving the block model and column logic out of the widget files is a refactoring
   of `app/lib/ui/render/` with its own tests.
-- Combining attachments relies on `pdfrx`'s document editing; its behaviour on web
-  (PDFium as WebAssembly) must be checked.
 - Every exported PDF carries the setDING footer; the set list carries a QR code
   that only works for people with access to the set.
 - The website (both languages) gets a section on song and set PDFs with screenshots
@@ -196,7 +194,9 @@ Constraints and forces:
   on the device, off by default) with its own orientation of the song sheets (the
   paper of the set list) and *With my adjustments*; the song pages are counted first,
   so each set list row names the page its song starts on; the set list and every
-  song are bookmarks. Songs with sheet music only are left out until #1361.
+  song are bookmarks. Songs with sheet music only are left out.
+- 2026-11-30: Owner decision: no sheet music in song and set PDFs (§8); it can be
+  downloaded as a file and printed when needed. #1361 closed as not planned (#1370).
 
 ## Open points
 
