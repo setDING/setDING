@@ -10720,6 +10720,24 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'S. {page}'**
   String pdfPageRef(int page);
+
+  /// Heading of the hint on the web sign-in page for visitors who opened a set or song link (ADR-0074 §10).
+  ///
+  /// In de, this message translates to:
+  /// **'Was ist setDING?'**
+  String get webLinkHintTitle;
+
+  /// Text of that hint.
+  ///
+  /// In de, this message translates to:
+  /// **'Jemand hat dir ein Set oder einen Song aus setDING geschickt. Mit setDING hat eine Band die Akkorde ihrer Songs auf Tablet, Handy und Computer, in der richtigen Reihenfolge und Tonart – auch ohne WLAN. Bist du in der Band, melde dich an, um es zu öffnen.'**
+  String get webLinkHint;
+
+  /// Button of that hint that opens the website.
+  ///
+  /// In de, this message translates to:
+  /// **'Mehr auf setding.app'**
+  String get webLinkHintWebsite;
 }
 
 class _AppLocalizationsDelegate

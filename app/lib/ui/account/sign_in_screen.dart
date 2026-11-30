@@ -10,6 +10,10 @@ import '../../util/log.dart';
 import '../widgets/dialogs.dart';
 import '../../util/semver.dart';
 import '../widgets/logo.dart';
+
+import 'package:url_launcher/url_launcher.dart';
+
+import '../pdf/pdf_branding.dart' show setdingWebsite;
 import '../widgets/update_required_banner.dart';
 import '../widgets/page_width.dart';
 import 'person_name_form.dart';
@@ -61,6 +65,7 @@ class SignInScreen extends ConsumerStatefulWidget {
     super.key,
     this.signUp = false,
     this.gate = false,
+    this.fromLink = false,
     this.invite,
     this.prefill,
   });
@@ -71,6 +76,11 @@ class SignInScreen extends ConsumerStatefulWidget {
   /// The start screen of the web client, where signing in is required
   /// (ADR-0018): no back button, and a way to join with an invitation.
   final bool gate;
+
+  /// The [gate] for a visitor who opened a link to a set or a song: it says
+  /// what setDING is (ADR-0074 §10), e.g. for a guest who scanned the QR
+  /// code of a printed set list.
+  final bool fromLink;
 
   /// Invitation token sent with a sign-up (ADR-0024); the caller redeems it.
   final String? invite;
@@ -242,6 +252,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   const SizedBox(height: 8),
                   Text(l10n.webSignInHint),
                   const SizedBox(height: 24),
+                  if (widget.fromLink) ...[
+                    const _WhatIsSetding(),
+                    const SizedBox(height: 24),
+                  ],
                 ],
                 if (_signUp) ...[
                   PersonNameFields(controllers: _names),
@@ -401,6 +415,46 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// *What is setDING?* for visitors who opened a link to a set or a song
+/// without an account (ADR-0074 §10), with a link to the website.
+class _WhatIsSetding extends StatelessWidget {
+  const _WhatIsSetding();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Card.outlined(
+      key: const Key('web-link-hint'),
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.webLinkHintTitle, style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Text(l10n.webLinkHint),
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: const Key('web-link-hint-website'),
+                icon: const Icon(Icons.open_in_new),
+                label: Text(l10n.webLinkHintWebsite),
+                onPressed: () => launchUrl(
+                  Uri.parse(setdingWebsite),
+                  mode: LaunchMode.externalApplication,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

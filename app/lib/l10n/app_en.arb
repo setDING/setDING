@@ -3905,5 +3905,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "webLinkHintTitle": "What is setDING?",
+  "webLinkHint": "Someone sent you a set or a song from setDING. With setDING, a band has the chords of its songs on tablet, phone and computer, in the right order and key – even without Wi-Fi. If you are in the band, sign in to open it.",
+  "webLinkHintWebsite": "More on setding.app"
 }
