@@ -275,4 +275,53 @@ void main() {
       expect(scrollColumns(song, fontSize: 20, size: const Size(400, 50)), 1);
     });
   });
+
+  group('wrappedLines', () {
+    List<({double width, double advance})> words(List<double> widths) => [
+      for (final w in widths) (width: w, advance: w + 1),
+    ];
+
+    test('puts whole words on a line', () {
+      // 4 + 1 + 4 = 9 fits in 10; the third word does not.
+      expect(
+        wrappedLines([
+          words([4, 4, 4]),
+        ], 10),
+        2,
+      );
+      // A word fits without the space after it.
+      expect(
+        wrappedLines([
+          words([4, 5]),
+        ], 10),
+        1,
+      );
+    });
+
+    test('breaks a word wider than the line', () {
+      expect(
+        wrappedLines([
+          words([25]),
+        ], 10),
+        3,
+      );
+      expect(
+        wrappedLines([
+          words([2, 25]),
+        ], 10),
+        4,
+      );
+    });
+
+    test('every paragraph has a line', () {
+      expect(
+        wrappedLines([
+          words([4]),
+          [],
+          words([4]),
+        ], 10),
+        3,
+      );
+    });
+  });
 }
