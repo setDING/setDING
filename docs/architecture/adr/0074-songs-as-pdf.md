@@ -62,7 +62,7 @@ Constraints and forces:
    dialog lets people choose the **paper size** (A4, A5, Letter; **A4 by default**)
    and the **orientation** of every PDF it makes, also of the set list PDF of
    ADR-0013. Defaults: the **set list in landscape**, **songs in portrait**. When
-   the songs are attached to the set list (§8), the set list and the songs each
+   the songs are attached to the set list (§7), the set list and the songs each
    have their own orientation in the same file (one paper size). The last choice
    is remembered on the device per kind (set list, songs). Layouts follow the page:
    the set list fits its font to the page width and height, songs choose one or two
@@ -171,7 +171,7 @@ Constraints and forces:
   personal switch of ADR-0058 for PDFs. Implementation in #1359.
 - 2026-11-30: Owner answers to the open points: personal adjustments only with the
   export option *With my adjustments* (§3); one or two columns chosen automatically,
-  no option (§5); sheet music included by default (§9); font size fitted to the page
+  no option (§5); sheet music included by default (§8); font size fitted to the page
   between about 9 and 14 pt (§5).
 
 ## Open points
