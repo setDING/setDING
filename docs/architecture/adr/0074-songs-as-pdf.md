@@ -58,23 +58,32 @@ Constraints and forces:
    display settings. **Personal adjustments and freehand annotations are not
    printed** by default; an export option *With my adjustments* adds the personal
    overlay for one's own use.
-4. **Layout:** A4 portrait, black on white. A header with title, artist, key for
+4. **Page setup for every PDF export** (owner decision, 2026-11-30): the *Export …*
+   dialog lets people choose the **paper size** (A4, A5, Letter; **A4 by default**)
+   and the **orientation** of every PDF it makes, also of the set list PDF of
+   ADR-0013. Defaults: the **set list in landscape**, **songs in portrait**. When
+   the songs are attached to the set list (§6), the set list and the songs each
+   have their own orientation in the same file (one paper size). The last choice
+   is remembered on the device per kind (set list, songs). Layouts follow the page:
+   the set list fits its font to the page width and height, songs choose one or two
+   columns from the page.
+5. **Layout:** black on white. A header with title, artist, key for
    the set, tempo, time and sequence; the body in one or two columns (two when the
    song then fits on one page, as in live mode's fit); page numbers *title · n/m*
    on songs longer than a page. Sections keep their styles (ADR-0033) in greyscale.
-5. **Song export:** a new format **Song as PDF** in the *Export …* dialog of one or
+6. **Song export:** a new format **Song as PDF** in the *Export …* dialog of one or
    several songs; several songs become one PDF, one song per new page, with PDF
    bookmarks (outline) per song.
-6. **Set list with songs:** the format *Set list as PDF* gets an option **Attach
+7. **Set list with songs:** the format *Set list as PDF* gets an option **Attach
    songs**. The set list page comes first, with the page number of each song; then
    each song of the set in set order, starting on a new page, with its key and
    sequence for the set. Markers stay in the set list only. Bookmarks per song.
-7. **Sheet music:** PDF attachments are appended after their song (or stand alone
+8. **Sheet music:** PDF attachments are appended after their song (or stand alone
    for PDF-only songs) by combining the generated document and the attachment pages
    with `pdfrx` (`assemble`, `encodePdf`), vector pages unchanged. An export option
    *Include sheet music* (on by default). This comes as its own step after the song
    PDF, once it is verified on Android, iOS, Windows, macOS, Linux and web.
-8. **Not in the first version:** ABC and LilyPond notation print as a placeholder
+9. **Not in the first version:** ABC and LilyPond notation print as a placeholder
    line naming the notation (the rendered image follows later); chord diagrams are
    printed; `{image}` images are printed.
 
@@ -111,5 +120,4 @@ Constraints and forces:
 - Personal adjustments: printed only on request (proposed), never, or always?
 - Two columns: decided automatically (proposed) or an export option?
 - Sheet music included by default (proposed) or off by default because of size?
-- Paper size: A4 only (as ADR-0013) or Letter for `en-US`?
 - Font size: fitted to one page where possible like live mode, or a fixed size?

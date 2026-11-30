@@ -86,12 +86,15 @@ Constraints:
   set archive (ADR-0043, #870).
 - 2026-11-30: ADR-0074 (proposed, #1358) adds song PDFs and an option to attach the
   songs of the set to the set list PDF, reusing this generator and font.
+- 2026-11-30: Owner decision (ADR-0074 §4, #1363): the export chooses the paper
+  size (A4, A5, Letter; A4 by default) and the orientation; the set list is in
+  **landscape by default**. Replaces the fixed A4 portrait of §4 and resolves the
+  open points on the paper size and on export options for the page.
 
 ## Open points
 
-- Paper size: always A4, or Letter for an English locale (`en-US`)?
 - Options in the export: font size (normal/large), with or without sequence and key,
-  one page forced?
+  one page forced? (Paper size and orientation: decided, ADR-0074 §4.)
 - Native print dialog via `printing`: check whether it can share the PDFium of
   `pdfrx` on Windows/Linux.
 - Font choice: Noto Sans (wide coverage) or the app's UI font for a consistent look.
