@@ -1,0 +1,115 @@
+# ADR-0074: Songs as PDF and a set list with songs
+
+- **Status:** Proposed
+- **Date:** 2026-11-30
+
+## Context
+
+The set list can be exported as a printable PDF (ADR-0013): one line per song with
+title, key for the set and sequence. Bands also want the **songs themselves** on
+paper or in one file: a stand-in when a tablet fails, a folder for a substitute
+(ADR-0061), a file to send to a guest musician who does not use setDING, or a
+print-out to practise from. Today the only song exports are the ChordPro file and
+the song archive (ADR-0043); neither can be opened or printed without a ChordPro
+app.
+
+ADR-0013 already names this as a later use of the same generator: "song sheets
+(chords and lyrics) as PDF". A song PDF is the building block; the set list with
+the songs attached is the set list PDF followed by the song PDFs of its songs.
+So the song export comes first.
+
+Constraints and forces:
+
+- Offline-first (ADR-0001): the PDF is created on the device, also on web (ADR-0018).
+- ChordPro text is the single source of truth, parsed in the client (ADR-0003); the
+  PDF shows what the app shows, including the features of ADR-0012 (sections,
+  grids, tabs, comments, `{image}`, chord diagrams, ABC/LilyPond).
+- The song is shown in the app by Flutter widgets (`app/lib/ui/render/`). They
+  split the song into layout blocks (`buildSongBlocks`, `SongBlock`), measure them
+  (`song_layout.dart`) and place them in columns (`columnBreaks`,
+  `partitionColumns`). Widgets cannot be drawn into a `pdf` document.
+- What is printed depends on layers: the shared song, the band arrangement and the
+  set transposition (ADR-0025), and personal adjustments (ADR-0006), which are
+  private. Chord style (ADR-0022, Nashville, Roman numerals ADR-0055/0059), stacked
+  verses (ADR-0040) and the written-out chorus once (ADR-0058) are display options.
+- Songs can have PDF sheet music attached, or consist of PDFs only (ADR-0009).
+  The `pdf` package cannot import pages of existing PDFs. `pdfrx` (already used to
+  show attachments) can: `PdfDocument.createNew`, `pages =` taking pages of other
+  documents, `assemble()` and `encodePdf()`.
+- Exports use one *Export …* dialog with a format choice (#870) and the message
+  after a PDF export offers *Open* (ADR-0048).
+
+## Decision
+
+1. **Song PDF in the client with the `pdf` package**, vector text with the embedded
+   Noto Sans of ADR-0013 (plus a monospaced font for tabs and grids if needed).
+   No rasterized widgets.
+2. **One layout model for screen and paper.** The PDF renderer consumes the same
+   `SongBlock`s from `buildSongBlocks` and the same column logic as the widgets; it
+   only measures and draws with the `pdf` package. The block model and the column
+   logic are kept free of Flutter widgets (moved out of the widget files where
+   needed) so both renderers share them. `docs/examples/feature-showcase.cho` is
+   rendered to PDF in a test, and its text is checked, so a new ChordPro feature
+   cannot reach the screen without reaching the PDF.
+3. **What is printed:** the song **as the set or band shows it to the band**: shared
+   song, band arrangement, set transposition and set sequence when exported from a
+   set; shared song and band arrangement when exported from the song list. Chord
+   style, stacked verses and the written-out chorus follow the exporting person's
+   display settings. **Personal adjustments and freehand annotations are not
+   printed** by default; an export option *With my adjustments* adds the personal
+   overlay for one's own use.
+4. **Layout:** A4 portrait, black on white. A header with title, artist, key for
+   the set, tempo, time and sequence; the body in one or two columns (two when the
+   song then fits on one page, as in live mode's fit); page numbers *title · n/m*
+   on songs longer than a page. Sections keep their styles (ADR-0033) in greyscale.
+5. **Song export:** a new format **Song as PDF** in the *Export …* dialog of one or
+   several songs; several songs become one PDF, one song per new page, with PDF
+   bookmarks (outline) per song.
+6. **Set list with songs:** the format *Set list as PDF* gets an option **Attach
+   songs**. The set list page comes first, with the page number of each song; then
+   each song of the set in set order, starting on a new page, with its key and
+   sequence for the set. Markers stay in the set list only. Bookmarks per song.
+7. **Sheet music:** PDF attachments are appended after their song (or stand alone
+   for PDF-only songs) by combining the generated document and the attachment pages
+   with `pdfrx` (`assemble`, `encodePdf`), vector pages unchanged. An export option
+   *Include sheet music* (on by default). This comes as its own step after the song
+   PDF, once it is verified on Android, iOS, Windows, macOS, Linux and web.
+8. **Not in the first version:** ABC and LilyPond notation print as a placeholder
+   line naming the notation (the rendered image follows later); chord diagrams are
+   printed; `{image}` images are printed.
+
+## Alternatives considered
+
+| Option | Pros | Cons |
+|---|---|---|
+| **Own PDF renderer on the shared block model** (chosen) | Vector text, small files, sharp print, offline on every platform including web; testable by text; reuses blocks and columns | Drawing is written twice (widgets and PDF); drift possible, caught by the showcase test |
+| Render the song widgets to images and wrap them in a PDF | One renderer, identical look | Raster output: blurry print, large files, no text search or copy; rejected in ADR-0013 for the same reasons |
+| `printing` package with its widget-to-PDF bridge | Native print dialog | Still not Flutter widgets; second PDFium next to `pdfrx` (ADR-0013 open point) |
+| ChordPro reference implementation (Perl `chordpro`) or a server-side renderer | Mature typesetting | Not offline, not on tablets, a server dependency against ADR-0001 |
+| Set list with songs only, no song export | One feature less | The song PDF is needed anyway; a song export is useful on its own |
+
+## Consequences
+
+- Printing and sharing songs no longer needs a ChordPro app on the other side.
+- A second renderer must be kept in step with the widgets; the showcase test and a
+  rule in AGENTS.md (*ChordPro features*) make extending the PDF part of every
+  ChordPro feature.
+- Moving the block model and column logic out of the widget files is a refactoring
+  of `app/lib/ui/render/` with its own tests.
+- Combining attachments relies on `pdfrx`'s document editing; its behaviour on web
+  (PDFium as WebAssembly) must be checked.
+- The website (both languages) gets a section on song and set PDFs with screenshots
+  of the export dialog and a rendered page.
+
+## Decision log
+
+- 2026-11-30: Proposed (#1358), after the owner asked for the songs of a set as an
+  attached PDF and suggested a song-level export first.
+
+## Open points
+
+- Personal adjustments: printed only on request (proposed), never, or always?
+- Two columns: decided automatically (proposed) or an export option?
+- Sheet music included by default (proposed) or off by default because of size?
+- Paper size: A4 only (as ADR-0013) or Letter for `en-US`?
+- Font size: fitted to one page where possible like live mode, or a fixed size?

@@ -84,6 +84,8 @@ Constraints:
   the default app (ADR-0048, #721).
 - 2026-11-22: The PDF is one format of the set's "Export …" dialog, next to the
   set archive (ADR-0043, #870).
+- 2026-11-30: ADR-0074 (proposed, #1358) adds song PDFs and an option to attach the
+  songs of the set to the set list PDF, reusing this generator and font.
 
 ## Open points
 
