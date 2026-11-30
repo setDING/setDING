@@ -24,11 +24,6 @@ String describe(SongBlock b) => b.delegate != null
     : '${b.label}: ${{for (final l in b.lines) l.runtimeType}.join(',')}';
 
 void main() {
-  // Wide enough that no chord line wraps: fitSong chooses the font so that
-  // chord lines fit the column, and the measurement relies on that.
-  const width = 1400.0;
-  const fontSize = 20.0;
-
   final songs = <String, String>{
     'demo': demoSongSource,
     'showcase': File('../docs/examples/feature-showcase.cho')
@@ -66,90 +61,138 @@ void main() {
     ),
   ];
 
+  // Regression test: the chord diagrams wrap in rows like a Wrap; the
+  // estimate from their total width was a row off for some counts.
+  testWidgets('measured heights match the rendered chord diagrams', (
+    tester,
+  ) async {
+    const chords = [
+      'C', 'D', 'E', 'F', 'G', 'A', 'B', 'Cm', 'Dm', 'Em', 'Fm', 'Gm', //
+      'Am', 'Bm', 'C7', 'D7', 'E7', 'G7', 'A7', 'B7', 'Cmaj7', 'Fmaj7', //
+      'Am7', 'Dm7', 'Em7', 'Bm7', 'Dsus4', 'Asus4', 'Cadd9', 'Am7b5', //
+    ];
+    for (final width in [300.0, 520.0, 800.0, 1400.0]) {
+      for (var n = 1; n <= chords.length; n++) {
+        final line = [for (final c in chords.take(n)) '[$c]x'].join(' ');
+        await checkSong(
+          tester,
+          '{title: Diagrams}\n$line\n',
+          const SongDisplay.preset(SongDisplayPreset.classic),
+          width: width,
+          label: '$n chords, width $width',
+          only: (b) => b.diagrams != null,
+        );
+      }
+    }
+  });
+
   for (final MapEntry(key: name, value: source) in songs.entries) {
     for (final display in displays) {
       testWidgets('measured heights match the rendered blocks: $name, '
           '${display.preset.name}, ${display.font.name}', (tester) async {
-        tester.view.physicalSize = const Size(1600, 4000);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        final parsed = parseChordPro(source);
-        final song = stacked.contains(name) ? stackVerses(parsed) : parsed;
-        if (stacked.contains(name)) expect(song, isNot(same(parsed)));
-        final formatter = ChordFormatter.forSong(song);
-        final resolver = DiagramResolver(
-          song,
-          formatter,
-          DiagramInstrument.guitar,
+        await checkSong(
+          tester,
+          source,
+          display,
+          stacked: stacked.contains(name),
         );
-        late List<BlockMetrics> metrics;
-        late List<SongBlock> blocks;
-        await tester.pumpWidget(
-          MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: const Locale('en'),
-            home: Material(
-              child: SingleChildScrollView(
-                child: SizedBox(
-                  width: width,
-                  child: Builder(
-                    builder: (context) {
-                      final options = SongRenderOptions(
-                        formatter: formatter,
-                        fontSize: fontSize,
-                        notes:
-                            'A personal note that is long enough to wrap '
-                            'onto a second line in the card',
-                        diagramResolver: resolver,
-                        diagramsPosition: DiagramsPosition.bottom,
-                        display: display,
-                      );
-                      blocks = buildSongBlocks(
-                        song,
-                        lyricsOnly: false,
-                        labeler: sectionLabeler(AppLocalizations.of(context)),
-                        notes: options.notes,
-                        diagrams: options.songDiagrams,
-                      );
-                      metrics = measureBlocks(
-                        blocks,
-                        formatter: formatter,
-                        lyricsOnly: false,
-                        textScaler: MediaQuery.textScalerOf(context),
-                        baseStyle: DefaultTextStyle.of(context).style,
-                        diagramResolver: resolver,
-                        display: display,
-                      );
-                      return SongBody(song: song, options: options);
-                    },
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        final report = <String>[];
-        for (var i = 0; i < metrics.length; i++) {
-          final rendered = tester
-              .getSize(find.byKey(ValueKey(('song-block', i))))
-              .height;
-          final measured = metrics[i].height(fontSize, width);
-          // Never smaller than what is drawn, beyond the safety margin of
-          // fitSong (text lines are rounded up to whole pixels when drawn);
-          // a little generous is fine (wrapping is estimated).
-          if (measured < rendered * fitSafety ||
-              measured > rendered * 1.15 + 4) {
-            report.add(
-              'block $i (${describe(blocks[i])}): '
-              'measured $measured, rendered $rendered',
-            );
-          }
-        }
-        expect(report, isEmpty);
       });
     }
   }
+}
+
+/// Renders [source] in a column of [width] and compares the measured
+/// height of every block with the rendered one. The default width is wide
+/// enough that no chord line wraps: fitSong chooses the font so that chord
+/// lines fit the column, and the measurement relies on that.
+Future<void> checkSong(
+  WidgetTester tester,
+  String source,
+  SongDisplay display, {
+  bool stacked = false,
+  double width = 1400,
+  double fontSize = 20,
+  String label = '',
+  bool Function(SongBlock block)? only,
+}) async {
+  tester.view.physicalSize = const Size(1600, 4000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final parsed = parseChordPro(source);
+  final song = stacked ? stackVerses(parsed) : parsed;
+  if (stacked) expect(song, isNot(same(parsed)));
+  final formatter = ChordFormatter.forSong(song);
+  final resolver = DiagramResolver(song, formatter, DiagramInstrument.guitar);
+  late List<BlockMetrics> metrics;
+  late List<SongBlock> blocks;
+  await tester.pumpWidget(
+    MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: const Locale('en'),
+      home: Material(
+        child: SingleChildScrollView(
+          // Aligned, so the column really is [width] wide: the scroll view
+          // forces its child to the full width of the view.
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: width,
+              child: Builder(
+                builder: (context) {
+                  final options = SongRenderOptions(
+                    formatter: formatter,
+                    fontSize: fontSize,
+                    notes:
+                        'A personal note that is long enough to wrap '
+                        'onto a second line in the card',
+                    diagramResolver: resolver,
+                    diagramsPosition: DiagramsPosition.bottom,
+                    display: display,
+                  );
+                  blocks = buildSongBlocks(
+                    song,
+                    lyricsOnly: false,
+                    labeler: sectionLabeler(AppLocalizations.of(context)),
+                    notes: options.notes,
+                    diagrams: options.songDiagrams,
+                  );
+                  metrics = measureBlocks(
+                    blocks,
+                    formatter: formatter,
+                    lyricsOnly: false,
+                    textScaler: MediaQuery.textScalerOf(context),
+                    baseStyle: DefaultTextStyle.of(context).style,
+                    diagramResolver: resolver,
+                    display: display,
+                  );
+                  return SongBody(song: song, options: options);
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+
+  final report = <String>[];
+  for (var i = 0; i < metrics.length; i++) {
+    final rendered = tester
+        .getSize(find.byKey(ValueKey(('song-block', i))))
+        .height;
+    if (only != null && !only(blocks[i])) continue;
+    final measured = metrics[i].height(fontSize, width);
+    // Never smaller than what is drawn, beyond the safety margin of
+    // fitSong (text lines are rounded up to whole pixels when drawn);
+    // a little generous is fine (wrapping is estimated).
+    if (measured < rendered * fitSafety || measured > rendered * 1.15 + 4) {
+      report.add(
+        '$label block $i (${describe(blocks[i])}): '
+        'measured $measured, rendered $rendered',
+      );
+    }
+  }
+  expect(report, isEmpty);
 }
