@@ -8,6 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.25.0-beta.1] - 2026-11-30
+
+Pre-release to try the PDF exports before the final 0.25.0 (installed with Obtainium with *Include prereleases*; not on Google Play).
+
+### Added
+
+- **Song sheets as PDF** (ADR-0074): *Export …* of one or several songs offers *Song sheet as PDF* – the songs as the band plays them (key, sequence and tempo of the band, chords in your notation), every part printed once with the order in the sequence, as large as fits one page (in two columns if that is larger), with the song's copyright and CCLI number at the bottom and a bookmark per song. *With my adjustments* prints your own key, display and notes ([#1368](https://github.com/setDING/setDING/pull/1368))
+- **The set list PDF with the songs:** *Attach the songs* puts the song sheets of the set after the set list in one file, with the key and sequence for the set; the set list names the page of each song ([#1369](https://github.com/setDING/setDING/pull/1369))
+- **Paper size and orientation** for every PDF export (A4, A5, US Letter; the set list in landscape with two columns, songs in portrait by default), a setDING footer on every page and a **QR code** on the set list that opens the set in setDING ([#1365](https://github.com/setDING/setDING/pull/1365))
+- Visitors of a set or song link who are not signed in learn on the web sign-in page what setDING is ([#1372](https://github.com/setDING/setDING/pull/1372))
+- The macOS app updates itself ([#1353](https://github.com/setDING/setDING/pull/1353)), and every app can check for an update by hand under *Storage & info* ([#1355](https://github.com/setDING/setDING/pull/1355))
+
+### Fixed
+
+- ♭ and ♯ in titles, sequences and markers now print in PDF exports ([#1367](https://github.com/setDING/setDING/pull/1367))
+
 ## [0.24.0] - 2026-11-29
 
 Everything since 0.23.1, tried in the pre-releases 0.24.0-beta.1 to beta.5.
