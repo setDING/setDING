@@ -20,12 +20,13 @@ import 'screenshot_support.dart';
 
 /// The devices of the store listings: for Google Play a phone at 1080×1920
 /// (about 411×731 logical pixels) and a landscape tablet at 2560×1600
-/// (1280×800); for the App Store the iPhone 6.9" (1320×2868), the iPad 13"
-/// in landscape (2752×2064) and the Mac (2880×1800).
+/// (1280×800); for the App Store the iPhone 6.3" (1206×2622, 402×874; App
+/// Store Connect offers only the 6.1"/6.3" slot, #1396), the iPad 13" in
+/// landscape (2752×2064) and the Mac (2880×1800).
 enum _Device {
   phone(Size(1080, 1920), 2.625),
   tablet(Size(2560, 1600), 2),
-  iphone(Size(1320, 2868), 3),
+  iphone(Size(1206, 2622), 3),
   ipad(Size(2752, 2064), 2),
   mac(Size(2880, 1800), 2);
 
