@@ -489,12 +489,14 @@ jobs:
           echo "ASC_KEY_PATH=$dir/AuthKey_$ASC_KEY_ID.p8" >> "$GITHUB_ENV"
 
       # Flutter writes the build number and the dart defines into the Xcode
-      # configuration; Xcode's build phase compiles the Dart code.
+      # configuration; Xcode's build phase compiles the Dart code. Without
+      # --no-codesign Flutter looks for a local development certificate,
+      # which CI never has: signing happens on export.
       - name: Configure
         working-directory: app
         run: |
           flutter config --no-analytics >/dev/null
-          flutter build ios --release --config-only --build-number "$GITHUB_RUN_NUMBER" ${{ needs.version.outputs.defines }}
+          flutter build ios --release --config-only --no-codesign --build-number "$GITHUB_RUN_NUMBER" ${{ needs.version.outputs.defines }}
           xcodebuild -version
 
       - name: Archive (unsigned)
