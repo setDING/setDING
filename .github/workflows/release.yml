@@ -488,15 +488,19 @@ jobs:
           printf '%s\n' "$ASC_KEY" > "$dir/AuthKey_$ASC_KEY_ID.p8"
           echo "ASC_KEY_PATH=$dir/AuthKey_$ASC_KEY_ID.p8" >> "$GITHUB_ENV"
 
-      # Flutter writes the build number and the dart defines into the Xcode
-      # configuration; Xcode's build phase compiles the Dart code. Without
+      # Flutter writes the version, the build number and the dart defines into
+      # the Xcode configuration; Xcode's build phase compiles the Dart code.
+      # Apple takes only X.Y.Z as the version: a pre-release (1.3.0-beta.1)
+      # is 1.3.0, told apart from the final release by its build number. Without
       # --no-codesign Flutter looks for a local development certificate,
       # which CI never has: signing happens on export.
       - name: Configure
         working-directory: app
         run: |
           flutter config --no-analytics >/dev/null
-          flutter build ios --release --config-only --no-codesign --build-number "$GITHUB_RUN_NUMBER" ${{ needs.version.outputs.defines }}
+          version="${{ needs.version.outputs.version }}"
+          flutter build ios --release --config-only --no-codesign \
+            --build-name "${version%%-*}" --build-number "$GITHUB_RUN_NUMBER" ${{ needs.version.outputs.defines }}
           xcodebuild -version
 
       - name: Archive (unsigned)
@@ -521,7 +525,7 @@ jobs:
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
           mv "$RUNNER_TEMP"/export/*.ipa "${{ needs.version.outputs.name }}-ios.ipa"
 
-      - name: Check signature and build number
+      - name: Check signature, version and build number
         run: |
           unzip -q "${{ needs.version.outputs.name }}-ios.ipa" -d "$RUNNER_TEMP/ipa"
           app="$(echo "$RUNNER_TEMP"/ipa/Payload/*.app)"
@@ -529,6 +533,8 @@ jobs:
           codesign -dvv "$app" 2>&1 | grep -E '^Authority=(Apple|iPhone) Distribution'
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")" = app.setding
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$app/Info.plist")" = "$GITHUB_RUN_NUMBER"
+          version="${{ needs.version.outputs.version }}"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")" = "${version%%-*}"
 
       - name: Validate with App Store Connect
         run: |

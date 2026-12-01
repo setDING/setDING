@@ -96,6 +96,8 @@ macOS runners (ADR-0072), without a Mac keychain kept by hand.
     native code uses no required-reason API.
   - The update hint is off on iOS (ADR-0036): it pointed to GitHub releases.
   - The API key has the role *Admin*.
+  - The iOS version is `X.Y.Z` without the pre-release suffix (Apple
+    refuses `1.3.0-beta.1`); the build number tells the builds apart.
 
 ## Open points
 

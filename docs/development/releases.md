@@ -459,8 +459,10 @@ uploads it (`altool --upload-app`):
 
 The IPA is a workflow artifact (`ios`), not a GitHub Release asset. The build
 number is the Release workflow's run number, as on every platform; a
-pre-release and its final release share the version (`1.3.0`), the build
-number tells them apart. After the upload, App Store Connect processes the
+pre-release and its final release share the version (`1.3.0`; Apple takes
+only `X.Y.Z`, so the workflow drops the suffix), the build number tells them
+apart. Apple warns that from April 2027 uploads need the iOS 27 SDK (Xcode
+27); `macos-latest` brings it once GitHub updates the image. After the upload, App Store Connect processes the
 build (a few minutes up to an hour) and mails the owner if something is wrong
 with it (for example a missing usage description, ITMS-90683).
 
