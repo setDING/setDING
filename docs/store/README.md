@@ -7,7 +7,7 @@ them as they are. For now they are entered in the store consoles by hand.
 | Folder | Store |
 |---|---|
 | [`play/`](play/README.md) | Google Play (`app.setding`, ADR-0067): texts, icon, feature graphic, phone and tablet screenshots |
-| `app-store/` | App Store: iPhone, iPad and Mac screenshots. iOS is not published yet (ADR-0021) and there is no macOS build; the screenshots are ready for when it is. |
+| [`app-store/`](app-store/README.md) | App Store (`app.setding`, ADR-0073): texts in `de-DE` and `en-US`, the answers for App Store Connect, iPhone, iPad and Mac screenshots |
 | `captions/<locale>.txt` | Headlines of the screenshots, shared by both stores: one line per screen, `regular part\|bold part` |
 
 ## Screenshots
@@ -41,7 +41,7 @@ commits them too.
 |---|---|---|---|
 | Google Play | Phone | 1080×1920 (9:16) | `play/<locale>/images/phoneScreenshots/` |
 | Google Play | Tablet, for 7" and 10" | 2560×1600 (16:10) | `play/<locale>/images/tenInchScreenshots/` |
-| App Store | iPhone 6.9" | 1320×2868 | `app-store/<locale>/images/iphone/` |
+| App Store | iPhone 6.3" (App Store Connect: *iPhone with Dynamic Island, medium display*, the only iPhone slot) | 1206×2622 | `app-store/<locale>/images/iphone/` |
 | App Store | iPad 13", landscape | 2752×2064 | `app-store/<locale>/images/ipad/` |
 | App Store | Mac | 2880×1800 | `app-store/<locale>/images/mac/` |
 
