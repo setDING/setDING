@@ -1,6 +1,6 @@
 # ADR-0075: setDING is free on iOS, with a voluntary tip jar
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-01
 
 ## Context
@@ -75,6 +75,7 @@ Forces:
 
 - 2026-12-01: Proposed (#1394) after the owner's wish to cover the Apple
   Developer Program fee on iOS.
+- 2026-12-01: Accepted by the owner.
 
 ## Open points
 

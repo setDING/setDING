@@ -77,7 +77,7 @@ macOS runners (ADR-0072), without a Mac keychain kept by hand.
 - 2026-11-29: Proposed (#1351, owner setup #1350), resolving ADR-0072's open
   point "signed iOS builds and TestFlight".
 - 2026-11-29: Accepted by the owner.
-- 2026-12-01: Pricing for the App Store release proposed in ADR-0075 (#1394):
+- 2026-12-01: Pricing for the App Store release decided in ADR-0075 (#1394):
   free, with a voluntary tip jar.
 
 ## Open points
