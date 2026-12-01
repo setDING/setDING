@@ -89,6 +89,9 @@ a banner in the middle of a set is not acceptable (ADR-0007).
   message (the newer version, up to date, or not reachable); a version found
   this way counts as hinted at, so the overview does not show its one-time
   SnackBar again.
+- 2026-12-01: Not on iOS (ADR-0073, #1351): TestFlight and the App Store
+  update the app, and a GitHub release cannot be installed there
+  (`updateCheckEnabledFor`).
 
 ## Open points
 

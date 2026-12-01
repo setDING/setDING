@@ -51,9 +51,11 @@ xcrun simctl openurl booted "setding://invite/<token>"   # an invitation link
 The simulator shares the Mac's network: a server started on the Mac
 (`make dev`, `make start`) is reachable at `http://127.0.0.1:<port>`.
 
-**iPad.** A real device needs a signed build: build it from Xcode on the Mac
-(`open app/ios/Runner.xcworkspace`, a personal team signs for 7 days) until
-TestFlight exists (open point of ADR-0072).
+**iPad.** A real device needs a signed build: the Release workflow uploads one
+to TestFlight ([releases.md](releases.md#ios-and-testflight), ADR-0073); a test
+build of a branch goes there with
+`gh workflow run release.yml --ref <branch> -f testflight=true`. `ios.yml`
+stays unsigned and needs no secrets.
 
 ## macOS specifics
 

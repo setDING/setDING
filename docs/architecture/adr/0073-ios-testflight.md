@@ -79,11 +79,28 @@ macOS runners (ADR-0072), without a Mac keychain kept by hand.
 - 2026-11-29: Accepted by the owner.
 - 2026-12-01: Pricing for the App Store release decided in ADR-0075 (#1394):
   free, with a voluntary tip jar.
+- 2026-12-01: Implemented (#1351), with these details:
+  - The secrets are **repository secrets**, like Google Play's, not a GitHub
+    environment (owner's choice): forks do not get them and only maintainers
+    start the workflow.
+  - The app is **archived unsigned** and signed on export
+    (`xcodebuild -exportArchive`, automatic signing, `ExportOptions.plist`):
+    archiving with automatic signing would need a development profile, which
+    needs registered devices.
+  - Every run, test builds included, **validates** the IPA with App Store
+    Connect; tags upload after the GitHub Release, a manual run with the
+    input `testflight`.
+  - Usage descriptions: the **microphone** (the camera plugin of the QR
+    scanner links audio capture); not Bluetooth, since the MIDI plugin's
+    Apple part uses CoreMIDI only. No app privacy manifest: the app's own
+    native code uses no required-reason API.
+  - The update hint is off on iOS (ADR-0036): it pointed to GitHub releases.
+  - The API key has the role *Admin*.
 
 ## Open points
 
 - App Store release (App Review, store listing, screenshots in the App Store
   sizes, privacy labels) and when to do it.
-- Whether the API key role *App Manager* suffices for cloud-managed signing or
-  *Admin* is needed (found out in #1351).
+- Whether an API key with the role *App Manager* suffices for cloud-managed
+  signing (the key in use is *Admin*).
 - Automating the TestFlight group assignment through the App Store Connect API.
