@@ -35,6 +35,10 @@ on:
         description: Upload the iOS build to TestFlight (ADR-0073)
         type: boolean
         default: false
+      ios_only:
+        description: Build only iOS (a TestFlight test without the other platforms)
+        type: boolean
+        default: false
 
 concurrency:
   group: release-${{ github.ref }}
@@ -95,6 +99,7 @@ jobs:
         run: tool/release/changelog.py check --version ${{ steps.version.outputs.version }}
 
   linux:
+    if: ${{ !inputs.ios_only }}
     needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -119,6 +124,7 @@ jobs:
           if-no-files-found: error
 
   android:
+    if: ${{ !inputs.ios_only }}
     needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -264,6 +270,7 @@ jobs:
           if-no-files-found: error
 
   windows:
+    if: ${{ !inputs.ios_only }}
     needs: version
     runs-on: windows-latest
     timeout-minutes: 45
@@ -391,6 +398,7 @@ jobs:
   # not notarised (Gatekeeper asks once, docs: website start/install). The zip
   # holds setDING.app; ditto keeps the frameworks' symbolic links.
   macos:
+    if: ${{ !inputs.ios_only }}
     needs: version
     runs-on: macos-latest
     timeout-minutes: 60
@@ -557,6 +565,7 @@ jobs:
   # from each and the update from the previous release, all tested by
   # tool/server-dist/release-test.sh (ADR-0063 §6).
   server:
+    if: ${{ !inputs.ios_only }}
     needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 60

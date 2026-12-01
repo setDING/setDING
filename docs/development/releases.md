@@ -456,6 +456,8 @@ uploads it (`altool --upload-app`):
 - a manual run only with the input `testflight`:
   `gh workflow run release.yml --ref <branch> -f testflight=true`; it uses the
   production server by default, like every test build.
+  `-f ios_only=true` skips the other platforms (and the SBOM check), for a
+  quick TestFlight test.
 
 The IPA is a workflow artifact (`ios`), not a GitHub Release asset. The build
 number is the Release workflow's run number, as on every platform; a
