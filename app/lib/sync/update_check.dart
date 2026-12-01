@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show TargetPlatform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../settings/settings.dart' show sharedPreferencesProvider;
@@ -31,10 +32,25 @@ final installedFromGooglePlayProvider = Provider<bool>((ref) => false);
 Uri updatePageUrl(String version, {required bool googlePlay}) =>
     googlePlay ? googlePlayUrl : releasePageUrl(version);
 
-/// Whether this build looks for new releases (ADR-0036): installed release
-/// builds only, not the web client (the server always serves the current
-/// build), debug builds or the Android beta build. Overridden in main().
+/// Whether this build looks for new releases (ADR-0036), see
+/// [updateCheckEnabledFor]; the web client never does, since the server
+/// always serves the current build. Overridden in main().
 final updateCheckEnabledProvider = Provider<bool>((ref) => false);
+
+/// Whether a build looks for new releases (ADR-0036): an installed release
+/// build, not the web client, the Android beta build ([packageName] ends in
+/// `.beta`) or iOS, which TestFlight and the App Store update (ADR-0073); a
+/// hint to a GitHub release would lead iOS users nowhere.
+bool updateCheckEnabledFor({
+  required bool web,
+  required bool releaseMode,
+  required String packageName,
+  required TargetPlatform platform,
+}) =>
+    !web &&
+    releaseMode &&
+    !packageName.endsWith('.beta') &&
+    platform != TargetPlatform.iOS;
 
 /// Whether [latest] is worth pointing to from [current]: newer, and a
 /// pre-release only for people who already run a pre-release.

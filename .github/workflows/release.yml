@@ -18,15 +18,27 @@
 # Google Play (ADR-0067) gets an AAB of the same build, signed with the upload
 # key, uploaded to the internal track after the GitHub Release; the owner
 # promotes it in the Play Console. The AAB is not a GitHub Release asset.
+# iOS (ADR-0073) is signed with the App Store Connect API key and validated in
+# every run; tags upload it to TestFlight after the GitHub Release (a manual
+# run only with the input `testflight`). The IPA is not a GitHub Release asset.
 # Pre-releases (ADR-0069): a tag with a suffix (v1.3.0-beta.1) becomes a GitHub
 # pre-release for Obtainium, its apps use the staging server by default, and
-# nothing goes to Google Play; `make server-release` deploys it to staging only.
+# nothing goes to Google Play (TestFlight gets it); `make server-release` deploys it to staging only.
 name: Release
 
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      testflight:
+        description: Upload the iOS build to TestFlight (ADR-0073)
+        type: boolean
+        default: false
+      ios_only:
+        description: Build only iOS (a TestFlight test without the other platforms)
+        type: boolean
+        default: false
 
 concurrency:
   group: release-${{ github.ref }}
@@ -87,6 +99,7 @@ jobs:
         run: tool/release/changelog.py check --version ${{ steps.version.outputs.version }}
 
   linux:
+    if: ${{ !inputs.ios_only }}
     needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -111,6 +124,7 @@ jobs:
           if-no-files-found: error
 
   android:
+    if: ${{ !inputs.ios_only }}
     needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -256,6 +270,7 @@ jobs:
           if-no-files-found: error
 
   windows:
+    if: ${{ !inputs.ios_only }}
     needs: version
     runs-on: windows-latest
     timeout-minutes: 45
@@ -383,6 +398,7 @@ jobs:
   # not notarised (Gatekeeper asks once, docs: website start/install). The zip
   # holds setDING.app; ditto keeps the frameworks' symbolic links.
   macos:
+    if: ${{ !inputs.ios_only }}
     needs: version
     runs-on: macos-latest
     timeout-minutes: 60
@@ -436,10 +452,120 @@ jobs:
             ${{ needs.version.outputs.name }}-macos.zip.cdx.json
           if-no-files-found: error
 
+  # iOS (ADR-0073): a signed IPA for TestFlight. Archived without signing,
+  # then exported and signed by Xcode's automatic signing with the App Store
+  # Connect API key and a cloud-managed distribution certificate: no
+  # certificate or profile in the secrets, and no development profile (which
+  # would need registered devices). Every build is validated with App Store
+  # Connect; the testflight job uploads it. The IPA is not a GitHub Release
+  # asset.
+  ios:
+    needs: version
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ needs.version.outputs.flutter }}
+          cache: true
+
+      # altool finds the key in ~/.appstoreconnect/private_keys; removed at
+      # the end of the job.
+      - name: App Store Connect API key
+        env:
+          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+        run: |
+          for name in ASC_KEY ASC_KEY_ID ASC_ISSUER_ID APPLE_TEAM_ID; do
+            if [ -z "${!name}" ]; then
+              echo "::error::An App Store Connect secret is missing ($name; docs/development/releases.md#ios-and-testflight)"
+              exit 1
+            fi
+          done
+          umask 077
+          dir="$HOME/.appstoreconnect/private_keys"
+          mkdir -p "$dir"
+          printf '%s\n' "$ASC_KEY" > "$dir/AuthKey_$ASC_KEY_ID.p8"
+          echo "ASC_KEY_PATH=$dir/AuthKey_$ASC_KEY_ID.p8" >> "$GITHUB_ENV"
+
+      # Flutter writes the version, the build number and the dart defines into
+      # the Xcode configuration; Xcode's build phase compiles the Dart code.
+      # Apple takes only X.Y.Z as the version: a pre-release (1.3.0-beta.1)
+      # is 1.3.0, told apart from the final release by its build number. Without
+      # --no-codesign Flutter looks for a local development certificate,
+      # which CI never has: signing happens on export.
+      - name: Configure
+        working-directory: app
+        run: |
+          flutter config --no-analytics >/dev/null
+          version="${{ needs.version.outputs.version }}"
+          flutter build ios --release --config-only --no-codesign \
+            --build-name "${version%%-*}" --build-number "$GITHUB_RUN_NUMBER" ${{ needs.version.outputs.defines }}
+          xcodebuild -version
+
+      - name: Archive (unsigned)
+        working-directory: app/ios
+        run: |
+          xcodebuild archive -quiet \
+            -workspace Runner.xcworkspace -scheme Runner -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Export (signed)
+        run: |
+          plutil -replace teamID -string "$APPLE_TEAM_ID" app/ios/ExportOptions.plist
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
+            -exportOptionsPlist app/ios/ExportOptions.plist \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          mv "$RUNNER_TEMP"/export/*.ipa "${{ needs.version.outputs.name }}-ios.ipa"
+
+      - name: Check signature, version and build number
+        run: |
+          unzip -q "${{ needs.version.outputs.name }}-ios.ipa" -d "$RUNNER_TEMP/ipa"
+          app="$(echo "$RUNNER_TEMP"/ipa/Payload/*.app)"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -dvv "$app" 2>&1 | grep -E '^Authority=(Apple|iPhone) Distribution'
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")" = app.setding
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$app/Info.plist")" = "$GITHUB_RUN_NUMBER"
+          version="${{ needs.version.outputs.version }}"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")" = "${version%%-*}"
+
+      - name: Validate with App Store Connect
+        run: |
+          xcrun altool --validate-app -t ios \
+            -f "${{ needs.version.outputs.name }}-ios.ipa" \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+
+      - name: Remove the API key
+        if: always()
+        run: rm -rf "$HOME/.appstoreconnect"
+
+      - name: Upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios
+          path: ${{ needs.version.outputs.name }}-ios.ipa
+          if-no-files-found: error
+
   # Server bundles for amd64 and arm64 (arm64 runs under QEMU), the image built
   # from each and the update from the previous release, all tested by
   # tool/server-dist/release-test.sh (ADR-0063 §6).
   server:
+    if: ${{ !inputs.ios_only }}
     needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -596,6 +722,46 @@ jobs:
           tracks: internal
           status: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }}
           whatsNewDirectory: play-notes
+
+  # TestFlight (ADR-0073): the validated IPA of the ios job, uploaded after
+  # the GitHub Release exists, for pre-releases and final releases alike; a
+  # manual run uploads only with the input `testflight`. The owner hands a
+  # build to the external testers in App Store Connect.
+  testflight:
+    if: >-
+      !cancelled() && needs.ios.result == 'success' &&
+      ((github.ref_type == 'tag' && needs.publish.result == 'success') || inputs.testflight)
+    needs: [version, ios, publish]
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+    steps:
+      - name: Download the IPA
+        uses: actions/download-artifact@v8
+        with:
+          name: ios
+          path: dist-ios
+
+      - name: App Store Connect API key
+        env:
+          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+        run: |
+          umask 077
+          dir="$HOME/.appstoreconnect/private_keys"
+          mkdir -p "$dir"
+          printf '%s\n' "$ASC_KEY" > "$dir/AuthKey_$ASC_KEY_ID.p8"
+
+      - name: Upload to TestFlight
+        run: |
+          xcrun altool --upload-app -t ios \
+            -f "dist-ios/${{ needs.version.outputs.name }}-ios.ipa" \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+
+      - name: Remove the API key
+        if: always()
+        run: rm -rf "$HOME/.appstoreconnect"
 
   # The server image, built for amd64 and arm64 from the tested bundles of this
   # release and pushed to ghcr.io once the GitHub Release exists. Final

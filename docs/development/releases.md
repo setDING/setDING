@@ -118,7 +118,8 @@ A pre-release tries a version on devices before Google Play and production
    `CHANGELOG.md` (the workflow checks it). `whats_new.json` needs no entry.
 2. Tag and push it: `git tag -s v1.3.0-beta.1 -m "setDING 1.3.0-beta.1" && git push
    origin v1.3.0-beta.1`. The Release workflow publishes a **GitHub pre-release**
-   with all assets and **uploads nothing to Google Play**.
+   with all assets and **uploads nothing to Google Play**; the iOS build goes
+   to TestFlight like a final release's ([iOS and TestFlight](#ios-and-testflight)).
 3. Deploy its server to the **test server**: `make server-release
    VERSION=1.3.0-beta.1` (staging is the default for a pre-release; production
    refuses it). Without `VERSION`, production always gets the newest final tag.
@@ -438,6 +439,66 @@ not write to its bundle links to the release page instead.
 To try it before a release, start a test build
 (`gh workflow run release.yml --ref <branch>`) and download the `macos` artifact,
 or the nightly build of `ios.yml` ([apple-builds.md](apple-builds.md)).
+
+## iOS and TestFlight
+
+iOS reaches the testers through **TestFlight** (ADR-0073). The `ios` job of the
+Release workflow (`macos-latest`) archives the app without signing, then
+`xcodebuild -exportArchive` signs it with **automatic signing**: the App Store
+Connect API key lets Xcode create a cloud-managed distribution certificate and
+the App Store profile, so no certificate or profile is kept anywhere
+(`app/ios/ExportOptions.plist`). The job checks the signature and the build
+number and **validates** the IPA with App Store Connect (`altool
+--validate-app`) in every run, test builds included. The `testflight` job
+uploads it (`altool --upload-app`):
+
+- a tag (pre-release and final release) after the GitHub Release exists;
+- a manual run only with the input `testflight`:
+  `gh workflow run release.yml --ref <branch> -f testflight=true`; it uses the
+  production server by default, like every test build.
+  `-f ios_only=true` skips the other platforms (and the SBOM check), for a
+  quick TestFlight test.
+
+The IPA is a workflow artifact (`ios`), not a GitHub Release asset. The build
+number is the Release workflow's run number, as on every platform; a
+pre-release and its final release share the version (`1.3.0`; Apple takes
+only `X.Y.Z`, so the workflow drops the suffix), the build number tells them
+apart. Apple warns that from April 2027 uploads need the iOS 27 SDK (Xcode
+27); `macos-latest` brings it once GitHub updates the image. After the upload, App Store Connect processes the
+build (a few minutes up to an hour) and mails the owner if something is wrong
+with it (for example a missing usage description, ITMS-90683).
+
+**Handing a build to the testers (owner):** App Store Connect → the app →
+*TestFlight* → the build → add it to the group of external testers (*Band*).
+The first build of every version goes through Beta App Review (about a day),
+with the demo account on the test server; later builds of the same version
+do not. TestFlight builds expire after 90 days.
+
+### Setting up (once, owner)
+
+#1350: Apple Developer Program (team `LCZ5XZ7487`), the App ID `app.setding`
+(no capabilities), the app in App Store Connect, a team API key (role
+*Admin*, see ADR-0073) and the repository secrets:
+
+| Secret | Content |
+|---|---|
+| `APP_STORE_CONNECT_API_KEY` | Content of the `.p8` file |
+| `APP_STORE_CONNECT_API_KEY_ID` | Key ID |
+| `APP_STORE_CONNECT_ISSUER_ID` | Issuer ID |
+| `APPLE_TEAM_ID` | Team ID |
+
+Like the Google Play secrets they are repository secrets: forks do not get
+them, and only maintainers start the workflow. Revoking the key in App Store
+Connect stops the uploads, not the installed builds.
+
+**The app's Info.plist** declares `ITSAppUsesNonExemptEncryption = NO` (only
+HTTPS; no export compliance question per build) and a usage description for
+every protected API a plugin links, also unused ones: the camera plugin of
+the QR scanner can record sound, so the microphone needs a text. A new plugin
+that links such an API needs its text in the same PR, or the upload fails.
+
+**The update hint** is off on iOS (ADR-0036): TestFlight and the App Store
+update the app.
 
 ## SBOM
 
