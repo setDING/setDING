@@ -117,9 +117,15 @@ Future<void> main() async {
         attachmentStorageProvider.overrideWithValue(storage),
         sessionStoreProvider.overrideWithValue(sessionStore),
         clientVersionProvider.overrideWithValue(version),
-        // New releases only for installed release builds (ADR-0036).
+        // New releases only for installed release builds, not on iOS
+        // (ADR-0036, ADR-0073).
         updateCheckEnabledProvider.overrideWithValue(
-          !kIsWeb && kReleaseMode && !info.packageName.endsWith('.beta'),
+          updateCheckEnabledFor(
+            web: kIsWeb,
+            releaseMode: kReleaseMode,
+            packageName: info.packageName,
+            platform: defaultTargetPlatform,
+          ),
         ),
         // Play installs update in Google Play (ADR-0067).
         installedFromGooglePlayProvider.overrideWithValue(fromGooglePlay),

@@ -14,6 +14,43 @@ const _ann = AuthUser(id: 'ann', email: 'ann@example.test', name: 'Ann');
 
 /// Unobtrusive hint when a newer release exists (ADR-0036).
 void main() {
+  group('updateCheckEnabledFor', () {
+    bool enabled({
+      bool web = false,
+      bool releaseMode = true,
+      String packageName = 'app.setding',
+      TargetPlatform platform = TargetPlatform.android,
+    }) => updateCheckEnabledFor(
+      web: web,
+      releaseMode: releaseMode,
+      packageName: packageName,
+      platform: platform,
+    );
+
+    test('installed release builds look for new releases', () {
+      for (final platform in [
+        TargetPlatform.android,
+        TargetPlatform.windows,
+        TargetPlatform.linux,
+        TargetPlatform.macOS,
+      ]) {
+        expect(enabled(platform: platform), isTrue, reason: '$platform');
+      }
+    });
+
+    test('not the web client, debug builds or the Android beta build', () {
+      expect(enabled(web: true), isFalse);
+      expect(enabled(releaseMode: false), isFalse);
+      expect(enabled(packageName: 'app.setding.beta'), isFalse);
+    });
+
+    // TestFlight and the App Store update the iOS app (ADR-0073); a hint
+    // to a GitHub release would lead nowhere.
+    test('not on iOS', () {
+      expect(enabled(platform: TargetPlatform.iOS), isFalse);
+    });
+  });
+
   group('isUpdate', () {
     test('only newer versions', () {
       expect(isUpdate('0.7.0', '0.6.0'), isTrue);
