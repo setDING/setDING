@@ -24,6 +24,7 @@ import '../widgets/dialogs.dart';
 import 'import_dialog.dart';
 import 'song_archive_dialogs.dart';
 import 'song_attention.dart';
+import 'song_conversions.dart';
 import 'song_language.dart';
 import '../widgets/menu_action.dart';
 
@@ -405,7 +406,12 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
                       createdBy: list[i].createdBy,
                       updatedBy: list[i].updatedBy,
                     ),
-                    onConvert: () => _convertSong(context, ref, list[i]),
+                    onConvert: () => convertSongWithUndo(
+                      context,
+                      ref,
+                      songId: list[i].id,
+                      title: list[i].title,
+                    ),
                     nextGig: gigs[list[i].id],
                     hit: hits[list[i].id],
                     bandName: band?.name ?? '',
@@ -477,26 +483,4 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
     List<String?> sections,
   })?
   _sections;
-}
-
-/// Converts [song] at once (#800), with Undo: a tap on its magic wand.
-Future<void> _convertSong(
-  BuildContext context,
-  WidgetRef ref,
-  SongListEntry song,
-) async {
-  final l10n = AppLocalizations.of(context);
-  final messenger = ScaffoldMessenger.of(context);
-  final repo = ref.read(songRepositoryProvider);
-  final before = (await repo.getSong(song.id))?.chordproSource;
-  if (before == null) return;
-  final after = cp.applyChordProConversions(before);
-  if (after == before) return;
-  await repo.updateSource(song.id, after);
-  showUndo(
-    messenger,
-    l10n.songConverted(song.title),
-    undoLabel: l10n.undo,
-    onUndo: () => repo.updateSource(song.id, before),
-  );
 }

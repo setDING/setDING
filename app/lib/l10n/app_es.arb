@@ -462,6 +462,7 @@
   "germanLabelsHint": "{count, plural, =1{Una etiqueta de sección está} other{{count} etiquetas de sección están}} en alemán. Los nombres de sección están en inglés, p. ej. Verse en lugar de Vers.",
   "translate": "Traducir",
   "songSelectDirectivesHint": "{count, plural, =1{Una directiva CCLI no sigue} other{{count} directivas CCLI no siguen}} la especificación ChordPro: ccli pasa a x_ccli, footer pasa a x_ccli_footer, ccli_license se elimina.",
+  "conversionBannerTitle": "{count, plural, =1{Se puede convertir 1 punto del ChordPro} other{Se pueden convertir {count} puntos del ChordPro}}",
   "importLegacyLabelsMessage": "{count, plural, =1{1 canción importada escribe} other{{count} canciones importadas escriben}} las etiquetas de sección en la forma corta. Al convertir se escriben como label=\"…\", como recomienda la especificación ChordPro; las canciones se ven igual.",
   "convertLabels": "Convertir etiquetas",
   "songsLabelsConverted": "{count, plural, =0{No se convirtió ninguna etiqueta} =1{Etiquetas convertidas en 1 canción} other{Etiquetas convertidas en {count} canciones}}",

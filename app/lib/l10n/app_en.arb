@@ -557,6 +557,14 @@
   "ccliFooterHint": "The song ends with the CCLI footer from SongSelect. Removing it keeps song number and copyright in the song details.",
   "legacyLabelsHint": "{count, plural, =1{A section label is} other{{count} section labels are}} in the short form. The ChordPro specification recommends label=\"…\".",
   "songSelectDirectivesHint": "{count, plural, =1{A CCLI directive does} other{{count} CCLI directives do}} not follow the ChordPro specification: ccli becomes x_ccli, footer becomes x_ccli_footer, ccli_license is removed.",
+  "conversionBannerTitle": "{count, plural, =1{1 place in the ChordPro can be converted} other{{count} places in the ChordPro can be converted}}",
+  "@conversionBannerTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "@songSelectDirectivesHint": {
     "placeholders": {
       "count": {
