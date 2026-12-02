@@ -80,6 +80,23 @@ enum EditorCommand {
 
   final IconData icon;
 
+  /// The group of the command in its menu, which separates groups with a
+  /// divider: moving lines, moving chords and editing lines in the Lines
+  /// menu, the conversions in their own menu.
+  int get group => switch (this) {
+    moveLinesUp || moveLinesDown => 0,
+    moveChordLeft || moveChordRight => 1,
+    duplicateLines || deleteLines || toggleComment => 2,
+    convertChordsOverLyrics ||
+    convertCcliGrids ||
+    convertCommentHeadings ||
+    translateSectionLabels => 3,
+  };
+
+  /// Whether the command is a conversion, listed in the Convert menu
+  /// instead of the Lines menu.
+  bool get converts => group == 3;
+
   String label(AppLocalizations l10n) => switch (this) {
     moveLinesUp => l10n.moveLinesUp,
     moveLinesDown => l10n.moveLinesDown,
@@ -558,30 +575,72 @@ class _CommandButtons extends StatelessWidget {
         button(EditorCommand.moveLinesDown),
         button(EditorCommand.moveChordLeft),
         button(EditorCommand.moveChordRight),
-        MenuAnchor(
-          menuChildren: [
-            for (final command in EditorCommand.values)
-              MenuItemButton(
-                leadingIcon: Icon(command.icon, size: 20),
-                shortcut: command.shortcut,
-                onPressed: () => onCommand(command),
-                child: Text(command.label(l10n)),
-              ),
+        _CommandMenu(
+          key: const ValueKey('editor-menu-lines'),
+          label: l10n.editorGroupLines,
+          icon: Icons.format_line_spacing,
+          commands: [
+            for (final c in EditorCommand.values)
+              if (!c.converts) c,
           ],
-          builder: (context, controller, _) => TextButton.icon(
-            onPressed: () =>
-                controller.isOpen ? controller.close() : controller.open(),
-            icon: const Icon(Icons.format_line_spacing, size: 18),
-            label: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(l10n.editorGroupLines),
-                const Icon(Icons.arrow_drop_down),
-              ],
-            ),
-          ),
+          onCommand: onCommand,
+        ),
+        _CommandMenu(
+          key: const ValueKey('editor-menu-convert'),
+          label: l10n.convert,
+          icon: Icons.auto_fix_high,
+          commands: [
+            for (final c in EditorCommand.values)
+              if (c.converts) c,
+          ],
+          onCommand: onCommand,
         ),
       ],
+    );
+  }
+}
+
+/// A toolbar menu of editor commands; a divider separates the groups
+/// ([EditorCommand.group]).
+class _CommandMenu extends StatelessWidget {
+  const _CommandMenu({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.commands,
+    required this.onCommand,
+  });
+
+  final String label;
+  final IconData icon;
+  final List<EditorCommand> commands;
+  final ValueChanged<EditorCommand> onCommand;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return MenuAnchor(
+      menuChildren: [
+        for (final (i, command) in commands.indexed) ...[
+          if (i > 0 && commands[i - 1].group != command.group)
+            const Divider(height: 8),
+          MenuItemButton(
+            leadingIcon: Icon(command.icon, size: 20),
+            shortcut: command.shortcut,
+            onPressed: () => onCommand(command),
+            child: Text(command.label(l10n)),
+          ),
+        ],
+      ],
+      builder: (context, controller, _) => TextButton.icon(
+        onPressed: () =>
+            controller.isOpen ? controller.close() : controller.open(),
+        icon: Icon(icon, size: 18),
+        label: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [Text(label), const Icon(Icons.arrow_drop_down)],
+        ),
+      ),
     );
   }
 }

@@ -159,8 +159,11 @@ void main() {
       'a\nb',
       const TextSelection.collapsed(offset: 3),
     );
+    final dividers = find.byType(Divider).evaluate().length;
     await tester.tap(find.text('Lines'));
     await tester.pumpAndSettle();
+    // Dividers separate moving lines, moving chords and editing lines.
+    expect(find.byType(Divider).evaluate().length - dividers, 2);
     for (final label in [
       'Move line up',
       'Move line down',
@@ -172,9 +175,22 @@ void main() {
     ]) {
       expect(find.text(label), findsOneWidget);
     }
+    // The conversions have their own menu (#1413).
+    expect(find.text('Convert chords above lyrics'), findsNothing);
     await tester.tap(find.text('Duplicate line'));
     await tester.pumpAndSettle();
     expect(controller.text, 'a\nb\nb');
+    await tester.tap(find.byKey(const ValueKey('editor-menu-convert')));
+    await tester.pumpAndSettle();
+    for (final label in [
+      'Convert chords above lyrics',
+      'Convert bar lines to chord grids',
+      'Convert comment headings to sections',
+      'Translate section labels to English',
+    ]) {
+      expect(find.text(label), findsOneWidget);
+    }
+    expect(find.text('Move line up'), findsNothing);
     await app.dispose(tester);
   });
 }
@@ -190,7 +206,7 @@ void convertTests() {
     final controller = tester
         .widget<TextField>(find.byType(TextField))
         .controller!;
-    await tester.tap(find.text('Lines'));
+    await tester.tap(find.byKey(const ValueKey('editor-menu-convert')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Convert chords above lyrics'));
     await tester.pumpAndSettle();
@@ -219,14 +235,18 @@ void convertTests() {
       find.text('The pasted text has chords above the lyrics.'),
       findsOneWidget,
     );
-    await tester.tap(find.text('Convert'));
+    final action = find.descendant(
+      of: find.byType(SnackBar),
+      matching: find.text('Convert'),
+    );
+    await tester.tap(action);
     await tester.pumpAndSettle();
     expect(controller.text, '{title: T}\n[Am]Hello th[F]ere\n');
 
     // Typing does not show the hint.
     controller.text = '${controller.text}x';
     await tester.pumpAndSettle();
-    expect(find.text('Convert'), findsNothing);
+    expect(action, findsNothing);
     await app.dispose(tester);
   });
 
@@ -255,7 +275,12 @@ void convertTests() {
         find.text('A block of bar lines can be shown as a chord grid.'),
         findsOneWidget,
       );
-      await tester.tap(find.widgetWithText(TextButton, 'Convert'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(CcliGridHint),
+          matching: find.widgetWithText(TextButton, 'Convert'),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(controller.text, converted);
       expect(find.byType(CcliGridHint), findsNothing);
@@ -273,7 +298,7 @@ void convertTests() {
 
     testWidgets('the Lines menu converts them', (tester) async {
       final (app, controller) = await pump(tester);
-      await tester.tap(find.text('Lines'));
+      await tester.tap(find.byKey(const ValueKey('editor-menu-convert')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Convert bar lines to chord grids'));
       await tester.pumpAndSettle();
@@ -300,7 +325,7 @@ void convertTests() {
     final controller = tester
         .widget<TextField>(find.byType(TextField))
         .controller!;
-    await tester.tap(find.text('Lines'));
+    await tester.tap(find.byKey(const ValueKey('editor-menu-convert')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Translate section labels to English'));
     await tester.pumpAndSettle();
