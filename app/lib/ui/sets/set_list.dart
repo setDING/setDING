@@ -139,6 +139,7 @@ List<(int, SongPdfSource)> setListSongSources(
         arrangement: arrangements[song.id],
         setTranspose: item.transpose,
         setSequence: item.sequence,
+        inSet: true,
       ),
     ));
   }

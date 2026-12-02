@@ -37,7 +37,7 @@ class LiveChordProPage extends ConsumerWidget {
     required this.hiddenParts,
     required this.dimSection,
     required this.overlay,
-    required this.setTranspose,
+    required this.transpose,
     required this.setSequence,
     required this.bandSequence,
     required this.bandTempo,
@@ -75,8 +75,9 @@ class LiveChordProPage extends ConsumerWidget {
   final bool Function(Section section)? dimSection;
   final SongOverlay overlay;
 
-  /// Band arrangement and set item together (semitones to the song).
-  final int setTranspose;
+  /// Semitones to the song as played: band arrangement and set item in a
+  /// set, the personal key otherwise ([LiveItem.transposeWith]).
+  final int transpose;
   final String? setSequence;
   final String? bandSequence;
   final int? bandTempo;
@@ -98,7 +99,7 @@ class LiveChordProPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final formatter = ChordFormatter.forSong(
       parsed,
-      transpose: setTranspose + overlay.transpose,
+      transpose: transpose,
       capo: overlay.capoFret,
       notation: settings.notation,
       view: overlay.chordView ?? settings.chordView,
