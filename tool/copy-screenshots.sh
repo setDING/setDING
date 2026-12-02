@@ -98,6 +98,7 @@ map=(
   song_import 37b_song_import
   song_import_skipped 37c_song_import_skipped
   songs_conversions 38_songs_conversions
+  song_conversion_banner 38b_song_conversion_banner
   song_details_key 47_song_details_key
   editor_invalid_key 48_editor_invalid_key
   editor_preview_key 48b_editor_preview_key

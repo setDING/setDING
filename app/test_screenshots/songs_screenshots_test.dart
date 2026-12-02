@@ -84,6 +84,39 @@ void main() {
     });
   }
 
+  // The conversions in the song view (#1415): what can be converted and
+  // the button that converts it, for someone who may edit the song.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('song conversion banner $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      await tester.runAsync(
+        () => app.songs.createSong(
+          source:
+              '{title: Morning Light}\n{artist: Ann Trainor}\n{key: D}\n'
+              '{ccli: 6016351}\n{ccli_license: 1375063}\n'
+              '{start_of_verse: Verse 1}\n[D]Morning light on the [G]hill\n'
+              '[A]Shining on the [D]road\n{end_of_verse}\n'
+              '{start_of_chorus: Chorus}\n[G]Rise and [D]sing\n'
+              '[A]All the [D]way back home\n{end_of_chorus}\n',
+        ),
+      );
+      await tester.pumpWidget(
+        RepaintBoundary(key: UniqueKey(), child: app.build()),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Songs').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Morning Light'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('conversion-banner')), findsOneWidget);
+      await shot(tester, '${lang}_38b_song_conversion_banner');
+      await app.dispose(tester);
+    });
+  }
+
   // The tag filter (#816): one menu with several tags ticked, songs with
   // any of them; and the menu of the band's plays.
   for (final (lang, dark) in [('de', false), ('en', true)]) {

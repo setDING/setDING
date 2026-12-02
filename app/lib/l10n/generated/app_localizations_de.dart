@@ -1621,6 +1621,17 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String conversionBannerTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Im ChordPro können $count Stellen umgewandelt werden',
+      one: 'Im ChordPro kann 1 Stelle umgewandelt werden',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String germanLabelsHint(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

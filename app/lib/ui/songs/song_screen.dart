@@ -36,6 +36,7 @@ import '../../sync/sync_controller.dart';
 import 'chordpro_problems_badge.dart';
 import 'conflict_banner.dart';
 import 'review_banner.dart';
+import 'song_conversions.dart';
 import 'song_reports.dart';
 import 'song_attention.dart' show songReportedIcon, songToReviewIcon;
 import 'image_attachment_view.dart';
@@ -725,6 +726,11 @@ class _SongScreenState extends ConsumerState<SongScreen> {
                       canApprove: canEdit,
                       onShowReports: () => _open(_Panel.reports),
                     ),
+                    if (canEdit)
+                      ConversionBanner(
+                        song: song,
+                        title: song.title.isEmpty ? l10n.untitled : song.title,
+                      ),
                     // The app bar shows the title (#268).
                     SongHeader(
                       title: song.title.isEmpty ? l10n.untitled : song.title,

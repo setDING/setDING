@@ -779,6 +779,14 @@
   "ccliFooterHint": "Am Ende steht der CCLI-Footer von SongSelect. Entfernen übernimmt Songnummer und Copyright in die Songdetails.",
   "legacyLabelsHint": "{count, plural, =1{Eine Abschnitts-Beschriftung steht} other{{count} Abschnitts-Beschriftungen stehen}} in der Kurzform. Die ChordPro-Spezifikation empfiehlt label=\"…\".",
   "songSelectDirectivesHint": "{count, plural, =1{Eine CCLI-Direktive entspricht} other{{count} CCLI-Direktiven entsprechen}} nicht der ChordPro-Spezifikation: ccli wird zu x_ccli, footer zu x_ccli_footer, ccli_license wird entfernt.",
+  "conversionBannerTitle": "{count, plural, =1{Im ChordPro kann 1 Stelle umgewandelt werden} other{Im ChordPro können {count} Stellen umgewandelt werden}}",
+  "@conversionBannerTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "@songSelectDirectivesHint": {
     "placeholders": {
       "count": {

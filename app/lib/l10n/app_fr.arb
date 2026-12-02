@@ -462,6 +462,7 @@
   "germanLabelsHint": "{count, plural, =1{Un libellé de section est} other{{count} libellés de section sont}} en allemand. Les noms de section sont en anglais, p. ex. Verse au lieu de Vers.",
   "translate": "Traduire",
   "songSelectDirectivesHint": "{count, plural, =1{Une directive CCLI ne suit pas} other{{count} directives CCLI ne suivent pas}} la spécification ChordPro : ccli devient x_ccli, footer devient x_ccli_footer, ccli_license est retirée.",
+  "conversionBannerTitle": "{count, plural, =1{1 endroit du ChordPro peut être converti} other{{count} endroits du ChordPro peuvent être convertis}}",
   "importLegacyLabelsMessage": "{count, plural, =1{1 morceau importé écrit} other{{count} morceaux importés écrivent}} les libellés de section sous la forme courte. La conversion les écrit comme label=\"…\", comme le recommande la spécification ChordPro ; les morceaux gardent le même aspect.",
   "convertLabels": "Convertir les libellés",
   "songsLabelsConverted": "{count, plural, =0{Aucun libellé converti} =1{Libellés convertis dans 1 morceau} other{Libellés convertis dans {count} morceaux}}",

@@ -2866,6 +2866,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Eine CCLI-Direktive entspricht} other{{count} CCLI-Direktiven entsprechen}} nicht der ChordPro-Spezifikation: ccli wird zu x_ccli, footer zu x_ccli_footer, ccli_license wird entfernt.'**
   String songSelectDirectivesHint(int count);
 
+  /// No description provided for @conversionBannerTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Im ChordPro kann 1 Stelle umgewandelt werden} other{Im ChordPro können {count} Stellen umgewandelt werden}}'**
+  String conversionBannerTitle(int count);
+
   /// No description provided for @germanLabelsHint.
   ///
   /// In de, this message translates to:
