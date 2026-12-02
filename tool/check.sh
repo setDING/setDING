@@ -55,6 +55,8 @@ job_tools() {
   python3 -m unittest -q test_summary test_ratchet
   cd "$ROOT/tool"
   python3 -m unittest -q test_check_select
+  # The gate notices a checkout that changed during the run (#1423).
+  python3 -m unittest -q test_tree_state
   # The grace period of the dependency check (ADR-0071).
   python3 -m unittest -q test_deps_age
   # It skips an area whose registry answers with no JSON (#1347).
@@ -263,6 +265,12 @@ export CADDY_BIN
 # the same time.
 (cd "$ROOT/app" && flutter pub get >/dev/null)
 
+# The checkout must not change while the jobs run (#1423): in the shared
+# project folder another session may fast-forward main, and flutter test then
+# compiles new test files against the app it compiled before, which fails in
+# ways that look like flaky tests. Run the gate in the branch's worktree.
+tree_before="$(python3 "$ROOT/tool/tree_state.py" "$ROOT")"
+
 [ "$parallel" = 0 ] || step "running in parallel: ${jobs[*]}"
 start=$SECONDS
 for name in "${jobs[@]}"; do run_job "$name"; done
@@ -278,13 +286,22 @@ for i in "${!pids[@]}"; do
   fi
 done
 
+tree_changed=0
+[ "$(python3 "$ROOT/tool/tree_state.py" "$ROOT")" = "$tree_before" ] || tree_changed=1
+
 if [ ${#failed[@]} -gt 0 ]; then
   for name in "${failed[@]}"; do
     step "$name failed – output:"
     cat "$logs/$name.log"
   done
   step "Checks failed: ${failed[*]}"
+  [ "$tree_changed" = 0 ] || echo "NOTE: the checkout changed during the check (see below); these failures may come from that."
+fi
+
+if [ "$tree_changed" = 1 ]; then
+  step "The checkout changed during the check (commit or files): the jobs saw a mix of two states, so this result is not valid. Run make check again, in the branch's own worktree, and do not change it while the check runs (#1423)."
   exit 1
 fi
+[ ${#failed[@]} -eq 0 ] || exit 1
 
 step "All checks passed (${SECONDS}s)"
