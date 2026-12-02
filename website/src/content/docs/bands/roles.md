@@ -14,11 +14,11 @@ Organisation dürfen alles, auch in jeder ihrer Bands.
 | Rolle | Darf |
 |---|---|
 | **Admin** | Alles: Personen und ihre Rollen, Bands, Einladungen, die Songbibliothek, die Sets aller Bands |
-| **Bibliothek** | Songs und PDF-Anhänge der Organisation erstellen, importieren, bearbeiten und löschen |
+| **Songpflege** | Songs und PDF-Anhänge der Organisation erstellen, importieren, bearbeiten und löschen |
 | **Mitglied** | Die Personen und Songs der Organisation sehen, Songs für sich selbst anpassen |
 
 Admins ändern die Rolle in der Organisation: Organisation öffnen, im Menü ⋮ der
-Person **Zum Admin machen**, **Für die Bibliothek einsetzen** oder **Zum
+Person **Zum Admin machen**, **Für die Songpflege einsetzen** oder **Zum
 Mitglied machen** wählen.
 
 ## In der Band
@@ -36,9 +36,9 @@ einsetzen** oder **Zum Mitglied machen** wählen.
 ## Typische Besetzungen
 
 - **Eine einzelne Band:** Wer die Organisation gründet, ist Admin und macht alles.
-  Wer bei der Pflege der Songs hilft, bekommt **Bibliothek**.
+  Wer bei der Pflege der Songs hilft, bekommt **Songpflege**.
 - **Musikschule oder Kirche:** Die Schul- oder Gemeindeleitung ist Admin. Eine
-  Person pflegt als **Bibliothek** die Songs für alle. Jede Band hat ihre
+  Person übernimmt die **Songpflege** für alle Bands. Jede Band hat ihre
   **Leitung**, die Sets plant, oft mit einer Stellvertretung in der **Setplanung**.
 
 Was eine Rolle nicht darf, zeigt setDING gar nicht erst an: Mitglieder sehen z. B.

@@ -2234,7 +2234,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get bandRolePlanner => 'Setplanung';
 
   @override
-  String get orgRoleLibrarian => 'Bibliothek';
+  String get orgRoleLibrarian => 'Songpflege';
 
   @override
   String get bandMakeLeader => 'Zur Leitung machen';
@@ -2243,11 +2243,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get bandMakePlanner => 'Für die Setplanung einsetzen';
 
   @override
-  String get orgMakeLibrarian => 'Für die Bibliothek einsetzen';
+  String get orgMakeLibrarian => 'Für die Songpflege einsetzen';
 
   @override
   String get orgLibrarianHint =>
-      'Die Bibliothek erstellt, bearbeitet und löscht die Songs der Organisation.';
+      'Die Songpflege erstellt, bearbeitet und löscht die Songs der Organisation.';
 
   @override
   String get bandPlannerHint =>
