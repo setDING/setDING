@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:chordpro/chordpro.dart' show countChordProConversions;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:setding/data/import_export.dart';
@@ -483,5 +484,81 @@ void main() {
     expect(find.byType(CcliFooterHint), findsNothing);
     expect(controller.text, source);
     await app.dispose(tester);
+  });
+
+  testWidgets('the editor offers to translate German section labels (#1413)', (
+    tester,
+  ) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    const source =
+        '{title: T}\n{start_of_verse: label="Vers 1"}\n[C]a\n{end_of_verse}\n'
+        '{start_of_chorus: label="Refrain"}\n[G]b\n{end_of_chorus}';
+    await tester.pumpWidget(
+      app.build(home: const SongEditorScreen(initialSource: source)),
+    );
+    await tester.pumpAndSettle();
+    final controller = tester
+        .widget<TextField>(find.byType(TextField))
+        .controller!;
+    expect(find.byType(GermanLabelHint), findsOneWidget);
+    expect(
+      find.textContaining('2 section labels are in German'),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.descendant(
+        of: find.byType(GermanLabelHint),
+        matching: find.widgetWithText(TextButton, 'Translate'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      controller.text,
+      '{title: T}\n{start_of_verse: label="Verse 1"}\n[C]a\n{end_of_verse}\n'
+      '{start_of_chorus: label="Chorus"}\n[G]b\n{end_of_chorus}',
+    );
+    expect(find.byType(GermanLabelHint), findsNothing);
+    // Hiding leaves the text as it is.
+    controller.text = source;
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Hide hint'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GermanLabelHint), findsNothing);
+    expect(controller.text, source);
+    await app.dispose(tester);
+  });
+
+  // The song list counts every conversion (#798); the editor must show a
+  // hint for each kind, or the wand in the list leads nowhere (#1413).
+  testWidgets('the editor has a hint for every counted conversion', (
+    tester,
+  ) async {
+    useTabletSize(tester);
+    const sources = {
+      'CCLI grid':
+          '{title: T}\n{comment: Instrumental}\n'
+          '[||:][G]  [C]  [.]  [.][|][D]  [Em]  [.]  [.][:||]',
+      'CCLI footer':
+          '{title: T}\n{x_ccli: 1}\n\n[C]a\n\nCCLI Song # 1\n'
+          '© 2020 Example\nCCLI License # 2\n',
+      'short-form label':
+          '{title: T}\n{start_of_verse: Verse 1}\n[C]a\n{end_of_verse}',
+      'comment heading': '{title: T}\n\n{comment: Verse 1}\n[C]a',
+      'SongSelect directive': '{title: T}\n{ccli: 123}\n[C]a',
+      'German label':
+          '{title: T}\n{start_of_verse: label="Vers 1"}\n[C]a\n'
+          '{end_of_verse}',
+    };
+    for (final MapEntry(key: kind, value: source) in sources.entries) {
+      expect(countChordProConversions(source), greaterThan(0), reason: kind);
+      final app = await TestApp.create(prefs: {'language': 'en'});
+      await tester.pumpWidget(
+        app.build(home: SongEditorScreen(initialSource: source)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Hide hint'), findsWidgets, reason: kind);
+      await app.dispose(tester);
+    }
   });
 }

@@ -5,7 +5,6 @@ import 'dart:convert';
 import 'package:setding/data/import_export.dart';
 import 'package:setding/ui/songs/import_dialog.dart';
 import 'package:setding/data/demo_song.dart';
-import 'package:setding/l10n/generated/app_localizations.dart';
 import 'package:setding/ui/songs/song_editor_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -203,8 +202,9 @@ void main() {
     });
   }
 
-  // German section labels (#1036): the Lines menu command that translates
-  // them to English. The song is German in both languages.
+  // German section labels (#1036): the hint above the editor that
+  // translates them to English (#1413). The song is German in both
+  // languages.
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('english section labels $lang', (tester) async {
       useTabletSize(tester);
@@ -220,10 +220,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final l10n = lookupAppLocalizations(Locale(lang));
-      await tester.tap(find.text(l10n.editorGroupLines));
-      await tester.pumpAndSettle();
-      expect(find.text(l10n.translateSectionLabels), findsOneWidget);
+      expect(find.byType(GermanLabelHint), findsOneWidget);
       await shot(tester, '${lang}_24e_editor_english_labels');
       await app.dispose(tester);
     });

@@ -2866,6 +2866,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Eine CCLI-Direktive entspricht} other{{count} CCLI-Direktiven entsprechen}} nicht der ChordPro-Spezifikation: ccli wird zu x_ccli, footer zu x_ccli_footer, ccli_license wird entfernt.'**
   String songSelectDirectivesHint(int count);
 
+  /// No description provided for @germanLabelsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Eine Abschnitts-Beschriftung ist} other{{count} Abschnitts-Beschriftungen sind}} deutsch. Abschnittsnamen sind englisch, z. B. Verse statt Vers.'**
+  String germanLabelsHint(int count);
+
+  /// No description provided for @translate.
+  ///
+  /// In de, this message translates to:
+  /// **'Übersetzen'**
+  String get translate;
+
   /// No description provided for @importLegacyLabelsMessage.
   ///
   /// In de, this message translates to:

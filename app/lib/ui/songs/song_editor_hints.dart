@@ -123,6 +123,34 @@ class SongSelectDirectiveHint extends StatelessWidget {
   );
 }
 
+/// Hint above the editor that section labels are German, such as
+/// `Vers 1` or `Refrain`, and can be translated to English (#1413), since
+/// section names are English (ADR-0008).
+class GermanLabelHint extends StatelessWidget {
+  const GermanLabelHint({
+    super.key,
+    required this.count,
+    required this.onConvert,
+    required this.onHide,
+  });
+
+  final int count;
+  final VoidCallback onConvert;
+  final VoidCallback onHide;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return _ConvertHint(
+      icon: Icons.translate,
+      message: l10n.germanLabelsHint(count),
+      action: l10n.translate,
+      onConvert: onConvert,
+      onHide: onHide,
+    );
+  }
+}
+
 /// A hint above the editor with a conversion and a button to hide it.
 class _ConvertHint extends StatelessWidget {
   const _ConvertHint({
