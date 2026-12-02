@@ -39,7 +39,11 @@ Forces:
   against the sandbox and would only confuse testers).
 - Implemented with the Flutter `in_app_purchase` plugin (StoreKit), behind an
   interface with a fake for tests.
-- **Before the first App Store release** (#1394), not for TestFlight.
+- **Deferred** (2026-12-02): for now the apps contain **no tip jar** and no
+  in-app purchase, so the owner is not a trader and the stores show no name or
+  address. The App Store release does not wait for it. A finished
+  implementation is kept on the branch `feat/1394-ios-tip-jar` (PR #1436,
+  closed) for when the owner wants it.
 - The owner signs the Paid Apps Agreement, joins the App Store Small Business
   Program (15 % commission instead of 30 %) and declares trader status. Apple
   collects and remits VAT in most countries; income tax on the proceeds is the
@@ -76,8 +80,20 @@ Forces:
 - 2026-12-01: Proposed (#1394) after the owner's wish to cover the Apple
   Developer Program fee on iOS.
 - 2026-12-01: Accepted by the owner.
+- 2026-12-02: Deferred by the owner (#1394): selling in-app purchases makes
+  the owner a trader whose name and address the App Store (EU Digital
+  Services Act) and Google Play show, which the owner does not want yet. The
+  apps stay free without a tip jar and are published without trader status.
+  The implementation (PR #1436, closed, branch `feat/1394-ios-tip-jar`) had
+  extended the tip jar to Google Play installs on the owner's decision and
+  showed it in TestFlight too, because App Review runs the build against the
+  sandbox like TestFlight and must find the purchases; it put the section
+  *Support setDING* in *Storage & info* and told installs from Apple apart by
+  the receipt of a release build. Taking it up again reopens these points.
 
 ## Open points
+
+- When to take the tip jar up again (needs the trader status of the owner).
 
 - The exact tip amounts and product names.
 - Where the "Support setDING" entry sits (settings, about dialog).
