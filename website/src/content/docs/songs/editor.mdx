@@ -136,6 +136,10 @@ nach links** und **Akkord nach rechts**, um einen Akkord um eine Silbe zu
 verschieben. Ein Tipp auf eine Zeilennummer wählt die ganze Zeile aus.
 **Rückgängig** und **Wiederholen** nehmen Schritte zurück.
 
+Daneben sammelt das Menü **Umwandeln** die Umwandlungen der folgenden Abschnitte:
+Akkorde über dem Text, Taktzeilen, Kommentar-Überschriften und deutsche
+Beschriftungen.
+
 ## Suchen und ersetzen
 
 **Suchen** findet Text im Song, auf Wunsch mit **Gross-/Kleinschreibung beachten**.
@@ -145,7 +149,7 @@ Mit **Ersetzen** ersetzt du einzelne Treffer oder mit **Alle ersetzen** alle.
 
 Viele Akkordblätter im Internet schreiben die Akkorde in eine eigene Zeile über den
 Text. Fügst du so einen Text ein, bietet setDING an, ihn umzuwandeln
-(**Umwandeln**). Für Text, der schon im Editor steht: **Akkorde über Text
+(**Umwandeln**). Für Text, der schon im Editor steht: im Menü Umwandeln **Akkorde über Text
 umwandeln**.
 
 ## Taktzeilen als Chord-Grid
@@ -155,7 +159,7 @@ Taktzeilen in Akkordklammern, z. B. `[|][G/B] [C2] [.] [.][|]`. Der Editor marki
 Zeilen gepunktet und zeigt über dem Text einen Hinweis: **Umwandeln** macht daraus
 ein Chord-Grid, mit dem Kommentar darüber als Beschriftung. Takte mit weniger
 Akkorden werden mit leeren Zellen aufgefüllt, damit die Spalten übereinander
-stehen. Für einzelne Blöcke: markieren und im Menü Zeilen **Taktzeilen in
+stehen. Für einzelne Blöcke: markieren und im Menü Umwandeln **Taktzeilen in
 Chord-Grid umwandeln** wählen. Mit ✕ blendest du den Hinweis aus.
 
 <Image src={editorCcli} alt="Der Editor mit zwei gepunktet markierten Blöcken CCLI-Taktzeilen und dem Hinweis mit dem Knopf Umwandeln" />
@@ -192,7 +196,7 @@ bekommen ihre eigene Umgebung, alle anderen Teile werden eine Strophe mit ihrem
 Namen als Label (`{start_of_verse: label="Intro"}`), wie sie das Menü Abschnitte
 einfügt, damit der Song danach gleich aussieht. Gewöhnliche Kommentare bleiben Kommentare, und ein Kommentar über
 CCLI-Taktzeilen bleibt der Umwandlung in ein Chord-Grid überlassen. Für einzelne
-Abschnitte: markieren und im Menü Zeilen **Kommentar-Überschriften in Abschnitte
+Abschnitte: markieren und im Menü Umwandeln **Kommentar-Überschriften in Abschnitte
 umwandeln** wählen. Mit ✕ blendest du den Hinweis aus.
 
 <Image src={editorHeadings} alt="Der Editor mit zwei Abschnitten, die mit Kommentar-Überschriften markiert sind, und dem Hinweis mit dem Knopf Umwandeln" />
@@ -213,9 +217,10 @@ Viele Songs aus dem deutschsprachigen Raum beschriften ihre Abschnitte auf Deuts
 z. B. `Vers 1`, `Strophe 2` oder `Refrain`. Abschnittsnamen sind in setDING
 englisch, darum gehören deutsche Beschriftungen zu den
 [Umwandlungen](/songs/library/#songs-umwandeln): Der Zauberstab und **Alle umwandeln**
-übersetzen sie. Im Editor wählst du dafür im Menü Zeilen
-**Abschnitts-Beschriftungen ins Englische übersetzen**; sind Zeilen markiert, nur die
-in der Markierung.
+übersetzen sie. Im Editor zeigt ein Hinweis über dem Text, wie viele Beschriftungen
+deutsch sind; **Übersetzen** übersetzt alle. Einzelne Zeilen übersetzt du, indem du sie
+markierst und im Menü Umwandeln **Abschnitts-Beschriftungen ins Englische übersetzen**
+wählst.
 
 | Deutsch | Englisch |
 | --- | --- |
@@ -234,7 +239,7 @@ Abschnitten, von `{chorus: …}` und von Kommentar-Überschriften. Eine
 Kommentar-Überschrift wird beim Umwandeln zudem ein Abschnitt mit englischem Namen:
 aus `{comment: Schluss}` wird `{start_of_outro: label="Outro"}`.
 
-<Image src={editorEnglishLabels} alt="Der Editor mit deutschen Abschnitts-Beschriftungen und dem geöffneten Menü Zeilen mit dem Befehl Abschnitts-Beschriftungen ins Englische übersetzen" />
+<Image src={editorEnglishLabels} alt="Der Editor mit deutschen Abschnitts-Beschriftungen und dem Hinweis darüber mit dem Knopf Übersetzen" />
 
 ## Speichern
 

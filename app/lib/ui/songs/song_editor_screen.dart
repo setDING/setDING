@@ -587,6 +587,21 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     _focus.requestFocus();
   }
 
+  /// Hint on German section labels hidden by the author (#1413).
+  bool _germanHintHidden = false;
+
+  /// Translates all German section labels to English (#1413); the cursor
+  /// moves to the first translated label.
+  void _translateGermanLabels() {
+    final edit = translateSectionLabelsIn(_controller.text, 0, 0);
+    if (edit == null) return;
+    _controller.value = TextEditingValue(
+      text: edit.text,
+      selection: TextSelection.collapsed(offset: edit.base),
+    );
+    _focus.requestFocus();
+  }
+
   /// Hint on SongSelect directives hidden by the author (#777).
   bool _songSelectHintHidden = false;
 
@@ -769,6 +784,19 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
                 count: count,
                 onConvert: _convertLegacyLabels,
                 onHide: () => setState(() => _labelHintHidden = true),
+              );
+            },
+          ),
+        if (!_germanHintHidden)
+          ListenableBuilder(
+            listenable: _controller,
+            builder: (context, _) {
+              final count = _controller.germanLabels.length;
+              if (count == 0) return const SizedBox.shrink();
+              return GermanLabelHint(
+                count: count,
+                onConvert: _translateGermanLabels,
+                onHide: () => setState(() => _germanHintHidden = true),
               );
             },
           ),

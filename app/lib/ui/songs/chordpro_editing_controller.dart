@@ -113,6 +113,19 @@ class ChordProEditingController extends TextEditingController {
     return _ccliFooters;
   }
 
+  String? _germanChecked;
+  List<GermanSectionLabel> _germanLabels = const [];
+
+  /// German section labels such as `Vers 1` that can be translated to
+  /// English (#1413).
+  List<GermanSectionLabel> get germanLabels {
+    if (_germanChecked != text) {
+      _germanChecked = text;
+      _germanLabels = findGermanSectionLabels(text);
+    }
+    return _germanLabels;
+  }
+
   /// The bracket next to the cursor and its partner (#37), if any.
   BracketMatch? get bracketMatch {
     final sel = selection;

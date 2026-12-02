@@ -793,6 +793,15 @@
       }
     }
   },
+  "germanLabelsHint": "{count, plural, =1{Eine Abschnitts-Beschriftung ist} other{{count} Abschnitts-Beschriftungen sind}} deutsch. Abschnittsnamen sind englisch, z. B. Verse statt Vers.",
+  "@germanLabelsHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "translate": "Übersetzen",
   "importLegacyLabelsMessage": "{count, plural, =1{1 importierter Song schreibt} other{{count} importierte Songs schreiben}} Abschnitts-Beschriftungen in der Kurzform. Umwandeln schreibt sie als label=\"…\", wie es die ChordPro-Spezifikation empfiehlt; die Songs sehen gleich aus.",
   "@importLegacyLabelsMessage": {
     "placeholders": {

@@ -1621,6 +1621,20 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String germanLabelsHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count etiquetas de sección están',
+      one: 'Una etiqueta de sección está',
+    );
+    return '$_temp0 en alemán. Los nombres de sección están en inglés, p. ej. Verse en lugar de Vers.';
+  }
+
+  @override
+  String get translate => 'Traducir';
+
+  @override
   String importLegacyLabelsMessage(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

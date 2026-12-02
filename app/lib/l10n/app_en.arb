@@ -571,6 +571,15 @@
       }
     }
   },
+  "germanLabelsHint": "{count, plural, =1{One section label is} other{{count} section labels are}} in German. Section names are English, e.g. Verse instead of Vers.",
+  "@germanLabelsHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "translate": "Translate",
   "importLegacyLabelsMessage": "{count, plural, =1{1 imported song writes} other{{count} imported songs write}} section labels in the short form. Converting writes them as label=\"…\", as the ChordPro specification recommends; the songs look the same.",
   "@importLegacyLabelsMessage": {
     "placeholders": {
