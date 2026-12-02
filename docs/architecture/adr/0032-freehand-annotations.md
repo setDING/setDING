@@ -336,6 +336,11 @@ release (ADR-0028); no minimum client version change (ADR-0029).
   colour, mainly for the highlighter. It is appended (index 6), as a stroke
   stores the palette index; older clients clamp the unknown index and show
   such a stroke in their last colour (black/white) until they update.
+- 2026-12-02: Owner request (#1412): colour and line width are **drop-ups**
+  in the toolbar, like the stamp picker: each button shows the current
+  choice and opens a column of the choices above it, so the toolbar stays
+  calm with more colours and a width is picked with one tap instead of
+  cycling through fine, medium and bold.
 
 ## Open points
 

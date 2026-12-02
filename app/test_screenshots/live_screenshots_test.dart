@@ -205,6 +205,11 @@ void main() {
       }
 
       Future<void> pick(String key) async {
+        // The colours are in a drop-up (#1412).
+        if (key.startsWith('annotation-color-')) {
+          await tester.tap(find.byKey(const Key('annotation-color')));
+          await tester.pumpAndSettle();
+        }
         await tester.tap(find.byKey(Key(key)));
         await tester.pumpAndSettle();
       }
@@ -243,6 +248,12 @@ void main() {
       await stroke([_noteSpots.stamp]);
       await pick('annotation-tool-pen');
       await shot(tester, '${lang}_17_annotations');
+      // The colours in their drop-up (#1412).
+      await tester.tap(find.byKey(const Key('annotation-color')));
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_17c_annotations_colors');
+      await tester.tapAt(Offset.zero);
+      await tester.pumpAndSettle();
 
       await pick('annotation-done');
       await shot(tester, '${lang}_17b_annotations_live');

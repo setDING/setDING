@@ -57,6 +57,7 @@ map=(
   live_set_scrub 4g_live_set_scrub
   annotations 17_annotations
   annotations_live 17b_annotations_live
+  annotations_colors 17c_annotations_colors
   settings_midi 22_settings_midi
   live_midi 22b_live_midi
   live_midi_sheet 22c_live_midi_sheet

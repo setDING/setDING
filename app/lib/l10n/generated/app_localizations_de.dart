@@ -3127,6 +3127,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get annotationSize => 'Strichbreite';
 
   @override
+  String get annotationColorPicker => 'Farbe';
+
+  @override
+  String get annotationSizeFine => 'Fein';
+
+  @override
+  String get annotationSizeMedium => 'Mittel';
+
+  @override
+  String get annotationSizeBold => 'Fett';
+
+  @override
   String get annotationSmaller => 'Kleiner';
 
   @override

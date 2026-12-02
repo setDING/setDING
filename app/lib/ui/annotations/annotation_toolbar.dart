@@ -92,30 +92,8 @@ class AnnotationToolbar extends StatelessWidget {
                   ),
                   _StampPicker(editor: editor),
                   const _Divider(),
-                  for (var i = 0; i < annotationColorCount; i++)
-                    _ColorDot(
-                      index: i,
-                      selected: editor.color == i,
-                      onTap: () => editor.color = i,
-                    ),
-                  IconButton(
-                    key: const Key('annotation-size'),
-                    tooltip: l10n.annotationSize,
-                    onPressed: () => editor.size = (editor.size + 1) % 3,
-                    icon: SizedBox.square(
-                      dimension: _iconSize,
-                      child: Center(
-                        child: Container(
-                          width: 8.0 + editor.size * 8,
-                          height: 8.0 + editor.size * 8,
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.onSurface,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                  _ColorPicker(editor: editor),
+                  _SizePicker(editor: editor),
                   if (selection) ...[
                     const _Divider(),
                     IconButton(
@@ -290,45 +268,151 @@ class _Divider extends StatelessWidget {
       const SizedBox(height: 40, child: VerticalDivider(width: 16));
 }
 
+/// A palette entry as a filled circle; [selected] gets a thick ring.
 class _ColorDot extends StatelessWidget {
-  const _ColorDot({
-    required this.index,
-    required this.selected,
-    required this.onTap,
-  });
+  const _ColorDot({required this.index, this.selected = false});
 
   final int index;
   final bool selected;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    return Container(
+      width: annotationToolbarButtonSize - 24,
+      height: annotationToolbarButtonSize - 24,
+      decoration: BoxDecoration(
+        color: annotationColor(index, theme.brightness),
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: selected
+              ? theme.colorScheme.primary
+              : theme.colorScheme.outlineVariant,
+          width: selected ? 3 : 1,
+        ),
+      ),
+    );
+  }
+}
+
+/// The line width [size] (0 … 2) as a dot of growing diameter.
+class _SizeDot extends StatelessWidget {
+  const _SizeDot({required this.size});
+
+  final int size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: _iconSize,
+    child: Center(
+      child: Container(
+        width: 8.0 + size * 8,
+        height: 8.0 + size * 8,
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.onSurface,
+          shape: BoxShape.circle,
+        ),
+      ),
+    ),
+  );
+}
+
+const _dropUpPadding = EdgeInsets.symmetric(vertical: 4);
+
+/// Shifts a menu of [items] rows so that it opens above its button in the
+/// toolbar at the bottom (a drop-up) and leaves the button visible.
+Offset _dropUpOffset(int items) =>
+    Offset(0, -(items * annotationToolbarButtonSize + _dropUpPadding.vertical));
+
+/// A drop-up of the palette (issue #1412): the button shows the current
+/// colour, the menu opens a narrow column of all colours above it, so the
+/// toolbar stays calm however many colours there are.
+class _ColorPicker extends StatelessWidget {
+  const _ColorPicker({required this.editor});
+
+  final AnnotationEditor editor;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Tooltip(
-      message: l10n.annotationColor(index + 1),
-      child: InkResponse(
-        key: Key('annotation-color-$index'),
-        onTap: onTap,
-        radius: annotationToolbarButtonSize / 2,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Container(
-            width: annotationToolbarButtonSize - 24,
-            height: annotationToolbarButtonSize - 24,
-            decoration: BoxDecoration(
-              color: annotationColor(index, theme.brightness),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: selected
-                    ? theme.colorScheme.primary
-                    : theme.colorScheme.outlineVariant,
-                width: selected ? 3 : 1,
+    return PopupMenuButton<int>(
+      key: const Key('annotation-color'),
+      tooltip: l10n.annotationColorPicker,
+      iconSize: _iconSize,
+      icon: _ColorDot(index: editor.color),
+      menuPadding: _dropUpPadding,
+      offset: _dropUpOffset(annotationColorCount),
+      constraints: const BoxConstraints(
+        minWidth: annotationToolbarButtonSize + 16,
+        maxWidth: annotationToolbarButtonSize + 16,
+      ),
+      onSelected: (i) => editor.color = i,
+      itemBuilder: (context) => [
+        for (var i = 0; i < annotationColorCount; i++)
+          PopupMenuItem(
+            key: Key('annotation-color-$i'),
+            value: i,
+            height: annotationToolbarButtonSize,
+            child: Semantics(
+              label: l10n.annotationColor(i + 1),
+              selected: editor.color == i,
+              child: Center(
+                child: _ColorDot(index: i, selected: editor.color == i),
               ),
             ),
           ),
-        ),
-      ),
+      ],
+    );
+  }
+}
+
+/// A drop-up of the three line widths (issue #1412), so a width is picked
+/// with one tap instead of clicking through them.
+class _SizePicker extends StatelessWidget {
+  const _SizePicker({required this.editor});
+
+  final AnnotationEditor editor;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final names = [
+      l10n.annotationSizeFine,
+      l10n.annotationSizeMedium,
+      l10n.annotationSizeBold,
+    ];
+    return PopupMenuButton<int>(
+      key: const Key('annotation-size'),
+      tooltip: l10n.annotationSize,
+      iconSize: _iconSize,
+      icon: _SizeDot(size: editor.size),
+      menuPadding: _dropUpPadding,
+      offset: _dropUpOffset(3),
+      onSelected: (i) => editor.size = i,
+      itemBuilder: (context) => [
+        for (var i = 0; i < 3; i++)
+          PopupMenuItem(
+            key: Key('annotation-size-$i'),
+            value: i,
+            height: annotationToolbarButtonSize,
+            child: Row(
+              children: [
+                _SizeDot(size: i),
+                const SizedBox(width: 12),
+                Text(
+                  names[i],
+                  style: editor.size == i
+                      ? TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: theme.colorScheme.primary,
+                        )
+                      : null,
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

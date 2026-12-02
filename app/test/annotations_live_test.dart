@@ -124,7 +124,7 @@ void main() {
       'annotation-tool-pen',
       'annotation-tool-eraser',
       'annotation-tool-stamp',
-      'annotation-color-0',
+      'annotation-color',
       'annotation-size',
       'annotation-undo',
       'annotation-more',
@@ -142,6 +142,58 @@ void main() {
         reason: key,
       );
     }
+    await app.dispose(tester);
+  });
+
+  testWidgets('colour and line width are picked from drop-ups (#1412)', (
+    tester,
+  ) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    final items = await createSongs(tester, app, sources);
+    await tester.pumpWidget(app.build(home: LiveScreen(items: items)));
+    await tester.pumpAndSettle();
+    await startDrawing(tester);
+    final page = tester.getRect(find.byType(PageView));
+
+    Future<AnnotationStroke> draw(double y) async {
+      await stylusLine(
+        tester,
+        Offset(page.left + 40, page.top + y),
+        const Offset(200, 0),
+      );
+      final all = await rows(tester, app);
+      return AnnotationStroke.fromJson(
+        all.last.id,
+        jsonDecode(all.last.stroke!),
+      )!;
+    }
+
+    // The toolbar shows one colour button, not a dot per colour.
+    expect(find.byKey(const Key('annotation-color-6')), findsNothing);
+    final first = await draw(60);
+    expect(first.color, 0);
+
+    // The colours open above the button; one tap picks and closes.
+    final button = tester.getRect(find.byKey(const Key('annotation-color')));
+    await tester.tap(find.byKey(const Key('annotation-color')));
+    await tester.pumpAndSettle();
+    final yellow = find.byKey(const Key('annotation-color-6'));
+    expect(yellow, findsOneWidget);
+    expect(tester.getRect(yellow).bottom, lessThanOrEqualTo(button.top));
+    await tester.tap(yellow);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('annotation-color-6')), findsNothing);
+    expect((await draw(120)).color, 6);
+
+    // The bold width is one tap away instead of clicking through.
+    await tester.tap(find.byKey(const Key('annotation-size')));
+    await tester.pumpAndSettle();
+    expect(find.text('Fine'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('annotation-size-2')));
+    await tester.pumpAndSettle();
+    expect(find.text('Bold'), findsNothing);
+    expect((await draw(180)).width, greaterThan(first.width));
     await app.dispose(tester);
   });
 
