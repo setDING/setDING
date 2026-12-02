@@ -1573,6 +1573,24 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get splitLongGridRows =>
+      'Dividir as linhas longas da grelha em linhas de quatro compassos';
+
+  @override
+  String longGridRowsHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linhas da grelha têm',
+      one: 'Uma linha da grelha tem',
+    );
+    return '$_temp0 mais de quatro compassos. Dividir escreve-as em linhas mais curtas nas barras de compasso, como o PDF as imprime.';
+  }
+
+  @override
+  String get split => 'Dividir';
+
+  @override
   String get convertCommentHeadings =>
       'Converter títulos em comentário em secções';
 

@@ -543,6 +543,16 @@
       }
     }
   },
+  "splitLongGridRows": "Split long grid rows into rows of four bars",
+  "longGridRowsHint": "{count, plural, =1{A grid row has} other{{count} grid rows have}} more than four bars. Splitting writes them as shorter rows at the bar lines, as the PDF prints them.",
+  "@longGridRowsHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "split": "Split",
   "convertCommentHeadings": "Convert comment headings to sections",
   "translateSectionLabels": "Translate section labels to English",
   "commentHeadingsHint": "{count, plural, =1{A section is} other{{count} sections are}} marked with a comment such as \"Verse 1\". Converting makes ChordPro sections out of them; the song looks the same.",

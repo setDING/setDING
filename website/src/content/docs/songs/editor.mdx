@@ -14,6 +14,7 @@ import editorSongSelect from '../../../../../docs/screenshots/editor_songselect_
 import editorCcliFooter from '../../../../../docs/screenshots/editor_ccli_footer_de.png';
 import editorHeadings from '../../../../../docs/screenshots/editor_headings_de.png';
 import editorEnglishLabels from '../../../../../docs/screenshots/editor_english_labels_de.png';
+import editorGridRows from '../../../../../docs/screenshots/editor_grid_rows_de.png';
 import editorAutoClose from '../../../../../docs/screenshots/editor_auto_close_de.png';
 import editorChorusLabels from '../../../../../docs/screenshots/editor_chorus_labels_de.png';
 import songDetailsKey from '../../../../../docs/screenshots/song_details_key_de.png';
@@ -137,8 +138,8 @@ verschieben. Ein Tipp auf eine Zeilennummer wählt die ganze Zeile aus.
 **Rückgängig** und **Wiederholen** nehmen Schritte zurück.
 
 Daneben sammelt das Menü **Umwandeln** die Umwandlungen der folgenden Abschnitte:
-Akkorde über dem Text, Taktzeilen, Kommentar-Überschriften und deutsche
-Beschriftungen.
+Akkorde über dem Text, Taktzeilen, lange Grid-Zeilen, Kommentar-Überschriften und
+deutsche Beschriftungen.
 
 ## Suchen und ersetzen
 
@@ -163,6 +164,23 @@ stehen. Für einzelne Blöcke: markieren und im Menü Umwandeln **Taktzeilen in
 Chord-Grid umwandeln** wählen. Mit ✕ blendest du den Hinweis aus.
 
 <Image src={editorCcli} alt="Der Editor mit zwei gepunktet markierten Blöcken CCLI-Taktzeilen und dem Hinweis mit dem Knopf Umwandeln" />
+
+## Lange Grid-Zeilen
+
+Eine Zeile eines Chord-Grids mit mehr als vier Takten, z. B. ein Intro mit acht
+Takten `| Bb5 . . . |` in einer Zeile, ist auf dem Tablet schwer zu lesen und wird im
+PDF klein. Der Editor zeigt über dem Text einen Hinweis: **Aufteilen** schreibt jede
+solche Zeile als Zeilen von höchstens vier Takten, an den Taktstrichen in etwa gleich
+lange Teile geteilt (8 Takte in 4 + 4, 7 in 4 + 3, 12 in 4 + 4 + 4). Eine Beschriftung
+vor der Zeile bleibt beim ersten Teil, ein Vermerk danach wie `x2` beim letzten, und
+ein Wiederholungszeichen an der Teilung wird auf beide Zeilen verteilt. Eine
+Schlagzeile unter einer Akkordzeile wird mit ihr geteilt. Für einzelne Zeilen:
+markieren und im Menü Umwandeln **Lange Grid-Zeilen in Zeilen zu vier Takten
+aufteilen** wählen. Lange Zeilen gehören zu den
+[Umwandlungen](/songs/library/#songs-umwandeln), der Zauberstab und **Alle
+umwandeln** teilen sie also auch auf. Mit ✕ blendest du den Hinweis aus.
+
+<Image src={editorGridRows} alt="Der Editor mit einem Chord-Grid, dessen Intro-Zeile acht Takte hat, und dem Hinweis darüber mit dem Knopf Aufteilen" />
 
 ## CCLI-Direktiven
 

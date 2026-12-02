@@ -492,6 +492,11 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
         extent,
       ),
       EditorCommand.convertCcliGrids => convertCcliGridsIn(text, base, extent),
+      EditorCommand.splitLongGridRows => splitLongGridRowsIn(
+        text,
+        base,
+        extent,
+      ),
       EditorCommand.convertCommentHeadings => convertCommentHeadingsIn(
         text,
         base,
@@ -522,6 +527,21 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
   void _convertCcliGrids() {
     final text = _controller.text;
     final edit = convertCcliGridsIn(text, 0, 0);
+    if (edit == null) return;
+    _controller.value = TextEditingValue(
+      text: edit.text,
+      selection: TextSelection.collapsed(offset: edit.base),
+    );
+    _focus.requestFocus();
+  }
+
+  /// Hint on long grid rows hidden by the author for this editor (#1426).
+  bool _longRowHintHidden = false;
+
+  /// Splits all grid rows of more than four bars (#1426); the cursor moves
+  /// to the first split row.
+  void _splitLongGridRows() {
+    final edit = splitLongGridRowsIn(_controller.text, 0, 0);
     if (edit == null) return;
     _controller.value = TextEditingValue(
       text: edit.text,
@@ -745,6 +765,19 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
                 count: count,
                 onConvert: () => _convertCcliGrids(),
                 onHide: () => setState(() => _ccliHintHidden = true),
+              );
+            },
+          ),
+        if (!_longRowHintHidden)
+          ListenableBuilder(
+            listenable: _controller,
+            builder: (context, _) {
+              final count = _controller.longGridRows.length;
+              if (count == 0) return const SizedBox.shrink();
+              return LongGridRowHint(
+                count: count,
+                onConvert: _splitLongGridRows,
+                onHide: () => setState(() => _longRowHintHidden = true),
               );
             },
           ),

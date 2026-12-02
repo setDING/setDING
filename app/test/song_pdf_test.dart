@@ -11,7 +11,8 @@ import 'package:chordpro/chordpro.dart'
         GridMark,
         GridStrum,
         Line,
-        SectionRole;
+        SectionRole,
+        splitGridRow;
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';

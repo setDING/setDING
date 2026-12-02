@@ -8,6 +8,7 @@ import 'ccli_grid.dart';
 import 'chords_over_lyrics.dart';
 import 'comment_headings.dart';
 import 'english_labels.dart';
+import 'grid_rows.dart';
 import 'highlight.dart';
 
 /// Text and selection after an editing command. [base] and [extent] are
@@ -308,6 +309,26 @@ SourceEdit? convertCommentHeadingsIn(String text, int base, int extent) {
   if (base == extent) return SourceEdit(converted, first, first);
   final end = headings.last.end + converted.length - text.length;
   return SourceEdit(converted, first, end);
+}
+
+/// Splits grid rows of more than four bars at bar lines (#1426): the rows
+/// touched by the selection, which then covers the split rows, or all of
+/// them when nothing is selected; the cursor then moves to the first row.
+SourceEdit? splitLongGridRowsIn(String text, int base, int extent) {
+  var rows = findLongGridRows(text);
+  if (base != extent) {
+    final (start, end) = _lineBlock(text, base, extent);
+    rows = [
+      for (final r in rows)
+        if (r.start <= end && r.end >= start) r,
+    ];
+  }
+  if (rows.isEmpty) return null;
+  final split = splitLongGridRows(text, rows);
+  final first = rows.first.start;
+  if (base == extent) return SourceEdit(split, first, first);
+  final end = rows.last.end + split.length - text.length;
+  return SourceEdit(split, first, end);
 }
 
 /// Translates German section labels such as `Vers 1` to English (#1036):

@@ -1565,6 +1565,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get splitLongGridRows => 'Split long grid rows into rows of four bars';
+
+  @override
+  String longGridRowsHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count grid rows have',
+      one: 'A grid row has',
+    );
+    return '$_temp0 more than four bars. Splitting writes them as shorter rows at the bar lines, as the PDF prints them.';
+  }
+
+  @override
+  String get split => 'Split';
+
+  @override
   String get convertCommentHeadings => 'Convert comment headings to sections';
 
   @override

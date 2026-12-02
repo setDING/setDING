@@ -1573,6 +1573,24 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get splitLongGridRows =>
+      'Lange Grid-Zeilen in Zeilen zu vier Takten aufteilen';
+
+  @override
+  String longGridRowsHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Grid-Zeilen haben',
+      one: 'Eine Grid-Zeile hat',
+    );
+    return '$_temp0 mehr als vier Takte. Aufteilen schreibt sie an den Taktstrichen in kürzere Zeilen, wie sie das PDF druckt.';
+  }
+
+  @override
+  String get split => 'Aufteilen';
+
+  @override
   String get convertCommentHeadings =>
       'Kommentar-Überschriften in Abschnitte umwandeln';
 

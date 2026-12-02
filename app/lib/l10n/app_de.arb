@@ -765,6 +765,16 @@
       }
     }
   },
+  "splitLongGridRows": "Lange Grid-Zeilen in Zeilen zu vier Takten aufteilen",
+  "longGridRowsHint": "{count, plural, =1{Eine Grid-Zeile hat} other{{count} Grid-Zeilen haben}} mehr als vier Takte. Aufteilen schreibt sie an den Taktstrichen in kürzere Zeilen, wie sie das PDF druckt.",
+  "@longGridRowsHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "split": "Aufteilen",
   "convertCommentHeadings": "Kommentar-Überschriften in Abschnitte umwandeln",
   "translateSectionLabels": "Abschnitts-Beschriftungen ins Englische übersetzen",
   "commentHeadingsHint": "{count, plural, =1{Ein Abschnitt ist} other{{count} Abschnitte sind}} mit einem Kommentar wie «Vers 1» markiert. Umwandeln macht ChordPro-Abschnitte daraus; der Song sieht gleich aus.",

@@ -22,6 +22,7 @@ export 'src/directive.dart' show SelectorContext;
 export 'src/format.dart';
 export 'src/formatter.dart';
 export 'src/grid.dart';
+export 'src/grid_rows.dart';
 export 'src/lilypond.dart';
 export 'src/highlight.dart';
 export 'src/key_guess.dart';

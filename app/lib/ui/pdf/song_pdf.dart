@@ -372,39 +372,6 @@ GridGeometry pdfGridGeometry(
 /// bars a row slightly smaller read better than two at full size (#1425).
 const pdfGridMinScale = 0.7;
 
-/// [row] split at its bar lines into [parts] rows of about equal numbers of
-/// measures, the longer ones first (#1425): 8 bars into 4 + 4, 7 into
-/// 4 + 3. The bar line between two parts ends the one and starts the next;
-/// the left margin stays on the first part, the right one on the last.
-List<GridRow> splitGridRow(GridRow row, int parts) {
-  final bars = [
-    for (final (i, t) in row.tokens.indexed)
-      if (t is GridBar) i,
-  ];
-  final measures = bars.length - 1;
-  if (parts <= 1 || measures < 2) return [row];
-  final n = math.min(parts, measures);
-  final result = <GridRow>[];
-  var first = 0;
-  for (var p = 0; p < n; p++) {
-    final last = first + measures ~/ n + (p < measures % n ? 1 : 0);
-    result.add(
-      GridRow(
-        leftMargin: p == 0 ? row.leftMargin : null,
-        tokens: row.tokens.sublist(
-          p == 0 ? 0 : bars[first],
-          p == n - 1 ? row.tokens.length : bars[last] + 1,
-        ),
-        rightMargin: p == n - 1 ? row.rightMargin : null,
-        strum: row.strum,
-        hideBars: row.hideBars,
-      ),
-    );
-    first = last;
-  }
-  return result;
-}
-
 int _measures(GridRow row) =>
     math.max(0, row.tokens.whereType<GridBar>().length - 1);
 

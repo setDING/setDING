@@ -1573,6 +1573,24 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get splitLongGridRows =>
+      'Dividir las filas largas de la cuadrícula en filas de cuatro compases';
+
+  @override
+  String longGridRowsHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count filas de la cuadrícula tienen',
+      one: 'Una fila de la cuadrícula tiene',
+    );
+    return '$_temp0 más de cuatro compases. Dividir las escribe en filas más cortas en las barras de compás, como las imprime el PDF.';
+  }
+
+  @override
+  String get split => 'Dividir';
+
+  @override
   String get convertCommentHeadings =>
       'Convertir títulos de comentario en secciones';
 

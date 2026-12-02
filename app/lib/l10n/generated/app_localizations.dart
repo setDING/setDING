@@ -2824,6 +2824,24 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Ein Block mit Taktzeilen kann} other{{count} Blöcke mit Taktzeilen können}} als Chord-Grid dargestellt werden.'**
   String ccliGridsHint(int count);
 
+  /// No description provided for @splitLongGridRows.
+  ///
+  /// In de, this message translates to:
+  /// **'Lange Grid-Zeilen in Zeilen zu vier Takten aufteilen'**
+  String get splitLongGridRows;
+
+  /// No description provided for @longGridRowsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Eine Grid-Zeile hat} other{{count} Grid-Zeilen haben}} mehr als vier Takte. Aufteilen schreibt sie an den Taktstrichen in kürzere Zeilen, wie sie das PDF druckt.'**
+  String longGridRowsHint(int count);
+
+  /// No description provided for @split.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufteilen'**
+  String get split;
+
   /// No description provided for @convertCommentHeadings.
   ///
   /// In de, this message translates to:

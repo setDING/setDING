@@ -1573,6 +1573,24 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get splitLongGridRows =>
+      'Dividi le righe lunghe della griglia in righe di quattro battute';
+
+  @override
+  String longGridRowsHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count righe della griglia hanno',
+      one: 'Una riga della griglia ha',
+    );
+    return '$_temp0 più di quattro battute. Dividere le scrive in righe più corte alle stanghette, come le stampa il PDF.';
+  }
+
+  @override
+  String get split => 'Dividi';
+
+  @override
   String get convertCommentHeadings =>
       'Converti i titoli dei commenti in sezioni';
 

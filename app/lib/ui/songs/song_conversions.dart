@@ -39,6 +39,7 @@ List<String> chordProConversionLines(AppLocalizations l10n, String source) {
   final directives = cp.countSongSelectDirectives(source);
   final footers = cp.findCcliFooters(source).length;
   final grids = cp.findCcliGrids(source).length;
+  final rows = cp.findLongGridRows(source).length;
   final labels = cp.findLegacySectionLabels(source).length;
   final headings = cp.findCommentHeadings(source).length;
   final german = cp.findGermanSectionLabels(source).length;
@@ -46,6 +47,7 @@ List<String> chordProConversionLines(AppLocalizations l10n, String source) {
     if (directives > 0) l10n.songSelectDirectivesHint(directives),
     if (footers > 0) l10n.ccliFooterHint,
     if (grids > 0) l10n.ccliGridsHint(grids),
+    if (rows > 0) l10n.longGridRowsHint(rows),
     if (labels > 0) l10n.legacyLabelsHint(labels),
     if (headings > 0) l10n.commentHeadingsHint(headings),
     if (german > 0) l10n.germanLabelsHint(german),
