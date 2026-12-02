@@ -181,6 +181,13 @@ void main() {
     final yellow = find.byKey(const Key('annotation-color-6'));
     expect(yellow, findsOneWidget);
     expect(tester.getRect(yellow).bottom, lessThanOrEqualTo(button.top));
+    // A block of three rows, not a column: it fits above the toolbar on a
+    // phone in landscape.
+    final top = tester.getRect(find.byKey(const Key('annotation-color-0')));
+    expect(
+      tester.getRect(yellow).bottom - top.top,
+      lessThanOrEqualTo(3 * annotationToolbarButtonSize),
+    );
     await tester.tap(yellow);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('annotation-color-6')), findsNothing);

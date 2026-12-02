@@ -341,27 +341,65 @@ class _ColorPicker extends StatelessWidget {
       iconSize: _iconSize,
       icon: _ColorDot(index: editor.color),
       menuPadding: _dropUpPadding,
-      offset: _dropUpOffset(annotationColorCount),
+      offset: _dropUpOffset(_colorRows),
       constraints: const BoxConstraints(
-        minWidth: annotationToolbarButtonSize + 16,
-        maxWidth: annotationToolbarButtonSize + 16,
+        minWidth: _colorColumns * annotationToolbarButtonSize + 8,
+        maxWidth: _colorColumns * annotationToolbarButtonSize + 8,
       ),
       onSelected: (i) => editor.color = i,
-      itemBuilder: (context) => [
-        for (var i = 0; i < annotationColorCount; i++)
-          PopupMenuItem(
-            key: Key('annotation-color-$i'),
-            value: i,
-            height: annotationToolbarButtonSize,
-            child: Semantics(
+      itemBuilder: (context) => [_ColorGrid(selected: editor.color)],
+    );
+  }
+}
+
+/// The palette's columns in the drop-up: a block of at most three rows, so
+/// the menu fits above the toolbar on a phone in landscape (#1412).
+const _colorColumns = 3;
+const _colorRows = (annotationColorCount + _colorColumns - 1) ~/ _colorColumns;
+
+/// The colours of the drop-up as a grid; a tap returns the index.
+class _ColorGrid extends PopupMenuEntry<int> {
+  const _ColorGrid({required this.selected});
+
+  final int selected;
+
+  @override
+  double get height => _colorRows * annotationToolbarButtonSize;
+
+  @override
+  bool represents(int? value) => value == selected;
+
+  @override
+  State<_ColorGrid> createState() => _ColorGridState();
+}
+
+class _ColorGridState extends State<_ColorGrid> {
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Wrap(
+        children: [
+          for (var i = 0; i < annotationColorCount; i++)
+            Semantics(
+              button: true,
               label: l10n.annotationColor(i + 1),
-              selected: editor.color == i,
-              child: Center(
-                child: _ColorDot(index: i, selected: editor.color == i),
+              selected: widget.selected == i,
+              child: InkResponse(
+                key: Key('annotation-color-$i'),
+                onTap: () => Navigator.pop(context, i),
+                radius: annotationToolbarButtonSize / 2,
+                child: SizedBox.square(
+                  dimension: annotationToolbarButtonSize,
+                  child: Center(
+                    child: _ColorDot(index: i, selected: widget.selected == i),
+                  ),
+                ),
               ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }
