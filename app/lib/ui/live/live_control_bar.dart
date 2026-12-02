@@ -16,6 +16,7 @@ import '../../settings/settings.dart';
 import '../songs/song_attention.dart' show songReportedIcon;
 import '../render/render_cache.dart';
 import '../songs/midi_program_field.dart' show midiPatchShortLabel;
+import '../widgets/capo_picker.dart';
 import '../widgets/chord_view_picker.dart' show chordViewLabel;
 import '../widgets/key_picker.dart';
 import '../widgets/verse_chords_picker.dart';
@@ -234,17 +235,44 @@ class LiveControlBar extends ConsumerWidget {
           onPressed: report,
         ),
     ];
-    final trailing = <Widget>[
+    // The personal capo (ADR-0006, ADR-0025), next to the key: a new
+    // key in rehearsal often means a new capo (#1399). Beside the key where
+    // the row has room, else in the row above.
+    final notation = ref.watch(settingsProvider.select((s) => s.notation));
+    final fitDisabled =
+        ref.watch(settingsProvider.select((s) => s.autoFit)) &&
+        (overlay == null || overlay.fontScale == 1.0);
+    final capo = adjust == null || parsed == null
+        ? null
+        : CapoPicker(
+            compact: true,
+            capoFret: overlay?.capoFret,
+            songCapo: parsed.capoFret,
+            formatter: ChordFormatter.forSong(
+              parsed,
+              transpose:
+                  item.bandTranspose +
+                  item.setTranspose +
+                  (overlay?.transpose ?? 0),
+              capo: overlay?.capoFret,
+              notation: notation,
+            ),
+            hasKey: parsed.key != null,
+            onChanged: (fret) =>
+                adjust((o) => o.copyWith(capoFret: Value(fret))),
+          );
+    List<Widget> trailing({required bool wide}) => [
       if (adjust != null) ...[
         KeyPicker(
           baseKey: originalKey,
           transpose: inSet ? item.setTranspose : overlay?.transpose ?? 0,
-          notation: ref.watch(settingsProvider.select((s) => s.notation)),
+          notation: notation,
           tooltip: inSet ? l10n.keyPickerSet : l10n.keyPickerPersonal,
           onChanged: (value) => inSet
               ? onSetKey(value)
               : adjust((o) => o.copyWith(transpose: value)),
         ),
+        if (wide) ?capo,
         const SizedBox(width: 8),
         IconButton(
           tooltip: l10n.fontSmaller,
@@ -274,11 +302,7 @@ class LiveControlBar extends ConsumerWidget {
         IconButton(
           tooltip: l10n.fitToPage,
           icon: const Icon(Icons.fit_screen),
-          onPressed:
-              ref.watch(settingsProvider.select((s) => s.autoFit)) &&
-                  (overlay == null || overlay.fontScale == 1.0)
-              ? null
-              : onFit,
+          onPressed: fitDisabled ? null : onFit,
         ),
       ],
     ];
@@ -299,7 +323,7 @@ class LiveControlBar extends ConsumerWidget {
                 if (wide) ...extraButtons,
                 const Spacer(),
                 if (toggle != null && wide) ...[toggle, const Spacer()],
-                ...trailing,
+                ...trailing(wide: wide),
               ],
             );
             // Tempo on stage (ADR-0026) in a row of its own.
@@ -314,7 +338,9 @@ class LiveControlBar extends ConsumerWidget {
                     ),
                   )
                 : null;
-            final narrowExtras = wide ? null : [?toggle, ...extraButtons];
+            final narrowExtras = wide
+                ? null
+                : [?toggle, ?capo, ...extraButtons];
             if ((narrowExtras == null || narrowExtras.isEmpty) &&
                 tempo == null) {
               return row;

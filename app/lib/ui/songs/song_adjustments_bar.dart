@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/database.dart';
 import '../../l10n/generated/app_localizations.dart';
-import '../render/song_header.dart';
 import '../widgets/dialogs.dart';
+import '../widgets/capo_picker.dart';
 import '../widgets/key_picker.dart';
 import '../widgets/chord_view_picker.dart';
 import '../widgets/click_pickers.dart';
@@ -55,11 +55,6 @@ class SongAdjustmentsBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    // A capo menu entry followed by the header it leads to, e.g.
-    // "No capo – Key: D" (only with a key).
-    String withHeader(String label, int? capo) => hasKey
-        ? '$label – ${keyAndCapoText(l10n, formatter.withCapo(capo))}'
-        : label;
 
     return Wrap(
       spacing: 8,
@@ -73,43 +68,13 @@ class SongAdjustmentsBar extends StatelessWidget {
           tooltip: l10n.keyPickerPersonal,
           onChanged: (value) => onChanged((o) => o.copyWith(transpose: value)),
         ),
-        MenuAnchor(
-          builder: (context, controller, _) => ActionChip(
-            avatar: const Icon(Icons.straighten, size: 18),
-            // The capo as in the header, e.g. "Capo: 2 (G)".
-            label: Text(switch ((overlay.capoFret, capoText(l10n, formatter))) {
-              (_, null) => l10n.noCapo,
-              (null, final capo?) => l10n.capoAsInSongLabel(capo),
-              (_, final capo?) => capo,
-            }),
-            onPressed: () =>
-                controller.isOpen ? controller.close() : controller.open(),
-          ),
-          menuChildren: [
-            // null = as written in the song ({capo}), 0 = explicitly none.
-            if (songCapo > 0)
-              MenuItemButton(
-                onPressed: () =>
-                    onChanged((o) => o.copyWith(capoFret: const Value(null))),
-                child: Text(withHeader(l10n.capoAsInSong(songCapo), null)),
-              ),
-            for (var fret = 0; fret <= 9; fret++)
-              MenuItemButton(
-                onPressed: () => onChanged(
-                  (o) => o.copyWith(
-                    capoFret: Value(fret == 0 && songCapo == 0 ? null : fret),
-                  ),
-                ),
-                child: Text(
-                  fret == 0
-                      ? withHeader(l10n.noCapo, 0)
-                      : hasKey
-                      // What the header shows with this capo.
-                      ? keyAndCapoText(l10n, formatter.withCapo(fret))
-                      : l10n.capoValue(fret),
-                ),
-              ),
-          ],
+        CapoPicker(
+          capoFret: overlay.capoFret,
+          songCapo: songCapo,
+          formatter: formatter,
+          hasKey: hasKey,
+          onChanged: (fret) =>
+              onChanged((o) => o.copyWith(capoFret: Value(fret))),
         ),
         _Stepper(
           icon: Icons.format_size,
