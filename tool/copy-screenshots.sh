@@ -27,6 +27,7 @@ map=(
   drums 11_live_drums
   drums_phone 11b_live_drums_phone
   live_click 25_live_click
+  live_capo 25b_live_capo
   organization 12_organization
   invite_hint 13a_invite_hint
   invite 13_invite

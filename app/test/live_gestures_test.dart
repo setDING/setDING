@@ -394,6 +394,56 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('the control bar changes the personal capo (#1399)', (
+    tester,
+  ) async {
+    useTabletSize(tester);
+    Finder song(String text) =>
+        find.descendant(of: find.byType(PageView), matching: find.text(text));
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    final items = await createSongs(tester, app, [
+      '{title: X}\n{key: A}\n[A]One [D]two',
+    ]);
+    await tester.pumpWidget(app.build(home: LiveScreen(items: items)));
+    await tester.pumpAndSettle();
+    expect(song('A'), findsOneWidget);
+    expect(find.byKey(const Key('stage-capo')), findsNothing);
+
+    await tester.tapAt(tester.getCenter(find.byType(PageView)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('live-capo')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('capo-fret-2')));
+    await tester.pumpAndSettle();
+
+    // Shapes for capo 2: A sounds from G shapes.
+    expect(song('G'), findsOneWidget);
+    expect(song('A'), findsNothing);
+    expect(find.byKey(const Key('stage-capo')), findsOneWidget);
+    // Stored as the personal overlay of the song, the song stays unchanged.
+    final id = items.first.song!.id;
+    expect(
+      (await tester.runAsync(() => app.songs.getOverlay(id)))!.capoFret,
+      2,
+    );
+    expect(
+      (await tester.runAsync(() => app.songs.getSong(id)))!.chordproSource,
+      isNot(contains('capo')),
+    );
+
+    // Back to no capo.
+    await tester.tap(find.byKey(const Key('live-capo')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('capo-fret-0')));
+    await tester.pumpAndSettle();
+    expect(song('A'), findsOneWidget);
+    expect(
+      (await tester.runAsync(() => app.songs.getOverlay(id)))!.capoFret,
+      isNull,
+    );
+    await app.dispose(tester);
+  });
+
   testWidgets('a chorus written out again shows once when switched on', (
     tester,
   ) async {
@@ -488,6 +538,11 @@ void main() {
     final toggle = tester.getRect(find.byKey(const Key('live-chord-view')));
     expect(
       toggle.bottom,
+      lessThanOrEqualTo(tester.getRect(find.byIcon(Icons.close)).top),
+    );
+    // The capo button too, so the row below keeps room (#1399).
+    expect(
+      tester.getRect(find.byKey(const Key('live-capo'))).bottom,
       lessThanOrEqualTo(tester.getRect(find.byIcon(Icons.close)).top),
     );
     expect(find.byTooltip('Stufen'), findsOneWidget);

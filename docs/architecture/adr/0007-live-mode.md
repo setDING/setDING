@@ -180,6 +180,7 @@ between devices – neither over the local network nor via the backend.
 - 2026-11-20: Owner request (#691, decided with the end-to-end tests of #692): the "discreet notice" of incoming changes is not shown during live mode. Nothing is known about them while the sync is paused, and nothing on stage should change. The sync that catches up after live mode ends with **one** SnackBar that sums up what others changed during the performance ("1 song deleted, 2 songs changed"), with *Show* opening *Recent changes* (ADR-0045).
 - 2026-11-23: Space can leave the fixed mapping (#969, ADR-0026): with the device setting *Space starts the beat* on, Space starts and stops the beat like Enter instead of turning forward.
 - 2026-11-23: The progress bar of the set takes a long press: holding and dragging along it names the item under the finger, releasing jumps there; a tap still does nothing (owner request, #979).
+- 2026-12-02: The control bar gets a capo button next to the key picker (owner request, #1399): it changes the **personal** capo of the song (layer 3, ADR-0006; capo stays personal, ADR-0025) with the same choices as the personal panel (as in the song, no capo, frets 1–9, each with the key of the shapes); the badge shows the current fret. Shown wherever the key picker is; on narrow bars it moves into the row above with the chord view toggle. In rehearsal a new key for the singer often means a new capo, without leaving live mode.
 
 ## Open points
 

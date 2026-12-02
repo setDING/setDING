@@ -134,6 +134,37 @@ void main() {
     });
   }
 
+  // The personal capo in the control bar (#1399), next to the key, with
+  // its menu open: each fret with the key it is played in.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('capo in live mode $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      final items = await tester.runAsync(() async {
+        final id = await app.songs.createSong(source: demoSongSource);
+        await app.songs.updateOverlay(
+          id,
+          (o) => o.copyWith(capoFret: const Value(2)),
+        );
+        return [LiveItem.song((await app.songs.getSong(id))!)];
+      });
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: LiveScreen(items: items!)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tapAt(tester.getRect(find.byType(PageView)).center);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('live-capo')));
+      await shot(tester, '${lang}_25b_live_capo');
+      await app.dispose(tester);
+    });
+  }
+
   // Freehand notes in live mode (ADR-0032): a highlighted line, a circled
   // chord, an arrow and a stamp, drawn with the stylus; once with the
   // toolbar of drawing mode, once while playing.
