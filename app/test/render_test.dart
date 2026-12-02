@@ -313,6 +313,37 @@ void main() {
     expect(find.byTooltip('Chorus ×2'), findsOneWidget);
     await app.dispose(tester);
   });
+
+  // Issue #1401: on stage the sequence was 12 pt beside a 22 pt title.
+  testWidgets('song sequence on stage is at least as large as the title', (
+    tester,
+  ) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    final song = parseChordPro('{title: Title}\n{x_sequence: V1, C}');
+    await tester.pumpWidget(
+      app.build(
+        home: Scaffold(
+          body: SongHeader(
+            title: 'Title',
+            song: song,
+            formatter: ChordFormatter.forSong(song),
+            compact: true,
+            stage: true,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    double fontSize(String text) =>
+        tester.widget<Text>(find.text(text)).style!.fontSize!;
+    expect(fontSize('V1'), greaterThan(fontSize('Title')));
+    expect(
+      tester.getSize(find.text('V1')).height,
+      greaterThan(tester.getSize(find.text('Title')).height),
+    );
+    await app.dispose(tester);
+  });
 }
 
 Future<void> _checkMeasurement(
