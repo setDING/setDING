@@ -183,14 +183,35 @@ class SyncEngine {
 
   Future<SyncReport>? _running;
 
-  /// Runs a sync; concurrent calls share the running one.
+  /// The sync that runs once the running one ended, shared by every call
+  /// made meanwhile.
+  Future<SyncReport>? _again;
+  bool _againRefreshBands = false;
+
+  /// Runs a sync. A call while one runs gets one more sync after it, which
+  /// every call made meanwhile shares: the running sync may already have
+  /// pulled past the change that caused the call, e.g. a realtime event,
+  /// which would otherwise wait for the next trigger (#1431).
   ///
   /// [refreshBands] false skips loading the organizations and bands first,
   /// e.g. for a realtime event about a song or set (ADR-0004): the bands
   /// stored on this device are used.
-  Future<SyncReport> sync({bool refreshBands = true}) =>
-      _running ??= _sync(refreshBands: refreshBands)
+  Future<SyncReport> sync({bool refreshBands = true}) {
+    final running = _running;
+    if (running == null) {
+      return _running = _sync(refreshBands: refreshBands)
           .whenComplete(() => _running = null);
+    }
+    _againRefreshBands |= refreshBands;
+    return _again ??= running.then<void>((_) {}, onError: (Object _) {}).then((
+      _,
+    ) {
+      final bands = _againRefreshBands;
+      _again = null;
+      _againRefreshBands = false;
+      return sync(refreshBands: bands);
+    });
+  }
 
   Future<SyncReport> _sync({required bool refreshBands}) async {
     final user = backend.currentUser;

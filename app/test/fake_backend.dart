@@ -1599,9 +1599,13 @@ class FakeSyncBackend implements SyncBackend {
       ..sort((a, b) => a.revision.compareTo(b.revision));
   }
 
+  /// Runs when the sets are pulled, after the songs of a sync (#1431).
+  void Function()? onPullSets;
+
   @override
   Future<List<RemoteSet>> pullSets(String bandId, int since) async {
     _requireUser();
+    onPullSets?.call();
     return sets.values
         .where((s) => s.bandId == bandId && s.revision > since)
         .toList()

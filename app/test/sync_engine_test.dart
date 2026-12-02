@@ -118,6 +118,24 @@ void main() {
       expect(server.fetchOrganizationsCalls, calls + 1);
     });
 
+    test(
+      'a sync requested while one runs runs again afterwards (#1431)',
+      () async {
+        // The first sync has pulled the songs and is still running when a
+        // song changes on the server and a realtime event asks for a sync.
+        Future<SyncReport>? second;
+        server.onPullSets = () {
+          server.onPullSets = null;
+          server.putSong(remoteSong('s1', '{title: Late}'));
+          second = engine.sync(refreshBands: false);
+        };
+        expect((await engine.sync()).pulled, 0);
+        expect(second, isNotNull);
+        expect((await second!).pulled, 1, reason: 'the change was not pulled');
+        expect((await songs.getSong('s1'))?.title, 'Late');
+      },
+    );
+
     test('pulled songs are found by the search', () async {
       server.putSong(remoteSong('s1', '{title: Pulled}\n[C]Moon[G]light'));
       await engine.sync();
