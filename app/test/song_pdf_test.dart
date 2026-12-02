@@ -1,7 +1,17 @@
+import 'dart:math' as math;
 import 'dart:async';
 import 'dart:io';
 
-import 'package:chordpro/chordpro.dart' show DelegateType, SectionRole;
+import 'package:chordpro/chordpro.dart'
+    show
+        DelegateType,
+        GridBar,
+        GridChords,
+        GridLine,
+        GridMark,
+        GridStrum,
+        Line,
+        SectionRole;
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +23,7 @@ import 'package:setding/ui/pdf/page_setup.dart';
 import 'package:setding/ui/pdf/pdf_branding.dart';
 import 'package:setding/ui/pdf/song_pdf.dart';
 import 'package:setding/ui/pdf/song_pdf_export.dart';
+import 'package:setding/ui/render/song_grid.dart' show GridGeometry;
 
 /// Song sheets as PDF (ADR-0074, #1359).
 void main() {
@@ -171,6 +182,101 @@ void main() {
       expect(style.tint, isFalse, reason: role.name);
       expect(style.bar, role == SectionRole.chorus, reason: role.name);
     }
+  });
+
+  group('grid width (#1425)', () {
+    List<Line> lines(String grid) => [
+      for (final b in prepared(
+        '{title: Grid}\n{start_of_grid: Intro}\n$grid\n{end_of_grid}',
+      ).blocks)
+        ...b.lines.whereType<GridLine>(),
+    ];
+    final formatter = prepared('{title: x}').formatter;
+    // About the advance widths of Noto Sans Bold chords and grid text.
+    double measure(String text, {bool chord = false}) =>
+        text.length * (chord ? 0.62 : 0.54);
+    String text(Line line) => [
+      for (final t in (line as GridLine).row.tokens)
+        switch (t) {
+          GridBar(:final symbol) => symbol,
+          GridChords(:final chords) => chords.map(formatter.format).join(),
+          GridMark() => '.',
+          GridStrum(:final symbol) => symbol,
+        },
+    ].join(' ');
+    double widest(
+      ({List<Line> lines, GridGeometry geometry, double scale}) l,
+    ) => [
+      for (final line in l.lines.cast<GridLine>())
+        l.geometry.rowWidth(line.row, formatter, measure),
+    ].reduce(math.max);
+
+    // One of two columns of portrait A4 at 12 pt, in units of the font.
+    final column = columnWidthFor(595 - 30 * 2.835, 2, 12) / 12;
+
+    // The intro of the reported song: eight bars of four beats.
+    const intro =
+        '| Bb5 . . . | Bb5 . . . | Bb5 . . . | Bb5 . . . '
+        '| Bb5 . . . | Bb5 . . . | Bb5 . . . | Bb5 . . . |';
+
+    test(
+      'eight bars too wide for a column print as two rows of four (#1425)',
+      () {
+        final layout = pdfGridLayout(lines(intro), formatter, measure, column);
+        expect(layout.lines.map(text), [
+          for (var i = 0; i < 2; i++)
+            '| Bb5 . . . | Bb5 . . . | Bb5 . . . | Bb5 . . . |',
+        ]);
+        expect(layout.scale, greaterThanOrEqualTo(pdfGridMinScale));
+        expect(widest(layout) * layout.scale, lessThanOrEqualTo(column + 1e-9));
+      },
+    );
+
+    test('a row that fits stays whole', () {
+      final layout = pdfGridLayout(lines(intro), formatter, measure, 60);
+      expect(layout.lines, hasLength(1));
+      expect(layout.scale, 1);
+    });
+
+    test('odd bars split longer part first, margins and repeats kept', () {
+      final rows = splitGridRow(
+        (lines('A |: C . | D . | E . | F . | G . | A . | B . :| x2').single
+                as GridLine)
+            .row,
+        2,
+      );
+      expect(rows.map((r) => r.leftMargin), ['A', null]);
+      expect(rows.map((r) => r.rightMargin), [null, 'x2']);
+      expect(rows.map((r) => text(GridLine(r))), [
+        '|: C . | D . | E . | F . |',
+        '| G . | A . | B . :|',
+      ]);
+    });
+
+    test('a strum row splits with its chord row', () {
+      final layout = pdfGridLayout(
+        lines(
+          '| G . . . | C . . . | D . . . | G . . . |\n'
+          '| s dn . up . | dn . up . | dn . up . | dn . up . |',
+        ),
+        formatter,
+        measure,
+        12,
+      );
+      expect(layout.lines.map((l) => (l as GridLine).row.strum), [
+        false,
+        true,
+        false,
+        true,
+      ]);
+    });
+
+    test('rows of two bars still too wide are scaled down to fit', () {
+      final layout = pdfGridLayout(lines(intro), formatter, measure, 6);
+      expect(layout.lines, hasLength(4));
+      expect(layout.scale, lessThan(1));
+      expect(widest(layout) * layout.scale, closeTo(6, 1e-9));
+    });
   });
 
   group('PDF', () {

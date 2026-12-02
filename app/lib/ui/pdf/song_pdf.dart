@@ -9,6 +9,7 @@ import '../../settings/song_display.dart';
 import '../render/diagram_data.dart';
 import '../render/line_pieces.dart';
 import '../render/song_blocks.dart';
+import '../render/song_grid.dart';
 import 'page_setup.dart';
 import 'pdf_branding.dart';
 
@@ -248,7 +249,13 @@ void _addSong(
   final columnWidth = layout.columns == 1
       ? contentWidth
       : columnWidthFor(contentWidth, layout.columns, f);
-  final renderer = _SongRenderer(song, f, columnWidth, texts);
+  final renderer = _SongRenderer(
+    song,
+    f,
+    columnWidth,
+    texts,
+    PdfGridMeasure(assets),
+  );
   final blocks = [for (final b in song.blocks) renderer.block(b)];
   // The song starts on the page after those already in the document.
   final firstPage = doc.document.pdfPageList.pages.length + 1;
@@ -310,6 +317,176 @@ void _addSong(
       },
     ),
   );
+}
+
+/// Size of the grid text (bars, marks, margins), relative to the lyrics.
+const _gridTextSize = 0.9;
+
+/// Measures grid text with the advance widths of the PDF fonts, in units
+/// of the lyrics font size (#1425): before the page is laid out no font
+/// object of the document is at hand. A character the fonts lack (a
+/// fallback such as ♭) counts as 0.7.
+class PdfGridMeasure {
+  PdfGridMeasure(PdfAssets assets)
+    : _regular = _parser(assets.regular),
+      _bold = _parser(assets.bold);
+
+  final TtfParser? _regular;
+  final TtfParser? _bold;
+
+  static TtfParser? _parser(pw.Font font) =>
+      font is pw.TtfFont ? TtfParser(font.data) : null;
+
+  static final _cache = Expando<Map<int, double>>();
+
+  double _width(TtfParser? font, String text) {
+    if (font == null) return text.length * 0.6;
+    final cache = _cache[font] ??= {};
+    var w = 0.0;
+    for (final rune in text.runes) {
+      w += cache[rune] ??= switch (font.charToGlyphIndexMap[rune]) {
+        final glyph? => font.glyphInfoMap[glyph]?.advanceWidth ?? 0.7,
+        null => 0.7,
+      };
+    }
+    return w;
+  }
+
+  /// The [GridTextWidth] of a section printed in [style].
+  GridTextWidth widthFor(SectionStyle style) =>
+      (text, {chord = false}) => chord
+      ? _width(style.chordBold ? _bold : _regular, text) *
+            style.chordSize.factor
+      : _width(_regular, text) * _gridTextSize;
+}
+
+/// Geometry of the grid lines in [lines] in units of the lyrics font size:
+/// the same table as on screen (ADR-0012, #484), `.` cells narrow.
+GridGeometry pdfGridGeometry(
+  Iterable<Line> lines,
+  ChordFormatter formatter,
+  GridTextWidth width,
+) => GridGeometry.of(lines, formatter, width);
+
+/// The smallest scale at which a grid prints before its rows are split: four
+/// bars a row slightly smaller read better than two at full size (#1425).
+const pdfGridMinScale = 0.7;
+
+/// [row] split at its bar lines into [parts] rows of about equal numbers of
+/// measures, the longer ones first (#1425): 8 bars into 4 + 4, 7 into
+/// 4 + 3. The bar line between two parts ends the one and starts the next;
+/// the left margin stays on the first part, the right one on the last.
+List<GridRow> splitGridRow(GridRow row, int parts) {
+  final bars = [
+    for (final (i, t) in row.tokens.indexed)
+      if (t is GridBar) i,
+  ];
+  final measures = bars.length - 1;
+  if (parts <= 1 || measures < 2) return [row];
+  final n = math.min(parts, measures);
+  final result = <GridRow>[];
+  var first = 0;
+  for (var p = 0; p < n; p++) {
+    final last = first + measures ~/ n + (p < measures % n ? 1 : 0);
+    result.add(
+      GridRow(
+        leftMargin: p == 0 ? row.leftMargin : null,
+        tokens: row.tokens.sublist(
+          p == 0 ? 0 : bars[first],
+          p == n - 1 ? row.tokens.length : bars[last] + 1,
+        ),
+        rightMargin: p == n - 1 ? row.rightMargin : null,
+        strum: row.strum,
+        hideBars: row.hideBars,
+      ),
+    );
+    first = last;
+  }
+  return result;
+}
+
+int _measures(GridRow row) =>
+    math.max(0, row.tokens.whereType<GridBar>().length - 1);
+
+/// The lines of a grid section as printed in [available] units of the font
+/// size (#1425): rows that fit only below [pdfGridMinScale] are split at bar
+/// lines into halves, then quarters, down to two measures a row; what is
+/// still too wide
+/// is scaled down as a whole, so the rows stay aligned. A strum row splits
+/// with the chord row above it when both have as many measures.
+({List<Line> lines, GridGeometry geometry, double scale}) pdfGridLayout(
+  List<Line> lines,
+  ChordFormatter formatter,
+  GridTextWidth measure,
+  double available,
+) {
+  // Each chord row with the strum rows below it.
+  final groups = <List<GridRow>>[];
+  for (final line in lines) {
+    if (line is! GridLine) continue;
+    if (line.row.strum && groups.isNotEmpty) {
+      groups.last.add(line.row);
+    } else {
+      groups.add([line.row]);
+    }
+  }
+  List<Line> split(int maxMeasures) {
+    final out = <Line>[];
+    var group = 0;
+    for (final line in lines) {
+      if (line is! GridLine) {
+        out.add(line);
+        continue;
+      }
+      if (line.row.strum && group > 0) {
+        continue; // Printed with its chord row.
+      }
+      final rows = groups[group++];
+      final measures = _measures(rows.first);
+      final parts = (measures / maxMeasures).ceil();
+      if (parts <= 1 || rows.any((r) => _measures(r) != measures)) {
+        out.addAll(rows.map(GridLine.new));
+        continue;
+      }
+      final pieces = [for (final r in rows) splitGridRow(r, parts)];
+      for (var p = 0; p < pieces.first.length; p++) {
+        for (final piece in pieces) {
+          out.add(GridLine(piece[p]));
+        }
+      }
+    }
+    return out;
+  }
+
+  double widest(List<Line> lines, GridGeometry geometry) {
+    var w = 0.0;
+    for (final line in lines) {
+      if (line is GridLine) {
+        w = math.max(w, geometry.rowWidth(line.row, formatter, measure));
+      }
+    }
+    return w;
+  }
+
+  final most = groups.fold(0, (m, g) => math.max(m, _measures(g.first)));
+  var result = lines;
+  var geometry = pdfGridGeometry(lines, formatter, measure);
+  var width = widest(lines, geometry);
+  // Halving keeps the rows regular: 8 bars into 4 + 4, then 2 + 2 + 2 + 2.
+  for (
+    var m = (most / 2).ceil();
+    width * pdfGridMinScale > available && most > 2;
+    m = (m / 2).ceil()
+  ) {
+    result = split(m);
+    geometry = pdfGridGeometry(result, formatter, measure);
+    width = widest(result, geometry);
+    if (m <= 2) break;
+  }
+  final scale = width <= available || width == 0
+      ? 1.0
+      : math.max(0, available) / width;
+  return (lines: result, geometry: geometry, scale: scale);
 }
 
 /// Width of one of [columns] columns in [width] at font size [f].
@@ -377,8 +554,13 @@ const _dark = PdfColor.fromInt(0xff222222);
 
 /// Draws the blocks of a song with the `pdf` package (ADR-0074 §2): the
 /// same blocks as the song widgets, black on white.
+/// The table of a grid section and the scale it prints at.
+typedef _PdfGrid = ({GridGeometry geometry, double scale, GridTextWidth width});
+
 class _SongRenderer {
-  _SongRenderer(this.song, this.f, this.columnWidth, this.texts);
+  _SongRenderer(this.song, this.f, this.columnWidth, this.texts, this.measure);
+
+  final PdfGridMeasure measure;
 
   final SongPdfSong song;
   final double f;
@@ -414,12 +596,30 @@ class _SongRenderer {
         gap,
       ];
     }
+    // A grid wider than the column is split at bar lines, then scaled
+    // down (#1425).
+    final width = measure.widthFor(style);
+    final layout = pdfGridLayout(
+      block.lines,
+      formatter,
+      width,
+      columnWidth / f - _frameUnits(style),
+    );
+    final grid = (geometry: layout.geometry, scale: layout.scale, width: width);
     final rows = <pw.Widget>[
       if (block.label != null && style.showLabel) _label(block.label!, style),
-      for (final line in block.lines) ?_line(line, style),
+      for (final line in layout.lines) ?_line(line, style, grid),
     ];
     if (rows.isEmpty) return const [];
     return [for (final r in rows) _frame(style, r), gap];
+  }
+
+  /// Width that [_frame] takes from the left of a line, in units of the
+  /// font size.
+  double _frameUnits(SectionStyle style) {
+    final bar = style.bar ? math.max(1.0, style.barWidth.units * f) : 0.0;
+    final left = (style.leftUnits + (style.tint ? 0.3 : 0)) * f - bar;
+    return (bar + math.max(0, left)) / f;
   }
 
   /// Bar and indent of the section style (ADR-0033); a tint becomes a light
@@ -466,7 +666,11 @@ class _SongRenderer {
         ),
       );
 
-  pw.Widget? _line(Line line, SectionStyle style) => switch (line) {
+  pw.Widget? _line(
+    Line line,
+    SectionStyle style,
+    _PdfGrid grid,
+  ) => switch (line) {
     LyricLine l when !song.lyricsOnly && l.hasChords => _chordLine(l, style),
     LyricLine l => pw.RichText(text: _markup(l.text, _lyrics(style))),
     StackedLine l => _stacked(l, style),
@@ -476,7 +680,7 @@ class _SongRenderer {
       style: pw.TextStyle(font: pw.Font.courier(), fontSize: f * 0.9),
       softWrap: false,
     ),
-    GridLine g => _grid(g.row, style),
+    GridLine g => _grid(g.row, style, grid),
     EmptyLine() => pw.SizedBox(height: f * 0.6),
     ImageLine i => _image(i),
     ChordDiagramLine c => switch (song.resolver?.forDefinition(c.definition)) {
@@ -609,51 +813,52 @@ class _SongRenderer {
     ),
   );
 
-  /// A grid row (ADR-0012): bars and cells of equal width.
-  pw.Widget _grid(GridRow row, SectionStyle style) {
-    final chord = _chord(style);
-    final text = pw.TextStyle(fontSize: f * 0.9);
-    final cell = f * 2.4;
+  /// A grid row (ADR-0012): the n-th bar or cell of every row in column n
+  /// of the section's table, all scaled to fit the column (#1425).
+  pw.Widget _grid(GridRow row, SectionStyle style, _PdfGrid grid) {
+    final (:geometry, :scale, :width) = grid;
+    final g = f * scale;
+    final base = _chord(style);
+    final chord = base.copyWith(fontSize: base.fontSize! * scale);
+    final text = pw.TextStyle(fontSize: g * _gridTextSize);
     pw.Widget fixed(double width, pw.Widget child) =>
-        pw.SizedBox(width: width, child: child);
+        pw.SizedBox(width: width * g, child: child);
     return pw.Padding(
       padding: pw.EdgeInsets.symmetric(vertical: f * 0.1),
       child: pw.Row(
         children: [
-          if (row.leftMargin case final m? when m.isNotEmpty)
-            pw.Padding(
-              padding: pw.EdgeInsets.only(right: f * 0.4),
-              child: pw.Text(m, style: text),
+          if (row.leftMargin != null || geometry.left > 0)
+            fixed(
+              geometry.left,
+              pw.Text(row.leftMargin ?? '', style: text, softWrap: false),
             ),
-          for (final token in row.tokens)
-            switch (token) {
-              GridBar(:final symbol) => fixed(
-                f * (symbol.length * 0.45 + 0.4),
-                pw.Text(row.hideBars ? '' : symbol, style: text),
-              ),
-              GridChords(:final chords) => fixed(
-                cell,
-                pw.Text(
+          for (final (i, token) in row.tokens.indexed)
+            fixed(
+              geometry.columnWidth(i, token, formatter, width),
+              switch (token) {
+                GridBar(:final symbol) => pw.Text(
+                  row.hideBars ? '' : symbol,
+                  style: text,
+                  softWrap: false,
+                ),
+                GridChords(:final chords) => pw.Text(
                   chords.map(formatter.format).join(' '),
                   style: chord,
                   softWrap: false,
                 ),
-              ),
-              GridMark(:final symbol) => fixed(
-                cell,
-                pw.Text(switch (symbol) {
+                GridMark(:final symbol) => pw.Text(switch (symbol) {
                   GridSymbol.empty => '·',
                   GridSymbol.slash => '/',
                   GridSymbol.repeat1 => '%',
                   GridSymbol.repeat2 => '%%',
                 }, style: text),
-              ),
-              GridStrum s => fixed(cell, pw.Text(s.symbol, style: text)),
-            },
-          if (row.rightMargin case final m? when m.isNotEmpty)
+                GridStrum s => pw.Text(s.symbol, style: chord),
+              },
+            ),
+          if (row.rightMargin case final m?)
             pw.Padding(
-              padding: pw.EdgeInsets.only(left: f * 0.4),
-              child: pw.Text(m, style: text),
+              padding: pw.EdgeInsets.only(left: 0.5 * g),
+              child: pw.Text(m, style: text, softWrap: false),
             ),
         ],
       ),
