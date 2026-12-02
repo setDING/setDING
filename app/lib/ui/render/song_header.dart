@@ -125,6 +125,7 @@ class SongHeader extends StatelessWidget {
             child: SongSequenceView(
               sequence,
               compact: compact,
+              stage: stage,
               fromSet: setSequence != null,
               fromBand: setSequence == null && bandSequence != null,
             ),
@@ -288,12 +289,17 @@ class SongSequenceView extends StatelessWidget {
     this.sequence, {
     super.key,
     this.compact = false,
+    this.stage = false,
     this.fromSet = false,
     this.fromBand = false,
   });
 
   final List<SequenceItem> sequence;
   final bool compact;
+
+  /// Live mode (ADR-0007): the band reads the sequence from a distance, so
+  /// the chips are a bit larger than the title (issue #1401).
+  final bool stage;
 
   /// Marks a set-specific sequence (layer 2, ADR-0006).
   final bool fromSet;
@@ -306,12 +312,21 @@ class SongSequenceView extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final style = theme.textTheme.labelMedium;
+    final style = stage
+        ? theme.textTheme.headlineSmall
+        : theme.textTheme.labelMedium;
+    final iconSize = stage ? 28.0 : (compact ? 18.0 : 20.0);
+    final padding = stage
+        ? const EdgeInsets.symmetric(horizontal: 10, vertical: 2)
+        : EdgeInsets.symmetric(
+            horizontal: compact ? 5 : 7,
+            vertical: compact ? 1 : 2,
+          );
     return Semantics(
       label: l10n.sequenceLabel,
       child: Wrap(
-        spacing: 4,
-        runSpacing: 4,
+        spacing: stage ? 6 : 4,
+        runSpacing: stage ? 6 : 4,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           if (fromSet)
@@ -320,7 +335,7 @@ class SongSequenceView extends StatelessWidget {
               child: Icon(
                 Icons.playlist_play,
                 key: const ValueKey('sequence-from-set'),
-                size: compact ? 18 : 20,
+                size: iconSize,
                 color: scheme.primary,
               ),
             )
@@ -330,7 +345,7 @@ class SongSequenceView extends StatelessWidget {
               child: Icon(
                 Icons.groups_outlined,
                 key: const ValueKey('sequence-from-band'),
-                size: compact ? 18 : 20,
+                size: iconSize,
                 color: scheme.primary,
               ),
             ),
@@ -339,19 +354,16 @@ class SongSequenceView extends StatelessWidget {
               message: partName(l10n, item),
               child: Container(
                 key: const ValueKey('sequence-chip'),
-                padding: EdgeInsets.symmetric(
-                  horizontal: compact ? 5 : 7,
-                  vertical: compact ? 1 : 2,
-                ),
+                padding: padding,
                 decoration: BoxDecoration(
                   color: background(scheme, item.part),
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(stage ? 8 : 6),
                 ),
                 child: Text(
                   item.code,
                   style: style?.copyWith(
                     color: foreground(scheme, item.part),
-                    fontWeight: FontWeight.w600,
+                    fontWeight: stage ? FontWeight.w700 : FontWeight.w600,
                   ),
                 ),
               ),
