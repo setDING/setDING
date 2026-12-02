@@ -330,6 +330,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get keyPickerBand => 'Key of the band – for all its sets';
 
   @override
+  String get keyPickerPreview =>
+      'Key of the preview – just to look, the song stays unchanged';
+
+  @override
   String get editTitle => 'Edit title';
 
   @override

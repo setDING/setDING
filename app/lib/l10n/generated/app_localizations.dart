@@ -652,6 +652,12 @@ abstract class AppLocalizations {
   /// **'Tonart der Band – für alle ihre Sets'**
   String get keyPickerBand;
 
+  /// No description provided for @keyPickerPreview.
+  ///
+  /// In de, this message translates to:
+  /// **'Tonart der Vorschau – nur zum Anschauen, der Song bleibt unverändert'**
+  String get keyPickerPreview;
+
   /// No description provided for @editTitle.
   ///
   /// In de, this message translates to:

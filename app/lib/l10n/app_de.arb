@@ -193,6 +193,7 @@
   "keyPickerPersonal": "Meine Tonart – nur für mich",
   "keyPickerSet": "Tonart in diesem Set – für die ganze Band",
   "keyPickerBand": "Tonart der Band – für alle ihre Sets",
+  "keyPickerPreview": "Tonart der Vorschau – nur zum Anschauen, der Song bleibt unverändert",
   "editTitle": "Titel bearbeiten",
   "title": "Titel",
   "artist": "Interpret",

@@ -119,6 +119,10 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
 
   /// Source of [_preview].
   late String _previewSource;
+
+  /// The preview shows the song transposed by these semitones (#1402):
+  /// only while the editor is open, the source stays as written.
+  int _previewTranspose = 0;
   Timer? _previewDebounce;
 
   /// The controller also notifies on cursor and selection moves; the
@@ -835,7 +839,12 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
         ),
       ],
     );
-    final preview = SongEditorPreview(song: _preview, onTap: _jumpToSource);
+    final preview = SongEditorPreview(
+      song: _preview,
+      onTap: _jumpToSource,
+      transpose: _previewTranspose,
+      onTransposeChanged: (value) => setState(() => _previewTranspose = value),
+    );
 
     return PopScope(
       canPop: !_dirty,

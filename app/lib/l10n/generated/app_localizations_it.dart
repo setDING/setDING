@@ -330,6 +330,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get keyPickerBand => 'Tonalità della band – per tutti i suoi set';
 
   @override
+  String get keyPickerPreview =>
+      'Tonalità dell’anteprima – solo da vedere, il brano resta invariato';
+
+  @override
   String get editTitle => 'Modifica titolo';
 
   @override

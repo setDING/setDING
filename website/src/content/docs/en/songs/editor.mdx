@@ -18,6 +18,7 @@ import editorAutoClose from '../../../../../../docs/screenshots/editor_auto_clos
 import editorChorusLabels from '../../../../../../docs/screenshots/editor_chorus_labels.png';
 import songDetailsKey from '../../../../../../docs/screenshots/song_details_key.png';
 import editorInvalidKey from '../../../../../../docs/screenshots/editor_invalid_key.png';
+import editorPreviewKey from '../../../../../../docs/screenshots/editor_preview_key.png';
 
 Songs are written in [ChordPro](https://www.chordpro.org/), the open format for
 chord sheets: chords go in square brackets right inside the lyrics, details such as
@@ -44,6 +45,16 @@ warning badge and the editor jumps straight to the first place.
 On wide screens the text and the preview are side by side; on narrow ones you switch
 between **Text** and **Preview**. The preview shows the song the way the band sees
 it.
+
+### Preview in another key
+
+Above the preview you choose another key, e.g. the one your band plays the song in.
+The preview then shows every chord in that key, so when you copy a song from another
+source you quickly see whether the chords match. It is just to look: the ChordPro
+text and the song stay unchanged, and the editor opens in the original key again
+next time. If the song has no key, you choose semitones (e.g. **+2**).
+
+<Image src={editorPreviewKey} alt="The preview shows a song in G in the key of A while the text stays in G" />
 
 ## Insert instead of typing
 
