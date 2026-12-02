@@ -207,6 +207,13 @@ Constraints and forces:
   the exporting person's song display; every PDF uses the classic section style (no
   background, a bar at the chorus only), so it looks the same whoever exports it
   (§5, #1375).
+- 2026-12-02: Owner decision after a grid ran into the next column (#1425): a grid
+  section is laid out as the same table as on screen (ADR-0012, #484; held beats
+  narrow), measured with the advance widths of the PDF fonts. A grid wider than its
+  column is split at bar lines into halves, then quarters (8 bars into 4 + 4), down
+  to two bars a row, as long as it would otherwise print below 70 % of its size;
+  what is still too wide is scaled down as a whole. A strum row splits with its
+  chord row. The ChordPro source is not changed.
 
 ## Open points
 
