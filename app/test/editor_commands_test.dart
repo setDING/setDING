@@ -185,6 +185,7 @@ void main() {
     for (final label in [
       'Convert chords above lyrics',
       'Convert bar lines to chord grids',
+      'Split long grid rows into rows of four bars',
       'Convert comment headings to sections',
       'Translate section labels to English',
     ]) {

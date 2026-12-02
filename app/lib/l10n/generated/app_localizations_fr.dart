@@ -1576,6 +1576,24 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get splitLongGridRows =>
+      'Couper les longues lignes de grille en lignes de quatre mesures';
+
+  @override
+  String longGridRowsHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lignes de grille ont',
+      one: 'Une ligne de grille a',
+    );
+    return '$_temp0 plus de quatre mesures. Couper les écrit en lignes plus courtes aux barres de mesure, comme le PDF les imprime.';
+  }
+
+  @override
+  String get split => 'Couper';
+
+  @override
   String get convertCommentHeadings =>
       'Convertir les titres en commentaire en sections';
 

@@ -126,6 +126,19 @@ class ChordProEditingController extends TextEditingController {
     return _germanLabels;
   }
 
+  String? _longRowsChecked;
+  List<LongGridRow> _longGridRows = const [];
+
+  /// Grid rows of more than four bars that can be split at bar lines
+  /// (#1426).
+  List<LongGridRow> get longGridRows {
+    if (_longRowsChecked != text) {
+      _longRowsChecked = text;
+      _longGridRows = findLongGridRows(text);
+    }
+    return _longGridRows;
+  }
+
   /// The bracket next to the cursor and its partner (#37), if any.
   BracketMatch? get bracketMatch {
     final sel = selection;

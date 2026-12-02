@@ -1620,4 +1620,27 @@ void main() {
     expect(item.missingSongId, isNull);
     await upgraded.close();
   });
+
+  test('upgrades a schema 45 database: long grid rows count as conversions '
+      '(#1426)', () async {
+    final current = AppDatabase(NativeDatabase(file));
+    final storage = FileAttachmentStorage(dir);
+    await SongRepository(current, storage).createSong(
+      source:
+          '{title: Old}\n{start_of_grid}\n'
+          '| G | G | C | C | D | D | G | G |\n{end_of_grid}\n',
+    );
+    await current.close();
+
+    final raw = sqlite3.open(file.path);
+    raw.execute('UPDATE songs SET chordpro_conversions = 0');
+    raw.execute('PRAGMA user_version = 45');
+    raw.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    final repo = SongRepository(upgraded, storage);
+    upgraded.afterUpgrade = (db) => repo.refreshAllMetadata();
+    expect((await repo.watchSongList().first).single.conversions, 1);
+    await upgraded.close();
+  });
 }

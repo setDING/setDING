@@ -25,6 +25,34 @@ class CcliGridHint extends StatelessWidget {
   );
 }
 
+/// Hint above the editor that grid rows have more than four bars and can be
+/// split at bar lines into rows of about equal length (#1426), as the song
+/// PDF prints them.
+class LongGridRowHint extends StatelessWidget {
+  const LongGridRowHint({
+    super.key,
+    required this.count,
+    required this.onConvert,
+    required this.onHide,
+  });
+
+  final int count;
+  final VoidCallback onConvert;
+  final VoidCallback onHide;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return _ConvertHint(
+      icon: Icons.view_week_outlined,
+      message: l10n.longGridRowsHint(count),
+      action: l10n.split,
+      onConvert: onConvert,
+      onHide: onHide,
+    );
+  }
+}
+
 /// Hint above the editor that the song ends with the CCLI footer of
 /// SongSelect, which would be shown as lyrics (#785).
 class CcliFooterHint extends StatelessWidget {

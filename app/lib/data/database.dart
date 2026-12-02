@@ -52,7 +52,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 45;
+  int get schemaVersion => 46;
 
   /// Creates the full-text index of the songs and its triggers (again) and
   /// fills it. Needed after a migration that rebuilds the `songs` table
@@ -441,6 +441,9 @@ class AppDatabase extends _$AppDatabase {
         // (#1267).
         await m.addColumn(setItems, setItems.missingSongId);
       }
+      // Schema 46: grid rows of more than four bars are a conversion
+      // (#1426). No new column: afterUpgrade (refreshAllMetadata) counts the
+      // conversions of every song again.
     },
     beforeOpen: (details) async {
       if (details.hadUpgrade) await afterUpgrade?.call(this);

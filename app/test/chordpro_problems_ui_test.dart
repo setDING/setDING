@@ -529,6 +529,52 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('the editor offers to split long grid rows (#1426)', (
+    tester,
+  ) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    const source =
+        '{title: T}\n{start_of_grid label="Intro"}\n'
+        '| Bb5 . | Bb5 . | Bb5 . | Bb5 . | Bb5 . | Bb5 . | Bb5 . | Bb5 . | x2\n'
+        '{end_of_grid}';
+    await tester.pumpWidget(
+      app.build(home: const SongEditorScreen(initialSource: source)),
+    );
+    await tester.pumpAndSettle();
+    final controller = tester
+        .widget<TextField>(find.byType(TextField))
+        .controller!;
+    expect(find.byType(LongGridRowHint), findsOneWidget);
+    expect(
+      find.textContaining('A grid row has more than four bars'),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.descendant(
+        of: find.byType(LongGridRowHint),
+        matching: find.widgetWithText(TextButton, 'Split'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      controller.text,
+      '{title: T}\n{start_of_grid label="Intro"}\n'
+      '| Bb5 . | Bb5 . | Bb5 . | Bb5 . |\n'
+      '| Bb5 . | Bb5 . | Bb5 . | Bb5 . | x2\n'
+      '{end_of_grid}',
+    );
+    expect(find.byType(LongGridRowHint), findsNothing);
+    // Hiding leaves the text as it is.
+    controller.text = source;
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Hide hint'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LongGridRowHint), findsNothing);
+    expect(controller.text, source);
+    await app.dispose(tester);
+  });
+
   // The song list counts every conversion (#798); the editor must show a
   // hint for each kind, or the wand in the list leads nowhere (#1413).
   testWidgets('the editor has a hint for every counted conversion', (
@@ -549,6 +595,9 @@ void main() {
       'German label':
           '{title: T}\n{start_of_verse: label="Vers 1"}\n[C]a\n'
           '{end_of_verse}',
+      'long grid row':
+          '{title: T}\n{start_of_grid}\n| G | C | D | G | G | C | D | G |\n'
+          '{end_of_grid}',
     };
     for (final MapEntry(key: kind, value: source) in sources.entries) {
       expect(countChordProConversions(source), greaterThan(0), reason: kind);
