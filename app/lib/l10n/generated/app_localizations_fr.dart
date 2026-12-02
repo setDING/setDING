@@ -3136,6 +3136,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get annotationSize => 'Épaisseur du trait';
 
   @override
+  String get annotationColorPicker => 'Couleur';
+
+  @override
+  String get annotationSizeFine => 'Fin';
+
+  @override
+  String get annotationSizeMedium => 'Moyen';
+
+  @override
+  String get annotationSizeBold => 'Épais';
+
+  @override
   String get annotationSmaller => 'Plus petit';
 
   @override

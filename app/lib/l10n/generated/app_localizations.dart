@@ -5248,6 +5248,30 @@ abstract class AppLocalizations {
   /// **'Strichbreite'**
   String get annotationSize;
 
+  /// No description provided for @annotationColorPicker.
+  ///
+  /// In de, this message translates to:
+  /// **'Farbe'**
+  String get annotationColorPicker;
+
+  /// No description provided for @annotationSizeFine.
+  ///
+  /// In de, this message translates to:
+  /// **'Fein'**
+  String get annotationSizeFine;
+
+  /// No description provided for @annotationSizeMedium.
+  ///
+  /// In de, this message translates to:
+  /// **'Mittel'**
+  String get annotationSizeMedium;
+
+  /// No description provided for @annotationSizeBold.
+  ///
+  /// In de, this message translates to:
+  /// **'Fett'**
+  String get annotationSizeBold;
+
   /// No description provided for @annotationSmaller.
   ///
   /// In de, this message translates to:

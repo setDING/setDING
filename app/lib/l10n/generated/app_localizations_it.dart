@@ -3127,6 +3127,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get annotationSize => 'Spessore della linea';
 
   @override
+  String get annotationColorPicker => 'Colore';
+
+  @override
+  String get annotationSizeFine => 'Sottile';
+
+  @override
+  String get annotationSizeMedium => 'Medio';
+
+  @override
+  String get annotationSizeBold => 'Spesso';
+
+  @override
   String get annotationSmaller => 'Più piccolo';
 
   @override

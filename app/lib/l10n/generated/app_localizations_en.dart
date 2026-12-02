@@ -3106,6 +3106,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get annotationSize => 'Line width';
 
   @override
+  String get annotationColorPicker => 'Colour';
+
+  @override
+  String get annotationSizeFine => 'Fine';
+
+  @override
+  String get annotationSizeMedium => 'Medium';
+
+  @override
+  String get annotationSizeBold => 'Bold';
+
+  @override
   String get annotationSmaller => 'Smaller';
 
   @override
