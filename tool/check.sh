@@ -120,6 +120,8 @@ job_changelog() {
   python3 -m unittest -q test_play_notes
   # The tag make server-release deploys: no pre-release on production (ADR-0069).
   python3 -m unittest -q test_release_tag
+  # The release build make server-release waits for (#1432).
+  python3 -m unittest -q test_release_run
   ./changelog.py check --version pubspec
 }
 

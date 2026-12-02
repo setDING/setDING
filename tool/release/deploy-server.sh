@@ -39,11 +39,25 @@ version="${tag#v}"
 echo "$tag"
 
 step "Release build"
-run="$(gh run list --workflow release.yml --event push --branch "$tag" --limit 1 \
-  --json databaseId,status,conclusion \
-  --jq '.[0] | "\(.databaseId) \(.status) \(.conclusion)"')"
+# GitHub's --branch/--event filters miss tag runs, so the unfiltered list is
+# matched by tag name and commit (tool/release/release_run.py, #1432). A run
+# just pushed can take a moment to appear: retry for RUN_WAIT seconds.
+commit="$(git -C "$ROOT" rev-parse "$tag^{commit}")"
+find_run() {
+  gh run list --workflow release.yml --limit 100 \
+    --json databaseId,event,headBranch,headSha,status,conclusion |
+    "$ROOT/tool/release/release_run.py" "$tag" "$commit"
+}
+run="$(find_run)"
+waited=0
+while [ -z "$run" ] && [ "$waited" -lt "${RUN_WAIT:-120}" ]; do
+  sleep 10
+  waited=$((waited + 10))
+  run="$(find_run)"
+done
 [ -n "$run" ] || fail "no release build for $tag; push the tag first"
 read -r id status conclusion <<<"$run"
+[[ "$id" =~ ^[0-9]+$ ]] || fail "unexpected release build '$run' for $tag"
 if [ "$status" != completed ]; then
   echo "Waiting for run $id ($status) …"
   gh run watch "$id" --interval 30 >/dev/null || true
