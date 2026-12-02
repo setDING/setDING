@@ -67,7 +67,7 @@ cyon AG mit Standort Schweiz. Es gibt keinen Newsletter.
 
 ## Trinkgeld in der App
 
-In der App aus dem App Store und aus Google Play kannst du freiwillig ein
+In der App aus dem App Store, TestFlight und Google Play kannst du freiwillig ein
 Trinkgeld geben (Einstellungen, *Speicher & Info*). Die Zahlung wickelt **Apple**
 bzw. **Google** ab, nach deren eigenen Datenschutzbestimmungen. setDING erhält
 dabei **keine Zahlungsdaten** und erfährt nicht, wer ein Trinkgeld gegeben hat;

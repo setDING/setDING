@@ -66,7 +66,7 @@ Switzerland, for this. There is no newsletter.
 
 ## Tips in the app
 
-In the app from the App Store and from Google Play you can give a voluntary tip
+In the app from the App Store, TestFlight and Google Play you can give a voluntary tip
 (settings, *Storage & info*). **Apple** or **Google** processes the payment,
 under their own privacy policies. setDING receives **no payment details** and
 does not learn who gave a tip; the setDING server is not involved. A tip unlocks

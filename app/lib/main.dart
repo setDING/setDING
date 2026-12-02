@@ -111,7 +111,7 @@ Future<void> main() async {
   final fromGooglePlay = await detectGooglePlayInstall();
   // Tips only in installs from a store (ADR-0075). Listening from the start
   // finishes purchases a previous run left open.
-  final tipStore = fromGooglePlay || await detectAppStoreInstall()
+  final tipStore = fromGooglePlay || await detectAppleInstall()
       ? InAppTipStore()
       : null;
   await SplashScreen.waitForMinimum(splash);

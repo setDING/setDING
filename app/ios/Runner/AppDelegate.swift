@@ -11,7 +11,7 @@ import UniformTypeIdentifiers
   /// Whether a keyboard is connected, for the page turner (ADR-0057).
   private var inputDevices: InputDevicesChannel?
 
-  /// Whether the App Store installed the app, for the tip jar (ADR-0075).
+  /// Whether Apple installed the app, for the tip jar (ADR-0075).
   private var installSource: FlutterMethodChannel?
 
   override func application(
@@ -44,8 +44,8 @@ import UniformTypeIdentifiers
     }
   }
 
-  /// `appStore` for an install from the App Store, `sandbox` for TestFlight
-  /// and builds from Xcode, nil when iOS does not say (ADR-0075). The receipt
+  /// `appStore` for an install from the App Store, `sandbox` for TestFlight,
+  /// App Review and builds from Xcode, nil when iOS does not say (ADR-0075). The receipt
   /// of a sandbox install is named `sandboxReceipt`. Read from the file name,
   /// without the network: `AppTransaction` may have to fetch it first.
   static func installer() -> String? {

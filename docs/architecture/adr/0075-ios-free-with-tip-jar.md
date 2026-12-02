@@ -36,21 +36,22 @@ Forces:
   Console. A tip **unlocks nothing**; it is thanked and finished, and can be
   given again. Prices and their localised display come from the store, never
   from the app.
-- The tip jar is offered in installs from the **App Store** and, since
-  2026-12-02, from **Google Play** (ADR-0067): not in TestFlight or in builds
-  from Xcode (purchases there run against the sandbox and would only confuse
-  testers), not in the APK from Obtainium or GitHub, not on the desktop or the
-  web. Pre-releases reach neither store (ADR-0069).
+- The tip jar is offered in iOS installs from **Apple** (the App Store,
+  TestFlight and App Review) and, since 2026-12-02, from **Google Play**
+  (ADR-0067): not in debug builds from Xcode, not in the APK from Obtainium
+  or GitHub, not on the desktop or the web. App Review runs the build against
+  the sandbox like TestFlight and must find the purchases it reviews; in
+  TestFlight a tip costs nothing.
 - It is the section **"Support setDING"** in *Storage & info*, above *Help &
   info*: one sentence that the app is free and a tip unlocks nothing, and an
   entry that opens a dialog with the three tips and their prices.
 - **Telling a store install apart** at start, through the channel
   `app.setding/install_source`: on Android the installer of the package
-  (`com.android.vending`, ADR-0067); on iOS the name of the App Store receipt
-  (`receipt` in the App Store, `sandboxReceipt` in TestFlight and in builds
-  from Xcode). TestFlight and the App Store get the same build, so no build
-  flag can tell them apart. The receipt is read from its file name, without
-  the network; `AppTransaction` may have to fetch it from Apple first.
+  (`com.android.vending`, ADR-0067); on iOS the App Store receipt of a
+  release build (`receipt` in the App Store, `sandboxReceipt` in TestFlight,
+  App Review and builds from Xcode). The receipt is read from its file name,
+  without the network; `AppTransaction` may have to fetch it from Apple
+  first.
 - Implemented with the Flutter `in_app_purchase` plugin (StoreKit, Google Play
   Billing) behind the interface `TipStore`, with a fake for tests. The store
   is listened to from the start, so a purchase a previous run left open is
@@ -99,6 +100,10 @@ Forces:
   (#1394); it was out of scope before. Resolved open points: the product IDs
   and amounts, the place (its own section in *Storage & info*), and telling
   an App Store install from TestFlight (the name of the receipt).
+- 2026-12-02: Shown in TestFlight too, on the owner's decision (#1394): App
+  Review runs the build against the sandbox like TestFlight and would not
+  find the tip jar, so hiding it in TestFlight would hide it from the
+  review.
 
 ## Open points
 

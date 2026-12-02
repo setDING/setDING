@@ -27,18 +27,24 @@ Future<bool> detectGooglePlayInstall({
 }
 
 /// What the iOS side of the channel answers for an install from the App
-/// Store; TestFlight and builds from Xcode answer `sandbox` (ADR-0075).
+/// Store, and for TestFlight, App Review and builds from Xcode (ADR-0075).
 const appStoreInstaller = 'appStore';
+const sandboxInstaller = 'sandbox';
 
-/// Whether the App Store installed this app; false on other platforms, in
-/// TestFlight, in builds from Xcode and when iOS does not say. TestFlight
-/// and the App Store get the same build, so only the running app can tell.
-Future<bool> detectAppStoreInstall({
+/// Whether Apple installed this app: the App Store, TestFlight or App
+/// Review, which all get the same build; App Review must find the tip jar
+/// (ADR-0075). False on other platforms, in debug builds from Xcode and when
+/// iOS does not say.
+Future<bool> detectAppleInstall({
   MethodChannel channel = const MethodChannel('app.setding/install_source'),
+  bool releaseMode = kReleaseMode,
 }) async {
-  if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) return false;
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS || !releaseMode) {
+    return false;
+  }
   try {
-    return await channel.invokeMethod<String>('installer') == appStoreInstaller;
+    final installer = await channel.invokeMethod<String>('installer');
+    return installer == appStoreInstaller || installer == sandboxInstaller;
   } catch (e) {
     _log.info('Installer unknown: $e');
     return false;

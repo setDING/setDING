@@ -187,10 +187,10 @@ void main() {
     });
   });
 
-  group('detectAppStoreInstall', () {
+  group('detectAppleInstall', () {
     const channel = MethodChannel('app.setding/install_source');
 
-    Future<bool> detect(Object? installer) async {
+    Future<bool> detect(Object? installer, {bool releaseMode = true}) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, (call) async {
@@ -199,7 +199,10 @@ void main() {
             return installer;
           });
       try {
-        return await detectAppStoreInstall(channel: channel);
+        return await detectAppleInstall(
+          channel: channel,
+          releaseMode: releaseMode,
+        );
       } finally {
         debugDefaultTargetPlatformOverride = null;
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -207,15 +210,21 @@ void main() {
       }
     }
 
-    test('the App Store; not TestFlight, Xcode or an error', () async {
+    test('the App Store, TestFlight and App Review; not a debug build or '
+        'an error', () async {
       expect(await detect('appStore'), isTrue);
-      expect(await detect('sandbox'), isFalse);
+      // TestFlight and App Review: the reviewer must find the tip jar.
+      expect(await detect('sandbox'), isTrue);
+      expect(await detect('sandbox', releaseMode: false), isFalse);
       expect(await detect(null), isFalse);
       expect(await detect(PlatformException(code: 'x')), isFalse);
     });
 
     test('not on other platforms', () async {
-      expect(await detectAppStoreInstall(channel: channel), isFalse);
+      expect(
+        await detectAppleInstall(channel: channel, releaseMode: true),
+        isFalse,
+      );
     });
   });
 }
