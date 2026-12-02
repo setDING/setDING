@@ -156,6 +156,11 @@ void main() {
       expect(own.info, 'Key: G   96 BPM');
       expect(own.blocks.first.text, 'Watch the drums');
       expect(prepared(song).blocks.first.text, isNull);
+      // With the band's key the personal key is ignored (#1406).
+      expect(
+        prepared(song, arrangement: band, overlay: overlay).info,
+        'Key: E   120 BPM',
+      );
     });
   });
 

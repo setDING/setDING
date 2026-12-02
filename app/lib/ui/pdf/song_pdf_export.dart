@@ -28,12 +28,20 @@ class SongPdfSource {
     this.arrangement,
     this.setTranspose = 0,
     this.setSequence,
+    this.inSet = false,
   });
 
   final SongEntry song;
   final BandArrangement? arrangement;
   final int setTranspose;
   final String? setSequence;
+
+  /// Whether the song comes from a set.
+  final bool inSet;
+
+  /// Whether the band's key applies: from a set or with the band's
+  /// arrangement. The personal key is then ignored (#1406).
+  bool get bandKey => inSet || arrangement != null;
 }
 
 /// The songs of [sources] prepared for [songsPdf] as the band plays them:
@@ -100,7 +108,7 @@ SongPdfSong songPdfSong(
     transpose:
         (arrangement?.transpose ?? 0) +
         source.setTranspose +
-        adjustments.transpose,
+        (source.bandKey ? 0 : adjustments.transpose),
     capo: adjustments.capoFret,
     notation: settings.notation,
     view: adjustments.chordView ?? settings.chordView,

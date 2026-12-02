@@ -250,10 +250,8 @@ class LiveControlBar extends ConsumerWidget {
             songCapo: parsed.capoFret,
             formatter: ChordFormatter.forSong(
               parsed,
-              transpose:
-                  item.bandTranspose +
-                  item.setTranspose +
-                  (overlay?.transpose ?? 0),
+              // As the page shows the song (#1406).
+              transpose: item.transposeWith(overlay?.transpose ?? 0),
               capo: overlay?.capoFret,
               notation: notation,
             ),

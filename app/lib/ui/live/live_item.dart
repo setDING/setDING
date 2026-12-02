@@ -38,6 +38,14 @@ class LiveItem {
   /// Transposition from the set item (layer 2, ADR-0006).
   final int setTranspose;
 
+  /// Semitones to the song as played, with the [personal] transposition of
+  /// the person's overlay. In a set the band's and the set's key win and
+  /// the personal key is ignored, so a personal key does not add to the
+  /// band's key (#1406); the personal capo still applies. A single song
+  /// keeps its own key and the personal one (ADR-0025, #552).
+  int transposeWith(int personal) =>
+      setItemId != null ? bandTranspose + setTranspose : personal;
+
   /// Song sequence from the set item (layer 2, ADR-0006).
   final String? setSequence;
 

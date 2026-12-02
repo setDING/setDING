@@ -57,7 +57,8 @@ needed for now (owner); personal notes stay as they are.
 
 ### How it combines
 
-- **Transposition:** song + arrangement + set item + personal overlay. A set item's
+- **Transposition:** song + arrangement + set item; the personal transposition
+  applies only outside a set (#1406, see the decision log), the personal capo always. A set item's
   transposition becomes relative to the band's key: "−2 tonight" means two semitones
   below the band's key. Existing set items keep their value: without arrangements
   the band's key is the song's key, so nothing changes for existing sets.
@@ -170,6 +171,7 @@ needed for now (owner); personal notes stay as they are.
   band's key.
 - 2026-11-19: Owner decision (#552): a single song played live from the song screen follows the **sequence** of the band chosen on the sets tab (when that band plays from the song's library), so the parts outside it are dimmed or hidden as in a set (ADR-0007). Key and tempo stay as written there; this refines #227.
 - 2026-11-19: Owner decision (#556): the band arrangement panel of the song screen lets users in several bands playing from the song's library choose the band. The choice is the band of the sets tab (no second, local choice), so the song list, the song screen, live mode and the sets tab stay consistent. The band icon is shown whenever there is such a choice. This refines #552.
+- 2026-12-02: Owner decision (#1406): where the band's key applies (live mode from a set, the set list PDF, a song PDF with the band's arrangement), the **band's and the set's key win** and the personal transposition is ignored; it no longer adds to the band's key. The personal capo still applies on top. Before, a guitarist who chose the band's key D with capo 5 on the song screen got E with B shapes in a set, because band (+2) and personal (+2) were added. Outside a set (songs tab, song screen, a single song played live) the personal key applies as before.
 
 ## Open points
 

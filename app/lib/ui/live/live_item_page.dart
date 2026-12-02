@@ -232,7 +232,7 @@ class LiveItemPage extends ConsumerWidget {
       hiddenParts: selection.hidden,
       dimSection: selection.outside.isEmpty ? null : selection.isOutside,
       overlay: overlay,
-      setTranspose: item.bandTranspose + item.setTranspose,
+      transpose: item.transposeWith(overlay.transpose),
       setSequence: item.setSequence,
       bandSequence: item.arrangement?.sequence,
       bandTempo: item.arrangement?.tempo,
