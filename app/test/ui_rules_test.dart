@@ -189,6 +189,23 @@ void main() {
     expect(offenders, isEmpty);
   });
 
+  test('menus keep off the system bars with menuReservedPadding', () {
+    // A MenuAnchor limits its height only by `reservedPadding`, so without
+    // the system insets a long menu reaches under the navigation bar (#1418).
+    final offenders = <String>[];
+    for (final f in files) {
+      final source = f.readAsStringSync();
+      for (final m in RegExp(r'\bMenuAnchor\(').allMatches(source)) {
+        final call = source.substring(m.start, _callEnd(source, m.end - 1));
+        if (!call.contains('reservedPadding: menuReservedPadding(')) {
+          final line = '\n'.allMatches(source.substring(0, m.start)).length;
+          offenders.add('${f.path}:${line + 1}');
+        }
+      }
+    }
+    expect(offenders, isEmpty);
+  });
+
   test('menu actions that delete or remove are destructive', () {
     // A MenuAction with a delete or remove icon draws in the error colour
     // (#839).

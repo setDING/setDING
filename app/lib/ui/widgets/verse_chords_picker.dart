@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/database.dart' show VerseChords;
 import '../../l10n/generated/app_localizations.dart';
 import '../render/render_cache.dart';
+import 'menu_padding.dart';
 
 /// The ways [song] can show its verses' chords: all chords, and the
 /// adjustments that change the song (#518 later verses with chords, #521
@@ -79,6 +80,7 @@ class VerseChordsPicker extends StatelessWidget {
         ? Icons.table_rows_outlined
         : _icon(mode);
     return MenuAnchor(
+      reservedPadding: menuReservedPadding(context),
       builder: (context, controller, _) {
         void toggle() =>
             controller.isOpen ? controller.close() : controller.open();

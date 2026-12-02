@@ -2,6 +2,7 @@ import 'package:chordpro/chordpro.dart' show Meter, Subdivision;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
+import 'menu_padding.dart';
 
 /// The name of [subdivision] in the UI.
 String subdivisionLabel(AppLocalizations l10n, Subdivision subdivision) =>
@@ -41,6 +42,7 @@ class ClickGroupingPicker extends StatelessWidget {
     final current = groupingLabel(l10n, songMeter.withGrouping(grouping));
     final noGroups = '${songMeter.numerator}';
     return MenuAnchor(
+      reservedPadding: menuReservedPadding(context),
       builder: (context, controller, _) {
         void toggle() =>
             controller.isOpen ? controller.close() : controller.open();
@@ -114,6 +116,7 @@ class ClickSubdivisionPicker extends StatelessWidget {
     final current = subdivisionLabel(l10n, subdivision ?? setting);
     final choices = meter.subdivisionChoices;
     return MenuAnchor(
+      reservedPadding: menuReservedPadding(context),
       builder: (context, controller, _) {
         void toggle() =>
             controller.isOpen ? controller.close() : controller.open();

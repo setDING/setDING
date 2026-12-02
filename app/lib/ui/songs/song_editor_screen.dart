@@ -936,19 +936,25 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
                   onInvoke: (_) => Navigator.maybePop(context),
                 ),
               },
-              child: wide
-                  ? Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(child: editor),
-                        const VerticalDivider(width: 1),
-                        Expanded(child: preview),
-                      ],
-                    )
-                  : TabBarView(
-                      physics: const NeverScrollableScrollPhysics(),
-                      children: [editor, preview],
-                    ),
+              // The app draws edge to edge: keep the text and the preview
+              // off the system navigation bar, which takes the taps (#1418).
+              // The app bar already keeps them below the status bar.
+              child: SafeArea(
+                top: false,
+                child: wide
+                    ? Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(child: editor),
+                          const VerticalDivider(width: 1),
+                          Expanded(child: preview),
+                        ],
+                      )
+                    : TabBarView(
+                        physics: const NeverScrollableScrollPhysics(),
+                        children: [editor, preview],
+                      ),
+              ),
             ),
           ),
         ),

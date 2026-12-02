@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../render/song_header.dart';
+import 'menu_padding.dart';
 
 /// Menu to choose the personal capo of a song (layer 3, ADR-0006, ADR-0012):
 /// as written in the song, no capo or a fret. Used in the personal panel of
@@ -51,6 +52,7 @@ class CapoPicker extends StatelessWidget {
     };
     final fret = formatter.effectiveCapo;
     return MenuAnchor(
+      reservedPadding: menuReservedPadding(context),
       builder: (context, controller, _) {
         void toggle() =>
             controller.isOpen ? controller.close() : controller.open();
