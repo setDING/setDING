@@ -3949,7 +3949,7 @@ abstract class AppLocalizations {
   /// No description provided for @orgRoleLibrarian.
   ///
   /// In de, this message translates to:
-  /// **'Bibliothek'**
+  /// **'Songpflege'**
   String get orgRoleLibrarian;
 
   /// No description provided for @bandMakeLeader.
@@ -3967,13 +3967,13 @@ abstract class AppLocalizations {
   /// No description provided for @orgMakeLibrarian.
   ///
   /// In de, this message translates to:
-  /// **'Für die Bibliothek einsetzen'**
+  /// **'Für die Songpflege einsetzen'**
   String get orgMakeLibrarian;
 
   /// No description provided for @orgLibrarianHint.
   ///
   /// In de, this message translates to:
-  /// **'Die Bibliothek erstellt, bearbeitet und löscht die Songs der Organisation.'**
+  /// **'Die Songpflege erstellt, bearbeitet und löscht die Songs der Organisation.'**
   String get orgLibrarianHint;
 
   /// No description provided for @bandPlannerHint.
