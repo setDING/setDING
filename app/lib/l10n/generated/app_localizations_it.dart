@@ -5593,6 +5593,43 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsHeadingHelp => 'Aiuto e info';
 
   @override
+  String get tipJarHeading => 'Sostieni setDING';
+
+  @override
+  String get tipJarHint =>
+      'setDING è gratuito. Una mancia aiuta a coprire le tariffe degli app store e non sblocca nulla.';
+
+  @override
+  String get tipJarGive => 'Lascia una mancia';
+
+  @override
+  String get tipJarSmall => 'Mancia piccola';
+
+  @override
+  String get tipJarMedium => 'Mancia media';
+
+  @override
+  String get tipJarLarge => 'Mancia grande';
+
+  @override
+  String get tipJarPaymentNote =>
+      'Il pagamento avviene tramite lo store. setDING non riceve dati di pagamento.';
+
+  @override
+  String get tipJarThanks => 'Grazie per la tua mancia!';
+
+  @override
+  String get tipJarPending => 'La tua mancia è in attesa di conferma.';
+
+  @override
+  String get tipJarFailed =>
+      'La mancia non è andata a buon fine. Non è stato addebitato nulla.';
+
+  @override
+  String get tipJarUnavailable =>
+      'Lo store non è raggiungibile al momento. Riprova più tardi.';
+
+  @override
   String get settingsHeadingConnection => 'Connessione';
 
   @override

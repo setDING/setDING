@@ -5594,6 +5594,42 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsHeadingHelp => 'Ayuda e información';
 
   @override
+  String get tipJarHeading => 'Apoyar setDING';
+
+  @override
+  String get tipJarHint =>
+      'setDING es gratis. Una propina ayuda a cubrir las tarifas de las tiendas de aplicaciones y no desbloquea nada.';
+
+  @override
+  String get tipJarGive => 'Dar una propina';
+
+  @override
+  String get tipJarSmall => 'Propina pequeña';
+
+  @override
+  String get tipJarMedium => 'Propina mediana';
+
+  @override
+  String get tipJarLarge => 'Propina grande';
+
+  @override
+  String get tipJarPaymentNote =>
+      'El pago se hace a través de la tienda. setDING no recibe datos de pago.';
+
+  @override
+  String get tipJarThanks => '¡Gracias por tu propina!';
+
+  @override
+  String get tipJarPending => 'Tu propina está pendiente de aprobación.';
+
+  @override
+  String get tipJarFailed => 'La propina no se completó. No se cobró nada.';
+
+  @override
+  String get tipJarUnavailable =>
+      'La tienda no está disponible ahora mismo. Inténtalo más tarde.';
+
+  @override
   String get settingsHeadingConnection => 'Conexión';
 
   @override

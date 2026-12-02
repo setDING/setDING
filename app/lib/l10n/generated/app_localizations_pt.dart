@@ -5581,6 +5581,42 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsHeadingHelp => 'Ajuda e info';
 
   @override
+  String get tipJarHeading => 'Apoiar o setDING';
+
+  @override
+  String get tipJarHint =>
+      'O setDING é gratuito. Uma gorjeta ajuda a cobrir as taxas das lojas de aplicativos e não desbloqueia nada.';
+
+  @override
+  String get tipJarGive => 'Dar uma gorjeta';
+
+  @override
+  String get tipJarSmall => 'Gorjeta pequena';
+
+  @override
+  String get tipJarMedium => 'Gorjeta média';
+
+  @override
+  String get tipJarLarge => 'Gorjeta grande';
+
+  @override
+  String get tipJarPaymentNote =>
+      'O pagamento é feito pela loja. O setDING não recebe dados de pagamento.';
+
+  @override
+  String get tipJarThanks => 'Obrigado pela sua gorjeta!';
+
+  @override
+  String get tipJarPending => 'Sua gorjeta está aguardando aprovação.';
+
+  @override
+  String get tipJarFailed => 'A gorjeta não foi concluída. Nada foi cobrado.';
+
+  @override
+  String get tipJarUnavailable =>
+      'A loja não está acessível agora. Tente novamente mais tarde.';
+
+  @override
   String get settingsHeadingConnection => 'Ligação';
 
   @override

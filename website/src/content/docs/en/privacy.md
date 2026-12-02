@@ -8,7 +8,7 @@ at `api.setding.app` and `app.setding.app`, which the app connects to by default
 It follows the Swiss Federal Act on Data Protection (FADP) and, where it applies,
 the EU General Data Protection Regulation (GDPR).
 
-Last updated: 26 November 2026
+Last updated: 2 December 2026
 
 ## Controller
 
@@ -63,6 +63,14 @@ on every device. The legal basis is providing the service you use with your acco
 The server only sends emails your account needs: confirming your email address,
 resetting your password and invitations. We use cyon AG,
 Switzerland, for this. There is no newsletter.
+
+## Tips in the app
+
+In the app from the App Store and from Google Play you can give a voluntary tip
+(settings, *Storage & info*). **Apple** or **Google** processes the payment,
+under their own privacy policies. setDING receives **no payment details** and
+does not learn who gave a tip; the setDING server is not involved. A tip unlocks
+nothing.
 
 ## Server logs
 

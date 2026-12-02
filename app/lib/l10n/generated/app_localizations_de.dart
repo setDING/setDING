@@ -5611,6 +5611,43 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsHeadingHelp => 'Hilfe & Info';
 
   @override
+  String get tipJarHeading => 'setDING unterstützen';
+
+  @override
+  String get tipJarHint =>
+      'setDING ist gratis. Ein Trinkgeld hilft, die Gebühren der App-Stores zu decken, und schaltet nichts frei.';
+
+  @override
+  String get tipJarGive => 'Trinkgeld geben';
+
+  @override
+  String get tipJarSmall => 'Kleines Trinkgeld';
+
+  @override
+  String get tipJarMedium => 'Mittleres Trinkgeld';
+
+  @override
+  String get tipJarLarge => 'Grosses Trinkgeld';
+
+  @override
+  String get tipJarPaymentNote =>
+      'Bezahlt wird über den Store. setDING erhält keine Zahlungsdaten.';
+
+  @override
+  String get tipJarThanks => 'Vielen Dank für dein Trinkgeld!';
+
+  @override
+  String get tipJarPending => 'Dein Trinkgeld wartet noch auf die Bestätigung.';
+
+  @override
+  String get tipJarFailed =>
+      'Das Trinkgeld hat nicht geklappt. Es wurde nichts belastet.';
+
+  @override
+  String get tipJarUnavailable =>
+      'Der Store ist gerade nicht erreichbar. Versuch es später nochmals.';
+
+  @override
   String get settingsHeadingConnection => 'Verbindung';
 
   @override

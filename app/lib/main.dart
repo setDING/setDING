@@ -21,6 +21,8 @@ import 'platform/install_source.dart';
 import 'settings/settings.dart';
 import 'sync/auth_providers.dart';
 import 'sync/update_check.dart';
+import 'tips/in_app_tip_store.dart';
+import 'tips/tip_jar.dart';
 import 'update/whats_new.dart';
 import 'ui/widgets/logo.dart';
 import 'util/log.dart';
@@ -107,6 +109,11 @@ Future<void> main() async {
   final userSettings = await UserSettingsStore.open(db, prefs);
 
   final fromGooglePlay = await detectGooglePlayInstall();
+  // Tips only in installs from a store (ADR-0075). Listening from the start
+  // finishes purchases a previous run left open.
+  final tipStore = fromGooglePlay || await detectAppStoreInstall()
+      ? InAppTipStore()
+      : null;
   await SplashScreen.waitForMinimum(splash);
   runApp(
     ProviderScope(
@@ -129,6 +136,7 @@ Future<void> main() async {
         ),
         // Play installs update in Google Play (ADR-0067).
         installedFromGooglePlayProvider.overrideWithValue(fromGooglePlay),
+        tipStoreProvider.overrideWithValue(tipStore),
       ],
       child: const SetdingApp(),
     ),

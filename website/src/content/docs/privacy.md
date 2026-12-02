@@ -9,7 +9,7 @@ standardmässig verbindet. Sie richtet sich nach dem Schweizer Datenschutzgesetz
 (DSG) und, soweit sie anwendbar ist, nach der Datenschutz-Grundverordnung der EU
 (DSGVO).
 
-Stand: 26. November 2026
+Stand: 2. Dezember 2026
 
 ## Verantwortlich
 
@@ -64,6 +64,14 @@ du mit dem Konto nutzt (Art. 6 Abs. 1 lit. b DSGVO).
 Der Server verschickt E-Mails nur, wenn sie für dein Konto nötig sind: Bestätigung
 der E-Mail-Adresse, Passwort zurücksetzen und Einladungen. Dafür nutzen wir
 cyon AG mit Standort Schweiz. Es gibt keinen Newsletter.
+
+## Trinkgeld in der App
+
+In der App aus dem App Store und aus Google Play kannst du freiwillig ein
+Trinkgeld geben (Einstellungen, *Speicher & Info*). Die Zahlung wickelt **Apple**
+bzw. **Google** ab, nach deren eigenen Datenschutzbestimmungen. setDING erhält
+dabei **keine Zahlungsdaten** und erfährt nicht, wer ein Trinkgeld gegeben hat;
+der Server von setDING ist nicht beteiligt. Ein Trinkgeld schaltet nichts frei.
 
 ## Server-Protokolle
 

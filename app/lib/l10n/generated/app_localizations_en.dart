@@ -5562,6 +5562,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsHeadingHelp => 'Help & info';
 
   @override
+  String get tipJarHeading => 'Support setDING';
+
+  @override
+  String get tipJarHint =>
+      'setDING is free. A tip helps cover the app store fees and unlocks nothing.';
+
+  @override
+  String get tipJarGive => 'Give a tip';
+
+  @override
+  String get tipJarSmall => 'Small tip';
+
+  @override
+  String get tipJarMedium => 'Medium tip';
+
+  @override
+  String get tipJarLarge => 'Large tip';
+
+  @override
+  String get tipJarPaymentNote =>
+      'You pay through the store. setDING receives no payment details.';
+
+  @override
+  String get tipJarThanks => 'Thank you for your tip!';
+
+  @override
+  String get tipJarPending => 'Your tip is waiting for approval.';
+
+  @override
+  String get tipJarFailed => 'The tip did not go through. Nothing was charged.';
+
+  @override
+  String get tipJarUnavailable =>
+      'The store cannot be reached right now. Please try again later.';
+
+  @override
   String get settingsHeadingConnection => 'Connection';
 
   @override

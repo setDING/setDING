@@ -16,12 +16,14 @@ import 'package:setding/ui/settings_screen.dart';
 import 'package:setding/sync/auth_providers.dart';
 import 'package:setding/sync/sync_backend.dart';
 import 'package:setding/sync/update_check.dart';
+import 'package:setding/tips/tip_jar.dart';
 import 'package:setding/update/app_menu_entry.dart';
 import 'package:setding/update/app_update.dart';
 import 'package:setding/update/update_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../test/fake_tip_store.dart';
 import '../test/test_app.dart';
 
 import 'screenshot_support.dart';
@@ -456,6 +458,40 @@ void main() {
       expect(find.byKey(const Key('settings-category-docs')), findsOneWidget);
       expect(find.byKey(const Key('settings-docs')), findsOneWidget);
       await shot(tester, '${lang}_51_settings_help');
+      await app.dispose(tester);
+    });
+  }
+
+  // The tip jar of store installs (ADR-0075, #1394) under *Storage &
+  // info*, and its dialog with the prices of the store.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('settings tip jar $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(
+            home: const SettingsScreen(),
+            extra: [tipStoreProvider.overrideWithValue(FakeTipStore())],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await openSettingsCategory(tester, SettingsCategory.about);
+      final entry = find.byKey(const Key('tip-jar'));
+      await tester.ensureVisible(entry);
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_64_settings_tip_jar');
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('tip-app.setding.tip.medium')),
+        findsOneWidget,
+      );
+      await shot(tester, '${lang}_64b_settings_tip_jar_dialog');
       await app.dispose(tester);
     });
   }

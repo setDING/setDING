@@ -11,6 +11,9 @@ import UniformTypeIdentifiers
   /// Whether a keyboard is connected, for the page turner (ADR-0057).
   private var inputDevices: InputDevicesChannel?
 
+  /// Whether the App Store installed the app, for the tip jar (ADR-0075).
+  private var installSource: FlutterMethodChannel?
+
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
@@ -25,6 +28,32 @@ import UniformTypeIdentifiers
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "InputDevicesChannel") {
       inputDevices = InputDevicesChannel(messenger: registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "InstallSourceChannel") {
+      let channel = FlutterMethodChannel(
+        name: "app.setding/install_source", binaryMessenger: registrar.messenger())
+      channel.setMethodCallHandler { call, result in
+        switch call.method {
+        case "installer":
+          result(AppDelegate.installer())
+        default:
+          result(FlutterMethodNotImplemented)
+        }
+      }
+      installSource = channel
+    }
+  }
+
+  /// `appStore` for an install from the App Store, `sandbox` for TestFlight
+  /// and builds from Xcode, nil when iOS does not say (ADR-0075). The receipt
+  /// of a sandbox install is named `sandboxReceipt`. Read from the file name,
+  /// without the network: `AppTransaction` may have to fetch it first.
+  static func installer() -> String? {
+    guard let receipt = Bundle.main.appStoreReceiptURL else { return nil }
+    switch receipt.lastPathComponent {
+    case "sandboxReceipt": return "sandbox"
+    case "receipt": return "appStore"
+    default: return nil
     }
   }
 }

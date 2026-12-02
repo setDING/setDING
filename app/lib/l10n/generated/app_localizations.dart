@@ -8721,6 +8721,72 @@ abstract class AppLocalizations {
   /// **'Hilfe & Info'**
   String get settingsHeadingHelp;
 
+  /// Settings section with the voluntary tip jar (in-app purchase), only in installs from the App Store and Google Play (ADR-0075).
+  ///
+  /// In de, this message translates to:
+  /// **'setDING unterstützen'**
+  String get tipJarHeading;
+
+  /// No description provided for @tipJarHint.
+  ///
+  /// In de, this message translates to:
+  /// **'setDING ist gratis. Ein Trinkgeld hilft, die Gebühren der App-Stores zu decken, und schaltet nichts frei.'**
+  String get tipJarHint;
+
+  /// No description provided for @tipJarGive.
+  ///
+  /// In de, this message translates to:
+  /// **'Trinkgeld geben'**
+  String get tipJarGive;
+
+  /// No description provided for @tipJarSmall.
+  ///
+  /// In de, this message translates to:
+  /// **'Kleines Trinkgeld'**
+  String get tipJarSmall;
+
+  /// No description provided for @tipJarMedium.
+  ///
+  /// In de, this message translates to:
+  /// **'Mittleres Trinkgeld'**
+  String get tipJarMedium;
+
+  /// No description provided for @tipJarLarge.
+  ///
+  /// In de, this message translates to:
+  /// **'Grosses Trinkgeld'**
+  String get tipJarLarge;
+
+  /// No description provided for @tipJarPaymentNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Bezahlt wird über den Store. setDING erhält keine Zahlungsdaten.'**
+  String get tipJarPaymentNote;
+
+  /// No description provided for @tipJarThanks.
+  ///
+  /// In de, this message translates to:
+  /// **'Vielen Dank für dein Trinkgeld!'**
+  String get tipJarThanks;
+
+  /// No description provided for @tipJarPending.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Trinkgeld wartet noch auf die Bestätigung.'**
+  String get tipJarPending;
+
+  /// No description provided for @tipJarFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Trinkgeld hat nicht geklappt. Es wurde nichts belastet.'**
+  String get tipJarFailed;
+
+  /// No description provided for @tipJarUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Store ist gerade nicht erreichbar. Versuch es später nochmals.'**
+  String get tipJarUnavailable;
+
   /// No description provided for @settingsHeadingConnection.
   ///
   /// In de, this message translates to:

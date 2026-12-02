@@ -16,6 +16,7 @@ import '../backup/full_backup.dart';
 import '../backup/local_library_tile.dart';
 import 'app_menu_entry_tile.dart';
 import 'settings_layout.dart';
+import 'tip_jar.dart';
 import '../widgets/app_info.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/docs_link.dart';
@@ -32,6 +33,7 @@ class SettingsAboutSections extends ConsumerWidget {
     final version = ref.watch(appVersionProvider).value;
     final whatsNew = ref.watch(recentNotesProvider);
     final web = ref.watch(webClientProvider);
+    final tipJar = tipJarSection(context, ref);
     return SettingsSections([
       // Full backup and restore (#639, ADR-0043).
       SettingsSection(
@@ -64,6 +66,8 @@ class SettingsAboutSections extends ConsumerWidget {
           hint: l10n.autoBackupHint,
           children: const [AutoBackupTiles()],
         ),
+      // The tip jar of store installs (ADR-0075).
+      ?tipJar,
       SettingsSection(
         title: l10n.settingsHeadingHelp,
         children: [

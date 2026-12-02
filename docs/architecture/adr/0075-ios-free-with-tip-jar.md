@@ -1,4 +1,4 @@
-# ADR-0075: setDING is free on iOS, with a voluntary tip jar
+# ADR-0075: setDING is free, with a voluntary tip jar in the app stores
 
 - **Status:** Accepted
 - **Date:** 2026-12-01
@@ -31,21 +31,40 @@ Forces:
 
 - **The iOS app is free** in the App Store, like every other channel.
 - A **voluntary tip jar**: three **consumable** in-app purchases (about CHF 3,
-  6 and 12; product IDs `app.setding.tip.*`), offered in a small "Support
-  setDING" entry. A tip **unlocks nothing**; it is thanked and finished. Prices
-  and their localised display come from the store, never from the app.
-- The entry is shown **only in iOS builds from the App Store**: not on Android,
-  desktop or web, not in TestFlight or pre-release builds (where purchases run
-  against the sandbox and would only confuse testers).
-- Implemented with the Flutter `in_app_purchase` plugin (StoreKit), behind an
-  interface with a fake for tests.
+  6 and 12), the product IDs `app.setding.tip.small`, `app.setding.tip.medium`
+  and `app.setding.tip.large`, the same in App Store Connect and the Play
+  Console. A tip **unlocks nothing**; it is thanked and finished, and can be
+  given again. Prices and their localised display come from the store, never
+  from the app.
+- The tip jar is offered in installs from the **App Store** and, since
+  2026-12-02, from **Google Play** (ADR-0067): not in TestFlight or in builds
+  from Xcode (purchases there run against the sandbox and would only confuse
+  testers), not in the APK from Obtainium or GitHub, not on the desktop or the
+  web. Pre-releases reach neither store (ADR-0069).
+- It is the section **"Support setDING"** in *Storage & info*, above *Help &
+  info*: one sentence that the app is free and a tip unlocks nothing, and an
+  entry that opens a dialog with the three tips and their prices.
+- **Telling a store install apart** at start, through the channel
+  `app.setding/install_source`: on Android the installer of the package
+  (`com.android.vending`, ADR-0067); on iOS the name of the App Store receipt
+  (`receipt` in the App Store, `sandboxReceipt` in TestFlight and in builds
+  from Xcode). TestFlight and the App Store get the same build, so no build
+  flag can tell them apart. The receipt is read from its file name, without
+  the network; `AppTransaction` may have to fetch it from Apple first.
+- Implemented with the Flutter `in_app_purchase` plugin (StoreKit, Google Play
+  Billing) behind the interface `TipStore`, with a fake for tests. The store
+  is listened to from the start, so a purchase a previous run left open is
+  finished too; every transaction is finished, none is restored.
 - **Before the first App Store release** (#1394), not for TestFlight.
 - The owner signs the Paid Apps Agreement, joins the App Store Small Business
-  Program (15 % commission instead of 30 %) and declares trader status. Apple
-  collects and remits VAT in most countries; income tax on the proceeds is the
-  owner's own matter.
-- The website may point to other ways to support the project; the iOS app does
-  not link to them.
+  Program (15 % commission instead of 30 %) and declares trader status; for
+  Google Play, a payments profile in the Play Console (15 % service fee on the
+  first USD 1 million a year), and the developer's address is shown for apps
+  with in-app purchases. Apple and Google collect and remit VAT in most
+  countries; income tax on the proceeds is the owner's own matter.
+- The website may point to other ways to support the project; the apps from
+  the stores do not link to them (App Review guideline 3.1.1, Google Play's
+  payments policy).
 
 ## Alternatives considered
 
@@ -76,10 +95,13 @@ Forces:
 - 2026-12-01: Proposed (#1394) after the owner's wish to cover the Apple
   Developer Program fee on iOS.
 - 2026-12-01: Accepted by the owner.
+- 2026-12-02: Google Play gets the tip jar too, on the owner's decision
+  (#1394); it was out of scope before. Resolved open points: the product IDs
+  and amounts, the place (its own section in *Storage & info*), and telling
+  an App Store install from TestFlight (the name of the receipt).
 
 ## Open points
 
-- The exact tip amounts and product names.
-- Where the "Support setDING" entry sits (settings, about dialog).
-- How the app tells an App Store build from TestFlight reliably (receipt or
-  `AppTransaction.environment`, or a build flag of the Release workflow).
+- `appStoreReceiptURL` is deprecated since iOS 18 in favour of
+  `AppTransaction`; it still works. Move to `AppTransaction.environment` once
+  it can be read without waiting for the network at start.

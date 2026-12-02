@@ -5602,6 +5602,43 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsHeadingHelp => 'Aide et infos';
 
   @override
+  String get tipJarHeading => 'Soutenir setDING';
+
+  @override
+  String get tipJarHint =>
+      'setDING est gratuit. Un pourboire aide à couvrir les frais des boutiques d\'applications et ne débloque rien.';
+
+  @override
+  String get tipJarGive => 'Donner un pourboire';
+
+  @override
+  String get tipJarSmall => 'Petit pourboire';
+
+  @override
+  String get tipJarMedium => 'Pourboire moyen';
+
+  @override
+  String get tipJarLarge => 'Grand pourboire';
+
+  @override
+  String get tipJarPaymentNote =>
+      'Le paiement passe par la boutique. setDING ne reçoit aucune donnée de paiement.';
+
+  @override
+  String get tipJarThanks => 'Merci pour ton pourboire !';
+
+  @override
+  String get tipJarPending => 'Ton pourboire attend encore une confirmation.';
+
+  @override
+  String get tipJarFailed =>
+      'Le pourboire n\'a pas abouti. Rien n\'a été débité.';
+
+  @override
+  String get tipJarUnavailable =>
+      'La boutique n\'est pas joignable pour le moment. Réessaie plus tard.';
+
+  @override
   String get settingsHeadingConnection => 'Connexion';
 
   @override
