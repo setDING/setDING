@@ -65,8 +65,9 @@ song, all tablets follow automatically. We evaluated whether this is needed.
   PDF opened, and fitting every song up front would slow down opening live mode. The bar sits below the page, so it
   never covers text. On by default, can be switched off in the live settings ("Progress bar of the set").
 - **Jumping on the progress bar (hold and drag):** a tap on the bar does nothing: it is thin, right below the page-turn
-  zones, and a jump by mistake on stage is worse than none. A **long press** on the bar (the touch zone reaches 24 px
-  up into the page, where it takes only the long press, so taps and swipes still turn the page) starts scrubbing: the
+  zones, and a jump by mistake on stage is worse than none. A **long press** on the bar (held 250 ms, shorter than the
+  usual 500 ms long press, which felt slow on stage; the touch zone reaches 24 px up into the page, where it takes only
+  the long press, so taps and swipes still turn the page) starts scrubbing: the
   bar grows over the bottom of the page, the item under the finger is outlined and a label above it names the item
   (title and key, as in the footer preview), with a light haptic tick on each new item. Dragging changes the item,
   releasing jumps to it like the set overview. Releasing on the current item or far above the bar cancels. Not while
@@ -181,6 +182,7 @@ between devices – neither over the local network nor via the backend.
 - 2026-11-23: Space can leave the fixed mapping (#969, ADR-0026): with the device setting *Space starts the beat* on, Space starts and stops the beat like Enter instead of turning forward.
 - 2026-11-23: The progress bar of the set takes a long press: holding and dragging along it names the item under the finger, releasing jumps there; a tap still does nothing (owner request, #979).
 - 2026-12-02: The control bar gets a capo button next to the key picker (owner request, #1399): it changes the **personal** capo of the song (layer 3, ADR-0006; capo stays personal, ADR-0025) with the same choices as the personal panel (as in the song, no capo, frets 1–9, each with the key of the shapes); the badge shows the current fret. Shown wherever the key picker is; on narrow bars it moves into the row above with the chord view toggle. In rehearsal a new key for the singer often means a new capo, without leaving live mode.
+- 2026-12-02: Scrubbing on the progress bar starts after a 250 ms hold instead of the default 500 ms long press, and moving the finger repaints only the scrub overlay (owner feedback on a tablet, #1403).
 
 ## Open points
 

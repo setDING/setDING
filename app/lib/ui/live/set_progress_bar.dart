@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -257,6 +258,11 @@ class SetProgressScrubber extends StatefulWidget {
   /// How far above the touch zone the finger cancels.
   static const cancelDistance = 80.0;
 
+  /// How long the bar is held before scrubbing starts: shorter than the
+  /// default long press (500 ms), which felt slow on stage (#1403), still
+  /// clearly longer than a tap.
+  static const holdDuration = Duration(milliseconds: 250);
+
   @override
   State<SetProgressScrubber> createState() => _SetProgressScrubberState();
 }
@@ -277,9 +283,9 @@ class _SetProgressScrubberState extends State<SetProgressScrubber> {
             widget.markers.length,
             widget.progress.value,
           );
-    if (selected != null && (selected != _selected || !_scrubbing)) {
-      HapticFeedback.selectionClick();
-    }
+    // Most moves stay on the same item: nothing to rebuild (#1403).
+    if (_scrubbing && selected == _selected) return;
+    if (selected != null) HapticFeedback.selectionClick();
     setState(() {
       _scrubbing = true;
       _selected = selected;
@@ -310,7 +316,9 @@ class _SetProgressScrubberState extends State<SetProgressScrubber> {
   Widget build(BuildContext context) {
     final page = Column(
       children: [
-        Expanded(child: widget.child),
+        // The scrub overlay changes with every item under the finger; the
+        // page below is not painted again for it (#1403).
+        Expanded(child: RepaintBoundary(child: widget.child)),
         if (widget.showBar)
           ValueListenableBuilder(
             valueListenable: widget.progress,
@@ -337,13 +345,28 @@ class _SetProgressScrubberState extends State<SetProgressScrubber> {
                 bottom: 0,
                 height: SetProgressScrubber.touchHeight,
                 // Translucent: taps and swipes still reach the page.
-                child: GestureDetector(
+                child: RawGestureDetector(
                   key: const Key('live-set-progress-touch'),
                   behavior: HitTestBehavior.translucent,
-                  onLongPressStart: (d) => _update(d.localPosition, width),
-                  onLongPressMoveUpdate: (d) => _update(d.localPosition, width),
-                  onLongPressEnd: (_) => _end(jump: true),
-                  onLongPressCancel: () => _end(jump: false),
+                  gestures: {
+                    LongPressGestureRecognizer:
+                        GestureRecognizerFactoryWithHandlers<
+                          LongPressGestureRecognizer
+                        >(
+                          () => LongPressGestureRecognizer(
+                            duration: SetProgressScrubber.holdDuration,
+                            debugOwner: this,
+                          ),
+                          (r) {
+                            r.onLongPressStart = (d) =>
+                                _update(d.localPosition, width);
+                            r.onLongPressMoveUpdate = (d) =>
+                                _update(d.localPosition, width);
+                            r.onLongPressEnd = (_) => _end(jump: true);
+                            r.onLongPressCancel = () => _end(jump: false);
+                          },
+                        ),
+                  },
                 ),
               ),
             if (_scrubbing) ...[
@@ -352,20 +375,22 @@ class _SetProgressScrubberState extends State<SetProgressScrubber> {
                 right: 0,
                 bottom: 0,
                 child: IgnorePointer(
-                  child: Container(
-                    key: const Key('live-set-progress-scrub'),
-                    decoration: BoxDecoration(
-                      color: scheme.surface,
-                      border: Border(
-                        top: BorderSide(color: scheme.outlineVariant),
+                  child: RepaintBoundary(
+                    child: Container(
+                      key: const Key('live-set-progress-scrub'),
+                      decoration: BoxDecoration(
+                        color: scheme.surface,
+                        border: Border(
+                          top: BorderSide(color: scheme.outlineVariant),
+                        ),
                       ),
-                    ),
-                    padding: const EdgeInsets.only(top: 8),
-                    child: SetProgressBar(
-                      markers: widget.markers,
-                      progress: widget.progress.value,
-                      height: SetProgressScrubber.scrubHeight,
-                      selected: _selected,
+                      padding: const EdgeInsets.only(top: 8),
+                      child: SetProgressBar(
+                        markers: widget.markers,
+                        progress: widget.progress.value,
+                        height: SetProgressScrubber.scrubHeight,
+                        selected: _selected,
+                      ),
                     ),
                   ),
                 ),

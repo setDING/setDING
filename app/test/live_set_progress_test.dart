@@ -403,6 +403,18 @@ void main() {
       await app.dispose(tester);
     });
 
+    testWidgets('a short hold starts scrubbing (#1403)', (tester) async {
+      final app = await openLive(tester);
+      final gesture = await tester.startGesture(itemCenter(tester, 2));
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(scrub, findsNothing);
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(scrub, findsOneWidget);
+      await gesture.up();
+      await tester.pumpAndSettle();
+      await app.dispose(tester);
+    });
+
     testWidgets('no scrubbing while the control bar is shown', (tester) async {
       final app = await openLive(tester);
       final touch = find.byKey(const Key('live-set-progress-touch'));
@@ -414,4 +426,94 @@ void main() {
       await app.dispose(tester);
     });
   });
+
+  group('scrubbing performance (#1403)', () {
+    /// Counts how often the page is painted.
+    var paints = 0;
+    var builds = 0;
+    final progress = ValueNotifier<StageProgress>((
+      index: 0,
+      pages: 1,
+      page: 0,
+      scroll: null,
+    ));
+
+    Future<void> pumpScrubber(WidgetTester tester) async {
+      paints = 0;
+      builds = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SetProgressScrubber(
+              showBar: true,
+              enabled: true,
+              markers: const [false, false, false, false],
+              progress: progress,
+              labelOf: (i) {
+                builds++;
+                return 'Song $i';
+              },
+              onJump: (_) {},
+              child: CustomPaint(
+                painter: _CountingPainter(() => paints++),
+                size: Size.infinite,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    Offset itemCenter(WidgetTester tester, int i) => tester
+        .getRect(
+          find.descendant(
+            of: _bar,
+            matching: find.byKey(ValueKey('progress-item-$i')),
+          ),
+        )
+        .center;
+
+    testWidgets('moving the finger does not paint the page again', (
+      tester,
+    ) async {
+      await pumpScrubber(tester);
+      final gesture = await tester.startGesture(itemCenter(tester, 0));
+      await tester.pump(kLongPressTimeout);
+      final before = paints;
+      for (final i in [1, 2, 3, 2, 1]) {
+        await gesture.moveTo(itemCenter(tester, i));
+        await tester.pump();
+      }
+      expect(paints, before);
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('moves on the same item do not rebuild', (tester) async {
+      await pumpScrubber(tester);
+      final center = itemCenter(tester, 1);
+      final gesture = await tester.startGesture(center);
+      await tester.pump(kLongPressTimeout);
+      final before = builds;
+      for (var dx = 1.0; dx <= 5; dx++) {
+        await gesture.moveTo(center.translate(dx, 0));
+        await tester.pump();
+      }
+      expect(builds, before);
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+  });
+}
+
+class _CountingPainter extends CustomPainter {
+  _CountingPainter(this.onPaint);
+
+  final VoidCallback onPaint;
+
+  @override
+  void paint(Canvas canvas, Size size) => onPaint();
+
+  @override
+  bool shouldRepaint(_CountingPainter old) => false;
 }
