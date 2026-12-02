@@ -120,6 +120,12 @@ An agent runs all of the following and only continues when everything passes:
    build, website), prints one line per job and the full log of every failed job.
    `CHECK_PARALLEL=0 make check` runs the jobs one after another with their output
    streamed.
+   **The checkout must not change during the run** (#1423): the script takes a
+   fingerprint of it (commit, changed and untracked files; `tool/tree_state.py`)
+   before the jobs and fails if it differs afterwards. Run the gate in the
+   branch's own worktree, never in the shared project folder, which other
+   sessions fast-forward: `flutter test` would then compile new test files
+   against the app it had already compiled, and fail like a flaky test.
    **Only the affected jobs run** (#684): `tool/check_select.py` maps the files the
    branch changes against `origin/main` (committed, uncommitted, untracked) to
    jobs, e.g. `app/lib/` → app analysis, tests and web build, `packages/chordpro/`
