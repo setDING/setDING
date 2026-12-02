@@ -8,6 +8,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.25.0-beta.4] - 2026-12-02
+
+Pre-release with the latest changes before the final 0.25.0 (installed with Obtainium with *Include prereleases*; not on Google Play).
+
+### Added
+
+- **Capo in live mode:** change your personal capo right in the live control bar, next to the key, without leaving live mode ([#1414](https://github.com/setDING/setDING/pull/1414))
+- **Preview in another key:** the editor preview can show the song in another key to compare it, without changing the song ([#1408](https://github.com/setDING/setDING/pull/1408))
+- **Conversions in the song view:** whoever may edit a song sees above it what the editor could convert and converts it all with one tap, with Undo ([#1421](https://github.com/setDING/setDING/pull/1421))
+- **German section labels:** the editor shows a hint for German labels such as `Vers 1` or `Refrain` and translates them all with one tap; the conversions have their own *Convert* menu ([#1420](https://github.com/setDING/setDING/pull/1420))
+- **Long grid rows:** the editor offers to split grid rows of more than 4 bars at bar lines ([#1428](https://github.com/setDING/setDING/pull/1428))
+- **Yellow for annotations**, and the drawing toolbar picks colour and line width from one drop-up button each ([#1410](https://github.com/setDING/setDING/pull/1410), [#1419](https://github.com/setDING/setDING/pull/1419))
+
+### Changed
+
+- The German name of the organization role *Bibliothek* is now *Songpflege* ([#1417](https://github.com/setDING/setDING/pull/1417))
+
+### Fixed
+
+- In a set, the band's key wins over your personal key: the two are no longer added up; your personal capo still applies ([#1416](https://github.com/setDING/setDING/pull/1416))
+- The song sequence in live mode is shown larger than the title, readable from a distance ([#1407](https://github.com/setDING/setDING/pull/1407))
+- Scrubbing on the set progress bar starts sooner and follows the finger smoothly ([#1411](https://github.com/setDING/setDING/pull/1411))
+- Long menus and the end of the editor no longer hide behind the Android navigation bar ([#1422](https://github.com/setDING/setDING/pull/1422))
+- Grid rows in the song PDF no longer run into the next column: they are split at bar lines ([#1427](https://github.com/setDING/setDING/pull/1427))
+
 ## [0.25.0-beta.3] - 2026-11-30
 
 Same content as 0.25.0-beta.2, whose release build failed and was not published (installed with Obtainium with *Include prereleases*; not on Google Play).
@@ -644,6 +669,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.25.0-beta.4]: https://github.com/setDING/setDING/compare/v0.25.0-beta.3...v0.25.0-beta.4
 [0.25.0-beta.3]: https://github.com/setDING/setDING/compare/v0.25.0-beta.1...v0.25.0-beta.3
 [0.25.0-beta.2]: https://github.com/setDING/setDING/compare/v0.25.0-beta.1...v0.25.0-beta.2
 [0.25.0-beta.1]: https://github.com/setDING/setDING/compare/v0.24.0...v0.25.0-beta.1
