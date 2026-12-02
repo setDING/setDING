@@ -48,9 +48,11 @@ designed for children under 13).
 
 ## Pricing and availability
 
-Free (ADR-0075); the tip jar comes before the first App Store release
-(#1394). Switch off *iPhone and iPad Apps on Apple Silicon Macs* then: the
-macOS app is distributed on its own (ADR-0072).
+Free (ADR-0075), without in-app purchases: the tip jar is deferred (#1394),
+so the owner declares the status under the EU Digital Services Act as **not
+a trader** and the App Store shows no name or address. Switch off *iPhone
+and iPad Apps on Apple Silicon Macs*: the macOS app is distributed on its
+own (ADR-0072).
 
 ## App Review Information
 

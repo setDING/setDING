@@ -79,6 +79,8 @@ macOS runners (ADR-0072), without a Mac keychain kept by hand.
 - 2026-11-29: Accepted by the owner.
 - 2026-12-01: Pricing for the App Store release decided in ADR-0075 (#1394):
   free, with a voluntary tip jar.
+- 2026-12-02: The tip jar of ADR-0075 is deferred; the App Store release is
+  free without in-app purchases.
 - 2026-12-01: Implemented (#1351), with these details:
   - The secrets are **repository secrets**, like Google Play's, not a GitHub
     environment (owner's choice): forks do not get them and only maintainers
