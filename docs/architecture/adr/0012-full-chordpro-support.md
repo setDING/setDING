@@ -217,6 +217,21 @@ Each phase is a separate branch and merge (ADR-0010).
   These are the codes setDING writes (sequence dialog, song parts) and shows in the
   hint; the older codes (`I`, `PC`, `PoC`, `Int`, `T`, `O` …) are still read, so existing
   songs keep working.
+- 2026-12-02: Long grid rows are split at bar lines (#1426, owner decision). A row of a
+  grid section with **more than four bars** is a ChordPro conversion: it becomes
+  `ceil(bars / 4)` rows of about equal numbers of measures, the longer ones first
+  (8 → 4 + 4, 7 → 4 + 3, 5 → 3 + 2, 12 → 4 + 4 + 4). The bar line between two parts ends
+  the one row and starts the next; a repeat or volta sign there is divided (`:|:` →
+  `:|` / `|:`, `|:` → `|` / `|:`, `:|2` → `:|` / `|2`, `||` and `|.` → kept / `|`); the left
+  margin stays on the first part, the right margin (e.g. `x2`) on the last; a strum row
+  splits with the chord row above it, interleaved, and a chord row whose strum rows have
+  another number of measures is left alone. The `shape` attribute is not changed (the
+  layout follows the rows, #484). It is offered like the other conversions: a hint above
+  the editor with *Split*, the *Convert* menu for the selection, and counted for the magic
+  wand, *To do* and the song view (`findLongGridRows`, `splitLongGridRows`,
+  `splitLongGridRowsIn` in `packages/chordpro`); the shared source only changes when
+  someone converts. The song PDF splits rows the same way when they do not fit its column
+  (`splitGridRow`, #1425). Schema 46 counts the conversions of every song again.
 
 ## Open points
 

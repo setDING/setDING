@@ -268,6 +268,10 @@ Further rules:
   rail keeps *Overview · Sets · Songs* at the top and pins ***Settings* to the
   bottom**, apart from the content tabs, without divider lines; the bottom
   bar on phones is unchanged.
+- 2026-12-02: Grid rows of more than four bars are a conversion too
+  (#1426, ADR-0012): split at bar lines into rows of at most four bars,
+  counted for *To do*, the magic wand and the song view banner. Schema 46
+  counts the conversions of every song again.
 
 ## Open points
 

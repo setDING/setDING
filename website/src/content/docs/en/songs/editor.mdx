@@ -14,6 +14,7 @@ import editorSongSelect from '../../../../../../docs/screenshots/editor_songsele
 import editorCcliFooter from '../../../../../../docs/screenshots/editor_ccli_footer.png';
 import editorHeadings from '../../../../../../docs/screenshots/editor_headings.png';
 import editorEnglishLabels from '../../../../../../docs/screenshots/editor_english_labels.png';
+import editorGridRows from '../../../../../../docs/screenshots/editor_grid_rows.png';
 import editorAutoClose from '../../../../../../docs/screenshots/editor_auto_close.png';
 import editorChorusLabels from '../../../../../../docs/screenshots/editor_chorus_labels.png';
 import songDetailsKey from '../../../../../../docs/screenshots/song_details_key.png';
@@ -128,7 +129,7 @@ right** to move a chord by one syllable. Tapping a line number selects the whole
 line. **Undo** and **Redo** step back and forth.
 
 Next to it, the **Convert** menu holds the conversions of the following sections:
-chords above lyrics, bar lines, comment headings and German labels.
+chords above lyrics, bar lines, long grid rows, comment headings and German labels.
 
 ## Search and replace
 
@@ -153,6 +154,22 @@ use **Convert bar lines to chord grids** in the Convert menu. The hint can be
 hidden with ✕.
 
 <Image src={editorCcli} alt="The editor with two blocks of CCLI bar lines marked with a dotted line and the hint with the Convert button" />
+
+## Long grid rows
+
+A row of a chord grid with more than four bars, e.g. an intro of eight bars
+`| Bb5 . . . |` in one row, is hard to read on a tablet and gets small in the PDF.
+The editor shows a hint above the text: **Split** writes each such row as rows of at
+most four bars, split at the bar lines into parts of about equal length (8 bars into
+4 + 4, 7 into 4 + 3, 12 into 4 + 4 + 4). A label in front of the row stays on the
+first part, a note after it such as `x2` on the last, and a repeat sign at the split
+is divided between the two rows. A strum row below a chord row is split with it. For
+single rows: select them and choose **Split long grid rows into rows of four bars** in
+the Convert menu. Long rows are one of the
+[conversions](/en/songs/library/#convert-songs), so the magic wand and **Convert all**
+split them too. The hint can be hidden with ✕.
+
+<Image src={editorGridRows} alt="The editor with a chord grid whose intro row has eight bars and the hint above it with the Split button" />
 
 ## CCLI directives
 

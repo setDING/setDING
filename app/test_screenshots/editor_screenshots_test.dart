@@ -226,6 +226,29 @@ void main() {
     });
   }
 
+  // Grid rows of more than four bars (#1426): the hint above the editor
+  // that splits them at the bar lines.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('long grid rows $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(
+            home: const SongEditorScreen(initialSource: _longGridRows),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(LongGridRowHint), findsOneWidget);
+      await shot(tester, '${lang}_24f_editor_grid_rows');
+      await app.dispose(tester);
+    });
+  }
+
   // Section labels in the short form (#672): the editor hint and the import
   // report that offer to convert them to label="…"; the CCLI bar line hint
   // (#481).
@@ -645,4 +668,22 @@ const _germanLabels = '''{title: Grosser Gott, wir loben dich}
 {start_of_verse: label="Strophe 2"}
 [F]Alles, was dich [C]preisen [F]kann
 {end_of_verse}
+''';
+
+const _longGridRows = '''{title: Highway Lights}
+{key: Bb}
+{tempo: 120}
+
+{start_of_grid label="Intro"}
+| Bb5 . . . | Bb5 . . . | Bb5 . . . | Bb5 . . . | Bb5 . . . | Bb5 . . . | Bb5 . . . | Bb5 . . . |
+{end_of_grid}
+
+{start_of_verse: label="Verse 1"}
+[Bb5]Down the highway, [Eb]engine roaring
+[F]Every mile a [Bb5]new beginning
+{end_of_verse}
+
+{start_of_grid label="Outro"}
+| Eb . F . | Bb5 . . . | Eb . F . | Bb5 . . . | Gm . . . | F . . . :| x2
+{end_of_grid}
 ''';
