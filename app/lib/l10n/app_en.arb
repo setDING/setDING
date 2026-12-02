@@ -105,6 +105,7 @@
   "keyPickerPersonal": "My key – just for me",
   "keyPickerSet": "Key in this set – for the whole band",
   "keyPickerBand": "Key of the band – for all its sets",
+  "keyPickerPreview": "Key of the preview – just to look, the song stays unchanged",
   "editTitle": "Edit title",
   "title": "Title",
   "artist": "Artist",

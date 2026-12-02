@@ -85,6 +85,44 @@ void main() {
     });
   }
 
+  // The preview shown in another key than the source (#1402).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('editor preview key $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      const source =
+          '{title: Amazing Grace}\n{key: G}\n\n'
+          '{start_of_verse}\n'
+          'A[G]mazing [G7]grace, how [C]sweet the [G]sound\n'
+          'That [G]saved a [Em]wretch like [D]me\n'
+          'I [G]once was [G7]lost, but [C]now am [G]found\n'
+          'Was [Em]blind but [D]now I [G]see\n'
+          '{end_of_verse}';
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: SongEditorScreen(initialSource: source)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('editor-preview-key')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.ancestor(
+          of: find.text('A').last,
+          matching: find.byType(CheckedPopupMenuItem<int>),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('E7', findRichText: true), findsNothing);
+      expect(find.text('A7', findRichText: true), findsWidgets);
+      await shot(tester, '${lang}_48b_editor_preview_key');
+      await app.dispose(tester);
+    });
+  }
+
   // A key suggested from the chords in the song details (#919).
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('key suggestion $lang', (tester) async {

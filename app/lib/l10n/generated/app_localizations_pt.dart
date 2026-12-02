@@ -330,6 +330,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get keyPickerBand => 'Tom da banda – para todos os seus sets';
 
   @override
+  String get keyPickerPreview =>
+      'Tom da pré-visualização – só para ver, a música fica inalterada';
+
+  @override
   String get editTitle => 'Editar título';
 
   @override
