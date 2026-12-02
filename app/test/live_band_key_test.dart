@@ -82,6 +82,18 @@ void main() {
     expect(chip('stage-key', 'D'), findsOneWidget);
     expect(chip('stage-capo', 'Capo: 5 (A)'), findsOneWidget);
     expect(find.textContaining('B'), findsNothing);
+    // The capo picker of the control bar names the same shapes.
+    await tester.tapAt(tester.getCenter(find.byType(PageView)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('live-capo')));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('capo-fret-5')),
+        matching: find.textContaining('(A)'),
+      ),
+      findsOneWidget,
+    );
     await app.dispose(tester);
   });
 
