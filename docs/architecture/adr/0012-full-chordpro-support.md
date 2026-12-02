@@ -230,8 +230,8 @@ Each phase is a separate branch and merge (ADR-0010).
   the editor with *Split*, the *Convert* menu for the selection, and counted for the magic
   wand, *To do* and the song view (`findLongGridRows`, `splitLongGridRows`,
   `splitLongGridRowsIn` in `packages/chordpro`); the shared source only changes when
-  someone converts. The song PDF splits rows the same way when they do not fit its column
-  (`splitGridRow`, #1425). Schema 46 counts the conversions of every song again.
+  someone converts. The song PDF splits rows that do not fit its column with the same
+  `splitGridRow` of the package (#1425), which moved there from `song_pdf.dart`. Schema 46 counts the conversions of every song again.
 
 ## Open points
 
