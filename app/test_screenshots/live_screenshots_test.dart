@@ -191,9 +191,9 @@ void main() {
         for (var i = 0; i <= 12; i++) Offset.lerp(from, to, i / 12)!,
       ];
 
-      // Highlighter: the first line of the chorus.
+      // Highlighter: the first line of the chorus, in yellow.
       await pick('annotation-tool-highlighter');
-      await pick('annotation-color-3');
+      await pick('annotation-color-6');
       await stroke(line(_noteSpots.highlightFrom, _noteSpots.highlightTo));
       // Pen: circle a chord, draw an arrow to it.
       await pick('annotation-tool-pen');

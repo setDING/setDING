@@ -7,7 +7,7 @@ import 'annotation_placement.dart';
 
 /// The annotation palette (ADR-0032): one shade per brightness, so a stroke
 /// stays readable on the light theme and on the black stage appearance. A
-/// stroke stores the index.
+/// stroke stores the index, so new colours are only ever appended.
 const _lightPalette = [
   Color(0xFFD32F2F), // red
   Color(0xFF1565C0), // blue
@@ -15,6 +15,7 @@ const _lightPalette = [
   Color(0xFFEF6C00), // orange
   Color(0xFF7B1FA2), // purple
   Color(0xFF212121), // black
+  Color(0xFFFBC02D), // yellow
 ];
 const _darkPalette = [
   Color(0xFFFF6E6E),
@@ -23,6 +24,7 @@ const _darkPalette = [
   Color(0xFFFFB04D),
   Color(0xFFD48CFF),
   Color(0xFFF5F5F5), // white
+  Color(0xFFFFEB3B), // yellow
 ];
 
 /// The colour of palette entry [index] on a background of [brightness].
