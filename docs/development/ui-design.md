@@ -64,6 +64,13 @@ the others are checked in review.
   exception: their content uses the full width of its pane and, from 1040, flows its
   sections into two columns (ADR-0050).
 - Leave room under the last item for a floating action button (`bottom: 88`).
+- **System bars:** the app draws edge to edge, under the Android navigation bar,
+  which takes the taps (three-button navigation is 48 high). Content that runs to
+  the bottom of the screen keeps off it: scrolling lists get it from their default
+  padding, other bodies use a `SafeArea` (the editor, #1418). Every `MenuAnchor`
+  passes `reservedPadding: menuReservedPadding(context)`
+  (`widgets/menu_padding.dart`), as Flutter otherwise lets a long menu reach under
+  the bar; `ui_rules_test.dart` fails on one without it.
 - **Song lists are one list.** The song list (Songs tab) and the song picker of a
   set (`ui/sets/song_picker.dart`) are built from the same parts in
   `ui/songs/song_list.dart`: `SongSearchBar`, `SongListFilter` with

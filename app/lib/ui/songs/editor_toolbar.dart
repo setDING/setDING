@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../l10n/generated/app_localizations.dart';
+import '../widgets/menu_padding.dart';
 
 /// A piece of ChordPro that the editor toolbar inserts around the selection.
 class EditorSnippet {
@@ -620,6 +621,7 @@ class _CommandMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return MenuAnchor(
+      reservedPadding: menuReservedPadding(context),
       menuChildren: [
         for (final (i, command) in commands.indexed) ...[
           if (i > 0 && commands[i - 1].group != command.group)
@@ -654,6 +656,7 @@ class _GroupMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MenuAnchor(
+      reservedPadding: menuReservedPadding(context),
       menuChildren: [
         for (final item in group.items)
           if (item == null)

@@ -2,6 +2,7 @@ import 'package:chordpro/chordpro.dart' show ChordView;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
+import 'menu_padding.dart';
 
 /// The name of [view] in the UI (ADR-0055).
 String chordViewLabel(AppLocalizations l10n, ChordView view) => switch (view) {
@@ -31,6 +32,7 @@ class ChordViewPicker extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final shown = hasKey ? view : ChordView.chords;
     return MenuAnchor(
+      reservedPadding: menuReservedPadding(context),
       builder: (context, controller, _) => Tooltip(
         message: hasKey ? '' : l10n.noKeyForDegrees,
         child: ActionChip(

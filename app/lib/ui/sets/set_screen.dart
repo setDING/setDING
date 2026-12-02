@@ -30,6 +30,7 @@ import '../bands/copy_to_band.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/export_file.dart';
 import '../widgets/key_picker.dart';
+import '../widgets/menu_padding.dart';
 import '../widgets/sequence_dialog.dart';
 import 'set_list_pdf.dart';
 import '../pdf/pdf_branding.dart';
@@ -904,6 +905,7 @@ class _LiveViewButton extends ConsumerWidget {
     );
 
     return MenuAnchor(
+      reservedPadding: menuReservedPadding(context),
       menuChildren: [
         // The heading tells what the choice is for, also on touch devices.
         MenuItemButton(

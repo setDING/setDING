@@ -10,6 +10,7 @@ import '../../midi/midi_connection.dart';
 import '../../midi/midi_message.dart';
 import '../../midi/midi_profile.dart';
 import '../widgets/dialogs.dart';
+import '../widgets/menu_padding.dart';
 
 /// [patch] as the musician reads it, e.g. "Program K:33" or "Song 2, part 3".
 String midiPatchLabel(AppLocalizations l10n, MidiPatch patch) =>
@@ -218,6 +219,7 @@ class MidiProgramField extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: MenuAnchor(
+              reservedPadding: menuReservedPadding(context),
               menuChildren: [
                 for (final kind in addable)
                   MenuItemButton(

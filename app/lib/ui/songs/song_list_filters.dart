@@ -14,6 +14,7 @@ import '../../data/song_repository.dart';
 import '../../data/song_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../widgets/dialogs.dart';
+import '../widgets/menu_padding.dart';
 import 'chordpro_problems_badge.dart';
 import 'song_attention.dart';
 import 'song_language.dart';
@@ -257,6 +258,7 @@ class SongFilters extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: MenuAnchor(
+              reservedPadding: menuReservedPadding(context),
               menuChildren: [
                 for (final (value, label) in orders)
                   MenuItemButton(
@@ -290,6 +292,7 @@ class SongFilters extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: MenuAnchor(
+                reservedPadding: menuReservedPadding(context),
                 menuChildren: [
                   item(null),
                   // Offered like the languages: only when songs have none,
@@ -327,6 +330,7 @@ class SongFilters extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: MenuAnchor(
+                reservedPadding: menuReservedPadding(context),
                 menuChildren: [
                   MenuItemButton(
                     key: const Key('songs-tags-all'),
@@ -382,6 +386,7 @@ class SongFilters extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: MenuAnchor(
+                reservedPadding: menuReservedPadding(context),
                 menuChildren: [
                   for (final (filter, label) in [
                     (null, l10n.playedAll),
