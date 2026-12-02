@@ -332,6 +332,10 @@ release (ADR-0028); no minimum client version change (ADR-0029).
   touching it and dragging moves it in the same gesture, so a single mark
   is moved without drawing a lasso around it first. A touch beside all
   strokes still starts a lasso and clears the selection.
+- 2026-12-02: Owner request (#1400): **yellow** as a seventh palette
+  colour, mainly for the highlighter. It is appended (index 6), as a stroke
+  stores the palette index; older clients clamp the unknown index and show
+  such a stroke in their last colour (black/white) until they update.
 
 ## Open points
 

@@ -66,7 +66,7 @@ enum AnnotationStamp {
 
 /// Number of colours of the annotation palette; a stroke stores the index,
 /// the UI maps it to a shade per appearance (light, dark, stage).
-const annotationColorCount = 6;
+const annotationColorCount = 7;
 
 /// A rendered line a ChordPro stroke falls back to on another layout: the
 /// line's source line number, a fingerprint of its text and which
