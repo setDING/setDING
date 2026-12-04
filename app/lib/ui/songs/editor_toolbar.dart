@@ -450,6 +450,10 @@ class EditorToolbar extends StatelessWidget {
     this.onSearch,
   });
 
+  /// Below this screen width (phones) the toolbar is one row that scrolls
+  /// sideways instead of wrapping (#1460).
+  static const compactWidth = 600.0;
+
   /// Opens the search bar (#368).
   final VoidCallback? onSearch;
 
@@ -498,6 +502,43 @@ class EditorToolbar extends StatelessWidget {
                 ),
             ],
           );
+    final insertItems = [
+      if (onDetails != null)
+        Tooltip(
+          message: l10n.songDetailsTooltip,
+          child: TextButton.icon(
+            onPressed: onDetails,
+            icon: const Icon(Icons.edit_note, size: 18),
+            label: Text(l10n.songDetails),
+          ),
+        ),
+      quick(snippets.chord, l10n.insertChord, '[ ]'),
+      quick(snippets.verse, l10n.insertVerse, l10n.sectionVerse),
+      quick(snippets.chorus, l10n.insertChorus, l10n.sectionChorus),
+      quick(snippets.comment, l10n.insertComment, '{c: }'),
+      for (final group in snippets.groups)
+        _GroupMenu(group: group, onInsert: onInsert),
+    ];
+    // On a phone the wrapped rows took a third of the screen, and with the
+    // keyboard open only a few lines of the song stayed visible: there the
+    // toolbar is one row that scrolls sideways (#1460).
+    if (MediaQuery.sizeOf(context).width < EditorToolbar.compactWidth) {
+      return SingleChildScrollView(
+        key: const ValueKey('editor-toolbar-row'),
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        child: Row(
+          spacing: 8,
+          children: [
+            ...insertItems,
+            if (editRow != null) ...[
+              const SizedBox(height: 24, child: VerticalDivider(width: 8)),
+              editRow,
+            ],
+          ],
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       child: Column(
@@ -508,23 +549,7 @@ class EditorToolbar extends StatelessWidget {
             spacing: 8,
             runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              if (onDetails != null)
-                Tooltip(
-                  message: l10n.songDetailsTooltip,
-                  child: TextButton.icon(
-                    onPressed: onDetails,
-                    icon: const Icon(Icons.edit_note, size: 18),
-                    label: Text(l10n.songDetails),
-                  ),
-                ),
-              quick(snippets.chord, l10n.insertChord, '[ ]'),
-              quick(snippets.verse, l10n.insertVerse, l10n.sectionVerse),
-              quick(snippets.chorus, l10n.insertChorus, l10n.sectionChorus),
-              quick(snippets.comment, l10n.insertComment, '{c: }'),
-              for (final group in snippets.groups)
-                _GroupMenu(group: group, onInsert: onInsert),
-            ],
+            children: insertItems,
           ),
           if (editRow != null) ...[const SizedBox(height: 4), editRow],
         ],
