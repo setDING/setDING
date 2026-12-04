@@ -16,7 +16,7 @@ Pre-release of 0.26.0 for testing (installed with Obtainium with *Include prerel
 
 - **Search in the settings:** a search field at the top of the settings finds an option by its name and opens it in its category ([#1476](https://github.com/setDING/setDING/pull/1476))
 - **The next gig under each song:** the song list and the song picker of a set write out the upcoming set a song is played in and its date, instead of a calendar icon whose explanation needed a long press ([#1481](https://github.com/setDING/setDING/pull/1481))
-- **Labels in the live control bar** on wide screens: each control says what it does (Exit, Set, Project, Verses, Draw, …) ([#1477](https://github.com/setDING/setDING/pull/1477))
+- **Labels in the live control bar** on wide screens: each control says what it does (Exit, Set, Verses, Draw, Key, …); the rarely used *Project lyrics* and *Report a mistake …* moved into a **More** menu (⋮) at its end, which shows a dot while projecting ([#1477](https://github.com/setDING/setDING/pull/1477), [#1488](https://github.com/setDING/setDING/pull/1488), [#1490](https://github.com/setDING/setDING/pull/1490))
 
 ### Changed
 
