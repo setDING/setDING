@@ -512,6 +512,8 @@
   },
   "settingsDiagrams": "Griffdiagramme",
   "settingsDiagramsHint": "Zeigt die Griffe aller Akkorde des Songs für dein Instrument. Ein Song kann das mit der Direktive diagrams selbst festlegen.",
+  "settingsChordTones": "Akkordtöne",
+  "settingsChordTonesHint": "Zeigt bei den Griffdiagrammen die Töne jedes Akkords, z. B. D F# A. Instrumente ohne Griffdiagramm sehen den Akkord mit seinen Tönen.",
   "settingsBassStrings": "Saiten des Basses",
   "settingsBassStringsHint": "Die Griffdiagramme zeigen einen 4-Saiter (E-A-D-G) oder einen 5-Saiter mit tiefer H-Saite.",
   "bassStringCount": "{count} Saiten",

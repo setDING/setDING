@@ -55,6 +55,7 @@ class FittedSongBody extends ConsumerWidget {
         settings.instrument,
         bassStrings: settings.bassStrings,
       ),
+      showTones: settings.chordTones,
     );
     final diagrams = diagramsPosition(song.diagrams, settings.diagrams);
     final textScaler = MediaQuery.textScalerOf(context);

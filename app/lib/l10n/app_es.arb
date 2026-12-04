@@ -287,6 +287,8 @@
   "settingsUserNameIsInstrument": "“{name}” es un instrumento. El ajuste de instrumento ya lo cubre, así que puedes dejar este campo vacío.",
   "settingsDiagrams": "Diagramas de acordes",
   "settingsDiagramsHint": "Muestra las digitaciones de todos los acordes de la canción para tu instrumento. Una canción puede definirlo ella misma con la directiva diagrams.",
+  "settingsChordTones": "Notas de los acordes",
+  "settingsChordTonesHint": "Muestra las notas de cada acorde junto a los diagramas de acordes, p. ej. D F# A. Los instrumentos sin diagrama ven el acorde con sus notas.",
   "settingsBassStrings": "Cuerdas del bajo",
   "settingsBassStringsHint": "Los diagramas de acordes muestran un bajo de 4 cuerdas (E-A-D-G) o un bajo de 5 cuerdas con una cuerda de si grave.",
   "bassStringCount": "{count} cuerdas",

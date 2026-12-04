@@ -1010,6 +1010,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Muestra las digitaciones de todos los acordes de la canción para tu instrumento. Una canción puede definirlo ella misma con la directiva diagrams.';
 
   @override
+  String get settingsChordTones => 'Notas de los acordes';
+
+  @override
+  String get settingsChordTonesHint =>
+      'Muestra las notas de cada acorde junto a los diagramas de acordes, p. ej. D F# A. Los instrumentos sin diagrama ven el acorde con sus notas.';
+
+  @override
   String get settingsBassStrings => 'Cuerdas del bajo';
 
   @override

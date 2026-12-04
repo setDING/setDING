@@ -463,6 +463,35 @@ void main() {
     });
   }
 
+  // The chord tones (#1497): the notes of every chord below its name in
+  // the chord diagrams.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('chord tones $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {
+          'language': lang,
+          'themeMode': dark ? 'dark' : 'light',
+          'instrument': 'guitar',
+          'diagrams': 'top',
+          'chordTones': true,
+        },
+      );
+      final song = await tester.runAsync(() async {
+        final id = await app.songs.createSong(source: demoSongSource);
+        return app.songs.getSong(id);
+      });
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: LiveScreen(items: [LiveItem.song(song!)])),
+        ),
+      );
+      await shot(tester, '${lang}_67_chord_tones');
+      await app.dispose(tester);
+    });
+  }
+
   // Holding on the progress bar of the set and dragging along it: the bar
   // grows and names the song under the finger (#979).
   for (final (lang, dark) in [('de', false), ('en', true)]) {

@@ -86,6 +86,34 @@ void main() {
     }
   });
 
+  // The line of chord tones is part of the measured diagram (#1497), also
+  // for an instrument that shows the tones alone.
+  testWidgets('measured heights match the diagrams with chord tones', (
+    tester,
+  ) async {
+    const line =
+        '[C]x [D/C]x [F#m7]x [Bbmaj7]x [E7#9]x [Cmaj13]x [G]x [Asus4]x '
+        '[Dm7b5]x [Ab]x [B7]x [Em]x';
+    for (final instrument in [
+      DiagramInstrument.guitar,
+      DiagramInstrument.keyboard,
+      DiagramInstrument.none,
+    ]) {
+      for (final width in [300.0, 520.0, 1400.0]) {
+        await checkSong(
+          tester,
+          '{title: Tones}\n$line\n',
+          const SongDisplay.preset(SongDisplayPreset.classic),
+          width: width,
+          label: '$instrument, width $width',
+          only: (b) => b.diagrams != null,
+          instrument: instrument,
+          chordTones: true,
+        );
+      }
+    }
+  });
+
   // Regression test: the notes wrap word by word; the estimate from their
   // total width was a line short in narrow columns.
   testWidgets('measured heights match the rendered notes', (tester) async {
@@ -129,6 +157,8 @@ Future<void> checkSong(
   double fontSize = 20,
   String label = '',
   bool Function(SongBlock block)? only,
+  DiagramInstrument instrument = DiagramInstrument.guitar,
+  bool chordTones = false,
 }) async {
   tester.view.physicalSize = const Size(1600, 4000);
   tester.view.devicePixelRatio = 1;
@@ -137,7 +167,12 @@ Future<void> checkSong(
   final song = stacked ? stackVerses(parsed) : parsed;
   if (stacked) expect(song, isNot(same(parsed)));
   final formatter = ChordFormatter.forSong(song);
-  final resolver = DiagramResolver(song, formatter, DiagramInstrument.guitar);
+  final resolver = DiagramResolver(
+    song,
+    formatter,
+    instrument,
+    showTones: chordTones,
+  );
   late List<BlockMetrics> metrics;
   late List<SongBlock> blocks;
   await tester.pumpWidget(

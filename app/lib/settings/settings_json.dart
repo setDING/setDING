@@ -27,6 +27,7 @@ const settingSyncScopes = <String, SettingSyncScope>{
   'bassStrings': SettingSyncScope.personal,
   'userName': SettingSyncScope.personal,
   'diagrams': SettingSyncScope.personal,
+  'chordTones': SettingSyncScope.personal,
   'columns': SettingSyncScope.device,
   'pageTurn': SettingSyncScope.device,
   'liveAppearance': SettingSyncScope.device,
@@ -124,6 +125,8 @@ extension on AppSettings {
     'bassStrings': bassStrings,
     'userName': userName,
     'diagrams': diagrams.name,
+    // `this.`: the chordpro package has a function of this name.
+    'chordTones': this.chordTones,
     'fontSize': fontSize,
     'serverUrl': serverUrl,
     'syncMode': syncMode.name,
@@ -239,6 +242,7 @@ AppSettings decodeSettings(Map<String, Object?> json) {
     },
     userName: text('userName', d.userName),
     diagrams: pick(DiagramsPosition.values, 'diagrams', d.diagrams),
+    chordTones: flag('chordTones', d.chordTones),
     serverUrl: text('serverUrl', d.serverUrl),
     syncMode: pick(SyncMode.values, 'syncMode', d.syncMode),
     fontSize: switch (json['fontSize']) {

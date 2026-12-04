@@ -374,5 +374,28 @@ void main() {
       expect(pdf.pages, greaterThan(0));
       expect(String.fromCharCodes(pdf.bytes), contains('/Outlines'));
     });
+
+    testWidgets('prints the chord tones with the diagrams (#1497)', (
+      tester,
+    ) async {
+      for (final instrument in ['guitar', 'keyboard', 'vocals']) {
+        final s = songPdfSong(
+          SongPdfSource(entry('{title: Tones}\n[D]one [Em7]two\n')),
+          l10n: l10n,
+          settings: settings.copyWith(
+            diagrams: DiagramsPosition.bottom,
+            chordTones: true,
+            instrument: instrument,
+            displayMode: DisplayMode.lyricsAndChords,
+          ),
+        );
+        expect(s.resolver!.allChords().map((d) => d.tonesText), [
+          'D F# A',
+          'E G B D',
+        ], reason: instrument);
+        final pdf = await render(tester, [s]);
+        expect(pdf.pages, 1, reason: instrument);
+      }
+    });
   });
 }

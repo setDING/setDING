@@ -115,6 +115,7 @@ class LiveChordProPage extends ConsumerWidget {
         settings.instrument,
         bassStrings: settings.bassStrings,
       ),
+      showTones: settings.chordTones,
     );
     final diagrams = diagramsPosition(parsed.diagrams, settings.diagrams);
     // The margins belong to the scroll view (and the header to the drag

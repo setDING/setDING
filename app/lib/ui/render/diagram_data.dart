@@ -71,10 +71,21 @@ StringInstrument? _stringInstrument(DiagramInstrument instrument) =>
 
 /// What one chord diagram shows.
 class DiagramData {
-  const DiagramData.strings(this.name, ChordDefinition this.shape)
-    : keys = null;
+  const DiagramData.strings(
+    this.name,
+    ChordDefinition this.shape, {
+    this.tones = const [],
+  }) : keys = null;
 
-  const DiagramData.keyboard(this.name, List<int> this.keys) : shape = null;
+  const DiagramData.keyboard(
+    this.name,
+    List<int> this.keys, {
+    this.tones = const [],
+  }) : shape = null;
+
+  /// Only the chord name and its tones: an instrument without a diagram
+  /// (#1497).
+  const DiagramData.tones(this.name, this.tones) : shape = null, keys = null;
 
   /// Chord name shown above the diagram.
   final String name;
@@ -85,7 +96,19 @@ class DiagramData {
   /// Keyboard: MIDI notes to highlight.
   final List<int>? keys;
 
+  /// Note names of the chord's tones, shown below the name (#1497); empty
+  /// = not shown.
+  final List<String> tones;
+
+  /// The tones as one line, e.g. `D F# A`.
+  String get tonesText => tones.join(' ');
+
   static const nameHeight = 1.1;
+
+  /// Height of the line of tones and its font size, in units of the font
+  /// size.
+  static const tonesHeight = 0.8;
+  static const tonesFontSize = 0.6;
   static const stringGap = 0.55;
   static const fretHeight = 0.6;
   static const frets = 4;
@@ -93,14 +116,28 @@ class DiagramData {
   /// Width in units of the font size.
   double get widthUnits {
     final s = shape;
-    if (s != null) return ((s.frets?.length ?? 6) - 1) * stringGap + 1.2;
-    return whiteKeys(keys!).length * 0.42 + 0.2;
+    final k = keys;
+    final drawing = s != null
+        ? ((s.frets?.length ?? 6) - 1) * stringGap + 1.2
+        : k != null
+        ? whiteKeys(k).length * 0.42 + 0.2
+        // Name and tones alone: as wide as their texts, roughly.
+        : name.length * 0.5 + 0.2;
+    if (tones.isEmpty) return drawing;
+    return math.max(drawing, tonesText.length * tonesFontSize * 0.6 + 0.2);
   }
 
+  /// Height of the drawing below the name and the tones, in units of the
+  /// font size; 0 without a drawing.
+  double get drawingHeightUnits => shape != null
+      ? 0.6 + frets * fretHeight + 0.2
+      : keys != null
+      ? 2.0
+      : 0;
+
   /// Height in units of the font size.
-  double get heightUnits => shape != null
-      ? nameHeight + 0.6 + frets * fretHeight + 0.2
-      : nameHeight + 2.0;
+  double get heightUnits =>
+      nameHeight + (tones.isEmpty ? 0 : tonesHeight) + drawingHeightUnits;
 }
 
 /// MIDI white keys spanning [notes] (whole octaves from C).
@@ -120,11 +157,25 @@ bool isBlackKey(int midi) => const {1, 3, 6, 8, 10}.contains(midi % 12);
 /// Resolves diagrams for chords: `{define}` of the song first, otherwise a
 /// generated fingering for the instrument (ADR-0012).
 class DiagramResolver {
-  DiagramResolver(this.song, this.formatter, this.instrument);
+  DiagramResolver(
+    this.song,
+    this.formatter,
+    this.instrument, {
+    this.showTones = false,
+  });
 
   final Song song;
   final ChordFormatter formatter;
   final DiagramInstrument instrument;
+
+  /// Whether the diagrams name the tones of their chord (#1497). An
+  /// instrument without a diagram then gets the name and the tones.
+  final bool showTones;
+
+  /// Note names of the tones of [chord] in the notation of the formatter.
+  List<String> _tones(Chord? chord) => !showTones || chord == null
+      ? const []
+      : [for (final n in chordToneNotes(chord)) n.spell(formatter.notation)];
 
   ChordDefinition? _definition(String name) {
     ChordDefinition? def;
@@ -199,12 +250,20 @@ class DiagramResolver {
       final fingering = fingeringFor(chord, strings);
       return fingering == null
           ? null
-          : DiagramData.strings(name, fingering.toDefinition(name));
+          : DiagramData.strings(
+              name,
+              fingering.toDefinition(name),
+              tones: _tones(chord),
+            );
     }
     if (instrument == DiagramInstrument.keyboard) {
-      return DiagramData.keyboard(name, keyboardVoicing(chord));
+      return DiagramData.keyboard(
+        name,
+        keyboardVoicing(chord),
+        tones: _tones(chord),
+      );
     }
-    return null;
+    return showTones ? DiagramData.tones(name, _tones(chord)) : null;
   }
 
   DiagramData? _fromDefinition(String name, ChordDefinition def, Chord? chord) {
@@ -213,14 +272,16 @@ class DiagramResolver {
       final strings = _stringInstrument(instrument);
       // Only use a shape made for this number of strings.
       if (strings == null || strings.strings == frets.length) {
-        return DiagramData.strings(name, def);
+        return DiagramData.strings(name, def, tones: _tones(chord));
       }
       return null;
     }
     final keys = def.keys;
     if (keys != null && instrument == DiagramInstrument.keyboard) {
       final root = 60 + (chord?.root.pitch ?? 0);
-      return DiagramData.keyboard(name, [for (final k in keys) root + k]);
+      return DiagramData.keyboard(name, [
+        for (final k in keys) root + k,
+      ], tones: _tones(chord));
     }
     return null;
   }

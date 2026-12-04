@@ -1010,6 +1010,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Mostra le diteggiature di tutti gli accordi del brano per il tuo strumento. Un brano può impostarlo da sé con la direttiva diagrams.';
 
   @override
+  String get settingsChordTones => 'Note degli accordi';
+
+  @override
+  String get settingsChordTonesHint =>
+      'Mostra le note di ogni accordo insieme ai diagrammi degli accordi, ad es. D F# A. Gli strumenti senza diagramma vedono l\'accordo con le sue note.';
+
+  @override
   String get settingsBassStrings => 'Corde del basso';
 
   @override

@@ -287,6 +287,8 @@
   "settingsUserNameIsInstrument": "“{name}” è uno strumento. L'impostazione dello strumento lo copre già, quindi puoi lasciare vuoto questo campo.",
   "settingsDiagrams": "Diagrammi degli accordi",
   "settingsDiagramsHint": "Mostra le diteggiature di tutti gli accordi del brano per il tuo strumento. Un brano può impostarlo da sé con la direttiva diagrams.",
+  "settingsChordTones": "Note degli accordi",
+  "settingsChordTonesHint": "Mostra le note di ogni accordo insieme ai diagrammi degli accordi, ad es. D F# A. Gli strumenti senza diagramma vedono l'accordo con le sue note.",
   "settingsBassStrings": "Corde del basso",
   "settingsBassStringsHint": "I diagrammi degli accordi mostrano un basso a 4 corde (E-A-D-G) o un basso a 5 corde con una corda di Si grave.",
   "bassStringCount": "{count} corde",

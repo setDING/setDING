@@ -45,6 +45,7 @@ map=(
   settings_bass 49_settings_bass
   bass_diagrams 50_bass_diagrams
   violin_diagrams 66_violin_diagrams
+  chord_tones 67_chord_tones
   settings_general 18_settings_general
   settings_search 17d_settings_search
   settings_language 18b_settings_language

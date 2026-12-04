@@ -55,6 +55,7 @@ void main() {
       for (final key in [
         'instrument',
         'bassStrings',
+        'chordTones',
         'userName',
         'notation',
         'language',
@@ -69,7 +70,13 @@ void main() {
         notation: ChordNotation.german,
         instrument: 'bass',
         bassStrings: 5,
+        chordTones: true,
         fontSize: 30,
+      );
+      expect(AppSettings.fromJson(s.toJson()).chordTones, isTrue);
+      expect(
+        AppSettings.fromJson(const {'chordTones': 'yes'}).chordTones,
+        isFalse,
       );
       expect(AppSettings.fromJson(s.toJson()).toJson(), s.toJson());
       final odd = AppSettings.fromJson({

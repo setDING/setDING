@@ -532,6 +532,28 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('the chord tones are switched on with the diagrams (#1497)', (
+    tester,
+  ) async {
+    useTabletSize(tester);
+    tester.view.physicalSize = const Size(1280, 2000);
+    final app = await pumpSettings(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SettingsScreen)),
+    );
+    await tester.tap(find.byKey(const Key('settings-category-musician')));
+    await tester.pumpAndSettle();
+    final tile = find.byKey(const Key('chordTones'));
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
+    expect(container.read(settingsProvider).chordTones, isFalse);
+    await tester.tap(tile);
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+    expect(container.read(settingsProvider).chordTones, isTrue);
+    await app.dispose(tester);
+  });
+
   testWidgets('the bass strings only for bass players (#940)', (tester) async {
     useTabletSize(tester);
     tester.view.physicalSize = const Size(1280, 2000);

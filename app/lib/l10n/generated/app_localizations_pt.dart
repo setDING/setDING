@@ -1010,6 +1010,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mostra as dedilhações de todos os acordes da música para o teu instrumento. Uma música pode defini-lo ela própria com a diretiva diagrams.';
 
   @override
+  String get settingsChordTones => 'Notas dos acordes';
+
+  @override
+  String get settingsChordTonesHint =>
+      'Mostra as notas de cada acorde junto aos diagramas de acordes, p. ex. D F# A. Os instrumentos sem diagrama veem o acorde com as suas notas.';
+
+  @override
   String get settingsBassStrings => 'Cordas do baixo';
 
   @override

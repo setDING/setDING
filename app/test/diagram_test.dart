@@ -12,12 +12,15 @@ DiagramResolver resolver(
   String source, {
   int transpose = 0,
   DiagramInstrument instrument = DiagramInstrument.guitar,
+  bool showTones = false,
+  ChordNotation notation = ChordNotation.international,
 }) {
   final song = parseChordPro(source);
   return DiagramResolver(
     song,
-    ChordFormatter.forSong(song, transpose: transpose),
+    ChordFormatter.forSong(song, transpose: transpose, notation: notation),
     instrument,
+    showTones: showTones,
   );
 }
 
@@ -122,6 +125,59 @@ void main() {
       expect(diagramInstrumentFor('vocals'), DiagramInstrument.none);
     });
 
+    test('chord tones as note names of the chord as played (#1497)', () {
+      // Off by default.
+      expect(resolver('[D]x').allChords().single.tones, isEmpty);
+      final guitar = resolver('[D]x [Cm7]y', showTones: true).allChords();
+      expect(guitar.map((d) => d.tonesText), ['D F# A', 'C Eb G Bb']);
+      expect(guitar.first.shape, isNotNull);
+      // Transposed, in German notation.
+      final played = resolver(
+        '[D]x [Em]y',
+        transpose: 3,
+        notation: ChordNotation.german,
+        showTones: true,
+        instrument: DiagramInstrument.keyboard,
+      ).allChords();
+      expect(played.map((d) => d.name), ['F', 'Gm']);
+      expect(played.map((d) => d.tonesText), ['F A C', 'G B D']);
+      expect(played.first.keys, isNotNull);
+      // A {define} keeps its shape and gets the tones of its chord.
+      final defined = resolver(
+        '{define: Am base-fret 5 frets 1 3 3 1 1 1}\n[Am]x',
+        showTones: true,
+      ).allChords().single;
+      expect(defined.shape!.baseFret, 5);
+      expect(defined.tonesText, 'A C E');
+    });
+
+    test('an instrument without a diagram shows the tones alone (#1497)', () {
+      final data = resolver(
+        '[G7]x',
+        instrument: DiagramInstrument.none,
+        showTones: true,
+      ).allChords().single;
+      expect(data.shape, isNull);
+      expect(data.keys, isNull);
+      expect(data.tonesText, 'G B D F');
+      expect(data.drawingHeightUnits, 0);
+      expect(
+        data.heightUnits,
+        DiagramData.nameHeight + DiagramData.tonesHeight,
+      );
+      // The line of tones makes a diagram higher, and wider when needed.
+      final plain = resolver('[Cmaj9]x').allChords().single;
+      final withTones = resolver(
+        '[Cmaj9]x',
+        showTones: true,
+      ).allChords().single;
+      expect(
+        withTones.heightUnits,
+        plain.heightUnits + DiagramData.tonesHeight,
+      );
+      expect(withTones.widthUnits, greaterThanOrEqualTo(plain.widthUnits));
+    });
+
     test('a five-string bass gets diagrams with five strings (#940)', () {
       final four = resolver('[C]x', instrument: DiagramInstrument.bass);
       final five = resolver('[C]x', instrument: DiagramInstrument.bass5);
@@ -174,6 +230,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ChordDiagramView), findsNWidgets(3));
     await app.dispose(tester);
+  });
+
+  testWidgets('chord tones below the chord names, also for vocals (#1497)', (
+    tester,
+  ) async {
+    useTabletSize(tester);
+    for (final instrument in ['guitar', 'vocals']) {
+      final app = await TestApp.create(
+        prefs: {
+          'language': 'en',
+          'diagrams': 'bottom',
+          'chordTones': true,
+          'instrument': instrument,
+          // Vocals hide the chords otherwise.
+          'displayMode': 'lyricsAndChords',
+        },
+      );
+      final id = await tester.runAsync(
+        () => app.songs.createSong(source: '{title: D}\n[D]one [Em7]two'),
+      );
+      await tester.pumpWidget(app.build(home: SongScreen(songId: id!)));
+      await tester.pumpAndSettle();
+      expect(
+        find.byType(ChordDiagramView),
+        findsNWidgets(2),
+        reason: instrument,
+      );
+      expect(find.text('D F# A'), findsOneWidget, reason: instrument);
+      expect(find.text('E G B D'), findsOneWidget, reason: instrument);
+      expect(tester.takeException(), isNull);
+      await app.dispose(tester);
+    }
   });
 
   testWidgets(

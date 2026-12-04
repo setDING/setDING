@@ -1003,6 +1003,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Shows the fingerings of all chords of the song for your instrument. A song can set this itself with the diagrams directive.';
 
   @override
+  String get settingsChordTones => 'Chord tones';
+
+  @override
+  String get settingsChordTonesHint =>
+      'Shows the notes of each chord with the chord diagrams, e.g. D F# A. Instruments without a chord diagram see the chord with its notes.';
+
+  @override
   String get settingsBassStrings => 'Bass strings';
 
   @override

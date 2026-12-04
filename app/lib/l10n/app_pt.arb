@@ -287,6 +287,8 @@
   "settingsUserNameIsInstrument": "“{name}” é um instrumento. A definição de instrumento já o cobre, por isso podes deixar este campo vazio.",
   "settingsDiagrams": "Diagramas de acordes",
   "settingsDiagramsHint": "Mostra as dedilhações de todos os acordes da música para o teu instrumento. Uma música pode defini-lo ela própria com a diretiva diagrams.",
+  "settingsChordTones": "Notas dos acordes",
+  "settingsChordTonesHint": "Mostra as notas de cada acorde junto aos diagramas de acordes, p. ex. D F# A. Os instrumentos sem diagrama veem o acorde com as suas notas.",
   "settingsBassStrings": "Cordas do baixo",
   "settingsBassStringsHint": "Os diagramas de acordes mostram um baixo de 4 cordas (E-A-D-G) ou um baixo de 5 cordas com uma corda Si grave.",
   "bassStringCount": "{count} cordas",

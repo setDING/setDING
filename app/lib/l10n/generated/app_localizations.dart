@@ -1828,6 +1828,18 @@ abstract class AppLocalizations {
   /// **'Zeigt die Griffe aller Akkorde des Songs für dein Instrument. Ein Song kann das mit der Direktive diagrams selbst festlegen.'**
   String get settingsDiagramsHint;
 
+  /// No description provided for @settingsChordTones.
+  ///
+  /// In de, this message translates to:
+  /// **'Akkordtöne'**
+  String get settingsChordTones;
+
+  /// No description provided for @settingsChordTonesHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeigt bei den Griffdiagrammen die Töne jedes Akkords, z. B. D F# A. Instrumente ohne Griffdiagramm sehen den Akkord mit seinen Tönen.'**
+  String get settingsChordTonesHint;
+
   /// No description provided for @settingsBassStrings.
   ///
   /// In de, this message translates to:

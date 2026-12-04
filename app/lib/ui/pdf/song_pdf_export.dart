@@ -123,6 +123,7 @@ SongPdfSong songPdfSong(
       settings.instrument,
       bassStrings: settings.bassStrings,
     ),
+    showTones: settings.chordTones,
   );
   final diagrams = diagramsPosition(song.diagrams, settings.diagrams);
   final tempo = arrangement?.tempo ?? song.tempo;
