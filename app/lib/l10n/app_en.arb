@@ -316,6 +316,7 @@
   "settingsInstrumentHint": "Used for conditional parts (e.g. guitar only) and for chord diagrams.",
   "instrumentGuitar": "Guitar",
   "instrumentUkulele": "Ukulele",
+  "instrumentViolin": "Violin",
   "instrumentBass": "Bass",
   "instrumentKeyboard": "Keyboard",
   "instrumentVocals": "Vocals",

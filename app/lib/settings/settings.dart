@@ -142,7 +142,7 @@ class AppSettings {
   final double fontSize;
 
   /// Instrument type for conditional directives and chord diagrams
-  /// (ADR-0012), e.g. `guitar`, `ukulele` or a free text.
+  /// (ADR-0012), e.g. `guitar`, `ukulele`, `violin` or a free text.
   final String instrument;
 
   /// Strings of the bass for chord diagrams (4 or 5, #940); only used when
@@ -350,6 +350,7 @@ class AppSettings {
   static const instruments = [
     'guitar',
     'ukulele',
+    'violin',
     'bass',
     'keyboard',
     'vocals',

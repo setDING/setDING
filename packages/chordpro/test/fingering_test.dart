@@ -117,6 +117,18 @@ void main() {
       expect(frets('G', StringInstrument.ukulele), '0 2 3 2');
     });
 
+    // The violin is tuned G-D-A-E and plays all four strings (#1495).
+    test('violin chords across all four strings', () {
+      const violin = StringInstrument.violin;
+      expect(violin.tuning, [55, 62, 69, 76]);
+      expect(frets('G', violin), '0 0 2 3');
+      expect(frets('C', violin), '0 2 3 0');
+      expect(frets('D', violin), '2 0 0 2');
+      expect(frets('A', violin), '2 2 4 0');
+      expect(frets('Em', violin), '0 2 2 0');
+      expect(frets('F#m', violin), '2 4 4 2');
+    });
+
     test('bass plays the lowest note', () {
       final f = fingeringFor(c('G/B'), StringInstrument.bass)!;
       final notes = [

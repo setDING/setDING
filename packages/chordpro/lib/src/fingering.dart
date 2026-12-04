@@ -44,6 +44,16 @@ class StringInstrument {
     rootInBass: false,
   );
 
+  /// Violin, G-D-A-E in fifths (as a mandolin). It has no frets: a "fret"
+  /// is a semitone on the fingerboard. Chords are played across all four
+  /// strings and are often inverted (#1495).
+  static const violin = StringInstrument(
+    'violin',
+    [55, 62, 69, 76],
+    maxMuted: 0,
+    rootInBass: false,
+  );
+
   /// Four-string bass, E-A-D-G.
   static const bass = StringInstrument(
     'bass',

@@ -1762,6 +1762,12 @@ abstract class AppLocalizations {
   /// **'Ukulele'**
   String get instrumentUkulele;
 
+  /// No description provided for @instrumentViolin.
+  ///
+  /// In de, this message translates to:
+  /// **'Violine'**
+  String get instrumentViolin;
+
   /// No description provided for @instrumentBass.
   ///
   /// In de, this message translates to:

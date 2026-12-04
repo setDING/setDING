@@ -276,6 +276,7 @@
   "settingsInstrumentHint": "Usado para partes condicionais (p. ex. só guitarra) e para os diagramas de acordes.",
   "instrumentGuitar": "Guitarra",
   "instrumentUkulele": "Ukulele",
+  "instrumentViolin": "Violino",
   "instrumentBass": "Baixo",
   "instrumentKeyboard": "Teclado",
   "instrumentVocals": "Voz",

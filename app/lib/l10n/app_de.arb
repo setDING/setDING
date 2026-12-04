@@ -494,6 +494,7 @@
   "settingsInstrumentHint": "Wird für bedingte Abschnitte (z. B. nur für Gitarre) und für Griffdiagramme verwendet.",
   "instrumentGuitar": "Gitarre",
   "instrumentUkulele": "Ukulele",
+  "instrumentViolin": "Violine",
   "instrumentBass": "Bass",
   "instrumentKeyboard": "Keyboard",
   "instrumentVocals": "Gesang",

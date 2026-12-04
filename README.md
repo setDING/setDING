@@ -45,7 +45,7 @@ On stage you play from a clean, large display and turn pages with your foot.
 - Chord names in **B or H** notation, or as **Nashville numbers**.
 - Personal notes and adjustments are **yours alone** – they never change the song
   for the rest of the band.
-- Chord diagrams for guitar, ukulele, keyboard and more; parts only for your
+- Chord diagrams for guitar, ukulele, violin, keyboard and more; parts only for your
   instrument or your voice.
 
 ![A song with controls for key, capo, font size, Nashville numbers and a personal note](docs/screenshots/song.png)

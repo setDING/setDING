@@ -47,7 +47,7 @@ as listed below. The ChordPro source stays the single source of truth (ADR-0003)
 
 ### New settings
 
-- **Instrument** (guitar, ukulele, bass, keyboard, vocals, or free text) and **user name**,
+- **Instrument** (guitar, ukulele, violin, bass, keyboard, vocals, drums, or free text) and **user name**,
   used for conditional directives and chord diagrams.
 
 ### Phases
@@ -232,6 +232,13 @@ Each phase is a separate branch and merge (ADR-0010).
   `splitLongGridRowsIn` in `packages/chordpro`); the shared source only changes when
   someone converts. The song PDF splits rows that do not fit its column with the same
   `splitGridRow` of the package (#1425), which moved there from `song_pdf.dart`. Schema 46 counts the conversions of every song again.
+- 2026-12-04: **Violin** as an instrument preset with chord diagrams (#1495), stored as
+  `violin`. Standard tuning G-D-A-E (G3, D4, A4, E5). The owner decided that a diagram
+  shows a full chord across all four strings, as on a mandolin, not a double stop or a
+  map of the chord tones. The generator treats it like the ukulele (no muted string,
+  inversions allowed); the diagram keeps the fret grid, a field being a semitone on the
+  fretless fingerboard. Free-text instruments containing `violin`, `violon`, `geige` or
+  `fiddle` get the same diagrams, a violoncello does not.
 
 ## Open points
 
