@@ -94,6 +94,12 @@ The app speaks **English and German** (Swiss Standard German).
 - [Contributing and development](docs/development/git-workflow.md) – start with
   `make help`
 
+## Support setDING
+
+setDING is free and stays free. If you like it, a
+[tip on Ko-fi](https://setding.app/en/support/) helps cover the server and the
+app store fees – it unlocks nothing.
+
 ## License
 
 [MIT](LICENSE) – free to use, change and share.
