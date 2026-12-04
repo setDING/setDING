@@ -58,7 +58,11 @@ class FittedSongBody extends ConsumerWidget {
       ),
       showTones: settings.chordTones,
     );
-    final diagrams = diagramsPosition(song.diagrams, settings.diagrams);
+    final diagrams = diagramsPosition(
+      song.diagrams,
+      settings.diagrams,
+      choice: overlay.diagrams,
+    );
     final textScaler = MediaQuery.textScalerOf(context);
     final baseStyle = DefaultTextStyle.of(context).style;
     final scale = overlay.fontScale;

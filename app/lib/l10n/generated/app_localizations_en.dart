@@ -1044,6 +1044,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diagramsBottom => 'Bottom';
 
   @override
+  String get diagramsShow => 'Show chord diagrams';
+
+  @override
+  String get diagramsHide => 'Hide chord diagrams';
+
+  @override
   String get notSet => 'Not set';
 
   @override

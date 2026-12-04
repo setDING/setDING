@@ -375,6 +375,31 @@ void main() {
       expect(String.fromCharCodes(pdf.bytes), contains('/Outlines'));
     });
 
+    test('the personal choice shows and hides the diagrams (#1501)', () {
+      final song = entry('{title: Choice}\n[D]one [Em7]two\n');
+      SongPdfSong printed(DiagramsPosition setting, bool? choice) =>
+          songPdfSong(
+            SongPdfSource(song),
+            l10n: l10n,
+            settings: settings.copyWith(
+              diagrams: setting,
+              instrument: 'guitar',
+              displayMode: DisplayMode.lyricsAndChords,
+            ),
+            overlay: SongRepository.defaultOverlay(song.id)
+                .copyWith(diagrams: Value(choice)),
+          );
+      // The position of the diagrams block, -1 without one.
+      int at(SongPdfSong s) => s.blocks.indexWhere((b) => b.diagrams != null);
+      expect(at(printed(DiagramsPosition.off, null)), -1);
+      // Shown for this song: at the top, as no position is set.
+      final shown = printed(DiagramsPosition.off, true);
+      expect(at(shown), 0);
+      expect(shown.blocks.first.diagrams, hasLength(2));
+      expect(at(printed(DiagramsPosition.bottom, null)), greaterThan(0));
+      expect(at(printed(DiagramsPosition.bottom, false)), -1);
+    });
+
     testWidgets('prints the chord tones with the diagrams (#1497)', (
       tester,
     ) async {

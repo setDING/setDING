@@ -1051,6 +1051,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diagramsBottom => 'Em baixo';
 
   @override
+  String get diagramsShow => 'Mostrar diagramas de acordes';
+
+  @override
+  String get diagramsHide => 'Ocultar diagramas de acordes';
+
+  @override
   String get notSet => 'Não definido';
 
   @override

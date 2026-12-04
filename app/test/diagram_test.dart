@@ -268,6 +268,52 @@ void main() {
         DiagramsPosition.bottom,
       );
     });
+
+    test('the personal choice wins over the song and the setting (#1501)', () {
+      const off = DiagramsPosition.off;
+      const top = DiagramsPosition.top;
+      const bottom = DiagramsPosition.bottom;
+      // Hidden, whatever the song and the device say.
+      expect(diagramsPosition('top', bottom, choice: false), off);
+      expect(diagramsPosition(null, top, choice: false), off);
+      // Shown where the song or the setting puts them.
+      expect(diagramsPosition(null, bottom, choice: true), bottom);
+      expect(diagramsPosition('top', off, choice: true), top);
+      expect(diagramsPosition('on', off, choice: true), bottom);
+      // The song turns them off: the position of the setting.
+      expect(diagramsPosition('off', bottom, choice: true), bottom);
+      // No position anywhere: at the top.
+      expect(diagramsPosition(null, off, choice: true), top);
+      expect(diagramsPosition('off', off, choice: true), top);
+
+      // What the song and the device show anyway is no choice.
+      expect(diagramsChoice(shown: true, written: off), isTrue);
+      expect(diagramsChoice(shown: false, written: off), isNull);
+      expect(diagramsChoice(shown: false, written: top), isFalse);
+      expect(diagramsChoice(shown: true, written: bottom), isNull);
+    });
+
+    test('diagrams are offered where the song has some to show (#1501)', () {
+      final song = parseChordPro('{title: X}\n[C]one [G]two');
+      final plain = parseChordPro('{title: X}\nno chords');
+      expect(
+        hasDiagrams(song, DiagramInstrument.guitar, showTones: false),
+        isTrue,
+      );
+      expect(
+        hasDiagrams(plain, DiagramInstrument.guitar, showTones: false),
+        isFalse,
+      );
+      // An instrument without diagrams shows the chord tones only.
+      expect(
+        hasDiagrams(song, DiagramInstrument.none, showTones: false),
+        isFalse,
+      );
+      expect(
+        hasDiagrams(song, DiagramInstrument.none, showTones: true),
+        isTrue,
+      );
+    });
   });
 
   testWidgets('song screen shows diagrams of all chords when enabled', (

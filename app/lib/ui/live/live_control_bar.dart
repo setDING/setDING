@@ -15,6 +15,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../midi/midi_connection.dart';
 import '../../settings/settings.dart';
 import '../songs/song_attention.dart' show songReportedIcon;
+import '../render/diagram_data.dart';
 import '../render/render_cache.dart';
 import '../songs/midi_program_field.dart' show midiPatchShortLabel;
 import '../widgets/capo_picker.dart';
@@ -308,10 +309,53 @@ class LiveControlBar extends ConsumerWidget {
     // Rare actions, out of the way of the stage tools: reporting a mistake
     // is mostly done after the song (#1487), the projection started once
     // before the gig (#1489).
+    // The chord diagrams of this song shown or hidden (#1501), a personal
+    // adjustment: offered where the song has diagrams for the instrument,
+    // and always to take a choice back.
+    final diagramsWritten = parsed == null
+        ? DiagramsPosition.off
+        : diagramsPosition(
+            parsed.diagrams,
+            ref.watch(settingsProvider.select((s) => s.diagrams)),
+          );
+    final diagramsShown =
+        overlay?.diagrams ?? diagramsWritten != DiagramsPosition.off;
+    final diagramsOffered =
+        adjust != null &&
+        parsed != null &&
+        (overlay?.diagrams != null ||
+            hasDiagrams(
+              parsed,
+              ref.watch(
+                settingsProvider.select(
+                  (s) => diagramInstrumentFor(
+                    s.instrument,
+                    bassStrings: s.bassStrings,
+                    violinChords: s.violinChords,
+                  ),
+                ),
+              ),
+              showTones: ref.watch(
+                settingsProvider.select((s) => s.chordTones),
+              ),
+            ));
+    final VoidCallback? onDiagrams = !diagramsOffered
+        ? null
+        : () => adjust(
+            (o) => o.copyWith(
+              diagrams: Value(
+                diagramsChoice(shown: !diagramsShown, written: diagramsWritten),
+              ),
+            ),
+          );
     Widget? more() {
-      if (onReport == null && onProject == null) return null;
+      if (onReport == null && onProject == null && onDiagrams == null) {
+        return null;
+      }
       final shown = labels;
       return _MoreMenu(
+        onDiagrams: onDiagrams,
+        diagramsShown: diagramsShown,
         onReport: onReport,
         onProject: onProject,
         projecting: projecting,
@@ -469,11 +513,18 @@ class LiveControlBar extends ConsumerWidget {
 /// The overflow menu (⋮) of the bar, for rare actions (#1487).
 class _MoreMenu extends StatefulWidget {
   const _MoreMenu({
+    required this.onDiagrams,
+    required this.diagramsShown,
     required this.onReport,
     required this.onProject,
     required this.projecting,
     required this.wrap,
   });
+
+  /// Shows or hides the chord diagrams of the song (#1501); null where it
+  /// has none to show.
+  final VoidCallback? onDiagrams;
+  final bool diagramsShown;
 
   final VoidCallback? onReport;
 
@@ -505,6 +556,17 @@ class _MoreMenuState extends State<_MoreMenu> {
             child: const Icon(Icons.more_vert),
           ),
           itemBuilder: (context) => [
+            if (widget.onDiagrams case final diagrams?)
+              MenuAction(
+                key: const Key('live-diagrams'),
+                icon: widget.diagramsShown
+                    ? Icons.grid_off_outlined
+                    : Icons.grid_view_outlined,
+                label: widget.diagramsShown
+                    ? l10n.diagramsHide
+                    : l10n.diagramsShow,
+                onTap: diagrams,
+              ),
             if (widget.onProject case final project?)
               MenuAction(
                 key: const Key('live-project'),

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/database.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../render/diagram_data.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/capo_picker.dart';
 import '../widgets/key_picker.dart';
@@ -24,6 +25,8 @@ class SongAdjustmentsBar extends StatelessWidget {
     required this.deviceChordView,
     this.deviceVerseChords = VerseChords.all,
     this.deviceStackedChoruses = false,
+    this.diagramsWritten = DiagramsPosition.off,
+    this.diagramsOffered = false,
     required this.hasKey,
     required this.song,
     this.beatEnabled = false,
@@ -47,6 +50,11 @@ class SongAdjustmentsBar extends StatelessWidget {
   /// (#1493).
   final VerseChords deviceVerseChords;
   final bool deviceStackedChoruses;
+
+  /// Where the song and the device show the chord diagrams without a choice
+  /// of the person, and whether the song has any to show (#1501).
+  final DiagramsPosition diagramsWritten;
+  final bool diagramsOffered;
   final bool hasKey;
 
   /// The parsed song, for the choices of how verses show their chords.
@@ -124,6 +132,22 @@ class SongAdjustmentsBar extends StatelessWidget {
             ),
           ),
         ),
+        // Chord diagrams shown or hidden for this song (#1501); always
+        // offered to take a choice back.
+        if (diagramsOffered || overlay.diagrams != null)
+          FilterChip(
+            key: const Key('diagrams-chip'),
+            label: Text(l10n.settingsDiagrams),
+            selected:
+                overlay.diagrams ?? diagramsWritten != DiagramsPosition.off,
+            onSelected: (on) => onChanged(
+              (o) => o.copyWith(
+                diagrams: Value(
+                  diagramsChoice(shown: on, written: diagramsWritten),
+                ),
+              ),
+            ),
+          ),
         // Grouping and subdivisions of the click (#698): for people who use
         // the beat or the click, and always to reset a choice.
         if ((beatEnabled || overlay.clickGrouping != null) &&
@@ -174,6 +198,7 @@ class SongAdjustmentsBar extends StatelessWidget {
                 chordView: const Value(null),
                 verseChords: const Value(null),
                 stackedChoruses: const Value(null),
+                diagrams: const Value(null),
                 clickGrouping: const Value(null),
                 clickSubdivision: const Value(null),
               ),
@@ -244,6 +269,7 @@ extension SongOverlayAdjustments on SongOverlay {
       chordView != null ||
       verseChords != null ||
       stackedChoruses != null ||
+      diagrams != null ||
       clickGrouping != null ||
       clickSubdivision != null;
 }

@@ -21,6 +21,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../settings/settings.dart';
 import '../live/live_play_button.dart';
 import '../live/live_screen.dart';
+import '../render/diagram_data.dart';
 import '../render/render_cache.dart';
 import '../render/song_header.dart';
 import '../widgets/app_bar_actions.dart';
@@ -429,6 +430,19 @@ class _SongScreenState extends ConsumerState<SongScreen> {
                     deviceChordView: settings.chordView,
                     deviceVerseChords: settings.verseChords,
                     deviceStackedChoruses: settings.stackedChoruses,
+                    diagramsWritten: diagramsPosition(
+                      parsed.diagrams,
+                      settings.diagrams,
+                    ),
+                    diagramsOffered: hasDiagrams(
+                      parsed,
+                      diagramInstrumentFor(
+                        settings.instrument,
+                        bassStrings: settings.bassStrings,
+                        violinChords: settings.violinChords,
+                      ),
+                      showTones: settings.chordTones,
+                    ),
                     hasKey: parsed.key != null,
                     song: parsed,
                     beatEnabled: settings.beatEnabled,

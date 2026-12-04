@@ -1864,6 +1864,7 @@ void main() {
             clickGrouping: const Value('3+2+2'),
             clickSubdivision: const Value(Subdivision.triplets),
             chordView: const Value(ChordView.numerals),
+            diagrams: const Value(false),
           ),
         );
         final report = await engine.sync();
@@ -1877,6 +1878,7 @@ void main() {
         expect(remote.data['stacked_choruses'], isTrue);
         expect(remote.data['click_grouping'], '3+2+2');
         expect(remote.data['click_subdivision'], 'triplets');
+        expect(remote.data['diagrams'], isFalse);
         // The chord view, and the Nashville flag for older app versions.
         expect(remote.data['chord_view'], 'numerals');
         expect(remote.data['nashville'], isTrue);
@@ -1979,6 +1981,7 @@ void main() {
             'click_subdivision': 'sixteenths',
             'chord_view': 'numerals',
             'nashville': true,
+            'diagrams': true,
           },
         ),
       );
@@ -1990,6 +1993,7 @@ void main() {
       expect(o.stackedChoruses, isTrue);
       expect(o.clickGrouping, '7');
       expect(o.clickSubdivision, Subdivision.sixteenths);
+      expect(o.diagrams, isTrue);
       expect(
         await outbox(),
         isEmpty,
@@ -2206,6 +2210,8 @@ void main() {
       expect(data['verse_chords'], isNull);
       expect(data['stacked_choruses'], isNull);
       expect(data.containsKey('verse_chords_chosen'), isFalse);
+      // The chord diagrams of the device and the song (#1501).
+      expect(data['diagrams'], isNull);
       expect(data.containsKey('stacked_choruses_chosen'), isFalse);
       expect(OverlaySync.verseChordsOf(data), isNull);
       expect(OverlaySync.stackedChorusesOf(data), isNull);

@@ -478,6 +478,10 @@ class PersonalOverlays extends Table {
   /// null before).
   BoolColumn get stackedChoruses => boolean().nullable()();
 
+  /// Chord diagrams of this song shown or hidden (#1501, schema 48); null =
+  /// as the device setting and the song's `{diagrams}` say.
+  BoolColumn get diagrams => boolean().nullable()();
+
   /// Keyboard program sent in live mode (ADR-0039, schema 19); null =
   /// none, the keyboard keeps its program.
   TextColumn get midi => text().nullable().map(const MidiProgramConverter())();

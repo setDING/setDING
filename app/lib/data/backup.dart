@@ -446,6 +446,7 @@ class BackupService {
     'midiPrograms': ?o.midiPrograms?.toJson(),
     'clickGrouping': ?o.clickGrouping,
     'clickSubdivision': ?o.clickSubdivision?.name,
+    'diagrams': ?o.diagrams,
   };
 
   /// A file name for the archive of [libraryName] on [date].

@@ -95,6 +95,7 @@ void downgradeToSchema43(Database raw) {
 /// Turns a current database back into schema 46: every overlay has verse
 /// chords and stacked choruses, never null (#1493).
 void downgradeToSchema46(Database raw) {
+  downgradeToSchema47(raw);
   raw.execute('PRAGMA foreign_keys = OFF');
   raw.execute('ALTER TABLE personal_overlays RENAME TO overlays_new');
   final verse = RegExp(r'"verse_chords" TEXT NULL');
@@ -133,9 +134,16 @@ void downgradeToSchema46(Database raw) {
   raw.execute('DROP TABLE overlays_new');
 }
 
+/// Turns a current database back into schema 47: overlays without the
+/// choice of the chord diagrams (#1501).
+void downgradeToSchema47(Database raw) {
+  raw.execute('ALTER TABLE personal_overlays DROP COLUMN diagrams');
+}
+
 /// Turns a current database back into schema 44: set items without the
 /// song ID of a missing song (#1267).
 void downgradeToSchema44(Database raw) {
+  downgradeToSchema47(raw);
   raw.execute('ALTER TABLE set_items DROP COLUMN missing_song_id');
 }
 
@@ -1737,6 +1745,36 @@ void main() {
       ),
     );
     expect(await values(stacked), (2, null, null));
+    await upgraded.close();
+  });
+
+  test('upgrades a schema 47 database: overlays get the choice of the chord '
+      'diagrams, not chosen (#1501)', () async {
+    final current = AppDatabase(NativeDatabase(file));
+    final storage = FileAttachmentStorage(dir);
+    final repo = SongRepository(current, storage);
+    final song = await repo.createSong(source: '{title: Old}');
+    await repo.saveOverlay(
+      (await repo.getOverlay(song))
+          .copyWith(transpose: 2, verseChords: const Value(VerseChords.first)),
+    );
+    await current.close();
+
+    final raw = sqlite3.open(file.path);
+    downgradeToSchema47(raw);
+    raw.execute('PRAGMA user_version = 47');
+    raw.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    final songs = SongRepository(upgraded, storage);
+    var overlay = await songs.getOverlay(song);
+    expect(
+      (overlay.transpose, overlay.verseChords, overlay.diagrams),
+      (2, VerseChords.first, null),
+    );
+    await songs.saveOverlay(overlay.copyWith(diagrams: const Value(true)));
+    overlay = await songs.getOverlay(song);
+    expect(overlay.diagrams, isTrue);
     await upgraded.close();
   });
 }

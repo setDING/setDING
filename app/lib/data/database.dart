@@ -52,7 +52,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 47;
+  int get schemaVersion => 48;
 
   /// Creates the full-text index of the songs and its triggers (again) and
   /// fills it. Needed after a migration that rebuilds the `songs` table
@@ -169,6 +169,7 @@ class AppDatabase extends _$AppDatabase {
               personalOverlays.hideAnnotations,
               personalOverlays.verseChords,
               personalOverlays.stackedChoruses,
+              personalOverlays.diagrams,
               personalOverlays.midi,
               personalOverlays.midiPrograms,
               personalOverlays.clickGrouping,
@@ -453,6 +454,9 @@ class AppDatabase extends _$AppDatabase {
         await m.alterTable(
           TableMigration(
             personalOverlays,
+            // The rebuilt table has the choice of the chord diagrams
+            // (#1501, schema 48) already.
+            newColumns: [personalOverlays.diagrams],
             columnTransformer: {
               personalOverlays.verseChords: const CustomExpression<String>(
                 "CASE WHEN verse_chords IN ('first', 'stacked') "
@@ -464,6 +468,11 @@ class AppDatabase extends _$AppDatabase {
             },
           ),
         );
+      }
+      if (from == 47) {
+        // Chord diagrams shown or hidden per song (#1501); before schema 47
+        // the rebuilt overlay table adds the column.
+        await m.addColumn(personalOverlays, personalOverlays.diagrams);
       }
     },
     beforeOpen: (details) async {

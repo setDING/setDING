@@ -346,6 +346,8 @@
   "diagramsOff": "Off",
   "diagramsTop": "Top",
   "diagramsBottom": "Bottom",
+  "diagramsShow": "Show chord diagrams",
+  "diagramsHide": "Hide chord diagrams",
   "notSet": "Not set",
   "settingsLanguage": "Language",
   "languageSystem": "System language",

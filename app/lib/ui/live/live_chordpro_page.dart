@@ -118,7 +118,11 @@ class LiveChordProPage extends ConsumerWidget {
       ),
       showTones: settings.chordTones,
     );
-    final diagrams = diagramsPosition(parsed.diagrams, settings.diagrams);
+    final diagrams = diagramsPosition(
+      parsed.diagrams,
+      settings.diagrams,
+      choice: overlay.diagrams,
+    );
     // The margins belong to the scroll view (and the header to the drag
     // area below), so drags on empty areas scroll the song too.
     return _DragToScroll(

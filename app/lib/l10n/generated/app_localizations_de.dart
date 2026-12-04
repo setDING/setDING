@@ -1052,6 +1052,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diagramsBottom => 'Unten';
 
   @override
+  String get diagramsShow => 'Griffdiagramme anzeigen';
+
+  @override
+  String get diagramsHide => 'Griffdiagramme ausblenden';
+
+  @override
   String get notSet => 'Nicht festgelegt';
 
   @override
