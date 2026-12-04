@@ -100,6 +100,9 @@ flutter:
     - assets/whats_new.json
     # The projected page of the lyrics projection (ADR-0068).
     - assets/projection/index.html
+    # The pictures of the welcome pages (ADR-0076): website screenshots,
+    # copied by tool/copy-screenshots.sh.
+    - assets/introduction/
   fonts:
     # Wordmark of the logo (lib/ui/widgets/logo.dart).
     - family: NotoSans

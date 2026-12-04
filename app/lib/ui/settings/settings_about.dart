@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../data/backup_providers.dart';
 import '../../data/band_providers.dart';
 import '../../data/song_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../settings/settings.dart' show sharedPreferencesProvider;
 import '../../support/support_link.dart';
 import '../../platform/web_client.dart';
 import '../../sync/update_check.dart';
@@ -15,6 +17,8 @@ import '../../util/log.dart';
 import '../backup/auto_backup_tiles.dart';
 import '../backup/full_backup.dart';
 import '../backup/local_library_tile.dart';
+import '../introduction/introduction.dart';
+import '../routes.dart';
 import 'app_menu_entry_tile.dart';
 import 'settings_layout.dart';
 import '../widgets/app_info.dart';
@@ -80,6 +84,17 @@ class SettingsAboutSections extends ConsumerWidget {
             subtitle: Text(l10n.settingsDocsHint),
             trailing: const Icon(Icons.open_in_new),
             onTap: () => openDocsPage(context, DocsPage.overview),
+          ),
+          // The welcome pages and first-visit hints again (ADR-0076).
+          ListTile(
+            key: const Key('settings-introduction'),
+            leading: const Icon(Icons.waving_hand_outlined),
+            title: Text(l10n.introductionShow),
+            subtitle: Text(l10n.introductionShowHint),
+            onTap: () async {
+              await resetFirstVisitHints(ref.read(sharedPreferencesProvider));
+              if (context.mounted) await context.push(AppPaths.introduction);
+            },
           ),
           // Tips outside the stores only (ADR-0075).
           if (ref.watch(supportLinkEnabledProvider))

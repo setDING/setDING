@@ -7197,4 +7197,63 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get webLinkHintWebsite => 'Mehr auf setding.app';
+
+  @override
+  String get introductionWelcomeTitle => 'Willkommen bei setDING';
+
+  @override
+  String get introductionWelcomeBody =>
+      'Wähle zuerst dein Instrument: setDING zeigt dir die Akkorde, Griffbilder und Teile dafür. Du kannst es jederzeit in den Einstellungen ändern.';
+
+  @override
+  String get introductionJoinTitle => 'Deiner Band beitreten';
+
+  @override
+  String get introductionJoinBody =>
+      'Die Leitung deiner Band oder ein Admin schickt dir einen Einladungslink oder QR-Code. Öffne ihn, um der Band beizutreten und ihre Songs und Sets zu bekommen. Ohne Band funktioniert deine eigene Bibliothek auch für sich allein.';
+
+  @override
+  String get introductionSetsTitle => 'Sets für den Auftritt';
+
+  @override
+  String get introductionSetsBody =>
+      'Unter «Sets» findest du die Setlisten deiner Band, in der Reihenfolge, in der ihr spielt. Öffne ein Set, um seine Songs zu sehen.';
+
+  @override
+  String get introductionEditorTitle => 'Songs schreiben und bearbeiten';
+
+  @override
+  String get introductionEditorBody =>
+      'Songs werden in ChordPro geschrieben: die Akkorde in eckigen Klammern direkt im Text. Öffne einen Song und tippe auf den Stift, um ihn zu bearbeiten; die Vorschau zeigt das Ergebnis.';
+
+  @override
+  String get introductionLiveTitle => 'Live auf der Bühne';
+
+  @override
+  String get introductionLiveBody =>
+      'Tippe in einem Set oder Song auf «Live». Blättere mit einem Tipp aufs rechte oder linke Drittel, mit Wischen oder mit einem Fusspedal.';
+
+  @override
+  String get introductionSkip => 'Überspringen';
+
+  @override
+  String get introductionNext => 'Weiter';
+
+  @override
+  String get introductionDone => 'Los geht\'s';
+
+  @override
+  String get introductionShow => 'Einführung anzeigen';
+
+  @override
+  String get introductionShowHint =>
+      'Die Willkommensseiten und die Hinweise für Live-Modus und Editor';
+
+  @override
+  String get introductionLiveHint =>
+      'Blättern: rechtes oder linkes Drittel antippen, wischen oder Fusspedal. Die Mitte zeigt die Steuerleiste, Esc beendet den Live-Modus.';
+
+  @override
+  String get introductionEditorHint =>
+      'Akkorde stehen in eckigen Klammern direkt im Text, z. B. [G]Amazing. Die Einfügemenüs helfen bei Teilen und Angaben, die Vorschau zeigt den Song.';
 }

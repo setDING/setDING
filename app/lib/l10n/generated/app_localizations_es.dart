@@ -7186,4 +7186,63 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get webLinkHintWebsite => 'Más en setding.app';
+
+  @override
+  String get introductionWelcomeTitle => 'Bienvenido a setDING';
+
+  @override
+  String get introductionWelcomeBody =>
+      'Elige primero tu instrumento: setDING te muestra los acordes, diagramas y partes para él. Puedes cambiarlo en cualquier momento en los ajustes.';
+
+  @override
+  String get introductionJoinTitle => 'Únete a tu banda';
+
+  @override
+  String get introductionJoinBody =>
+      'El líder de tu banda o un admin te envía un enlace de invitación o un código QR. Ábrelo para unirte a la banda y recibir sus canciones y sets. Sin banda, tu propia biblioteca también funciona por sí sola.';
+
+  @override
+  String get introductionSetsTitle => 'Sets para el concierto';
+
+  @override
+  String get introductionSetsBody =>
+      'En «Sets» encuentras los setlists de tu banda, en el orden en que los tocáis. Abre un set para ver sus canciones.';
+
+  @override
+  String get introductionEditorTitle => 'Escribir y editar canciones';
+
+  @override
+  String get introductionEditorBody =>
+      'Las canciones se escriben en ChordPro: los acordes entre corchetes, directamente en la letra. Abre una canción y toca el lápiz para editarla; la vista previa muestra el resultado.';
+
+  @override
+  String get introductionLiveTitle => 'En vivo en el escenario';
+
+  @override
+  String get introductionLiveBody =>
+      'Toca «En vivo» en un set o una canción. Pasa las páginas tocando el tercio derecho o izquierdo, deslizando o con un pedal.';
+
+  @override
+  String get introductionSkip => 'Omitir';
+
+  @override
+  String get introductionNext => 'Siguiente';
+
+  @override
+  String get introductionDone => '¡Vamos!';
+
+  @override
+  String get introductionShow => 'Mostrar la introducción';
+
+  @override
+  String get introductionShowHint =>
+      'Las páginas de bienvenida y las pistas para el modo en vivo y el editor';
+
+  @override
+  String get introductionLiveHint =>
+      'Pasar página: toca el tercio derecho o izquierdo, desliza o usa un pedal. El centro muestra la barra de control, Esc sale del modo en vivo.';
+
+  @override
+  String get introductionEditorHint =>
+      'Los acordes van entre corchetes directamente en la letra, p. ej. [G]Amazing. Los menús de inserción ayudan con secciones y datos, la vista previa muestra la canción.';
 }

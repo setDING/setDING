@@ -8,6 +8,7 @@ import '../../data/song_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../settings/settings.dart';
 import '../render/song_view.dart';
+import '../introduction/introduction.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/docs_link.dart';
 import '../widgets/sequence_dialog.dart';
@@ -103,6 +104,10 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     _preview = _parse(_original);
     _previewSource = _original;
     _controller.addListener(_onChanged);
+    // The first time on this device: how ChordPro works (ADR-0076).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) offerFirstVisitHint(context, ref, FirstVisitHint.editor);
+    });
     if (widget.selectFirstProblem) {
       final first = validateChordPro(_original).firstOrNull;
       if (first != null) {

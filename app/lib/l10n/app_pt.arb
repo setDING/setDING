@@ -1815,5 +1815,22 @@
   },
   "webLinkHintTitle": "O que é o setDING?",
   "webLinkHint": "Alguém te enviou um set ou uma música do setDING. Com o setDING, uma banda tem os acordes das suas músicas no tablet, telemóvel e computador, na ordem e no tom certos – mesmo sem Wi-Fi. Se estás na banda, inicia sessão para o abrir.",
-  "webLinkHintWebsite": "Mais em setding.app"
+  "webLinkHintWebsite": "Mais em setding.app",
+  "introductionWelcomeTitle": "Bem-vindo ao setDING",
+  "introductionWelcomeBody": "Escolhe primeiro o teu instrumento: o setDING mostra-te os acordes, diagramas e partes para ele. Podes mudá-lo a qualquer momento nas definições.",
+  "introductionJoinTitle": "Junta-te à tua banda",
+  "introductionJoinBody": "O líder da tua banda ou um admin envia-te um link de convite ou um código QR. Abre-o para entrares na banda e receberes as suas músicas e sets. Sem banda, a tua própria biblioteca também funciona sozinha.",
+  "introductionSetsTitle": "Sets para o concerto",
+  "introductionSetsBody": "Em «Sets» encontras os alinhamentos da tua banda, pela ordem em que os tocam. Abre um set para veres as suas músicas.",
+  "introductionEditorTitle": "Escrever e editar músicas",
+  "introductionEditorBody": "As músicas escrevem-se em ChordPro: os acordes entre parênteses retos, diretamente na letra. Abre uma música e toca no lápis para a editares; a pré-visualização mostra o resultado.",
+  "introductionLiveTitle": "Ao vivo no palco",
+  "introductionLiveBody": "Toca em «Ao vivo» num set ou numa música. Vira as páginas tocando no terço direito ou esquerdo, deslizando ou com um pedal.",
+  "introductionSkip": "Saltar",
+  "introductionNext": "Seguinte",
+  "introductionDone": "Vamos lá",
+  "introductionShow": "Mostrar a introdução",
+  "introductionShowHint": "As páginas de boas-vindas e as dicas para o modo ao vivo e o editor",
+  "introductionLiveHint": "Virar a página: toca no terço direito ou esquerdo, desliza ou usa um pedal. O centro mostra a barra de controlo, Esc sai do modo ao vivo.",
+  "introductionEditorHint": "Os acordes vão entre parênteses retos diretamente na letra, p. ex. [G]Amazing. Os menus de inserção ajudam com secções e dados, a pré-visualização mostra a música."
 }

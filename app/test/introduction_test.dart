@@ -1,0 +1,249 @@
+// The introduction on the first start (ADR-0076, #1444).
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:setding/platform/web_client.dart';
+import 'package:setding/settings/settings_providers.dart';
+import 'package:setding/ui/home_tab.dart';
+import 'package:setding/ui/introduction/introduction.dart';
+import 'package:setding/ui/introduction/introduction_screen.dart';
+import 'package:setding/ui/live/live_screen.dart';
+import 'package:setding/ui/songs/song_editor_screen.dart';
+import 'package:setding/update/whats_new.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'test_app.dart';
+
+void main() {
+  group('state', () {
+    Future<SharedPreferences> prefsWith(Map<String, Object> values) async {
+      SharedPreferences.setMockInitialValues(values);
+      return SharedPreferences.getInstance();
+    }
+
+    test('a new installation shows the welcome pages once', () async {
+      final prefs = await prefsWith({});
+      await markIntroductionPending(prefs);
+      expect(takeIntroduction(prefs), isTrue);
+      expect(takeIntroduction(prefs), isFalse);
+    });
+
+    test('an updated installation never shows it', () async {
+      final prefs = await prefsWith({'language': 'de'});
+      expect(takeIntroduction(prefs), isFalse);
+      for (final hint in FirstVisitHint.values) {
+        expect(takeFirstVisitHint(prefs, hint), isFalse);
+      }
+    });
+
+    test('each first-visit hint once, again after a reset', () async {
+      final prefs = await prefsWith({});
+      await markIntroductionPending(prefs);
+      expect(takeFirstVisitHint(prefs, FirstVisitHint.live), isTrue);
+      expect(takeFirstVisitHint(prefs, FirstVisitHint.live), isFalse);
+      expect(takeFirstVisitHint(prefs, FirstVisitHint.editor), isTrue);
+      await resetFirstVisitHints(prefs);
+      expect(takeFirstVisitHint(prefs, FirstVisitHint.live), isTrue);
+    });
+  });
+
+  test('the pictures are the website screenshots', () {
+    for (final name in introductionPictures) {
+      for (final language in ['en', 'de']) {
+        final asset = introductionPicture(name, language);
+        final shot = File('../docs/screenshots/${asset.split('/').last}')
+            .readAsBytesSync();
+        expect(
+          File(asset).readAsBytesSync(),
+          shot,
+          reason: '$asset differs: run tool/copy-screenshots.sh',
+        );
+      }
+    }
+  });
+
+  group('app', () {
+    final intro = find.byType(IntroductionScreen);
+
+    Future<TestApp> create(WidgetTester tester, {bool pending = true}) {
+      useTabletSize(tester);
+      return TestApp.create(
+        prefs: {
+          'language': 'en',
+          whatsNewSeenKey: '0.15.0',
+          if (pending) introductionPendingKey: true,
+        },
+      );
+    }
+
+    Future<void> next(WidgetTester tester) async {
+      await tester.tap(find.byKey(const Key('introduction-next')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a new installation starts with the welcome pages, once', (
+      tester,
+    ) async {
+      final app = await create(tester);
+      await tester.pumpWidget(app.build());
+      await tester.pumpAndSettle();
+      expect(intro, findsOneWidget);
+      expect(find.text('Welcome to setDING'), findsOneWidget);
+
+      // The instrument first, stored in the personal settings.
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Drums'));
+      await tester.pumpAndSettle();
+      final container = ProviderScope.containerOf(
+        tester.element(intro),
+        listen: false,
+      );
+      expect(container.read(settingsProvider).instrument, 'drums');
+
+      for (final page in ['join', 'sets', 'editor', 'live']) {
+        await next(tester);
+        expect(
+          find.byKey(Key('introduction-page-$page')),
+          findsOneWidget,
+          reason: page,
+        );
+      }
+      expect(find.byKey(const Key('introduction-skip')), findsNothing);
+      await tester.tap(find.byKey(const Key('introduction-done')));
+      await tester.pumpAndSettle();
+      expect(intro, findsNothing);
+      expect(container.read(homeTabProvider), HomeTab.overview);
+
+      // The next start goes straight to the overview.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(app.build());
+      await tester.pumpAndSettle();
+      expect(intro, findsNothing);
+      await app.dispose(tester);
+    });
+
+    testWidgets('skip closes it for good', (tester) async {
+      final app = await create(tester);
+      await tester.pumpWidget(app.build());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('introduction-skip')));
+      await tester.pumpAndSettle();
+      expect(intro, findsNothing);
+      expect(app.prefs.getBool(introductionPendingKey), isNull);
+      await app.dispose(tester);
+    });
+
+    testWidgets('not after an update', (tester) async {
+      final app = await create(tester, pending: false);
+      await tester.pumpWidget(app.build());
+      await tester.pumpAndSettle();
+      expect(intro, findsNothing);
+      await app.dispose(tester);
+    });
+
+    testWidgets('no page about joining a band on web', (tester) async {
+      final app = await create(tester);
+      await tester.pumpWidget(app.build(home: const IntroductionScreen()));
+      await tester.pumpAndSettle();
+      await next(tester);
+      expect(find.byKey(const Key('introduction-page-join')), findsOneWidget);
+      await app.dispose(tester);
+
+      // Only the page list differs on web: the web client itself needs a
+      // signed-in band member.
+      final web = await create(tester);
+      await tester.pumpWidget(
+        web.build(
+          home: ProviderScope(
+            overrides: [webClientProvider.overrideWithValue(true)],
+            child: const IntroductionScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await next(tester);
+      expect(find.byKey(const Key('introduction-page-join')), findsNothing);
+      expect(find.byKey(const Key('introduction-page-sets')), findsOneWidget);
+      await web.dispose(tester);
+    });
+
+    testWidgets('the settings show it again, with the hints', (tester) async {
+      final app = await create(tester, pending: false);
+      await app.prefs.setBool(firstVisitHintKey(FirstVisitHint.live), true);
+      await tester.pumpWidget(app.build());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Settings').last);
+      await tester.pumpAndSettle();
+      await tapSettingsCategory(tester, 'about');
+      await tester.ensureVisible(
+        find.byKey(const Key('settings-introduction')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('settings-introduction')));
+      await tester.pumpAndSettle();
+      expect(intro, findsOneWidget);
+      expect(app.prefs.getBool(firstVisitHintKey(FirstVisitHint.live)), false);
+      await app.dispose(tester);
+    });
+  });
+
+  group('first-visit hints', () {
+    testWidgets('live mode explains turning pages once', (tester) async {
+      final app = await TestApp.create(prefs: {'language': 'en'});
+      await markIntroductionPending(app.prefs);
+      final song = await tester.runAsync(() async {
+        final id = await app.songs.createSong(source: '{title: One}\n[C]la');
+        return app.songs.getSong(id);
+      });
+      Future<void> open() async {
+        await tester.pumpWidget(
+          app.build(home: LiveScreen(items: [LiveItem.song(song!)])),
+        );
+        await tester.pump();
+        await tester.pump();
+      }
+
+      await open();
+      expect(find.byKey(const Key('first-visit-hint-live')), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await open();
+      expect(find.byKey(const Key('first-visit-hint-live')), findsNothing);
+      await app.dispose(tester);
+    });
+
+    testWidgets('the editor explains ChordPro once', (tester) async {
+      final app = await TestApp.create(prefs: {'language': 'en'});
+      await markIntroductionPending(app.prefs);
+      Future<void> open() async {
+        await tester.pumpWidget(
+          app.build(
+            home: const SongEditorScreen(initialSource: '{title: Song}\nla'),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+      }
+
+      await open();
+      expect(find.byKey(const Key('first-visit-hint-editor')), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await open();
+      expect(find.byKey(const Key('first-visit-hint-editor')), findsNothing);
+      await app.dispose(tester);
+    });
+
+    testWidgets('nothing on an installation from before', (tester) async {
+      final app = await TestApp.create(prefs: {'language': 'en'});
+      await tester.pumpWidget(
+        app.build(
+          home: const SongEditorScreen(initialSource: '{title: Song}\nla'),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(const Key('first-visit-hint-editor')), findsNothing);
+      await app.dispose(tester);
+    });
+  });
+}

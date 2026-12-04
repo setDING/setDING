@@ -7192,4 +7192,63 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get webLinkHintWebsite => 'En savoir plus sur setding.app';
+
+  @override
+  String get introductionWelcomeTitle => 'Bienvenue dans setDING';
+
+  @override
+  String get introductionWelcomeBody =>
+      'Choisis d\'abord ton instrument : setDING t\'affiche les accords, les diagrammes et les parties correspondants. Tu peux le changer à tout moment dans les réglages.';
+
+  @override
+  String get introductionJoinTitle => 'Rejoindre ton groupe';
+
+  @override
+  String get introductionJoinBody =>
+      'Le leader de ton groupe ou un admin t\'envoie un lien d\'invitation ou un code QR. Ouvre-le pour rejoindre le groupe et recevoir ses chants et ses sets. Sans groupe, ta propre bibliothèque fonctionne aussi toute seule.';
+
+  @override
+  String get introductionSetsTitle => 'Des sets pour le concert';
+
+  @override
+  String get introductionSetsBody =>
+      'Sous « Sets », tu trouves les setlists de ton groupe, dans l\'ordre où vous les jouez. Ouvre un set pour voir ses chants.';
+
+  @override
+  String get introductionEditorTitle => 'Écrire et modifier des chants';
+
+  @override
+  String get introductionEditorBody =>
+      'Les chants s\'écrivent en ChordPro : les accords entre crochets, directement dans les paroles. Ouvre un chant et touche le crayon pour le modifier ; l\'aperçu montre le résultat.';
+
+  @override
+  String get introductionLiveTitle => 'En live sur scène';
+
+  @override
+  String get introductionLiveBody =>
+      'Touche « Live » dans un set ou un chant. Tourne les pages en touchant le tiers droit ou gauche, en balayant ou avec une pédale.';
+
+  @override
+  String get introductionSkip => 'Passer';
+
+  @override
+  String get introductionNext => 'Suivant';
+
+  @override
+  String get introductionDone => 'C\'est parti';
+
+  @override
+  String get introductionShow => 'Afficher l\'introduction';
+
+  @override
+  String get introductionShowHint =>
+      'Les pages d\'accueil et les astuces pour le mode live et l\'éditeur';
+
+  @override
+  String get introductionLiveHint =>
+      'Tourner les pages : touche le tiers droit ou gauche, balaie ou utilise une pédale. Le milieu affiche la barre de commandes, Échap quitte le mode live.';
+
+  @override
+  String get introductionEditorHint =>
+      'Les accords vont entre crochets directement dans les paroles, p. ex. [G]Amazing. Les menus d\'insertion aident pour les parties et les détails, l\'aperçu montre le chant.';
 }

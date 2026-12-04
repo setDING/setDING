@@ -23,6 +23,7 @@ import 'support/support_link.dart';
 import 'sync/auth_providers.dart';
 import 'sync/update_check.dart';
 import 'update/whats_new.dart';
+import 'ui/introduction/introduction.dart';
 import 'ui/widgets/logo.dart';
 import 'util/log.dart';
 
@@ -70,7 +71,11 @@ Future<void> main() async {
   final version = info.version;
   // A new installation has nothing new to tell (ADR-0041); before anything
   // else is stored on the device.
+  final newInstallation = prefs.getKeys().isEmpty;
   await recordFirstStart(prefs, version);
+  // The welcome pages and first-visit hints, on a new installation only
+  // (ADR-0076).
+  if (newInstallation) await markIntroductionPending(prefs);
   // The application menu entry follows a moved AppImage (#1006); in the
   // background, the app does not wait for it.
   unawaited(
