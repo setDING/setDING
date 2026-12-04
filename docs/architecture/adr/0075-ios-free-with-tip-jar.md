@@ -48,8 +48,9 @@ Forces:
   Program (15 % commission instead of 30 %) and declares trader status. Apple
   collects and remits VAT in most countries; income tax on the proceeds is the
   owner's own matter.
-- The website may point to other ways to support the project; the iOS app does
-  not link to them.
+- The website may point to other ways to support the project; the store apps
+  (App Store, Google Play) do not link to them. The builds outside the stores
+  do (decision log, 2026-12-04).
 
 ## Alternatives considered
 
@@ -104,6 +105,19 @@ Forces:
   right that leads to *Support setDING* (owner's wish, #1394): our own link
   and cup icon, not Ko-fi's widget, which would load Ko-fi's script on every
   visit, and not Ko-fi's logo, a trademark without an MIT-compatible licence.
+
+- 2026-12-04: The builds **outside the stores** link to *Support setDING*
+  (owner decision, #1394): the release builds from GitHub (Linux, APK,
+  Windows, macOS) with `--dart-define=SETDING_SUPPORT_LINK=true`, and the
+  web client, which no store distributes. The Google Play bundle and the
+  iOS build never set the flag (`tool/test_release_support_link.py`), and
+  the app ignores it on iOS and in installs from Google Play
+  (`app/lib/support/support_link.dart`). They show the entry *Support
+  setDING* in *Storage & info → Help & info* and, once, a hint at a start
+  (a snackbar with the action *Support*) after at least ten starts and
+  fourteen days since the first one, only while the main navigation is on
+  top, never in live mode. The pages the store apps open still do not link
+  to the support page.
 
 ## Open points
 

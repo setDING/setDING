@@ -19,6 +19,7 @@ import 'data/trash.dart';
 import 'platform/app_menu_entry.dart';
 import 'platform/install_source.dart';
 import 'settings/settings.dart';
+import 'support/support_link.dart';
 import 'sync/auth_providers.dart';
 import 'sync/update_check.dart';
 import 'update/whats_new.dart';
@@ -107,6 +108,14 @@ Future<void> main() async {
   final userSettings = await UserSettingsStore.open(db, prefs);
 
   final fromGooglePlay = await detectGooglePlayInstall();
+  // The support link only outside the stores (ADR-0075).
+  final supportLink = supportLinkEnabledFor(
+    web: kIsWeb,
+    buildFlag: supportLinkBuildFlag,
+    platform: defaultTargetPlatform,
+    googlePlay: fromGooglePlay,
+  );
+  if (supportLink) await countSupportStart(prefs, DateTime.now());
   await SplashScreen.waitForMinimum(splash);
   runApp(
     ProviderScope(
@@ -129,6 +138,7 @@ Future<void> main() async {
         ),
         // Play installs update in Google Play (ADR-0067).
         installedFromGooglePlayProvider.overrideWithValue(fromGooglePlay),
+        supportLinkEnabledProvider.overrideWithValue(supportLink),
       ],
       child: const SetdingApp(),
     ),

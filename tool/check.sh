@@ -72,6 +72,8 @@ job_tools() {
   python3 -m unittest -q test_release_gate
   # Every action of the workflows resolves (#1311).
   python3 -m unittest -q test_check_actions
+  # Only the GitHub builds link to the support page (ADR-0075).
+  python3 -m unittest -q test_release_support_link
   # Servers of the web and e2e tests start again on a taken port (#1321).
   python3 -m unittest -q test_start_server
   # Builds never write the committed translations (#1329).

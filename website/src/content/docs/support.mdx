@@ -4,6 +4,8 @@ description: setDING ist gratis und Open Source. Wenn du magst, hilft ein Trinkg
 ---
 
 import { LinkButton } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import inApp from '../../../../docs/screenshots/settings_support_de.png';
 
 setDING ist **gratis** und bleibt es, auf jedem Gerät, ohne Werbung und ohne
 Tracking. Der Quellcode steht unter der MIT-Lizenz auf
@@ -28,8 +30,18 @@ frei; es hilft, die laufenden Kosten zu decken:
   erhält keine Zahlungsdaten, sondern nur, was Ko-fi zeigt: den Betrag und,
   wenn du sie angibst, deinen Namen und deine Nachricht (siehe
   [Datenschutz](/privacy/#trinkgeld-über-ko-fi)).
-- In der App selbst gibt es keinen Link dazu: Die App-Stores erlauben ihn
-  nicht.
+
+## In der App
+
+Die Apps aus dem App Store und aus Google Play verweisen nicht hierher: Die
+App-Stores erlauben keinen Link zu einer Zahlung ausserhalb ihrer eigenen
+Käufe. In den Versionen von GitHub (Windows, macOS, Linux, Android als APK)
+und im Web-Client findest du unter **Einstellungen → Speicher & Info → Hilfe
+& Info** den Eintrag **setDING unterstützen**. Wenn du setDING schon eine Weile
+nutzt (frühestens nach zwei Wochen und zehn Starts), weist die App einmal mit
+einem kurzen Hinweis darauf hin, danach nie wieder.
+
+<Image src={inApp} alt="Speicher & Info mit dem Eintrag «setDING unterstützen» unter «Hilfe & Info» und unten dem Hinweis «Gefällt dir setDING? Ein Trinkgeld hilft, es weiterzuentwickeln.» mit der Aktion «Unterstützen»" />
 
 ## Ohne Geld helfen
 

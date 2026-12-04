@@ -13,12 +13,17 @@ import 'package:setding/ui/bands/organization_screen.dart';
 import 'package:setding/platform/input_devices.dart';
 import 'package:setding/ui/live/page_turner.dart';
 import 'package:setding/ui/settings_screen.dart';
+import 'package:setding/support/support_link.dart';
 import 'package:setding/sync/auth_providers.dart';
 import 'package:setding/sync/sync_backend.dart';
 import 'package:setding/sync/update_check.dart';
 import 'package:setding/update/app_menu_entry.dart';
 import 'package:setding/update/app_update.dart';
 import 'package:setding/update/update_providers.dart';
+import 'package:setding/update/whats_new.dart';
+import 'package:setding/ui/home_tab.dart';
+import 'package:setding/app.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -456,6 +461,50 @@ void main() {
       expect(find.byKey(const Key('settings-category-docs')), findsOneWidget);
       expect(find.byKey(const Key('settings-docs')), findsOneWidget);
       await shot(tester, '${lang}_51_settings_help');
+      await app.dispose(tester);
+    });
+  }
+
+  // Support setDING (ADR-0075), outside the stores only: the entry under
+  // *Storage & info → Help* and the one-time hint at a start.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('settings support $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {
+          'language': lang,
+          'themeMode': dark ? 'dark' : 'light',
+          whatsNewSeenKey: '0.15.0',
+          'supportHint.firstStart': DateTime.now()
+              .subtract(supportHintMinAge + const Duration(days: 1))
+              .toIso8601String(),
+          'supportHint.starts': supportHintMinStarts,
+        },
+      );
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(
+            extra: [
+              clientVersionProvider.overrideWithValue('0.15.0'),
+              supportLinkEnabledProvider.overrideWithValue(true),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('support-hint')), findsOneWidget);
+      // The hint covers the navigation entry: switch the tab directly.
+      ProviderScope.containerOf(tester.element(find.byType(SetdingApp)))
+          .read(homeTabProvider.notifier)
+          .select(HomeTab.settings);
+      await tester.pumpAndSettle();
+      await tapSettingsCategory(tester, 'about');
+      final tile = find.byKey(const Key('settings-support'));
+      await tester.ensureVisible(tile);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('support-hint')), findsOneWidget);
+      await shot(tester, '${lang}_64_settings_support');
       await app.dispose(tester);
     });
   }

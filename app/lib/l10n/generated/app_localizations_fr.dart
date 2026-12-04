@@ -6149,6 +6149,20 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ouvrir la documentation de setDING sur setding.app (en anglais). L\'icône du livre en haut ouvre la page de la section ouverte.';
 
   @override
+  String get supportTitle => 'Soutenir setDING';
+
+  @override
+  String get supportHint =>
+      'setDING est gratuit. Un pourboire volontaire sur Ko-fi aide à couvrir ses frais.';
+
+  @override
+  String get supportHintMessage =>
+      'Tu aimes setDING ? Un pourboire aide à le faire avancer.';
+
+  @override
+  String get supportHintAction => 'Soutenir';
+
+  @override
   String get overviewReadiness => 'Prêt à jouer';
 
   @override
