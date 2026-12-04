@@ -1571,6 +1571,8 @@
   "readinessPageTurnerDetail": "Vira: {mode} · prime aqui o pedal para o testar",
   "readinessBackupNoFolder": "Cópia automática: nenhuma pasta escolhida",
   "readinessBackupFailed": "A cópia automática falhou",
+  "sequenceGuessHint": "Sugerida a partir das partes da música:",
+  "sequenceGuessUse": "Usar esta sequência",
   "keyGuessHint": "Sugerido a partir dos acordes:",
   "keyGuessUse": "Usar {key} como tom",
   "attentionNoKey": "Sem tom",

@@ -152,6 +152,43 @@ void main() {
     });
   }
 
+  // A sequence suggested from the song's parts in the song details (#1445).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('sequence suggestion $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      const source =
+          '{title: Amazing Grace}\n{key: G}\n\n'
+          '{start_of_verse: label="Intro"}\n[G] [C] [G] [D]\n{end_of_verse}\n\n'
+          '{start_of_verse}\nA[G]mazing [G7]grace, how [C]sweet the [G]sound\n'
+          '{end_of_verse}\n\n'
+          '{start_of_chorus}\nThat [G]saved a [Em]wretch like [D]me\n'
+          '{end_of_chorus}\n\n'
+          '{start_of_verse}\nI [G]once was [G7]lost, but [C]now am [G]found\n'
+          '{end_of_verse}\n\n'
+          '{chorus}\n\n'
+          '{start_of_bridge}\nWas [Em]blind but [D]now I [G]see\n'
+          '{end_of_bridge}\n\n'
+          '{chorus}\n{chorus}\n';
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: SongEditorScreen(initialSource: source)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.text(lang == 'de' ? 'Songdetails' : 'Song details'),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('songDetail-sequenceGuess')), findsOne);
+      await shot(tester, '${lang}_47c_song_details_sequence');
+      await app.dispose(tester);
+    });
+  }
+
   // The CCLI footer of SongSelect files (#785): the editor hint that
   // removes it and keeps its values as metadata.
   for (final (lang, dark) in [('de', false), ('en', true)]) {

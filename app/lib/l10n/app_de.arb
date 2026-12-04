@@ -3866,6 +3866,8 @@
   },
   "readinessBackupNoFolder": "Automatische Sicherung: kein Ordner gewählt",
   "readinessBackupFailed": "Automatische Sicherung fehlgeschlagen",
+  "sequenceGuessHint": "Aus den Teilen des Songs:",
+  "sequenceGuessUse": "Diesen Ablauf übernehmen",
   "keyGuessHint": "Aus den Akkorden erraten:",
   "keyGuessUse": "{key} als Tonart nehmen",
   "@keyGuessUse": {

@@ -6248,6 +6248,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get readinessBackupFailed => 'Backup automatico non riuscito';
 
   @override
+  String get sequenceGuessHint => 'Suggerita dalle parti del brano:';
+
+  @override
+  String get sequenceGuessUse => 'Usa questa sequenza';
+
+  @override
   String get keyGuessHint => 'Suggerita dagli accordi:';
 
   @override

@@ -3276,6 +3276,8 @@
   "readinessPageTurnerDetail": "Turns: {mode} · press the pedal here to test it",
   "readinessBackupNoFolder": "Automatic backup: no folder chosen",
   "readinessBackupFailed": "Automatic backup failed",
+  "sequenceGuessHint": "Suggested from the song's parts:",
+  "sequenceGuessUse": "Use this sequence",
   "keyGuessHint": "Suggested from the chords:",
   "keyGuessUse": "Use {key} as the key",
   "@keyGuessUse": {

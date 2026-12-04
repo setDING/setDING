@@ -18,6 +18,7 @@ import editorGridRows from '../../../../../docs/screenshots/editor_grid_rows_de.
 import editorAutoClose from '../../../../../docs/screenshots/editor_auto_close_de.png';
 import editorChorusLabels from '../../../../../docs/screenshots/editor_chorus_labels_de.png';
 import songDetailsKey from '../../../../../docs/screenshots/song_details_key_de.png';
+import songDetailsSequence from '../../../../../docs/screenshots/song_details_sequence_de.png';
 import editorInvalidKey from '../../../../../docs/screenshots/editor_invalid_key_de.png';
 import editorPreviewKey from '../../../../../docs/screenshots/editor_preview_key_de.png';
 
@@ -89,6 +90,15 @@ ins Feld Tonart; geschrieben wird erst mit **OK**. Ohne Tonart zeigt der Song ke
 Nashville-Zahlen und keine Stufen.
 
 <Image src={songDetailsKey} alt="Die Songdetails ohne Tonart und der Vorschlag G aus den Akkorden unter dem Feld Tonart" />
+
+Hat der Song noch keinen Songablauf, schlägt das Formular unter dem Feld
+**Songablauf** einen aus den Teilen des Songs vor: alle Abschnitte in der
+Reihenfolge des Textes, ein `{chorus}` als weiterer Refrain, derselbe Teil zweimal
+hintereinander als Wiederholung (`C x2`). **Diesen Ablauf übernehmen** setzt ihn ins
+Feld, wo er sich wie jeder Ablauf anpassen lässt; in den Song geschrieben wird er
+erst mit **OK**. Beim Importieren oder Speichern entsteht nie von selbst ein Ablauf.
+
+<Image src={songDetailsSequence} alt="Die Songdetails ohne Songablauf und der Vorschlag Intro, V1, C, V2, C, B, C x2 unter dem Feld Songablauf" />
 
 Beim Tippen schlägt der Editor passende Akkorde und Direktiven vor.
 Akkorde erscheinen alphabetisch sortiert, nach einem getippten `[` und nach

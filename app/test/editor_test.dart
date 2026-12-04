@@ -494,6 +494,74 @@ void main() {
     },
   );
 
+  testWidgets('song details suggest a sequence from the parts (#1445)', (
+    tester,
+  ) async {
+    const source =
+        '{title: T}\n{sov}\na\n{eov}\n{soc}\nc\n{eoc}\n'
+        '{sov}\nb\n{eov}\n{chorus}';
+    final (app, field) = await pumpEditor(tester, source);
+    await tester.tap(find.text('Song details'));
+    await tester.pumpAndSettle();
+    final suggestion = find.byKey(const ValueKey('songDetail-sequenceGuess'));
+    expect(suggestion, findsOneWidget);
+    expect(find.text("Suggested from the song's parts:"), findsOneWidget);
+    // Shown, not written: Cancel leaves the source as it is.
+    await tester.tap(
+      find.byKey(const ValueKey('songDetail-sequenceGuess-use')),
+    );
+    await tester.pumpAndSettle();
+    expect(suggestion, findsNothing);
+    final sequence = find.byKey(const ValueKey('songDetail-x_sequence'));
+    expect(
+      find.descendant(of: sequence, matching: find.byType(SongSequenceView)),
+      findsOneWidget,
+    );
+    expect(field.controller!.text, source);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(field.controller!.text, source);
+
+    // Picked and confirmed, it becomes the song's sequence.
+    await tester.tap(find.text('Song details'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('songDetail-sequenceGuess-use')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(
+      field.controller!.text,
+      source.replaceFirst(
+        '{title: T}\n',
+        '{title: T}\n{x_sequence: V1, C, V2, C}\n',
+      ),
+    );
+    await app.dispose(tester);
+  });
+
+  testWidgets(
+    'song details suggest no sequence when there is one or too few parts',
+    (tester) async {
+      for (final source in [
+        '{title: T}\n{x_sequence: C}\n{sov}\na\n{eov}\n{soc}\nc\n{eoc}',
+        '{title: T}\n{sov}\na\n{eov}',
+      ]) {
+        final (app, _) = await pumpEditor(tester, source);
+        await tester.tap(find.text('Song details'));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('songDetail-sequenceGuess')),
+          findsNothing,
+        );
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        await app.dispose(tester);
+      }
+    },
+  );
+
   testWidgets('song details edit the sequence in the dialog of the sets', (
     tester,
   ) async {

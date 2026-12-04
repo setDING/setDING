@@ -18,6 +18,7 @@ import editorGridRows from '../../../../../../docs/screenshots/editor_grid_rows.
 import editorAutoClose from '../../../../../../docs/screenshots/editor_auto_close.png';
 import editorChorusLabels from '../../../../../../docs/screenshots/editor_chorus_labels.png';
 import songDetailsKey from '../../../../../../docs/screenshots/song_details_key.png';
+import songDetailsSequence from '../../../../../../docs/screenshots/song_details_sequence.png';
 import editorInvalidKey from '../../../../../../docs/screenshots/editor_invalid_key.png';
 import editorPreviewKey from '../../../../../../docs/screenshots/editor_preview_key.png';
 
@@ -83,6 +84,15 @@ on a suggestion puts it in the key field; nothing is written until you tap **OK*
 Without a key, the song cannot show Nashville numbers or numerals.
 
 <Image src={songDetailsKey} alt="The song details without a key and the suggestion G from the chords below the key field" />
+
+If the song has no sequence yet, the form suggests one from the song's parts below
+**Song sequence**: every section in the order of the text, a `{chorus}` as one more
+chorus, the same part twice in a row as a repetition (`C x2`). **Use this sequence**
+puts it in the field, where you can change it like any sequence; it is written to
+the song only when you tap **OK**. Importing or saving never adds a sequence on its
+own.
+
+<Image src={songDetailsSequence} alt="The song details without a sequence and the suggestion Intro, V1, C, V2, C, B, C x2 below the sequence field" />
 
 While you type, the editor suggests matching chords and directives. Chords are suggested in
 alphabetical order, after typing `[` and after **Insert chord**.

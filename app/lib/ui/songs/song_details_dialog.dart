@@ -95,9 +95,13 @@ class _SongDetailsDialogState extends State<_SongDetailsDialog> {
 
   /// The key suggested from the chords while the song has none (#919,
   /// ADR-0056); a person picks it, it is never written on its own.
-  late final cp.KeyGuess? _keyGuess = cp.guessKey(
-    cp.parseChordPro(widget.source),
-  );
+  late final cp.KeyGuess? _keyGuess = cp.guessKey(_song);
+
+  /// The sequence suggested from the song's parts while it has none
+  /// (#1445): shown under the field, written only when picked and confirmed.
+  late final String? _sequenceGuess = cp.suggestSequence(_song);
+
+  late final cp.Song _song = cp.parseChordPro(widget.source);
 
   /// Bumped when a suggested key is picked, so the key dropdown shows it.
   int _keyRevision = 0;
@@ -277,6 +281,11 @@ class _SongDetailsDialogState extends State<_SongDetailsDialog> {
                       : SongSequenceView(cp.parseSequence(sequence)),
                 ),
               ),
+              if (_sequenceGuess case final guess? when sequence.isEmpty)
+                _SequenceSuggestion(
+                  sequence: guess,
+                  onPick: () => setState(() => _values['x_sequence'] = guess),
+                ),
             ],
           ),
         ),
@@ -337,6 +346,50 @@ class _KeySuggestion extends StatelessWidget {
           ),
           chip(guess.key),
           if (guess.alternative case final alternative?) chip(alternative),
+        ],
+      ),
+    );
+  }
+}
+
+/// The sequence suggested from the song's parts (#1445), as a chip that
+/// fills the sequence field; like [_KeySuggestion], nothing is written
+/// before the dialog is confirmed.
+class _SequenceSuggestion extends StatelessWidget {
+  const _SequenceSuggestion({required this.sequence, required this.onPick});
+
+  final String sequence;
+  final VoidCallback onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Container(
+      // Left-aligned like the fields above, not centred in the column.
+      width: double.infinity,
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(
+        key: const ValueKey('songDetail-sequenceGuess'),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.sequenceGuessHint,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 4),
+          SongSequenceView(cp.parseSequence(sequence)),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              key: const ValueKey('songDetail-sequenceGuess-use'),
+              onPressed: onPick,
+              icon: const Icon(Icons.auto_fix_high, size: 18),
+              label: Text(l10n.sequenceGuessUse),
+            ),
+          ),
         ],
       ),
     );

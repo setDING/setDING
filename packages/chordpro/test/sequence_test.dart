@@ -138,6 +138,45 @@ void main() {
     });
   });
 
+  group('suggestSequence', () {
+    String? suggest(String source) => suggestSequence(parseChordPro(source));
+
+    test('parts in document order, a chorus recall plays the chorus', () {
+      expect(
+        suggest(
+          '{start_of_verse: Intro}\na\n{end_of_verse}\n'
+          '{sov}\na\n{eov}\n{soc}\nb\n{eoc}\n{sov}\nc\n{eov}\n'
+          '{chorus}\n{sob}\nd\n{eob}\n{chorus}\n'
+          '{start_of_outro}\na\n{end_of_outro}',
+        ),
+        'Intro, V1, C, V2, C, B, C, Outro',
+      );
+    });
+
+    test('the same part twice in a row becomes a repetition', () {
+      expect(
+        suggest('{sov}\na\n{eov}\n{soc}\nb\n{eoc}\n{chorus}\n{chorus}'),
+        'V, C x3',
+      );
+    });
+
+    test('unknown labels are kept, tabs and grids are left out', () {
+      expect(
+        suggest(
+          '{sov}\na\n{eov}\n{sot}\ne|--|\n{eot}\n'
+          '{start_of_verse: Coda}\na\n{end_of_verse}',
+        ),
+        'V, Coda',
+      );
+    });
+
+    test('no suggestion for fewer than two parts', () {
+      expect(suggest('[C]just lyrics'), isNull);
+      expect(suggest('{sov}\na\n{eov}'), isNull);
+      expect(suggest('{soc}\na\n{eoc}\n{chorus}'), isNull);
+    });
+  });
+
   group('filterBySequence', () {
     const source =
         '{c: Capo 2}\n'
