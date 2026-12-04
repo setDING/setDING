@@ -1,4 +1,18 @@
 {
+  "0.25.0": {
+    "de": [
+      "Exportiere Songs als Songblatt-PDF, so wie die Band sie spielt, und hänge die Songs an das PDF der Setliste an – mit Papierformat und QR-Code zum Set.",
+      "Ändere deinen Kapo direkt in der Leiste des Live-Modus.",
+      "Für Songs ohne Ablauf schlägt setDING einen aus ihren Teilen vor; der Editor zeigt eine Vorschau in einer anderen Tonart und übersetzt deutsche Teilbezeichnungen mit einem Tipp.",
+      "Neue Installationen begrüssen dich mit einer kurzen Einführung; «Einführung anzeigen» in den Einstellungen zeigt sie erneut."
+    ],
+    "en": [
+      "Export songs as a song sheet PDF, the way the band plays them, and attach the songs to the set list PDF – with paper size and a QR code to the set.",
+      "Change your capo right in the live mode control bar.",
+      "For songs without a sequence, setDING suggests one from their parts; the editor previews another key and translates German section labels with one tap.",
+      "New installations greet you with a short introduction; “Show introduction” in the settings shows it again."
+    ]
+  },
   "0.24.0": {
     "de": [
       "Projiziere die Liedtexte aus dem Live-Modus auf einen Beamer, einen Fernseher oder in OBS: «Liedtext projizieren» zeigt einen QR-Code, mit dem jeder Browser im gleichen Netz die Folien öffnet.",
