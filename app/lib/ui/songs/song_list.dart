@@ -101,6 +101,9 @@ class _SongSearchBarState extends State<SongSearchBar> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return SearchBar(
+      // The full width, so that it starts where the filters and the list
+      // start; the default caps it at 800 and centres it (#1468).
+      constraints: const BoxConstraints(minHeight: 56),
       controller: _search,
       focusNode: widget.focusNode,
       hintText: l10n.searchSongs,

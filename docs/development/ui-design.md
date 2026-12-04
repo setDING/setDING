@@ -142,6 +142,9 @@ the others are checked in review.
   *Danger zone* header in the error colour. Its actions are `OutlinedButton`s with
   the error colour as foreground. In the settings, `SettingsSection(danger: true)`
   draws the same tile.
+- **One left edge:** a search field above a list starts where the filters and the
+  list start; `SongSearchBar` takes the full width instead of the `SearchBar`
+  default, which caps it at 800 and centres it (#1468).
 - **Checkboxes lead their row**, in lists and in dialogs alike: the checkbox
   stands in front of its label, where the eye starts reading and every box lines
   up in one column, however long the labels (#881). A `CheckboxListTile` sets

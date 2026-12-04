@@ -117,6 +117,7 @@ above span all of them.
 - 2026-12-04: Leaving a band or an organization is in the danger zone too, next to
   deleting or closing it (#1465): the band and organization screens end with one
   `DangerZone` that holds both actions.
+- 2026-12-04: A search field above a list shares the list's left edge (#1468): the song search runs the full width, so search, filters and list start at the same x on wide screens.
 
 ## Open points
 
