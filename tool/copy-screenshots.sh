@@ -32,6 +32,7 @@ map=(
   invite_hint 13a_invite_hint
   invite 13_invite
   join_scan 13b_join_scan
+  join_scan_tablet 13c_join_scan_tablet
   invite_band_hint 14a_invite_band_hint
   band 14_band
   settings 15_settings
@@ -197,7 +198,7 @@ echo "Copied $copied screenshots to docs/screenshots"
 
 # The pictures of the welcome pages (ADR-0076) are bundled with the app; they
 # follow their screenshots (app/test/introduction_test.dart checks it).
-for name in join_scan set editor live set_phone editor_phone live_phone; do
+for name in join_scan join_scan_tablet set editor live set_phone editor_phone live_phone; do
   for f in "$name" "${name}_de"; do
     cp "$DST/$f.png" "$ROOT/app/assets/introduction/$f.png"
   done

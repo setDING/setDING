@@ -128,8 +128,12 @@ The introduction has two parts, both built with Flutter and
   the navigation-rail width (`navigationRailWidth`, phones and narrow
   windows) the set, editor and live pages show phone screenshots
   (`<name>_phone`, 420×900, rendered by the tour screenshot test), wider
-  screens the tablet ones; `join_scan` is a phone picture on every device.
+  screens the tablet ones; `join_scan` stays a phone picture on every device.
   Chosen by width, not by platform, because the layout follows the width.
+- 2026-12-04: The join page follows the layout too (#1455): wide screens
+  show `join_scan_tablet` (1280×800, rendered by the join screenshot test),
+  narrow ones `join_scan`; `introductionPictures` maps each page to its
+  (wide, phone) screenshot.
 
 ## Open points
 
