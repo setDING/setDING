@@ -286,6 +286,33 @@ void tourScreenshots(String lang, bool dark) {
     await tester.tap(find.byIcon(Icons.edit_note));
     await tester.pumpAndSettle();
     await shot(tester, '${lang}_10b_sequence_codes');
+
+    // The set, live mode and the editor on a phone: the pictures of the
+    // welcome pages on narrow screens (ADR-0076, #1453).
+    tester.view.physicalSize = const Size(420, 900);
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: UniqueKey(),
+        child: app.build(home: SetScreen(setId: ids[1])),
+      ),
+    );
+    await shot(tester, '${lang}_2d_set_phone');
+    await app.prefs.setString('diagrams', 'bottom');
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: UniqueKey(),
+        child: app.build(home: LiveScreen(items: items)),
+      ),
+    );
+    await shot(tester, '${lang}_7b_live_phone');
+    await app.prefs.setString('diagrams', 'off');
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: UniqueKey(),
+        child: app.build(home: SongEditorScreen(initialSource: demoSongSource)),
+      ),
+    );
+    await shot(tester, '${lang}_9d_editor_phone');
     await app.dispose(tester);
   });
 }

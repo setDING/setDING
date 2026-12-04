@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../platform/web_client.dart' show webClientProvider;
 import '../../settings/settings_providers.dart' show settingsProvider;
+import '../home_tab.dart' show navigationRailWidth;
 import '../routes.dart';
 import '../settings/instrument_tiles.dart' show InstrumentTile;
 import '../widgets/page_width.dart';
@@ -13,10 +14,24 @@ import '../widgets/page_width.dart';
 /// (`docs/screenshots/`), copied by `tool/copy-screenshots.sh`.
 const introductionPictures = ['join_scan', 'set', 'editor', 'live'];
 
+/// The pictures that also exist as a phone screenshot (`<name>_phone`), shown
+/// on narrow screens (#1453); `join_scan` is a phone screenshot already.
+const introductionPhonePictures = {'set', 'editor', 'live'};
+
 /// The asset of the picture [name] in [languageCode]: the German screenshots
-/// for German, the English ones for every other language.
-String introductionPicture(String name, String languageCode) =>
-    'assets/introduction/$name${languageCode == 'de' ? '_de' : ''}.png';
+/// for German, the English ones for every other language. On a [phone]
+/// (narrower than the navigation rail), the phone screenshot if there is one,
+/// so the picture shows the layout of the device.
+String introductionPicture(
+  String name,
+  String languageCode, {
+  bool phone = false,
+}) {
+  final variant = phone && introductionPhonePictures.contains(name)
+      ? '${name}_phone'
+      : name;
+  return 'assets/introduction/$variant${languageCode == 'de' ? '_de' : ''}.png';
+}
 
 /// One welcome page.
 typedef _Page = ({
@@ -195,6 +210,8 @@ class _IntroductionPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // The same width that switches between navigation bar and rail.
+    final phone = MediaQuery.sizeOf(context).width < navigationRailWidth;
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -218,7 +235,9 @@ class _IntroductionPage extends StatelessWidget {
             children: [
               Expanded(
                 flex: 3,
-                child: _Picture(asset: introductionPicture(picture, language)),
+                child: _Picture(
+                  asset: introductionPicture(picture, language, phone: phone),
+                ),
               ),
               const SizedBox(height: 24),
               Flexible(
