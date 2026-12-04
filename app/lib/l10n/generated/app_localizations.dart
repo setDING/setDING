@@ -1900,6 +1900,18 @@ abstract class AppLocalizations {
   /// **'Unten'**
   String get diagramsBottom;
 
+  /// No description provided for @diagramsShow.
+  ///
+  /// In de, this message translates to:
+  /// **'Griffdiagramme anzeigen'**
+  String get diagramsShow;
+
+  /// No description provided for @diagramsHide.
+  ///
+  /// In de, this message translates to:
+  /// **'Griffdiagramme ausblenden'**
+  String get diagramsHide;
+
   /// No description provided for @notSet.
   ///
   /// In de, this message translates to:

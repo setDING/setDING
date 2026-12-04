@@ -6484,6 +6484,20 @@ class $PersonalOverlaysTable extends PersonalOverlays
       'CHECK ("stacked_choruses" IN (0, 1))',
     ),
   );
+  static const VerificationMeta _diagramsMeta = const VerificationMeta(
+    'diagrams',
+  );
+  @override
+  late final GeneratedColumn<bool> diagrams = GeneratedColumn<bool>(
+    'diagrams',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("diagrams" IN (0, 1))',
+    ),
+  );
   @override
   late final GeneratedColumnWithTypeConverter<MidiProgram?, String> midi =
       GeneratedColumn<String>(
@@ -6551,6 +6565,7 @@ class $PersonalOverlaysTable extends PersonalOverlays
     hideAnnotations,
     verseChords,
     stackedChoruses,
+    diagrams,
     midi,
     midiPrograms,
     clickGrouping,
@@ -6637,6 +6652,12 @@ class $PersonalOverlaysTable extends PersonalOverlays
         ),
       );
     }
+    if (data.containsKey('diagrams')) {
+      context.handle(
+        _diagramsMeta,
+        diagrams.isAcceptableOrUnknown(data['diagrams']!, _diagramsMeta),
+      );
+    }
     if (data.containsKey('click_grouping')) {
       context.handle(
         _clickGroupingMeta,
@@ -6712,6 +6733,10 @@ class $PersonalOverlaysTable extends PersonalOverlays
       stackedChoruses: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}stacked_choruses'],
+      ),
+      diagrams: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}diagrams'],
       ),
       midi: $PersonalOverlaysTable.$convertermidi.fromSql(
         attachedDatabase.typeMapping.read(
@@ -6806,6 +6831,10 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
   /// null before).
   final bool? stackedChoruses;
 
+  /// Chord diagrams of this song shown or hidden (#1501, schema 48); null =
+  /// as the device setting and the song's `{diagrams}` say.
+  final bool? diagrams;
+
   /// Keyboard program sent in live mode (ADR-0039, schema 19); null =
   /// none, the keyboard keeps its program.
   final MidiProgram? midi;
@@ -6839,6 +6868,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
     required this.hideAnnotations,
     this.verseChords,
     this.stackedChoruses,
+    this.diagrams,
     this.midi,
     this.midiPrograms,
     this.clickGrouping,
@@ -6875,6 +6905,9 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
     }
     if (!nullToAbsent || stackedChoruses != null) {
       map['stacked_choruses'] = Variable<bool>(stackedChoruses);
+    }
+    if (!nullToAbsent || diagrams != null) {
+      map['diagrams'] = Variable<bool>(diagrams);
     }
     if (!nullToAbsent || midi != null) {
       map['midi'] = Variable<String>(
@@ -6926,6 +6959,9 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
       stackedChoruses: stackedChoruses == null && nullToAbsent
           ? const Value.absent()
           : Value(stackedChoruses),
+      diagrams: diagrams == null && nullToAbsent
+          ? const Value.absent()
+          : Value(diagrams),
       midi: midi == null && nullToAbsent ? const Value.absent() : Value(midi),
       midiPrograms: midiPrograms == null && nullToAbsent
           ? const Value.absent()
@@ -6962,6 +6998,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
         serializer.fromJson<String?>(json['verseChords']),
       ),
       stackedChoruses: serializer.fromJson<bool?>(json['stackedChoruses']),
+      diagrams: serializer.fromJson<bool?>(json['diagrams']),
       midi: serializer.fromJson<MidiProgram?>(json['midi']),
       midiPrograms: serializer.fromJson<MidiPrograms?>(json['midiPrograms']),
       clickGrouping: serializer.fromJson<String?>(json['clickGrouping']),
@@ -6990,6 +7027,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
         $PersonalOverlaysTable.$converterverseChordsn.toJson(verseChords),
       ),
       'stackedChoruses': serializer.toJson<bool?>(stackedChoruses),
+      'diagrams': serializer.toJson<bool?>(diagrams),
       'midi': serializer.toJson<MidiProgram?>(midi),
       'midiPrograms': serializer.toJson<MidiPrograms?>(midiPrograms),
       'clickGrouping': serializer.toJson<String?>(clickGrouping),
@@ -7015,6 +7053,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
     bool? hideAnnotations,
     Value<VerseChords?> verseChords = const Value.absent(),
     Value<bool?> stackedChoruses = const Value.absent(),
+    Value<bool?> diagrams = const Value.absent(),
     Value<MidiProgram?> midi = const Value.absent(),
     Value<MidiPrograms?> midiPrograms = const Value.absent(),
     Value<String?> clickGrouping = const Value.absent(),
@@ -7035,6 +7074,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
     stackedChoruses: stackedChoruses.present
         ? stackedChoruses.value
         : this.stackedChoruses,
+    diagrams: diagrams.present ? diagrams.value : this.diagrams,
     midi: midi.present ? midi.value : this.midi,
     midiPrograms: midiPrograms.present ? midiPrograms.value : this.midiPrograms,
     clickGrouping: clickGrouping.present
@@ -7065,6 +7105,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
       stackedChoruses: data.stackedChoruses.present
           ? data.stackedChoruses.value
           : this.stackedChoruses,
+      diagrams: data.diagrams.present ? data.diagrams.value : this.diagrams,
       midi: data.midi.present ? data.midi.value : this.midi,
       midiPrograms: data.midiPrograms.present
           ? data.midiPrograms.value
@@ -7094,6 +7135,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
           ..write('hideAnnotations: $hideAnnotations, ')
           ..write('verseChords: $verseChords, ')
           ..write('stackedChoruses: $stackedChoruses, ')
+          ..write('diagrams: $diagrams, ')
           ..write('midi: $midi, ')
           ..write('midiPrograms: $midiPrograms, ')
           ..write('clickGrouping: $clickGrouping, ')
@@ -7117,6 +7159,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
     hideAnnotations,
     verseChords,
     stackedChoruses,
+    diagrams,
     midi,
     midiPrograms,
     clickGrouping,
@@ -7139,6 +7182,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
           other.hideAnnotations == this.hideAnnotations &&
           other.verseChords == this.verseChords &&
           other.stackedChoruses == this.stackedChoruses &&
+          other.diagrams == this.diagrams &&
           other.midi == this.midi &&
           other.midiPrograms == this.midiPrograms &&
           other.clickGrouping == this.clickGrouping &&
@@ -7159,6 +7203,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
   final Value<bool> hideAnnotations;
   final Value<VerseChords?> verseChords;
   final Value<bool?> stackedChoruses;
+  final Value<bool?> diagrams;
   final Value<MidiProgram?> midi;
   final Value<MidiPrograms?> midiPrograms;
   final Value<String?> clickGrouping;
@@ -7178,6 +7223,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
     this.hideAnnotations = const Value.absent(),
     this.verseChords = const Value.absent(),
     this.stackedChoruses = const Value.absent(),
+    this.diagrams = const Value.absent(),
     this.midi = const Value.absent(),
     this.midiPrograms = const Value.absent(),
     this.clickGrouping = const Value.absent(),
@@ -7198,6 +7244,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
     this.hideAnnotations = const Value.absent(),
     this.verseChords = const Value.absent(),
     this.stackedChoruses = const Value.absent(),
+    this.diagrams = const Value.absent(),
     this.midi = const Value.absent(),
     this.midiPrograms = const Value.absent(),
     this.clickGrouping = const Value.absent(),
@@ -7218,6 +7265,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
     Expression<bool>? hideAnnotations,
     Expression<String>? verseChords,
     Expression<bool>? stackedChoruses,
+    Expression<bool>? diagrams,
     Expression<String>? midi,
     Expression<String>? midiPrograms,
     Expression<String>? clickGrouping,
@@ -7238,6 +7286,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
       if (hideAnnotations != null) 'hide_annotations': hideAnnotations,
       if (verseChords != null) 'verse_chords': verseChords,
       if (stackedChoruses != null) 'stacked_choruses': stackedChoruses,
+      if (diagrams != null) 'diagrams': diagrams,
       if (midi != null) 'midi': midi,
       if (midiPrograms != null) 'midi_programs': midiPrograms,
       if (clickGrouping != null) 'click_grouping': clickGrouping,
@@ -7260,6 +7309,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
     Value<bool>? hideAnnotations,
     Value<VerseChords?>? verseChords,
     Value<bool?>? stackedChoruses,
+    Value<bool?>? diagrams,
     Value<MidiProgram?>? midi,
     Value<MidiPrograms?>? midiPrograms,
     Value<String?>? clickGrouping,
@@ -7280,6 +7330,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
       hideAnnotations: hideAnnotations ?? this.hideAnnotations,
       verseChords: verseChords ?? this.verseChords,
       stackedChoruses: stackedChoruses ?? this.stackedChoruses,
+      diagrams: diagrams ?? this.diagrams,
       midi: midi ?? this.midi,
       midiPrograms: midiPrograms ?? this.midiPrograms,
       clickGrouping: clickGrouping ?? this.clickGrouping,
@@ -7332,6 +7383,9 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
     if (stackedChoruses.present) {
       map['stacked_choruses'] = Variable<bool>(stackedChoruses.value);
     }
+    if (diagrams.present) {
+      map['diagrams'] = Variable<bool>(diagrams.value);
+    }
     if (midi.present) {
       map['midi'] = Variable<String>(
         $PersonalOverlaysTable.$convertermidi.toSql(midi.value),
@@ -7376,6 +7430,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
           ..write('hideAnnotations: $hideAnnotations, ')
           ..write('verseChords: $verseChords, ')
           ..write('stackedChoruses: $stackedChoruses, ')
+          ..write('diagrams: $diagrams, ')
           ..write('midi: $midi, ')
           ..write('midiPrograms: $midiPrograms, ')
           ..write('clickGrouping: $clickGrouping, ')
@@ -17269,6 +17324,7 @@ typedef $$PersonalOverlaysTableCreateCompanionBuilder =
       Value<bool> hideAnnotations,
       Value<VerseChords?> verseChords,
       Value<bool?> stackedChoruses,
+      Value<bool?> diagrams,
       Value<MidiProgram?> midi,
       Value<MidiPrograms?> midiPrograms,
       Value<String?> clickGrouping,
@@ -17290,6 +17346,7 @@ typedef $$PersonalOverlaysTableUpdateCompanionBuilder =
       Value<bool> hideAnnotations,
       Value<VerseChords?> verseChords,
       Value<bool?> stackedChoruses,
+      Value<bool?> diagrams,
       Value<MidiProgram?> midi,
       Value<MidiPrograms?> midiPrograms,
       Value<String?> clickGrouping,
@@ -17387,6 +17444,11 @@ class $$PersonalOverlaysTableFilterComposer
 
   ColumnFilters<bool> get stackedChoruses => $composableBuilder(
     column: $table.stackedChoruses,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get diagrams => $composableBuilder(
+    column: $table.diagrams,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -17506,6 +17568,11 @@ class $$PersonalOverlaysTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get diagrams => $composableBuilder(
+    column: $table.diagrams,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get midi => $composableBuilder(
     column: $table.midi,
     builder: (column) => ColumnOrderings(column),
@@ -17604,6 +17671,9 @@ class $$PersonalOverlaysTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get diagrams =>
+      $composableBuilder(column: $table.diagrams, builder: (column) => column);
+
   GeneratedColumnWithTypeConverter<MidiProgram?, String> get midi =>
       $composableBuilder(column: $table.midi, builder: (column) => column);
 
@@ -17693,6 +17763,7 @@ class $$PersonalOverlaysTableTableManager
                 Value<bool> hideAnnotations = const Value.absent(),
                 Value<VerseChords?> verseChords = const Value.absent(),
                 Value<bool?> stackedChoruses = const Value.absent(),
+                Value<bool?> diagrams = const Value.absent(),
                 Value<MidiProgram?> midi = const Value.absent(),
                 Value<MidiPrograms?> midiPrograms = const Value.absent(),
                 Value<String?> clickGrouping = const Value.absent(),
@@ -17712,6 +17783,7 @@ class $$PersonalOverlaysTableTableManager
                 hideAnnotations: hideAnnotations,
                 verseChords: verseChords,
                 stackedChoruses: stackedChoruses,
+                diagrams: diagrams,
                 midi: midi,
                 midiPrograms: midiPrograms,
                 clickGrouping: clickGrouping,
@@ -17733,6 +17805,7 @@ class $$PersonalOverlaysTableTableManager
                 Value<bool> hideAnnotations = const Value.absent(),
                 Value<VerseChords?> verseChords = const Value.absent(),
                 Value<bool?> stackedChoruses = const Value.absent(),
+                Value<bool?> diagrams = const Value.absent(),
                 Value<MidiProgram?> midi = const Value.absent(),
                 Value<MidiPrograms?> midiPrograms = const Value.absent(),
                 Value<String?> clickGrouping = const Value.absent(),
@@ -17752,6 +17825,7 @@ class $$PersonalOverlaysTableTableManager
                 hideAnnotations: hideAnnotations,
                 verseChords: verseChords,
                 stackedChoruses: stackedChoruses,
+                diagrams: diagrams,
                 midi: midi,
                 midiPrograms: midiPrograms,
                 clickGrouping: clickGrouping,

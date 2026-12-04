@@ -531,6 +531,8 @@
   "diagramsOff": "Aus",
   "diagramsTop": "Oben",
   "diagramsBottom": "Unten",
+  "diagramsShow": "Griffdiagramme anzeigen",
+  "diagramsHide": "Griffdiagramme ausblenden",
   "notSet": "Nicht festgelegt",
   "settingsLanguage": "Sprache",
   "languageSystem": "Systemsprache",

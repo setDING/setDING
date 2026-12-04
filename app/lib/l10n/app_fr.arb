@@ -299,6 +299,8 @@
   "diagramsOff": "Désactivés",
   "diagramsTop": "En haut",
   "diagramsBottom": "En bas",
+  "diagramsShow": "Afficher les diagrammes d'accords",
+  "diagramsHide": "Masquer les diagrammes d'accords",
   "notSet": "Non défini",
   "settingsLanguage": "Langue",
   "languageSystem": "Langue du système",

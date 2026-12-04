@@ -10,17 +10,52 @@ export '../../settings/display_options.dart'
 
 /// Combines the device setting with the song's `{diagrams}` directive,
 /// which wins (`off`, `on`, or a position; `right`/`below` are shown at
-/// the bottom on screen).
+/// the bottom on screen), and with the personal [choice] for the song
+/// (ADR-0006, #1501), which wins over both: false hides the diagrams, true
+/// shows them where the song or the setting puts them, or at the top when
+/// neither names a position.
 DiagramsPosition diagramsPosition(
   String? directive,
-  DiagramsPosition setting,
-) => switch (directive) {
-  'off' => DiagramsPosition.off,
-  'top' => DiagramsPosition.top,
-  'bottom' || 'right' || 'below' => DiagramsPosition.bottom,
-  'on' => setting == DiagramsPosition.off ? DiagramsPosition.bottom : setting,
-  _ => setting,
-};
+  DiagramsPosition setting, {
+  bool? choice,
+}) {
+  final written = switch (directive) {
+    'off' => DiagramsPosition.off,
+    'top' => DiagramsPosition.top,
+    'bottom' || 'right' || 'below' => DiagramsPosition.bottom,
+    'on' => setting == DiagramsPosition.off ? DiagramsPosition.bottom : setting,
+    _ => setting,
+  };
+  return switch (choice) {
+    null => written,
+    false => DiagramsPosition.off,
+    true when written != DiagramsPosition.off => written,
+    true when setting != DiagramsPosition.off => setting,
+    true => DiagramsPosition.top,
+  };
+}
+
+/// Whether [song] has chord diagrams to show for [instrument], or chord
+/// tones with [showTones]: only then showing and hiding them is offered
+/// (#1501).
+bool hasDiagrams(
+  Song song,
+  DiagramInstrument instrument, {
+  required bool showTones,
+}) => DiagramResolver(
+  song,
+  ChordFormatter.forSong(song),
+  instrument,
+  showTones: showTones,
+).allChords().isNotEmpty;
+
+/// The personal choice (ADR-0006, #1501) that shows the diagrams of a song
+/// when [shown], given what the song and the device show without a choice
+/// ([written]): choosing that is no choice.
+bool? diagramsChoice({
+  required bool shown,
+  required DiagramsPosition written,
+}) => shown == (written != DiagramsPosition.off) ? null : shown;
 
 /// Instrument family for chord diagrams (from the instrument setting).
 enum DiagramInstrument {

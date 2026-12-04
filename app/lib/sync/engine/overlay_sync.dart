@@ -51,6 +51,8 @@ class OverlaySync {
     if (o.stackedChoruses == false) 'stacked_choruses_chosen': true,
     'click_grouping': o.clickGrouping,
     'click_subdivision': o.clickSubdivision?.name,
+    // Null follows the setting of the device and the song (#1501).
+    'diagrams': o.diagrams,
   };
 
   /// How verses show their chords in the server overlay's [data]:
@@ -149,6 +151,11 @@ class OverlaySync {
                 hideAnnotations: Value(d['hide_annotations'] == true),
                 verseChords: Value(verseChordsOf(d)),
                 stackedChoruses: Value(stackedChorusesOf(d)),
+                // Anything but a boolean counts as no choice.
+                diagrams: Value(switch (d['diagrams']) {
+                  final bool on => on,
+                  _ => null,
+                }),
                 midi: Value(o.midi),
                 midiPrograms: Value(o.midiPrograms),
                 clickGrouping: Value(d['click_grouping'] as String?),

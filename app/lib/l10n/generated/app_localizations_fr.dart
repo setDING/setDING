@@ -1052,6 +1052,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diagramsBottom => 'En bas';
 
   @override
+  String get diagramsShow => 'Afficher les diagrammes d\'accords';
+
+  @override
+  String get diagramsHide => 'Masquer les diagrammes d\'accords';
+
+  @override
   String get notSet => 'Non défini';
 
   @override

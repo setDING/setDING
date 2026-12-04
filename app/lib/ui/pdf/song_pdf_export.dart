@@ -126,7 +126,11 @@ SongPdfSong songPdfSong(
     ),
     showTones: settings.chordTones,
   );
-  final diagrams = diagramsPosition(song.diagrams, settings.diagrams);
+  final diagrams = diagramsPosition(
+    song.diagrams,
+    settings.diagrams,
+    choice: adjustments.diagrams,
+  );
   final tempo = arrangement?.tempo ?? song.tempo;
   final copyright = [
     ?song.metaValue('copyright'),

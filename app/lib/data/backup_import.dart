@@ -735,6 +735,10 @@ SongOverlay _overlayFrom(
     false when o['stackedChorusesChosen'] == true => false,
     _ => null,
   }),
+  diagrams: Value(switch (o['diagrams']) {
+    final bool on => on,
+    _ => null,
+  }),
   midi: Value(MidiProgram.fromJson(o['midi'])),
   midiPrograms: Value(MidiPrograms.fromJson(o['midiPrograms'])),
   clickGrouping: Value(o['clickGrouping'] as String?),
