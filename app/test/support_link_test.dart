@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:setding/app.dart';
 import 'package:setding/support/support_link.dart';
 import 'package:setding/sync/auth_providers.dart';
+import 'package:setding/ui/theme.dart';
 import 'package:setding/update/whats_new.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -214,6 +215,11 @@ void main() {
       await tapSettingsCategory(tester, 'about');
       await tester.ensureVisible(tile);
       expect(find.text('Support setDING'), findsOneWidget);
+      // A red heart, so it is noticed (StatusColors.support).
+      final heart = tester.widget<Icon>(
+        find.descendant(of: tile, matching: find.byIcon(Icons.favorite)),
+      );
+      expect(heart.color, StatusColors.of(tester.element(tile)).support);
       await app.dispose(tester);
     });
   });

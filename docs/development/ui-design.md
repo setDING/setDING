@@ -38,7 +38,9 @@ the others are checked in review.
   and light/dark (branding.md, "Accent colours").
 - States the scheme has no role for use **`StatusColors.of(context)`**:
   `success` (e.g. "available offline") and `warning` (e.g. ChordPro problems, a
-  warning that is not an error).
+  warning that is not an error),
+  and `support`, the red of the heart of *Support setDING* (ADR-0075): the one
+  colour that only draws attention, used nowhere else.
 - **No named Material colours** (`Colors.green`, `Colors.amber.shade900`, …).
   `Colors.black`, `Colors.white` and `Colors.transparent` are fine.
 - Exceptions: the song renderer (`ui/render/`, ChordPro colours and the curated song

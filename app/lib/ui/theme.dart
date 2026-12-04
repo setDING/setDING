@@ -81,19 +81,29 @@ ColorScheme appColorScheme(
 /// surface in light and dark (docs/development/ui-design.md, "Colours").
 @immutable
 class StatusColors extends ThemeExtension<StatusColors> {
-  const StatusColors({required this.success, required this.warning});
+  const StatusColors({
+    required this.success,
+    required this.warning,
+    required this.support,
+  });
 
   static const light = StatusColors(
     success: Color(0xFF2E7D32),
     warning: Color(0xFFFF6F00),
+    support: Color(0xFFD32F2F),
   );
   static const dark = StatusColors(
     success: Color(0xFF81C784),
     warning: Color(0xFFFFCA28),
+    support: Color(0xFFEF5350),
   );
 
   final Color success;
   final Color warning;
+
+  /// The heart of *Support setDING* (ADR-0075), the one colour that only
+  /// draws attention (docs/development/ui-design.md, section 2).
+  final Color support;
 
   /// The status colours of the current theme.
   static StatusColors of(BuildContext context) {
@@ -103,10 +113,12 @@ class StatusColors extends ThemeExtension<StatusColors> {
   }
 
   @override
-  StatusColors copyWith({Color? success, Color? warning}) => StatusColors(
-    success: success ?? this.success,
-    warning: warning ?? this.warning,
-  );
+  StatusColors copyWith({Color? success, Color? warning, Color? support}) =>
+      StatusColors(
+        success: success ?? this.success,
+        warning: warning ?? this.warning,
+        support: support ?? this.support,
+      );
 
   @override
   StatusColors lerp(StatusColors? other, double t) => other == null
@@ -114,6 +126,7 @@ class StatusColors extends ThemeExtension<StatusColors> {
       : StatusColors(
           success: Color.lerp(success, other.success, t)!,
           warning: Color.lerp(warning, other.warning, t)!,
+          support: Color.lerp(support, other.support, t)!,
         );
 }
 

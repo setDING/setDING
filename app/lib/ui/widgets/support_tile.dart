@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../../support/support_link.dart';
+import '../theme.dart';
 
 /// Opens the page *Support setDING* in the browser, in the language of the
 /// app (ADR-0075).
@@ -20,7 +21,8 @@ class SupportTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return ListTile(
-      leading: const Icon(Icons.favorite_outline),
+      // Red, so it is noticed (ADR-0075).
+      leading: Icon(Icons.favorite, color: StatusColors.of(context).support),
       title: Text(l10n.supportTitle),
       subtitle: Text(l10n.supportHint),
       trailing: const Icon(Icons.open_in_new),
