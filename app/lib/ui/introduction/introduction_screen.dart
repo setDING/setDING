@@ -1,14 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../../platform/web_client.dart' show webClientProvider;
+import '../../settings/settings.dart' show sharedPreferencesProvider;
 import '../../settings/settings_providers.dart' show settingsProvider;
 import '../home_tab.dart' show navigationRailWidth;
 import '../routes.dart';
 import '../settings/instrument_tiles.dart' show InstrumentTile;
 import '../widgets/page_width.dart';
+import 'introduction.dart' show completeIntroduction;
 
 /// The pictures of the welcome pages, each as (wide, phone) screenshot of
 /// the website (`docs/screenshots/`), copied by `tool/copy-screenshots.sh`.
@@ -66,7 +70,13 @@ class _IntroductionScreenState extends ConsumerState<IntroductionScreen> {
     super.dispose();
   }
 
+  /// The pages are done once they are closed on purpose, not when they open
+  /// (#1457).
+  void _complete() =>
+      unawaited(completeIntroduction(ref.read(sharedPreferencesProvider)));
+
   void _close() {
+    _complete();
     if (context.canPop()) {
       context.pop();
     } else {
@@ -138,63 +148,69 @@ class _IntroductionScreenState extends ConsumerState<IntroductionScreen> {
     final pages = _pages(l10n);
     final last = _page >= pages.length - 1;
     final language = Localizations.localeOf(context).languageCode;
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: PageView(
-                controller: _controller,
-                onPageChanged: (i) => setState(() => _page = i),
-                children: [
-                  for (final page in pages)
-                    _IntroductionPage(
-                      key: Key('introduction-page-${page.name}'),
-                      page: page,
-                      language: language,
-                    ),
-                ],
-              ),
-            ),
-            PageWidth(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                child: Row(
+    // Esc and Back close the pages on purpose too (ADR-0049).
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) _complete();
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: PageView(
+                  controller: _controller,
+                  onPageChanged: (i) => setState(() => _page = i),
                   children: [
-                    Expanded(
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: last
-                            ? null
-                            : TextButton(
-                                key: const Key('introduction-skip'),
-                                onPressed: _close,
-                                child: Text(l10n.introductionSkip),
-                              ),
+                    for (final page in pages)
+                      _IntroductionPage(
+                        key: Key('introduction-page-${page.name}'),
+                        page: page,
+                        language: language,
                       ),
-                    ),
-                    _Dots(count: pages.length, current: _page),
-                    Expanded(
-                      child: Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: last
-                            ? FilledButton(
-                                key: const Key('introduction-done'),
-                                onPressed: _close,
-                                child: Text(l10n.introductionDone),
-                              )
-                            : FilledButton(
-                                key: const Key('introduction-next'),
-                                onPressed: _next,
-                                child: Text(l10n.introductionNext),
-                              ),
-                      ),
-                    ),
                   ],
                 ),
               ),
-            ),
-          ],
+              PageWidth(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: last
+                              ? null
+                              : TextButton(
+                                  key: const Key('introduction-skip'),
+                                  onPressed: _close,
+                                  child: Text(l10n.introductionSkip),
+                                ),
+                        ),
+                      ),
+                      _Dots(count: pages.length, current: _page),
+                      Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: last
+                              ? FilledButton(
+                                  key: const Key('introduction-done'),
+                                  onPressed: _close,
+                                  child: Text(l10n.introductionDone),
+                                )
+                              : FilledButton(
+                                  key: const Key('introduction-next'),
+                                  onPressed: _next,
+                                  child: Text(l10n.introductionNext),
+                                ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

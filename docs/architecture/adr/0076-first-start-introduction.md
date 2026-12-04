@@ -62,7 +62,9 @@ The introduction has two parts, both built with Flutter and
 - Each page has a picture taken from the screenshot tests of the website
   (`docs/screenshots/`, light and dark), a title and at most two sentences.
 - *Skip* on every page, *Next* / *Done*; Esc and Back close it (ADR-0049).
-  Skipped or finished, it is not shown again on this device.
+  Skipped or finished, it is not shown again on this device; interrupted
+  (the app closed or killed while it is open), it comes again at the next
+  start.
 - **When:** the app knows a new installation by its empty preferences before
   anything is stored (`recordFirstStart`, ADR-0041); only then does it mark
   the introduction as pending. Updated installations never see it. On web,
@@ -134,6 +136,9 @@ The introduction has two parts, both built with Flutter and
   show `join_scan_tablet` (1280×800, rendered by the join screenshot test),
   narrow ones `join_scan`; `introductionPictures` maps each page to its
   (wide, phone) screenshot.
+- 2026-12-04: The pending flag is removed when the welcome pages are closed
+  on purpose (*Done*, *Skip*, Esc, Back), no longer when they open (#1457):
+  an introduction interrupted by closing the app comes again.
 
 ## Open points
 
