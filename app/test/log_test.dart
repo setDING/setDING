@@ -93,6 +93,9 @@ void main() {
       scrollable: find.byType(Scrollable).last,
     );
     expect(find.text('Version 0.1.1 (3)'), findsOneWidget);
+    // Back up to the tile, wherever the version left it (#1444).
+    await tester.ensureVisible(find.byKey(const Key('copy-log')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('copy-log')));
     await tester.pumpAndSettle();
     expect(copied, startsWith('setDING 0.1.1 (3)\n'));
