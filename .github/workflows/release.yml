@@ -62,6 +62,11 @@ jobs:
       # true for a tag with a suffix (v1.3.0-beta.1, ADR-0069).
       prerelease: ${{ steps.version.outputs.prerelease }}
       # Extra flutter build arguments: the staging server for pre-releases.
+      # The builds published on GitHub (Linux, APK, Windows, macOS) add
+      # --dart-define=SETDING_SUPPORT_LINK=true: they link to the support page
+      # (ADR-0075). The Google Play bundle and the iOS build never do, since
+      # the stores forbid links to an outside payment
+      # (tool/test_release_support_link.py).
       defines: ${{ steps.version.outputs.defines }}
     steps:
       - name: Check out
@@ -110,7 +115,7 @@ jobs:
       # Same container build as locally (make release-linux, ADR-0019): baseline
       # glibc and the ISA check, independent of the runner's Ubuntu.
       - name: Build (Debian container)
-        run: make release-linux RELEASE_NAME=${{ needs.version.outputs.name }} BUILD_NUMBER=$GITHUB_RUN_NUMBER DART_DEFINES="${{ needs.version.outputs.defines }}"
+        run: make release-linux RELEASE_NAME=${{ needs.version.outputs.name }} BUILD_NUMBER=$GITHUB_RUN_NUMBER DART_DEFINES="${{ needs.version.outputs.defines }} --dart-define=SETDING_SUPPORT_LINK=true"
 
       - name: Upload
         uses: actions/upload-artifact@v7
@@ -188,7 +193,7 @@ jobs:
         run: |
           flutter config --no-analytics >/dev/null
           flutter build apk --release --target-platform android-arm64 \
-            --build-number "$GITHUB_RUN_NUMBER" ${{ needs.version.outputs.defines }} \
+            --build-number "$GITHUB_RUN_NUMBER" ${{ needs.version.outputs.defines }} --dart-define=SETDING_SUPPORT_LINK=true \
             --extra-gen-snapshot-options=--print-instructions-sizes-to="$PWD/build/instruction-sizes.json"
           cp build/app/outputs/flutter-apk/app-release.apk \
             "$GITHUB_WORKSPACE/${{ needs.version.outputs.name }}-android.apk"
@@ -290,7 +295,7 @@ jobs:
         shell: bash
         run: |
           flutter config --no-analytics >/dev/null
-          flutter build windows --release --build-number "$GITHUB_RUN_NUMBER" ${{ needs.version.outputs.defines }} \
+          flutter build windows --release --build-number "$GITHUB_RUN_NUMBER" ${{ needs.version.outputs.defines }} --dart-define=SETDING_SUPPORT_LINK=true \
             --extra-gen-snapshot-options=--print-instructions-sizes-to="$(cygpath -m "$PWD")/build/instruction-sizes.json"
 
       # Flutter apps need the Visual C++ runtime; ship its DLLs next to the
@@ -417,7 +422,7 @@ jobs:
         working-directory: app
         run: |
           flutter config --no-analytics >/dev/null
-          flutter build macos --release --build-number "$GITHUB_RUN_NUMBER" ${{ needs.version.outputs.defines }} \
+          flutter build macos --release --build-number "$GITHUB_RUN_NUMBER" ${{ needs.version.outputs.defines }} --dart-define=SETDING_SUPPORT_LINK=true \
             --extra-gen-snapshot-options=--print-instructions-sizes-to="$PWD/build/instruction-sizes.json"
 
       - name: Check signature

@@ -9384,6 +9384,30 @@ abstract class AppLocalizations {
   /// **'Die Dokumentation von setDING auf setding.app öffnen. Das Buch-Symbol oben öffnet die Seite zum gerade offenen Bereich.'**
   String get settingsDocsHint;
 
+  /// Entry in Storage & info that opens the support page of the website (tips on Ko-fi); only in builds outside the stores (ADR-0075).
+  ///
+  /// In de, this message translates to:
+  /// **'setDING unterstützen'**
+  String get supportTitle;
+
+  /// No description provided for @supportHint.
+  ///
+  /// In de, this message translates to:
+  /// **'setDING ist kostenlos. Ein freiwilliges Trinkgeld über Ko-fi hilft bei den Kosten.'**
+  String get supportHint;
+
+  /// One-time hint at a start, after the app has been used for a while; only in builds outside the stores (ADR-0075).
+  ///
+  /// In de, this message translates to:
+  /// **'Gefällt dir setDING? Ein Trinkgeld hilft, es weiterzuentwickeln.'**
+  String get supportHintMessage;
+
+  /// No description provided for @supportHintAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Unterstützen'**
+  String get supportHintAction;
+
   /// No description provided for @overviewReadiness.
   ///
   /// In de, this message translates to:

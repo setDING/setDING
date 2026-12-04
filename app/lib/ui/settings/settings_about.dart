@@ -6,6 +6,7 @@ import '../../data/backup_providers.dart';
 import '../../data/band_providers.dart';
 import '../../data/song_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../support/support_link.dart';
 import '../../platform/web_client.dart';
 import '../../sync/update_check.dart';
 import '../../update/app_menu_entry.dart';
@@ -19,6 +20,7 @@ import 'settings_layout.dart';
 import '../widgets/app_info.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/docs_link.dart';
+import '../widgets/support_tile.dart';
 
 /// Backup, automatic backup and this device; update, diagnostic log and
 /// version.
@@ -79,6 +81,9 @@ class SettingsAboutSections extends ConsumerWidget {
             trailing: const Icon(Icons.open_in_new),
             onTap: () => openDocsPage(context, DocsPage.overview),
           ),
+          // Tips outside the stores only (ADR-0075).
+          if (ref.watch(supportLinkEnabledProvider))
+            const SupportTile(key: Key('settings-support')),
           ListTile(
             key: const Key('copy-log'),
             leading: const Icon(Icons.bug_report_outlined),

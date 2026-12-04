@@ -4,6 +4,8 @@ description: setDING is free and open source. If you like, a tip on Ko-fi helps 
 ---
 
 import { LinkButton } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import inApp from '../../../../../docs/screenshots/settings_support.png';
 
 setDING is **free** and stays free, on every device, with no ads and no
 tracking. The source code is on [GitHub](https://github.com/setDING/setDING)
@@ -25,7 +27,18 @@ costs:
 - You pay on Ko-fi, by card or other means. setDING receives no payment
   details, only what Ko-fi shows: the amount and, if you give them, your name
   and your message (see [Privacy policy](/en/privacy/#tips-on-ko-fi)).
-- The app itself does not link here: the app stores do not allow it.
+
+## In the app
+
+The apps from the App Store and Google Play do not link here: the app stores
+do not allow a link to a payment outside their own purchases. In the versions
+from GitHub (Windows, macOS, Linux, Android as an APK) and in the web client,
+you find the entry **Support setDING** under **Settings → Storage & info →
+Help & info**. Once you have used setDING for a while (two weeks and ten
+starts at the earliest), the app points to it once with a short hint, and
+never again.
+
+<Image src={inApp} alt="Storage & info with the entry “Support setDING” under “Help & info” and, at the bottom, the hint “Enjoying setDING? A tip helps keep it going.” with the action “Support”" />
 
 ## Helping without money
 

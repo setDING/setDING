@@ -9,6 +9,7 @@ import '../sync/sync_backend.dart' show ClosedOrganization;
 import '../l10n/generated/app_localizations.dart';
 import '../platform/web_client.dart' show webClientProvider;
 import '../settings/settings.dart' show sharedPreferencesProvider;
+import '../support/support_link.dart';
 import '../sync/auth_providers.dart' show clientVersionProvider;
 import '../sync/sync_controller.dart';
 import '../sync/update_check.dart';
@@ -23,6 +24,7 @@ import 'songs/refused_uploads.dart' show listenForRefusedUploads;
 import 'widgets/app_update.dart';
 import 'widgets/dialogs.dart';
 import 'widgets/logo.dart';
+import 'widgets/support_tile.dart' show openSupportPage;
 import 'widgets/update_required_banner.dart';
 import 'widgets/whats_new_dialog.dart';
 
@@ -90,6 +92,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         (_) => _offerWhatsNew(pending),
       );
     }, fireImmediately: true);
+    // Once, when someone really uses setDING: a hint to the support page,
+    // outside the stores only (ADR-0075).
+    if (ref.read(supportLinkEnabledProvider)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _offerSupport());
+    }
+  }
+
+  /// The hint to the support page, once and only while the main navigation
+  /// is on top (never in live mode); otherwise at a later start.
+  void _offerSupport() {
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    final prefs = ref.read(sharedPreferencesProvider);
+    if (!takeSupportHint(prefs, DateTime.now())) return;
+    final l10n = AppLocalizations.of(context);
+    // Queued behind another hint, not replacing it.
+    showMessageOn(
+      ScaffoldMessenger.of(context),
+      l10n.supportHintMessage,
+      key: const Key('support-hint'),
+      duration: _whatsNewHintDuration,
+      queue: true,
+      action: (
+        key: const Key('support-hint-action'),
+        label: l10n.supportHintAction,
+        onPressed: () => openSupportPage(context),
+      ),
+    );
   }
 
   /// Offers the notes of [pending] once, like the update hint: only while

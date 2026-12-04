@@ -3777,6 +3777,16 @@
   "editorDocsTopic": "ChordPro-Editor",
   "settingsDocs": "Anleitung",
   "settingsDocsHint": "Die Dokumentation von setDING auf setding.app öffnen. Das Buch-Symbol oben öffnet die Seite zum gerade offenen Bereich.",
+  "supportTitle": "setDING unterstützen",
+  "@supportTitle": {
+    "description": "Entry in Storage & info that opens the support page of the website (tips on Ko-fi); only in builds outside the stores (ADR-0075)."
+  },
+  "supportHint": "setDING ist kostenlos. Ein freiwilliges Trinkgeld über Ko-fi hilft bei den Kosten.",
+  "supportHintMessage": "Gefällt dir setDING? Ein Trinkgeld hilft, es weiterzuentwickeln.",
+  "@supportHintMessage": {
+    "description": "One-time hint at a start, after the app has been used for a while; only in builds outside the stores (ADR-0075)."
+  },
+  "supportHintAction": "Unterstützen",
   "overviewReadiness": "Bühnencheck",
   "readinessAllSet": "Alles bereit für «{set}»",
   "@readinessAllSet": {

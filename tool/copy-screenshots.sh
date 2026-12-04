@@ -121,6 +121,7 @@ map=(
   set_copy_to_band 43c_set_copy_to_band
   settings_auto_backup 43_settings_auto_backup
   settings_help 51_settings_help
+  settings_support 64_settings_support
   settings_app_menu_entry 52_settings_app_menu_entry
   settings_update_google_play 62_settings_update_google_play
   settings_update_install 62b_settings_update_install

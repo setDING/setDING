@@ -6106,6 +6106,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Open the setDING documentation on setding.app. The book icon at the top opens the page about the open section.';
 
   @override
+  String get supportTitle => 'Support setDING';
+
+  @override
+  String get supportHint =>
+      'setDING is free. A voluntary tip on Ko-fi helps with its costs.';
+
+  @override
+  String get supportHintMessage =>
+      'Enjoying setDING? A tip helps keep it going.';
+
+  @override
+  String get supportHintAction => 'Support';
+
+  @override
   String get overviewReadiness => 'Ready to play';
 
   @override

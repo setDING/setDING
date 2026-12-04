@@ -85,6 +85,7 @@ RULES = [
     ('tool/start-server.sh', ['ops', 'tools']),
     ('tool/test_start_server.py', ['tools']),
     ('tool/test_check_actions.py', ['tools']),
+    ('tool/test_release_support_link.py', ['tools']),
     ('tool/systemd_verify_filter.py', ['ops', 'tools']),
     ('tool/test_systemd_verify_filter.py', ['tools']),
     # Renovate (ADR-0071): its ignoreDeps must equal the pubspecs' pins.
