@@ -1011,6 +1011,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zeigt die Griffe aller Akkorde des Songs für dein Instrument. Ein Song kann das mit der Direktive diagrams selbst festlegen.';
 
   @override
+  String get settingsChordTones => 'Akkordtöne';
+
+  @override
+  String get settingsChordTonesHint =>
+      'Zeigt bei den Griffdiagrammen die Töne jedes Akkords, z. B. D F# A. Instrumente ohne Griffdiagramm sehen den Akkord mit seinen Tönen.';
+
+  @override
   String get settingsBassStrings => 'Saiten des Basses';
 
   @override

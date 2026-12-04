@@ -195,6 +195,15 @@ class SettingsCategoryContent extends ConsumerWidget {
                     notifier.update((s) => s.copyWith(diagrams: v)),
                 hint: l10n.settingsDiagramsHint,
               ),
+              SettingsSwitch(
+                tileKey: const Key('chordTones'),
+                icon: Icons.music_note_outlined,
+                title: l10n.settingsChordTones,
+                hint: l10n.settingsChordTonesHint,
+                value: s.chordTones,
+                onChanged: (v) =>
+                    notifier.update((s) => s.copyWith(chordTones: v)),
+              ),
               if (diagramInstrumentFor(s.instrument) == DiagramInstrument.bass)
                 SettingsChoice(
                   tileKey: const Key('bassStrings'),

@@ -36,7 +36,7 @@ as listed below. The ChordPro source stays the single source of truth (ADR-0003)
 | Grids | `shape`, cells, bar lines (`\|`, `\|\|`, `\|.`, `\|:`, `:\|`, `:\|:`, voltas), `.` `/` `~` `%` `%%`, margins, strums | Full, chords transposed |
 | Delegated | `abc`, `ly`, `svg`, `textblock` | SVG and textblock rendered; ABC rendered as notation by setDING's own engraver (single voice, transposable); Lilypond: a lead-sheet subset is converted to the ABC model and drawn by the same engraver (melody, chord names, lyrics, transposable); anything outside the subset is shown as source with a notice |
 | Images | `image` with `src`, `width`, `height`, `scale`, `align`, … | Images are **attachments** of the song (like PDFs, ADR-0009), found by file name |
-| Chord diagrams | `define`, `chord`, `diagrams` | Diagrams for the instrument chosen in the settings; built-in chord library plus `define`/`chord` |
+| Chord diagrams | `define`, `chord`, `diagrams` | Diagrams for the instrument chosen in the settings; built-in chord library plus `define`/`chord`; optionally with the chord tones as note names |
 | Transposition | `transpose` (`+n`, `-n`, `s`/`f` suffix, cancel, modulation mid-song) | Full; combined with set and personal transposition (ADR-0006) |
 | Key and capo | multiple `key` (modulation), `capo` | Nashville numbers follow the current key; a song `capo` means chords are shapes, the sounding key is key + capo |
 | Chords | Strict and relaxed parsing, `[*annotation]`, Dutch/German note names (`Bes`, `Fis`, `H`), Roman and Nashville chords in the source | Full; Roman/Nashville chords are not transposed |
@@ -239,6 +239,19 @@ Each phase is a separate branch and merge (ADR-0010).
   inversions allowed); the diagram keeps the fret grid, a field being a semitone on the
   fretless fingerboard. Free-text instruments containing `violin`, `violon`, `geige` or
   `fiddle` get the same diagrams, a violoncello does not.
+- 2026-12-04: **Chord tones** with the chord diagrams (owner, #1497). A personal
+  setting `chordTones` (off by default, ADR-0027) adds the notes of the chord below
+  its name in every diagram, e.g. `D F# A`: melody instruments and voices play
+  fills, arpeggios and harmonies from the chord tones, not from a shape. The tones
+  come from `chordToneNotes` of the `chordpro` package: from the root upwards, each
+  spelled by its scale degree where a single accidental allows it (the third of D
+  is F#, of Cm Eb), otherwise like the root; the bass of a slash chord comes first
+  when it is not a chord tone. They are shown in the chosen notation (B/H) for the
+  chord as played (transposition, capo), also above a `{define}` shape. An
+  instrument without a diagram (vocals, drums, free text such as flute) then gets
+  a diagram that is only the chord name and its tones. The tones appear where
+  diagrams do (the setting or the song's `{diagrams}`, `{chord}` lines); the song
+  PDF prints them too.
 
 ## Open points
 

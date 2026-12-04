@@ -287,6 +287,8 @@
   "settingsUserNameIsInstrument": "« {name} » est un instrument. Le réglage d'instrument le couvre, tu peux donc laisser ce champ vide.",
   "settingsDiagrams": "Diagrammes d'accords",
   "settingsDiagramsHint": "Affiche les doigtés de tous les accords du morceau pour ton instrument. Un morceau peut le définir lui-même avec la directive diagrams.",
+  "settingsChordTones": "Notes des accords",
+  "settingsChordTonesHint": "Affiche les notes de chaque accord avec les diagrammes d'accords, p. ex. D F# A. Les instruments sans diagramme voient l'accord avec ses notes.",
   "settingsBassStrings": "Cordes de basse",
   "settingsBassStringsHint": "Les diagrammes d'accords montrent une basse 4 cordes (E-A-D-G) ou une basse 5 cordes avec une corde de si grave.",
   "bassStringCount": "{count} cordes",

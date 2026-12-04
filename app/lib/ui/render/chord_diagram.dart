@@ -48,21 +48,47 @@ class ChordDiagramView extends StatelessWidget {
               ),
             ),
           ),
-          Expanded(
-            child: CustomPaint(
-              size: Size.infinite,
-              painter: data.shape != null
-                  ? _StringPainter(
-                      data.shape!,
-                      fontSize,
-                      color,
-                      accent,
-                      // The base fret in the app's font, not the engine's.
-                      DefaultTextStyle.of(context).style.fontFamily,
-                    )
-                  : _KeyboardPainter(data.keys!, color, accent),
+          if (data.tones.isNotEmpty)
+            SizedBox(
+              height: DiagramData.tonesHeight * fontSize,
+              // The width is an estimate: a wider line shrinks to fit.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.topCenter,
+                child: Text(
+                  data.tonesText,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: (nameStyle ?? const TextStyle()).copyWith(
+                    fontSize: fontSize * DiagramData.tonesFontSize,
+                    fontWeight: FontWeight.w400,
+                    color: color,
+                    height: 1.2,
+                  ),
+                ),
+              ),
             ),
-          ),
+          if (data.shape case final shape?)
+            Expanded(
+              child: CustomPaint(
+                size: Size.infinite,
+                painter: _StringPainter(
+                  shape,
+                  fontSize,
+                  color,
+                  accent,
+                  // The base fret in the app's font, not the engine's.
+                  DefaultTextStyle.of(context).style.fontFamily,
+                ),
+              ),
+            )
+          else if (data.keys case final keys?)
+            Expanded(
+              child: CustomPaint(
+                size: Size.infinite,
+                painter: _KeyboardPainter(keys, color, accent),
+              ),
+            ),
         ],
       ),
     );

@@ -327,6 +327,8 @@
   "settingsUserNameIsInstrument": "“{name}” is an instrument. The instrument setting covers it, so you can leave this field empty.",
   "settingsDiagrams": "Chord diagrams",
   "settingsDiagramsHint": "Shows the fingerings of all chords of the song for your instrument. A song can set this itself with the diagrams directive.",
+  "settingsChordTones": "Chord tones",
+  "settingsChordTonesHint": "Shows the notes of each chord with the chord diagrams, e.g. D F# A. Instruments without a chord diagram see the chord with its notes.",
   "settingsBassStrings": "Bass strings",
   "settingsBassStringsHint": "The chord diagrams show a 4-string bass (E-A-D-G) or a 5-string bass with a low B string.",
   "bassStringCount": "{count} strings",

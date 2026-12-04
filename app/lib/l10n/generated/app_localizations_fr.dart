@@ -1011,6 +1011,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Affiche les doigtés de tous les accords du morceau pour ton instrument. Un morceau peut le définir lui-même avec la directive diagrams.';
 
   @override
+  String get settingsChordTones => 'Notes des accords';
+
+  @override
+  String get settingsChordTonesHint =>
+      'Affiche les notes de chaque accord avec les diagrammes d\'accords, p. ex. D F# A. Les instruments sans diagramme voient l\'accord avec ses notes.';
+
+  @override
   String get settingsBassStrings => 'Cordes de basse';
 
   @override

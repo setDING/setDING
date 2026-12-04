@@ -190,3 +190,64 @@ void _extensions(int number, Set<int> extra, {bool includeSeventh = true}) {
   if (number >= 11) extra.add(17);
   if (number >= 13) extra.add(21);
 }
+
+/// Letter steps above the root of each interval of [ChordTones.intervals]:
+/// the third is two letters up, a flat fifth four, a sharp eleventh three.
+const _letterSteps = {
+  0: 0,
+  1: 1,
+  2: 1,
+  3: 2,
+  4: 2,
+  5: 3,
+  6: 4,
+  7: 4,
+  8: 4,
+  9: 5,
+  10: 6,
+  11: 6,
+  13: 1,
+  14: 1,
+  15: 1,
+  17: 3,
+  18: 3,
+  20: 5,
+  21: 5,
+};
+
+const _letters = 'CDEFGAB';
+
+/// The tones of [chord] as notes, from the root upwards (#1497): `D` gives
+/// D, F#, A and `Cm7` C, Eb, G, Bb. Each tone is spelled by its scale
+/// degree where a single accidental allows it (the third of D is F#, not
+/// Gb), otherwise like the root. The bass of a slash chord comes first
+/// when it is not a tone of the chord (`D/C`); an inversion (`C/E`) keeps
+/// the order from the root.
+List<Note> chordToneNotes(Chord chord) {
+  final tones = chordTones(chord);
+  final root = chord.root;
+  final rootLetter = _letters.indexOf(
+    root.spell(ChordNotation.international)[0],
+  );
+  final notes = <Note>[];
+  for (final interval in tones.intervals) {
+    final pitch = (tones.root + interval) % 12;
+    final letter = _letters[(rootLetter + (_letterSteps[interval] ?? 0)) % 7];
+    bool spelledWith({required bool flat}) => Note(
+      pitch,
+      preferFlat: flat,
+    ).spell(ChordNotation.international).startsWith(letter);
+    final note = Note(
+      pitch,
+      preferFlat: spelledWith(flat: true)
+          ? true
+          : spelledWith(flat: false)
+          ? false
+          : root.preferFlat,
+    );
+    if (!notes.contains(note)) notes.add(note);
+  }
+  final bass = chord.bass;
+  if (bass != null && !notes.contains(bass)) notes.insert(0, bass);
+  return notes;
+}

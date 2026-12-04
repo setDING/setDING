@@ -914,13 +914,20 @@ class _SongRenderer {
     final width = data.widthUnits * u;
     final drawing = data.shape != null
         ? _strings(data.shape!, u, width)
-        : _keyboard(data.keys!, u, width);
+        : data.keys != null
+        ? _keyboard(data.keys!, u, width)
+        : null;
     return pw.Column(
       mainAxisSize: pw.MainAxisSize.min,
       children: [
         name,
-        pw.SizedBox(height: u * 0.15),
-        drawing,
+        // The tones of the chord as note names (#1497).
+        if (data.tones.isNotEmpty)
+          pw.Text(
+            data.tonesText,
+            style: pw.TextStyle(fontSize: u * 0.7, color: _dark),
+          ),
+        if (drawing != null) ...[pw.SizedBox(height: u * 0.15), drawing],
       ],
     );
   }

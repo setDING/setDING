@@ -50,6 +50,7 @@ class AppSettings {
     this.bassStrings = 4,
     this.userName = '',
     this.diagrams = DiagramsPosition.off,
+    this.chordTones = false,
     this.serverUrl = defaultServerUrl,
     this.syncMode = SyncMode.automatic,
     this.beatDisplay,
@@ -157,6 +158,10 @@ class AppSettings {
 
   /// Chord diagrams of all chords of a song (ADR-0012).
   final DiagramsPosition diagrams;
+
+  /// Whether the chord diagrams name the tones of each chord, e.g.
+  /// `D F# A` (#1497); instruments without a diagram show only these.
+  final bool chordTones;
 
   /// setDING server for accounts and sync (ADR-0004); changeable for a
   /// local test server (`make backend`).
@@ -409,6 +414,7 @@ class AppSettings {
     int? bassStrings,
     String? userName,
     DiagramsPosition? diagrams,
+    bool? chordTones,
     String? serverUrl,
     SyncMode? syncMode,
     bool? beatDisplay,
@@ -474,6 +480,7 @@ class AppSettings {
     bassStrings: bassStrings ?? this.bassStrings,
     userName: userName ?? this.userName,
     diagrams: diagrams ?? this.diagrams,
+    chordTones: chordTones ?? this.chordTones,
     fontSize: fontSize ?? this.fontSize,
     serverUrl: serverUrl ?? this.serverUrl,
     syncMode: syncMode ?? this.syncMode,

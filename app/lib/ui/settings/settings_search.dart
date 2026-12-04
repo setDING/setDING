@@ -58,6 +58,7 @@ List<SettingsSearchEntry> settingsSearchEntries(AppLocalizations l10n) {
     e(musician, l10n.settingsBassStrings),
     e(musician, l10n.settingsUserName),
     e(musician, l10n.settingsDiagrams),
+    e(musician, l10n.settingsChordTones),
     e(musician, l10n.settingsSongMap),
     e(musician, l10n.settingsBeatDisplay),
     e(musician, l10n.settingsClick),

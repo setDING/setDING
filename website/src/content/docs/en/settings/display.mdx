@@ -14,6 +14,7 @@ import screen from '../../../../../../docs/screenshots/settings_live.png';
 import bass from '../../../../../../docs/screenshots/settings_bass.png';
 import bassDiagrams from '../../../../../../docs/screenshots/bass_diagrams.png';
 import violinDiagrams from '../../../../../../docs/screenshots/violin_diagrams.png';
+import chordTones from '../../../../../../docs/screenshots/chord_tones.png';
 
 In **Settings** you choose how setDING shows songs to you. The song itself stays
 unchanged for everybody.
@@ -108,6 +109,8 @@ D7 and 57.
   <Image src={voiceHint} alt="The hint when “Voice or role” names an instrument" />
 - **Chord diagrams** – shows the fingerings of all chords of the song for your
   instrument, at the **Top** or **Bottom**, or **Off**.
+- **Chord tones** – shows the notes of each chord with the chord diagrams, e.g.
+  “D F# A” below the D.
 - **Bass strings** – only with the instrument **Bass**: **4 strings** (E-A-D-G) or
   **5 strings** with a low B string. The chord diagrams show the root (or the bass
   note of a slash chord) on a low string with the fifth; the other strings are
@@ -129,6 +132,16 @@ fingerboard, a circle above a string for the open string. The fingerings also fi
 the mandolin, which is tuned the same.
 
 <Image src={violinDiagrams} alt="A song with chord diagrams for the violin: four strings, G-D-A-E" />
+
+With **Chord tones**, the notes the chord consists of are shown below each chord
+name, from the root upwards and in your notation (B or H). This helps with fills,
+arpeggios and harmony parts. The notes belong to the chord as you play it, i.e.
+after transposing and with your capo. Instruments without a chord diagram, e.g.
+vocals, flute or trumpet, see the chord name with its notes instead of a
+fingering. The notes appear where the chord diagrams are: set **Chord diagrams**
+to **Top** or **Bottom**.
+
+<Image src={chordTones} alt="A song with chord diagrams for the guitar, the notes of the chord below each chord name" />
 
 ## Screen & live mode
 
