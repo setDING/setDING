@@ -436,6 +436,33 @@ void main() {
     });
   }
 
+  // The violin (#1495): chord diagrams across its four strings, G-D-A-E.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('violin diagrams $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {
+          'language': lang,
+          'themeMode': dark ? 'dark' : 'light',
+          'instrument': 'violin',
+          'diagrams': 'top',
+        },
+      );
+      final song = await tester.runAsync(() async {
+        final id = await app.songs.createSong(source: demoSongSource);
+        return app.songs.getSong(id);
+      });
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: LiveScreen(items: [LiveItem.song(song!)])),
+        ),
+      );
+      await shot(tester, '${lang}_66_violin_diagrams');
+      await app.dispose(tester);
+    });
+  }
+
   // Holding on the progress bar of the set and dragging along it: the bar
   // grows and names the song under the finger (#979).
   for (final (lang, dark) in [('de', false), ('en', true)]) {

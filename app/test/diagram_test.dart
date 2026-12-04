@@ -76,6 +76,27 @@ void main() {
       );
     });
 
+    test('violin: generated and defined shapes with four strings (#1495)', () {
+      expect(
+        resolver(
+          '[G]x',
+          instrument: DiagramInstrument.violin,
+        ).allChords().single.shape!.frets,
+        [0, 0, 2, 3],
+      );
+      // A shape for four strings is used, one for the guitar is not.
+      final defined = resolver(
+        '{define: G base-fret 1 frets 4 5 2 3}\n[G]x',
+        instrument: DiagramInstrument.violin,
+      ).allChords().single;
+      expect(defined.shape!.frets, [4, 5, 2, 3]);
+      final guitarShape = resolver(
+        '{define: G base-fret 1 frets 3 2 0 0 0 3}\n[G]x',
+        instrument: DiagramInstrument.violin,
+      ).allChords().single;
+      expect(guitarShape.shape!.frets, [0, 0, 2, 3]);
+    });
+
     test('instrument names map to diagram instruments', () {
       expect(diagramInstrumentFor('guitar'), DiagramInstrument.guitar);
       expect(diagramInstrumentFor('E-Gitarre'), DiagramInstrument.guitar);
@@ -93,6 +114,11 @@ void main() {
         DiagramInstrument.guitar,
       );
       expect(diagramInstrumentFor('Piano'), DiagramInstrument.keyboard);
+      expect(diagramInstrumentFor('violin'), DiagramInstrument.violin);
+      expect(diagramInstrumentFor('Geige'), DiagramInstrument.violin);
+      expect(diagramInstrumentFor('Fiddle'), DiagramInstrument.violin);
+      expect(diagramInstrumentFor('Violon'), DiagramInstrument.violin);
+      expect(diagramInstrumentFor('Violoncello'), DiagramInstrument.none);
       expect(diagramInstrumentFor('vocals'), DiagramInstrument.none);
     });
 

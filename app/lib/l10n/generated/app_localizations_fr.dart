@@ -974,6 +974,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get instrumentUkulele => 'Ukulélé';
 
   @override
+  String get instrumentViolin => 'Violon';
+
+  @override
   String get instrumentBass => 'Basse';
 
   @override

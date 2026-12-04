@@ -9,6 +9,7 @@ import '../widgets/dialogs.dart';
 Map<String, String> instrumentNames(AppLocalizations l10n) => {
   'guitar': l10n.instrumentGuitar,
   'ukulele': l10n.instrumentUkulele,
+  'violin': l10n.instrumentViolin,
   'bass': l10n.instrumentBass,
   'keyboard': l10n.instrumentKeyboard,
   'vocals': l10n.instrumentVocals,

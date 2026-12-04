@@ -22,7 +22,7 @@ DiagramsPosition diagramsPosition(
 };
 
 /// Instrument family for chord diagrams (from the instrument setting).
-enum DiagramInstrument { guitar, ukulele, bass, bass5, keyboard, none }
+enum DiagramInstrument { guitar, ukulele, violin, bass, bass5, keyboard, none }
 
 /// Maps the free-text instrument setting to a diagram instrument; a bass
 /// has [bassStrings] strings (#940).
@@ -33,6 +33,11 @@ DiagramInstrument diagramInstrumentFor(
   final i = instrument.trim().toLowerCase();
   if (i.contains('uke') || i.contains('ukulele')) {
     return DiagramInstrument.ukulele;
+  }
+  // Before the keyboard and the guitar; a violoncello is tuned differently.
+  if (const ['violin', 'violon', 'geige', 'fiddle'].any(i.contains) &&
+      !i.contains('cell')) {
+    return DiagramInstrument.violin;
   }
   if (i.contains('bass')) {
     return bassStrings == 5 ? DiagramInstrument.bass5 : DiagramInstrument.bass;
@@ -58,6 +63,7 @@ StringInstrument? _stringInstrument(DiagramInstrument instrument) =>
     switch (instrument) {
       DiagramInstrument.guitar => StringInstrument.guitar,
       DiagramInstrument.ukulele => StringInstrument.ukulele,
+      DiagramInstrument.violin => StringInstrument.violin,
       DiagramInstrument.bass => StringInstrument.bass,
       DiagramInstrument.bass5 => StringInstrument.bass5,
       _ => null,
