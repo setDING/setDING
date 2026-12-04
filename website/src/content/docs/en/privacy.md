@@ -8,7 +8,7 @@ at `api.setding.app` and `app.setding.app`, which the app connects to by default
 It follows the Swiss Federal Act on Data Protection (FADP) and, where it applies,
 the EU General Data Protection Regulation (GDPR).
 
-Last updated: 26 November 2026
+Last updated: 4 December 2026
 
 ## Controller
 
@@ -63,6 +63,14 @@ on every device. The legal basis is providing the service you use with your acco
 The server only sends emails your account needs: confirming your email address,
 resetting your password and invitations. We use cyon AG,
 Switzerland, for this. There is no newsletter.
+
+## Tips on Ko-fi
+
+The page «Support setDING» of this website links to Ko-fi (Ko-fi Labs Limited,
+United Kingdom). You give a tip there, under the privacy policies of Ko-fi and
+the payment provider. setDING receives no payment details, only the amount
+and, if you give them, your name and your message. This website embeds
+nothing from Ko-fi; you only connect to Ko-fi when you open the link.
 
 ## Server logs
 

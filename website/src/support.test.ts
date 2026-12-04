@@ -1,0 +1,47 @@
+// The tip link (Ko-fi, ADR-0075, #1394) stays on the support page and the
+// start page. The app opens the other pages (docs_link.dart) and Apple does
+// not allow an app to lead to outside payments (App Review guideline
+// 3.1.1), so neither the other pages nor the navigation, footer or header
+// link to it.
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { test } from 'node:test';
+
+const src = new URL('.', import.meta.url).pathname;
+const docs = join(src, 'content/docs');
+const allowed = new Set([
+  'support.mdx',
+  'en/support.mdx',
+  'index.mdx',
+  'en/index.mdx',
+]);
+
+function files(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory()
+      ? files(join(dir, entry.name))
+      : [join(dir, entry.name)],
+  );
+}
+
+test('the support page links to Ko-fi in both languages', () => {
+  for (const page of ['support.mdx', 'en/support.mdx']) {
+    assert.match(readFileSync(join(docs, page), 'utf8'), /ko-fi\.com\/setding/);
+  }
+});
+
+test('only the support and start pages lead to the tip', () => {
+  const sources = [
+    ...files(docs),
+    ...files(join(src, 'components')),
+    new URL('../astro.config.mjs', import.meta.url).pathname,
+  ];
+  for (const file of sources) {
+    const name = relative(docs, file);
+    if (allowed.has(name)) continue;
+    const text = readFileSync(file, 'utf8');
+    assert.doesNotMatch(text, /ko-fi\.com/i, `${name} links to Ko-fi`);
+    assert.doesNotMatch(text, /\/support\//, `${name} links to the support page`);
+  }
+});

@@ -56,6 +56,11 @@ do not compile and on broken internal links.
   Renaming or moving such a page changes the enum in the same PR;
   `src/app-docs-links.test.ts` fails otherwise. A new language of the site is
   one entry in `docsSiteLanguages` there.
+- **Tips stay off the pages the app opens** (ADR-0075): only the start page
+  links to *Support setDING* (`support.mdx`), which links to Ko-fi; never the
+  navigation, the header, the footer or another page, so the apps do not lead
+  to an outside payment (App Review guideline 3.1.1). `src/support.test.ts`
+  fails otherwise.
 
 ## News page and version
 
