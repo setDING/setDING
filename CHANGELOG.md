@@ -14,6 +14,8 @@ Pre-release with the latest changes before the final 0.25.0 (installed with Obta
 
 ### Added
 
+- **A short introduction on the first start:** a new installation shows a few welcome pages – your instrument, joining a band, sets, the song editor and live mode – each with a picture and *Skip*; the first time you open live mode or the editor, a one-time hint explains it. *Show introduction* in the settings shows it again (ADR-0076) ([#1450](https://github.com/setDING/setDING/pull/1450))
+- **Suggested sequence:** for a song without a sequence, the song details and the editor's sequence dialog suggest one generated from the song's parts in their order; it is only saved when you confirm it ([#1447](https://github.com/setDING/setDING/pull/1447), [#1449](https://github.com/setDING/setDING/pull/1449))
 - **Support setDING:** the builds from GitHub (Linux, Android APK, Windows, macOS) and the web client link the support page with tips on Ko-fi in *Storage & info*, and show a hint about it once after a while; the website has a support page and button (ADR-0075) ([#1438](https://github.com/setDING/setDING/pull/1438), [#1439](https://github.com/setDING/setDING/pull/1439), [#1441](https://github.com/setDING/setDING/pull/1441))
 
 ### Fixed
