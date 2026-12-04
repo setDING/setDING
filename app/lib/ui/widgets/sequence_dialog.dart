@@ -16,7 +16,9 @@ class SequenceChoice {
 /// `songParts`) or dragging them into place; entries of the sequence can be
 /// moved by drag and drop. [initial] is the sequence to start with. In a set,
 /// [original] is the song's own sequence and [canRestore] offers to go back
-/// to it. Returns null when cancelled.
+/// to it. [suggestion] is a sequence generated from the song's parts
+/// (`suggestSequence`, #1448), offered while the sequence is empty; only the
+/// editor passes one. Returns null when cancelled.
 Future<SequenceChoice?> editSequence(
   BuildContext context, {
   required String title,
@@ -25,6 +27,7 @@ Future<SequenceChoice?> editSequence(
   String? original,
   bool showOriginal = false,
   bool canRestore = false,
+  String? suggestion,
 }) => showDialog<SequenceChoice>(
   context: context,
   builder: (_) => _SequenceDialog(
@@ -34,6 +37,7 @@ Future<SequenceChoice?> editSequence(
     original: original,
     showOriginal: showOriginal,
     canRestore: canRestore,
+    suggestion: suggestion,
   ),
 );
 
@@ -77,6 +81,7 @@ class _SequenceDialog extends StatefulWidget {
     required this.original,
     required this.showOriginal,
     required this.canRestore,
+    required this.suggestion,
   });
 
   final String title;
@@ -85,6 +90,7 @@ class _SequenceDialog extends StatefulWidget {
   final String? original;
   final bool showOriginal;
   final bool canRestore;
+  final String? suggestion;
 
   @override
   State<_SequenceDialog> createState() => _SequenceDialogState();
@@ -303,6 +309,25 @@ class _SequenceDialogState extends State<_SequenceDialog> {
               if (entries.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Text(l10n.sequenceReorderHint, style: muted),
+              ] else if (widget.suggestion case final suggestion?) ...[
+                // The sequence generated from the song's parts (#1448).
+                const SizedBox(height: 8),
+                Column(
+                  key: const ValueKey('sequence-suggestion'),
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.sequenceGuessHint, style: muted),
+                    const SizedBox(height: 4),
+                    SongSequenceView(parseSequence(suggestion)),
+                    TextButton.icon(
+                      key: const ValueKey('sequence-suggestion-use'),
+                      onPressed: () =>
+                          setState(() => _controller.text = suggestion),
+                      icon: const Icon(Icons.auto_fix_high, size: 18),
+                      label: Text(l10n.sequenceGuessUse),
+                    ),
+                  ],
+                ),
               ],
               const SizedBox(height: 16),
               Text(

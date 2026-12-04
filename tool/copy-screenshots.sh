@@ -102,6 +102,7 @@ map=(
   song_conversion_banner 38b_song_conversion_banner
   song_details_key 47_song_details_key
   song_details_sequence 47c_song_details_sequence
+  sequence_dialog_suggestion 47d_sequence_dialog_suggestion
   editor_invalid_key 48_editor_invalid_key
   editor_preview_key 48b_editor_preview_key
   import_dialog 47a_import_dialog

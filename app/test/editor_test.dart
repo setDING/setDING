@@ -230,6 +230,45 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('song sequence dialog suggests the parts in order (#1448)', (
+    tester,
+  ) async {
+    const source =
+        '{title: T}\n{sov}\na\n{eov}\n{soc}\nc\n{eoc}\n{sov}\nb\n{eov}\n'
+        '{chorus}';
+    final (app, field) = await pumpEditor(tester, source, cursor: 0);
+    await choose(tester, 'Song info', 'Song sequence');
+    final suggestion = find.byKey(const ValueKey('sequence-suggestion'));
+    expect(suggestion, findsOneWidget);
+    // Cancel writes nothing.
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(field.controller!.text, source);
+
+    await choose(tester, 'Song info', 'Song sequence');
+    await tester.tap(find.byKey(const ValueKey('sequence-suggestion-use')));
+    await tester.pump();
+    // Taken over as entries that can still be changed.
+    expect(suggestion, findsNothing);
+    expect(find.byKey(const ValueKey('sequence-entry')), findsNWidgets(4));
+    await tester.tap(find.text('Save').last);
+    await tester.pumpAndSettle();
+    expect(
+      field.controller!.text,
+      source.replaceFirst(
+        '{title: T}\n',
+        '{title: T}\n{x_sequence: V1, C, V2, C}\n',
+      ),
+    );
+
+    // With a sequence there is no suggestion.
+    await choose(tester, 'Song info', 'Song sequence');
+    expect(suggestion, findsNothing);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    await app.dispose(tester);
+  });
+
   testWidgets('song sequence is built from the parts of the song', (
     tester,
   ) async {
