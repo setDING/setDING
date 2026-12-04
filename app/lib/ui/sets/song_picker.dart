@@ -200,15 +200,27 @@ class _SongPickerState extends ConsumerState<_SongPicker> {
                             ),
                             null => l10n.songNeverPlayed,
                           },
+                    // The place in the selection on the checkbox itself, so
+                    // it belongs to its song also in two columns (#1464).
                     leading: widget.single
                         ? null
-                        : Checkbox(
-                            value: index >= 0,
-                            onChanged: (_) => _toggle(song.id),
+                        : Badge(
+                            key: ValueKey('song-pick-order-${song.id}'),
+                            isLabelVisible: index >= 0,
+                            // Not the error colour of a badge: nothing is
+                            // wrong, it is the current choice.
+                            backgroundColor: Theme.of(context)
+                                .colorScheme
+                                .primary,
+                            textColor: Theme.of(context).colorScheme.onPrimary,
+                            label: Text('${index + 1}'),
+                            offset: const Offset(-4, 4),
+                            child: Checkbox(
+                              value: index >= 0,
+                              onChanged: (_) => _toggle(song.id),
+                            ),
                           ),
-                    trailing: index >= 0
-                        ? CircleAvatar(radius: 14, child: Text('${index + 1}'))
-                        : const SizedBox.shrink(),
+                    trailing: const SizedBox.shrink(),
                     onTap: widget.single
                         ? () => Navigator.pop(context, [song.id])
                         : () => _toggle(song.id),
