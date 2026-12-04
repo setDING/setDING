@@ -1,6 +1,6 @@
 # ADR-0076: A short introduction on the first start
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-04
 
 ## Context
@@ -117,6 +117,7 @@ The introduction has two parts, both built with Flutter and
   not the voice or role or the chord display; a page about joining a band
   with an invitation; no page about importing songs (the website explains
   it); no extra page or hint for band admins about organizations and roles.
+- 2026-12-04: Accepted by the owner (#1444).
 
 ## Open points
 
