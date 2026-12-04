@@ -679,6 +679,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
       title: l10n.sequenceLabel,
       parts: songParts(_preview),
       initial: findSequence(_controller.text),
+      suggestion: suggestSequence(_preview),
     );
     if (choice == null) return;
     final text = _controller.text;

@@ -19,6 +19,7 @@ import editorAutoClose from '../../../../../docs/screenshots/editor_auto_close_d
 import editorChorusLabels from '../../../../../docs/screenshots/editor_chorus_labels_de.png';
 import songDetailsKey from '../../../../../docs/screenshots/song_details_key_de.png';
 import songDetailsSequence from '../../../../../docs/screenshots/song_details_sequence_de.png';
+import sequenceDialogSuggestion from '../../../../../docs/screenshots/sequence_dialog_suggestion_de.png';
 import editorInvalidKey from '../../../../../docs/screenshots/editor_invalid_key_de.png';
 import editorPreviewKey from '../../../../../docs/screenshots/editor_preview_key_de.png';
 
@@ -99,6 +100,13 @@ Feld, wo er sich wie jeder Ablauf anpassen lässt; in den Song geschrieben wird 
 erst mit **OK**. Beim Importieren oder Speichern entsteht nie von selbst ein Ablauf.
 
 <Image src={songDetailsSequence} alt="Die Songdetails ohne Songablauf und der Vorschlag Intro, V1, C, V2, C, B, C x2 unter dem Feld Songablauf" />
+
+Denselben Vorschlag zeigt der Dialog **Song-Infos → Songablauf**, solange der Ablauf
+leer ist. **Diesen Ablauf übernehmen** setzt seine Teile in den Ablauf, wo sie sich
+verschieben und entfernen lassen; geschrieben wird erst mit **Speichern**. Der
+Ablauf eines Sets oder einer Band-Fassung bekommt keinen Vorschlag.
+
+<Image src={sequenceDialogSuggestion} alt="Der Dialog Songablauf mit leerem Ablauf und dem Vorschlag aus den Teilen des Songs" />
 
 Beim Tippen schlägt der Editor passende Akkorde und Direktiven vor.
 Akkorde erscheinen alphabetisch sortiert, nach einem getippten `[` und nach

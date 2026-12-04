@@ -19,6 +19,7 @@ import editorAutoClose from '../../../../../../docs/screenshots/editor_auto_clos
 import editorChorusLabels from '../../../../../../docs/screenshots/editor_chorus_labels.png';
 import songDetailsKey from '../../../../../../docs/screenshots/song_details_key.png';
 import songDetailsSequence from '../../../../../../docs/screenshots/song_details_sequence.png';
+import sequenceDialogSuggestion from '../../../../../../docs/screenshots/sequence_dialog_suggestion.png';
 import editorInvalidKey from '../../../../../../docs/screenshots/editor_invalid_key.png';
 import editorPreviewKey from '../../../../../../docs/screenshots/editor_preview_key.png';
 
@@ -93,6 +94,13 @@ the song only when you tap **OK**. Importing or saving never adds a sequence on 
 own.
 
 <Image src={songDetailsSequence} alt="The song details without a sequence and the suggestion Intro, V1, C, V2, C, B, C x2 below the sequence field" />
+
+The dialog **Song info → Song sequence** shows the same suggestion while the
+sequence is empty. **Use this sequence** puts its parts into the sequence, where you
+can move and remove them; it is written only when you tap **Save**. The sequence of a
+set or a band arrangement gets no suggestion.
+
+<Image src={sequenceDialogSuggestion} alt="The song sequence dialog with an empty sequence and the suggestion from the song's parts" />
 
 While you type, the editor suggests matching chords and directives. Chords are suggested in
 alphabetical order, after typing `[` and after **Insert chord**.

@@ -127,6 +127,7 @@ class _SongDetailsDialogState extends State<_SongDetailsDialog> {
       title: l10n.sequenceLabel,
       parts: widget.parts,
       initial: current.isEmpty ? null : current,
+      suggestion: _sequenceGuess,
     );
     if (choice == null || !mounted) return;
     setState(

@@ -185,6 +185,19 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('songDetail-sequenceGuess')), findsOne);
       await shot(tester, '${lang}_47c_song_details_sequence');
+
+      // The same suggestion in the sequence dialog of the toolbar (#1448).
+      await tester.tap(find.text(lang == 'de' ? 'Abbrechen' : 'Cancel'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(lang == 'de' ? 'Song-Infos' : 'Song info'));
+      await tester.pumpAndSettle();
+      final item = find.text(lang == 'de' ? 'Songablauf' : 'Song sequence');
+      await tester.ensureVisible(item.last);
+      await tester.pumpAndSettle();
+      await tester.tap(item.last);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sequence-suggestion')), findsOne);
+      await shot(tester, '${lang}_47d_sequence_dialog_suggestion');
       await app.dispose(tester);
     });
   }
