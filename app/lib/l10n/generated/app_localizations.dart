@@ -808,6 +808,12 @@ abstract class AppLocalizations {
   /// **'Akkord einfügen'**
   String get insertChord;
 
+  /// Short label of the editor toolbar button that inserts a chord (#1466).
+  ///
+  /// In de, this message translates to:
+  /// **'Akkord'**
+  String get editorChordButton;
+
   /// No description provided for @discardChangesTitle.
   ///
   /// In de, this message translates to:

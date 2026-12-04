@@ -415,6 +415,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get insertChord => 'Inserisci accordo';
 
   @override
+  String get editorChordButton => 'Accordo';
+
+  @override
   String get discardChangesTitle => 'Scartare le modifiche?';
 
   @override

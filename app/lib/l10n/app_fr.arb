@@ -117,6 +117,7 @@
   "insertBridge": "Insérer un bridge",
   "insertComment": "Insérer un commentaire",
   "insertChord": "Insérer un accord",
+  "editorChordButton": "Accord",
   "discardChangesTitle": "Abandonner les modifications ?",
   "discardChangesMessage": "Tes modifications n'ont pas encore été enregistrées.",
   "sectionVerse": "Verse",

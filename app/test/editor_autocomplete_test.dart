@@ -70,7 +70,7 @@ void main() {
       offset: controller.text.length,
     );
     await tester.pump();
-    await tester.tap(find.widgetWithText(ActionChip, '[ ]'));
+    await tester.tap(find.widgetWithText(ActionChip, 'Chord'));
     await tester.pumpAndSettle();
     expect(controller.text, '{key: G}\n[Em]la []');
     final list = find.byType(ListView);

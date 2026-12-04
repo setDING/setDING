@@ -137,6 +137,7 @@
   "insertBridge": "Insert bridge",
   "insertComment": "Insert comment",
   "insertChord": "Insert chord",
+  "editorChordButton": "Chord",
   "discardChangesTitle": "Discard changes?",
   "discardChangesMessage": "Your changes have not been saved yet.",
   "sectionVerse": "Verse",

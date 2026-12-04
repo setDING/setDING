@@ -262,8 +262,15 @@ class EditorSnippets {
           block: true,
         ),
       ]),
+      // In song order, with the shortcuts Ctrl+1 to Ctrl+4 in sequence
+      // (#1466).
       EditorSnippetGroup(l10n.editorGroupSections, Icons.view_agenda_outlined, [
         verse,
+        labelled(
+          'verse',
+          l10n.sectionPreChorus,
+          shortcut: _key(LogicalKeyboardKey.digit2),
+        ),
         chorus,
         section(
           'bridge',
@@ -280,6 +287,10 @@ class EditorSnippets {
         labelled('verse', l10n.sectionOutro),
         labelled('verse', l10n.sectionEnding),
         null,
+        labelled('verse', l10n.sectionPostChorus),
+        labelled('chorus', l10n.sectionRefrain),
+        labelled('verse', l10n.sectionBreakdown),
+        null,
         labelled('verse', l10n.sectionInstrumental),
         labelled('verse', l10n.sectionInterlude),
         labelled('verse', l10n.sectionSolo),
@@ -287,15 +298,6 @@ class EditorSnippets {
         labelled('verse', l10n.sectionTag),
         labelled('verse', l10n.sectionTurnaround),
         labelled('verse', l10n.sectionVamp),
-        labelled('chorus', l10n.sectionRefrain),
-        null,
-        labelled(
-          'verse',
-          l10n.sectionPreChorus,
-          shortcut: _key(LogicalKeyboardKey.digit2),
-        ),
-        labelled('verse', l10n.sectionPostChorus),
-        labelled('verse', l10n.sectionBreakdown),
         null,
         section('tab', l10n.insertTab),
         EditorSnippet(
@@ -472,15 +474,20 @@ class EditorToolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    Widget quick(EditorSnippet snippet, String tooltip, String label) =>
-        Tooltip(
-          message: _withShortcut(tooltip, snippet.shortcut),
-          child: ActionChip(
-            visualDensity: VisualDensity.compact,
-            label: Text(label),
-            onPressed: () => onInsert(snippet),
-          ),
-        );
+    Widget quick(
+      EditorSnippet snippet,
+      String tooltip,
+      String label, {
+      IconData? icon,
+    }) => Tooltip(
+      message: _withShortcut(tooltip, snippet.shortcut),
+      child: ActionChip(
+        visualDensity: VisualDensity.compact,
+        avatar: icon == null ? null : Icon(icon, size: 18),
+        label: Text(label),
+        onPressed: () => onInsert(snippet),
+      ),
+    );
     // Wraps instead of scrolling so that every group stays visible, also
     // in the narrow editor half of the split view. The editing buttons
     // have a row of their own below the insert menus (#377).
@@ -512,7 +519,13 @@ class EditorToolbar extends StatelessWidget {
             label: Text(l10n.songDetails),
           ),
         ),
-      quick(snippets.chord, l10n.insertChord, '[ ]'),
+      // A label that says what it inserts, not "[ ]" (#1466).
+      quick(
+        snippets.chord,
+        l10n.insertChord,
+        l10n.editorChordButton,
+        icon: Icons.music_note,
+      ),
       quick(snippets.verse, l10n.insertVerse, l10n.sectionVerse),
       quick(snippets.chorus, l10n.insertChorus, l10n.sectionChorus),
       quick(snippets.comment, l10n.insertComment, '{c: }'),
