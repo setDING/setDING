@@ -6,6 +6,7 @@ import 'package:setding/data/marker_icons.dart';
 import 'package:setding/data/demo_song.dart';
 import 'package:setding/ui/live/live_screen.dart';
 import 'package:setding/ui/sets/set_screen.dart';
+import 'package:setding/ui/sets/sets_screen.dart';
 import 'package:setding/ui/songs/song_editor_screen.dart';
 import 'package:setding/ui/songs/song_screen.dart';
 import 'package:setding/ui/songs/songs_screen.dart';
@@ -51,7 +52,12 @@ void tourScreenshots(String lang, bool dark) {
     await tester.pumpWidget(
       RepaintBoundary(key: UniqueKey(), child: app.build()),
     );
+    // The app opens on the overview: switch to the Sets tab (#1470).
     // Wide: the next gig is shown next to the list (#266).
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('nav-sets')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SetsScreen), findsOneWidget);
     await shot(tester, '${lang}_1_sets');
     await tester.pumpWidget(
       RepaintBoundary(

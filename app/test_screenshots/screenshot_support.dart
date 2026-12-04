@@ -77,6 +77,13 @@ Future<void> _loadFonts() async {
   }
 }
 
+/// The app's version from `pubspec.yaml`, so screenshots that show the
+/// version show the current one (#1470).
+String currentAppVersion() => RegExp(
+  r'^version:\s*([^\s+]+)',
+  multiLine: true,
+).firstMatch(File('pubspec.yaml').readAsStringSync())!.group(1)!;
+
 /// Settles the screen and, with WRITE_SCREENSHOTS, writes it to
 /// `build/screenshots/<name>.png`. Without it (the test gate), the screen is
 /// laid out and painted by the pump, but not rasterised and PNG-encoded,

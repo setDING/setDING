@@ -74,9 +74,11 @@ void main() {
           key: UniqueKey(),
           child: app.build(
             extra: [
-              appVersionProvider.overrideWith((ref) async => '0.18.0 (1)'),
+              appVersionProvider.overrideWith(
+                (ref) async => '${currentAppVersion()} (1)',
+              ),
               recentNotesProvider.overrideWithValue(
-                const VersionNotes('0.18.0', {
+                VersionNotes(currentAppVersion(), const {
                   'en': ['Language versions of songs'],
                 }),
               ),
