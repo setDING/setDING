@@ -222,16 +222,32 @@ void main() {
       await app.dispose(tester);
     });
 
-    testWidgets('says so when the screen may turn off', (tester) async {
+    testWidgets('says so when live mode starts, then only an icon stays '
+        '(#1469)', (tester) async {
       final app = await pumpHome(tester, fail: true);
       await openLive(tester);
-      expect(find.byKey(const Key('live-wakelock-notice')), findsOneWidget);
+      const notice =
+          "The screen may turn off – check the device's power settings";
+      // Said once at the start, where it can still be fixed.
+      expect(find.byKey(const Key('live-wakelock-message')), findsOneWidget);
+      expect(find.text(notice), findsOneWidget);
+      // While playing only the icon, no red line of text.
+      final icon = find.byKey(const Key('live-wakelock-notice'));
+      expect(icon, findsOneWidget);
       expect(
-        find.text(
-          "The screen may turn off – check the device's power settings",
+        find.descendant(
+          of: find.byKey(const Key('live-info')),
+          matching: find.text(notice),
         ),
-        findsOneWidget,
+        findsNothing,
       );
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+      expect(find.text(notice), findsNothing);
+      // A tap on the icon explains it again.
+      await tester.tap(icon);
+      await tester.pump();
+      expect(find.text(notice), findsOneWidget);
       await app.dispose(tester);
     });
   });

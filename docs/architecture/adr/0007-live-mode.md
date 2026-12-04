@@ -22,8 +22,9 @@ song, all tablets follow automatically. We evaluated whether this is needed.
   when none is left, applying each change in order, so leaving live mode and opening it again right away never lets
   the screen turn off. When the app returns to the foreground the wake lock is set again, since not every platform
   keeps it in the background. If the platform does not keep the screen on (it throws, or reports it off afterwards,
-  e.g. Linux without a desktop portal or a browser without the Screen Wake Lock API), the bottom bar says so
-  ("The screen may turn off – check the device's power settings") and the log records it. The app cannot stop the
+  e.g. Linux without a desktop portal or a browser without the Screen Wake Lock API), a message says so once
+  when live mode starts ("The screen may turn off – check the device's power settings"), while playing only an
+  icon stays in the bottom bar, its explanation on a tap (#1469), and the log records it. The app cannot stop the
   power button, an empty battery or the user leaving the app; on stage the tablet belongs on the charger, and
   leaving the app by accident is up to the operating system (iOS Guided Access, Android screen pinning).
 - **Input:**
@@ -184,6 +185,7 @@ between devices – neither over the local network nor via the backend.
 - 2026-12-02: The control bar gets a capo button next to the key picker (owner request, #1399): it changes the **personal** capo of the song (layer 3, ADR-0006; capo stays personal, ADR-0025) with the same choices as the personal panel (as in the song, no capo, frets 1–9, each with the key of the shapes); the badge shows the current fret. Shown wherever the key picker is; on narrow bars it moves into the row above with the chord view toggle. In rehearsal a new key for the singer often means a new capo, without leaving live mode.
 - 2026-12-02: Scrubbing on the progress bar starts after a 250 ms hold instead of the default 500 ms long press, and moving the finger repaints only the scrub overlay (owner feedback on a tablet, #1403).
 - 2026-12-04: On screens at least 1100 wide every control of the control bar has a short label below it and the chord view toggle names the views (Chords / Nashville / Numerals), but only where the labelled bar fits its width (measured, so long labels in some languages fall back to the symbols); phones keep the symbols, so the bar takes no more of the song (#1463). A label's tap does what its button does; the button's tooltip stays its accessible name.
+- 2026-12-04: A failed wake lock is said once, as a message when live mode starts, where the band can still fix the device's power settings; while playing only an icon stays in the info bar instead of a red line of text, and a tap on it repeats the message (#1469, quiet by default, ADR-0051).
 
 ## Open points
 

@@ -8,6 +8,7 @@ import 'live_beat.dart';
 import 'live_control_bar.dart';
 import 'live_item.dart';
 import 'song_page_controller.dart';
+import '../widgets/dialogs.dart';
 
 /// The line below the stage (ADR-0007): what comes next, the notices (web,
 /// no audio for the click, no wake lock, MIDI), the page of the song and
@@ -125,27 +126,22 @@ class LiveInfoBar extends StatelessWidget {
                       ),
                     ),
             ),
-            // The screen may turn off: say so, so the band can
-            // check the device's power settings before the show.
+            // The screen may turn off: said when live mode starts; while
+            // playing only this icon stays, its explanation on a tap
+            // (#1469, quiet by default, ADR-0051).
             if (wakeLockFailed) ...[
-              Icon(
-                Icons.screen_lock_portrait,
-                size: 18,
-                color: theme.colorScheme.error,
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  l10n.liveWakeLockNotice,
-                  key: const Key('live-wakelock-notice'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.error,
-                  ),
+              IconButton(
+                key: const Key('live-wakelock-notice'),
+                visualDensity: VisualDensity.compact,
+                tooltip: l10n.liveWakeLockNotice,
+                icon: Icon(
+                  Icons.screen_lock_portrait,
+                  size: 18,
+                  color: theme.colorScheme.error,
                 ),
+                onPressed: () => showWakeLockNotice(context),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 4),
             ],
             ListenableBuilder(
               listenable: songPages,
@@ -230,3 +226,10 @@ String liveItemLabel(
             .format(notation);
   return '$title ($shown)$beatText';
 }
+
+/// Says that the screen may turn off because the wake lock failed (#1469).
+void showWakeLockNotice(BuildContext context) => showMessageOn(
+  ScaffoldMessenger.maybeOf(context),
+  AppLocalizations.of(context).liveWakeLockNotice,
+  key: const Key('live-wakelock-message'),
+);

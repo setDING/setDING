@@ -231,6 +231,8 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     _wakeLock
       ..addListener(_onWakeLockChanged)
       ..acquire();
+    // A lock that failed already, e.g. in the previous live view.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reportWakeLock());
     _lifecycle = AppLifecycleListener(
       onResume: _wakeLock.reassert,
       onHide: _onHide,
@@ -288,8 +290,21 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     super.dispose();
   }
 
-  /// Shows or hides the wake lock notice in the bottom bar.
-  void _onWakeLockChanged() => setState(() {});
+  /// Shows or hides the wake lock icon in the info bar, and says once,
+  /// when live mode starts, that the screen may turn off: then it can
+  /// still be fixed, while playing only the icon stays (#1469).
+  void _onWakeLockChanged() {
+    setState(() {});
+    _reportWakeLock();
+  }
+
+  bool _wakeLockReported = false;
+
+  void _reportWakeLock() {
+    if (!mounted || _wakeLockReported || !_wakeLock.failed) return;
+    _wakeLockReported = true;
+    showWakeLockNotice(context);
+  }
 
   Future<void> _setFullScreen(bool on) async {
     await SystemChrome.setEnabledSystemUIMode(
