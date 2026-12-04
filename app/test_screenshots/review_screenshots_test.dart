@@ -174,6 +174,26 @@ void main() {
     });
   }
 
+  // The song menu with the reports group above Delete (#1503).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('song reports menu $lang', (tester) async {
+      final app = await setup(tester, lang, dark);
+      await tester.pumpWidget(
+        RepaintBoundary(key: UniqueKey(), child: app.build()),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('overview-todo-toReview')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Morning Light'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('app-bar-menu')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('open-song-reports')), findsOneWidget);
+      await shot(tester, '${lang}_53g_song_reports_menu');
+      await app.dispose(tester);
+    });
+  }
+
   // The reports of a song, one resolved with an answer.
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('song reports panel $lang', (tester) async {
@@ -185,6 +205,8 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('overview-todo-toReview')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Morning Light'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('app-bar-menu')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('open-song-reports')));
       await tester.pumpAndSettle();
@@ -218,6 +240,8 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('overview-todo-toReview')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Morning Light'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('app-bar-menu')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('open-song-reports')));
       await tester.pumpAndSettle();

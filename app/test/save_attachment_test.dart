@@ -103,6 +103,8 @@ void main() {
         }))!;
 
     Future<void> save(WidgetTester tester, String pdfId) async {
+      // Set apart from the adjustment panels before it (#1503).
+      expect(find.byKey(const Key('open-attachments-divider')), findsOneWidget);
       await tester.tap(find.byKey(const Key('open-attachments')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(ValueKey('attachment-menu-$pdfId')));

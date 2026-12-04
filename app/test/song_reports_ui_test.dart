@@ -78,6 +78,31 @@ void main() {
 
     // The hint and the reports of the song.
     expect(find.text('A mistake was reported in this song.'), findsOneWidget);
+    // The reports open from the ⋮ menu, which shows a dot while one is
+    // open, not from a button between the panels (#1503).
+    expect(find.byKey(const Key('open-song-reports')), findsNothing);
+    expect(
+      tester
+          .widget<Badge>(find.byKey(const Key('app-bar-menu-badge')))
+          .isLabelVisible,
+      isTrue,
+    );
+    await tester.tap(find.byKey(const Key('app-bar-menu')));
+    await tester.pumpAndSettle();
+    final entry = find.byKey(const Key('open-song-reports'));
+    expect(
+      find.descendant(of: entry, matching: find.text('1')),
+      findsOneWidget,
+    );
+    // Below the other actions and a divider: reporting, then the reports.
+    double top(Finder finder) => tester.getTopLeft(finder).dy;
+    final report = find.byKey(const Key('song-report'));
+    expect(
+      top(find.text('Copy to song library')),
+      lessThan(top(find.byType(PopupMenuDivider).last)),
+    );
+    expect(top(find.byType(PopupMenuDivider).last), lessThan(top(report)));
+    expect(top(report), lessThan(top(entry)));
     await tester.tap(find.byKey(const Key('open-song-reports')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('song-reports')), findsOneWidget);
@@ -127,6 +152,8 @@ void main() {
 
     await tester.pump(const Duration(seconds: 11));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('app-bar-menu')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('open-song-reports')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('report-only-here')), findsOneWidget);
@@ -163,6 +190,9 @@ void main() {
     await tester.pumpWidget(app.build());
     await tester.pumpAndSettle();
     await openSong(tester, 'Song');
+    // The links stand apart from the panels; a song without ChordPro has
+    // its attachments in the body (#1503).
+    expect(find.byKey(const Key('open-song-links-divider')), findsOneWidget);
     await tester.tap(find.byKey(const Key('review-show-reports')));
     await tester.pumpAndSettle();
     expect(find.textContaining('Verse 2'), findsWidgets);

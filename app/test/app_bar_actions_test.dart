@@ -28,6 +28,7 @@ void main() {
     required double width,
     List<AppBarAction>? items,
     bool ownItems = true,
+    bool menuBadge = false,
   }) async {
     tester.view.physicalSize = Size(width, 800);
     tester.view.devicePixelRatio = 1;
@@ -42,6 +43,7 @@ void main() {
               AppBarActions<String>(
                 actions: items ?? actions(),
                 onSelected: pressed.add,
+                menuBadge: menuBadge,
                 itemBuilder: ownItems
                     ? (_) => [
                         MenuAction(
@@ -158,6 +160,51 @@ void main() {
       find.byKey(const Key('app-bar-menu-badge')),
     );
     expect(badge.isLabelVisible, isFalse);
+  });
+
+  testWidgets('a divider sets a group of buttons apart, while a button is '
+      'shown before it', (tester) async {
+    List<AppBarAction> grouped() => [
+      for (final a in actions())
+        AppBarAction(
+          id: a.id,
+          icon: a.icon,
+          label: a.label,
+          onPressed: a.onPressed,
+          startsGroup: a.id != 'personal',
+        ),
+    ];
+    await pump(tester, width: 1200, items: grouped());
+    // Not in front of the first button.
+    expect(find.byKey(const Key('band-divider')), findsNothing);
+    final divider = find.byKey(const Key('links-divider'));
+    expect(
+      tester.getTopLeft(divider).dx,
+      greaterThan(tester.getTopLeft(find.byKey(const Key('personal'))).dx),
+    );
+    expect(
+      tester.getTopLeft(divider).dx,
+      lessThan(tester.getTopLeft(find.byKey(const Key('links'))).dx),
+    );
+
+    // Hidden in the menu, the group has no divider in the bar; the buttons
+    // leave room for it.
+    const reserved = AppBarActions.reservedWidth;
+    await pump(tester, width: reserved + 3 * 48 + 15, items: grouped());
+    expect(find.byKey(const Key('personal')), findsOneWidget);
+    expect(find.byKey(const Key('links')), findsNothing);
+    expect(find.byKey(const Key('links-divider')), findsNothing);
+    await pump(tester, width: reserved + 3 * 48 + 16, items: grouped());
+    expect(find.byKey(const Key('links')), findsOneWidget);
+  });
+
+  testWidgets('an own item that waits for attention shows the dot on the ⋮ '
+      'button', (tester) async {
+    await pump(tester, width: 1200, menuBadge: true);
+    final badge = tester.widget<Badge>(
+      find.byKey(const Key('app-bar-menu-badge')),
+    );
+    expect(badge.isLabelVisible, isTrue);
   });
 
   testWidgets('there is no menu without own items and hidden actions', (

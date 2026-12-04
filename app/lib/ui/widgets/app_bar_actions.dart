@@ -13,6 +13,7 @@ class AppBarAction {
     required this.onPressed,
     this.active = false,
     this.count,
+    this.startsGroup = false,
   });
 
   /// The key of the icon button is `Key(id)`, that of its menu entry
@@ -30,6 +31,11 @@ class AppBarAction {
   /// Shown in the badge instead of a dot.
   final int? count;
 
+  /// Starts a new group of buttons: a vertical divider in front of the
+  /// button, with `Key('$id-divider')`, when another one is shown before it
+  /// (#1503). The menu lists the hidden actions without one.
+  final bool startsGroup;
+
   bool get hasBadge => active || (count ?? 0) > 0;
 }
 
@@ -40,7 +46,8 @@ class AppBarAction {
 /// leaves room for next to the title, and the others at the top of the
 /// overflow menu, above the menu's own items ([itemBuilder]) and a divider.
 /// A badge of a hidden action shows in its menu entry and as a dot on the ⋮
-/// button. Without own items and with every action shown, there is no menu.
+/// button, as does [menuBadge] for an own item that waits for attention.
+/// Without own items and with every action shown, there is no menu.
 class AppBarActions<T> extends StatelessWidget {
   const AppBarActions({
     super.key,
@@ -48,6 +55,7 @@ class AppBarActions<T> extends StatelessWidget {
     this.itemBuilder,
     this.onSelected,
     this.otherWidth = 0,
+    this.menuBadge = false,
   });
 
   /// In order of importance: the last ones move into the menu first.
@@ -58,8 +66,14 @@ class AppBarActions<T> extends StatelessWidget {
   /// The width of the app bar's other actions, before and after these.
   final double otherWidth;
 
+  /// Shows the dot on the ⋮ button for one of the menu's own items.
+  final bool menuBadge;
+
   /// The width of an icon button.
   static const actionWidth = 48.0;
+
+  /// The width of the divider in front of a group.
+  static const dividerWidth = 16.0;
 
   /// The room kept for the back button, the shortest title the app bar
   /// should still show, and the ⋮ button.
@@ -77,13 +91,23 @@ class AppBarActions<T> extends StatelessWidget {
     final shown = visibleCount(
       MediaQuery.sizeOf(context).width,
       actions.length,
-      otherWidth: otherWidth,
+      // Room for the dividers, whether or not their groups fit.
+      otherWidth:
+          otherWidth +
+          dividerWidth * actions.skip(1).where((a) => a.startsGroup).length,
     );
     final hidden = actions.skip(shown).toList();
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (final a in actions.take(shown))
+        for (final (i, a) in actions.take(shown).indexed) ...[
+          if (a.startsGroup && i > 0)
+            VerticalDivider(
+              key: Key('${a.id}-divider'),
+              width: dividerWidth,
+              indent: 16,
+              endIndent: 16,
+            ),
           BadgedIconButton(
             key: Key(a.id),
             tooltip: a.label,
@@ -92,12 +116,13 @@ class AppBarActions<T> extends StatelessWidget {
             count: a.count,
             onPressed: a.onPressed,
           ),
+        ],
         if (hidden.isNotEmpty || itemBuilder != null)
           PopupMenuButton<T>(
             key: const Key('app-bar-menu'),
             icon: Badge(
               key: const Key('app-bar-menu-badge'),
-              isLabelVisible: hidden.any((a) => a.hasBadge),
+              isLabelVisible: menuBadge || hidden.any((a) => a.hasBadge),
               child: const Icon(Icons.more_vert),
             ),
             onSelected: onSelected,

@@ -383,6 +383,7 @@ class _SongScreenState extends ConsumerState<SongScreen> {
           libraryId: song.libraryId,
         );
 
+        final openReports = reports.where((r) => r.isOpen).length;
         void transpose(int delta) => _updateOverlay(
           (o) => o.copyWith(transpose: normalizeSemitones(o.transpose + delta)),
         );
@@ -589,16 +590,10 @@ class _SongScreenState extends ConsumerState<SongScreen> {
                         label: l10n.attachments,
                         icon: Icons.attach_file,
                         count: attachments.length,
+                        // What belongs to the song, apart from how it is
+                        // shown (#1503).
+                        startsGroup: true,
                         onPressed: () => _open(_Panel.attachments),
-                      ),
-                    // Mistake reports (ADR-0060), when there are any.
-                    if (reports.isNotEmpty)
-                      AppBarAction(
-                        id: 'open-song-reports',
-                        label: l10n.reportsTitle,
-                        icon: songReportedIcon,
-                        count: reports.where((r) => r.isOpen).length,
-                        onPressed: () => _open(_Panel.reports),
                       ),
                     if (links.isNotEmpty || songSelect != null || canEdit)
                       AppBarAction(
@@ -606,11 +601,15 @@ class _SongScreenState extends ConsumerState<SongScreen> {
                         label: l10n.songLinks,
                         icon: Icons.headphones_outlined,
                         count: links.length + (songSelect == null ? 0 : 1),
+                        startsGroup: !attachmentsInPanel,
                         onPressed: () => _open(_Panel.links),
                       ),
                   ],
+                  // Open mistake reports wait in the menu (#1503).
+                  menuBadge: openReports > 0,
                   onSelected: (value) => switch (value) {
                     'title' => _editTitle(song),
+                    'reports' => _open(_Panel.reports),
                     'toReview' => setSongToReview(context, ref, song.id),
                     'approve' => approveSong(context, ref, song.id),
                     'report' => reportMistake(
@@ -655,13 +654,6 @@ class _SongScreenState extends ConsumerState<SongScreen> {
                         icon: Icons.share_outlined,
                         label: l10n.linkShare,
                       ),
-                    // Everyone may report a mistake (ADR-0060).
-                    MenuAction(
-                      key: const Key('song-report'),
-                      value: 'report',
-                      icon: songReportedIcon,
-                      label: l10n.reportMistakeMenu,
-                    ),
                     // Review status (ADR-0060), for whoever may edit.
                     if (canEdit && song.reviewState == null)
                       MenuAction(
@@ -710,6 +702,24 @@ class _SongScreenState extends ConsumerState<SongScreen> {
                       icon: Icons.copy_all_outlined,
                       label: l10n.copyToLibrary,
                     ),
+                    // Mistake reports (ADR-0060) as a group of their own
+                    // (#1503): everyone may report one, and the reports open
+                    // from here rather than from a button between the panels.
+                    const PopupMenuDivider(),
+                    MenuAction(
+                      key: const Key('song-report'),
+                      value: 'report',
+                      icon: songReportedIcon,
+                      label: l10n.reportMistakeMenu,
+                    ),
+                    if (reports.isNotEmpty)
+                      MenuAction(
+                        key: const Key('open-song-reports'),
+                        value: 'reports',
+                        icon: songReportedIcon,
+                        label: l10n.reportsTitle,
+                        count: openReports,
+                      ),
                     if (library.canDeleteSongs) ...[
                       const PopupMenuDivider(),
                       MenuAction(

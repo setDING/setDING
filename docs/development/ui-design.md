@@ -122,7 +122,11 @@ the others are checked in review.
   overflow menu, above a divider: **`AppBarActions`** (`widgets/app_bar_actions.dart`,
   #838) takes them in order of importance, shows as many as the screen width leaves
   room for next to the title and the others as `MenuAction`s with their badge; a
-  dot on ⋮ shows that a hidden one has a badge. A key function (the song's *Edit*,
+  dot on ⋮ shows that a hidden one has a badge, or that an own item of the menu
+  waits for attention (`menuBadge`: the open mistake reports of a song, #1503).
+  `startsGroup` puts a vertical divider in front of a button that starts another
+  group (the song's attachments and links after its adjustment panels, #1503).
+  A key function (the song's *Edit*,
   #600) and the live button stay in the bar.
   **One ⋮ per view:** where a list and the open item sit side by side (sets),
   only the item has an overflow menu; a second ⋮ a few pixels away is taken
