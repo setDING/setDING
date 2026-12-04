@@ -118,6 +118,12 @@ The introduction has two parts, both built with Flutter and
   with an invitation; no page about importing songs (the website explains
   it); no extra page or hint for band admins about organizations and roles.
 - 2026-12-04: Accepted by the owner (#1444).
+- 2026-12-04: Implemented (#1444): `app/lib/ui/introduction/` (route
+  `/introduction`), the pictures bundled in `app/assets/introduction/` (about
+  800 KB) and refreshed by `tool/copy-screenshots.sh`, a test that they match
+  `docs/screenshots/`; the first-visit hints are messages with *OK* that stay
+  12 seconds; *Show introduction* under *Settings › Storage & info*, section
+  *Help & info*.
 
 ## Open points
 

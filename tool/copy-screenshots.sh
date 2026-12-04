@@ -124,6 +124,8 @@ map=(
   settings_auto_backup 43_settings_auto_backup
   settings_help 51_settings_help
   settings_support 64_settings_support
+  introduction 65_introduction
+  introduction_sets 65b_introduction_sets
   settings_app_menu_entry 52_settings_app_menu_entry
   settings_update_google_play 62_settings_update_google_play
   settings_update_install 62b_settings_update_install
@@ -189,6 +191,14 @@ if [ "$copied" = 0 ] && ! compgen -G "$SRC/*_store_*.png" >/dev/null; then
   exit 1
 fi
 echo "Copied $copied screenshots to docs/screenshots"
+
+# The pictures of the welcome pages (ADR-0076) are bundled with the app; they
+# follow their screenshots (app/test/introduction_test.dart checks it).
+for name in join_scan set editor live; do
+  for f in "$name" "${name}_de"; do
+    cp "$DST/$f.png" "$ROOT/app/assets/introduction/$f.png"
+  done
+done
 
 # The store screenshots are composed, not copied (docs/store/README.md).
 if compgen -G "$SRC/*_store_*.png" >/dev/null; then

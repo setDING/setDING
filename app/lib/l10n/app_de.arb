@@ -4197,20 +4197,71 @@
   "contactInvite": "Zu setDING einladen",
   "contactInviteChooseBand": "In welche Band einladen?",
   "contactDeleteTitle": "{name} löschen?",
-  "@contactDeleteTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@contactDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "contactDeleteMessage": "{name} wird nicht mehr für Besetzungen angeboten und die Mailadresse wird entfernt. Sets, in denen {name} steht, behalten den Namen.",
-  "@contactDeleteMessage": {"placeholders": {"name": {"type": "String"}}},
+  "@contactDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "contactInviteTitle": "Persönliche Einladung für {name}",
-  "@contactInviteTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@contactInviteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "contactInviteHint": "Der Link gilt einmal, bis {date}. Wer damit ein Konto erstellt, übernimmt die Sets, in denen {name} eingeplant ist.",
-  "@contactInviteHint": {"placeholders": {"date": {"type": "String"}, "name": {"type": "String"}}},
+  "@contactInviteHint": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "contactInviteSubject": "Einladung zu setDING",
   "contactInviteBody": "Hallo {name}\n\nDu bist eingeladen, {organization} auf setDING beizutreten. Dort findest du die Akkorde unserer Songs und die Sets, in denen du eingeplant bist. Öffne diesen Link, um dein Konto zu erstellen:\n{url}",
-  "@contactInviteBody": {"placeholders": {"name": {"type": "String"}, "organization": {"type": "String"}, "url": {"type": "String"}}},
+  "@contactInviteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "organization": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      }
+    }
+  },
   "joinPersonal": "Diese Einladung ist für {name}.",
-  "@joinPersonal": {"placeholders": {"name": {"type": "String"}}},
+  "@joinPersonal": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "joinPersonalExplanation": "Dein Konto übernimmt die Sets, in denen {name} eingeplant ist.",
-  "@joinPersonalExplanation": {"placeholders": {"name": {"type": "String"}}},
+  "@joinPersonalExplanation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "joinPersonalButton": "Einladung annehmen",
   "lineupNobody": "Niemand eingeplant",
   "lineupWholeBandHint": "Die Besetzung folgt der Band, auch neuen Mitgliedern.",
@@ -4553,7 +4604,7 @@
   },
   "pdfPageSetup": "Seite",
   "@pdfPageSetup": {
-    "description": "Heading of the paper size and orientation in a PDF export (ADR-0074 \u00a74)."
+    "description": "Heading of the paper size and orientation in a PDF export (ADR-0074 §4)."
   },
   "pdfPaperLetter": "US Letter",
   "@pdfPaperLetter": {
@@ -4569,7 +4620,7 @@
   },
   "pdfMadeWith": "Erstellt mit setDING",
   "@pdfMadeWith": {
-    "description": "Footer of every PDF export, followed by ' \u00b7 setding.app' (ADR-0074 \u00a710)."
+    "description": "Footer of every PDF export, followed by ' · setding.app' (ADR-0074 §10)."
   },
   "pdfAsOf": "Stand {date}",
   "@pdfAsOf": {
@@ -4602,7 +4653,7 @@
   },
   "songPdfWithAdjustments": "Mit meinen Anpassungen",
   "@songPdfWithAdjustments": {
-    "description": "Option of the song PDF: include personal adjustments (ADR-0074 \u00a73)."
+    "description": "Option of the song PDF: include personal adjustments (ADR-0074 §3)."
   },
   "songPdfWithAdjustmentsHint": "Deine eigene Tonart, Darstellung und Notizen dieser Songs – nur für dich",
   "@songPdfWithAdjustmentsHint": {
@@ -4632,7 +4683,7 @@
   },
   "setExportAttachSongs": "Songs anhängen",
   "@setExportAttachSongs": {
-    "description": "Option of the set list PDF: the song sheets follow the set list (ADR-0074 \u00a77)."
+    "description": "Option of the set list PDF: the song sheets follow the set list (ADR-0074 §7)."
   },
   "setExportAttachSongsHint": "Jeder Song als Songblatt nach der Set-Liste; die Liste nennt seine Seite",
   "@setExportAttachSongsHint": {
@@ -4653,7 +4704,7 @@
   },
   "webLinkHintTitle": "Was ist setDING?",
   "@webLinkHintTitle": {
-    "description": "Heading of the hint on the web sign-in page for visitors who opened a set or song link (ADR-0074 \u00a710)."
+    "description": "Heading of the hint on the web sign-in page for visitors who opened a set or song link (ADR-0074 §10)."
   },
   "webLinkHint": "Jemand hat dir ein Set oder einen Song aus setDING geschickt. Mit setDING hat eine Band die Akkorde ihrer Songs auf Tablet, Handy und Computer, in der richtigen Reihenfolge und Tonart – auch ohne WLAN. Bist du in der Band, melde dich an, um es zu öffnen.",
   "@webLinkHint": {
@@ -4662,5 +4713,73 @@
   "webLinkHintWebsite": "Mehr auf setding.app",
   "@webLinkHintWebsite": {
     "description": "Button of that hint that opens the website."
+  },
+  "introductionWelcomeTitle": "Willkommen bei setDING",
+  "@introductionWelcomeTitle": {
+    "description": "Title of the first welcome page on the first start (ADR-0076)."
+  },
+  "introductionWelcomeBody": "Wähle zuerst dein Instrument: setDING zeigt dir die Akkorde, Griffbilder und Teile dafür. Du kannst es jederzeit in den Einstellungen ändern.",
+  "@introductionWelcomeBody": {
+    "description": "Text of the first welcome page, above the choice of the instrument."
+  },
+  "introductionJoinTitle": "Deiner Band beitreten",
+  "@introductionJoinTitle": {
+    "description": "Title of the welcome page about joining a band."
+  },
+  "introductionJoinBody": "Die Leitung deiner Band oder ein Admin schickt dir einen Einladungslink oder QR-Code. Öffne ihn, um der Band beizutreten und ihre Songs und Sets zu bekommen. Ohne Band funktioniert deine eigene Bibliothek auch für sich allein.",
+  "@introductionJoinBody": {
+    "description": "Text of the welcome page about joining a band with an invitation."
+  },
+  "introductionSetsTitle": "Sets für den Auftritt",
+  "@introductionSetsTitle": {
+    "description": "Title of the welcome page about sets."
+  },
+  "introductionSetsBody": "Unter «Sets» findest du die Setlisten deiner Band, in der Reihenfolge, in der ihr spielt. Öffne ein Set, um seine Songs zu sehen.",
+  "@introductionSetsBody": {
+    "description": "Text of the welcome page about sets."
+  },
+  "introductionEditorTitle": "Songs schreiben und bearbeiten",
+  "@introductionEditorTitle": {
+    "description": "Title of the welcome page about the song editor."
+  },
+  "introductionEditorBody": "Songs werden in ChordPro geschrieben: die Akkorde in eckigen Klammern direkt im Text. Öffne einen Song und tippe auf den Stift, um ihn zu bearbeiten; die Vorschau zeigt das Ergebnis.",
+  "@introductionEditorBody": {
+    "description": "Text of the welcome page about the ChordPro editor."
+  },
+  "introductionLiveTitle": "Live auf der Bühne",
+  "@introductionLiveTitle": {
+    "description": "Title of the welcome page about live mode."
+  },
+  "introductionLiveBody": "Tippe in einem Set oder Song auf «Live». Blättere mit einem Tipp aufs rechte oder linke Drittel, mit Wischen oder mit einem Fusspedal.",
+  "@introductionLiveBody": {
+    "description": "Text of the welcome page about live mode."
+  },
+  "introductionSkip": "Überspringen",
+  "@introductionSkip": {
+    "description": "Button that closes the welcome pages."
+  },
+  "introductionNext": "Weiter",
+  "@introductionNext": {
+    "description": "Button to the next welcome page."
+  },
+  "introductionDone": "Los geht's",
+  "@introductionDone": {
+    "description": "Button on the last welcome page that closes them."
+  },
+  "introductionShow": "Einführung anzeigen",
+  "@introductionShow": {
+    "description": "Settings tile that shows the welcome pages again."
+  },
+  "introductionShowHint": "Die Willkommensseiten und die Hinweise für Live-Modus und Editor",
+  "@introductionShowHint": {
+    "description": "Subtitle of that settings tile."
+  },
+  "introductionLiveHint": "Blättern: rechtes oder linkes Drittel antippen, wischen oder Fusspedal. Die Mitte zeigt die Steuerleiste, Esc beendet den Live-Modus.",
+  "@introductionLiveHint": {
+    "description": "One-time hint the first time live mode opens on this device."
+  },
+  "introductionEditorHint": "Akkorde stehen in eckigen Klammern direkt im Text, z. B. [G]Amazing. Die Einfügemenüs helfen bei Teilen und Angaben, die Vorschau zeigt den Song.",
+  "@introductionEditorHint": {
+    "description": "One-time hint the first time the song editor opens on this device."
   }
 }

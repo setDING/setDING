@@ -7141,4 +7141,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get webLinkHintWebsite => 'More on setding.app';
+
+  @override
+  String get introductionWelcomeTitle => 'Welcome to setDING';
+
+  @override
+  String get introductionWelcomeBody =>
+      'First choose your instrument: setDING shows you the chords, diagrams and parts for it. You can change it any time in the settings.';
+
+  @override
+  String get introductionJoinTitle => 'Join your band';
+
+  @override
+  String get introductionJoinBody =>
+      'Your band leader or an admin sends you an invitation link or QR code. Open it to join the band and get its songs and sets. Without a band, your own library works on its own.';
+
+  @override
+  String get introductionSetsTitle => 'Sets for the gig';
+
+  @override
+  String get introductionSetsBody =>
+      'Under Sets you find your band\'s set lists, in the order you play them. Open a set to see its songs.';
+
+  @override
+  String get introductionEditorTitle => 'Write and edit songs';
+
+  @override
+  String get introductionEditorBody =>
+      'Songs are written in ChordPro: the chords in square brackets right in the lyrics. Open a song and tap the pencil to edit it; the preview shows the result.';
+
+  @override
+  String get introductionLiveTitle => 'Live on stage';
+
+  @override
+  String get introductionLiveBody =>
+      'Tap Live in a set or song. Turn pages by tapping the right or left third, by swiping or with a foot pedal.';
+
+  @override
+  String get introductionSkip => 'Skip';
+
+  @override
+  String get introductionNext => 'Next';
+
+  @override
+  String get introductionDone => 'Let\'s go';
+
+  @override
+  String get introductionShow => 'Show introduction';
+
+  @override
+  String get introductionShowHint =>
+      'The welcome pages and the hints for live mode and the editor';
+
+  @override
+  String get introductionLiveHint =>
+      'Turn pages: tap the right or left third, swipe or use a foot pedal. The middle shows the control bar, Esc leaves live mode.';
+
+  @override
+  String get introductionEditorHint =>
+      'Chords go in square brackets right in the lyrics, e.g. [G]Amazing. The insert menus help with sections and details, the preview shows the song.';
 }

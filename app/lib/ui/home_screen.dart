@@ -18,6 +18,8 @@ import '../update/whats_new.dart';
 import 'backup/auto_backup_tiles.dart';
 import 'backup/full_backup.dart';
 import 'home_tab.dart';
+import 'introduction/introduction.dart';
+import 'routes.dart';
 import 'sync_hints.dart';
 import 'songs/song_reports.dart' show listenForReportAnswers;
 import 'songs/refused_uploads.dart' show listenForRefusedUploads;
@@ -92,11 +94,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         (_) => _offerWhatsNew(pending),
       );
     }, fireImmediately: true);
+    // The welcome pages on a new installation (ADR-0076).
+    WidgetsBinding.instance.addPostFrameCallback((_) => _offerIntroduction());
     // Once, when someone really uses setDING: a hint to the support page,
     // outside the stores only (ADR-0075).
     if (ref.read(supportLinkEnabledProvider)) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _offerSupport());
     }
+  }
+
+  /// Opens the welcome pages once on a new installation, only while the
+  /// overview is on top: not in live mode or over a screen opened by a link
+  /// (ADR-0076); otherwise at a later start.
+  void _offerIntroduction() {
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    if (widget.navigation.currentIndex != HomeTab.overview.index) return;
+    if (!takeIntroduction(ref.read(sharedPreferencesProvider))) return;
+    context.push(AppPaths.introduction);
   }
 
   /// The hint to the support page, once and only while the main navigation

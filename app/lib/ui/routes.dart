@@ -13,6 +13,7 @@ import 'bands/bands_screen.dart';
 import 'bands/close_organization.dart' show ClosedOrganizationsScreen;
 import 'bands/delete_band.dart' show DeletedBandsScreen;
 import 'bands/join_screen.dart';
+import 'introduction/introduction_screen.dart';
 import 'bands/organization_screen.dart';
 import 'linked_record.dart';
 import 'live/live_screen.dart';
@@ -87,6 +88,9 @@ abstract final class AppPaths {
   static String songsTrash(String libraryId) => '/libraries/$libraryId/trash';
   static String libraryUsage(String libraryId) => '/libraries/$libraryId/usage';
   static const recentChanges = '/recent-changes';
+
+  /// The welcome pages (ADR-0076).
+  static const introduction = '/introduction';
 
   static const join = '/join';
   static String invite(String token) => '/invite/$token';
@@ -349,6 +353,7 @@ class _Routes {
       (_, s) => _LibraryUsageRoute(libraryId: s.pathParameters['libraryId']!),
     ),
     _page('recent-changes', (_, _) => const RecentChangesScreen()),
+    _page('introduction', (_, _) => const IntroductionScreen()),
     _page('join', (_, _) => const JoinScreen()),
     _page(
       'invite/:token',

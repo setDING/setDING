@@ -1815,5 +1815,22 @@
   },
   "webLinkHintTitle": "Qu'est-ce que setDING ?",
   "webLinkHint": "Quelqu'un t'a envoyé un set ou un chant de setDING. Avec setDING, un groupe a les accords de ses chants sur tablette, téléphone et ordinateur, dans le bon ordre et la bonne tonalité – même sans Wi-Fi. Si tu fais partie du groupe, connecte-toi pour l'ouvrir.",
-  "webLinkHintWebsite": "En savoir plus sur setding.app"
+  "webLinkHintWebsite": "En savoir plus sur setding.app",
+  "introductionWelcomeTitle": "Bienvenue dans setDING",
+  "introductionWelcomeBody": "Choisis d'abord ton instrument : setDING t'affiche les accords, les diagrammes et les parties correspondants. Tu peux le changer à tout moment dans les réglages.",
+  "introductionJoinTitle": "Rejoindre ton groupe",
+  "introductionJoinBody": "Le leader de ton groupe ou un admin t'envoie un lien d'invitation ou un code QR. Ouvre-le pour rejoindre le groupe et recevoir ses chants et ses sets. Sans groupe, ta propre bibliothèque fonctionne aussi toute seule.",
+  "introductionSetsTitle": "Des sets pour le concert",
+  "introductionSetsBody": "Sous « Sets », tu trouves les setlists de ton groupe, dans l'ordre où vous les jouez. Ouvre un set pour voir ses chants.",
+  "introductionEditorTitle": "Écrire et modifier des chants",
+  "introductionEditorBody": "Les chants s'écrivent en ChordPro : les accords entre crochets, directement dans les paroles. Ouvre un chant et touche le crayon pour le modifier ; l'aperçu montre le résultat.",
+  "introductionLiveTitle": "En live sur scène",
+  "introductionLiveBody": "Touche « Live » dans un set ou un chant. Tourne les pages en touchant le tiers droit ou gauche, en balayant ou avec une pédale.",
+  "introductionSkip": "Passer",
+  "introductionNext": "Suivant",
+  "introductionDone": "C'est parti",
+  "introductionShow": "Afficher l'introduction",
+  "introductionShowHint": "Les pages d'accueil et les astuces pour le mode live et l'éditeur",
+  "introductionLiveHint": "Tourner les pages : touche le tiers droit ou gauche, balaie ou utilise une pédale. Le milieu affiche la barre de commandes, Échap quitte le mode live.",
+  "introductionEditorHint": "Les accords vont entre crochets directement dans les paroles, p. ex. [G]Amazing. Les menus d'insertion aident pour les parties et les détails, l'aperçu montre le chant."
 }

@@ -10852,6 +10852,108 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Mehr auf setding.app'**
   String get webLinkHintWebsite;
+
+  /// Title of the first welcome page on the first start (ADR-0076).
+  ///
+  /// In de, this message translates to:
+  /// **'Willkommen bei setDING'**
+  String get introductionWelcomeTitle;
+
+  /// Text of the first welcome page, above the choice of the instrument.
+  ///
+  /// In de, this message translates to:
+  /// **'Wähle zuerst dein Instrument: setDING zeigt dir die Akkorde, Griffbilder und Teile dafür. Du kannst es jederzeit in den Einstellungen ändern.'**
+  String get introductionWelcomeBody;
+
+  /// Title of the welcome page about joining a band.
+  ///
+  /// In de, this message translates to:
+  /// **'Deiner Band beitreten'**
+  String get introductionJoinTitle;
+
+  /// Text of the welcome page about joining a band with an invitation.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Leitung deiner Band oder ein Admin schickt dir einen Einladungslink oder QR-Code. Öffne ihn, um der Band beizutreten und ihre Songs und Sets zu bekommen. Ohne Band funktioniert deine eigene Bibliothek auch für sich allein.'**
+  String get introductionJoinBody;
+
+  /// Title of the welcome page about sets.
+  ///
+  /// In de, this message translates to:
+  /// **'Sets für den Auftritt'**
+  String get introductionSetsTitle;
+
+  /// Text of the welcome page about sets.
+  ///
+  /// In de, this message translates to:
+  /// **'Unter «Sets» findest du die Setlisten deiner Band, in der Reihenfolge, in der ihr spielt. Öffne ein Set, um seine Songs zu sehen.'**
+  String get introductionSetsBody;
+
+  /// Title of the welcome page about the song editor.
+  ///
+  /// In de, this message translates to:
+  /// **'Songs schreiben und bearbeiten'**
+  String get introductionEditorTitle;
+
+  /// Text of the welcome page about the ChordPro editor.
+  ///
+  /// In de, this message translates to:
+  /// **'Songs werden in ChordPro geschrieben: die Akkorde in eckigen Klammern direkt im Text. Öffne einen Song und tippe auf den Stift, um ihn zu bearbeiten; die Vorschau zeigt das Ergebnis.'**
+  String get introductionEditorBody;
+
+  /// Title of the welcome page about live mode.
+  ///
+  /// In de, this message translates to:
+  /// **'Live auf der Bühne'**
+  String get introductionLiveTitle;
+
+  /// Text of the welcome page about live mode.
+  ///
+  /// In de, this message translates to:
+  /// **'Tippe in einem Set oder Song auf «Live». Blättere mit einem Tipp aufs rechte oder linke Drittel, mit Wischen oder mit einem Fusspedal.'**
+  String get introductionLiveBody;
+
+  /// Button that closes the welcome pages.
+  ///
+  /// In de, this message translates to:
+  /// **'Überspringen'**
+  String get introductionSkip;
+
+  /// Button to the next welcome page.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter'**
+  String get introductionNext;
+
+  /// Button on the last welcome page that closes them.
+  ///
+  /// In de, this message translates to:
+  /// **'Los geht\'s'**
+  String get introductionDone;
+
+  /// Settings tile that shows the welcome pages again.
+  ///
+  /// In de, this message translates to:
+  /// **'Einführung anzeigen'**
+  String get introductionShow;
+
+  /// Subtitle of that settings tile.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Willkommensseiten und die Hinweise für Live-Modus und Editor'**
+  String get introductionShowHint;
+
+  /// One-time hint the first time live mode opens on this device.
+  ///
+  /// In de, this message translates to:
+  /// **'Blättern: rechtes oder linkes Drittel antippen, wischen oder Fusspedal. Die Mitte zeigt die Steuerleiste, Esc beendet den Live-Modus.'**
+  String get introductionLiveHint;
+
+  /// One-time hint the first time the song editor opens on this device.
+  ///
+  /// In de, this message translates to:
+  /// **'Akkorde stehen in eckigen Klammern direkt im Text, z. B. [G]Amazing. Die Einfügemenüs helfen bei Teilen und Angaben, die Vorschau zeigt den Song.'**
+  String get introductionEditorHint;
 }
 
 class _AppLocalizationsDelegate

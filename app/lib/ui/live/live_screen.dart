@@ -14,6 +14,7 @@ import '../../data/database.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../midi/live_midi_sender.dart';
 import '../../midi/midi_connection.dart';
+import '../introduction/introduction.dart';
 import '../routes.dart' show AppPaths;
 import '../../settings/settings.dart';
 import '../../data/song_review.dart' show SongReportLocation;
@@ -243,7 +244,10 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     _midi.show(_index, _items[_index].song?.id);
     // With the automatic start the first song counts in.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _beat.onItemShown(_index);
+      if (!mounted) return;
+      _beat.onItemShown(_index);
+      // The first time on this device: how to turn pages (ADR-0076).
+      offerFirstVisitHint(context, ref, FirstVisitHint.live);
     });
   }
 

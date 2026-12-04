@@ -3948,5 +3948,22 @@
   },
   "webLinkHintTitle": "What is setDING?",
   "webLinkHint": "Someone sent you a set or a song from setDING. With setDING, a band has the chords of its songs on tablet, phone and computer, in the right order and key – even without Wi-Fi. If you are in the band, sign in to open it.",
-  "webLinkHintWebsite": "More on setding.app"
+  "webLinkHintWebsite": "More on setding.app",
+  "introductionWelcomeTitle": "Welcome to setDING",
+  "introductionWelcomeBody": "First choose your instrument: setDING shows you the chords, diagrams and parts for it. You can change it any time in the settings.",
+  "introductionJoinTitle": "Join your band",
+  "introductionJoinBody": "Your band leader or an admin sends you an invitation link or QR code. Open it to join the band and get its songs and sets. Without a band, your own library works on its own.",
+  "introductionSetsTitle": "Sets for the gig",
+  "introductionSetsBody": "Under Sets you find your band's set lists, in the order you play them. Open a set to see its songs.",
+  "introductionEditorTitle": "Write and edit songs",
+  "introductionEditorBody": "Songs are written in ChordPro: the chords in square brackets right in the lyrics. Open a song and tap the pencil to edit it; the preview shows the result.",
+  "introductionLiveTitle": "Live on stage",
+  "introductionLiveBody": "Tap Live in a set or song. Turn pages by tapping the right or left third, by swiping or with a foot pedal.",
+  "introductionSkip": "Skip",
+  "introductionNext": "Next",
+  "introductionDone": "Let's go",
+  "introductionShow": "Show introduction",
+  "introductionShowHint": "The welcome pages and the hints for live mode and the editor",
+  "introductionLiveHint": "Turn pages: tap the right or left third, swipe or use a foot pedal. The middle shows the control bar, Esc leaves live mode.",
+  "introductionEditorHint": "Chords go in square brackets right in the lyrics, e.g. [G]Amazing. The insert menus help with sections and details, the preview shows the song."
 }

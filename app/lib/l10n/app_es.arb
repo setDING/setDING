@@ -1815,5 +1815,22 @@
   },
   "webLinkHintTitle": "¿Qué es setDING?",
   "webLinkHint": "Alguien te ha enviado un set o una canción de setDING. Con setDING, una banda tiene los acordes de sus canciones en tableta, móvil y ordenador, en el orden y la tonalidad correctos – incluso sin wifi. Si estás en la banda, inicia sesión para abrirlo.",
-  "webLinkHintWebsite": "Más en setding.app"
+  "webLinkHintWebsite": "Más en setding.app",
+  "introductionWelcomeTitle": "Bienvenido a setDING",
+  "introductionWelcomeBody": "Elige primero tu instrumento: setDING te muestra los acordes, diagramas y partes para él. Puedes cambiarlo en cualquier momento en los ajustes.",
+  "introductionJoinTitle": "Únete a tu banda",
+  "introductionJoinBody": "El líder de tu banda o un admin te envía un enlace de invitación o un código QR. Ábrelo para unirte a la banda y recibir sus canciones y sets. Sin banda, tu propia biblioteca también funciona por sí sola.",
+  "introductionSetsTitle": "Sets para el concierto",
+  "introductionSetsBody": "En «Sets» encuentras los setlists de tu banda, en el orden en que los tocáis. Abre un set para ver sus canciones.",
+  "introductionEditorTitle": "Escribir y editar canciones",
+  "introductionEditorBody": "Las canciones se escriben en ChordPro: los acordes entre corchetes, directamente en la letra. Abre una canción y toca el lápiz para editarla; la vista previa muestra el resultado.",
+  "introductionLiveTitle": "En vivo en el escenario",
+  "introductionLiveBody": "Toca «En vivo» en un set o una canción. Pasa las páginas tocando el tercio derecho o izquierdo, deslizando o con un pedal.",
+  "introductionSkip": "Omitir",
+  "introductionNext": "Siguiente",
+  "introductionDone": "¡Vamos!",
+  "introductionShow": "Mostrar la introducción",
+  "introductionShowHint": "Las páginas de bienvenida y las pistas para el modo en vivo y el editor",
+  "introductionLiveHint": "Pasar página: toca el tercio derecho o izquierdo, desliza o usa un pedal. El centro muestra la barra de control, Esc sale del modo en vivo.",
+  "introductionEditorHint": "Los acordes van entre corchetes directamente en la letra, p. ej. [G]Amazing. Los menús de inserción ayudan con secciones y datos, la vista previa muestra la canción."
 }
