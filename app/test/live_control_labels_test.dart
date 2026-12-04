@@ -36,16 +36,7 @@ void main() {
   ) async {
     final app = await pumpLive(tester, const Size(1280, 800));
     expect(tester.takeException(), isNull);
-    for (final label in [
-      'Exit',
-      'Set',
-      'Key',
-      'Capo',
-      'Smaller',
-      'Larger',
-      'Fit',
-      'More',
-    ]) {
+    for (final label in ['Exit', 'Set', 'Key', 'Capo', 'Font', 'More']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
     // The chord view toggle names the views.
@@ -59,6 +50,14 @@ void main() {
     await tester.tap(find.text('Set'));
     await tester.pumpAndSettle();
     expect(find.byType(BottomSheet), findsOneWidget);
+    await app.dispose(tester);
+  });
+
+  testWidgets('the label of the font menu opens it (#1491)', (tester) async {
+    final app = await pumpLive(tester, const Size(1280, 800));
+    await tester.tap(find.text('Font'));
+    await tester.pumpAndSettle();
+    expect(find.text('Larger text'), findsOneWidget);
     await app.dispose(tester);
   });
 
@@ -90,7 +89,9 @@ void main() {
 
   testWidgets('without room for them the labels are left out', (tester) async {
     // Wide enough to try, but the long German labels in the test font
-    // (every glyph a square) do not fit.
+    // (every glyph a square), enlarged by the system text size, do not fit.
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final app = await pumpLive(tester, const Size(1100, 800), language: 'de');
     expect(tester.takeException(), isNull);
     expect(find.text('Beenden'), findsNothing);

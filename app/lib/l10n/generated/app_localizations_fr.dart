@@ -738,13 +738,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get liveLabelMore => 'Plus';
 
   @override
-  String get liveLabelSmaller => 'Plus petit';
+  String get liveLabelFont => 'Texte';
 
   @override
-  String get liveLabelLarger => 'Plus grand';
-
-  @override
-  String get liveLabelFit => 'Ajuster';
+  String get liveFontMenu => 'Taille du texte';
 
   @override
   String get liveLabelKey => 'Tonalité';

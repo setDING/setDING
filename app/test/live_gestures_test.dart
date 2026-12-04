@@ -149,24 +149,33 @@ void main() {
     await tester.pumpAndSettle();
     Future<double> scale() async =>
         (await tester.runAsync(() => app.songs.getOverlay(id)))!.fontScale;
-    IconButton fit() => tester.widget<IconButton>(
-      find.widgetWithIcon(IconButton, Icons.fit_screen),
-    );
+    MenuItemButton fit() =>
+        tester.widget<MenuItemButton>(find.byKey(const Key('live-font-fit')));
 
-    // The control bar opens with a tap in the middle of the screen.
+    // The control bar opens with a tap in the middle of the screen; the
+    // font size is in a menu (#1491).
     await tester.tapAt(tester.getCenter(find.byType(PageView)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('live-font')));
     await tester.pumpAndSettle();
     expect(fit().onPressed, isNull, reason: 'already fitted');
 
-    await tester.tap(find.byIcon(Icons.text_increase));
+    // Larger keeps the menu open: two steps in a row.
+    await tester.tap(find.byKey(const Key('live-font-larger')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('live-font-larger')));
+    await tester.pumpAndSettle();
+    expect(await scale(), closeTo(1.2, 1e-9));
+    await tester.tap(find.byKey(const Key('live-font-smaller')));
     await tester.pumpAndSettle();
     expect(await scale(), closeTo(1.1, 1e-9));
     expect(fit().onPressed, isNotNull);
 
-    await tester.tap(find.byIcon(Icons.fit_screen));
+    // Fit to page closes it.
+    await tester.tap(find.byKey(const Key('live-font-fit')));
     await tester.pumpAndSettle();
     expect(await scale(), 1.0);
-    expect(fit().onPressed, isNull);
+    expect(find.byKey(const Key('live-font-fit')), findsNothing);
     await app.dispose(tester);
   });
 
@@ -189,7 +198,9 @@ void main() {
       // The control bar opens with a tap in the middle of the screen.
       await tester.tapAt(tester.getCenter(find.byType(PageView)));
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Icons.fit_screen));
+      await tester.tap(find.byKey(const Key('live-font')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('live-font-fit')));
       await tester.pumpAndSettle();
       final song = find.descendant(of: scroll, matching: find.byType(SongBody));
       expect(
@@ -321,15 +332,24 @@ void main() {
 
     await tester.tapAt(tester.getCenter(find.byType(PageView)));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('live-font')));
+    await tester.pumpAndSettle();
     for (var i = 0; i < 5; i++) {
-      await tester.tap(find.byIcon(Icons.text_increase));
+      await tester.tap(find.byKey(const Key('live-font-larger')));
       await tester.pumpAndSettle();
     }
-    expect(find.byType(SingleChildScrollView), findsNothing);
+    // The song does not scroll (the open menu does, as every menu).
+    expect(
+      find.descendant(
+        of: find.byType(PageView),
+        matching: find.byType(SingleChildScrollView),
+      ),
+      findsNothing,
+    );
     expect(find.textContaining('Page 1/'), findsOneWidget);
 
     // Fit to page brings back one page.
-    await tester.tap(find.byIcon(Icons.fit_screen));
+    await tester.tap(find.byKey(const Key('live-font-fit')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('live-song-page')), findsNothing);
     await app.dispose(tester);

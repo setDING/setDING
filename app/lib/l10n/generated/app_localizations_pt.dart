@@ -737,13 +737,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get liveLabelMore => 'Mais';
 
   @override
-  String get liveLabelSmaller => 'Mais pequeno';
+  String get liveLabelFont => 'Texto';
 
   @override
-  String get liveLabelLarger => 'Maior';
-
-  @override
-  String get liveLabelFit => 'Ajustar';
+  String get liveFontMenu => 'Tamanho do texto';
 
   @override
   String get liveLabelKey => 'Tom';

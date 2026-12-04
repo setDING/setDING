@@ -398,9 +398,8 @@
   "liveLabelAnnotations": "Notizen",
   "liveLabelDraw": "Zeichnen",
   "liveLabelMore": "Mehr",
-  "liveLabelSmaller": "Kleiner",
-  "liveLabelLarger": "Grösser",
-  "liveLabelFit": "Anpassen",
+  "liveLabelFont": "Schrift",
+  "liveFontMenu": "Schriftgrösse",
   "liveLabelKey": "Tonart",
   "projectionFullScreen": "Vollbild",
   "@projectionFullScreen": {

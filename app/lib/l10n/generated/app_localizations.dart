@@ -1342,23 +1342,17 @@ abstract class AppLocalizations {
   /// **'Mehr'**
   String get liveLabelMore;
 
-  /// No description provided for @liveLabelSmaller.
+  /// No description provided for @liveLabelFont.
   ///
   /// In de, this message translates to:
-  /// **'Kleiner'**
-  String get liveLabelSmaller;
+  /// **'Schrift'**
+  String get liveLabelFont;
 
-  /// No description provided for @liveLabelLarger.
+  /// No description provided for @liveFontMenu.
   ///
   /// In de, this message translates to:
-  /// **'Grösser'**
-  String get liveLabelLarger;
-
-  /// No description provided for @liveLabelFit.
-  ///
-  /// In de, this message translates to:
-  /// **'Anpassen'**
-  String get liveLabelFit;
+  /// **'Schriftgrösse'**
+  String get liveFontMenu;
 
   /// No description provided for @liveLabelKey.
   ///
