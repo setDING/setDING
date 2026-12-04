@@ -70,7 +70,8 @@ enum DrumPanelView {
 
 /// When syncs start (ADR-0004); "Sync now" is always available.
 enum SyncMode {
-  /// At start, after local changes, on server changes and periodically.
+  /// At start, after local changes, on server changes and periodically;
+  /// the default (#1471).
   automatic,
 
   /// Once at start and after signing in.

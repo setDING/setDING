@@ -92,9 +92,17 @@ void main() {
 
   const afterLocal = Duration(milliseconds: 3300);
 
-  test('default: syncs once at start, not after changes', () async {
+  test('default: syncs automatically (#1471)', () async {
     await start(null);
-    expect(container.read(settingsProvider).syncMode, SyncMode.onStart);
+    expect(container.read(settingsProvider).syncMode, SyncMode.automatic);
+    expect(engine.runs, 1);
+    await change();
+    await Future<void>.delayed(afterLocal);
+    expect(engine.runs, 2);
+  });
+
+  test('at start: syncs once at start, not after changes', () async {
+    await start(SyncMode.onStart);
     expect(engine.runs, 1);
     // The sync refreshes the bands; signing in does not load them again.
     expect(backend.fetchOrganizationsCalls, 0);
