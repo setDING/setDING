@@ -450,7 +450,10 @@ class _Routes {
       final category = SettingsCategory.values
           .asNameMap()[s.pathParameters['category']];
       if (category == null) return const _GoTo(AppPaths.settings);
-      return SettingsScreen.categoryPage(category);
+      return SettingsScreen.categoryPage(
+        category,
+        option: _extra(s)['option'] as String?,
+      );
     }),
   ];
 }

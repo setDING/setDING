@@ -10,4 +10,6 @@ A new or changed setting follows the layout of
 titled `SettingsSection` and has a leading icon (`SettingsSwitch`,
 `SettingsChoice` or a `ListTile` with `leading`, from
 `lib/ui/settings/settings_layout.dart`). `test/settings_layout_test.dart` fails
-otherwise.
+otherwise. Every option is also listed in `settingsSearchEntries`
+(`lib/ui/settings/settings_search.dart`), so the search finds it;
+`test/settings_search_test.dart` fails otherwise (#1462).

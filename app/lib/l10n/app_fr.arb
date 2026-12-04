@@ -4,6 +4,8 @@
   "navSets": "Sets",
   "navSongs": "Morceaux",
   "navSettings": "Réglages",
+  "settingsSearch": "Rechercher des réglages",
+  "settingsSearchEmpty": "Aucun réglage trouvé",
   "cancel": "Annuler",
   "save": "Enregistrer",
   "delete": "Supprimer",

@@ -22,6 +22,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get navSettings => 'Definições';
 
   @override
+  String get settingsSearch => 'Pesquisar definições';
+
+  @override
+  String get settingsSearchEmpty => 'Nenhuma definição encontrada';
+
+  @override
   String get cancel => 'Cancelar';
 
   @override

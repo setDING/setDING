@@ -4,6 +4,14 @@
   "navSets": "Sets",
   "navSongs": "Songs",
   "navSettings": "Settings",
+  "settingsSearch": "Search settings",
+  "@settingsSearch": {
+    "description": "Tooltip and hint of the search in the settings (#1462)."
+  },
+  "settingsSearchEmpty": "No setting found",
+  "@settingsSearchEmpty": {
+    "description": "Shown by the settings search when nothing matches."
+  },
   "cancel": "Cancel",
   "save": "Save",
   "delete": "Delete",

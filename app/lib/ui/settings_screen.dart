@@ -12,6 +12,7 @@ import 'widgets/section_header.dart';
 import 'routes.dart';
 import 'settings/settings_category.dart';
 import 'settings/settings_category_content.dart';
+import 'settings/settings_search.dart';
 import 'settings/settings_scope.dart';
 
 export 'settings/settings_category.dart'
@@ -34,9 +35,10 @@ class SettingsScreen extends ConsumerStatefulWidget {
   /// Minimum width for showing the categories and their content side by side.
   static const wideLayoutWidth = 640.0;
 
-  /// The page of [category] by itself, at `/settings/<category>`.
-  static Widget categoryPage(SettingsCategory category) =>
-      _CategoryPage(category: category);
+  /// The page of [category] by itself, at `/settings/<category>`; scrolled
+  /// to the option titled [option], found by the search (#1462).
+  static Widget categoryPage(SettingsCategory category, {String? option}) =>
+      _CategoryPage(category: category, option: option);
 
   @override
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
@@ -44,6 +46,11 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   SettingsCategory _selected = SettingsCategory.values.first;
+
+  /// The option the search last opened in the wide layout, and how often
+  /// one was opened, so opening the same one again scrolls to it again.
+  String? _option;
+  int _opened = 0;
 
   /// The layout of the last build: categories and content side by side.
   bool _wide = false;
@@ -70,6 +77,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
+  /// Opens what the search found: [category], scrolled to [option].
+  void _open(SettingsCategory category, String? option) {
+    if (_wide) {
+      setState(() {
+        _selected = category;
+        _option = option;
+        _opened++;
+      });
+    } else {
+      context.push(
+        AppPaths.settingsCategory(category),
+        extra: {'option': ?option},
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -87,7 +110,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ? _selected
         : SettingsCategory.values.first;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.navSettings)),
+      appBar: AppBar(
+        title: Text(l10n.navSettings),
+        actions: [
+          _SettingsSearch(
+            visible: (c) => c.visible(
+              signedIn: signedIn,
+              developer: developer,
+              keyboard: keyboard,
+            ),
+            onOpen: _open,
+          ),
+        ],
+      ),
       body: BreakpointBuilder(
         select: (constraints) =>
             constraints.maxWidth >= SettingsScreen.wideLayoutWidth,
@@ -105,7 +140,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 width: 300,
                 child: _CategoryList(
                   selected: selected,
-                  onSelected: (c) => setState(() => _selected = c),
+                  onSelected: (c) => setState(() {
+                    _selected = c;
+                    _option = null;
+                  }),
                 ),
               ),
               const VerticalDivider(width: 1),
@@ -113,9 +151,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               // into two columns (SettingsSections, #774).
               Expanded(
                 child: SettingsCategoryContent(
-                  key: ValueKey(selected),
+                  key: ValueKey((selected, _opened)),
                   category: selected,
                   showTitle: true,
+                  option: selected == _selected ? _option : null,
                 ),
               ),
             ],
@@ -180,9 +219,10 @@ class _CategoryList extends ConsumerWidget {
 
 /// A category opened as its own page (narrow layout).
 class _CategoryPage extends StatelessWidget {
-  const _CategoryPage({required this.category});
+  const _CategoryPage({required this.category, this.option});
 
   final SettingsCategory category;
+  final String? option;
 
   @override
   Widget build(BuildContext context) {
@@ -199,7 +239,7 @@ class _CategoryPage extends StatelessWidget {
             ),
         ],
       ),
-      body: SettingsCategoryContent(category: category),
+      body: SettingsCategoryContent(category: category, option: option),
     );
   }
 }
@@ -226,6 +266,66 @@ class _GroupHeader extends StatelessWidget {
         SettingsCategoryGroup.device => l10n.settingsGroupDevice,
         SettingsCategoryGroup.account => l10n.settingsGroupAccount,
         SettingsCategoryGroup.development => l10n.settingsGroupDevelopment,
+      },
+    );
+  }
+}
+
+/// The search over the categories and their options (#1462): a button in
+/// the app bar that opens a search view; a result opens its category,
+/// scrolled to the option.
+class _SettingsSearch extends StatelessWidget {
+  const _SettingsSearch({required this.visible, required this.onOpen});
+
+  final bool Function(SettingsCategory) visible;
+  final void Function(SettingsCategory category, String? option) onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SearchAnchor(
+      viewHintText: l10n.settingsSearch,
+      builder: (context, controller) => IconButton(
+        key: const Key('settings-search'),
+        tooltip: l10n.settingsSearch,
+        icon: const Icon(Icons.search),
+        onPressed: controller.openView,
+      ),
+      suggestionsBuilder: (context, controller) {
+        final query = controller.text;
+        if (query.trim().isEmpty) return const [];
+        final found = searchSettings(l10n, query, visible: visible);
+        void open(SettingsCategory category, String? option) {
+          controller.closeView('');
+          onOpen(category, option);
+        }
+
+        return [
+          for (final c in found.categories)
+            ListTile(
+              key: Key('settings-search-category-${c.name}'),
+              leading: Icon(c.icon),
+              title: Text(c.title(l10n)),
+              subtitle: Text(c.hint(l10n)),
+              onTap: () => open(c, null),
+            ),
+          for (final e in found.options)
+            ListTile(
+              key: Key('settings-search-option-${e.category.name}-${e.title}'),
+              leading: Icon(e.category.icon),
+              title: Text(e.title),
+              subtitle: Text([e.category.title(l10n), ?e.section].join(' · ')),
+              onTap: () => open(e.category, e.title),
+            ),
+          if (found.categories.isEmpty && found.options.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                l10n.settingsSearchEmpty,
+                key: const Key('settings-search-empty'),
+              ),
+            ),
+        ];
       },
     );
   }
