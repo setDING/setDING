@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.25.0-beta.5] - 2026-12-04
+
+Pre-release with the latest changes before the final 0.25.0 (installed with Obtainium with *Include prereleases*; not on Google Play).
+
+### Added
+
+- **Support setDING:** the builds from GitHub (Linux, Android APK, Windows, macOS) and the web client link the support page with tips on Ko-fi in *Storage & info*, and show a hint about it once after a while; the website has a support page and button (ADR-0075) ([#1438](https://github.com/setDING/setDING/pull/1438), [#1439](https://github.com/setDING/setDING/pull/1439), [#1441](https://github.com/setDING/setDING/pull/1441))
+
+### Fixed
+
+- A change made on another device while a slow sync runs is no longer missed: a sync requested during a sync runs once more afterwards ([#1434](https://github.com/setDING/setDING/pull/1434))
+
 ## [0.25.0-beta.4] - 2026-12-02
 
 Pre-release with the latest changes before the final 0.25.0 (installed with Obtainium with *Include prereleases*; not on Google Play).
@@ -669,6 +681,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.25.0-beta.5]: https://github.com/setDING/setDING/compare/v0.25.0-beta.4...v0.25.0-beta.5
 [0.25.0-beta.4]: https://github.com/setDING/setDING/compare/v0.25.0-beta.3...v0.25.0-beta.4
 [0.25.0-beta.3]: https://github.com/setDING/setDING/compare/v0.25.0-beta.1...v0.25.0-beta.3
 [0.25.0-beta.2]: https://github.com/setDING/setDING/compare/v0.25.0-beta.1...v0.25.0-beta.2
