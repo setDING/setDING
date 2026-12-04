@@ -2,7 +2,8 @@
 // start page. The app opens the other pages (docs_link.dart) and Apple does
 // not allow an app to lead to outside payments (App Review guideline
 // 3.1.1), so neither the other pages nor the navigation, footer or header
-// link to it.
+// link to it. The floating button of the start page (SupportButton.astro)
+// is the one component that does.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -10,11 +11,12 @@ import { test } from 'node:test';
 
 const src = new URL('.', import.meta.url).pathname;
 const docs = join(src, 'content/docs');
+const startPages = ['index.mdx', 'en/index.mdx'];
 const allowed = new Set([
   'support.mdx',
   'en/support.mdx',
-  'index.mdx',
-  'en/index.mdx',
+  ...startPages,
+  '../../components/SupportButton.astro',
 ]);
 
 function files(dir: string): string[] {
@@ -44,4 +46,18 @@ test('only the support and start pages lead to the tip', () => {
     assert.doesNotMatch(text, /ko-fi\.com/i, `${name} links to Ko-fi`);
     assert.doesNotMatch(text, /\/support\//, `${name} links to the support page`);
   }
+});
+
+test('only the start pages show the floating support button', () => {
+  for (const file of files(docs)) {
+    const name = relative(docs, file);
+    const uses = /SupportButton/.test(readFileSync(file, 'utf8'));
+    assert.equal(uses, startPages.includes(name), `${name}: SupportButton`);
+  }
+});
+
+test('the floating support button loads nothing from Ko-fi', () => {
+  const button = readFileSync(join(src, 'components/SupportButton.astro'), 'utf8');
+  assert.doesNotMatch(button, /ko-fi\.com|<script/i);
+  assert.match(button, /\/support\//);
 });
