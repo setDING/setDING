@@ -313,7 +313,13 @@ void main() {
       ).colorScheme;
       expect(scheme.brightness.name, mode);
       final conflict = icon('conflict');
-      final gig = icon('gig');
+      // The gig is a line under the song since #1467, with its icon.
+      final gig = tester.widget<Icon>(
+        find.descendant(
+          of: find.byKey(const ValueKey('song-next-gig')),
+          matching: find.byType(Icon),
+        ),
+      );
       expect(conflict.color, scheme.error);
       expect(gig.color, scheme.primary);
       expect(conflict.icon, isNot(gig.icon));
