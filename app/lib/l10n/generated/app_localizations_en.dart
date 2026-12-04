@@ -710,6 +710,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveExit => 'Exit live mode';
 
   @override
+  String get liveLabelExit => 'Exit';
+
+  @override
+  String get liveLabelSet => 'Set';
+
+  @override
+  String get liveLabelProgram => 'Program';
+
+  @override
+  String get liveLabelProject => 'Project';
+
+  @override
+  String get liveLabelVerses => 'Verses';
+
+  @override
+  String get liveLabelAnnotations => 'Annotations';
+
+  @override
+  String get liveLabelDraw => 'Draw';
+
+  @override
+  String get liveLabelReport => 'Report';
+
+  @override
+  String get liveLabelSmaller => 'Smaller';
+
+  @override
+  String get liveLabelLarger => 'Larger';
+
+  @override
+  String get liveLabelFit => 'Fit';
+
+  @override
+  String get liveLabelKey => 'Key';
+
+  @override
   String get projectionFullScreen => 'Full screen';
 
   @override

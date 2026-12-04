@@ -1294,6 +1294,78 @@ abstract class AppLocalizations {
   /// **'Live-Modus beenden'**
   String get liveExit;
 
+  /// No description provided for @liveLabelExit.
+  ///
+  /// In de, this message translates to:
+  /// **'Beenden'**
+  String get liveLabelExit;
+
+  /// No description provided for @liveLabelSet.
+  ///
+  /// In de, this message translates to:
+  /// **'Set'**
+  String get liveLabelSet;
+
+  /// No description provided for @liveLabelProgram.
+  ///
+  /// In de, this message translates to:
+  /// **'Programm'**
+  String get liveLabelProgram;
+
+  /// No description provided for @liveLabelProject.
+  ///
+  /// In de, this message translates to:
+  /// **'Projizieren'**
+  String get liveLabelProject;
+
+  /// No description provided for @liveLabelVerses.
+  ///
+  /// In de, this message translates to:
+  /// **'Verses'**
+  String get liveLabelVerses;
+
+  /// No description provided for @liveLabelAnnotations.
+  ///
+  /// In de, this message translates to:
+  /// **'Notizen'**
+  String get liveLabelAnnotations;
+
+  /// No description provided for @liveLabelDraw.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeichnen'**
+  String get liveLabelDraw;
+
+  /// No description provided for @liveLabelReport.
+  ///
+  /// In de, this message translates to:
+  /// **'Melden'**
+  String get liveLabelReport;
+
+  /// No description provided for @liveLabelSmaller.
+  ///
+  /// In de, this message translates to:
+  /// **'Kleiner'**
+  String get liveLabelSmaller;
+
+  /// No description provided for @liveLabelLarger.
+  ///
+  /// In de, this message translates to:
+  /// **'Grösser'**
+  String get liveLabelLarger;
+
+  /// No description provided for @liveLabelFit.
+  ///
+  /// In de, this message translates to:
+  /// **'Anpassen'**
+  String get liveLabelFit;
+
+  /// No description provided for @liveLabelKey.
+  ///
+  /// In de, this message translates to:
+  /// **'Tonart'**
+  String get liveLabelKey;
+
   /// Button on the projected lyrics page (in the browser) that switches to full screen.
   ///
   /// In de, this message translates to:

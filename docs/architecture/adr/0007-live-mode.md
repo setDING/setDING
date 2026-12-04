@@ -183,6 +183,7 @@ between devices – neither over the local network nor via the backend.
 - 2026-11-23: The progress bar of the set takes a long press: holding and dragging along it names the item under the finger, releasing jumps there; a tap still does nothing (owner request, #979).
 - 2026-12-02: The control bar gets a capo button next to the key picker (owner request, #1399): it changes the **personal** capo of the song (layer 3, ADR-0006; capo stays personal, ADR-0025) with the same choices as the personal panel (as in the song, no capo, frets 1–9, each with the key of the shapes); the badge shows the current fret. Shown wherever the key picker is; on narrow bars it moves into the row above with the chord view toggle. In rehearsal a new key for the singer often means a new capo, without leaving live mode.
 - 2026-12-02: Scrubbing on the progress bar starts after a 250 ms hold instead of the default 500 ms long press, and moving the finger repaints only the scrub overlay (owner feedback on a tablet, #1403).
+- 2026-12-04: On screens at least 1100 wide every control of the control bar has a short label below it and the chord view toggle names the views (Chords / Nashville / Numerals), but only where the labelled bar fits its width (measured, so long labels in some languages fall back to the symbols); phones keep the symbols, so the bar takes no more of the song (#1463). A label's tap does what its button does; the button's tooltip stays its accessible name.
 
 ## Open points
 
