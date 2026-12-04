@@ -126,6 +126,9 @@ map=(
   settings_support 64_settings_support
   introduction 65_introduction
   introduction_sets 65b_introduction_sets
+  set_phone 2d_set_phone
+  live_phone 7b_live_phone
+  editor_phone 9d_editor_phone
   settings_app_menu_entry 52_settings_app_menu_entry
   settings_update_google_play 62_settings_update_google_play
   settings_update_install 62b_settings_update_install
@@ -194,7 +197,7 @@ echo "Copied $copied screenshots to docs/screenshots"
 
 # The pictures of the welcome pages (ADR-0076) are bundled with the app; they
 # follow their screenshots (app/test/introduction_test.dart checks it).
-for name in join_scan set editor live; do
+for name in join_scan set editor live set_phone editor_phone live_phone; do
   for f in "$name" "${name}_de"; do
     cp "$DST/$f.png" "$ROOT/app/assets/introduction/$f.png"
   done

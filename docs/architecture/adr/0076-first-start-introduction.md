@@ -124,6 +124,12 @@ The introduction has two parts, both built with Flutter and
   `docs/screenshots/`; the first-visit hints are messages with *OK* that stay
   12 seconds; *Show introduction* under *Settings › Storage & info*, section
   *Help & info*.
+- 2026-12-04: The pictures follow the layout of the device (#1453): below
+  the navigation-rail width (`navigationRailWidth`, phones and narrow
+  windows) the set, editor and live pages show phone screenshots
+  (`<name>_phone`, 420×900, rendered by the tour screenshot test), wider
+  screens the tablet ones; `join_scan` is a phone picture on every device.
+  Chosen by width, not by platform, because the layout follows the width.
 
 ## Open points
 
