@@ -4,6 +4,7 @@ import 'package:chordpro/chordpro.dart' hide Key;
 import 'package:drift/drift.dart' show Value;
 import 'package:chordpro/chordpro.dart' as cp show Key;
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/annotation_providers.dart';
@@ -60,6 +61,10 @@ class LiveMidiProgramLabel extends ConsumerWidget {
 
 /// Minimum width for the chord view toggle in the same row as the controls.
 const _wideControlBar = 720.0;
+
+/// Minimum screen width for short labels under the controls (#1463): on a
+/// tablet in landscape the icons alone had to be remembered.
+const labelledControlBarWidth = 1100.0;
 
 /// The controls of live mode, shown on a tap in the middle of the stage
 /// (ADR-0007).
@@ -135,9 +140,35 @@ class LiveControlBar extends ConsumerWidget {
             song.chordproSource,
             selectors: ref.watch(selectorsProvider),
           );
-    final toggle = adjust == null || parsed == null
+    // Labels under the controls where the screen has room (#1463); a
+    // tap on a label does what its button does.
+    // Set while one variant of the bar is built, see [_LabelsIfTheyFit].
+    var labels = false;
+    final labelStyle = Theme.of(context).textTheme.labelSmall;
+    Widget labeled(Widget button, String label, {VoidCallback? onTap}) =>
+        !labels
+        ? button
+        // A small gap, so long labels next to each other stay apart.
+        : Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                button,
+                GestureDetector(
+                  onTap: onTap,
+                  // The button's tooltip already names it.
+                  child: ExcludeSemantics(
+                    child: Text(label, style: labelStyle),
+                  ),
+                ),
+              ],
+            ),
+          );
+    Widget? toggle() => adjust == null || parsed == null
         ? null
         : _ChordViewToggle(
+            full: labels,
             selected: overlay?.chordView ?? deviceView,
             hasKey: parsed.key != null,
             onChanged: (view) => adjust(
@@ -146,32 +177,44 @@ class LiveControlBar extends ConsumerWidget {
               ),
             ),
           );
-    final leading = <Widget>[
-      IconButton(
-        tooltip: l10n.liveExit,
-        icon: const Icon(Icons.close),
-        onPressed: onExit,
+    List<Widget> leading() => [
+      labeled(
+        IconButton(
+          tooltip: l10n.liveExit,
+          icon: const Icon(Icons.close),
+          onPressed: onExit,
+        ),
+        l10n.liveLabelExit,
+        onTap: onExit,
       ),
-      IconButton(
-        tooltip: l10n.liveSetOverview,
-        icon: const Icon(Icons.format_list_numbered),
-        onPressed: onOverview,
+      labeled(
+        IconButton(
+          tooltip: l10n.liveSetOverview,
+          icon: const Icon(Icons.format_list_numbered),
+          onPressed: onOverview,
+        ),
+        l10n.liveLabelSet,
+        onTap: onOverview,
       ),
       // Tap: the program (#607); long press: send it again at once, the
       // quick way on stage (ADR-0039).
       if (onEditProgram case final edit?)
-        // No tooltip: on touch screens it would take the long press.
-        Semantics(
-          label: l10n.liveMidiButton,
-          onLongPressHint: l10n.liveMidiSendAgain,
-          child: GestureDetector(
-            onLongPress: onSendProgram,
-            child: IconButton(
-              key: const Key('live-midi-button'),
-              icon: const Icon(Icons.piano),
-              onPressed: edit,
+        labeled(
+          // No tooltip: on touch screens it would take the long press.
+          Semantics(
+            label: l10n.liveMidiButton,
+            onLongPressHint: l10n.liveMidiSendAgain,
+            child: GestureDetector(
+              onLongPress: onSendProgram,
+              child: IconButton(
+                key: const Key('live-midi-button'),
+                icon: const Icon(Icons.piano),
+                onPressed: edit,
+              ),
             ),
           ),
+          l10n.liveLabelProgram,
+          onTap: edit,
         ),
     ];
     final annotated =
@@ -186,53 +229,73 @@ class LiveControlBar extends ConsumerWidget {
     // something, and always to turn it off again.
     final verseChords = overlay?.verseChords ?? VerseChords.all;
     final stackedChoruses = overlay?.stackedChoruses ?? false;
-    final extraButtons = <Widget>[
+    void toggleAnnotations() => ref
+        .read(settingsProvider.notifier)
+        .update((s) => s.copyWith(showAnnotations: !annotationsShown));
+    List<Widget> extraButtons() => [
       // With the extra buttons: on phones they get the row above.
       if (onProject case final project?)
-        IconButton(
-          key: const Key('live-project'),
-          tooltip: projecting ? l10n.projectionLinks : l10n.projectionStart,
-          icon: Icon(projecting ? Icons.cast_connected : Icons.cast),
-          onPressed: project,
+        labeled(
+          IconButton(
+            key: const Key('live-project'),
+            tooltip: projecting ? l10n.projectionLinks : l10n.projectionStart,
+            icon: Icon(projecting ? Icons.cast_connected : Icons.cast),
+            onPressed: project,
+          ),
+          l10n.liveLabelProject,
+          onTap: project,
         ),
       if (adjust != null &&
           parsed != null &&
           verseChordsOffered(parsed, verseChords, stackedChoruses))
-        VerseChordsPicker(
-          song: parsed,
-          mode: verseChords,
-          stackedChoruses: stackedChoruses,
-          compact: true,
-          onChanged: (mode) => adjust((o) => o.copyWith(verseChords: mode)),
-          onStackedChorusesChanged: (on) =>
-              adjust((o) => o.copyWith(stackedChoruses: on)),
+        labeled(
+          VerseChordsPicker(
+            song: parsed,
+            mode: verseChords,
+            stackedChoruses: stackedChoruses,
+            compact: true,
+            onChanged: (mode) => adjust((o) => o.copyWith(verseChords: mode)),
+            onStackedChorusesChanged: (on) =>
+                adjust((o) => o.copyWith(stackedChoruses: on)),
+          ),
+          l10n.liveLabelVerses,
         ),
       if (annotated)
-        IconButton(
-          key: const Key('live-annotations-visible'),
-          tooltip: annotationsShown
-              ? l10n.annotationsHide
-              : l10n.annotationsShow,
-          icon: Icon(
-            annotationsShown ? Icons.visibility : Icons.visibility_off,
+        labeled(
+          IconButton(
+            key: const Key('live-annotations-visible'),
+            tooltip: annotationsShown
+                ? l10n.annotationsHide
+                : l10n.annotationsShow,
+            icon: Icon(
+              annotationsShown ? Icons.visibility : Icons.visibility_off,
+            ),
+            onPressed: toggleAnnotations,
           ),
-          onPressed: () => ref
-              .read(settingsProvider.notifier)
-              .update((s) => s.copyWith(showAnnotations: !annotationsShown)),
+          l10n.liveLabelAnnotations,
+          onTap: toggleAnnotations,
         ),
       if (onDraw case final draw?)
-        IconButton(
-          key: const Key('live-annotations-draw'),
-          tooltip: l10n.annotationsDraw,
-          icon: const Icon(Icons.draw),
-          onPressed: draw,
+        labeled(
+          IconButton(
+            key: const Key('live-annotations-draw'),
+            tooltip: l10n.annotationsDraw,
+            icon: const Icon(Icons.draw),
+            onPressed: draw,
+          ),
+          l10n.liveLabelDraw,
+          onTap: draw,
         ),
       if (onReport case final report?)
-        IconButton(
-          key: const Key('live-report'),
-          tooltip: l10n.reportMistake,
-          icon: const Icon(songReportedIcon),
-          onPressed: report,
+        labeled(
+          IconButton(
+            key: const Key('live-report'),
+            tooltip: l10n.reportMistake,
+            icon: const Icon(songReportedIcon),
+            onPressed: report,
+          ),
+          l10n.liveLabelReport,
+          onTap: report,
         ),
     ];
     // The personal capo (ADR-0006, ADR-0025), next to the key: a new
@@ -259,48 +322,60 @@ class LiveControlBar extends ConsumerWidget {
             onChanged: (fret) =>
                 adjust((o) => o.copyWith(capoFret: Value(fret))),
           );
+    void scaleFont(
+      Future<void> Function(SongOverlay Function(SongOverlay)) adjust,
+      double step,
+    ) => adjust(
+      (o) => o.copyWith(
+        fontScale: (o.fontScale + step).clamp(
+          minLiveFontScale,
+          maxLiveFontScale,
+        ),
+      ),
+    );
     List<Widget> trailing({required bool wide}) => [
       if (adjust != null) ...[
-        KeyPicker(
-          baseKey: originalKey,
-          transpose: inSet ? item.setTranspose : overlay?.transpose ?? 0,
-          notation: notation,
-          tooltip: inSet ? l10n.keyPickerSet : l10n.keyPickerPersonal,
-          onChanged: (value) => inSet
-              ? onSetKey(value)
-              : adjust((o) => o.copyWith(transpose: value)),
+        labeled(
+          KeyPicker(
+            baseKey: originalKey,
+            transpose: inSet ? item.setTranspose : overlay?.transpose ?? 0,
+            notation: notation,
+            tooltip: inSet ? l10n.keyPickerSet : l10n.keyPickerPersonal,
+            onChanged: (value) => inSet
+                ? onSetKey(value)
+                : adjust((o) => o.copyWith(transpose: value)),
+          ),
+          l10n.liveLabelKey,
         ),
-        if (wide) ?capo,
+        if (wide && capo != null) labeled(capo, l10n.capo),
         const SizedBox(width: 8),
-        IconButton(
-          tooltip: l10n.fontSmaller,
-          icon: const Icon(Icons.text_decrease),
-          onPressed: () => adjust(
-            (o) => o.copyWith(
-              fontScale: (o.fontScale - 0.1).clamp(
-                minLiveFontScale,
-                maxLiveFontScale,
-              ),
-            ),
+        labeled(
+          IconButton(
+            tooltip: l10n.fontSmaller,
+            icon: const Icon(Icons.text_decrease),
+            onPressed: () => scaleFont(adjust, -0.1),
           ),
+          l10n.liveLabelSmaller,
+          onTap: () => scaleFont(adjust, -0.1),
         ),
-        IconButton(
-          tooltip: l10n.fontLarger,
-          icon: const Icon(Icons.text_increase),
-          onPressed: () => adjust(
-            (o) => o.copyWith(
-              fontScale: (o.fontScale + 0.1).clamp(
-                minLiveFontScale,
-                maxLiveFontScale,
-              ),
-            ),
+        labeled(
+          IconButton(
+            tooltip: l10n.fontLarger,
+            icon: const Icon(Icons.text_increase),
+            onPressed: () => scaleFont(adjust, 0.1),
           ),
+          l10n.liveLabelLarger,
+          onTap: () => scaleFont(adjust, 0.1),
         ),
         // With fitting on, 100 % is the fitted size (ADR-0007).
-        IconButton(
-          tooltip: l10n.fitToPage,
-          icon: const Icon(Icons.fit_screen),
-          onPressed: fitDisabled ? null : onFit,
+        labeled(
+          IconButton(
+            tooltip: l10n.fitToPage,
+            icon: const Icon(Icons.fit_screen),
+            onPressed: fitDisabled ? null : onFit,
+          ),
+          l10n.liveLabelFit,
+          onTap: fitDisabled ? null : onFit,
         ),
       ],
     ];
@@ -315,15 +390,31 @@ class LiveControlBar extends ConsumerWidget {
             final wide = constraints.maxWidth >= _wideControlBar;
             // On narrow screens these extra buttons go with the toggle
             // into the row above.
-            final row = Row(
-              children: [
-                ...leading,
-                if (wide) ...extraButtons,
-                const Spacer(),
-                if (toggle != null && wide) ...[toggle, const Spacer()],
-                ...trailing(wide: wide),
-              ],
-            );
+            Widget buildRow({required bool labelled}) {
+              labels = labelled;
+              final t = toggle();
+              final row = Row(
+                children: [
+                  ...leading(),
+                  if (wide) ...extraButtons(),
+                  const Spacer(),
+                  if (t != null && wide) ...[t, const Spacer()],
+                  ...trailing(wide: wide),
+                ],
+              );
+              labels = false;
+              return row;
+            }
+
+            // Labels on wide screens where they fit (#1463); never on a
+            // phone, where the bar must not take more of the song.
+            final row =
+                MediaQuery.sizeOf(context).width >= labelledControlBarWidth
+                ? _FirstThatFits(
+                    preferred: buildRow(labelled: true),
+                    fallback: buildRow(labelled: false),
+                  )
+                : buildRow(labelled: false);
             // Tempo on stage (ADR-0026) in a row of its own.
             final beat = LiveBeatScope.of(context);
             // Scaled down on phones rather than cut off (#421).
@@ -338,7 +429,7 @@ class LiveControlBar extends ConsumerWidget {
                 : null;
             final narrowExtras = wide
                 ? null
-                : [?toggle, ?capo, ...extraButtons];
+                : [?toggle(), ?capo, ...extraButtons()];
             if ((narrowExtras == null || narrowExtras.isEmpty) &&
                 tempo == null) {
               return row;
@@ -367,12 +458,17 @@ class LiveControlBar extends ConsumerWidget {
 /// (ADR-0006).
 class _ChordViewToggle extends StatelessWidget {
   const _ChordViewToggle({
+    this.full = false,
     required this.selected,
     required this.hasKey,
     required this.onChanged,
   });
 
   final ChordView selected;
+
+  /// The views' names instead of their short symbols, where the bar has
+  /// room (#1463).
+  final bool full;
 
   /// Numbers and numerals need a key in the song.
   final bool hasKey;
@@ -394,16 +490,111 @@ class _ChordViewToggle extends StatelessWidget {
               // Short symbols fit the control bar also on phones; the
               // tooltip names the view.
               tooltip: chordViewLabel(l10n, view),
-              label: Text(switch (view) {
-                ChordView.chords => l10n.liveChordViewChords,
-                ChordView.nashville => l10n.liveChordViewNashville,
-                ChordView.numerals => l10n.liveChordViewNumerals,
-              }, key: Key('live-chord-view-${view.name}')),
+              label: Text(
+                full
+                    ? chordViewLabel(l10n, view)
+                    : switch (view) {
+                        ChordView.chords => l10n.liveChordViewChords,
+                        ChordView.nashville => l10n.liveChordViewNashville,
+                        ChordView.numerals => l10n.liveChordViewNumerals,
+                      },
+                key: Key('live-chord-view-${view.name}'),
+              ),
             ),
         ],
         selected: {hasKey ? selected : ChordView.chords},
         onSelectionChanged: hasKey ? (s) => onChanged(s.single) : null,
       ),
     );
+  }
+}
+
+/// Shows [preferred] if its natural width fits, else [fallback] (#1463).
+///
+/// Only the shown child is laid out, painted, hit and found by tests; the
+/// other stays mounted, so switching keeps no state of its own.
+class _FirstThatFits extends MultiChildRenderObjectWidget {
+  _FirstThatFits({required Widget preferred, required Widget fallback})
+    : super(children: [preferred, fallback]);
+
+  @override
+  _FirstThatFitsElement createElement() => _FirstThatFitsElement(this);
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderFirstThatFits();
+}
+
+class _FirstThatFitsElement extends MultiChildRenderObjectElement {
+  _FirstThatFitsElement(super.widget);
+
+  @override
+  void debugVisitOnstageChildren(ElementVisitor visitor) {
+    final shown = (renderObject as _RenderFirstThatFits).shown;
+    var i = 0;
+    visitChildren((child) {
+      if (i++ == shown) visitor(child);
+    });
+  }
+}
+
+class _FirstThatFitsParentData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderFirstThatFits extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _FirstThatFitsParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _FirstThatFitsParentData> {
+  /// The index of the shown child: 0 the preferred one, 1 the fallback.
+  int shown = 1;
+
+  RenderBox? get _shownChild => shown == 0 ? firstChild : lastChild;
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _FirstThatFitsParentData) {
+      child.parentData = _FirstThatFitsParentData();
+    }
+  }
+
+  @override
+  void performLayout() {
+    final preferred = firstChild!;
+    shown =
+        preferred.getMaxIntrinsicWidth(double.infinity) <= constraints.maxWidth
+        ? 0
+        : 1;
+    final child = _shownChild!;
+    child.layout(constraints, parentUsesSize: true);
+    size = constraints.constrain(child.size);
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _shownChild?.getMinIntrinsicHeight(width) ?? 0;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _shownChild?.getMaxIntrinsicHeight(width) ?? 0;
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      lastChild?.getMinIntrinsicWidth(height) ?? 0;
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      firstChild?.getMaxIntrinsicWidth(height) ?? 0;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (_shownChild case final child?) context.paintChild(child, offset);
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      _shownChild?.hitTest(result, position: position) ?? false;
+
+  @override
+  void visitChildrenForSemantics(RenderObjectVisitor visitor) {
+    if (_shownChild case final child?) visitor(child);
   }
 }
