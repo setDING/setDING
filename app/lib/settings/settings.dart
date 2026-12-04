@@ -2,6 +2,7 @@ import 'package:chordpro/chordpro.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/database.dart' show SongOverlay, VerseChords;
 import '../sync/sync_backend.dart' show defaultServerUrl;
 import '../data/person_name.dart' show NameFormat;
 import '../midi/midi_profile.dart';
@@ -40,6 +41,8 @@ class AppSettings {
     this.pageTurn = PageTurnMode.full,
     this.liveAppearance = LiveAppearance.app,
     this.autoFit = true,
+    this.verseChords = VerseChords.all,
+    this.stackedChoruses = false,
     this.setProgress = true,
     this.chorusRepeat = ChorusRepeat.auto,
     this.fontSize = 20,
@@ -121,6 +124,14 @@ class AppSettings {
 
   /// Fit the whole song on the screen (no scrolling) in live mode.
   final bool autoFit;
+
+  /// How verses show their chords on this device unless the song has its
+  /// own choice (ADR-0040, #1493).
+  final VerseChords verseChords;
+
+  /// Choruses whose words change stacked on this device unless the song
+  /// has its own choice (ADR-0040, #1493).
+  final bool stackedChoruses;
 
   /// A progress bar of the set in live mode: the items of the set and the
   /// pages of the current song (ADR-0007).
@@ -388,6 +399,8 @@ class AppSettings {
     PageTurnMode? pageTurn,
     LiveAppearance? liveAppearance,
     bool? autoFit,
+    VerseChords? verseChords,
+    bool? stackedChoruses,
     bool? setProgress,
     ChorusRepeat? chorusRepeat,
     double? fontSize,
@@ -452,6 +465,8 @@ class AppSettings {
     pageTurn: pageTurn ?? this.pageTurn,
     liveAppearance: liveAppearance ?? this.liveAppearance,
     autoFit: autoFit ?? this.autoFit,
+    verseChords: verseChords ?? this.verseChords,
+    stackedChoruses: stackedChoruses ?? this.stackedChoruses,
     setProgress: setProgress ?? this.setProgress,
     chorusRepeat: chorusRepeat ?? this.chorusRepeat,
     instrument: instrument ?? this.instrument,
@@ -552,4 +567,14 @@ class AppSettings {
       }
     }
   }
+}
+
+/// How a song shows its verses and choruses: its own choice (layer 3,
+/// ADR-0006), otherwise the setting of the device (ADR-0040, #1493).
+extension SongOverlayVerseChords on SongOverlay {
+  VerseChords verseChordsOn(AppSettings settings) =>
+      verseChords ?? settings.verseChords;
+
+  bool stackedChorusesOn(AppSettings settings) =>
+      stackedChoruses ?? settings.stackedChoruses;
 }

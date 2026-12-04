@@ -108,6 +108,8 @@
   "verseChordsAll": "Acordes en todas las estrofas",
   "verseChordsStacked": "Estrofas apiladas",
   "chorusesStacked": "Estribillos apilados",
+  "settingsVerseChordsHint": "Se aplica a todas las canciones en este dispositivo. Para una canción puedes elegir otra cosa en los ajustes personales o en el modo en vivo.",
+  "settingsChorusesStackedHint": "Los estribillos cuya letra cambia se apilan en todas las canciones en este dispositivo. Para una canción puedes elegir otra cosa.",
   "editorTitleNew": "Nueva canción",
   "editorTitleEdit": "Editar canción",
   "editorTab": "Texto",

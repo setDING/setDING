@@ -11,6 +11,7 @@ import 'package:chordpro/chordpro.dart'
         GridMark,
         GridStrum,
         Line,
+        LyricLine,
         SectionRole,
         splitGridRow;
 import 'package:drift/drift.dart' show Value;
@@ -50,6 +51,7 @@ void main() {
     int setTranspose = 0,
     String? setSequence,
     SongOverlay? overlay,
+    AppSettings settings = settings,
   }) => songPdfSong(
     SongPdfSource(
       entry(source),
@@ -174,6 +176,24 @@ void main() {
         'Key: E   120 BPM',
       );
     });
+  });
+
+  test('verses and choruses follow the settings of the device, a choice of '
+      'the song only with the adjustments (ADR-0074 §3, #1493)', () {
+    const song =
+        '{title: Song}\n{start_of_verse: Verse 1}\n[G]One\n{end_of_verse}\n'
+        '{start_of_verse: Verse 2}\n[Em]Two\n{end_of_verse}';
+    int chords(SongPdfSong s) => [
+      for (final b in s.blocks)
+        for (final line in b.lines.whereType<LyricLine>())
+          ...line.segments.where((seg) => seg.chord != null),
+    ].length;
+    const first = AppSettings(verseChords: VerseChords.first);
+    expect(chords(prepared(song)), 2);
+    expect(chords(prepared(song, settings: first)), 1);
+    final all = SongRepository.defaultOverlay('Song')
+        .copyWith(verseChords: const Value(VerseChords.all));
+    expect(chords(prepared(song, settings: first, overlay: all)), 2);
   });
 
   test('one section style for everyone: no background, a bar at the '

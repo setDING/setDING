@@ -17,6 +17,7 @@ import 'package:setding/ui/widgets/key_picker.dart';
 import 'package:setding/ui/songs/song_editor_screen.dart';
 import 'package:setding/ui/songs/song_screen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -1347,7 +1348,7 @@ void main() {
       expect(badge(tester, 'open-personal-adjustments'), isTrue);
       final overlay = await tester.runAsync(() => app.songs.getOverlay(id));
       expect(overlay!.stackedChoruses, isTrue);
-      expect(overlay.verseChords, VerseChords.all);
+      expect(overlay.verseChords, isNull);
       await app.dispose(tester);
     });
 
@@ -1389,7 +1390,7 @@ void main() {
         );
         final overlay = await app.songs.getOverlay(id);
         await app.songs.saveOverlay(
-          overlay.copyWith(verseChords: VerseChords.stacked),
+          overlay.copyWith(verseChords: const Value(VerseChords.stacked)),
         );
         return id;
       });

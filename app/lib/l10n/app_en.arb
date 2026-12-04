@@ -128,6 +128,8 @@
   "verseChordsAll": "Chords in all verses",
   "verseChordsStacked": "Verses stacked",
   "chorusesStacked": "Choruses stacked",
+  "settingsVerseChordsHint": "Applies to all songs on this device. For a single song you can choose something else in the personal adjustments or in live mode.",
+  "settingsChorusesStackedHint": "Choruses whose words change are stacked in all songs on this device. For a single song you can choose something else.",
   "editorTitleNew": "New song",
   "editorTitleEdit": "Edit song",
   "editorTab": "Text",

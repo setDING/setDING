@@ -52,7 +52,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 46;
+  int get schemaVersion => 47;
 
   /// Creates the full-text index of the songs and its triggers (again) and
   /// fills it. Needed after a migration that rebuilds the `songs` table
@@ -444,6 +444,27 @@ class AppDatabase extends _$AppDatabase {
       // Schema 46: grid rows of more than four bars are a conversion
       // (#1426). No new column: afterUpgrade (refreshAllMetadata) counts the
       // conversions of every song again.
+      if (from < 47 && from >= 8) {
+        // The verse chords and the stacked choruses follow the setting of
+        // the device unless the song has its own choice (#1493): the
+        // columns become nullable, and the values every overlay had (all
+        // chords, choruses not stacked) are no choice. Before schema 8 the
+        // rebuilt overlay table has the columns as they are now.
+        await m.alterTable(
+          TableMigration(
+            personalOverlays,
+            columnTransformer: {
+              personalOverlays.verseChords: const CustomExpression<String>(
+                "CASE WHEN verse_chords IN ('first', 'stacked') "
+                'THEN verse_chords END',
+              ),
+              personalOverlays.stackedChoruses: const CustomExpression<bool>(
+                'CASE WHEN stacked_choruses = 1 THEN 1 END',
+              ),
+            },
+          ),
+        );
+      }
     },
     beforeOpen: (details) async {
       if (details.hadUpgrade) await afterUpgrade?.call(this);

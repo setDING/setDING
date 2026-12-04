@@ -92,6 +92,47 @@ void downgradeToSchema43(Database raw) {
   raw.execute('ALTER TABLE song_reports DROP COLUMN upload_refused');
 }
 
+/// Turns a current database back into schema 46: every overlay has verse
+/// chords and stacked choruses, never null (#1493).
+void downgradeToSchema46(Database raw) {
+  raw.execute('PRAGMA foreign_keys = OFF');
+  raw.execute('ALTER TABLE personal_overlays RENAME TO overlays_new');
+  final verse = RegExp(r'"verse_chords" TEXT NULL');
+  final choruses = RegExp(r'"stacked_choruses" INTEGER NULL');
+  final created =
+      raw
+              .select(
+                "SELECT sql FROM sqlite_master WHERE name = 'overlays_new'",
+              )
+              .single['sql']
+          as String;
+  if (!verse.hasMatch(created) || !choruses.hasMatch(created)) {
+    throw StateError('The overlay columns are not as expected: $created');
+  }
+  final sql = created
+      .replaceFirst('overlays_new', 'personal_overlays')
+      .replaceFirst(verse, '"verse_chords" TEXT NOT NULL DEFAULT \'all\'')
+      .replaceFirst(choruses, '"stacked_choruses" INTEGER NOT NULL DEFAULT 0');
+  raw.execute(sql);
+  final columns = [
+    for (final c in raw.select('PRAGMA table_info(overlays_new)'))
+      c['name'] as String,
+  ];
+  final values = [
+    for (final c in columns)
+      switch (c) {
+        'verse_chords' => "COALESCE(verse_chords, 'all')",
+        'stacked_choruses' => 'COALESCE(stacked_choruses, 0)',
+        _ => c,
+      },
+  ];
+  raw.execute(
+    'INSERT INTO personal_overlays (${columns.join(', ')}) '
+    'SELECT ${values.join(', ')} FROM overlays_new',
+  );
+  raw.execute('DROP TABLE overlays_new');
+}
+
 /// Turns a current database back into schema 44: set items without the
 /// song ID of a missing song (#1267).
 void downgradeToSchema44(Database raw) {
@@ -792,7 +833,8 @@ void main() {
       final overlay = await upgraded
           .select(upgraded.personalOverlays)
           .getSingle();
-      expect((overlay.transpose, overlay.verseChords), (3, VerseChords.all));
+      // No choice of the song: it follows the setting of the device (#1493).
+      expect((overlay.transpose, overlay.verseChords), (3, null));
       await upgraded.close();
     },
   );
@@ -820,7 +862,8 @@ void main() {
       expect(overlay.transpose, 3);
       expect(
         overlay.verseChords,
-        firstVerseOnly ? VerseChords.first : VerseChords.all,
+        // Not chosen: the song follows the setting of the device (#1493).
+        firstVerseOnly ? VerseChords.first : null,
       );
       await upgraded.close();
       final check = sqlite3.open(file.path);
@@ -840,8 +883,10 @@ void main() {
       final repo = SongRepository(current, FileAttachmentStorage(dir));
       final song = await repo.createSong(source: '{title: Song}');
       await repo.saveOverlay(
-        (await repo.getOverlay(song))
-            .copyWith(transpose: 3, verseChords: VerseChords.stacked),
+        (await repo.getOverlay(song)).copyWith(
+          transpose: 3,
+          verseChords: const Value(VerseChords.stacked),
+        ),
       );
       await current.close();
 
@@ -1369,8 +1414,9 @@ void main() {
     final repo = SongRepository(current, storage);
     final song = await repo.createSong(source: '{title: Old}');
     await repo.saveOverlay(
-      (await repo.getOverlay(song))
-          .copyWith(transpose: 2, verseChords: VerseChords.stacked),
+      (await repo.getOverlay(
+        song,
+      )).copyWith(transpose: 2, verseChords: const Value(VerseChords.stacked)),
     );
     await current.close();
 
@@ -1383,7 +1429,7 @@ void main() {
     final overlay = await SongRepository(upgraded, storage).getOverlay(song);
     expect(
       (overlay.transpose, overlay.verseChords, overlay.stackedChoruses),
-      (2, VerseChords.stacked, false),
+      (2, VerseChords.stacked, null),
     );
     await upgraded.close();
   });
@@ -1641,6 +1687,56 @@ void main() {
     final repo = SongRepository(upgraded, storage);
     upgraded.afterUpgrade = (db) => repo.refreshAllMetadata();
     expect((await repo.watchSongList().first).single.conversions, 1);
+    await upgraded.close();
+  });
+
+  test('upgrades a schema 46 database: all chords and choruses not stacked '
+      'follow the setting of the device, choices are kept (#1493)', () async {
+    final current = AppDatabase(NativeDatabase(file));
+    final storage = FileAttachmentStorage(dir);
+    final repo = SongRepository(current, storage);
+    final plain = await repo.createSong(source: '{title: Plain}');
+    final stacked = await repo.createSong(source: '{title: Stacked}');
+    final first = await repo.createSong(source: '{title: First}');
+    for (final song in [plain, stacked, first]) {
+      await repo.saveOverlay(
+        (await repo.getOverlay(song)).copyWith(transpose: 2),
+      );
+    }
+    await current.close();
+
+    final raw = sqlite3.open(file.path);
+    downgradeToSchema46(raw);
+    raw.execute(
+      "UPDATE personal_overlays SET verse_chords = 'stacked', "
+      'stacked_choruses = 1 WHERE song_id = ?',
+      [stacked],
+    );
+    raw.execute(
+      "UPDATE personal_overlays SET verse_chords = 'first' WHERE song_id = ?",
+      [first],
+    );
+    raw.execute('PRAGMA user_version = 46');
+    raw.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    final songs = SongRepository(upgraded, storage);
+    Future<(int, VerseChords?, bool?)> values(String song) async {
+      final o = await songs.getOverlay(song);
+      return (o.transpose, o.verseChords, o.stackedChoruses);
+    }
+
+    expect(await values(plain), (2, null, null));
+    expect(await values(stacked), (2, VerseChords.stacked, true));
+    expect(await values(first), (2, VerseChords.first, null));
+    // The columns take null now.
+    await songs.saveOverlay(
+      (await songs.getOverlay(stacked)).copyWith(
+        verseChords: const Value(null),
+        stackedChoruses: const Value(null),
+      ),
+    );
+    expect(await values(stacked), (2, null, null));
     await upgraded.close();
   });
 }

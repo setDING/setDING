@@ -390,6 +390,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chorusesStacked => 'Refrains superposés';
 
   @override
+  String get settingsVerseChordsHint =>
+      'S\'applique à tous les morceaux sur cet appareil. Pour un morceau, vous pouvez choisir autre chose dans les ajustements personnels ou en mode live.';
+
+  @override
+  String get settingsChorusesStackedHint =>
+      'Les refrains dont le texte change sont superposés dans tous les morceaux sur cet appareil. Pour un morceau, vous pouvez choisir autre chose.';
+
+  @override
   String get editorTitleNew => 'Nouveau morceau';
 
   @override

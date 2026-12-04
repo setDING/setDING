@@ -389,6 +389,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get chorusesStacked => 'Choruses untereinander';
 
   @override
+  String get settingsVerseChordsHint =>
+      'Gilt auf diesem Gerät für alle Songs. Pro Song kannst du in den persönlichen Anpassungen oder im Live-Modus etwas anderes wählen.';
+
+  @override
+  String get settingsChorusesStackedHint =>
+      'Choruses, deren Text sich ändert, stehen auf diesem Gerät in allen Songs untereinander. Pro Song kannst du etwas anderes wählen.';
+
+  @override
   String get editorTitleNew => 'Neuer Song';
 
   @override

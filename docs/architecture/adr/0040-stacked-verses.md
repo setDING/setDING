@@ -70,6 +70,28 @@ one layout measurement used to fit songs to pages (ADR-0007).
    are. It is synced in the overlay data (`stacked_choruses`), kept in
    backups and recorded in the layout fingerprint (`choruses`).
 
+9. **A default on the device (#1493).** *Chords in verses* and *choruses
+   stacked* are also device settings (layer 4b, ADR-0027: `verseChords`,
+   `stackedChoruses`; what fits depends on the screen, like the columns),
+   in the settings under *Screen*. The layer 3 fields are nullable: null
+   follows the device, a value is the choice of the song and wins, also
+   *all* or *not stacked* against another default. Choosing what the device
+   has stores null, as for the chord view (ADR-0055), so only a real
+   difference counts as an adjustment (dot, reset); the reset returns to
+   the device setting. The song view, live mode, the layout fingerprint and
+   the song PDF (ADR-0074 §3) use the resulting value. Live mode offers the
+   menu only where a choice changes the song or the song has its own
+   choice, not for the default alone.
+   - **Existing data and older clients.** Before, every overlay had *all*
+     and *not stacked*, chosen or not. These count as no choice: the
+     migration (schema 47) sets them to null, and so does a pull or an
+     archive import. A choice of *all* or *not stacked* is therefore marked
+     (`verse_chords_chosen`, `stacked_choruses_chosen` in the overlay
+     `data`; `verseChordsChosen`, `stackedChorusesChosen` in archives).
+     Older clients read null as *all* / *not stacked*; when one saves the
+     overlay, the marks are lost and the song follows the device again. No
+     server migration.
+
 ## Alternatives considered
 
 | Option | Pros | Cons |
@@ -79,6 +101,8 @@ one layout measurement used to fit songs to pages (ADR-0007).
 | Estimate chord positions for verses without chords (by syllables) | Every verse aligned | Unreliable; wrong positions are worse than none |
 | Repeat the block at every verse position | Song order unchanged | Longer than the plain song; the point is to save room |
 | Separate boolean next to #518 | Smaller change | Two options that exclude each other |
+| Default as a personal setting synced with the account (#1493) | The same on every device | A phone and a large tablet need different layouts; columns and font size are device settings for the same reason |
+| Keep *all* / *not stacked* of existing overlays as choices (#1493) | No marks in the synced data | Every existing overlay would ignore the default, although almost none of them was chosen |
 | Choruses as a fourth value of *chords in verses*, or one multi-select of verses and choruses (#953) | One control | Stacked choruses combine with every verse choice, *first verse only* and *stacked verses* exclude each other |
 
 ## Consequences
@@ -107,6 +131,9 @@ one layout measurement used to fit songs to pages (ADR-0007).
   stacked like verses (decision 8), and a section with the same lyrics as an
   earlier one of its group adds no row (also for verses, decision 3).
 - 2026-11-23: Extension for choruses (#953) accepted by the owner.
+- 2026-12-04: Proposed on the owner's request for a device-wide default
+  (#1493): decision 9. The scope (device, not synced) and the reading of
+  existing values as no choice are the agent's proposal.
 
 ## Open points
 

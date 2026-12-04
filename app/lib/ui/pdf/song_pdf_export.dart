@@ -100,8 +100,8 @@ SongPdfSong songPdfSong(
   // Every part once (ADR-0074 §11); the header keeps the order.
   final song = songWithVerseChords(
     withoutRepeatedSections(parsed),
-    adjustments.verseChords,
-    stackedChoruses: adjustments.stackedChoruses,
+    adjustments.verseChordsOn(settings),
+    stackedChoruses: adjustments.stackedChorusesOn(settings),
   );
   final formatter = ChordFormatter.forSong(
     song,

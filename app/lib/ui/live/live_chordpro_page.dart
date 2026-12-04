@@ -279,6 +279,7 @@ class LiveChordProPage extends ConsumerWidget {
                         settings.songDisplay,
                         layout: layout,
                       ),
+                      settings,
                     );
                   }
                   final songColumns =
@@ -356,6 +357,7 @@ class LiveChordProPage extends ConsumerWidget {
                         diagrams,
                         settings.songDisplay,
                       ),
+                      settings,
                     );
                   }
                   final pages = _songPages(fit, scale, size);
@@ -375,7 +377,7 @@ class LiveChordProPage extends ConsumerWidget {
                   // page at a large personal font scale): scrolling.
                   if (pages == null) {
                     songPageController.attach(1);
-                    return _scrolling(size, options(fit.layout));
+                    return _scrolling(size, options(fit.layout), settings);
                   }
                   songPageController.attach(
                     pages.ends.length,
@@ -414,8 +416,8 @@ class LiveChordProPage extends ConsumerWidget {
                           font: font,
                           columns: pages.columns,
                           lyricsOnly: lyricsOnly,
-                          verseChords: overlay.verseChords.name,
-                          stackedChoruses: overlay.stackedChoruses,
+                          verseChords: overlay.verseChordsOn(settings).name,
+                          stackedChoruses: overlay.stackedChorusesOn(settings),
                           chorusOnce: chorusOnce,
                           content: content,
                           sequence: shownSequence,
@@ -538,38 +540,41 @@ class LiveChordProPage extends ConsumerWidget {
     return ends == null ? null : (columns: columns, ends: ends);
   }
 
-  Widget _scrolling(Size size, SongRenderOptions options) =>
-      SingleChildScrollView(
-        controller: scrollController,
-        padding: EdgeInsets.fromLTRB(_margin, 0, _margin, size.height * 0.25),
-        // Freehand annotations of the scrolled song (ADR-0032).
-        child: AnnotatedPage(
-          songId: song.id,
-          page: 0,
-          layout: LayoutFingerprint(
-            mode: 'scroll',
-            width: size.width,
-            height: size.height,
-            font: options.fontSize,
-            columns: options.columns,
-            lyricsOnly: options.lyricsOnly,
-            verseChords: overlay.verseChords.name,
-            stackedChoruses: overlay.stackedChoruses,
-            chorusOnce: chorusOnce,
-            content: textHash(song.chordproSource),
-            sequence: shownSequence,
-          ),
-          font: options.fontSize,
-          songLines: songLineMarks(parsed),
-          editor: annotations,
-          hidden: overlay.hideAnnotations,
-          child: SongBody(
-            song: parsed,
-            options: options,
-            progress: preparation.body,
-          ),
-        ),
-      );
+  Widget _scrolling(
+    Size size,
+    SongRenderOptions options,
+    AppSettings settings,
+  ) => SingleChildScrollView(
+    controller: scrollController,
+    padding: EdgeInsets.fromLTRB(_margin, 0, _margin, size.height * 0.25),
+    // Freehand annotations of the scrolled song (ADR-0032).
+    child: AnnotatedPage(
+      songId: song.id,
+      page: 0,
+      layout: LayoutFingerprint(
+        mode: 'scroll',
+        width: size.width,
+        height: size.height,
+        font: options.fontSize,
+        columns: options.columns,
+        lyricsOnly: options.lyricsOnly,
+        verseChords: overlay.verseChordsOn(settings).name,
+        stackedChoruses: overlay.stackedChorusesOn(settings),
+        chorusOnce: chorusOnce,
+        content: textHash(song.chordproSource),
+        sequence: shownSequence,
+      ),
+      font: options.fontSize,
+      songLines: songLineMarks(parsed),
+      editor: annotations,
+      hidden: overlay.hideAnnotations,
+      child: SongBody(
+        song: parsed,
+        options: options,
+        progress: preparation.body,
+      ),
+    ),
+  );
 }
 
 /// Results of [fitSong] for the songs of live mode.

@@ -224,6 +224,8 @@
   "verseChordsAll": "Akkorde in allen Verses",
   "verseChordsStacked": "Verses untereinander",
   "chorusesStacked": "Choruses untereinander",
+  "settingsVerseChordsHint": "Gilt auf diesem Gerät für alle Songs. Pro Song kannst du in den persönlichen Anpassungen oder im Live-Modus etwas anderes wählen.",
+  "settingsChorusesStackedHint": "Choruses, deren Text sich ändert, stehen auf diesem Gerät in allen Songs untereinander. Pro Song kannst du etwas anderes wählen.",
   "editorTitleNew": "Neuer Song",
   "editorTitleEdit": "Song bearbeiten",
   "editorTab": "Text",

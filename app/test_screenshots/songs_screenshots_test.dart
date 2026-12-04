@@ -755,7 +755,7 @@ void main() {
       );
       final overlay = await app.songs.getOverlay(id);
       await app.songs.saveOverlay(
-        overlay.copyWith(verseChords: VerseChords.stacked),
+        overlay.copyWith(verseChords: const Value(VerseChords.stacked)),
       );
       return (await app.songs.getSong(id))!;
     });
@@ -784,8 +784,8 @@ void main() {
         final overlay = await app.songs.getOverlay(id);
         await app.songs.saveOverlay(
           overlay.copyWith(
-            verseChords: VerseChords.stacked,
-            stackedChoruses: true,
+            verseChords: const Value(VerseChords.stacked),
+            stackedChoruses: const Value(true),
           ),
         );
         return (await app.songs.getSong(id))!;
