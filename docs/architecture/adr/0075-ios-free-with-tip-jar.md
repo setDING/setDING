@@ -90,6 +90,16 @@ Forces:
   sandbox like TestFlight and must find the purchases; it put the section
   *Support setDING* in *Storage & info* and told installs from Apple apart by
   the receipt of a release build. Taking it up again reopens these points.
+- 2026-12-04: Instead, tips go through **Ko-fi** outside the apps (owner
+  decision, #1394): the page *Support setDING* of the website
+  (`/support/`, `/en/support/`) links to `ko-fi.com/setding`, and so does the
+  repository's `FUNDING.yml`; the Ko-fi page carries the project name, not
+  the owner's. Ko-fi takes no fee on one-off tips and needs no account from
+  the person who tips. Only
+  the start page links to the support page, never the navigation, the
+  footer or a page the app opens, so the apps do not lead to an outside
+  payment (App Review guideline 3.1.1); `website/src/support.test.ts`
+  checks it. The privacy policy names Ko-fi without linking to it.
 
 ## Open points
 

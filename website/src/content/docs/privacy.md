@@ -9,7 +9,7 @@ standardmässig verbindet. Sie richtet sich nach dem Schweizer Datenschutzgesetz
 (DSG) und, soweit sie anwendbar ist, nach der Datenschutz-Grundverordnung der EU
 (DSGVO).
 
-Stand: 26. November 2026
+Stand: 4. Dezember 2026
 
 ## Verantwortlich
 
@@ -64,6 +64,15 @@ du mit dem Konto nutzt (Art. 6 Abs. 1 lit. b DSGVO).
 Der Server verschickt E-Mails nur, wenn sie für dein Konto nötig sind: Bestätigung
 der E-Mail-Adresse, Passwort zurücksetzen und Einladungen. Dafür nutzen wir
 cyon AG mit Standort Schweiz. Es gibt keinen Newsletter.
+
+## Trinkgeld über Ko-fi
+
+Die Seite «setDING unterstützen» dieser Website verlinkt auf Ko-fi (Ko-fi Labs
+Limited, Vereinigtes Königreich). Ein Trinkgeld gibst du dort, nach den
+Datenschutzbestimmungen von Ko-fi und des Zahlungsanbieters. setDING erhält
+keine Zahlungsdaten, sondern nur den Betrag und, wenn du sie angibst, deinen
+Namen und deine Nachricht. Diese Website bindet nichts von Ko-fi ein; erst
+wenn du den Link öffnest, verbindest du dich mit Ko-fi.
 
 ## Server-Protokolle
 
