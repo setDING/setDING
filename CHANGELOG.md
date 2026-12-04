@@ -8,6 +8,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.25.0] - 2026-12-04
+
+Everything since 0.24.0, tried in the pre-releases 0.25.0-beta.1 to beta.5.
+
+### Added
+
+- **Song sheets as PDF** (ADR-0074): *Export …* of one or several songs offers *Song sheet as PDF* – the songs as the band plays them (key, sequence and tempo of the band, chords in your notation), every part printed once with the order in the sequence, as large as fits one page (in two columns if that is larger), with the song's copyright and CCLI number at the bottom and a bookmark per song. *With my adjustments* prints your own key, display and notes. Every part is printed in one style, so the PDF looks the same whoever exports it ([#1368](https://github.com/setDING/setDING/pull/1368), [#1376](https://github.com/setDING/setDING/pull/1376))
+- **The set list PDF with the songs:** *Attach the songs* puts the song sheets of the set after the set list in one file, with the key and sequence for the set; the set list names the page of each song ([#1369](https://github.com/setDING/setDING/pull/1369))
+- **Paper size and orientation** for every PDF export (A4, A5, US Letter; the set list in landscape with two columns, songs in portrait by default), a setDING footer on every page and a **QR code** on the set list that opens the set in setDING ([#1365](https://github.com/setDING/setDING/pull/1365))
+- **A short introduction on the first start:** a new installation shows a few welcome pages – your instrument, joining a band, sets, the song editor and live mode – each with a picture that matches the device's layout and *Skip*; the first time you open live mode or the editor, a one-time hint explains it. *Show introduction* in the settings shows it again (ADR-0076) ([#1450](https://github.com/setDING/setDING/pull/1450), [#1454](https://github.com/setDING/setDING/pull/1454), [#1456](https://github.com/setDING/setDING/pull/1456), [#1458](https://github.com/setDING/setDING/pull/1458))
+- **Suggested sequence:** for a song without a sequence, the song details and the editor's sequence dialog suggest one generated from the song's parts in their order; it is only saved when you confirm it ([#1447](https://github.com/setDING/setDING/pull/1447), [#1449](https://github.com/setDING/setDING/pull/1449))
+- **Capo in live mode:** change your personal capo right in the live control bar, next to the key, without leaving live mode ([#1414](https://github.com/setDING/setDING/pull/1414))
+- **Preview in another key:** the editor preview can show the song in another key to compare it, without changing the song ([#1408](https://github.com/setDING/setDING/pull/1408))
+- **Conversions in the song view:** whoever may edit a song sees above it what the editor could convert and converts it all with one tap, with Undo ([#1421](https://github.com/setDING/setDING/pull/1421))
+- **German section labels:** the editor shows a hint for German labels such as `Vers 1` or `Refrain` and translates them all with one tap; the conversions have their own *Convert* menu ([#1420](https://github.com/setDING/setDING/pull/1420))
+- **Long grid rows:** the editor offers to split grid rows of more than 4 bars at bar lines ([#1428](https://github.com/setDING/setDING/pull/1428))
+- **Yellow for annotations**, and the drawing toolbar picks colour and line width from one drop-up button each ([#1410](https://github.com/setDING/setDING/pull/1410), [#1419](https://github.com/setDING/setDING/pull/1419))
+- **Support setDING:** the builds from GitHub (Linux, Android APK, Windows, macOS) and the web client link the support page with tips on Ko-fi in *Storage & info*, and show a hint about it once after a while; the website has a support page and button (ADR-0075) ([#1438](https://github.com/setDING/setDING/pull/1438), [#1439](https://github.com/setDING/setDING/pull/1439), [#1441](https://github.com/setDING/setDING/pull/1441))
+- The macOS app updates itself ([#1353](https://github.com/setDING/setDING/pull/1353)), and every app can check for an update by hand under *Storage & info* ([#1355](https://github.com/setDING/setDING/pull/1355))
+- Visitors of a set or song link who are not signed in learn on the web sign-in page what setDING is ([#1372](https://github.com/setDING/setDING/pull/1372))
+
+### Changed
+
+- **Clearer sequence codes:** only verse (`V`), chorus (`C`) and bridge (`B`) keep a single letter; the other parts are short words – `Intro`, `PreC`, `PostC`, `Inter`, `Tag`, `Outro` – so Intro, Interlude and Instrumental no longer get mixed up. New parts *Turnaround* (`Turn`) and *Breakdown* (`Break`). Songs with the old codes keep working ([#1380](https://github.com/setDING/setDING/pull/1380))
+- **Copy to song library:** copying songs is now called *Copy to song library*, and the band picker for copying a set groups the bands by organization ([#1381](https://github.com/setDING/setDING/pull/1381))
+- The German name of the organization role *Bibliothek* is now *Songpflege* ([#1417](https://github.com/setDING/setDING/pull/1417))
+- Updated libraries ([#1435](https://github.com/setDING/setDING/pull/1435))
+
+### Fixed
+
+- In a set, the band's key wins over your personal key: the two are no longer added up; your personal capo still applies ([#1416](https://github.com/setDING/setDING/pull/1416))
+- A change made on another device while a slow sync runs is no longer missed: a sync requested during a sync runs once more afterwards ([#1434](https://github.com/setDING/setDING/pull/1434))
+- A chord over a space (`[Am7b5] Es`) no longer pushes the next word behind the whole chord: the word starts behind the root of the chord, as in ChordPro, in the app and in the song PDF ([#1382](https://github.com/setDING/setDING/pull/1382))
+- Live mode no longer lets a song run off the screen when it shows many chord diagrams or a personal note in a narrow column, and the song sequence is shown larger than the title, readable from a distance ([#1384](https://github.com/setDING/setDING/pull/1384), [#1386](https://github.com/setDING/setDING/pull/1386), [#1407](https://github.com/setDING/setDING/pull/1407))
+- Scrubbing on the set progress bar starts sooner and follows the finger smoothly ([#1411](https://github.com/setDING/setDING/pull/1411))
+- Long menus and the end of the editor no longer hide behind the Android navigation bar ([#1422](https://github.com/setDING/setDING/pull/1422))
+- PDF exports print ♭ and ♯ in titles, sequences and markers, and grid rows in the song PDF no longer run into the next column: they are split at bar lines ([#1367](https://github.com/setDING/setDING/pull/1367), [#1427](https://github.com/setDING/setDING/pull/1427))
+
 ## [0.25.0-beta.5] - 2026-12-04
 
 Pre-release with the latest changes before the final 0.25.0 (installed with Obtainium with *Include prereleases*; not on Google Play).
@@ -683,6 +721,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.25.0]: https://github.com/setDING/setDING/compare/v0.24.0...v0.25.0
 [0.25.0-beta.5]: https://github.com/setDING/setDING/compare/v0.25.0-beta.4...v0.25.0-beta.5
 [0.25.0-beta.4]: https://github.com/setDING/setDING/compare/v0.25.0-beta.3...v0.25.0-beta.4
 [0.25.0-beta.3]: https://github.com/setDING/setDING/compare/v0.25.0-beta.1...v0.25.0-beta.3
