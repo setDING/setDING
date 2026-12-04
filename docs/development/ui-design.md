@@ -135,7 +135,8 @@ the others are checked in review.
   `// No tooltip:` comment just above it that says why.
 - **Primary action of a dialog or form:** `FilledButton`; *Cancel* and secondary
   actions: `TextButton`, before the primary action.
-- **Danger zone** (deleting the account, deleting a band, closing an organization):
+- **Danger zone** (deleting the account, deleting a band, closing an organization,
+  leaving a band or an organization, #1465):
   at the end of the screen, in the **`DangerZone`** tile (`widgets/danger_zone.dart`,
   #828), set apart from the content above by a full-width divider (#890): tinted with `errorContainer`, outlined in the error colour, with a
   *Danger zone* header in the error colour. Its actions are `OutlinedButton`s with

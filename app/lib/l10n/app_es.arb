@@ -696,6 +696,7 @@
   "bandNewOrganization": "Nueva organización",
   "bandNewHint": "Las bandas de una organización comparten sus canciones.",
   "bandAddMember": "Añadir miembro",
+  "bandAddMemberHint": "Alguien que ya está en la organización se une a esta banda.",
   "bandAddMemberTitle": "¿A quién añadir?",
   "bandAddMemberNone": "Todos en la organización ya están en esta banda.",
   "bandOrgAdminHint": "Gestionas esta banda como admin de la organización.",
