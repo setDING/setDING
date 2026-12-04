@@ -55,6 +55,7 @@ void main() {
       for (final key in [
         'instrument',
         'bassStrings',
+        'violinChords',
         'chordTones',
         'userName',
         'notation',
@@ -74,6 +75,18 @@ void main() {
         fontSize: 30,
       );
       expect(AppSettings.fromJson(s.toJson()).chordTones, isTrue);
+      // The violin shows double stops unless the full chord is chosen (#1499).
+      expect(const AppSettings().violinChords, ViolinChords.doubleStop);
+      expect(
+        AppSettings.fromJson(
+          const AppSettings(violinChords: ViolinChords.fullChord).toJson(),
+        ).violinChords,
+        ViolinChords.fullChord,
+      );
+      expect(
+        AppSettings.fromJson(const {'violinChords': 'triple'}).violinChords,
+        ViolinChords.doubleStop,
+      );
       expect(
         AppSettings.fromJson(const {'chordTones': 'yes'}).chordTones,
         isFalse,

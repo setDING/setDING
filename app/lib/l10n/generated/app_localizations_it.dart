@@ -1024,6 +1024,19 @@ class AppLocalizationsIt extends AppLocalizations {
       'I diagrammi degli accordi mostrano un basso a 4 corde (E-A-D-G) o un basso a 5 corde con una corda di Si grave.';
 
   @override
+  String get settingsViolinChords => 'Accordi del violino';
+
+  @override
+  String get settingsViolinChordsHint =>
+      'I diagrammi degli accordi mostrano un bicordo su due corde, come lo può tenere l\'arco, o l\'accordo completo su tutte e quattro le corde.';
+
+  @override
+  String get violinChordsDoubleStop => 'Bicordo';
+
+  @override
+  String get violinChordsFullChord => 'Accordo completo';
+
+  @override
   String bassStringCount(int count) {
     return '$count corde';
   }

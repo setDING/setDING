@@ -1852,6 +1852,30 @@ abstract class AppLocalizations {
   /// **'Die Griffdiagramme zeigen einen 4-Saiter (E-A-D-G) oder einen 5-Saiter mit tiefer H-Saite.'**
   String get settingsBassStringsHint;
 
+  /// No description provided for @settingsViolinChords.
+  ///
+  /// In de, this message translates to:
+  /// **'Akkorde der Violine'**
+  String get settingsViolinChords;
+
+  /// No description provided for @settingsViolinChordsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Griffdiagramme zeigen einen Doppelgriff auf zwei Saiten, wie ihn der Bogen halten kann, oder den vollen Akkord über alle vier Saiten.'**
+  String get settingsViolinChordsHint;
+
+  /// No description provided for @violinChordsDoubleStop.
+  ///
+  /// In de, this message translates to:
+  /// **'Doppelgriff'**
+  String get violinChordsDoubleStop;
+
+  /// No description provided for @violinChordsFullChord.
+  ///
+  /// In de, this message translates to:
+  /// **'Voller Akkord'**
+  String get violinChordsFullChord;
+
   /// No description provided for @bassStringCount.
   ///
   /// In de, this message translates to:

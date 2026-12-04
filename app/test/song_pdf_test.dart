@@ -378,7 +378,7 @@ void main() {
     testWidgets('prints the chord tones with the diagrams (#1497)', (
       tester,
     ) async {
-      for (final instrument in ['guitar', 'keyboard', 'vocals']) {
+      for (final instrument in ['guitar', 'keyboard', 'vocals', 'violin']) {
         final s = songPdfSong(
           SongPdfSource(entry('{title: Tones}\n[D]one [Em7]two\n')),
           l10n: l10n,
@@ -395,6 +395,34 @@ void main() {
         ], reason: instrument);
         final pdf = await render(tester, [s]);
         expect(pdf.pages, 1, reason: instrument);
+      }
+    });
+
+    testWidgets('prints the fretless violin diagrams (#1499)', (tester) async {
+      for (final choice in ViolinChords.values) {
+        final s = songPdfSong(
+          SongPdfSource(
+            entry(
+              '{title: Violin}\n'
+              '{define: Bb base-fret 3 frets 3 3 1 1 fingers 3 4 1 1}\n'
+              '[G]one [D7]two [Bb]three\n',
+            ),
+          ),
+          l10n: l10n,
+          settings: settings.copyWith(
+            diagrams: DiagramsPosition.bottom,
+            instrument: 'violin',
+            violinChords: choice,
+          ),
+        );
+        final diagrams = s.resolver!.allChords();
+        expect(diagrams.every((d) => d.fretless), isTrue);
+        expect(
+          diagrams.first.shape!.frets,
+          choice == ViolinChords.doubleStop ? [null, null, 2, 3] : [0, 0, 2, 3],
+        );
+        final pdf = await render(tester, [s]);
+        expect(pdf.pages, 1, reason: '$choice');
       }
     });
   });

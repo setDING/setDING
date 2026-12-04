@@ -44,7 +44,7 @@ not.
 
    | Setting (`AppSettings`) | Scope | Reason |
    |---|---|---|
-   | `instrument`, `bassStrings`, `userName` | personal | Instrument (with the strings of a bass) and voice of the person (ADR-0012) |
+   | `instrument`, `bassStrings`, `violinChords`, `userName` | personal | Instrument (with the strings of a bass and what a violin's diagrams show) and voice of the person (ADR-0012) |
    | `notation`, `nashville` | personal | How the person reads chords (ADR-0003) |
    | `chordStyle`, `chordSuperscript` | personal | Chord spelling (ADR-0022) |
    | `displayMode` | personal | Lyrics and chords vs. lyrics only |
@@ -185,6 +185,7 @@ not.
 - 2026-11-19: Developer mode (#559): test and diagnostic tools such as the MIDI test (ADR-0039) moved out of *Screen & live mode* into their own category *Test features* under a last heading *Development*, listed only while the personal setting *Developer mode* in *General* is on (default off), so they do not irritate normal users. The category has no scope of its own and starts with a note that its features are experimental, may change or disappear and are not meant for performances. Switching developer mode off while the category is open shows the first category again.
 - 2026-11-22: `bassStrings` (4 or 5 strings of a bass, #940) is personal, like the instrument.
 - 2026-12-04: `chordTones` (the notes of each chord with the chord diagrams, #1497) is personal, like `diagrams`.
+- 2026-12-04: `violinChords` (double stop or full chord in the violin's diagrams, #1499) is personal, like `bassStrings`.
 - 2026-12-04: Accepted by the owner (#1493, ADR-0040 decision 9): `verseChords` and `stackedChoruses`, the default for songs without an own choice, are device settings: what fits depends on the screen, like the columns.
 
 ## Open points

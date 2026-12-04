@@ -554,6 +554,42 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('the violin chords only for violinists (#1499)', (tester) async {
+    useTabletSize(tester);
+    tester.view.physicalSize = const Size(1280, 2000);
+    final app = await pumpSettings(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SettingsScreen)),
+    );
+    await tester.tap(find.byKey(const Key('settings-category-musician')));
+    await tester.pumpAndSettle();
+    final tile = find.byKey(const Key('violinChords'));
+    expect(tile, findsNothing);
+
+    await tester.runAsync(
+      () => container
+          .read(settingsProvider.notifier)
+          .update((s) => s.copyWith(instrument: 'violin')),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
+    expect(
+      container.read(settingsProvider).violinChords,
+      ViolinChords.doubleStop,
+    );
+    await tester.tap(
+      find.descendant(of: tile, matching: find.text('Full chord')),
+    );
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(settingsProvider).violinChords,
+      ViolinChords.fullChord,
+    );
+    await app.dispose(tester);
+  });
+
   testWidgets('the bass strings only for bass players (#940)', (tester) async {
     useTabletSize(tester);
     tester.view.physicalSize = const Size(1280, 2000);

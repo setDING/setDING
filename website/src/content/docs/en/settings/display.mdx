@@ -14,6 +14,8 @@ import screen from '../../../../../../docs/screenshots/settings_live.png';
 import bass from '../../../../../../docs/screenshots/settings_bass.png';
 import bassDiagrams from '../../../../../../docs/screenshots/bass_diagrams.png';
 import violinDiagrams from '../../../../../../docs/screenshots/violin_diagrams.png';
+import violinFullChords from '../../../../../../docs/screenshots/violin_full_chords.png';
+import violinSettings from '../../../../../../docs/screenshots/settings_violin.png';
 import chordTones from '../../../../../../docs/screenshots/chord_tones.png';
 
 In **Settings** you choose how setDING shows songs to you. The song itself stays
@@ -115,6 +117,8 @@ D7 and 57.
   **5 strings** with a low B string. The chord diagrams show the root (or the bass
   note of a slash chord) on a low string with the fifth; the other strings are
   muted.
+- **Violin chords** – only with the instrument **Violin**: **Double stop** or
+  **Full chord**, see below.
 - **Beat and click** – see [Beat, click and drums](/en/live/beat/).
 
 <Image src={musician} alt="The “Musician” settings with instrument, voice, chord diagrams and beat" />
@@ -125,13 +129,27 @@ If you play bass, choose the number of strings below the chord diagrams:
 
 <Image src={bassDiagrams} alt="A song with chord diagrams for a five-string bass: root and fifth on the low strings" />
 
-With the instrument **Violin**, the chord diagrams show the chord across all four
-strings in the tuning G-D-A-E, from the low G string on the left to the E string on
-the right. The violin has no frets: each field stands for a semitone on the
-fingerboard, a circle above a string for the open string. The fingerings also fit
-the mandolin, which is tuned the same.
+With the instrument **Violin**, the chord diagrams show a fingerboard without frets
+in the tuning G-D-A-E, from the low G string on the left to the E string on the
+right. A dot sits where the finger stops the string; the fine lines show where the
+fingers of first position fall (first, high second, third and fourth finger), so a
+dot between two lines is a low or high finger. The finger number is below each
+stopped string, and a circle above a string means the open string.
 
-<Image src={violinDiagrams} alt="A song with chord diagrams for the violin: four strings, G-D-A-E" />
+By default you see a **double stop** per chord: two notes of the chord on adjacent
+strings, as a bow can sustain them, usually the third and the root, for seventh
+chords the third and the seventh. The two strong strings are played, the pale ones
+are not.
+
+<Image src={violinDiagrams} alt="A song with chord diagrams for the violin: a fingerboard without frets, a double stop with finger numbers per chord" />
+
+Below the chord diagrams, **Violin chords** lets you choose **Full chord** instead:
+the chord across all four strings, as you play it broken or plucked. These
+fingerings also fit the mandolin, which is tuned the same.
+
+<Image src={violinSettings} alt="The “Musician” settings with the instrument Violin and the choice “Double stop” or “Full chord”" />
+
+<Image src={violinFullChords} alt="A song with chord diagrams for the violin: the full chord across all four strings" />
 
 With **Chord tones**, the notes the chord consists of are shown below each chord
 name, from the root upwards and in your notation (B or H). This helps with fills,

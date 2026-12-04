@@ -25,6 +25,7 @@ const settingSyncScopes = <String, SettingSyncScope>{
   'chorusRepeat': SettingSyncScope.personal,
   'instrument': SettingSyncScope.personal,
   'bassStrings': SettingSyncScope.personal,
+  'violinChords': SettingSyncScope.personal,
   'userName': SettingSyncScope.personal,
   'diagrams': SettingSyncScope.personal,
   'chordTones': SettingSyncScope.personal,
@@ -123,6 +124,7 @@ extension on AppSettings {
     'chorusRepeat': chorusRepeat.name,
     'instrument': instrument,
     'bassStrings': bassStrings,
+    'violinChords': violinChords.name,
     'userName': userName,
     'diagrams': diagrams.name,
     // `this.`: the chordpro package has a function of this name.
@@ -240,6 +242,7 @@ AppSettings decodeSettings(Map<String, Object?> json) {
       final int v when AppSettings.bassStringCounts.contains(v) => v,
       _ => d.bassStrings,
     },
+    violinChords: pick(ViolinChords.values, 'violinChords', d.violinChords),
     userName: text('userName', d.userName),
     diagrams: pick(DiagramsPosition.values, 'diagrams', d.diagrams),
     chordTones: flag('chordTones', d.chordTones),

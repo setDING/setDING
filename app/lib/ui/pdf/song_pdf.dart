@@ -913,7 +913,9 @@ class _SongRenderer {
     );
     final width = data.widthUnits * u;
     final drawing = data.shape != null
-        ? _strings(data.shape!, u, width)
+        ? (data.fretless
+              ? _fingerboard(data, u, width)
+              : _strings(data.shape!, u, width))
         : data.keys != null
         ? _keyboard(data.keys!, u, width)
         : null;
@@ -1010,6 +1012,105 @@ class _SongRenderer {
               style: pw.TextStyle(fontSize: u * 0.5),
             ),
           ),
+      ],
+    );
+  }
+
+  /// The fingerboard of an instrument without frets (violin, #1499), as
+  /// the app draws it: guide lines of first position, a dot where a finger
+  /// stops a string, the finger numbers below, unplayed strings in grey.
+  pw.Widget _fingerboard(DiagramData data, double u, double width) {
+    final shape = data.shape!;
+    final frets = shape.frets ?? const <int?>[];
+    final strings = frets.length;
+    final gap = DiagramData.stringGap * u;
+    final length = DiagramData.frets * DiagramData.fretHeight * u;
+    final top = 0.6 * u;
+    final rowTop = top + length + 0.2 * u;
+    final height = rowTop + DiagramData.fingerRowHeight * u;
+    final left = (width - (strings - 1) * gap) / 2;
+    final fingers = data.fingers;
+    return pw.Stack(
+      children: [
+        pw.CustomPaint(
+          size: PdfPoint(width, height),
+          painter: (canvas, size) {
+            if (strings == 0) return;
+            double y(double down) => size.y - down;
+            final right = left + (strings - 1) * gap;
+            final thin = math.max(0.4, u * 0.05);
+            canvas.setLineWidth(thin);
+            if (data.firstPosition) {
+              canvas.setStrokeColor(PdfColors.grey300);
+              for (final semitones in DiagramData.fretlessGuides) {
+                final down =
+                    top + length * semitones / DiagramData.fretlessSemitones;
+                canvas
+                  ..moveTo(left - gap * 0.2, y(down))
+                  ..lineTo(right + gap * 0.2, y(down));
+              }
+              canvas.strokePath();
+            }
+            for (var s = 0; s < strings; s++) {
+              final x = left + s * gap;
+              canvas
+                ..setStrokeColor(frets[s] == null ? PdfColors.grey500 : _dark)
+                ..setLineWidth(frets[s] == null ? thin : thin * 1.6)
+                ..moveTo(x, y(top))
+                ..lineTo(x, y(top + length))
+                ..strokePath();
+            }
+            canvas
+              ..setStrokeColor(_dark)
+              ..setFillColor(_dark);
+            if (data.firstPosition) {
+              canvas
+                ..setLineWidth(math.max(1.2, u * 0.16))
+                ..moveTo(left, y(top))
+                ..lineTo(right, y(top))
+                ..strokePath();
+            }
+            final radius = gap * 0.32;
+            canvas.setLineWidth(math.max(0.4, u * 0.06));
+            for (var s = 0; s < strings; s++) {
+              final x = left + s * gap;
+              final fret = frets[s];
+              if (fret == null) continue;
+              if (fret == 0) {
+                canvas
+                  ..drawEllipse(
+                    x,
+                    y(top - u * 0.32),
+                    radius * 0.8,
+                    radius * 0.8,
+                  )
+                  ..strokePath();
+                continue;
+              }
+              final stop = data.fretlessStop(fret);
+              if (stop > 1) continue;
+              canvas
+                ..drawEllipse(x, y(top + length * stop), radius, radius)
+                ..fillPath();
+            }
+          },
+        ),
+        if (!data.firstPosition)
+          pw.Positioned(
+            left: 0,
+            top: top,
+            child: pw.Text(
+              '${shape.baseFret}',
+              style: pw.TextStyle(fontSize: u * 0.5),
+            ),
+          ),
+        for (final (s, finger) in fingers.indexed)
+          if (finger != null)
+            pw.Positioned(
+              left: left + s * gap - u * 0.14,
+              top: rowTop,
+              child: pw.Text('$finger', style: pw.TextStyle(fontSize: u * 0.5)),
+            ),
       ],
     );
   }

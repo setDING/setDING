@@ -1017,6 +1017,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'The chord diagrams show a 4-string bass (E-A-D-G) or a 5-string bass with a low B string.';
 
   @override
+  String get settingsViolinChords => 'Violin chords';
+
+  @override
+  String get settingsViolinChordsHint =>
+      'The chord diagrams show a double stop on two strings, as a bow can sustain it, or the full chord across all four strings.';
+
+  @override
+  String get violinChordsDoubleStop => 'Double stop';
+
+  @override
+  String get violinChordsFullChord => 'Full chord';
+
+  @override
   String bassStringCount(int count) {
     return '$count strings';
   }

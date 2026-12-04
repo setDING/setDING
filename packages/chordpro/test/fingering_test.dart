@@ -129,6 +129,91 @@ void main() {
       expect(frets('F#m', violin), '2 4 4 2');
     });
 
+    // A bow sustains two strings: a double stop in first position (#1499).
+    test('violin double stops on adjacent strings', () {
+      const violin = StringInstrument.violin;
+      String stop(String name) => doubleStopFor(
+        c(name),
+        violin,
+      )!.frets.map((f) => f?.toString() ?? 'x').join(' ');
+      // Root and third as a third or a sixth.
+      expect(stop('C'), 'x x 3 0');
+      expect(stop('G'), 'x x 2 3');
+      expect(stop('D'), 'x 4 5 x');
+      expect(stop('Em'), '0 2 x x');
+      expect(stop('Am'), 'x x 3 5');
+      // Seventh chords: the third with the seventh.
+      expect(stop('G7'), 'x x 2 1');
+      expect(stop('C7'), 'x x 1 0');
+      // No third: root and fifth, or what replaces the third.
+      expect(stop('A5'), 'x x 0 0');
+      expect(stop('Dsus4'), '0 0 x x');
+      // The bass of a slash chord is left to the bass.
+      expect(stop('D/F#'), stop('D'));
+
+      // Every chord gets two different chord tones on adjacent strings
+      // within first position.
+      for (final root in [
+        'C',
+        'C#',
+        'D',
+        'Eb',
+        'E',
+        'F',
+        'F#',
+        'G',
+        'Ab',
+        'A',
+        'Bb',
+        'B',
+      ]) {
+        for (final suffix in [
+          '',
+          'm',
+          '7',
+          'maj7',
+          'm7',
+          'dim',
+          'aug',
+          'sus4',
+          '6',
+          'm7b5',
+          '9',
+          '5',
+        ]) {
+          final chord = c('$root$suffix');
+          final frets = doubleStopFor(chord, violin)!.frets;
+          final played = [
+            for (var s = 0; s < 4; s++)
+              if (frets[s] != null) s,
+          ];
+          expect(played, hasLength(2), reason: chord.toString());
+          expect(played[1] - played[0], 1, reason: chord.toString());
+          final pitches = {
+            for (final s in played) (violin.tuning[s] + frets[s]!) % 12,
+          };
+          expect(pitches, hasLength(2), reason: chord.toString());
+          expect(
+            chordTones(chord).pitchClasses.containsAll(pitches),
+            isTrue,
+            reason: chord.toString(),
+          );
+          expect(
+            frets.whereType<int>().every((f) => f >= 0 && f <= 7),
+            isTrue,
+            reason: chord.toString(),
+          );
+        }
+      }
+    });
+
+    test('fingers of first position on a string tuned in fifths', () {
+      expect(
+        [for (var s = 0; s <= 8; s++) firstPositionFinger(s)],
+        [null, 1, 1, 2, 2, 3, 3, 4, null],
+      );
+    });
+
     test('bass plays the lowest note', () {
       final f = fingeringFor(c('G/B'), StringInstrument.bass)!;
       final notes = [

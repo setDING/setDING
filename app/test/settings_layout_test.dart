@@ -20,6 +20,7 @@ void main() {
     'drums': {'instrument': 'drums', 'click': true, 'developerMode': true},
     'keyboard': {'instrument': 'keyboard', 'midiEnabled': true},
     'bass': {'instrument': 'bass', 'bassStrings': 5},
+    'violin': {'instrument': 'violin', 'violinChords': 'fullChord'},
   };
 
   for (final MapEntry(key: name, value: prefs) in setups.entries) {

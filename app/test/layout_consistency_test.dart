@@ -98,6 +98,9 @@ void main() {
       DiagramInstrument.guitar,
       DiagramInstrument.keyboard,
       DiagramInstrument.none,
+      // Fretless, with the row of finger numbers (#1499).
+      DiagramInstrument.violin,
+      DiagramInstrument.violinFullChord,
     ]) {
       for (final width in [300.0, 520.0, 1400.0]) {
         await checkSong(
