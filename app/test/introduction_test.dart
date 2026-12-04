@@ -50,26 +50,23 @@ void main() {
   });
 
   test('the pictures are the website screenshots', () {
-    for (final name in introductionPictures) {
-      for (final (language, phone) in [
-        ('en', false),
-        ('de', false),
-        ('en', true),
-        ('de', true),
-      ]) {
-        final asset = introductionPicture(name, language, phone: phone);
-        final shot = File('../docs/screenshots/${asset.split('/').last}')
-            .readAsBytesSync();
-        expect(
-          File(asset).readAsBytesSync(),
-          shot,
-          reason: '$asset differs: run tool/copy-screenshots.sh',
-        );
+    for (final (wide, phone) in introductionPictures.values) {
+      for (final shotName in [wide, phone]) {
+        for (final language in ['en', 'de']) {
+          final asset = introductionAsset(shotName, language);
+          final shot = File('../docs/screenshots/${asset.split('/').last}')
+              .readAsBytesSync();
+          expect(
+            File(asset).readAsBytesSync(),
+            shot,
+            reason: '$asset differs: run tool/copy-screenshots.sh',
+          );
+        }
       }
     }
   });
 
-  test('phone pictures on narrow screens, join_scan always', () {
+  test('phone pictures on narrow screens, wide ones otherwise', () {
     expect(
       introductionPicture('set', 'de', phone: true),
       'assets/introduction/set_phone_de.png',
@@ -82,20 +79,33 @@ void main() {
       introductionPicture('editor', 'en'),
       'assets/introduction/editor.png',
     );
+    // The join page was a portrait phone picture on tablets too (#1455).
     expect(
-      introductionPicture('join_scan', 'en', phone: true),
-      'assets/introduction/join_scan.png',
+      introductionPicture('join', 'en'),
+      'assets/introduction/join_scan_tablet.png',
+    );
+    expect(
+      introductionPicture('join', 'de', phone: true),
+      'assets/introduction/join_scan_de.png',
     );
   });
 
   group('app', () {
     final intro = find.byType(IntroductionScreen);
 
-    for (final (size, expected) in [
-      (const Size(1280, 800), 'assets/introduction/set.png'),
-      (const Size(420, 900), 'assets/introduction/set_phone.png'),
+    for (final (size, join, sets) in [
+      (
+        const Size(1280, 800),
+        'assets/introduction/join_scan_tablet.png',
+        'assets/introduction/set.png',
+      ),
+      (
+        const Size(420, 900),
+        'assets/introduction/join_scan.png',
+        'assets/introduction/set_phone.png',
+      ),
     ]) {
-      testWidgets('the picture matches the layout at ${size.width}', (
+      testWidgets('the pictures match the layout at ${size.width}', (
         tester,
       ) async {
         tester.view.physicalSize = size;
@@ -106,18 +116,22 @@ void main() {
         );
         await tester.pumpWidget(app.build(home: const IntroductionScreen()));
         await tester.pumpAndSettle();
-        for (var i = 0; i < 2; i++) {
-          await tester.tap(find.byKey(const Key('introduction-next')));
-          await tester.pumpAndSettle();
+        String shownOn(String page) {
+          final image = tester.widget<Image>(
+            find.descendant(
+              of: find.byKey(Key('introduction-page-$page')),
+              matching: find.byType(Image),
+            ),
+          );
+          return (image.image as AssetImage).assetName;
         }
-        expect(find.byKey(const Key('introduction-page-sets')), findsOneWidget);
-        final image = tester.widget<Image>(
-          find.descendant(
-            of: find.byKey(const Key('introduction-page-sets')),
-            matching: find.byType(Image),
-          ),
-        );
-        expect((image.image as AssetImage).assetName, expected);
+
+        await tester.tap(find.byKey(const Key('introduction-next')));
+        await tester.pumpAndSettle();
+        expect(shownOn('join'), join);
+        await tester.tap(find.byKey(const Key('introduction-next')));
+        await tester.pumpAndSettle();
+        expect(shownOn('sets'), sets);
         await app.dispose(tester);
       });
     }

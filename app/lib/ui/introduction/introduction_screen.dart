@@ -10,28 +10,32 @@ import '../routes.dart';
 import '../settings/instrument_tiles.dart' show InstrumentTile;
 import '../widgets/page_width.dart';
 
-/// The pictures of the welcome pages: screenshots of the website
-/// (`docs/screenshots/`), copied by `tool/copy-screenshots.sh`.
-const introductionPictures = ['join_scan', 'set', 'editor', 'live'];
+/// The pictures of the welcome pages, each as (wide, phone) screenshot of
+/// the website (`docs/screenshots/`), copied by `tool/copy-screenshots.sh`.
+/// The phone one is shown on screens narrower than the navigation rail, so
+/// the picture shows the layout of the device (#1453, #1455).
+const introductionPictures = {
+  'join': ('join_scan_tablet', 'join_scan'),
+  'set': ('set', 'set_phone'),
+  'editor': ('editor', 'editor_phone'),
+  'live': ('live', 'live_phone'),
+};
 
-/// The pictures that also exist as a phone screenshot (`<name>_phone`), shown
-/// on narrow screens (#1453); `join_scan` is a phone screenshot already.
-const introductionPhonePictures = {'set', 'editor', 'live'};
-
-/// The asset of the picture [name] in [languageCode]: the German screenshots
-/// for German, the English ones for every other language. On a [phone]
-/// (narrower than the navigation rail), the phone screenshot if there is one,
-/// so the picture shows the layout of the device.
+/// The asset of the picture [name] (a key of [introductionPictures]) in
+/// [languageCode]: the German screenshots for German, the English ones for
+/// every other language; the phone screenshot on a [phone].
 String introductionPicture(
   String name,
   String languageCode, {
   bool phone = false,
 }) {
-  final variant = phone && introductionPhonePictures.contains(name)
-      ? '${name}_phone'
-      : name;
-  return 'assets/introduction/$variant${languageCode == 'de' ? '_de' : ''}.png';
+  final (wide, narrow) = introductionPictures[name]!;
+  return introductionAsset(phone ? narrow : wide, languageCode);
 }
+
+/// The asset of the screenshot [shot] in [languageCode].
+String introductionAsset(String shot, String languageCode) =>
+    'assets/introduction/$shot${languageCode == 'de' ? '_de' : ''}.png';
 
 /// One welcome page.
 typedef _Page = ({
@@ -94,7 +98,7 @@ class _IntroductionScreenState extends ConsumerState<IntroductionScreen> {
         name: 'join',
         title: l10n.introductionJoinTitle,
         body: l10n.introductionJoinBody,
-        picture: 'join_scan',
+        picture: 'join',
         extra: Align(
           alignment: AlignmentDirectional.centerStart,
           child: OutlinedButton.icon(

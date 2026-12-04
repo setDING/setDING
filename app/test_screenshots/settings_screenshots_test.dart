@@ -162,6 +162,16 @@ void main() {
         ),
       );
       await shot(tester, '${lang}_13b_join_scan');
+      // The same on a landscape tablet: the picture of the welcome page
+      // about joining on wide screens (ADR-0076, #1455).
+      tester.view.physicalSize = const Size(1280, 800);
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: const JoinScreen()),
+        ),
+      );
+      await shot(tester, '${lang}_13c_join_scan_tablet');
       await app.dispose(tester);
     });
   }
