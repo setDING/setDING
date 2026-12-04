@@ -1571,6 +1571,8 @@
   "readinessPageTurnerDetail": "Volta: {mode} · premi qui il pedale per provarlo",
   "readinessBackupNoFolder": "Backup automatico: nessuna cartella scelta",
   "readinessBackupFailed": "Backup automatico non riuscito",
+  "sequenceGuessHint": "Suggerita dalle parti del brano:",
+  "sequenceGuessUse": "Usa questa sequenza",
   "keyGuessHint": "Suggerita dagli accordi:",
   "keyGuessUse": "Usa {key} come tonalità",
   "attentionNoKey": "Nessuna tonalità",

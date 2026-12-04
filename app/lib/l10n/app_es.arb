@@ -1571,6 +1571,8 @@
   "readinessPageTurnerDetail": "Pasa: {mode} · pulsa aquí el pedal para probarlo",
   "readinessBackupNoFolder": "Copia automática: ninguna carpeta elegida",
   "readinessBackupFailed": "La copia automática falló",
+  "sequenceGuessHint": "Sugerida a partir de las partes de la canción:",
+  "sequenceGuessUse": "Usar esta secuencia",
   "keyGuessHint": "Sugerida a partir de los acordes:",
   "keyGuessUse": "Usar {key} como tonalidad",
   "attentionNoKey": "Sin tonalidad",

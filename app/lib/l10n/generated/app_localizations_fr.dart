@@ -6257,6 +6257,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get readinessBackupFailed => 'La sauvegarde automatique a échoué';
 
   @override
+  String get sequenceGuessHint => 'Suggéré d\'après les parties du morceau :';
+
+  @override
+  String get sequenceGuessUse => 'Utiliser cet ordre';
+
+  @override
   String get keyGuessHint => 'Suggérée d\'après les accords :';
 
   @override

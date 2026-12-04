@@ -6265,6 +6265,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get readinessBackupFailed => 'Automatische Sicherung fehlgeschlagen';
 
   @override
+  String get sequenceGuessHint => 'Aus den Teilen des Songs:';
+
+  @override
+  String get sequenceGuessUse => 'Diesen Ablauf übernehmen';
+
+  @override
   String get keyGuessHint => 'Aus den Akkorden erraten:';
 
   @override

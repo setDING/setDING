@@ -173,6 +173,27 @@ List<SequenceItem> songParts(Song song) {
   return result.values.toList();
 }
 
+/// A sequence suggested for a song without one (#1445): the parts of [song]
+/// as they are played in document order, with the codes of [songParts]; a
+/// chorus recall plays the chorus again, and the same part twice in a row
+/// becomes a repetition (`C x2`), as the sequence editor writes it. Sections
+/// that are no part are left out. Null when fewer than two parts remain, as
+/// a single part is no sequence worth suggesting.
+String? suggestSequence(Song song) {
+  final entries = <({String code, int repeat})>[];
+  for (final (:part, section: _) in playedParts(song, const [])) {
+    if (entries.isNotEmpty && entries.last.code == part.code) {
+      entries.last = (code: part.code, repeat: entries.last.repeat + 1);
+    } else {
+      entries.add((code: part.code, repeat: 1));
+    }
+  }
+  if (entries.length < 2) return null;
+  return entries
+      .map((e) => e.repeat > 1 ? '${e.code} x${e.repeat}' : e.code)
+      .join(', ');
+}
+
 /// The part of each section of [song] that is one (see [songParts]).
 Map<Section, SequenceItem> _sectionParts(Song song) {
   final found =

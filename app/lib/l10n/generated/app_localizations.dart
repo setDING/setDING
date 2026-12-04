@@ -9546,6 +9546,18 @@ abstract class AppLocalizations {
   /// **'Automatische Sicherung fehlgeschlagen'**
   String get readinessBackupFailed;
 
+  /// No description provided for @sequenceGuessHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus den Teilen des Songs:'**
+  String get sequenceGuessHint;
+
+  /// No description provided for @sequenceGuessUse.
+  ///
+  /// In de, this message translates to:
+  /// **'Diesen Ablauf übernehmen'**
+  String get sequenceGuessUse;
+
   /// No description provided for @keyGuessHint.
   ///
   /// In de, this message translates to:

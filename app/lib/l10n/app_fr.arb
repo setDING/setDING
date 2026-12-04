@@ -1571,6 +1571,8 @@
   "readinessPageTurnerDetail": "Tourne : {mode} · appuie ici sur la pédale pour la tester",
   "readinessBackupNoFolder": "Sauvegarde automatique : aucun dossier choisi",
   "readinessBackupFailed": "La sauvegarde automatique a échoué",
+  "sequenceGuessHint": "Suggéré d'après les parties du morceau :",
+  "sequenceGuessUse": "Utiliser cet ordre",
   "keyGuessHint": "Suggérée d'après les accords :",
   "keyGuessUse": "Utiliser {key} comme tonalité",
   "attentionNoKey": "Pas de tonalité",
