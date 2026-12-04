@@ -208,6 +208,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tapAt(tester.getRect(find.byType(PageView)).center);
     await tester.pumpAndSettle();
+    // Not a button of its own among the stage tools, but in the overflow
+    // menu at the end of the bar (#1487).
+    expect(find.byKey(const Key('live-report')), findsNothing);
+    await tester.tap(find.byKey(const Key('live-more')));
+    await tester.pumpAndSettle();
+    expect(find.text('Report a mistake …'), findsOneWidget);
     await tester.tap(find.byKey(const Key('live-report')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('report-location')), findsOneWidget);
@@ -233,10 +239,12 @@ void main() {
     await tester.pumpAndSettle();
     Future<void> openSheet() async {
       // A tap in the middle shows the controls, unless they are shown.
-      if (find.byKey(const Key('live-report')).evaluate().isEmpty) {
+      if (find.byKey(const Key('live-more')).evaluate().isEmpty) {
         await tester.tapAt(tester.getRect(find.byType(PageView)).center);
         await tester.pumpAndSettle();
       }
+      await tester.tap(find.byKey(const Key('live-more')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('live-report')));
       await tester.pumpAndSettle();
     }
