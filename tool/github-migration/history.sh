@@ -89,7 +89,7 @@ verify() {
     echo "OK: every author and committer is $OWNER_NAME <$OWNER_EMAIL>."
   fi
   # File names, just in case.
-  ! git -C "$REPO" log --all --name-only --format= | grep -qi -- "$FORGEJO_HOST" \
+  ! grep -qi -- "$FORGEJO_HOST" < <(git -C "$REPO" log --all --name-only --format=) \
     || die "a file name references $FORGEJO_HOST"
   echo "OK: no reference to $FORGEJO_HOST in contents, messages or file names."
 }

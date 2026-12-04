@@ -101,7 +101,7 @@ fi
 browser_version="$("$BROWSER_BINARY" --version 2>/dev/null | head -1)"
 failed=()
 for test in "${tests[@]}"; do
-  if head -1 "$test" | grep -qx '// web-test: no-isolation'; then
+  if [[ "$(head -1 "$test")" == '// web-test: no-isolation' ]]; then
     out="$PLAIN_OUT" url="http://127.0.0.1:$plain_port/"
     extra=("--dart-define=SETDING_SERVER_URL=http://127.0.0.1:$port")
   else

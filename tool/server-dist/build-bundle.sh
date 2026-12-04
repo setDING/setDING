@@ -71,11 +71,11 @@ dir="$tmp/$name"
 mkdir -p "$dir/LICENSES"
 
 install -m 755 "$pb" "$dir/pocketbase"
-cp -r "$SRC/server/pb_hooks" "$SRC/server/pb_migrations" "$dir/"
+cp -R "$SRC/server/pb_hooks" "$SRC/server/pb_migrations" "$dir/"
 # Local stamps and placeholders are not part of a bundle.
 rm -f "$dir/pb_hooks/setding-version.txt" "$dir/pb_hooks/.gitkeep" "$dir/pb_migrations/.gitkeep"
 echo "$version" >"$dir/pb_hooks/setding-version.txt"
-cp -r "$WEB_DIR" "$dir/pb_public"
+cp -R "$WEB_DIR" "$dir/pb_public"
 echo "$version" >"$dir/VERSION"
 cp "$SRC/LICENSE" "$dir/LICENSES/setDING.txt"
 cp "$(dirname "$pb")/LICENSE.md" "$dir/LICENSES/PocketBase.md"
