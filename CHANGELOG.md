@@ -10,13 +10,17 @@ with the setDING-specific bump rules of
 
 ## [0.26.0-beta.1] - 2026-12-04
 
-Pre-release of 0.26.0 for testing (installed with Obtainium with *Include prereleases*; not on Google Play). It works through a usability review of the app.
+Pre-release of 0.26.0 for testing (installed with Obtainium with *Include prereleases*; not on Google Play). It works through a usability review of the app and adds the violin and more choices for the chord diagrams.
 
 ### Added
 
+- **Violin:** a new instrument with chord diagrams on a fingerboard without frets – a dot where the finger stops the string, guide lines for the fingers of first position and the finger numbers below. A chord is a double stop on two adjacent strings, as a bow can sustain it; the personal setting *Violin chords* switches to the full chord across all four strings. Instruments typed as *Geige* or *Fiddle* get the diagrams too, and the song PDF prints them ([#1496](https://github.com/setDING/setDING/pull/1496), [#1500](https://github.com/setDING/setDING/pull/1500))
+- **Chord tones:** a personal setting writes the notes of every chord below its name in the chord diagrams, e.g. D F# A, in your notation and for the chord as you play it. Instruments without a diagram (vocals, flute) get the chord name with its tones, and the song PDF prints the same ([#1498](https://github.com/setDING/setDING/pull/1498))
+- **Show and hide the chord diagrams of a song** in the *More* menu of live mode and in the song's personal panel. It is a personal adjustment; a song without one follows the setting of the device and the song ([#1502](https://github.com/setDING/setDING/pull/1502))
+- **A device default for chords in verses and stacked choruses** (*Settings → Screen & live mode*): a song without an own choice follows it, the choice of a song still wins ([#1494](https://github.com/setDING/setDING/pull/1494))
 - **Search in the settings:** a search field at the top of the settings finds an option by its name and opens it in its category ([#1476](https://github.com/setDING/setDING/pull/1476))
 - **The next gig under each song:** the song list and the song picker of a set write out the upcoming set a song is played in and its date, instead of a calendar icon whose explanation needed a long press ([#1481](https://github.com/setDING/setDING/pull/1481))
-- **Labels in the live control bar** on wide screens: each control says what it does (Exit, Set, Verses, Draw, Key, …); the rarely used *Project lyrics* and *Report a mistake …* moved into a **More** menu (⋮) at its end, which shows a dot while projecting ([#1477](https://github.com/setDING/setDING/pull/1477), [#1488](https://github.com/setDING/setDING/pull/1488), [#1490](https://github.com/setDING/setDING/pull/1490))
+- **Labels in the live control bar** on wide screens: each control says what it does (Exit, Set, Verses, Draw, Key, …); the rarely used *Project lyrics* and *Report a mistake …* moved into a **More** menu (⋮) at its end, which shows a dot while projecting; *Smaller*, *Larger* and *Fit to page* are one **Font size** menu ([#1477](https://github.com/setDING/setDING/pull/1477), [#1488](https://github.com/setDING/setDING/pull/1488), [#1490](https://github.com/setDING/setDING/pull/1490), [#1492](https://github.com/setDING/setDING/pull/1492))
 
 ### Changed
 
