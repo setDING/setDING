@@ -14,6 +14,8 @@ import controls from '../../../../../../docs/screenshots/live_controls.png';
 import liveCapo from '../../../../../../docs/screenshots/live_capo.png';
 import liveMarker from '../../../../../../docs/screenshots/live_marker.png';
 import liveSetScrub from '../../../../../../docs/screenshots/live_set_scrub.png';
+import wakeLock from '../../../../../../docs/screenshots/live_wake_lock.png';
+import wakeLockIcon from '../../../../../../docs/screenshots/live_wake_lock_icon.png';
 import sequenceHeader from '../../../../../../docs/screenshots/drums.png';
 
 Live mode shows a song in full screen, as large as possible, and turns pages with a
@@ -166,8 +168,14 @@ Tap a point to go straight to its setting, or to the set for the next set.
 - Check beforehand that the set has no note such as **1 song not offline** and
   there is no sync warning above the sets (see [Offline ready](/en/sets/share/)).
 - Plug the tablet into its charger. setDING keeps the screen on, but not the battery
-  full. If **The screen may turn off – check the device's power settings** appears,
-  set a longer screen timeout on the device.
+  full. If live mode says **The screen may turn off – check the device's power settings**
+  when it starts, set a longer screen timeout on the device. While you play, only a
+  red phone icon in the bottom bar is left; tap it to read the message again.
+
+  <Image src={wakeLock} alt="Live mode right after starting: at the bottom the message The screen may turn off – check the device's power settings" />
+
+  <Image src={wakeLockIcon} alt="Live mode while playing: in the bottom bar only the red phone icon next to the page number" />
+
 - Android's screen pinning keeps you from leaving the app by accident.
 - In **Settings** → [**Screen & live mode**](/en/settings/display/#screen--live-mode) you set the font size, columns, half-page
   turns and the appearance on stage, e.g. **Black** for OLED screens.

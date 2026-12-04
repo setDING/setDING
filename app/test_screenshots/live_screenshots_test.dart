@@ -58,6 +58,38 @@ void main() {
     });
   }
 
+  // A failed wake lock (#1469): said once when live mode starts, where the
+  // band can still fix it; while playing only the icon in the info bar.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('wake lock notice $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      app.wakeLock.fail = true;
+      final items = await tester.runAsync(() async {
+        final id = await app.songs.createSong(source: demoSongSource);
+        return [LiveItem.song((await app.songs.getSong(id))!)];
+      });
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: LiveScreen(items: items!)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('live-wakelock-message')), findsOneWidget);
+      expect(find.byKey(const Key('live-wakelock-notice')), findsOneWidget);
+      await shot(tester, '${lang}_4h_live_wake_lock');
+      // Once the message is gone, the icon in the info bar stays.
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('live-wakelock-message')), findsNothing);
+      await shot(tester, '${lang}_4i_live_wake_lock_icon');
+      await app.dispose(tester);
+    });
+  }
+
   // Drummer mode on a phone (#952): the beat above, the song map of the
   // current song below, switched from the set with the segmented button.
   for (final (lang, dark) in [('de', false), ('en', true)]) {

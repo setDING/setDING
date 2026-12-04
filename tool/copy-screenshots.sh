@@ -57,6 +57,8 @@ map=(
   live_marker 4c_live_marker
   live_controls 4b_live_controls
   live_set_scrub 4g_live_set_scrub
+  live_wake_lock 4h_live_wake_lock
+  live_wake_lock_icon 4i_live_wake_lock_icon
   annotations 17_annotations
   annotations_live 17b_annotations_live
   annotations_colors 17c_annotations_colors
