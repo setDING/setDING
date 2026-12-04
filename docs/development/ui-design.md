@@ -150,6 +150,10 @@ the others are checked in review.
   starts it, a tap then toggles an entry. The checkbox takes the place of the
   row's leading icon; the row's own menu is hidden while selecting, and the app
   bar shows *N selected* with the actions for the selection.
+- **Reordering a list** (the items of a set): a drag handle at the end of the row;
+  on phones (narrower than 600) there is no handle, so the title keeps the width,
+  and a long press on the row drags it (#1461). A list with multi-select does not
+  reorder by long press.
 - Keyboard: Esc goes back, single-key shortcuts per screen with `PageShortcuts`
   (ADR-0049). A new frequent action gets a shortcut and a line in the *?* dialog.
 

@@ -484,6 +484,13 @@ class _SetItemTile extends ConsumerWidget {
     final item = view.item;
     final song = view.song;
     final theme = Theme.of(context);
+    // On a phone the controls at the end took so much width that titles
+    // wrapped word by word: there a long press on the row drags it instead
+    // of a handle, and the controls take only the width they need (#1461).
+    final narrow = MediaQuery.sizeOf(context).width < _narrowWidth;
+    Widget draggable(Widget tile) => narrow && canEdit
+        ? ReorderableDelayedDragStartListener(index: index, child: tile)
+        : tile;
     final handle = ReorderableDragStartListener(
       index: index,
       child: const Padding(
@@ -527,47 +534,49 @@ class _SetItemTile extends ConsumerWidget {
       // The marker's icon and its title: its own text, otherwise the icon's
       // name (also a break still named "Pause" or "Break" from any UI
       // language), never both, as in live mode (#268, #289, ADR-0047).
-      return ListTile(
-        key: ValueKey('marker-${item.id}'),
-        leading: SizedBox(
-          width: 32,
-          child: Center(
-            child: Icon(
-              markerIconData(item.icon),
+      return draggable(
+        ListTile(
+          key: ValueKey('marker-${item.id}'),
+          leading: SizedBox(
+            width: 32,
+            child: Center(
+              child: Icon(
+                markerIconData(item.icon),
+                color: theme.colorScheme.secondary,
+              ),
+            ),
+          ),
+          title: Text(
+            markerTitle(l10n, item.icon, item.note),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontStyle: FontStyle.italic,
               color: theme.colorScheme.secondary,
             ),
           ),
+          onTap: !canEdit ? null : editMarker,
+          trailing: !canEdit
+              ? null
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _ItemMenu(
+                      itemId: item.id,
+                      entries: [
+                        ('edit', Icons.edit_outlined, l10n.edit, editMarker),
+                        (
+                          'remove',
+                          Icons.remove_circle_outline,
+                          l10n.removeFromSet,
+                          remove,
+                        ),
+                      ],
+                    ),
+                    if (!narrow) handle,
+                  ],
+                ),
         ),
-        title: Text(
-          markerTitle(l10n, item.icon, item.note),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontStyle: FontStyle.italic,
-            color: theme.colorScheme.secondary,
-          ),
-        ),
-        onTap: !canEdit ? null : editMarker,
-        trailing: !canEdit
-            ? null
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _ItemMenu(
-                    itemId: item.id,
-                    entries: [
-                      ('edit', Icons.edit_outlined, l10n.edit, editMarker),
-                      (
-                        'remove',
-                        Icons.remove_circle_outline,
-                        l10n.removeFromSet,
-                        remove,
-                      ),
-                    ],
-                  ),
-                  handle,
-                ],
-              ),
       );
     }
 
@@ -694,136 +703,146 @@ class _SetItemTile extends ConsumerWidget {
       );
     }
 
-    return ListTile(
-      leading: SizedBox(
-        width: 32,
-        child: Center(
-          child: Text('${index + 1}', style: theme.textTheme.titleMedium),
+    return draggable(
+      ListTile(
+        leading: SizedBox(
+          width: 32,
+          child: Center(
+            child: Text('${index + 1}', style: theme.textTheme.titleMedium),
+          ),
         ),
-      ),
-      title: Text.rich(
-        TextSpan(
-          children: [
-            TextSpan(
-              text: song == null
-                  ? l10n.songMissing
-                  : (song.title.isEmpty ? l10n.untitled : song.title),
-            ),
-            if (showProblems)
-              WidgetSpan(
-                alignment: PlaceholderAlignment.middle,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 8),
-                  child: ChordProProblemsBadge(
-                    key: const ValueKey('set-item-problems'),
-                    size: 20,
-                    message: l10n.chordProProblemsTooltip(
-                      song.chordproProblems,
+        title: Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: song == null
+                    ? l10n.songMissing
+                    : (song.title.isEmpty ? l10n.untitled : song.title),
+              ),
+              if (showProblems)
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.middle,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 8),
+                    child: ChordProProblemsBadge(
+                      key: const ValueKey('set-item-problems'),
+                      size: 20,
+                      message: l10n.chordProProblemsTooltip(
+                        song.chordproProblems,
+                      ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
-      ),
-      subtitle: switch ((song?.artist, sequence)) {
-        (null, null) => null,
-        (final artist, final sequence) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        subtitle: switch ((song?.artist, sequence)) {
+          (null, null) => null,
+          (final artist, final sequence) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ?artist == null ? null : Text(artist),
+              if (sequence != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: SongSequenceView(
+                    cp.parseSequence(sequence),
+                    compact: true,
+                    fromSet: item.sequence != null,
+                    fromBand: item.sequence == null && band?.sequence != null,
+                  ),
+                ),
+            ],
+          ),
+        },
+        onTap: song == null
+            ? null
+            : () => context.push(
+                AppPaths.song(song.id),
+                extra: songExtra(setSongs: setSongs, setIndex: songPlace),
+              ),
+        // Fixed slots, so the controls line up from row to row.
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            ?artist == null ? null : Text(artist),
-            if (sequence != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: SongSequenceView(
-                  cp.parseSequence(sequence),
-                  compact: true,
-                  fromSet: item.sequence != null,
-                  fromBand: item.sequence == null && band?.sequence != null,
-                ),
+            SizedBox(
+              width: narrow ? null : 48,
+              child: song == null
+                  ? null
+                  : _LiveViewButton(song: song, hasChordPro: hasChordPro),
+            ),
+            SizedBox(
+              width: narrow ? null : 72,
+              child: Align(
+                widthFactor: narrow ? 1 : null,
+                alignment: AlignmentDirectional.centerEnd,
+                // Transposing a PDF does nothing.
+                child: song == null || !hasChordPro
+                    ? null
+                    : canEdit
+                    ? KeyPicker(
+                        dense: true,
+                        baseKey: songKey,
+                        transpose: item.transpose,
+                        notation: notation,
+                        tooltip: l10n.keyPickerSet,
+                        hint: keyHistoryHint(
+                          l10n,
+                          ref
+                              .watch(
+                                songPlaysProvider((
+                                  band: bandId,
+                                  song: song.id,
+                                )),
+                              )
+                              .value,
+                          notation: notation,
+                          formatDate: (d) => formatGigDate(context, d),
+                        ),
+                        onChanged: (value) =>
+                            repo.setItemTranspose(item.id, value),
+                      )
+                    : _readOnlyKey(context, songKey, item.transpose, notation),
               ),
+            ),
+            if (canEdit) ...[
+              _ItemMenu(
+                itemId: item.id,
+                entries: [
+                  if (song != null && hasChordPro)
+                    (
+                      'sequence',
+                      Icons.format_list_numbered,
+                      l10n.sequenceEdit,
+                      changeSequence,
+                    ),
+                  if (versions.length > 1)
+                    (
+                      'version',
+                      Icons.translate,
+                      l10n.switchLanguageVersion,
+                      switchVersion,
+                    ),
+                  (
+                    'remove',
+                    Icons.remove_circle_outline,
+                    l10n.removeFromSet,
+                    remove,
+                  ),
+                ],
+              ),
+              if (!narrow) handle,
+            ],
           ],
         ),
-      },
-      onTap: song == null
-          ? null
-          : () => context.push(
-              AppPaths.song(song.id),
-              extra: songExtra(setSongs: setSongs, setIndex: songPlace),
-            ),
-      // Fixed slots, so the controls line up from row to row.
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            width: 48,
-            child: song == null
-                ? null
-                : _LiveViewButton(song: song, hasChordPro: hasChordPro),
-          ),
-          SizedBox(
-            width: 72,
-            child: Align(
-              alignment: AlignmentDirectional.centerEnd,
-              // Transposing a PDF does nothing.
-              child: song == null || !hasChordPro
-                  ? null
-                  : canEdit
-                  ? KeyPicker(
-                      dense: true,
-                      baseKey: songKey,
-                      transpose: item.transpose,
-                      notation: notation,
-                      tooltip: l10n.keyPickerSet,
-                      hint: keyHistoryHint(
-                        l10n,
-                        ref
-                            .watch(
-                              songPlaysProvider((band: bandId, song: song.id)),
-                            )
-                            .value,
-                        notation: notation,
-                        formatDate: (d) => formatGigDate(context, d),
-                      ),
-                      onChanged: (value) =>
-                          repo.setItemTranspose(item.id, value),
-                    )
-                  : _readOnlyKey(context, songKey, item.transpose, notation),
-            ),
-          ),
-          if (canEdit) ...[
-            _ItemMenu(
-              itemId: item.id,
-              entries: [
-                if (song != null && hasChordPro)
-                  (
-                    'sequence',
-                    Icons.format_list_numbered,
-                    l10n.sequenceEdit,
-                    changeSequence,
-                  ),
-                if (versions.length > 1)
-                  (
-                    'version',
-                    Icons.translate,
-                    l10n.switchLanguageVersion,
-                    switchVersion,
-                  ),
-                (
-                  'remove',
-                  Icons.remove_circle_outline,
-                  l10n.removeFromSet,
-                  remove,
-                ),
-              ],
-            ),
-            handle,
-          ],
-        ],
       ),
     );
   }
 }
+
+/// Below this screen width (phones) set items are dragged by a long press
+/// instead of a handle (#1461).
+const _narrowWidth = 600.0;
 
 /// The ⋮ menu of a set item with the actions that are not needed often.
 ///
