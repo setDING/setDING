@@ -230,7 +230,8 @@ class SongTile extends ConsumerWidget {
               sequence.isEmpty &&
               band == null &&
               lyrics == null &&
-              playedNote == null
+              playedNote == null &&
+              nextGig == null
           ? null
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -262,6 +263,40 @@ class SongTile extends ConsumerWidget {
                           ),
                         ),
                       ],
+                    ),
+                  ),
+                // The next gig as text, not only as an icon whose tooltip
+                // a touch screen hardly shows (#1467).
+                if (nextGig case final gig?)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Tooltip(
+                      message: l10n.upcomingGigTooltip(
+                        gig.setName,
+                        formatGigDate(context, gig.date),
+                      ),
+                      child: Row(
+                        key: const ValueKey('song-next-gig'),
+                        children: [
+                          Icon(
+                            Icons.event_outlined,
+                            size: 16,
+                            color: theme.colorScheme.primary,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              '${gig.setName} · '
+                              '${formatGigDate(context, gig.date)}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: theme.colorScheme.primary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 if (sequence.isNotEmpty)
@@ -303,7 +338,7 @@ class SongTile extends ConsumerWidget {
     );
   }
 
-  /// Status icons: conflict, next gig, sheet music only or attachments.
+  /// Status icons: conflict, sheet music only or attachments.
   Widget? _status(BuildContext context, AppLocalizations l10n) {
     final scheme = Theme.of(context).colorScheme;
     Widget icon(Key key, String message, IconData data, [Color? color]) =>
@@ -359,16 +394,6 @@ class SongTile extends ConsumerWidget {
           const ValueKey('song-status-versions'),
           l10n.otherLanguageVersionsTooltip(otherVersions),
           Icons.translate,
-        ),
-      if (nextGig case final gig?)
-        icon(
-          const ValueKey('song-status-gig'),
-          l10n.upcomingGigTooltip(
-            gig.setName,
-            formatGigDate(context, gig.date),
-          ),
-          Icons.event_outlined,
-          scheme.primary,
         ),
       if (!song.hasChords)
         icon(

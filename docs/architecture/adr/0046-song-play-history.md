@@ -156,6 +156,7 @@ the item JSON of `setlists.items` (ADR-0015) and in local columns:
 - 2026-11-22: *Repertoire* moved from an app bar icon of the Sets tab to the top
   of its ⋮ menu (#853), as it is used rarely; every role sees the menu, import and
   trash stay with those who may manage sets.
+- 2026-12-04: Next to *last played*, a song tile shows the song's next gig as a line of text (set name and date) under the song, in the song list and in the song picker of a set alike, instead of a calendar icon whose tooltip a touch screen hardly shows (#1467).
 
 ## Open points
 

@@ -495,11 +495,22 @@ void main() {
 
     Finder status(String name) => find.byKey(ValueKey('song-status-$name'));
     expect(status('conflict'), findsOneWidget);
-    expect(status('gig'), findsOneWidget);
     expect(status('pdf-only'), findsOneWidget);
+    // The next gig is text under the song, not an icon at its end (#1467).
+    expect(status('gig'), findsNothing);
+    final gig = find.byKey(const ValueKey('song-next-gig'));
+    expect(gig, findsOneWidget);
     expect(
-      tester.widget<Tooltip>(status('gig')).message,
-      startsWith('In “Summer Festival” on '),
+      find.descendant(
+        of: gig,
+        matching: find.textContaining('Summer Festival · '),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      (tester.getCenter(gig).dy - tester.getCenter(find.text('Alpha')).dy)
+          .abs(),
+      lessThan(40),
     );
     // Same row as their song.
     final alpha = tester.getCenter(find.text('Alpha')).dy;

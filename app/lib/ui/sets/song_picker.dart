@@ -7,6 +7,7 @@ import '../../data/arrangement_providers.dart';
 import '../../data/band_providers.dart';
 import '../../data/database.dart';
 import '../../data/play_history_providers.dart';
+import '../../data/set_providers.dart';
 import '../../data/song_providers.dart';
 import '../../data/song_repository.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -101,6 +102,10 @@ class _SongPickerState extends ConsumerState<_SongPicker> {
         ref.watch(reportedSongIdsProvider(currentBand.libraryId)).value ??
         const <String>{};
     final band = ref.watch(arrangementBandProvider(currentBand.libraryId));
+    // The next gig of each song, like in the song list (#1467).
+    final gigs =
+        ref.watch(upcomingGigsProvider(currentBand.libraryId)).value ??
+        const {};
     final arrangements = band == null
         ? const <String, BandArrangement>{}
         : ref.watch(bandArrangementsProvider(band.id)).value ?? const {};
@@ -192,6 +197,7 @@ class _SongPickerState extends ConsumerState<_SongPicker> {
                     bandName: band?.name ?? '',
                     showLanguage: languages.length > 1,
                     hit: hits[song.id],
+                    nextGig: gigs[song.id],
                     playedNote: lastPlayed == null
                         ? null
                         : switch (lastPlayed[song.id]) {
