@@ -235,8 +235,16 @@ class LiveControlBar extends ConsumerWidget {
     // (ADR-0032): draw, and show or hide them.
     // The verse chords are offered for songs where a choice changes
     // something, and always to turn it off again.
-    final verseChords = overlay?.verseChords ?? VerseChords.all;
-    final stackedChoruses = overlay?.stackedChoruses ?? false;
+    // A song without an own choice follows the setting of the device
+    // (#1493).
+    final deviceVerseChords = ref.watch(
+      settingsProvider.select((s) => s.verseChords),
+    );
+    final deviceStackedChoruses = ref.watch(
+      settingsProvider.select((s) => s.stackedChoruses),
+    );
+    final verseChords = overlay?.verseChords ?? deviceVerseChords;
+    final stackedChoruses = overlay?.stackedChoruses ?? deviceStackedChoruses;
     void toggleAnnotations() => ref
         .read(settingsProvider.notifier)
         .update((s) => s.copyWith(showAnnotations: !annotationsShown));
@@ -244,16 +252,29 @@ class LiveControlBar extends ConsumerWidget {
       // With the extra buttons: on phones they get the row above.
       if (adjust != null &&
           parsed != null &&
-          verseChordsOffered(parsed, verseChords, stackedChoruses))
+          // Not for the setting of the device alone: on a song it does not
+          // change there is nothing to choose.
+          verseChordsOffered(
+            parsed,
+            overlay?.verseChords ?? VerseChords.all,
+            overlay?.stackedChoruses ?? false,
+          ))
         labeled(
           VerseChordsPicker(
             song: parsed,
             mode: verseChords,
             stackedChoruses: stackedChoruses,
             compact: true,
-            onChanged: (mode) => adjust((o) => o.copyWith(verseChords: mode)),
-            onStackedChorusesChanged: (on) =>
-                adjust((o) => o.copyWith(stackedChoruses: on)),
+            onChanged: (mode) => adjust(
+              (o) => o.copyWith(
+                verseChords: Value(mode == deviceVerseChords ? null : mode),
+              ),
+            ),
+            onStackedChorusesChanged: (on) => adjust(
+              (o) => o.copyWith(
+                stackedChoruses: Value(on == deviceStackedChoruses ? null : on),
+              ),
+            ),
           ),
           l10n.liveLabelVerses,
         ),

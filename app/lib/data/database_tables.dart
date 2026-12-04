@@ -391,8 +391,9 @@ class Setlists extends Table {
 enum SetItemType { song, marker }
 
 /// How the verses of a song show their chords (a personal adjustment,
-/// ADR-0006): all of them, in the first verse only (#518), or verses with
-/// the same chords stacked line by line (#521).
+/// ADR-0006, with a default in the settings of the device, #1493): all of
+/// them, in the first verse only (#518), or verses with the same chords
+/// stacked line by line (#521).
 enum VerseChords { all, first, stacked }
 
 @TableIndex(name: 'set_items_set', columns: {#setId, #position})
@@ -468,14 +469,14 @@ class PersonalOverlays extends Table {
       boolean().withDefault(const Constant(false))();
 
   /// How verses show their chords: all, in the first verse only (#518) or
-  /// stacked line by line (#521) (schema 18; a boolean in schema 17).
-  TextColumn get verseChords =>
-      textEnum<VerseChords>().withDefault(Constant(VerseChords.all.name))();
+  /// stacked line by line (#521) (schema 18; a boolean in schema 17); null =
+  /// use the device setting (#1493, schema 47; never null before).
+  TextColumn get verseChords => textEnum<VerseChords>().nullable()();
 
   /// Choruses whose words change stacked line by line like verses (#953,
-  /// schema 36).
-  BoolColumn get stackedChoruses =>
-      boolean().withDefault(const Constant(false))();
+  /// schema 36); null = use the device setting (#1493, schema 47; never
+  /// null before).
+  BoolColumn get stackedChoruses => boolean().nullable()();
 
   /// Keyboard program sent in live mode (ADR-0039, schema 19); null =
   /// none, the keyboard keeps its program.

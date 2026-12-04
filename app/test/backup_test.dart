@@ -65,7 +65,9 @@ void main() {
         clickGrouping: const Value('3+2+2'),
         chordView: const Value(ChordView.numerals),
         clickSubdivision: const Value(Subdivision.sixteenths),
-        stackedChoruses: true,
+        stackedChoruses: const Value(true),
+        // Chosen against the setting of the device (#1493).
+        verseChords: const Value(VerseChords.all),
       ),
     );
     await db
@@ -173,6 +175,7 @@ void main() {
     expect(overlay.clickSubdivision, Subdivision.sixteenths);
     expect(overlay.chordView, ChordView.numerals);
     expect(overlay.stackedChoruses, isTrue);
+    expect(overlay.verseChords, VerseChords.all);
     final strokes = await other.select(other.annotations).get();
     expect(strokes.single.songId, hello.id);
     expect(strokes.single.target, score.id);

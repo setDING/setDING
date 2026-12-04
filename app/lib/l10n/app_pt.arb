@@ -108,6 +108,8 @@
   "verseChordsAll": "Acordes em todas as estrofes",
   "verseChordsStacked": "Estrofes empilhadas",
   "chorusesStacked": "Refrões empilhados",
+  "settingsVerseChordsHint": "Aplica-se a todas as músicas neste dispositivo. Para uma música podes escolher outra coisa nos ajustes pessoais ou no modo ao vivo.",
+  "settingsChorusesStackedHint": "Os refrões cuja letra muda ficam empilhados em todas as músicas neste dispositivo. Para uma música podes escolher outra coisa.",
   "editorTitleNew": "Nova música",
   "editorTitleEdit": "Editar música",
   "editorTab": "Texto",

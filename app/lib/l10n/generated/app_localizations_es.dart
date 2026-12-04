@@ -389,6 +389,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chorusesStacked => 'Estribillos apilados';
 
   @override
+  String get settingsVerseChordsHint =>
+      'Se aplica a todas las canciones en este dispositivo. Para una canción puedes elegir otra cosa en los ajustes personales o en el modo en vivo.';
+
+  @override
+  String get settingsChorusesStackedHint =>
+      'Los estribillos cuya letra cambia se apilan en todas las canciones en este dispositivo. Para una canción puedes elegir otra cosa.';
+
+  @override
   String get editorTitleNew => 'Nueva canción';
 
   @override

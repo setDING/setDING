@@ -205,6 +205,14 @@ class LiveItemPage extends ConsumerWidget {
     final chorusOnce = ref.watch(
       settingsProvider.select((s) => s.repeatedChorusOnce),
     );
+    // The verses and choruses of the device unless the song has its own
+    // choice (#1493).
+    final VerseChords verseChords =
+        overlay.verseChords ??
+        ref.watch(settingsProvider.select((s) => s.verseChords));
+    final bool stackedChoruses =
+        overlay.stackedChoruses ??
+        ref.watch(settingsProvider.select((s) => s.stackedChoruses));
     final map = ref.watch(settingsProvider.select((s) => s.showSongMap))
         ? songMap(
             parsed,
@@ -224,8 +232,8 @@ class LiveItemPage extends ConsumerWidget {
       // stacked choruses (#953).
       parsed: songForDisplay(
         selection.song,
-        overlay.verseChords,
-        stackedChoruses: overlay.stackedChoruses,
+        verseChords,
+        stackedChoruses: stackedChoruses,
         repeatedChorusOnce: chorusOnce,
       ),
       chorusOnce: chorusOnce,

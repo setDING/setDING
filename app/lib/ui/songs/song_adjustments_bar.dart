@@ -22,6 +22,8 @@ class SongAdjustmentsBar extends StatelessWidget {
     required this.notation,
     required this.overlay,
     required this.deviceChordView,
+    this.deviceVerseChords = VerseChords.all,
+    this.deviceStackedChoruses = false,
     required this.hasKey,
     required this.song,
     this.beatEnabled = false,
@@ -40,6 +42,11 @@ class SongAdjustmentsBar extends StatelessWidget {
   final ChordNotation notation;
   final SongOverlay overlay;
   final ChordView deviceChordView;
+
+  /// The settings of the device a song without an own choice follows
+  /// (#1493).
+  final VerseChords deviceVerseChords;
+  final bool deviceStackedChoruses;
   final bool hasKey;
 
   /// The parsed song, for the choices of how verses show their chords.
@@ -102,11 +109,20 @@ class SongAdjustmentsBar extends StatelessWidget {
         // stacked choruses (#953).
         VerseChordsPicker(
           song: song,
-          mode: overlay.verseChords,
-          stackedChoruses: overlay.stackedChoruses,
-          onChanged: (mode) => onChanged((o) => o.copyWith(verseChords: mode)),
-          onStackedChorusesChanged: (on) =>
-              onChanged((o) => o.copyWith(stackedChoruses: on)),
+          mode: overlay.verseChords ?? deviceVerseChords,
+          stackedChoruses: overlay.stackedChoruses ?? deviceStackedChoruses,
+          // The setting of the device is no choice of the song, as for the
+          // chord view.
+          onChanged: (mode) => onChanged(
+            (o) => o.copyWith(
+              verseChords: Value(mode == deviceVerseChords ? null : mode),
+            ),
+          ),
+          onStackedChorusesChanged: (on) => onChanged(
+            (o) => o.copyWith(
+              stackedChoruses: Value(on == deviceStackedChoruses ? null : on),
+            ),
+          ),
         ),
         // Grouping and subdivisions of the click (#698): for people who use
         // the beat or the click, and always to reset a choice.
@@ -156,8 +172,8 @@ class SongAdjustmentsBar extends StatelessWidget {
                 capoFret: const Value(null),
                 fontScale: 1.0,
                 chordView: const Value(null),
-                verseChords: VerseChords.all,
-                stackedChoruses: false,
+                verseChords: const Value(null),
+                stackedChoruses: const Value(null),
                 clickGrouping: const Value(null),
                 clickSubdivision: const Value(null),
               ),
@@ -226,8 +242,8 @@ extension SongOverlayAdjustments on SongOverlay {
       capoFret != null ||
       fontScale != 1.0 ||
       chordView != null ||
-      verseChords != VerseChords.all ||
-      stackedChoruses ||
+      verseChords != null ||
+      stackedChoruses != null ||
       clickGrouping != null ||
       clickSubdivision != null;
 }

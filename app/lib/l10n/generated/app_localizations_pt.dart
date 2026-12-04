@@ -388,6 +388,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get chorusesStacked => 'Refrões empilhados';
 
   @override
+  String get settingsVerseChordsHint =>
+      'Aplica-se a todas as músicas neste dispositivo. Para uma música podes escolher outra coisa nos ajustes pessoais ou no modo ao vivo.';
+
+  @override
+  String get settingsChorusesStackedHint =>
+      'Os refrões cuja letra muda ficam empilhados em todas as músicas neste dispositivo. Para uma música podes escolher outra coisa.';
+
+  @override
   String get editorTitleNew => 'Nova música';
 
   @override

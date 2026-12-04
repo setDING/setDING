@@ -48,6 +48,7 @@ map=(
   settings_search 17d_settings_search
   settings_language 18b_settings_language
   settings_live 19_settings_live
+  settings_verse_chords 19b_settings_verse_chords
   settings_song_display 20_settings_song_display
   song_display_editor 21_song_display_editor
   set_menu 2b_set_menu

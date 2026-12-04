@@ -952,6 +952,42 @@ void main() {
     });
   }
 
+  // The default of the device for the chords in verses and stacked
+  // choruses (#1493), in the settings of the screen.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('settings verse chords $lang', (tester) async {
+      tester.view.physicalSize = const Size(420, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final app = await TestApp.create(
+        prefs: {
+          'language': lang,
+          'themeMode': dark ? 'dark' : 'light',
+          'verseChords': 'first',
+        },
+      );
+      await tester.pumpWidget(
+        RepaintBoundary(key: UniqueKey(), child: app.build()),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('nav-settings')));
+      await tester.pumpAndSettle();
+      final live = find.byKey(const Key('settings-category-live'));
+      await tester.ensureVisible(live);
+      await tester.pumpAndSettle();
+      await tester.tap(live);
+      await tester.pumpAndSettle();
+      // The choice at the top, the switch for the choruses below it.
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('settings-verse-chords')),
+        200,
+      );
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_19b_settings_verse_chords');
+      await app.dispose(tester);
+    });
+  }
+
   // The spelling of Roman numerals (ADR-0059) in the display settings.
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('settings numeral spelling $lang', (tester) async {

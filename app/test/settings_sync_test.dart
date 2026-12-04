@@ -42,6 +42,9 @@ void main() {
         'fontSize',
         'columns',
         'autoFit',
+        // The default for songs without an own choice (#1493).
+        'verseChords',
+        'stackedChoruses',
         'pageTurn',
         'liveAppearance',
         'serverUrl',

@@ -754,6 +754,18 @@ abstract class AppLocalizations {
   /// **'Choruses untereinander'**
   String get chorusesStacked;
 
+  /// No description provided for @settingsVerseChordsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gilt auf diesem Gerät für alle Songs. Pro Song kannst du in den persönlichen Anpassungen oder im Live-Modus etwas anderes wählen.'**
+  String get settingsVerseChordsHint;
+
+  /// No description provided for @settingsChorusesStackedHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Choruses, deren Text sich ändert, stehen auf diesem Gerät in allen Songs untereinander. Pro Song kannst du etwas anderes wählen.'**
+  String get settingsChorusesStackedHint;
+
   /// No description provided for @editorTitleNew.
   ///
   /// In de, this message translates to:

@@ -1,7 +1,7 @@
 import 'package:chordpro/chordpro.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../data/database.dart' show chordViewOf;
+import '../data/database.dart' show VerseChords, chordViewOf;
 import '../projection/projection_state.dart';
 import 'settings.dart';
 
@@ -31,6 +31,10 @@ const settingSyncScopes = <String, SettingSyncScope>{
   'pageTurn': SettingSyncScope.device,
   'liveAppearance': SettingSyncScope.device,
   'autoFit': SettingSyncScope.device,
+  // Verses and choruses of songs without an own choice (#1493): what fits
+  // depends on the screen, like the columns.
+  'verseChords': SettingSyncScope.device,
+  'stackedChoruses': SettingSyncScope.device,
   'fontSize': SettingSyncScope.device,
   'serverUrl': SettingSyncScope.device,
   'syncMode': SettingSyncScope.device,
@@ -112,6 +116,8 @@ extension on AppSettings {
     'pageTurn': pageTurn.name,
     'liveAppearance': liveAppearance.name,
     'autoFit': autoFit,
+    'verseChords': verseChords.name,
+    'stackedChoruses': stackedChoruses,
     'setProgress': setProgress,
     'chorusRepeat': chorusRepeat.name,
     'instrument': instrument,
@@ -222,6 +228,8 @@ AppSettings decodeSettings(Map<String, Object?> json) {
       d.liveAppearance,
     ),
     autoFit: flag('autoFit', d.autoFit),
+    verseChords: pick(VerseChords.values, 'verseChords', d.verseChords),
+    stackedChoruses: flag('stackedChoruses', d.stackedChoruses),
     setProgress: flag('setProgress', d.setProgress),
     chorusRepeat: pick(ChorusRepeat.values, 'chorusRepeat', d.chorusRepeat),
     instrument: text('instrument', d.instrument),

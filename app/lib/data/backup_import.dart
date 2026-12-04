@@ -724,9 +724,17 @@ SongOverlay _overlayFrom(
   chordView: Value(chordViewOf(o['chordView'], o['nashville'])),
   liveView: Value(liveView),
   hideAnnotations: (o['hideAnnotations'] as bool?) ?? false,
-  verseChords:
-      VerseChords.values.asNameMap()[o['verseChords']] ?? VerseChords.all,
-  stackedChoruses: o['stackedChoruses'] == true,
+  // All chords and choruses not stacked are a choice only with their mark;
+  // without it the song follows the setting of the device (#1493).
+  verseChords: Value(switch (VerseChords.values.asNameMap()[o['verseChords']]) {
+    VerseChords.all when o['verseChordsChosen'] != true => null,
+    final mode => mode,
+  }),
+  stackedChoruses: Value(switch (o['stackedChoruses']) {
+    true => true,
+    false when o['stackedChorusesChosen'] == true => false,
+    _ => null,
+  }),
   midi: Value(MidiProgram.fromJson(o['midi'])),
   midiPrograms: Value(MidiPrograms.fromJson(o['midiPrograms'])),
   clickGrouping: Value(o['clickGrouping'] as String?),

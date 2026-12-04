@@ -388,6 +388,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get chorusesStacked => 'Ritornelli impilati';
 
   @override
+  String get settingsVerseChordsHint =>
+      'Vale per tutti i brani su questo dispositivo. Per un singolo brano puoi scegliere altro negli adattamenti personali o in modalità live.';
+
+  @override
+  String get settingsChorusesStackedHint =>
+      'I ritornelli il cui testo cambia sono impilati in tutti i brani su questo dispositivo. Per un singolo brano puoi scegliere altro.';
+
+  @override
   String get editorTitleNew => 'Nuovo brano';
 
   @override

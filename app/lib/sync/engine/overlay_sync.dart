@@ -41,24 +41,47 @@ class OverlaySync {
     'nashville': o.chordView?.isDegrees,
     'live_view': o.liveView,
     'hide_annotations': o.hideAnnotations,
-    'verse_chords': o.verseChords.name,
+    // Null follows the setting of the device (#1493); older app versions
+    // read it as all chords and choruses not stacked.
+    'verse_chords': o.verseChords?.name,
     'stacked_choruses': o.stackedChoruses,
+    // The values older app versions write for every song (all chords,
+    // choruses not stacked) are a choice only with these marks.
+    if (o.verseChords == VerseChords.all) 'verse_chords_chosen': true,
+    if (o.stackedChoruses == false) 'stacked_choruses_chosen': true,
     'click_grouping': o.clickGrouping,
     'click_subdivision': o.clickSubdivision?.name,
   };
 
   /// How verses show their chords in the server overlay's [data]:
   /// `verse_chords` (#521), before it `first_verse_chords_only` (#518);
-  /// values of newer clients count as all chords.
-  static VerseChords verseChordsOf(Map<String, dynamic> data) {
+  /// null follows the setting of the device (#1493). Older app versions
+  /// write all chords for every song, so that counts as a choice only with
+  /// `verse_chords_chosen`; values of newer clients count as no choice.
+  static VerseChords? verseChordsOf(Map<String, dynamic> data) {
     final name = data['verse_chords'];
-    if (name is String) {
-      return VerseChords.values.asNameMap()[name] ?? VerseChords.all;
-    }
-    return data['first_verse_chords_only'] == true
+    final mode = name is String
+        ? VerseChords.values.asNameMap()[name]
+        : data['first_verse_chords_only'] == true
         ? VerseChords.first
-        : VerseChords.all;
+        : null;
+    if (mode == VerseChords.all && data['verse_chords_chosen'] != true) {
+      return null;
+    }
+    return mode;
   }
+
+  /// Whether choruses are stacked in the server overlay's [data] (#953);
+  /// null follows the setting of the device (#1493). Older app versions
+  /// write false for every song, so that counts as a choice only with
+  /// `stacked_choruses_chosen`.
+  static bool? stackedChorusesOf(Map<String, dynamic> data) =>
+      data['stacked_choruses'] == true
+      ? true
+      : data['stacked_choruses'] == false &&
+            data['stacked_choruses_chosen'] == true
+      ? false
+      : null;
 
   Future<int> pull(String userId) async => (await _pull(userId)).length;
 
@@ -125,7 +148,7 @@ class OverlaySync {
                 liveView: Value(d['live_view'] as String?),
                 hideAnnotations: Value(d['hide_annotations'] == true),
                 verseChords: Value(verseChordsOf(d)),
-                stackedChoruses: Value(d['stacked_choruses'] == true),
+                stackedChoruses: Value(stackedChorusesOf(d)),
                 midi: Value(o.midi),
                 midiPrograms: Value(o.midiPrograms),
                 clickGrouping: Value(d['click_grouping'] as String?),

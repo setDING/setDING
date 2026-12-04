@@ -388,6 +388,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chorusesStacked => 'Choruses stacked';
 
   @override
+  String get settingsVerseChordsHint =>
+      'Applies to all songs on this device. For a single song you can choose something else in the personal adjustments or in live mode.';
+
+  @override
+  String get settingsChorusesStackedHint =>
+      'Choruses whose words change are stacked in all songs on this device. For a single song you can choose something else.';
+
+  @override
   String get editorTitleNew => 'New song';
 
   @override

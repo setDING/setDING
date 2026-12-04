@@ -108,6 +108,8 @@
   "verseChordsAll": "Accords dans tous les couplets",
   "verseChordsStacked": "Couplets superposés",
   "chorusesStacked": "Refrains superposés",
+  "settingsVerseChordsHint": "S'applique à tous les morceaux sur cet appareil. Pour un morceau, vous pouvez choisir autre chose dans les ajustements personnels ou en mode live.",
+  "settingsChorusesStackedHint": "Les refrains dont le texte change sont superposés dans tous les morceaux sur cet appareil. Pour un morceau, vous pouvez choisir autre chose.",
   "editorTitleNew": "Nouveau morceau",
   "editorTitleEdit": "Modifier le morceau",
   "editorTab": "Texte",

@@ -435,8 +435,13 @@ class BackupService {
     'nashville': ?o.chordView?.isDegrees,
     'liveView': ?o.liveView,
     'hideAnnotations': o.hideAnnotations,
-    'verseChords': o.verseChords.name,
-    'stackedChoruses': o.stackedChoruses,
+    // Left out when the song follows the setting of the device (#1493).
+    // Archives of older app versions have all chords and choruses not
+    // stacked for every song, so those are a choice only with their mark.
+    'verseChords': ?o.verseChords?.name,
+    'stackedChoruses': ?o.stackedChoruses,
+    if (o.verseChords == VerseChords.all) 'verseChordsChosen': true,
+    if (o.stackedChoruses == false) 'stackedChorusesChosen': true,
     'midi': ?o.midi?.toJson(),
     'midiPrograms': ?o.midiPrograms?.toJson(),
     'clickGrouping': ?o.clickGrouping,

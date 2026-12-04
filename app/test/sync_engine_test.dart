@@ -1859,8 +1859,8 @@ void main() {
           (o) => o.copyWith(
             transpose: 2,
             notes: const Value('Solo'),
-            verseChords: VerseChords.stacked,
-            stackedChoruses: true,
+            verseChords: const Value(VerseChords.stacked),
+            stackedChoruses: const Value(true),
             clickGrouping: const Value('3+2+2'),
             clickSubdivision: const Value(Subdivision.triplets),
             chordView: const Value(ChordView.numerals),
@@ -2155,16 +2155,74 @@ void main() {
         OverlaySync.verseChordsOf({'first_verse_chords_only': true}),
         VerseChords.first,
       );
-      expect(OverlaySync.verseChordsOf({}), VerseChords.all);
+      // No choice: the setting of the device (#1493).
+      expect(OverlaySync.verseChordsOf({}), isNull);
+      expect(OverlaySync.verseChordsOf({'verse_chords': null}), isNull);
+      // Older clients write all chords for every song: no choice either.
+      expect(OverlaySync.verseChordsOf({'verse_chords': 'all'}), isNull);
+      expect(
+        OverlaySync.verseChordsOf({'first_verse_chords_only': false}),
+        isNull,
+      );
+      expect(
+        OverlaySync.verseChordsOf({
+          'verse_chords': 'all',
+          'verse_chords_chosen': true,
+        }),
+        VerseChords.all,
+      );
       expect(
         OverlaySync.verseChordsOf({'verse_chords': 'first'}),
         VerseChords.first,
       );
-      // A value of a newer client shows all chords.
+      // A value of a newer client counts as no choice.
+      expect(OverlaySync.verseChordsOf({'verse_chords': 'other'}), isNull);
+    });
+
+    test('reads the stacked choruses of older and newer clients (#1493)', () {
+      expect(OverlaySync.stackedChorusesOf({}), isNull);
+      expect(OverlaySync.stackedChorusesOf({'stacked_choruses': true}), isTrue);
+      // Older clients write false for every song: no choice.
       expect(
-        OverlaySync.verseChordsOf({'verse_chords': 'other'}),
-        VerseChords.all,
+        OverlaySync.stackedChorusesOf({'stacked_choruses': false}),
+        isNull,
       );
+      expect(
+        OverlaySync.stackedChorusesOf({
+          'stacked_choruses': false,
+          'stacked_choruses_chosen': true,
+        }),
+        isFalse,
+      );
+    });
+
+    test('all chords and choruses not stacked chosen against the setting of '
+        'the device are synced as a choice (#1493)', () async {
+      await adjust(mine, (o) => o.copyWith(transpose: 1));
+      await engine.sync();
+      final id = SyncEngine.overlayServerId('ann', 's1');
+      var data = server.overlays[id]!.data;
+      // No choice: null, which older clients read as all chords.
+      expect(data['verse_chords'], isNull);
+      expect(data['stacked_choruses'], isNull);
+      expect(data.containsKey('verse_chords_chosen'), isFalse);
+      expect(data.containsKey('stacked_choruses_chosen'), isFalse);
+      expect(OverlaySync.verseChordsOf(data), isNull);
+      expect(OverlaySync.stackedChorusesOf(data), isNull);
+
+      await adjust(
+        mine,
+        (o) => o.copyWith(
+          verseChords: const Value(VerseChords.all),
+          stackedChoruses: const Value(false),
+        ),
+      );
+      await engine.sync();
+      data = server.overlays[id]!.data;
+      expect(data['verse_chords'], 'all');
+      expect(data['stacked_choruses'], isFalse);
+      expect(OverlaySync.verseChordsOf(data), VerseChords.all);
+      expect(OverlaySync.stackedChorusesOf(data), isFalse);
     });
 
     test(

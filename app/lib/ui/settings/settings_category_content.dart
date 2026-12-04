@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../l10n/generated/app_localizations.dart';
+import '../../data/database.dart' show VerseChords;
 import '../../settings/settings.dart';
 import '../../projection/projection_controller.dart'
     show projectionSupportedProvider;
@@ -23,6 +24,7 @@ import 'song_display_settings.dart';
 import '../render/chord_diagram.dart'
     show DiagramInstrument, diagramInstrumentFor;
 import '../widgets/chord_view_picker.dart' show chordViewLabel;
+import '../widgets/verse_chords_picker.dart' show verseChordsLabel;
 import '../widgets/click_pickers.dart' show subdivisionLabel;
 import '../widgets/docs_link.dart';
 import '../routes.dart';
@@ -398,6 +400,30 @@ class SettingsCategoryContent extends ConsumerWidget {
                 onChanged: (v) =>
                     notifier.update((s) => s.copyWith(columns: v)),
                 hint: l10n.settingsColumnsHint,
+              ),
+              // Verses and choruses of songs without an own choice
+              // (ADR-0040, #1493).
+              SettingsChoice(
+                tileKey: const Key('settings-verse-chords'),
+                icon: Icons.table_rows_outlined,
+                title: l10n.verseChords,
+                hint: l10n.settingsVerseChordsHint,
+                value: s.verseChords,
+                options: {
+                  for (final mode in VerseChords.values)
+                    mode: verseChordsLabel(l10n, mode),
+                },
+                onChanged: (v) =>
+                    notifier.update((s) => s.copyWith(verseChords: v)),
+              ),
+              SettingsSwitch(
+                tileKey: const Key('settings-stacked-choruses'),
+                icon: Icons.repeat_on_outlined,
+                title: l10n.chorusesStacked,
+                hint: l10n.settingsChorusesStackedHint,
+                value: s.stackedChoruses,
+                onChanged: (v) =>
+                    notifier.update((s) => s.copyWith(stackedChoruses: v)),
               ),
               SettingsChoice(
                 icon: Icons.dark_mode_outlined,

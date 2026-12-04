@@ -69,6 +69,8 @@ List<SettingsSearchEntry> settingsSearchEntries(AppLocalizations l10n) {
     e(musician, l10n.settingsClickDuration),
     e(musician, l10n.settingsClickInBackground),
     e(musician, l10n.settingsEdgeFlash),
+    e(live, l10n.verseChords),
+    e(live, l10n.chorusesStacked),
     e(live, l10n.settingsFontSize),
     e(live, l10n.settingsAutoFit),
     e(live, l10n.settingsColumns),

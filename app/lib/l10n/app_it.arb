@@ -108,6 +108,8 @@
   "verseChordsAll": "Accordi in tutte le strofe",
   "verseChordsStacked": "Strofe impilate",
   "chorusesStacked": "Ritornelli impilati",
+  "settingsVerseChordsHint": "Vale per tutti i brani su questo dispositivo. Per un singolo brano puoi scegliere altro negli adattamenti personali o in modalità live.",
+  "settingsChorusesStackedHint": "I ritornelli il cui testo cambia sono impilati in tutti i brani su questo dispositivo. Per un singolo brano puoi scegliere altro.",
   "editorTitleNew": "Nuovo brano",
   "editorTitleEdit": "Modifica brano",
   "editorTab": "Testo",

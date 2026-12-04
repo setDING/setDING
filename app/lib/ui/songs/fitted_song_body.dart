@@ -153,6 +153,7 @@ class FittedSongBody extends ConsumerWidget {
           }
         }
         return _annotated(
+          settings,
           font,
           columns,
           lyricsOnly,
@@ -191,6 +192,7 @@ class FittedSongBody extends ConsumerWidget {
       maxColumns: maxColumns,
     );
     return _annotated(
+      settings,
       font,
       columns,
       lyricsOnly,
@@ -201,25 +203,30 @@ class FittedSongBody extends ConsumerWidget {
   /// The person's freehand annotations over [body], shown at their lines:
   /// they are drawn in live mode, whose pages this screen does not have
   /// (ADR-0032).
-  Widget _annotated(double font, int columns, bool lyricsOnly, Widget body) =>
-      AnnotatedPage(
-        songId: songId,
-        page: 0,
-        layout: LayoutFingerprint(
-          mode: 'screen',
-          width: page.width,
-          height: page.height,
-          font: font,
-          columns: columns,
-          lyricsOnly: lyricsOnly,
-          verseChords: overlay.verseChords.name,
-          stackedChoruses: overlay.stackedChoruses,
-          content: textHash(source),
-        ),
-        font: font,
-        hidden: overlay.hideAnnotations,
-        child: body,
-      );
+  Widget _annotated(
+    AppSettings settings,
+    double font,
+    int columns,
+    bool lyricsOnly,
+    Widget body,
+  ) => AnnotatedPage(
+    songId: songId,
+    page: 0,
+    layout: LayoutFingerprint(
+      mode: 'screen',
+      width: page.width,
+      height: page.height,
+      font: font,
+      columns: columns,
+      lyricsOnly: lyricsOnly,
+      verseChords: overlay.verseChordsOn(settings).name,
+      stackedChoruses: overlay.stackedChorusesOn(settings),
+      content: textHash(source),
+    ),
+    font: font,
+    hidden: overlay.hideAnnotations,
+    child: body,
+  );
 }
 
 /// Results of [fitSong] for the song screen.
