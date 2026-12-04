@@ -8,6 +8,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.26.0-beta.1] - 2026-12-04
+
+Pre-release of 0.26.0 for testing (installed with Obtainium with *Include prereleases*; not on Google Play). It works through a usability review of the app.
+
+### Added
+
+- **Search in the settings:** a search field at the top of the settings finds an option by its name and opens it in its category ([#1476](https://github.com/setDING/setDING/pull/1476))
+- **The next gig under each song:** the song list and the song picker of a set write out the upcoming set a song is played in and its date, instead of a calendar icon whose explanation needed a long press ([#1481](https://github.com/setDING/setDING/pull/1481))
+- **Labels in the live control bar** on wide screens: each control says what it does (Exit, Set, Project, Verses, Draw, …) ([#1477](https://github.com/setDING/setDING/pull/1477))
+
+### Changed
+
+- **Sync is automatic by default** on new installations; a device that already has a sync mode keeps it ([#1472](https://github.com/setDING/setDING/pull/1472))
+- **Phones:** the song editor's toolbar is one row that scrolls sideways, so more of the song stays visible with the keyboard open; in a set the song title gets the width, and songs are moved with a long press instead of a handle ([#1474](https://github.com/setDING/setDING/pull/1474), [#1475](https://github.com/setDING/setDING/pull/1475))
+- **Bands:** *Add member* explains that it takes in someone who is already in the organization, *Invite people* has a link icon, and *Leave band* / *Leave organization* moved into the danger zone ([#1479](https://github.com/setDING/setDING/pull/1479))
+- **Screen may turn off:** live mode says so once when it starts, where the power settings can still be changed; while playing only a small icon stays, a tap on it repeats the message ([#1484](https://github.com/setDING/setDING/pull/1484))
+- The editor's *Sections* menu starts in song order – Verse, Pre-chorus, Chorus, Bridge, with Ctrl+1 to Ctrl+4 in sequence – and the chord button reads *Chord* instead of "[ ]" ([#1480](https://github.com/setDING/setDING/pull/1480))
+
+### Fixed
+
+- In the song picker with two columns, the number of the selection order sits on the checkbox of its own song instead of next to the song in the other column ([#1478](https://github.com/setDING/setDING/pull/1478))
+- On wide screens the song search, the filters and the list start at the same left edge ([#1483](https://github.com/setDING/setDING/pull/1483))
+
 ## [0.25.0] - 2026-12-04
 
 Everything since 0.24.0, tried in the pre-releases 0.25.0-beta.1 to beta.5.
@@ -721,6 +744,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.26.0-beta.1]: https://github.com/setDING/setDING/compare/v0.25.0...v0.26.0-beta.1
 [0.25.0]: https://github.com/setDING/setDING/compare/v0.24.0...v0.25.0
 [0.25.0-beta.5]: https://github.com/setDING/setDING/compare/v0.25.0-beta.4...v0.25.0-beta.5
 [0.25.0-beta.4]: https://github.com/setDING/setDING/compare/v0.25.0-beta.3...v0.25.0-beta.4
