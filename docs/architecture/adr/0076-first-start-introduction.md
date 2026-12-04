@@ -12,7 +12,10 @@ example song and no guidance. Nothing tells them:
   ChordPro parts, chord diagrams and drummer mode (ADR-0012, ADR-0026), and
   defaults to guitar;
 - where the **sets** are, where a song is **edited**, and how **live mode**
-  (ADR-0007) is started.
+  (ADR-0007) is started;
+- how they **join their band**: with an invitation link or QR code from the
+  band's leader or an admin (ADR-0017, ADR-0023), which a new user does not
+  know to ask for.
 
 The website explains all of this, but few people read it before trying the
 app. The owner asked for a small guided introduction (#1444).
@@ -38,16 +41,23 @@ The introduction has two parts, both built with Flutter and
 
 ### 1. Welcome pages on the first start
 
-- A **full-screen page view of 3–4 pages**, shown once on a **new
+- A **full-screen page view of five pages**, shown once on a **new
   installation**, over the overview:
   1. **Instrument:** a short welcome and the choice of the instrument (the
      list of `instrumentNames`), stored in the personal settings. Already set
      on this account (ADR-0027, a device added to an existing account): the
-     choice is preselected.
-  2. **Sets:** what a set is and where the *Sets* tab is.
-  3. **Songs and editor:** the song list, the example song, and where a song
+     choice is preselected. Only the instrument: the voice or role
+     (ADR-0012) and the chord display (ADR-0022, ADR-0055) stay in the
+     settings.
+  2. **Join a band:** the band's leader or an admin sends an invitation
+     link or QR code; opening it, or *Join with invitation* (*Organization &
+     bands* → *Join* when signed in), adds the person to the band. Without a
+     band, the local library works on its own. Not shown on web, where a band
+     is already required (ADR-0018).
+  3. **Sets:** what a set is and where the *Sets* tab is.
+  4. **Songs and editor:** the song list, the example song, and where a song
      is edited (ChordPro, ADR-0003).
-  4. **Live mode:** how a set or song is played on stage, turning pages with
+  5. **Live mode:** how a set or song is played on stage, turning pages with
      a page turner or swipes.
 - Each page has a picture taken from the screenshot tests of the website
   (`docs/screenshots/`, light and dark), a title and at most two sentences.
@@ -103,12 +113,11 @@ The introduction has two parts, both built with Flutter and
 ## Decision log
 
 - 2026-12-04: Proposed (#1444).
+- 2026-12-04 (owner answers): the first page asks for the instrument only,
+  not the voice or role or the chord display; a page about joining a band
+  with an invitation; no page about importing songs (the website explains
+  it); no extra page or hint for band admins about organizations and roles.
 
 ## Open points
 
-- Whether the instrument page also offers the voice or role (ADR-0012) or
-  the chord display style (ADR-0022), or keeps to the instrument.
-- Whether the welcome pages also point to joining a band (invitations) and to
-  importing songs.
-- Whether band admins see an extra page about organizations and roles
-  (ADR-0017, ADR-0023).
+-
