@@ -136,6 +136,8 @@ void main() {
     expect(bytes.sublist(0, 4), _pngSignature);
     expect(bytes.length, lessThanOrEqualTo(maxScreenshotBytes));
 
+    await tester.tap(find.byKey(const Key('app-bar-menu')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('open-song-reports')));
     // The thumbnail reads the file for real.
     for (var i = 0; i < 60; i++) {
