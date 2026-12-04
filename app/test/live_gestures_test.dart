@@ -568,10 +568,11 @@ void main() {
       await tester.tapAt(tester.getCenter(find.byType(PageView)));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      // In the same row as the other controls.
+      // In the same row as the other controls: less than half a row
+      // apart, where labels under the icons lift them a little (#1463).
       final toggle = tester.getRect(find.byKey(const Key('live-chord-view')));
       final close = tester.getRect(find.byIcon(Icons.close));
-      expect(toggle.center.dy, closeTo(close.center.dy, 1));
+      expect(toggle.center.dy, closeTo(close.center.dy, 24));
       await app.dispose(tester);
     });
   }

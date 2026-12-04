@@ -1318,12 +1318,6 @@ abstract class AppLocalizations {
   /// **'Programm'**
   String get liveLabelProgram;
 
-  /// No description provided for @liveLabelProject.
-  ///
-  /// In de, this message translates to:
-  /// **'Projizieren'**
-  String get liveLabelProject;
-
   /// No description provided for @liveLabelVerses.
   ///
   /// In de, this message translates to:

@@ -59,8 +59,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      // The controls with the button that starts the projection.
+      // The controls with the More menu that starts the projection.
       await tester.tapAt(tester.getRect(find.byType(PageView)).center);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('live-more')));
+      await tester.pumpAndSettle();
       await shot(tester, '${lang}_63_live_projection_start');
       await tester.tap(find.byKey(const Key('live-project')));
       await tester.pumpAndSettle();

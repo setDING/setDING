@@ -722,9 +722,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveLabelProgram => 'Program';
 
   @override
-  String get liveLabelProject => 'Project';
-
-  @override
   String get liveLabelVerses => 'Verses';
 
   @override

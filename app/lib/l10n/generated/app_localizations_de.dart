@@ -726,9 +726,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get liveLabelProgram => 'Programm';
 
   @override
-  String get liveLabelProject => 'Projizieren';
-
-  @override
   String get liveLabelVerses => 'Verses';
 
   @override
