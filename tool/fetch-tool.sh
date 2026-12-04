@@ -16,7 +16,7 @@
 # digests GitHub shows for them).
 set -euo pipefail
 
-SHELLCHECK_VERSION=0.11.0
+SHELLCHECK_VERSION=0.12.0
 CADDY_VERSION=2.11.9
 GECKODRIVER_VERSION=0.37.1
 
@@ -53,10 +53,10 @@ trap 'rm -rf "$tmp"' EXIT
 case "$tool" in
   shellcheck)
     case "$os/$arch" in
-      linux/amd64) platform=linux.x86_64 sum=8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198 ;;
-      linux/arm64) platform=linux.aarch64 sum=12b331c1d2db6b9eb13cfca64306b1b157a86eb69db83023e261eaa7e7c14588 ;;
-      darwin/amd64) platform=darwin.x86_64 sum=3c89db4edcab7cf1c27bff178882e0f6f27f7afdf54e859fa041fca10febe4c6 ;;
-      darwin/arm64) platform=darwin.aarch64 sum=56affdd8de5527894dca6dc3d7e0a99a873b0f004d7aabc30ae407d3f48b0a79 ;;
+      linux/amd64) platform=linux.x86_64 sum=28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754 ;;
+      linux/arm64) platform=linux.aarch64 sum=ce1d8583a588c1065afc6808ee2d80746d463228323281e625300b3c5df35491 ;;
+      darwin/amd64) platform=darwin.x86_64 sum=31b90f7479ff233e612e5a30b8120bd16194bc7453e9dfdbec40328ad791850a ;;
+      darwin/arm64) platform=darwin.aarch64 sum=4ea9ce683eb2a3350fb87940161b0c2c15e5d98dff3f410860401c9c9664c11a ;;
     esac
     archive="shellcheck-v$version.$platform.tar.xz"
     curl -fsSL -o "$tmp/$archive" \
