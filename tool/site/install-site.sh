@@ -39,7 +39,7 @@ if [ -f "$SETUP_DIR/site/index.html" ]; then
   if ! diff -r -q "$SETUP_DIR/site" "$SITE" >/dev/null 2>&1; then
     install -d -m 755 "$(dirname "$SITE")"
     rm -rf "$SITE.new"
-    cp -r "$SETUP_DIR/site" "$SITE.new"
+    cp -R "$SETUP_DIR/site" "$SITE.new"
     chmod -R a+rX "$SITE.new"
     rm -rf "$SITE"
     mv "$SITE.new" "$SITE"

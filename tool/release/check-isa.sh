@@ -11,7 +11,7 @@ bundle="${1:?usage: check-isa.sh <bundle-dir>}"
 failed=0
 
 while IFS= read -r -d '' file; do
-  head -c 4 "$file" | grep -q $'^\x7fELF' || continue
+  grep -q $'^\x7fELF' < <(head -c 4 "$file") || continue
   needed="$(readelf -n "$file" 2>/dev/null | sed -n 's/.*x86 ISA needed: *//p' | head -n 1)"
   if [[ "$needed" == *x86-64-v3* || "$needed" == *x86-64-v4* ]]; then
     echo "error: ${file#"$bundle"/} requires x86 ISA: $needed" >&2

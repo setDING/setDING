@@ -82,9 +82,9 @@ create_avd() {
 
 start_emulator() {
   [ -x "$EMULATOR" ] || die "emulator not found ($EMULATOR); install the Android Emulator package"
-  "$EMULATOR" -list-avds | grep -qx "$AVD" || create_avd
+  grep -qx "$AVD" < <("$EMULATOR" -list-avds) || create_avd
   local port=5580
-  while "$ADB" devices | grep -q "^emulator-$port"; do port=$((port + 2)); done
+  while grep -q "^emulator-$port" < <("$ADB" devices); do port=$((port + 2)); done
   serial="emulator-$port"
   local window=(-no-window)
   [ "${EMULATOR_WINDOW:-0}" = 1 ] && window=()
