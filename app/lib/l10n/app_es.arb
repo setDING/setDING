@@ -4,6 +4,8 @@
   "navSets": "Sets",
   "navSongs": "Canciones",
   "navSettings": "Ajustes",
+  "settingsSearch": "Buscar ajustes",
+  "settingsSearchEmpty": "No se ha encontrado ningún ajuste",
   "cancel": "Cancelar",
   "save": "Guardar",
   "delete": "Eliminar",

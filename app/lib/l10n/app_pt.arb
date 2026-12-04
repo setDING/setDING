@@ -4,6 +4,8 @@
   "navSets": "Sets",
   "navSongs": "Músicas",
   "navSettings": "Definições",
+  "settingsSearch": "Pesquisar definições",
+  "settingsSearchEmpty": "Nenhuma definição encontrada",
   "cancel": "Cancelar",
   "save": "Guardar",
   "delete": "Eliminar",

@@ -4,6 +4,8 @@
   "navSets": "Set",
   "navSongs": "Brani",
   "navSettings": "Impostazioni",
+  "settingsSearch": "Cerca impostazioni",
+  "settingsSearchEmpty": "Nessuna impostazione trovata",
   "cancel": "Annulla",
   "save": "Salva",
   "delete": "Elimina",

@@ -130,6 +130,18 @@ abstract class AppLocalizations {
   /// **'Einstellungen'**
   String get navSettings;
 
+  /// No description provided for @settingsSearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Einstellungen suchen'**
+  String get settingsSearch;
+
+  /// No description provided for @settingsSearchEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Einstellung gefunden'**
+  String get settingsSearchEmpty;
+
   /// No description provided for @cancel.
   ///
   /// In de, this message translates to:

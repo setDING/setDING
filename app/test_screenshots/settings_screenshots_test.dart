@@ -989,6 +989,41 @@ void main() {
       await app.dispose(tester);
     });
   }
+
+  // The search finds an option in any category (#1462).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('settings search $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: const SettingsScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(Key('settings-search')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextField).last,
+        lang == 'de' ? 'schrift' : 'font',
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(
+          Key(
+            'settings-search-option-live-'
+            '${lang == 'de' ? 'Schriftgrösse' : 'Font size'}',
+          ),
+        ),
+        findsOneWidget,
+      );
+      await shot(tester, '${lang}_17d_settings_search');
+      await app.dispose(tester);
+    });
+  }
 }
 
 /// An AppImage not yet in the application menu (#1006).

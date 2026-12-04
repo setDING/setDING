@@ -99,6 +99,7 @@ without thinking about it.
 - 2026-11-21: The section heading is the app-wide `SectionHeader` of ADR-0051 (#743): bold like the other sections of the app; the layout rules here are unchanged.
 - 2026-11-21: The owner decided that the settings use the width of their pane (#774): two columns of sections from 1040, full width below; the song display stays in one column for its preview (point 9).
 - 2026-11-22: The owner chose to split *Storage & backup* (#891): *Backup* (back up everything, restore), *This device* (storage used, show the local library) and below it *Automatic backup* as its own section (point 5): it exists only where a folder can be chosen and, as it backs up only the local library, only while the local library is shown or the automatic backup is still on; *Back up to the folder now* gets its own icon (point 3).
+- 2026-12-04: A search in the app bar of the settings (#1462) finds the categories by title and hint and every option by its title, and opens a result's category scrolled to the option. The options are listed in `settingsSearchEntries` (`settings_search.dart`); `settings_search_test.dart` renders every category and fails on an option missing there, so a new option is added to the index in the same change.
 
 ## Open points
 

@@ -22,6 +22,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get navSettings => 'Einstellungen';
 
   @override
+  String get settingsSearch => 'Einstellungen suchen';
+
+  @override
+  String get settingsSearchEmpty => 'Keine Einstellung gefunden';
+
+  @override
   String get cancel => 'Abbrechen';
 
   @override

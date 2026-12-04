@@ -28,6 +28,7 @@ import '../widgets/docs_link.dart';
 import '../routes.dart';
 import 'settings_category.dart';
 import 'settings_scope.dart';
+import 'settings_search.dart';
 import 'settings_about.dart';
 import 'accent_tile.dart';
 import 'instrument_tiles.dart';
@@ -38,10 +39,14 @@ class SettingsCategoryContent extends ConsumerWidget {
     super.key,
     required this.category,
     this.showTitle = false,
+    this.option,
   });
 
   final SettingsCategory category;
   final bool showTitle;
+
+  /// The title of an option to scroll to, found by the search (#1462).
+  final String? option;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -510,28 +515,32 @@ class SettingsCategoryContent extends ConsumerWidget {
       ...children,
     ];
     const bottom = 32.0;
-    return CustomScrollView(
-      slivers: [
-        SliverList.list(children: list),
-        if (fill == null)
-          const SliverToBoxAdapter(child: SizedBox(height: bottom))
-        else
-          SliverLayoutBuilder(
-            builder: (context, constraints) => SliverToBoxAdapter(
-              child: SizedBox(
-                height: math.max(
-                  SongDisplayPreviewSection.minHeight,
-                  constraints.viewportMainAxisExtent -
-                      constraints.precedingScrollExtent,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: bottom),
-                  child: fill,
+    return SettingsOptionScroller(
+      option: option,
+      builder: (controller) => CustomScrollView(
+        controller: controller,
+        slivers: [
+          SliverList.list(children: list),
+          if (fill == null)
+            const SliverToBoxAdapter(child: SizedBox(height: bottom))
+          else
+            SliverLayoutBuilder(
+              builder: (context, constraints) => SliverToBoxAdapter(
+                child: SizedBox(
+                  height: math.max(
+                    SongDisplayPreviewSection.minHeight,
+                    constraints.viewportMainAxisExtent -
+                        constraints.precedingScrollExtent,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: bottom),
+                    child: fill,
+                  ),
                 ),
               ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }
