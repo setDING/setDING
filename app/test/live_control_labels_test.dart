@@ -44,6 +44,7 @@ void main() {
       'Smaller',
       'Larger',
       'Fit',
+      'More',
     ]) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
@@ -61,6 +62,16 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('the label of the overflow menu opens it (#1487)', (
+    tester,
+  ) async {
+    final app = await pumpLive(tester, const Size(1280, 800));
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    expect(find.text('Report a mistake …'), findsOneWidget);
+    await app.dispose(tester);
+  });
+
   testWidgets('on a phone the bar has no labels', (tester) async {
     final app = await pumpLive(tester, const Size(1080, 2340), ratio: 2.75);
     expect(tester.takeException(), isNull);
@@ -72,6 +83,8 @@ void main() {
           .data,
       'I',
     );
+    // The overflow menu is in the row above, with the extra buttons (#1487).
+    expect(find.byKey(const Key('live-more')), findsOneWidget);
     await app.dispose(tester);
   });
 

@@ -1342,11 +1342,11 @@ abstract class AppLocalizations {
   /// **'Zeichnen'**
   String get liveLabelDraw;
 
-  /// No description provided for @liveLabelReport.
+  /// No description provided for @liveLabelMore.
   ///
   /// In de, this message translates to:
-  /// **'Melden'**
-  String get liveLabelReport;
+  /// **'Mehr'**
+  String get liveLabelMore;
 
   /// No description provided for @liveLabelSmaller.
   ///

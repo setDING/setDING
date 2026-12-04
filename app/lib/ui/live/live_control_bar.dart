@@ -20,6 +20,7 @@ import '../songs/midi_program_field.dart' show midiPatchShortLabel;
 import '../widgets/capo_picker.dart';
 import '../widgets/chord_view_picker.dart' show chordViewLabel;
 import '../widgets/key_picker.dart';
+import '../widgets/menu_action.dart';
 import '../widgets/verse_chords_picker.dart';
 import 'live_beat.dart';
 import 'live_chordpro_page.dart';
@@ -102,7 +103,8 @@ class LiveControlBar extends ConsumerWidget {
   /// Starts drawing mode (ADR-0032); null when the item cannot be drawn on.
   final VoidCallback? onDraw;
 
-  /// Reports a mistake in the song (ADR-0060); null without a song.
+  /// Reports a mistake in the song (ADR-0060), from the overflow menu at
+  /// the end of the bar (#1487); null without a song.
   final VoidCallback? onReport;
 
   /// Sends the song's keyboard program again (ADR-0039), on a long press
@@ -145,8 +147,13 @@ class LiveControlBar extends ConsumerWidget {
     // Set while one variant of the bar is built, see [_LabelsIfTheyFit].
     var labels = false;
     final labelStyle = Theme.of(context).textTheme.labelSmall;
-    Widget labeled(Widget button, String label, {VoidCallback? onTap}) =>
-        !labels
+    // [shown] where the label is added later, after [labels] is reset.
+    Widget labeled(
+      Widget button,
+      String label, {
+      VoidCallback? onTap,
+      bool? shown,
+    }) => !(shown ?? labels)
         ? button
         // A small gap, so long labels next to each other stay apart.
         : Padding(
@@ -286,18 +293,20 @@ class LiveControlBar extends ConsumerWidget {
           l10n.liveLabelDraw,
           onTap: draw,
         ),
-      if (onReport case final report?)
-        labeled(
-          IconButton(
-            key: const Key('live-report'),
-            tooltip: l10n.reportMistake,
-            icon: const Icon(songReportedIcon),
-            onPressed: report,
-          ),
-          l10n.liveLabelReport,
-          onTap: report,
-        ),
     ];
+    // Rare actions, out of the way of the stage tools (#1487): reporting a
+    // mistake is mostly done after the song, not while playing it.
+    Widget? more() {
+      final report = onReport;
+      if (report == null) return null;
+      final shown = labels;
+      return _MoreMenu(
+        onReport: report,
+        wrap: (button, open) =>
+            labeled(button, l10n.liveLabelMore, onTap: open, shown: shown),
+      );
+    }
+
     // The personal capo (ADR-0006, ADR-0025), next to the key: a new
     // key in rehearsal often means a new capo (#1399). Beside the key where
     // the row has room, else in the row above.
@@ -400,6 +409,8 @@ class LiveControlBar extends ConsumerWidget {
                   const Spacer(),
                   if (t != null && wide) ...[t, const Spacer()],
                   ...trailing(wide: wide),
+                  // On phones in the row above, with the extra buttons.
+                  if (wide) ?more(),
                 ],
               );
               labels = false;
@@ -429,7 +440,7 @@ class LiveControlBar extends ConsumerWidget {
                 : null;
             final narrowExtras = wide
                 ? null
-                : [?toggle(), ?capo, ...extraButtons()];
+                : [?toggle(), ?capo, ...extraButtons(), ?more()];
             if ((narrowExtras == null || narrowExtras.isEmpty) &&
                 tempo == null) {
               return row;
@@ -449,6 +460,45 @@ class LiveControlBar extends ConsumerWidget {
           },
         ),
       ),
+    );
+  }
+}
+
+/// The overflow menu (⋮) of the bar, for rare actions (#1487).
+class _MoreMenu extends StatefulWidget {
+  const _MoreMenu({required this.onReport, required this.wrap});
+
+  final VoidCallback onReport;
+
+  /// Adds the label, whose tap opens the menu as well (#1463).
+  final Widget Function(Widget button, VoidCallback open) wrap;
+
+  @override
+  State<_MoreMenu> createState() => _MoreMenuState();
+}
+
+class _MoreMenuState extends State<_MoreMenu> {
+  final _menu = GlobalKey<PopupMenuButtonState<void>>();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return widget.wrap(
+      KeyedSubtree(
+        key: const Key('live-more'),
+        child: PopupMenuButton<void>(
+          key: _menu,
+          itemBuilder: (context) => [
+            MenuAction(
+              key: const Key('live-report'),
+              icon: songReportedIcon,
+              label: l10n.reportMistakeMenu,
+              onTap: widget.onReport,
+            ),
+          ],
+        ),
+      ),
+      () => _menu.currentState?.showButtonMenu(),
     );
   }
 }

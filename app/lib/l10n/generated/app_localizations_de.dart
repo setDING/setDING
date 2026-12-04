@@ -738,7 +738,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get liveLabelDraw => 'Zeichnen';
 
   @override
-  String get liveLabelReport => 'Melden';
+  String get liveLabelMore => 'Mehr';
 
   @override
   String get liveLabelSmaller => 'Kleiner';
