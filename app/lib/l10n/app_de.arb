@@ -233,6 +233,10 @@
   "insertBridge": "Bridge einfügen",
   "insertComment": "Kommentar einfügen",
   "insertChord": "Akkord einfügen",
+  "editorChordButton": "Akkord",
+  "@editorChordButton": {
+    "description": "Short label of the editor toolbar button that inserts a chord (#1466)."
+  },
   "discardChangesTitle": "Änderungen verwerfen?",
   "discardChangesMessage": "Deine Änderungen wurden noch nicht gespeichert.",
   "sectionVerse": "Verse",

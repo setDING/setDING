@@ -101,6 +101,7 @@ Notation alternatives:
 - 2026-11-22: Extended by ADR-0055: the Nashville switch becomes a chord view *Chords* / *Nashville* / *Numerals*; Roman numerals are a further display of the scale degrees with the same scopes (device setting, per-song overlay) and the same key rule.
 - 2026-11-22: Owner request (#933): a `{key}` without a value or with one that is no key (`{key}`, `{key: }`, `{key: Xyz}`) is a ChordPro problem (`invalidKey`), as the parser ignores it and the song has no key; not fixable automatically. A song without `{key}` stays valid (the key is optional in the specification) and gets a suggestion instead (ADR-0056). Existing songs are counted again by the schema 35 upgrade.
 - 2026-12-04: On phones (screen narrower than 600) the editor toolbar is one row that scrolls sideways, the editing buttons after the insert menus, instead of the wrapped rows that took a third of the screen (#1460). Tablets and the split view keep the wrapped rows with the editing buttons in a row of their own (#377).
+- 2026-12-04: The editor's *Sections* menu starts in song order, Verse, Pre-chorus, Chorus, Bridge, so its shortcuts Ctrl+1 to Ctrl+4 are in sequence; the toolbar's chord button shows a note icon and "Chord" instead of "[ ]" (#1466).
 
 ## Open points
 

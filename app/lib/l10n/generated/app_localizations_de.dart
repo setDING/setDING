@@ -416,6 +416,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get insertChord => 'Akkord einfügen';
 
   @override
+  String get editorChordButton => 'Akkord';
+
+  @override
   String get discardChangesTitle => 'Änderungen verwerfen?';
 
   @override
