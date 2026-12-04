@@ -48,7 +48,7 @@ class AppSettings {
     this.userName = '',
     this.diagrams = DiagramsPosition.off,
     this.serverUrl = defaultServerUrl,
-    this.syncMode = SyncMode.onStart,
+    this.syncMode = SyncMode.automatic,
     this.beatDisplay,
     this.edgeFlash,
     this.click,
