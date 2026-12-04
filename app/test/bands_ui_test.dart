@@ -678,6 +678,70 @@ void main() {
       return app;
     }
 
+    // #1465: leaving was a full-width button above the danger zone, and
+    // adding and inviting people looked alike.
+    testWidgets('leaving and deleting are in the danger zone', (tester) async {
+      final app = await openBand(tester, _ann);
+      for (final key in ['band-leave', 'band-delete']) {
+        await tester.ensureVisible(find.byKey(Key(key)));
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('danger-zone')),
+            matching: find.byKey(Key(key)),
+          ),
+          findsOneWidget,
+          reason: key,
+        );
+      }
+      // Adding someone of the organization says so, apart from the link.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('band-add-member')),
+          matching: find.text(
+            'Someone who is already in the organization joins this band.',
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('band-add-member')),
+          matching: find.byIcon(Icons.group_add_outlined),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('invite-create')),
+          matching: find.byIcon(Icons.add_link),
+        ),
+        findsOneWidget,
+      );
+      await app.dispose(tester);
+    });
+
+    testWidgets('a member leaves the organization from its danger zone', (
+      tester,
+    ) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(prefs: {'language': 'en'}, user: _bob);
+      app.backend.addOrganization('o1', 'School', admin: _ann);
+      app.backend.addOrgMember('o1', _bob, OrgRole.member);
+      await tester.pumpWidget(app.build(home: const BandsScreen()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('School'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('org-leave')));
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('danger-zone')),
+          matching: find.byKey(const Key('org-leave')),
+        ),
+        findsOneWidget,
+      );
+      await app.dispose(tester);
+    });
+
     testWidgets('organization admins delete a band after typing its name', (
       tester,
     ) async {

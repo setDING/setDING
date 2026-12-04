@@ -1010,6 +1010,10 @@
   "bandNewOrganization": "New organization",
   "bandNewHint": "The bands of an organization share their songs.",
   "bandAddMember": "Add member",
+  "bandAddMemberHint": "Someone who is already in the organization joins this band.",
+  "@bandAddMemberHint": {
+    "description": "Below \"Add member\" on the band screen: tells it apart from inviting new people by link (#1465)."
+  },
   "bandAddMemberTitle": "Add whom?",
   "bandAddMemberNone": "Everyone in the organization is already in this band.",
   "bandOrgAdminHint": "You manage this band as an admin of the organization.",

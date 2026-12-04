@@ -4282,6 +4282,12 @@ abstract class AppLocalizations {
   /// **'Mitglied hinzufügen'**
   String get bandAddMember;
 
+  /// No description provided for @bandAddMemberHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Jemand, der schon in der Organisation ist, kommt in diese Band.'**
+  String get bandAddMemberHint;
+
   /// No description provided for @bandAddMemberTitle.
   ///
   /// In de, this message translates to:

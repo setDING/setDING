@@ -2481,6 +2481,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get bandAddMember => 'Añadir miembro';
 
   @override
+  String get bandAddMemberHint =>
+      'Alguien que ya está en la organización se une a esta banda.';
+
+  @override
   String get bandAddMemberTitle => '¿A quién añadir?';
 
   @override

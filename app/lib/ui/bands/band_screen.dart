@@ -158,10 +158,13 @@ class BandScreen extends ConsumerWidget {
               for (final m in members)
                 _MemberTile(member: m, band: band, isMe: m.userId == me.id),
               if (band.canManageBand) ...[
+                // Someone of the organization, not a new person by link
+                // as below: its own icon and a hint tell them apart (#1465).
                 ListTile(
                   key: const Key('band-add-member'),
-                  leading: const Icon(Icons.person_add_alt),
+                  leading: const Icon(Icons.group_add_outlined),
                   title: Text(l10n.bandAddMember),
+                  subtitle: Text(l10n.bandAddMemberHint),
                   onTap: () => _addMember(context, ref, band, members),
                 ),
                 // New people straight into this band (ADR-0023).
@@ -170,50 +173,59 @@ class BandScreen extends ConsumerWidget {
                   bandId: band.id,
                 ),
               ],
-              if (own != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
-                  child: OutlinedButton.icon(
-                    key: const Key('band-leave'),
-                    icon: const Icon(Icons.logout),
-                    label: Text(l10n.bandLeave),
-                    onPressed: () async {
-                      final ok = await confirm(
-                        context,
-                        title: l10n.bandLeaveTitle(band.name),
-                        message: l10n.bandLeaveMessage,
-                        action: l10n.bandLeave,
-                      );
-                      if (!ok || !context.mounted) return;
-                      final left = await runBandAction(
-                        context,
-                        () => service.removeMember(own.id),
-                      );
-                      if (left && context.mounted) Navigator.pop(context);
-                    },
-                  ),
-                ),
-              // Organization admins delete the band (ADR-0044).
-              if (band.canDeleteBand)
+              // Leaving and deleting (organization admins, ADR-0044) in
+              // the danger zone: neither is undone from here (#1465).
+              if (own != null || band.canDeleteBand)
                 DangerZone(
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                      child: OutlinedButton.icon(
-                        key: const Key('band-delete'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Theme.of(context).colorScheme.error,
-                        ),
-                        icon: const Icon(Icons.delete_outline),
-                        label: Text(l10n.bandDelete),
-                        onPressed: () => deleteBand(
-                          context,
-                          ref,
-                          band,
-                          members: members.length,
+                    if (own != null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                        child: OutlinedButton.icon(
+                          key: const Key('band-leave'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Theme.of(context)
+                                .colorScheme
+                                .error,
+                          ),
+                          icon: const Icon(Icons.logout),
+                          label: Text(l10n.bandLeave),
+                          onPressed: () async {
+                            final ok = await confirm(
+                              context,
+                              title: l10n.bandLeaveTitle(band.name),
+                              message: l10n.bandLeaveMessage,
+                              action: l10n.bandLeave,
+                            );
+                            if (!ok || !context.mounted) return;
+                            final left = await runBandAction(
+                              context,
+                              () => service.removeMember(own.id),
+                            );
+                            if (left && context.mounted) Navigator.pop(context);
+                          },
                         ),
                       ),
-                    ),
+                    if (band.canDeleteBand)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                        child: OutlinedButton.icon(
+                          key: const Key('band-delete'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Theme.of(context)
+                                .colorScheme
+                                .error,
+                          ),
+                          icon: const Icon(Icons.delete_outline),
+                          label: Text(l10n.bandDelete),
+                          onPressed: () => deleteBand(
+                            context,
+                            ref,
+                            band,
+                            members: members.length,
+                          ),
+                        ),
+                      ),
                   ],
                 ),
             ],

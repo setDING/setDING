@@ -148,57 +148,62 @@ class OrganizationScreen extends ConsumerWidget {
                 InvitesSection(organizationId: organizationId)
               else
                 ListTile(
-                  leading: const Icon(Icons.person_add_alt),
+                  leading: const Icon(Icons.add_link),
                   subtitle: Text(l10n.inviteAskAdmin),
                 ),
               // People without an account (ADR-0064), for set editors.
               if (canEditContacts(org, bands))
                 ContactsSection(org: org, bands: bands),
-              if (own != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
-                  child: OutlinedButton.icon(
-                    key: const Key('org-leave'),
-                    icon: const Icon(Icons.logout),
-                    label: Text(l10n.orgLeave),
-                    onPressed: () async {
-                      final ok = await confirm(
-                        context,
-                        title: l10n.orgLeaveTitle(org.name),
-                        message: l10n.orgLeaveMessage,
-                        action: l10n.orgLeave,
-                      );
-                      if (!ok || !context.mounted) return;
-                      final left = await runBandAction(
-                        context,
-                        () => service.removeOrgMember(own.id),
-                      );
-                      if (left && context.mounted) Navigator.pop(context);
-                    },
-                  ),
-                ),
-              // Its admins close the organization (ADR-0044).
-              if (org.canClose)
+              // Leaving and closing (its admins, ADR-0044) in the danger
+              // zone, like on the band screen (#1465).
+              if (own != null || org.canClose)
                 DangerZone(
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                      child: OutlinedButton.icon(
-                        key: const Key('org-close'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: theme.colorScheme.error,
-                        ),
-                        icon: const Icon(Icons.domain_disabled),
-                        label: Text(l10n.orgClose),
-                        onPressed: () => closeOrganization(
-                          context,
-                          ref,
-                          org,
-                          people: people.length,
-                          bands: bands.length,
+                    if (own != null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                        child: OutlinedButton.icon(
+                          key: const Key('org-leave'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: theme.colorScheme.error,
+                          ),
+                          icon: const Icon(Icons.logout),
+                          label: Text(l10n.orgLeave),
+                          onPressed: () async {
+                            final ok = await confirm(
+                              context,
+                              title: l10n.orgLeaveTitle(org.name),
+                              message: l10n.orgLeaveMessage,
+                              action: l10n.orgLeave,
+                            );
+                            if (!ok || !context.mounted) return;
+                            final left = await runBandAction(
+                              context,
+                              () => service.removeOrgMember(own.id),
+                            );
+                            if (left && context.mounted) Navigator.pop(context);
+                          },
                         ),
                       ),
-                    ),
+                    if (org.canClose)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                        child: OutlinedButton.icon(
+                          key: const Key('org-close'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: theme.colorScheme.error,
+                          ),
+                          icon: const Icon(Icons.domain_disabled),
+                          label: Text(l10n.orgClose),
+                          onPressed: () => closeOrganization(
+                            context,
+                            ref,
+                            org,
+                            people: people.length,
+                            bands: bands.length,
+                          ),
+                        ),
+                      ),
                   ],
                 ),
             ],

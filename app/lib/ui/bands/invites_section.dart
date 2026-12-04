@@ -81,7 +81,8 @@ class InvitesSection extends ConsumerWidget {
       children: [
         ListTile(
           key: const Key('invite-create'),
-          leading: const Icon(Icons.person_add_alt),
+          // A link, unlike adding someone of the organization (#1465).
+          leading: const Icon(Icons.add_link),
           title: Text(l10n.inviteCreate),
           subtitle: Text(
             bandId == null ? l10n.inviteCreateHint : l10n.inviteBandHint,

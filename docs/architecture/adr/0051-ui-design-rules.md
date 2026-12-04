@@ -114,6 +114,9 @@ above span all of them.
   badge (`MenuAction` takes `active` and `count`); the song screen uses it.
 - 2026-11-23: A destructive menu action is the last entry of its menu, set apart by a
   `PopupMenuDivider` (#1031); all menus follow it and `ui_rules_test.dart` checks it.
+- 2026-12-04: Leaving a band or an organization is in the danger zone too, next to
+  deleting or closing it (#1465): the band and organization screens end with one
+  `DangerZone` that holds both actions.
 
 ## Open points
 
