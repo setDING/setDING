@@ -76,10 +76,17 @@ void main() {
     await tapAt(tester, 0.5);
   }
 
-  Future<void> startProjection(WidgetTester tester) async {
-    await tapAt(tester, 0.5); // the controls
+  /// Taps the projection entry in the More menu (#1489).
+  Future<void> tapProject(WidgetTester tester) async {
+    await tester.tap(find.byKey(const Key('live-more')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('live-project')));
     await tester.pumpAndSettle();
+  }
+
+  Future<void> startProjection(WidgetTester tester) async {
+    await tapAt(tester, 0.5); // the controls
+    await tapProject(tester);
   }
 
   Object? lines() => host.last['lines'];
@@ -153,6 +160,8 @@ void main() {
     expect(host.running, isFalse);
     expect(find.byKey(const Key('projection-bar')), findsNothing);
     await tapAt(tester, 0.5);
+    await tester.tap(find.byKey(const Key('live-more')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('live-project')), findsOneWidget);
     expect(find.byIcon(Icons.cast), findsOneWidget);
     await app.dispose(tester);
@@ -236,6 +245,20 @@ void main() {
     // The controls take its place; their button shows the links.
     await tapAt(tester, 0.5);
     expect(find.byKey(const Key('projection-bar')), findsNothing);
+    // A dot on ⋮ shows that it runs (#1489).
+    expect(
+      tester
+          .widget<Badge>(
+            find.descendant(
+              of: find.byKey(const Key('live-more')),
+              matching: find.byType(Badge),
+            ),
+          )
+          .isLabelVisible,
+      isTrue,
+    );
+    await tester.tap(find.byKey(const Key('live-more')));
+    await tester.pumpAndSettle();
     expect(find.byIcon(Icons.cast_connected), findsOneWidget);
     await tester.tap(find.byKey(const Key('live-project')));
     await tester.pumpAndSettle();
@@ -329,8 +352,7 @@ void main() {
     await tester.tap(find.byKey(const Key('projection-stop')));
     await tester.pumpAndSettle();
     // The controls are still open: start again.
-    await tester.tap(find.byKey(const Key('live-project')));
-    await tester.pumpAndSettle();
+    await tapProject(tester);
     expect(host.tokens, hasLength(2));
     expect(host.tokens.last, host.tokens.first);
 
@@ -363,6 +385,9 @@ void main() {
   ) async {
     await start(tester, sources: ['{title: One}\nLa'], supported: false);
     await tapAt(tester, 0.5);
+    // The More menu still has the report, not the projection.
+    await tester.tap(find.byKey(const Key('live-more')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('live-project')), findsNothing);
     await app.dispose(tester);
   });

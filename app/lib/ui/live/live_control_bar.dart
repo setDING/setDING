@@ -241,17 +241,6 @@ class LiveControlBar extends ConsumerWidget {
         .update((s) => s.copyWith(showAnnotations: !annotationsShown));
     List<Widget> extraButtons() => [
       // With the extra buttons: on phones they get the row above.
-      if (onProject case final project?)
-        labeled(
-          IconButton(
-            key: const Key('live-project'),
-            tooltip: projecting ? l10n.projectionLinks : l10n.projectionStart,
-            icon: Icon(projecting ? Icons.cast_connected : Icons.cast),
-            onPressed: project,
-          ),
-          l10n.liveLabelProject,
-          onTap: project,
-        ),
       if (adjust != null &&
           parsed != null &&
           verseChordsOffered(parsed, verseChords, stackedChoruses))
@@ -294,14 +283,16 @@ class LiveControlBar extends ConsumerWidget {
           onTap: draw,
         ),
     ];
-    // Rare actions, out of the way of the stage tools (#1487): reporting a
-    // mistake is mostly done after the song, not while playing it.
+    // Rare actions, out of the way of the stage tools: reporting a mistake
+    // is mostly done after the song (#1487), the projection started once
+    // before the gig (#1489).
     Widget? more() {
-      final report = onReport;
-      if (report == null) return null;
+      if (onReport == null && onProject == null) return null;
       final shown = labels;
       return _MoreMenu(
-        onReport: report,
+        onReport: onReport,
+        onProject: onProject,
+        projecting: projecting,
         wrap: (button, open) =>
             labeled(button, l10n.liveLabelMore, onTap: open, shown: shown),
       );
@@ -466,9 +457,19 @@ class LiveControlBar extends ConsumerWidget {
 
 /// The overflow menu (⋮) of the bar, for rare actions (#1487).
 class _MoreMenu extends StatefulWidget {
-  const _MoreMenu({required this.onReport, required this.wrap});
+  const _MoreMenu({
+    required this.onReport,
+    required this.onProject,
+    required this.projecting,
+    required this.wrap,
+  });
 
-  final VoidCallback onReport;
+  final VoidCallback? onReport;
+
+  /// Starts the lyrics projection (ADR-0068), or shows its links while it
+  /// is [projecting]; a dot on ⋮ shows that it runs.
+  final VoidCallback? onProject;
+  final bool projecting;
 
   /// Adds the label, whose tap opens the menu as well (#1463).
   final Widget Function(Widget button, VoidCallback open) wrap;
@@ -488,13 +489,28 @@ class _MoreMenuState extends State<_MoreMenu> {
         key: const Key('live-more'),
         child: PopupMenuButton<void>(
           key: _menu,
+          icon: Badge(
+            isLabelVisible: widget.projecting,
+            child: const Icon(Icons.more_vert),
+          ),
           itemBuilder: (context) => [
-            MenuAction(
-              key: const Key('live-report'),
-              icon: songReportedIcon,
-              label: l10n.reportMistakeMenu,
-              onTap: widget.onReport,
-            ),
+            if (widget.onProject case final project?)
+              MenuAction(
+                key: const Key('live-project'),
+                icon: widget.projecting ? Icons.cast_connected : Icons.cast,
+                label: widget.projecting
+                    ? l10n.projectionLinks
+                    : l10n.projectionStart,
+                active: widget.projecting,
+                onTap: project,
+              ),
+            if (widget.onReport case final report?)
+              MenuAction(
+                key: const Key('live-report'),
+                icon: songReportedIcon,
+                label: l10n.reportMistakeMenu,
+                onTap: report,
+              ),
           ],
         ),
       ),

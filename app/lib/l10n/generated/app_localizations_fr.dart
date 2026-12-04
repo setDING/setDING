@@ -726,9 +726,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get liveLabelProgram => 'Programme';
 
   @override
-  String get liveLabelProject => 'Projeter';
-
-  @override
   String get liveLabelVerses => 'Couplets';
 
   @override
