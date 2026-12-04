@@ -226,6 +226,37 @@ void main() {
     });
   }
 
+  // The chord diagrams of a song shown from the More menu (#1501): the
+  // diagrams at the top and the menu with the entry that hides them again.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('diagrams menu in live mode $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      final items = await tester.runAsync(() async {
+        final id = await app.songs.createSong(source: demoSongSource);
+        return [LiveItem.song((await app.songs.getSong(id))!)];
+      });
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: LiveScreen(items: items!)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tapAt(tester.getRect(find.byType(PageView)).center);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('live-more')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('live-diagrams')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('live-more')));
+      await shot(tester, '${lang}_25d_live_diagrams_menu');
+      await app.dispose(tester);
+    });
+  }
+
   // Freehand notes in live mode (ADR-0032): a highlighted line, a circled
   // chord, an arrow and a stamp, drawn with the stylus; once with the
   // toolbar of drawing mode, once while playing.

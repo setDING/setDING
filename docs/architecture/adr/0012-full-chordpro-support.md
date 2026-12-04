@@ -281,6 +281,12 @@ Each phase is a separate branch and merge (ADR-0010).
     diagrams show (instrument family and chord tones), not only by the instrument
     name; before, changing such a setting kept the old diagrams.
 
+- 2026-12-04: **Chord diagrams shown or hidden per song** (owner, #1501): a personal
+  adjustment (ADR-0006, layer 3) wins over the setting and the song's `{diagrams}`:
+  hidden, or shown where the song or the setting puts them, at the top when neither
+  names a position (`diagramsPosition(…, choice:)`). Chosen in the More menu of live
+  mode and in the personal panel of the song; screen and song PDF follow it.
+
 ## Open points
 
 - ABC: multiple voices (`V:`), slurs and decorations are not drawn yet.
