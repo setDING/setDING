@@ -167,6 +167,32 @@ void main() {
       await app.dispose(tester);
     });
 
+    // Regression test for #1470: every TestApp.build had its own lock on
+    // the shared platform, so the old tree's release turned off the screen
+    // of the new live view, and the screenshots showed the notice.
+    testWidgets('a live view in a new tree keeps the screen on', (
+      tester,
+    ) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(prefs: {'language': 'en'});
+      final song = (await tester.runAsync(() async {
+        final id = await app.songs.createSong(source: '{title: One}\n[C]La');
+        return app.songs.getSong(id);
+      }))!;
+      for (var i = 0; i < 2; i++) {
+        await tester.pumpWidget(
+          RepaintBoundary(
+            key: UniqueKey(),
+            child: app.build(home: LiveScreen(items: [LiveItem.song(song)])),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(app.wakeLock.on, isTrue);
+        expect(find.byKey(const Key('live-wakelock-notice')), findsNothing);
+      }
+      await app.dispose(tester);
+    });
+
     testWidgets('returning to the app turns the screen on again', (
       tester,
     ) async {

@@ -82,6 +82,11 @@ class TestApp {
 
   /// The screen's "keep on" switch, instead of the platform's.
   final wakeLock = FakeWakeLockPlatform();
+
+  /// One lock for every [build], like the one of the running app: a live
+  /// screen in a new tree must not be turned off by the old tree's release
+  /// (#1470).
+  late final stageWakeLock = StageWakeLock(wakeLock);
   late final sets = SetRepository(db, storage);
 
   /// Songs of another library, e.g. an organization (ADR-0017).
@@ -139,11 +144,7 @@ class TestApp {
     clickOutputProvider.overrideWithValue(clickOutput),
     midiOutputProvider.overrideWithValue(midiOutput),
     inputDevicesProvider.overrideWithValue(inputDevices),
-    stageWakeLockProvider.overrideWith((ref) {
-      final lock = StageWakeLock(wakeLock);
-      ref.onDispose(lock.dispose);
-      return lock;
-    }),
+    stageWakeLockProvider.overrideWithValue(stageWakeLock),
   ];
 
   Widget build({Widget? home, List<Override> extra = const []}) =>
@@ -160,6 +161,7 @@ class TestApp {
     await tester.pump(Duration.zero);
     await closing;
     await links.close();
+    stageWakeLock.dispose();
     dir.deleteSync(recursive: true);
   }
 }
