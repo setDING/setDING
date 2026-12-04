@@ -184,7 +184,7 @@ not.
 - 2026-11-19: *General* moved to the top of the personal group (#554), where it is expected: General, Display, Song display, Musician. The wide layout still preselects the first category, now General.
 - 2026-11-19: Developer mode (#559): test and diagnostic tools such as the MIDI test (ADR-0039) moved out of *Screen & live mode* into their own category *Test features* under a last heading *Development*, listed only while the personal setting *Developer mode* in *General* is on (default off), so they do not irritate normal users. The category has no scope of its own and starts with a note that its features are experimental, may change or disappear and are not meant for performances. Switching developer mode off while the category is open shows the first category again.
 - 2026-11-22: `bassStrings` (4 or 5 strings of a bass, #940) is personal, like the instrument.
-- 2026-12-04: Proposed (#1493, ADR-0040 decision 9): `verseChords` and `stackedChoruses`, the default for songs without an own choice, are device settings: what fits depends on the screen, like the columns.
+- 2026-12-04: Accepted by the owner (#1493, ADR-0040 decision 9): `verseChords` and `stackedChoruses`, the default for songs without an own choice, are device settings: what fits depends on the screen, like the columns.
 
 ## Open points
 

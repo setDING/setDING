@@ -134,6 +134,7 @@ one layout measurement used to fit songs to pages (ADR-0007).
 - 2026-12-04: Proposed on the owner's request for a device-wide default
   (#1493): decision 9. The scope (device, not synced) and the reading of
   existing values as no choice are the agent's proposal.
+- 2026-12-04: Decision 9 (#1493) accepted by the owner as proposed.
 
 ## Open points
 
