@@ -197,6 +197,35 @@ void main() {
     });
   }
 
+  // The font size menu of the control bar (#1491): Smaller, Larger and Fit
+  // to page.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('font menu in live mode $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      final items = await tester.runAsync(() async {
+        final id = await app.songs.createSong(source: demoSongSource);
+        return [LiveItem.song((await app.songs.getSong(id))!)];
+      });
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: LiveScreen(items: items!)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tapAt(tester.getRect(find.byType(PageView)).center);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('live-font')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('live-font-larger')));
+      await shot(tester, '${lang}_25c_live_font_menu');
+      await app.dispose(tester);
+    });
+  }
+
   // Freehand notes in live mode (ADR-0032): a highlighted line, a circled
   // chord, an arrow and a stamp, drawn with the stylus; once with the
   // toolbar of drawing mode, once while playing.

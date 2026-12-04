@@ -77,9 +77,9 @@ song, all tablets follow automatically. We evaluated whether this is needed.
 - **Chords or Nashville on stage:** a toggle in the middle of the control bar switches the current song between chord
   names and Nashville numbers (personal per-song Nashville overlay, ADR-0006); it is disabled when the song has no key.
   On narrow screens it gets a row of its own above the other controls.
-- **Font size on stage:** the control bar (tap in the middle of the screen) makes the text smaller or larger (personal
+- **Font size on stage:** the Font menu of the control bar (tap in the middle of the screen) makes the text smaller or larger (personal
   font scale, ADR-0006); larger text is split into as many pages as needed instead of scrolling, with fewer columns
-  when chord lines would not fit. A *fit to page* button fits the song again: with fitting on, it resets the scale to 100 %,
+  when chord lines would not fit. *Fit to page* in the same menu fits the song again: with fitting on, it resets the scale to 100 %,
   i.e. the fitted size; with fitting off, it sets the scale at which the song fits the page with the configured columns
   and chorus display (between 50 % and 250 %).
 - **Song screen (outside live mode):** the song is fitted to the visible area in the same way (fit to screen setting,
@@ -186,6 +186,7 @@ between devices – neither over the local network nor via the backend.
 - 2026-12-02: Scrubbing on the progress bar starts after a 250 ms hold instead of the default 500 ms long press, and moving the finger repaints only the scrub overlay (owner feedback on a tablet, #1403).
 - 2026-12-04: On screens at least 1100 wide every control of the control bar has a short label below it and the chord view toggle names the views (Chords / Nashville / Numerals), but only where the labelled bar fits its width (measured, so long labels in some languages fall back to the symbols); phones keep the symbols, so the bar takes no more of the song (#1463). A label's tap does what its button does; the button's tooltip stays its accessible name.
 - 2026-12-04: A failed wake lock is said once, as a message when live mode starts, where the band can still fix the device's power settings; while playing only an icon stays in the info bar instead of a red line of text, and a tap on it repeats the message (#1469, quiet by default, ADR-0051).
+- 2026-12-04: The control bar keeps the stage tools in sight and puts the rest in menus: Smaller, Larger and Fit to page are one **Font** menu (Smaller and Larger keep it open, for several steps; #1491), and Project lyrics and Report a mistake are in a **More** menu (⋮) at the end of the bar, with a dot on ⋮ while projecting (#1487, #1489).
 
 ## Open points
 

@@ -21,6 +21,7 @@ import '../widgets/capo_picker.dart';
 import '../widgets/chord_view_picker.dart' show chordViewLabel;
 import '../widgets/key_picker.dart';
 import '../widgets/menu_action.dart';
+import '../widgets/menu_padding.dart';
 import '../widgets/verse_chords_picker.dart';
 import 'live_beat.dart';
 import 'live_chordpro_page.dart';
@@ -333,6 +334,22 @@ class LiveControlBar extends ConsumerWidget {
         ),
       ),
     );
+    // One menu for the font size (#1491): it stays open for Smaller and
+    // Larger, so the size changes in several steps.
+    Widget fontMenu(
+      Future<void> Function(SongOverlay Function(SongOverlay)) adjust,
+    ) {
+      final shown = labels;
+      return _FontMenu(
+        onSmaller: () => scaleFont(adjust, -0.1),
+        onLarger: () => scaleFont(adjust, 0.1),
+        // With fitting on, 100 % is the fitted size (ADR-0007).
+        onFit: fitDisabled ? null : onFit,
+        wrap: (button, open) =>
+            labeled(button, l10n.liveLabelFont, onTap: open, shown: shown),
+      );
+    }
+
     List<Widget> trailing({required bool wide}) => [
       if (adjust != null) ...[
         labeled(
@@ -349,34 +366,7 @@ class LiveControlBar extends ConsumerWidget {
         ),
         if (wide && capo != null) labeled(capo, l10n.capo),
         const SizedBox(width: 8),
-        labeled(
-          IconButton(
-            tooltip: l10n.fontSmaller,
-            icon: const Icon(Icons.text_decrease),
-            onPressed: () => scaleFont(adjust, -0.1),
-          ),
-          l10n.liveLabelSmaller,
-          onTap: () => scaleFont(adjust, -0.1),
-        ),
-        labeled(
-          IconButton(
-            tooltip: l10n.fontLarger,
-            icon: const Icon(Icons.text_increase),
-            onPressed: () => scaleFont(adjust, 0.1),
-          ),
-          l10n.liveLabelLarger,
-          onTap: () => scaleFont(adjust, 0.1),
-        ),
-        // With fitting on, 100 % is the fitted size (ADR-0007).
-        labeled(
-          IconButton(
-            tooltip: l10n.fitToPage,
-            icon: const Icon(Icons.fit_screen),
-            onPressed: fitDisabled ? null : onFit,
-          ),
-          l10n.liveLabelFit,
-          onTap: fitDisabled ? null : onFit,
-        ),
+        fontMenu(adjust),
       ],
     ];
     return Material(
@@ -515,6 +505,75 @@ class _MoreMenuState extends State<_MoreMenu> {
         ),
       ),
       () => _menu.currentState?.showButtonMenu(),
+    );
+  }
+}
+
+/// The font size of the song in a menu (ADR-0007, #1491): smaller and
+/// larger keep it open, fit to page closes it.
+class _FontMenu extends StatefulWidget {
+  const _FontMenu({
+    required this.onSmaller,
+    required this.onLarger,
+    required this.onFit,
+    required this.wrap,
+  });
+
+  final VoidCallback onSmaller;
+  final VoidCallback onLarger;
+
+  /// Null when the song is already fitted.
+  final VoidCallback? onFit;
+
+  /// Adds the label, whose tap opens the menu as well (#1463).
+  final Widget Function(Widget button, VoidCallback open) wrap;
+
+  @override
+  State<_FontMenu> createState() => _FontMenuState();
+}
+
+class _FontMenuState extends State<_FontMenu> {
+  final _menu = MenuController();
+
+  void _toggle() => _menu.isOpen ? _menu.close() : _menu.open();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return widget.wrap(
+      MenuAnchor(
+        controller: _menu,
+        reservedPadding: menuReservedPadding(context),
+        builder: (context, controller, _) => IconButton(
+          key: const Key('live-font'),
+          tooltip: l10n.liveFontMenu,
+          icon: const Icon(Icons.format_size),
+          onPressed: _toggle,
+        ),
+        menuChildren: [
+          MenuItemButton(
+            key: const Key('live-font-smaller'),
+            closeOnActivate: false,
+            leadingIcon: const Icon(Icons.text_decrease),
+            onPressed: widget.onSmaller,
+            child: Text(l10n.fontSmaller),
+          ),
+          MenuItemButton(
+            key: const Key('live-font-larger'),
+            closeOnActivate: false,
+            leadingIcon: const Icon(Icons.text_increase),
+            onPressed: widget.onLarger,
+            child: Text(l10n.fontLarger),
+          ),
+          MenuItemButton(
+            key: const Key('live-font-fit'),
+            leadingIcon: const Icon(Icons.fit_screen),
+            onPressed: widget.onFit,
+            child: Text(l10n.fitToPage),
+          ),
+        ],
+      ),
+      _toggle,
     );
   }
 }
