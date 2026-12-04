@@ -23,16 +23,19 @@ void main() {
       return SharedPreferences.getInstance();
     }
 
-    test('a new installation shows the welcome pages once', () async {
+    test('a new installation shows the welcome pages until done', () async {
       final prefs = await prefsWith({});
       await markIntroductionPending(prefs);
-      expect(takeIntroduction(prefs), isTrue);
-      expect(takeIntroduction(prefs), isFalse);
+      expect(introductionDue(prefs), isTrue);
+      // Asking does not mark them as done (#1457).
+      expect(introductionDue(prefs), isTrue);
+      await completeIntroduction(prefs);
+      expect(introductionDue(prefs), isFalse);
     });
 
     test('an updated installation never shows it', () async {
       final prefs = await prefsWith({'language': 'de'});
-      expect(takeIntroduction(prefs), isFalse);
+      expect(introductionDue(prefs), isFalse);
       for (final hint in FirstVisitHint.values) {
         expect(takeFirstVisitHint(prefs, hint), isFalse);
       }
@@ -197,6 +200,38 @@ void main() {
       await tester.pumpWidget(app.build());
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('introduction-skip')));
+      await tester.pumpAndSettle();
+      expect(intro, findsNothing);
+      expect(app.prefs.getBool(introductionPendingKey), isNull);
+      await app.dispose(tester);
+    });
+
+    // Regression test (#1457): the flag was removed as soon as the pages
+    // opened, so an app closed during them never showed them again.
+    testWidgets('an interrupted introduction comes again', (tester) async {
+      final app = await create(tester);
+      await tester.pumpWidget(app.build());
+      await tester.pumpAndSettle();
+      expect(intro, findsOneWidget);
+      await next(tester);
+      expect(app.prefs.getBool(introductionPendingKey), isTrue);
+
+      // The app is closed while the pages are open, and started again.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(app.build());
+      await tester.pumpAndSettle();
+      expect(intro, findsOneWidget);
+      await app.dispose(tester);
+    });
+
+    testWidgets('back closes it for good', (tester) async {
+      final app = await create(tester);
+      await tester.pumpWidget(app.build());
+      await tester.pumpAndSettle();
+      final navigator = tester.state<NavigatorState>(
+        find.ancestor(of: intro, matching: find.byType(Navigator)).first,
+      );
+      await navigator.maybePop();
       await tester.pumpAndSettle();
       expect(intro, findsNothing);
       expect(app.prefs.getBool(introductionPendingKey), isNull);

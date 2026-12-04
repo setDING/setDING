@@ -109,7 +109,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void _offerIntroduction() {
     if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
     if (widget.navigation.currentIndex != HomeTab.overview.index) return;
-    if (!takeIntroduction(ref.read(sharedPreferencesProvider))) return;
+    if (!introductionDue(ref.read(sharedPreferencesProvider))) return;
     context.push(AppPaths.introduction);
   }
 

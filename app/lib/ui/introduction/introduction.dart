@@ -39,13 +39,16 @@ Future<void> resetFirstVisitHints(SharedPreferences prefs) async {
   }
 }
 
-/// Whether the welcome pages are due, and if so marks them as shown: they
-/// come once, skipped or finished.
-bool takeIntroduction(SharedPreferences prefs) {
-  if (!(prefs.getBool(introductionPendingKey) ?? false)) return false;
-  unawaited(prefs.remove(introductionPendingKey));
-  return true;
-}
+/// Whether the welcome pages are due. Opening them does not change it: only
+/// closing them on purpose does ([completeIntroduction]), so pages that were
+/// interrupted (the app closed or killed) come again at the next start
+/// (#1457).
+bool introductionDue(SharedPreferences prefs) =>
+    prefs.getBool(introductionPendingKey) ?? false;
+
+/// Notes the welcome pages as done: closed with *Done*, *Skip*, Esc or Back.
+Future<void> completeIntroduction(SharedPreferences prefs) =>
+    prefs.remove(introductionPendingKey);
 
 /// Whether [hint] is due, and if so marks it as shown.
 bool takeFirstVisitHint(SharedPreferences prefs, FirstVisitHint hint) {
