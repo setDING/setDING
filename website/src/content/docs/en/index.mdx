@@ -17,6 +17,7 @@ hero:
 ---
 
 import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import SupportButton from '../../../components/SupportButton.astro';
 import { Image } from 'astro:assets';
 import live from '../../../../../docs/screenshots/live.png';
 import lineupDialog from '../../../../../docs/screenshots/lineup_dialog.png';
@@ -146,3 +147,5 @@ version through [TestFlight](/en/start/install/#ios).
   <LinkCard title="Self-hosting" href="/en/self-hosting/overview/" description="Run the setDING server on your own server, with Docker or without." />
   <LinkCard title="Support setDING" href="/en/support/" description="Free and open source – a voluntary tip helps cover the costs." />
 </CardGrid>
+
+<SupportButton />

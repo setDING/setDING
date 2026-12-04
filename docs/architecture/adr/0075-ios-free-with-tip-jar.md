@@ -100,6 +100,10 @@ Forces:
   footer or a page the app opens, so the apps do not lead to an outside
   payment (App Review guideline 3.1.1); `website/src/support.test.ts`
   checks it. The privacy policy names Ko-fi without linking to it.
+- 2026-12-04: The start page also shows a floating button at the bottom
+  right that leads to *Support setDING* (owner's wish, #1394): our own link
+  and cup icon, not Ko-fi's widget, which would load Ko-fi's script on every
+  visit, and not Ko-fi's logo, a trademark without an MIT-compatible licence.
 
 ## Open points
 
