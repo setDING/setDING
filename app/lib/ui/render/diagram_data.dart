@@ -5,7 +5,8 @@ import 'dart:math' as math;
 import 'package:chordpro/chordpro.dart';
 
 import '../../settings/display_options.dart';
-export '../../settings/display_options.dart' show DiagramsPosition;
+export '../../settings/display_options.dart'
+    show DiagramsPosition, ViolinChords;
 
 /// Combines the device setting with the song's `{diagrams}` directive,
 /// which wins (`off`, `on`, or a position; `right`/`below` are shown at
@@ -22,13 +23,31 @@ DiagramsPosition diagramsPosition(
 };
 
 /// Instrument family for chord diagrams (from the instrument setting).
-enum DiagramInstrument { guitar, ukulele, violin, bass, bass5, keyboard, none }
+enum DiagramInstrument {
+  guitar,
+  ukulele,
+
+  /// A violin showing double stops (#1499).
+  violin,
+
+  /// A violin showing the chord across all four strings (#1495).
+  violinFullChord,
+  bass,
+  bass5,
+  keyboard,
+  none;
+
+  /// Whether the instrument has no frets: its diagrams show a fingerboard
+  /// with finger positions instead of a fret grid (#1499).
+  bool get fretless => this == violin || this == violinFullChord;
+}
 
 /// Maps the free-text instrument setting to a diagram instrument; a bass
-/// has [bassStrings] strings (#940).
+/// has [bassStrings] strings (#940), a violin shows [violinChords] (#1499).
 DiagramInstrument diagramInstrumentFor(
   String instrument, {
   int bassStrings = 4,
+  ViolinChords violinChords = ViolinChords.doubleStop,
 }) {
   final i = instrument.trim().toLowerCase();
   if (i.contains('uke') || i.contains('ukulele')) {
@@ -37,7 +56,9 @@ DiagramInstrument diagramInstrumentFor(
   // Before the keyboard and the guitar; a violoncello is tuned differently.
   if (const ['violin', 'violon', 'geige', 'fiddle'].any(i.contains) &&
       !i.contains('cell')) {
-    return DiagramInstrument.violin;
+    return violinChords == ViolinChords.fullChord
+        ? DiagramInstrument.violinFullChord
+        : DiagramInstrument.violin;
   }
   if (i.contains('bass')) {
     return bassStrings == 5 ? DiagramInstrument.bass5 : DiagramInstrument.bass;
@@ -63,7 +84,8 @@ StringInstrument? _stringInstrument(DiagramInstrument instrument) =>
     switch (instrument) {
       DiagramInstrument.guitar => StringInstrument.guitar,
       DiagramInstrument.ukulele => StringInstrument.ukulele,
-      DiagramInstrument.violin => StringInstrument.violin,
+      DiagramInstrument.violin ||
+      DiagramInstrument.violinFullChord => StringInstrument.violin,
       DiagramInstrument.bass => StringInstrument.bass,
       DiagramInstrument.bass5 => StringInstrument.bass5,
       _ => null,
@@ -75,17 +97,22 @@ class DiagramData {
     this.name,
     ChordDefinition this.shape, {
     this.tones = const [],
+    this.fretless = false,
   }) : keys = null;
 
   const DiagramData.keyboard(
     this.name,
     List<int> this.keys, {
     this.tones = const [],
-  }) : shape = null;
+  }) : shape = null,
+       fretless = false;
 
   /// Only the chord name and its tones: an instrument without a diagram
   /// (#1497).
-  const DiagramData.tones(this.name, this.tones) : shape = null, keys = null;
+  const DiagramData.tones(this.name, this.tones)
+    : shape = null,
+      keys = null,
+      fretless = false;
 
   /// Chord name shown above the diagram.
   final String name;
@@ -99,6 +126,53 @@ class DiagramData {
   /// Note names of the chord's tones, shown below the name (#1497); empty
   /// = not shown.
   final List<String> tones;
+
+  /// A fingerboard without frets (violin, #1499): no fret grid, the fingers
+  /// where they stop the strings and their numbers below.
+  final bool fretless;
+
+  /// Semitones above the open strings that a fretless diagram in first
+  /// position spans: up to the fourth finger, and a little wood below it.
+  static const fretlessSemitones = 7.5;
+
+  /// Where the fingers of first position fall, in semitones above the open
+  /// string (first, high second, third, fourth): the guide lines of a
+  /// fretless diagram, like the tapes on a beginner's fingerboard.
+  static const fretlessGuides = [2, 4, 5, 7];
+
+  /// Height of the row of finger numbers below a fretless diagram.
+  static const fingerRowHeight = 0.55;
+
+  /// Whether a fretless diagram is in first position: it then spans
+  /// [fretlessSemitones] with the [fretlessGuides]; a higher position
+  /// shows four semitones from its base, as a fret diagram does.
+  bool get firstPosition => (shape?.baseFret ?? 1) <= 1;
+
+  /// How far down the fingerboard of a fretless diagram the finger at
+  /// [fret] (relative to the base, > 0) stops the string, from 0 (nut) to
+  /// 1 (the lower end of the drawing).
+  double fretlessStop(int fret) =>
+      firstPosition ? fret / fretlessSemitones : (fret - 0.5) / frets;
+
+  /// Finger numbers per string of a fretless diagram: those of the
+  /// `{define}`, otherwise the fingers of first position; null = none (open,
+  /// not played, or a higher position).
+  List<int?> get fingers {
+    final s = shape;
+    if (s == null || !fretless) return const [];
+    final frets = s.frets ?? const <int?>[];
+    final given = s.fingers;
+    return [
+      for (final (i, f) in frets.indexed)
+        f == null || f == 0
+            ? null
+            : given != null
+            ? (i < given.length ? given[i] : null)
+            : firstPosition
+            ? firstPositionFinger(f)
+            : null,
+    ];
+  }
 
   /// The tones as one line, e.g. `D F# A`.
   String get tonesText => tones.join(' ');
@@ -130,7 +204,7 @@ class DiagramData {
   /// Height of the drawing below the name and the tones, in units of the
   /// font size; 0 without a drawing.
   double get drawingHeightUnits => shape != null
-      ? 0.6 + frets * fretHeight + 0.2
+      ? 0.6 + frets * fretHeight + 0.2 + (fretless ? fingerRowHeight : 0)
       : keys != null
       ? 2.0
       : 0;
@@ -171,6 +245,10 @@ class DiagramResolver {
   /// Whether the diagrams name the tones of their chord (#1497). An
   /// instrument without a diagram then gets the name and the tones.
   final bool showTones;
+
+  /// What the diagrams depend on besides the song and the formatter: part
+  /// of the key of every cached layout that holds diagrams (#1499).
+  Object get cacheKey => (instrument, showTones);
 
   /// Note names of the tones of [chord] in the notation of the formatter.
   List<String> _tones(Chord? chord) => !showTones || chord == null
@@ -247,13 +325,21 @@ class DiagramResolver {
     }
     final strings = _stringInstrument(instrument);
     if (strings != null) {
-      final fingering = fingeringFor(chord, strings);
+      // A violin plays a double stop unless the full chord is chosen
+      // (#1499); it stays in first position, so the frets are absolute.
+      final doubleStop = instrument == DiagramInstrument.violin;
+      final fingering = doubleStop
+          ? doubleStopFor(chord, strings)
+          : fingeringFor(chord, strings);
       return fingering == null
           ? null
           : DiagramData.strings(
               name,
-              fingering.toDefinition(name),
+              doubleStop
+                  ? ChordDefinition(name: name, frets: fingering.frets)
+                  : fingering.toDefinition(name),
               tones: _tones(chord),
+              fretless: instrument.fretless,
             );
     }
     if (instrument == DiagramInstrument.keyboard) {
@@ -272,7 +358,12 @@ class DiagramResolver {
       final strings = _stringInstrument(instrument);
       // Only use a shape made for this number of strings.
       if (strings == null || strings.strings == frets.length) {
-        return DiagramData.strings(name, def, tones: _tones(chord));
+        return DiagramData.strings(
+          name,
+          def,
+          tones: _tones(chord),
+          fretless: instrument.fretless,
+        );
       }
       return null;
     }

@@ -22,7 +22,7 @@ import 'projection_settings.dart';
 import 'settings_layout.dart';
 import 'song_display_settings.dart';
 import '../render/chord_diagram.dart'
-    show DiagramInstrument, diagramInstrumentFor;
+    show DiagramInstrument, ViolinChords, diagramInstrumentFor;
 import '../widgets/chord_view_picker.dart' show chordViewLabel;
 import '../widgets/verse_chords_picker.dart' show verseChordsLabel;
 import '../widgets/click_pickers.dart' show subdivisionLabel;
@@ -217,6 +217,20 @@ class SettingsCategoryContent extends ConsumerWidget {
                   onChanged: (v) =>
                       notifier.update((s) => s.copyWith(bassStrings: v)),
                   hint: l10n.settingsBassStringsHint,
+                ),
+              if (diagramInstrumentFor(s.instrument).fretless)
+                SettingsChoice(
+                  tileKey: const Key('violinChords'),
+                  icon: Icons.linear_scale,
+                  title: l10n.settingsViolinChords,
+                  value: s.violinChords,
+                  options: {
+                    ViolinChords.doubleStop: l10n.violinChordsDoubleStop,
+                    ViolinChords.fullChord: l10n.violinChordsFullChord,
+                  },
+                  onChanged: (v) =>
+                      notifier.update((s) => s.copyWith(violinChords: v)),
+                  hint: l10n.settingsViolinChordsHint,
                 ),
             ],
           ),

@@ -516,6 +516,10 @@
   "settingsChordTonesHint": "Zeigt bei den Griffdiagrammen die Töne jedes Akkords, z. B. D F# A. Instrumente ohne Griffdiagramm sehen den Akkord mit seinen Tönen.",
   "settingsBassStrings": "Saiten des Basses",
   "settingsBassStringsHint": "Die Griffdiagramme zeigen einen 4-Saiter (E-A-D-G) oder einen 5-Saiter mit tiefer H-Saite.",
+  "settingsViolinChords": "Akkorde der Violine",
+  "settingsViolinChordsHint": "Die Griffdiagramme zeigen einen Doppelgriff auf zwei Saiten, wie ihn der Bogen halten kann, oder den vollen Akkord über alle vier Saiten.",
+  "violinChordsDoubleStop": "Doppelgriff",
+  "violinChordsFullChord": "Voller Akkord",
   "bassStringCount": "{count} Saiten",
   "@bassStringCount": {
     "placeholders": {

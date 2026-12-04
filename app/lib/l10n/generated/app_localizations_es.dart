@@ -1024,6 +1024,19 @@ class AppLocalizationsEs extends AppLocalizations {
       'Los diagramas de acordes muestran un bajo de 4 cuerdas (E-A-D-G) o un bajo de 5 cuerdas con una cuerda de si grave.';
 
   @override
+  String get settingsViolinChords => 'Acordes del violín';
+
+  @override
+  String get settingsViolinChordsHint =>
+      'Los diagramas de acordes muestran una doble cuerda, que el arco puede sostener, o el acorde completo en las cuatro cuerdas.';
+
+  @override
+  String get violinChordsDoubleStop => 'Doble cuerda';
+
+  @override
+  String get violinChordsFullChord => 'Acorde completo';
+
+  @override
   String bassStringCount(int count) {
     return '$count cuerdas';
   }

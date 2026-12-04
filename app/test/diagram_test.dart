@@ -4,7 +4,9 @@ import 'package:setding/ui/render/song_view.dart';
 import 'package:setding/ui/songs/song_screen.dart';
 import 'package:chordpro/chordpro.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:setding/settings/settings.dart';
 
 import 'test_app.dart';
 
@@ -80,24 +82,67 @@ void main() {
     });
 
     test('violin: generated and defined shapes with four strings (#1495)', () {
-      expect(
-        resolver(
-          '[G]x',
-          instrument: DiagramInstrument.violin,
-        ).allChords().single.shape!.frets,
-        [0, 0, 2, 3],
-      );
+      const full = DiagramInstrument.violinFullChord;
+      final generated = resolver('[G]x', instrument: full).allChords().single;
+      expect(generated.shape!.frets, [0, 0, 2, 3]);
+      expect(generated.fretless, isTrue);
       // A shape for four strings is used, one for the guitar is not.
       final defined = resolver(
         '{define: G base-fret 1 frets 4 5 2 3}\n[G]x',
-        instrument: DiagramInstrument.violin,
+        instrument: full,
       ).allChords().single;
       expect(defined.shape!.frets, [4, 5, 2, 3]);
       final guitarShape = resolver(
         '{define: G base-fret 1 frets 3 2 0 0 0 3}\n[G]x',
-        instrument: DiagramInstrument.violin,
+        instrument: full,
       ).allChords().single;
       expect(guitarShape.shape!.frets, [0, 0, 2, 3]);
+    });
+
+    test('violin: a double stop on a fretless fingerboard (#1499)', () {
+      const violin = DiagramInstrument.violin;
+      // B on the A string (first finger) and G on the E string (second).
+      final g = resolver('[G]x', instrument: violin).allChords().single;
+      expect(g.shape!.frets, [null, null, 2, 3]);
+      expect(g.shape!.baseFret, 1);
+      expect(g.fretless, isTrue);
+      expect(g.firstPosition, isTrue);
+      expect(g.fingers, [null, null, 1, 2]);
+      // The row of finger numbers makes the diagram higher than a fret grid.
+      final guitar = resolver('[G]x').allChords().single;
+      expect(guitar.fretless, isFalse);
+      expect(guitar.fingers, isEmpty);
+      expect(
+        g.heightUnits,
+        closeTo(guitar.heightUnits + DiagramData.fingerRowHeight, 1e-9),
+      );
+      // A finger stops the string where the note is, not between frets: the
+      // third finger (five semitones) on its guide line.
+      expect(g.fretlessStop(5), 5 / DiagramData.fretlessSemitones);
+      // As played: transposed chords get their own double stop.
+      final a = resolver(
+        '[G]x',
+        instrument: violin,
+        transpose: 2,
+      ).allChords().single;
+      expect(a.name, 'A');
+      expect(a.shape!.frets, [null, null, 4, 5]);
+      expect(a.fingers, [null, null, 2, 3]);
+      // A {define} for four strings wins, with its own fingers and position.
+      final defined = resolver(
+        '{define: G base-fret 3 frets 3 3 1 1 fingers 3 4 1 1}\n[G]x',
+        instrument: violin,
+      ).allChords().single;
+      expect(defined.shape!.frets, [3, 3, 1, 1]);
+      expect(defined.firstPosition, isFalse);
+      expect(defined.fingers, [3, 4, 1, 1]);
+      expect(defined.fretlessStop(1), 0.5 / DiagramData.frets);
+      // Without fingers in a higher position none are guessed.
+      final high = resolver(
+        '{define: G base-fret 3 frets 3 3 1 1}\n[G]x',
+        instrument: violin,
+      ).allChords().single;
+      expect(high.fingers, [null, null, null, null]);
     });
 
     test('instrument names map to diagram instruments', () {
@@ -122,6 +167,15 @@ void main() {
       expect(diagramInstrumentFor('Fiddle'), DiagramInstrument.violin);
       expect(diagramInstrumentFor('Violon'), DiagramInstrument.violin);
       expect(diagramInstrumentFor('Violoncello'), DiagramInstrument.none);
+      // The setting chooses what a violin shows (#1499).
+      expect(
+        diagramInstrumentFor('Geige', violinChords: ViolinChords.fullChord),
+        DiagramInstrument.violinFullChord,
+      );
+      expect(
+        diagramInstrumentFor('guitar', violinChords: ViolinChords.fullChord),
+        DiagramInstrument.guitar,
+      );
       expect(diagramInstrumentFor('vocals'), DiagramInstrument.none);
     });
 
@@ -264,6 +318,34 @@ void main() {
     }
   });
 
+  testWidgets('violin diagrams are painted for both choices (#1499)', (
+    tester,
+  ) async {
+    useTabletSize(tester);
+    for (final choice in ['doubleStop', 'fullChord']) {
+      final app = await TestApp.create(
+        prefs: {
+          'language': 'en',
+          'diagrams': 'bottom',
+          'instrument': 'violin',
+          'violinChords': choice,
+        },
+      );
+      final id = await tester.runAsync(
+        () => app.songs.createSong(
+          source:
+              '{title: V}\n{define: Bb base-fret 3 frets 3 3 1 1 fingers 3 4 1 1}\n'
+              '[G]one [D7]two [F#m]three [Bb]four',
+        ),
+      );
+      await tester.pumpWidget(app.build(home: SongScreen(songId: id!)));
+      await tester.pumpAndSettle();
+      expect(find.byType(ChordDiagramView), findsNWidgets(4), reason: choice);
+      expect(tester.takeException(), isNull, reason: choice);
+      await app.dispose(tester);
+    }
+  });
+
   testWidgets(
     '{chord} shows an inline diagram, {diagrams: off} hides the list',
     (tester) async {
@@ -282,6 +364,52 @@ void main() {
       await app.dispose(tester);
     },
   );
+
+  // Regression test for #1499: the cached layout of live mode and of the
+  // song screen was keyed by the instrument name alone, so a change of what
+  // the diagrams show (chord tones, #1497; violin chords; bass strings) kept
+  // the old diagrams until something else changed.
+  for (final live in [true, false]) {
+    testWidgets('changing a diagram setting redraws the diagrams '
+        '(${live ? 'live mode' : 'song screen'})', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': 'en', 'diagrams': 'top', 'instrument': 'violin'},
+      );
+      final song = await tester.runAsync(() async {
+        final id = await app.songs.createSong(source: '{title: V}\n[G]one');
+        return app.songs.getSong(id);
+      });
+      await tester.pumpWidget(
+        app.build(
+          home: live
+              ? LiveScreen(items: [LiveItem.song(song!)])
+              : SongScreen(songId: song!.id),
+        ),
+      );
+      await tester.pumpAndSettle();
+      DiagramData shown() =>
+          tester.widget<ChordDiagramView>(find.byType(ChordDiagramView)).data;
+      expect(shown().shape!.frets, [null, null, 2, 3]);
+      expect(shown().tones, isEmpty);
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(ChordDiagramView)),
+      );
+      Future<void> change(AppSettings Function(AppSettings) update) async {
+        await tester.runAsync(
+          () => container.read(settingsProvider.notifier).update(update),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await change((s) => s.copyWith(violinChords: ViolinChords.fullChord));
+      expect(shown().shape!.frets, [0, 0, 2, 3]);
+      await change((s) => s.copyWith(chordTones: true));
+      expect(shown().tonesText, 'G B D');
+      await app.dispose(tester);
+    });
+  }
 
   testWidgets('live mode fits a song with diagrams exactly', (tester) async {
     useTabletSize(tester);

@@ -114,6 +114,7 @@ class LiveChordProPage extends ConsumerWidget {
       diagramInstrumentFor(
         settings.instrument,
         bassStrings: settings.bassStrings,
+        violinChords: settings.violinChords,
       ),
       showTones: settings.chordTones,
     );
@@ -238,6 +239,7 @@ class LiveChordProPage extends ConsumerWidget {
                       collapse,
                       diagrams,
                       settings.instrument,
+                      resolver.cacheKey,
                       textScaler,
                       baseStyle,
                       attachmentsKey,
@@ -307,6 +309,7 @@ class LiveChordProPage extends ConsumerWidget {
                     settings.chorusRepeat,
                     diagrams,
                     settings.instrument,
+                    resolver.cacheKey,
                     size,
                     textScaler,
                     baseStyle,

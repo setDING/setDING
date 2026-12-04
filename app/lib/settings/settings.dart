@@ -48,6 +48,7 @@ class AppSettings {
     this.fontSize = 20,
     this.instrument = 'guitar',
     this.bassStrings = 4,
+    this.violinChords = ViolinChords.doubleStop,
     this.userName = '',
     this.diagrams = DiagramsPosition.off,
     this.chordTones = false,
@@ -149,6 +150,10 @@ class AppSettings {
   /// Strings of the bass for chord diagrams (4 or 5, #940); only used when
   /// [instrument] is a bass.
   final int bassStrings;
+
+  /// What the chord diagrams of a violin show (#1499); only used when
+  /// [instrument] is a violin.
+  final ViolinChords violinChords;
 
   /// Choices for [bassStrings].
   static const bassStringCounts = [4, 5];
@@ -412,6 +417,7 @@ class AppSettings {
     double? fontSize,
     String? instrument,
     int? bassStrings,
+    ViolinChords? violinChords,
     String? userName,
     DiagramsPosition? diagrams,
     bool? chordTones,
@@ -478,6 +484,7 @@ class AppSettings {
     chorusRepeat: chorusRepeat ?? this.chorusRepeat,
     instrument: instrument ?? this.instrument,
     bassStrings: bassStrings ?? this.bassStrings,
+    violinChords: violinChords ?? this.violinChords,
     userName: userName ?? this.userName,
     diagrams: diagrams ?? this.diagrams,
     chordTones: chordTones ?? this.chordTones,

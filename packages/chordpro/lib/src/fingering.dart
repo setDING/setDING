@@ -229,6 +229,93 @@ Fingering? _search(Chord chord, StringInstrument instrument) {
   return best;
 }
 
+/// The finger (1–4) that stops a string [semitones] above the open string
+/// in first position on an instrument tuned in fifths (#1499): the first
+/// finger a semitone (low) or a whole tone above, the second three (low) or
+/// four, the third five or six (high), the fourth seven. Null for the open
+/// string and above first position.
+int? firstPositionFinger(int semitones) => semitones < 1 || semitones > 7
+    ? null
+    : const [1, 1, 2, 2, 3, 3, 4][semitones - 1];
+
+final _doubleStops = <String, Fingering?>{};
+
+/// A double stop of [chord] on [instrument] (a violin, #1499): two chord
+/// tones on adjacent strings in first position, the other strings not
+/// played. A bow sustains two strings, not four.
+///
+/// The pair names the chord as well as two notes can: the third with the
+/// root, or with the seventh (or sixth) when the chord has one; thirds and
+/// sixths are preferred to fifths and seconds, low fingers and open strings
+/// to high ones. The bass of a slash chord is left to the bass player.
+/// Null when the chord has fewer than two tones.
+Fingering? doubleStopFor(Chord chord, StringInstrument instrument) =>
+    _doubleStops.putIfAbsent(
+      '${instrument.name}:${chord.root.pitch}:${chord.suffix}',
+      () => _doubleStop(chord, instrument),
+    );
+
+Fingering? _doubleStop(Chord chord, StringInstrument instrument) {
+  final tones = chordTones(chord);
+  // How much each tone says about the chord.
+  final weights = <int, double>{};
+  for (final interval in tones.intervals) {
+    final weight = switch (interval) {
+      0 => 2.0,
+      // The third, or what a sus chord plays instead.
+      3 || 4 || 2 || 5 => 3.0,
+      9 || 10 || 11 => 2.5,
+      6 || 7 || 8 => 1.0,
+      _ => 0.5,
+    };
+    final pitch = (tones.root + interval) % 12;
+    if (weight > (weights[pitch] ?? 0)) weights[pitch] = weight;
+  }
+
+  Fingering? best;
+  var bestScore = double.negativeInfinity;
+  for (var s = 0; s + 1 < instrument.strings; s++) {
+    for (var low = 0; low <= 7; low++) {
+      final lowWeight = weights[(instrument.tuning[s] + low) % 12];
+      if (lowWeight == null) continue;
+      for (var high = 0; high <= 7; high++) {
+        final highPitch = instrument.tuning[s + 1] + high;
+        final highWeight = weights[highPitch % 12];
+        if (highWeight == null) continue;
+        final apart = highPitch - instrument.tuning[s] - low;
+        if (apart % 12 == 0) continue;
+        final score =
+            lowWeight +
+            highWeight +
+            switch (apart) {
+              3 || 4 || 8 || 9 => 0.6, // thirds and sixths
+              1 || 2 => -0.8,
+              10 || 11 || 13 || 14 => -0.3,
+              _ => 0.0,
+            } -
+            (low > high ? low : high) * 0.15 -
+            // One finger across both strings (a fifth).
+            (low == high && low > 0 ? 1.0 : 0.0) -
+            (low == 7 || high == 7 ? 0.5 : 0.0) +
+            (low == 0 ? 0.3 : 0.0) +
+            (high == 0 ? 0.3 : 0.0);
+        if (score > bestScore) {
+          bestScore = score;
+          best = Fingering([
+            for (var i = 0; i < instrument.strings; i++)
+              i == s
+                  ? low
+                  : i == s + 1
+                  ? high
+                  : null,
+          ]);
+        }
+      }
+    }
+  }
+  return best;
+}
+
 /// Keyboard voicing of [chord]: MIDI notes in root position around C4,
 /// with the bass note of a slash chord below.
 List<int> keyboardVoicing(Chord chord) {

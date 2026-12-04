@@ -436,18 +436,39 @@ void main() {
     });
   }
 
-  // The violin (#1495): chord diagrams across its four strings, G-D-A-E.
-  for (final (lang, dark) in [('de', false), ('en', true)]) {
-    screenshotTest('violin diagrams $lang', (tester) async {
+  // The violin (#1495, #1499): a fretless fingerboard, G-D-A-E, with a
+  // double stop per chord, or the full chord across the four strings.
+  for (final (lang, dark, choice, file) in [
+    ('de', false, 'doubleStop', '66_violin_diagrams'),
+    ('en', true, 'doubleStop', '66_violin_diagrams'),
+    ('de', false, 'fullChord', '66b_violin_full_chords'),
+    ('en', true, 'fullChord', '66b_violin_full_chords'),
+  ]) {
+    screenshotTest('violin diagrams $choice $lang', (tester) async {
       useTabletSize(tester);
       final app = await TestApp.create(
         prefs: {
           'language': lang,
           'themeMode': dark ? 'dark' : 'light',
           'instrument': 'violin',
+          'violinChords': choice,
           'diagrams': 'top',
         },
       );
+      // The choice in the musician settings, once per language.
+      if (choice == 'doubleStop') {
+        await tester.pumpWidget(
+          RepaintBoundary(
+            key: UniqueKey(),
+            child: app.build(home: const SettingsScreen()),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('settings-category-musician')));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.byKey(const Key('violinChords')));
+        await shot(tester, '${lang}_66c_settings_violin');
+      }
       final song = await tester.runAsync(() async {
         final id = await app.songs.createSong(source: demoSongSource);
         return app.songs.getSong(id);
@@ -458,7 +479,7 @@ void main() {
           child: app.build(home: LiveScreen(items: [LiveItem.song(song!)])),
         ),
       );
-      await shot(tester, '${lang}_66_violin_diagrams');
+      await shot(tester, '${lang}_$file');
       await app.dispose(tester);
     });
   }

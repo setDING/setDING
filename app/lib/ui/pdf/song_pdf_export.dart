@@ -122,6 +122,7 @@ SongPdfSong songPdfSong(
     diagramInstrumentFor(
       settings.instrument,
       bassStrings: settings.bassStrings,
+      violinChords: settings.violinChords,
     ),
     showTones: settings.chordTones,
   );

@@ -1025,6 +1025,19 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Griffdiagramme zeigen einen 4-Saiter (E-A-D-G) oder einen 5-Saiter mit tiefer H-Saite.';
 
   @override
+  String get settingsViolinChords => 'Akkorde der Violine';
+
+  @override
+  String get settingsViolinChordsHint =>
+      'Die Griffdiagramme zeigen einen Doppelgriff auf zwei Saiten, wie ihn der Bogen halten kann, oder den vollen Akkord über alle vier Saiten.';
+
+  @override
+  String get violinChordsDoubleStop => 'Doppelgriff';
+
+  @override
+  String get violinChordsFullChord => 'Voller Akkord';
+
+  @override
   String bassStringCount(int count) {
     return '$count Saiten';
   }

@@ -48,7 +48,8 @@ as listed below. The ChordPro source stays the single source of truth (ADR-0003)
 ### New settings
 
 - **Instrument** (guitar, ukulele, violin, bass, keyboard, vocals, drums, or free text) and **user name**,
-  used for conditional directives and chord diagrams.
+  used for conditional directives and chord diagrams; with a bass the number of
+  strings, with a violin double stops or full chords.
 
 ### Phases
 
@@ -252,6 +253,33 @@ Each phase is a separate branch and merge (ADR-0010).
   a diagram that is only the chord name and its tones. The tones appear where
   diagrams do (the setting or the song's `{diagrams}`, `{chord}` lines); the song
   PDF prints them too.
+
+- 2026-12-04: **Violin diagrams: double stops on a fretless fingerboard** (owner,
+  #1499). This replaces the decision of #1495 above ("a full chord, not a double
+  stop", "the diagram keeps the fret grid"): a bow sustains two strings, and
+  violinists read fingers, not frets. A personal setting `violinChords` (shown with
+  the instrument violin, ADR-0027) chooses **double stop** (default) or **full
+  chord**; the owner chose a setting over replacing the full chord.
+  - *Double stop* (`doubleStopFor` in the `chordpro` package): two chord tones on
+    adjacent strings in first position (open string to fourth finger). The pair
+    names the chord as well as two notes can: the third (or what a sus chord plays
+    instead) with the root, or with the seventh or sixth when the chord has one;
+    thirds and sixths are preferred to fifths and seconds, low fingers and open
+    strings to high ones, and one finger across two strings is avoided. The bass of
+    a slash chord is left to the bass.
+  - *Full chord*: the generated four-string fingering of #1495, unchanged.
+  - *Fretless fingerboard* for both, and for four-string `{define}` shapes: no fret
+    grid; the nut, faint guide lines where the fingers of first position fall (2,
+    4, 5 and 7 semitones above the open string, like the tapes on a beginner's
+    fingerboard), a dot exactly where the finger stops the string (so a low or high
+    finger lies between the lines), the finger number below each stopped string
+    (the `fingers` of a `{define}`, otherwise those of first position) and strings
+    that are not played drawn paler. A shape in a higher position (`base-fret` > 1)
+    shows four semitones from its base with the position number, without guide
+    lines. The song PDF draws the same.
+  - The cached layouts of live mode and the song screen are keyed by what the
+    diagrams show (instrument family and chord tones), not only by the instrument
+    name; before, changing such a setting kept the old diagrams.
 
 ## Open points
 

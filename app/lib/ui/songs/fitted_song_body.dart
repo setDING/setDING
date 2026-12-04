@@ -54,6 +54,7 @@ class FittedSongBody extends ConsumerWidget {
       diagramInstrumentFor(
         settings.instrument,
         bassStrings: settings.bassStrings,
+        violinChords: settings.violinChords,
       ),
       showTones: settings.chordTones,
     );
@@ -79,6 +80,7 @@ class FittedSongBody extends ConsumerWidget {
       overlay.notes,
       diagrams,
       settings.instrument,
+      resolver.cacheKey,
       textScaler,
       baseStyle,
       [for (final a in attachments) '${a.id}/${a.name}/${a.fileName}']
