@@ -161,7 +161,7 @@ final songLanguagesProvider = StreamProvider<Set<String>>(
 
 /// How many songs of the current library share each group of language
 /// versions (ADR-0053).
-final workCountsProvider = StreamProvider<Map<String, int>>(
+final workCountsProvider = StreamProvider<Map<String, WorkVersions>>(
   (ref) => ref.watch(songRepositoryProvider).watchWorkCounts(),
 );
 

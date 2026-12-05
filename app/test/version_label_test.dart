@@ -135,6 +135,31 @@ void main() {
       expect((await local(b)).versionLabel, 'Acoustic');
     });
 
+    test('the search finds a song by its label, with other words of the '
+        'song (#1512)', () async {
+      final a = await songs.createSong(source: '{title: River}\nla la');
+      final b = await songs.createSong(source: '{title: River}\nla la');
+      await songs.createSong(source: '{title: Mountain}\nla la');
+      await songs.setVersionLabel(b, 'Akustik');
+      Future<List<String>> found(String query) async => [
+        for (final s in await songs.watchSongList(query: query).first) s.id,
+      ];
+      expect(await found('akus'), [b]);
+      expect(await found('river akustik'), [b]);
+      expect(await found('mountain akustik'), isEmpty);
+      expect((await found('river')).toSet(), {a, b});
+      // The hits still mark title and lyrics.
+      expect(
+        (await songs.watchSearchHits('river akus').first)[b]!.title,
+        '${hitStart}River$hitEnd',
+      );
+      await songs.setVersionLabel(b, 'Live');
+      expect(await found('akus'), isEmpty);
+      expect(await found('live'), [b]);
+      await songs.setVersionLabel(b, null);
+      expect(await found('live'), isEmpty);
+    });
+
     test('a song of the local library queues nothing', () async {
       final own = SongRepository(db, FileAttachmentStorage(dir));
       final a = await own.createSong(source: '{title: A}');

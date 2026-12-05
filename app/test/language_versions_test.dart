@@ -235,7 +235,13 @@ void main() {
         [a, b],
       );
       expect(await songs.watchWorkCounts().first, {
-        (await local(a)).workId!: 2,
+        (await local(a)).workId!: (count: 2, languages: false),
+      });
+      // More than one language in the group (ADR-0077).
+      await songs.setLanguage(b, 'fr');
+      await songs.setLanguage(a, 'en');
+      expect(await songs.watchWorkCounts().first, {
+        (await local(a)).workId!: (count: 2, languages: true),
       });
       await songs.unlinkLanguageVersion(b);
       expect([

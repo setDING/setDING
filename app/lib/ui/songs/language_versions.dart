@@ -34,11 +34,6 @@ String? _namedLanguage(SongEntry song) => switch (_languageOf(song)) {
   final l => l,
 };
 
-/// The icon of a group of versions: the translate icon when the versions
-/// are in more than one language, a neutral one otherwise (ADR-0077).
-IconData versionsIcon({required bool languages}) =>
-    languages ? Icons.translate : Icons.layers_outlined;
-
 /// [versions] in the order of the version chips: the language of the UI
 /// ([uiLanguage]) first, then by language code, songs without a language
 /// last; within a language the version without a label first, then by
@@ -315,6 +310,13 @@ class _LanguageVersionPickerState
     int otherVersions(SongListEntry s) => s.workId == null || s.workId == work
         ? 0
         : all.where((o) => o.workId == s.workId).length - 1;
+    bool otherLanguages(SongListEntry s) =>
+        s.workId != null &&
+        {
+              for (final o in all)
+                if (o.workId == s.workId) o.language,
+            }.length >
+            1;
 
     final self = byId[song.id];
     final candidates = [
@@ -416,6 +418,7 @@ class _LanguageVersionPickerState
                           song: s,
                           showLanguage: true,
                           otherVersions: otherVersions(s),
+                          otherLanguages: otherLanguages(s),
                           leading: wide
                               ? null
                               : Checkbox(

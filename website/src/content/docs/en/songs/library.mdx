@@ -26,6 +26,7 @@ import songsLanguageFilter from '../../../../../../docs/screenshots/songs_langua
 import songLanguage from '../../../../../../docs/screenshots/song_language.png';
 import languageVersions from '../../../../../../docs/screenshots/language_versions.png';
 import languageVersionPicker from '../../../../../../docs/screenshots/language_version_picker.png';
+import versionLabelList from '../../../../../../docs/screenshots/version_label_list.png';
 import songsTrash from '../../../../../../docs/screenshots/songs_trash.png';
 import songsTrashMenu from '../../../../../../docs/screenshots/songs_trash_menu.png';
 import songsTrashPdf from '../../../../../../docs/screenshots/songs_trash_pdf.png';
@@ -118,10 +119,16 @@ empty field removes the label.
 
 **Save** applies everything at once, with **Undo**. A chosen song that already
 has versions brings them along. **⋮ → Remove from the versions** takes the open
-song itself out, also with **Undo**; it keeps its label. In the song list, a
-translate icon marks songs with other versions.
+song itself out, also with **Undo**; it keeps its label.
 
 <Image src={languageVersionPicker} alt="The dialog Versions of Morning Light: the other songs of the library with a search on the left; on the right the song itself and the linked versions, each with its label (one is called Acoustic) and a remove button" />
+
+In the song list, the label is a small tag after the title, and the search
+finds a song by it too (for example *acoustic*). An icon at the end of the row
+marks songs with other versions: the translate icon when the versions are in
+different languages, a layers icon otherwise.
+
+<Image src={versionLabelList} alt="The song list: Morning Light (unplugged) carries the tags EN and Acoustic after its title; the four linked songs have the translate icon at the end of their row" />
 
 If you only need another key, sequence or tempo, the
 [band arrangement](/en/sets/key-and-sequence/) is enough; a version of its own

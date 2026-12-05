@@ -18,6 +18,51 @@ List<String> orderedSongLanguages(Iterable<String> codes) => [
     if (codes.contains(l)) l,
 ];
 
+/// The icon of a group of versions: the translate icon when the versions
+/// are in more than one language, a neutral one otherwise (ADR-0077).
+IconData versionsIcon({required bool languages}) =>
+    languages ? Icons.translate : Icons.layers_outlined;
+
+/// The label of a version of a song in a list (ADR-0077): a small outlined
+/// text such as `Acoustic` after the title and the language tag.
+class SongVersionLabelTag extends StatelessWidget {
+  const SongVersionLabelTag({super.key, required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final tooltip = l10n.versionLabelTooltip(label);
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        label: tooltip,
+        excludeSemantics: true,
+        child: Container(
+          key: const ValueKey('song-version-label-tag'),
+          constraints: const BoxConstraints(maxWidth: 160),
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          decoration: BoxDecoration(
+            border: Border.all(color: scheme.outline),
+            borderRadius: BorderRadius.circular(4),
+          ),
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// The language of a song in a list (ADR-0053): a small outlined code such
 /// as `EN`, with its name and whether it was detected or set by hand as
 /// tooltip. Nothing for *other*.

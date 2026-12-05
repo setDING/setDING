@@ -134,9 +134,43 @@ void downgradeToSchema46(Database raw) {
   raw.execute('DROP TABLE overlays_new');
 }
 
+/// Turns a current database back into schema 49: the search index without
+/// the version label (ADR-0077, #1512).
+void downgradeToSchema49(Database raw) {
+  for (final trigger in ['insert', 'delete', 'update']) {
+    raw.execute('DROP TRIGGER songs_fts_$trigger');
+  }
+  raw.execute('DROP TABLE songs_fts');
+  raw.execute(
+    'CREATE VIRTUAL TABLE songs_fts USING fts5(title, artist, search_text, '
+    "content = 'songs', content_rowid = 'rowid', "
+    "tokenize = 'unicode61 remove_diacritics 2')",
+  );
+  raw.execute(
+    'CREATE TRIGGER songs_fts_insert AFTER INSERT ON songs BEGIN '
+    'INSERT INTO songs_fts (rowid, title, artist, search_text) '
+    'VALUES (new.rowid, new.title, new.artist, new.search_text); END',
+  );
+  raw.execute(
+    'CREATE TRIGGER songs_fts_delete AFTER DELETE ON songs BEGIN '
+    'INSERT INTO songs_fts (songs_fts, rowid, title, artist, search_text) '
+    "VALUES ('delete', old.rowid, old.title, old.artist, old.search_text); "
+    'END',
+  );
+  raw.execute(
+    'CREATE TRIGGER songs_fts_update AFTER UPDATE ON songs BEGIN '
+    'INSERT INTO songs_fts (songs_fts, rowid, title, artist, search_text) '
+    "VALUES ('delete', old.rowid, old.title, old.artist, old.search_text); "
+    'INSERT INTO songs_fts (rowid, title, artist, search_text) '
+    'VALUES (new.rowid, new.title, new.artist, new.search_text); END',
+  );
+  raw.execute("INSERT INTO songs_fts (songs_fts) VALUES ('rebuild')");
+}
+
 /// Turns a current database back into schema 48: songs without a version
 /// label (ADR-0077, #1510).
 void downgradeToSchema48(Database raw) {
+  downgradeToSchema49(raw);
   raw.execute('ALTER TABLE songs DROP COLUMN version_label');
 }
 
@@ -1814,4 +1848,36 @@ void main() {
     expect(song.versionLabel, 'Acoustic');
     await upgraded.close();
   });
+
+  test(
+    'upgrades a schema 49 database: the search finds songs by their '
+    'version label, and as before by title and lyrics (ADR-0077, #1512)',
+    () async {
+      final current = AppDatabase(NativeDatabase(file));
+      final storage = FileAttachmentStorage(dir);
+      final repo = SongRepository(current, storage);
+      final a = await repo.createSong(source: '{title: River}\nwillows');
+      final b = await repo.createSong(source: '{title: Mountain}\nsnow');
+      await repo.setVersionLabel(a, 'Acoustic');
+      await current.close();
+
+      final raw = sqlite3.open(file.path);
+      downgradeToSchema49(raw);
+      raw.execute('PRAGMA user_version = 49');
+      raw.close();
+
+      final upgraded = AppDatabase(NativeDatabase(file));
+      final songs = SongRepository(upgraded, storage);
+      Future<List<String>> found(String query) async => [
+        for (final s in await songs.watchSongList(query: query).first) s.id,
+      ];
+      expect(await found('acoustic'), [a]);
+      expect(await found('willows'), [a]);
+      expect(await found('mountain'), [b]);
+      // The triggers keep the new index up to date.
+      await songs.setVersionLabel(b, 'Short');
+      expect(await found('short'), [b]);
+      await upgraded.close();
+    },
+  );
 }

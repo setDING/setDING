@@ -385,12 +385,16 @@ class SongRepository {
   }
 
   /// How many songs of [libraryId] that are not in the trash share each
-  /// group of language versions (ADR-0053).
-  Stream<Map<String, int>> watchWorkCounts() {
+  /// group of versions (ADR-0053, ADR-0077), and whether they are in more
+  /// than one language (set by hand or detected; unknown counts as one).
+  Stream<Map<String, WorkVersions>> watchWorkCounts() {
     final s = db.songs;
     final count = s.id.count();
+    const languages = CustomExpression<int>(
+      "COUNT(DISTINCT COALESCE(language, detected_language, ''))",
+    );
     return (db.selectOnly(s)
-          ..addColumns([s.workId, count])
+          ..addColumns([s.workId, count, languages])
           ..where(
             s.deleted.equals(false) &
                 s.libraryId.equals(libraryId) &
@@ -399,7 +403,13 @@ class SongRepository {
           ..groupBy([s.workId]))
         .watch()
         .map(
-          (rows) => {for (final r in rows) r.read(s.workId)!: r.read(count)!},
+          (rows) => {
+            for (final r in rows)
+              r.read(s.workId)!: (
+                count: r.read(count)!,
+                languages: r.read(languages)! > 1,
+              ),
+          },
         );
   }
 

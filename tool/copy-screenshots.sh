@@ -126,6 +126,7 @@ map=(
   set_language_version 41_set_language_version
   language_versions 40_language_versions
   language_version_picker 40b_language_version_picker
+  version_label_list 40c_version_label_list
   songs_languages 39_songs_languages
   songs_language_filter 39a_songs_language_filter
   song_language 39b_song_language

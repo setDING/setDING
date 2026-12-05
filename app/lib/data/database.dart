@@ -52,7 +52,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 49;
+  int get schemaVersion => 50;
 
   /// Creates the full-text index of the songs and its triggers (again) and
   /// fills it. Needed after a migration that rebuilds the `songs` table
@@ -192,8 +192,8 @@ class AppDatabase extends _$AppDatabase {
         // Full-text search: the column is filled by afterUpgrade
         // (refreshAllMetadata), the index rebuilt from the songs.
         // Before schema 4 the rebuilt table has the column already.
+        // The index itself is created at the end (schema 50).
         if (from >= 4) await m.addColumn(songs, songs.searchText);
-        await createSongSearch(m);
       }
       if (from < 11) {
         // Creator and last editor of songs (ADR-0023); before schema 4 the
@@ -479,6 +479,13 @@ class AppDatabase extends _$AppDatabase {
         // Version label (ADR-0077, #1510); before schema 4 the rebuilt
         // table has the column already.
         await m.addColumn(songs, songs.versionLabel);
+      }
+      if (from < 50) {
+        // The search finds a song by its version label (ADR-0077, #1512):
+        // the index gets the column and is built again. Also the first
+        // index of a database older than schema 10, created here because it
+        // reads the column added above.
+        await createSongSearch(m);
       }
     },
     beforeOpen: (details) async {

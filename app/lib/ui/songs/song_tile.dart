@@ -118,6 +118,7 @@ class SongTile extends ConsumerWidget {
     this.reported = false,
     this.showLanguage = false,
     this.otherVersions = 0,
+    this.otherLanguages = false,
     this.showProblems = false,
     this.onConvert,
     this.nextGig,
@@ -139,9 +140,13 @@ class SongTile extends ConsumerWidget {
   /// with songs in more than one language.
   final bool showLanguage;
 
-  /// How many other language versions the song has (ADR-0053), shown as an
-  /// icon.
+  /// How many other versions the song has (ADR-0053, ADR-0077), shown as an
+  /// icon: the translate icon when [otherLanguages], a neutral one
+  /// otherwise.
   final int otherVersions;
+
+  /// The versions of the song are in more than one language.
+  final bool otherLanguages;
 
   /// Show a warning if the ChordPro source has problems (#314): only to
   /// people who may edit the song.
@@ -220,6 +225,14 @@ class SongTile extends ConsumerWidget {
                   language: song.language!,
                   byHand: song.languageByHand,
                 ),
+              ),
+            ],
+            // The label of a version (ADR-0077), in every library.
+            if (song.versionLabel case final label?) ...[
+              const TextSpan(text: ' '),
+              WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: SongVersionLabelTag(label: label),
               ),
             ],
           ],
@@ -393,7 +406,7 @@ class SongTile extends ConsumerWidget {
         icon(
           const ValueKey('song-status-versions'),
           l10n.otherLanguageVersionsTooltip(otherVersions),
-          Icons.translate,
+          versionsIcon(languages: otherLanguages),
         ),
       if (!song.hasChords)
         icon(
