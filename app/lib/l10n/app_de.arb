@@ -727,6 +727,19 @@
   },
   "liveElapsedTooltip": "Spielzeit – antippen, um neu zu beginnen",
   "liveElapsedRestarted": "Spielzeit beginnt wieder bei null",
+  "settingsLiveBattery": "Akkustand anzeigen",
+  "settingsLiveBatteryHint": "Im Live-Modus steht der Akkustand in der Zeile unter dem Song, bei tiefem Stand ohne Ladegerät in Rot. Auf Geräten ohne Akku erscheint nichts.",
+  "liveBatteryLevel": "{percent} %",
+  "@liveBatteryLevel": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "liveBattery": "Akkustand",
+  "liveBatteryOnCharger": "Akku am Ladegerät",
+  "liveBatteryLow": "Akku fast leer – Ladegerät anschliessen",
   "settingsStorageUsed": "PDF-Anhänge belegen {size}",
   "@settingsStorageUsed": {
     "placeholders": {

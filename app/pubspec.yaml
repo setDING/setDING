@@ -9,6 +9,7 @@ environment:
 dependencies:
   app_links: ^7.2.2
   archive: ^4.7.1
+  battery_plus: ^7.1.2
   chordpro:
     path: ../packages/chordpro
   crypto: ^3.0.8
@@ -71,6 +72,14 @@ dev_dependencies:
   sqlite3: ^3.9.2
   # Generates the native splash screens (make branding, docs/development/branding.md).
   flutter_native_splash: ^2.4.8
+
+dependency_overrides:
+  # battery_plus 7.1.2 (battery level in live mode, #1515) still asks for
+  # upower ^0.7.0, whose dbus ^0.7.0 clashes with the dbus ^0.8.0 of
+  # wakelock_plus. upower 0.8.0 is the newest release and only changed its
+  # dbus constraint for battery_plus; it is used on Linux only. Remove this
+  # override once battery_plus allows upower ^0.8.0 (ADR-0007).
+  upower: ^0.8.0
 
 flutter:
   generate: true

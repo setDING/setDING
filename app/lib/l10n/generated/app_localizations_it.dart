@@ -1523,6 +1523,27 @@ class AppLocalizationsIt extends AppLocalizations {
   String get liveElapsedRestarted => 'Il tempo di esecuzione riparte da zero';
 
   @override
+  String get settingsLiveBattery => 'Mostra il livello della batteria';
+
+  @override
+  String get settingsLiveBatteryHint =>
+      'In modalità live il livello della batteria appare nella riga sotto il brano, in rosso se è basso e senza caricatore. Sui dispositivi senza batteria non appare nulla.';
+
+  @override
+  String liveBatteryLevel(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get liveBattery => 'Livello della batteria';
+
+  @override
+  String get liveBatteryOnCharger => 'Batteria in carica';
+
+  @override
+  String get liveBatteryLow => 'Batteria quasi scarica – collega il caricatore';
+
+  @override
   String settingsStorageUsed(String size) {
     return 'Gli allegati PDF occupano $size';
   }

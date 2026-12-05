@@ -35,6 +35,16 @@ song, all tablets follow automatically. We evaluated whether this is needed.
   starts it again at zero, with an undo, since live mode is often opened before the gig begins and a tap on stage can
   be an accident. It is kept only while live mode is open. In drummer mode on a small screen in landscape, where the
   info line only appears for its notices (ADR-0026), neither is shown.
+- **Battery level (#1515):** full screen hides the battery of the system too. A third device setting (`liveBattery`,
+  off by default, ADR-0027) shows it in the info line between the playing time and the time of day: an icon and the
+  percentage, read when live mode opens, then every minute and at once when the device is put on or taken off the
+  charger. At or below **20 %** and not on the charger it turns to the error colour; no message while playing (quiet
+  by default, ADR-0051). A device without a battery, or one that does not tell (a desktop PC, a browser without the
+  Battery Status API), shows nothing. Read with **`battery_plus`** (owner decision) behind `BatteryPlatform`
+  (`app/lib/platform/device_battery.dart`), like the wake lock. Until `battery_plus` allows `upower ^0.8.0`, the app's
+  `pubspec.yaml` overrides `upower` to 0.8.0 (its newest release, used on Linux only): `battery_plus` 7.1.2 asks for
+  `upower ^0.7.0`, whose `dbus ^0.7.0` clashes with the `dbus ^0.8.0` of `wakelock_plus`. Not shown where the time of
+  day is not (drummer mode on a small screen in landscape).
 - **Input:**
   - Tap on the left/right part of the screen, swipe.
   - **Bluetooth page turners** (foot pedals registering as HID keyboards) and keyboards: **right arrow, down arrow,
@@ -196,9 +206,12 @@ between devices – neither over the local network nor via the backend.
 - 2026-12-04: A failed wake lock is said once, as a message when live mode starts, where the band can still fix the device's power settings; while playing only an icon stays in the info bar instead of a red line of text, and a tap on it repeats the message (#1469, quiet by default, ADR-0051).
 - 2026-12-04: The control bar keeps the stage tools in sight and puts the rest in menus: Smaller, Larger and Fit to page are one **Font** menu (Smaller and Larger keep it open, for several steps; #1491), and Project lyrics and Report a mistake are in a **More** menu (⋮) at the end of the bar, with a dot on ⋮ while projecting (#1487, #1489).
 - 2026-12-05: Owner request (#1505): the info line can show the time of day (as the system, 24 hours or 12 hours, no seconds) and the playing time in minutes since live mode opened (a tap restarts it, with an undo); two separate device settings, both off by default.
+- 2026-12-05: Owner request (#1515): the info line can show the battery level, in the error colour at or below 20 % off the charger; a device setting, off by default. Read with `battery_plus` (owner decision); the owner accepted a `dependency_overrides` entry for `upower ^0.8.0` until `battery_plus` allows it.
 
 ## Open points
 
+- Remove the `upower` override in `app/pubspec.yaml` once a `battery_plus` release allows `upower ^0.8.0` (#1515).
+- Should the overview's *Ready to play* (ADR-0045) warn about a low battery before the gig (#1515)?
 - Windows: `wakelock_plus` requests only `ES_DISPLAY_REQUIRED`. Check on a real Windows tablet that it does not go to
   sleep during a long song; if it does, additionally request `ES_SYSTEM_REQUIRED` (issue #294).
 - Which page turner model (for testing on real hardware)? Configurable key mapping needed for pedals sending other keys?

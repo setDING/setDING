@@ -1524,6 +1524,27 @@ class AppLocalizationsEs extends AppLocalizations {
       'El tiempo de actuación vuelve a empezar de cero';
 
   @override
+  String get settingsLiveBattery => 'Mostrar el nivel de batería';
+
+  @override
+  String get settingsLiveBatteryHint =>
+      'En el modo en vivo, el nivel de batería aparece en la línea debajo de la canción, en rojo si es bajo y sin cargador. En dispositivos sin batería no aparece nada.';
+
+  @override
+  String liveBatteryLevel(int percent) {
+    return '$percent %';
+  }
+
+  @override
+  String get liveBattery => 'Nivel de batería';
+
+  @override
+  String get liveBatteryOnCharger => 'Batería en el cargador';
+
+  @override
+  String get liveBatteryLow => 'Batería casi vacía: conecta el cargador';
+
+  @override
   String settingsStorageUsed(String size) {
     return 'Los adjuntos PDF ocupan $size';
   }

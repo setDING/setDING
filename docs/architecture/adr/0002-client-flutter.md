@@ -21,6 +21,7 @@ Suggested libraries (to be verified during project setup):
 | Local DB | `drift` (SQLite, type-safe, reactive queries) |
 | State management | `riverpod` |
 | Keep screen on | `wakelock_plus` |
+| Battery level in live mode | `battery_plus` (ADR-0007, #1515) |
 | App version (settings, diagnostic log) | `package_info_plus` |
 | Backend client | official `pocketbase` Dart SDK (see ADR-0004) |
 | Routing | `go_router` |

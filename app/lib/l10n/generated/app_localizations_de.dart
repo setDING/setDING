@@ -1523,6 +1523,27 @@ class AppLocalizationsDe extends AppLocalizations {
   String get liveElapsedRestarted => 'Spielzeit beginnt wieder bei null';
 
   @override
+  String get settingsLiveBattery => 'Akkustand anzeigen';
+
+  @override
+  String get settingsLiveBatteryHint =>
+      'Im Live-Modus steht der Akkustand in der Zeile unter dem Song, bei tiefem Stand ohne Ladegerät in Rot. Auf Geräten ohne Akku erscheint nichts.';
+
+  @override
+  String liveBatteryLevel(int percent) {
+    return '$percent %';
+  }
+
+  @override
+  String get liveBattery => 'Akkustand';
+
+  @override
+  String get liveBatteryOnCharger => 'Akku am Ladegerät';
+
+  @override
+  String get liveBatteryLow => 'Akku fast leer – Ladegerät anschliessen';
+
+  @override
   String settingsStorageUsed(String size) {
     return 'PDF-Anhänge belegen $size';
   }

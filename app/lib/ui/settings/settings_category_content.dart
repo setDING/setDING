@@ -494,6 +494,16 @@ class SettingsCategoryContent extends ConsumerWidget {
                 onChanged: (v) =>
                     notifier.update((s) => s.copyWith(liveElapsed: v)),
               ),
+              // Battery level in live mode (#1515).
+              SettingsSwitch(
+                tileKey: const Key('settings-live-battery'),
+                icon: Icons.battery_std,
+                title: l10n.settingsLiveBattery,
+                hint: l10n.settingsLiveBatteryHint,
+                value: s.liveBattery,
+                onChanged: (v) =>
+                    notifier.update((s) => s.copyWith(liveBattery: v)),
+              ),
             ],
           ),
           SettingsSection(

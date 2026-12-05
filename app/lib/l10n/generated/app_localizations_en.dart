@@ -1515,6 +1515,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveElapsedRestarted => 'Playing time starts again at zero';
 
   @override
+  String get settingsLiveBattery => 'Show the battery level';
+
+  @override
+  String get settingsLiveBatteryHint =>
+      'Live mode shows the battery level in the line below the song, in red when it is low and not on the charger. Nothing appears on devices without a battery.';
+
+  @override
+  String liveBatteryLevel(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get liveBattery => 'Battery level';
+
+  @override
+  String get liveBatteryOnCharger => 'Battery on the charger';
+
+  @override
+  String get liveBatteryLow => 'Battery almost empty – connect the charger';
+
+  @override
   String settingsStorageUsed(String size) {
     return 'PDF attachments use $size';
   }

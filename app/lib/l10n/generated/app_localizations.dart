@@ -2764,6 +2764,42 @@ abstract class AppLocalizations {
   /// **'Spielzeit beginnt wieder bei null'**
   String get liveElapsedRestarted;
 
+  /// No description provided for @settingsLiveBattery.
+  ///
+  /// In de, this message translates to:
+  /// **'Akkustand anzeigen'**
+  String get settingsLiveBattery;
+
+  /// No description provided for @settingsLiveBatteryHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Im Live-Modus steht der Akkustand in der Zeile unter dem Song, bei tiefem Stand ohne Ladegerät in Rot. Auf Geräten ohne Akku erscheint nichts.'**
+  String get settingsLiveBatteryHint;
+
+  /// No description provided for @liveBatteryLevel.
+  ///
+  /// In de, this message translates to:
+  /// **'{percent} %'**
+  String liveBatteryLevel(int percent);
+
+  /// No description provided for @liveBattery.
+  ///
+  /// In de, this message translates to:
+  /// **'Akkustand'**
+  String get liveBattery;
+
+  /// No description provided for @liveBatteryOnCharger.
+  ///
+  /// In de, this message translates to:
+  /// **'Akku am Ladegerät'**
+  String get liveBatteryOnCharger;
+
+  /// No description provided for @liveBatteryLow.
+  ///
+  /// In de, this message translates to:
+  /// **'Akku fast leer – Ladegerät anschliessen'**
+  String get liveBatteryLow;
+
   /// No description provided for @settingsStorageUsed.
   ///
   /// In de, this message translates to:
