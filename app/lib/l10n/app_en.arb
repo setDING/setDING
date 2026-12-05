@@ -53,6 +53,15 @@
   "tagsFilter": "Tags",
   "filterByTags": "Filter by tags",
   "addTag": "Add tag",
+  "songTags": "Tags",
+  "showSongsWithTag": "Show the songs tagged “{tag}”",
+  "@showSongsWithTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
   "tagsNone": "Without tags",
   "tagsMatchAll": "Only songs with all chosen tags",
   "importTagsHint": "Every imported song gets these tags, e.g. \"Christmas 2026\".",

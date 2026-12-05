@@ -47,6 +47,8 @@
   "tagsFilter": "Tag",
   "filterByTags": "Filtra per tag",
   "addTag": "Aggiungi tag",
+  "songTags": "Tag",
+  "showSongsWithTag": "Mostra i canti con il tag «{tag}»",
   "tagsNone": "Senza tag",
   "tagsMatchAll": "Solo brani con tutti i tag scelti",
   "importTagsHint": "Ogni brano importato riceve questi tag, ad es. \"Natale 2026\".",

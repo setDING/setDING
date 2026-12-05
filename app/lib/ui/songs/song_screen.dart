@@ -39,6 +39,7 @@ import 'conflict_banner.dart';
 import 'review_banner.dart';
 import 'song_conversions.dart';
 import 'song_reports.dart';
+import 'song_tags.dart';
 import 'song_attention.dart' show songReportedIcon, songToReviewIcon;
 import 'image_attachment_view.dart';
 import 'save_attachment.dart';
@@ -776,6 +777,7 @@ class _SongScreenState extends ConsumerState<SongScreen> {
                       song: parsed,
                       formatter: formatter,
                     ),
+                    SongTagChips(source: song.chordproSource),
                     LanguageVersionChips(song: song),
                     AdjustmentOfferBanner(song: song, overlay: overlay),
                     if (!parsed.hasContent) ...[

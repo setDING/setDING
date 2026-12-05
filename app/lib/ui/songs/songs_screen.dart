@@ -104,6 +104,22 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
     );
   }
 
+  /// Filters by a tag tapped in the song view (#1556), in place of the
+  /// filters chosen before, and clears the request.
+  void _takeRequestedTag(String? tag) {
+    if (tag == null) return;
+    setState(() => _filter = SongListFilter(tags: {tag}));
+    Future.microtask(() {
+      if (mounted) ref.read(requestedTagProvider.notifier).clear();
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _takeRequestedTag(ref.read(requestedTagProvider));
+  }
+
   @override
   void dispose() {
     _searchFocus.dispose();
@@ -129,6 +145,7 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    ref.listen(requestedTagProvider, (_, tag) => _takeRequestedTag(tag));
     final songs = ref.watch(songsProvider((query: _query, tags: _filter.tags)));
     final hits = ref.watch(searchHitsProvider(_query));
     final sort = ref.watch(songSortProvider);

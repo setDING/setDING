@@ -117,6 +117,41 @@ void main() {
     });
   }
 
+  // The tags of a song in the song view; a tap filters the song list
+  // (#1556).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('song view tags $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      final tags = lang == 'de'
+          ? ['Advent & Weihnachten', 'Aktuelle Songs']
+          : ['Advent & Christmas', 'Current songs'];
+      await tester.runAsync(
+        () => app.songs.createSong(
+          source:
+              '{title: Starlight Carol}\n{artist: The Choir}\n{key: F}\n'
+              '${[for (final t in tags) '{tag: $t}\n'].join()}\n'
+              '{start_of_verse}\n'
+              '[F]Starlight over [Bb]Bethle[F]hem\n'
+              '[Dm]Sing a song of [C]peace\n'
+              '{end_of_verse}\n',
+        ),
+      );
+      await tester.pumpWidget(
+        RepaintBoundary(key: UniqueKey(), child: app.build()),
+      );
+      await tester.pumpAndSettle();
+      await openTab(tester, HomeTab.songs);
+      await tester.tap(find.text('Starlight Carol'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('song-tags')), findsOneWidget);
+      await shot(tester, '${lang}_42e_song_view_tags');
+      await app.dispose(tester);
+    });
+  }
+
   // The tag filter (#816): one menu with several tags ticked, songs with
   // any of them; and the menu of the band's plays.
   for (final (lang, dark) in [('de', false), ('en', true)]) {
