@@ -116,6 +116,8 @@
   "tagsFilter": "Tags",
   "filterByTags": "Nach Tags filtern",
   "addTag": "Tag hinzufügen",
+  "tagsNone": "Ohne Tags",
+  "tagsMatchAll": "Nur Songs mit allen gewählten Tags",
   "importTagsHint": "Jeder importierte Song bekommt diese Tags, z. B. «Weihnachten 2026».",
   "tagSelected": "Tags der Auswahl",
   "tagSelectedAdd": "Hinzufügen",

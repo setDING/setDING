@@ -180,6 +180,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get addTag => 'Adicionar etiqueta';
 
   @override
+  String get tagsNone => 'Sem etiquetas';
+
+  @override
+  String get tagsMatchAll => 'Só músicas com todas as etiquetas escolhidas';
+
+  @override
   String get importTagsHint =>
       'Cada música importada recebe estas etiquetas, p. ex. \"Natal 2026\".';
 

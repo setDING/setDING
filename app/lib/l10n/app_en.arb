@@ -53,6 +53,8 @@
   "tagsFilter": "Tags",
   "filterByTags": "Filter by tags",
   "addTag": "Add tag",
+  "tagsNone": "Without tags",
+  "tagsMatchAll": "Only songs with all chosen tags",
   "importTagsHint": "Every imported song gets these tags, e.g. \"Christmas 2026\".",
   "tagSelected": "Tags of the selection",
   "tagSelectedAdd": "Add",
