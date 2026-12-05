@@ -53,6 +53,69 @@
   "tagsFilter": "Tags",
   "filterByTags": "Filter by tags",
   "addTag": "Add tag",
+  "manageTags": "Manage tags …",
+  "manageTagsTitle": "Manage tags",
+  "renameTag": "Rename tag",
+  "removeTag": "Remove tag",
+  "renameTagTitle": "Rename tag?",
+  "renameTagMessage": "\"{from}\" becomes \"{to}\" in {count, plural, =1{1 song} other{{count} songs}}.",
+  "@renameTagMessage": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeTagsTitle": "Merge tags?",
+  "mergeTagsMessage": "\"{to}\" already exists. \"{from}\" is replaced by \"{to}\" in {count, plural, =1{1 song} other{{count} songs}}.",
+  "@mergeTagsMessage": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeTags": "Merge",
+  "removeTagTitle": "Remove tag?",
+  "removeTagMessage": "\"{tag}\" is removed from {count, plural, =1{1 song} other{{count} songs}}. The songs are kept.",
+  "@removeTagMessage": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagsChanged": "{count, plural, =0{No song changed} =1{1 song changed} other{{count} songs changed}}",
+  "@tagsChanged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagsSkipped": "{count, plural, =1{1 song with an open conflict skipped} other{{count} songs with an open conflict skipped}}",
+  "@tagsSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "tagSpellingHint": "The library spells these tags differently: {tags}",
   "@tagSpellingHint": {
     "placeholders": {

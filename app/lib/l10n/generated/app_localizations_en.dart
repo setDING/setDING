@@ -180,6 +180,86 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addTag => 'Add tag';
 
   @override
+  String get manageTags => 'Manage tags …';
+
+  @override
+  String get manageTagsTitle => 'Manage tags';
+
+  @override
+  String get renameTag => 'Rename tag';
+
+  @override
+  String get removeTag => 'Remove tag';
+
+  @override
+  String get renameTagTitle => 'Rename tag?';
+
+  @override
+  String renameTagMessage(String from, String to, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs',
+      one: '1 song',
+    );
+    return '\"$from\" becomes \"$to\" in $_temp0.';
+  }
+
+  @override
+  String get mergeTagsTitle => 'Merge tags?';
+
+  @override
+  String mergeTagsMessage(String from, String to, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs',
+      one: '1 song',
+    );
+    return '\"$to\" already exists. \"$from\" is replaced by \"$to\" in $_temp0.';
+  }
+
+  @override
+  String get mergeTags => 'Merge';
+
+  @override
+  String get removeTagTitle => 'Remove tag?';
+
+  @override
+  String removeTagMessage(String tag, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs',
+      one: '1 song',
+    );
+    return '\"$tag\" is removed from $_temp0. The songs are kept.';
+  }
+
+  @override
+  String tagsChanged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs changed',
+      one: '1 song changed',
+      zero: 'No song changed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tagsSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs with an open conflict skipped',
+      one: '1 song with an open conflict skipped',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String tagSpellingHint(String tags) {
     return 'The library spells these tags differently: $tags';
   }

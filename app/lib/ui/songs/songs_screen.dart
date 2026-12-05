@@ -29,6 +29,7 @@ import 'song_language.dart';
 import '../widgets/menu_action.dart';
 
 import 'song_list.dart';
+import 'tag_manager.dart';
 import '../routes.dart';
 
 /// Songs of the list in the order [sort], with the hits of the search that
@@ -363,6 +364,10 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
               filter: filter,
               onChanged: (filter) => setState(() => _filter = filter),
               usedTags: ref.watch(tagsProvider).value ?? const [],
+              // For those who may edit every song of the library.
+              onManageTags: library.isLocal || library.isLibrarian
+                  ? () => manageTags(context)
+                  : null,
               attention: attention,
               showPlayed: lastPlayed != null,
               usedLanguages: usedLanguages,

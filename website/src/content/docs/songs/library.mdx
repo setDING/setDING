@@ -21,6 +21,7 @@ import songImportSkipped from '../../../../../docs/screenshots/song_import_skipp
 import songsConversions from '../../../../../docs/screenshots/songs_conversions_de.png';
 import songConversionBanner from '../../../../../docs/screenshots/song_conversion_banner_de.png';
 import songsTags from '../../../../../docs/screenshots/songs_tags_de.png';
+import tagManager from '../../../../../docs/screenshots/tag_manager_de.png';
 import songsLanguages from '../../../../../docs/screenshots/songs_languages_de.png';
 import songsLanguageFilter from '../../../../../docs/screenshots/songs_language_filter_de.png';
 import songLanguage from '../../../../../docs/screenshots/song_language_de.png';
@@ -68,6 +69,30 @@ wechseln**.
 <Image src={songs} alt="Die Songliste mit Tonart, Interpret und dem nächsten Auftritt jedes Songs" />
 
 <Image src={songsTags} alt="Das Menü Tags mit Alle und den angekreuzten Tags Abendmahl und Advent & Weihnachten; der Filter zeigt Abendmahl +1" />
+
+## Tags
+
+Ein Tag ist eine Zeile `{tag: …}` im Song; du ergänzt Tags im Editor, in den
+[**Songdetails**](/songs/editor/#einfügen-statt-tippen) oder von Hand.
+
+### Tags umbenennen, zusammenführen und entfernen
+
+Bibliothekare und Admins räumen die Tags der ganzen Bibliothek auf: **Tags** über
+der Liste, dann **Tags verwalten …**. Der Dialog zeigt jeden Tag mit der Anzahl
+seiner Songs.
+
+- **Tag umbenennen** (Stift) ändert den Tag in jedem Song, der ihn hat. Tippst du
+  einen Namen, den es schon gibt, werden die beiden Tags **zusammengeführt**: Die
+  Songs bekommen stattdessen den bestehenden Tag.
+- **Tag entfernen** (Papierkorb) nimmt den Tag aus jedem Song. Die Songs selbst
+  bleiben.
+
+Bevor etwas geändert wird, sagt dir setDING, wie viele Songs es betrifft. Jeder
+Song wird wie bei einer Änderung im Editor geändert. Ein Song mit offenem
+Sync-Konflikt wird übersprungen und unter der Liste gezählt; löse den Konflikt und
+wiederhole den Schritt.
+
+<Image src={tagManager} alt="Der Dialog Tags verwalten mit den Tags Abendmahl, Advent & Weihnachten, Aktuelle Songs und Archiv, je mit der Anzahl Songs, einem Stift und einem Papierkorb" />
 
 ## Sprachen
 

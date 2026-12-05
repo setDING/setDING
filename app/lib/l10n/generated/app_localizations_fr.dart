@@ -181,6 +181,86 @@ class AppLocalizationsFr extends AppLocalizations {
   String get addTag => 'Ajouter un tag';
 
   @override
+  String get manageTags => 'Gérer les tags …';
+
+  @override
+  String get manageTagsTitle => 'Gérer les tags';
+
+  @override
+  String get renameTag => 'Renommer le tag';
+
+  @override
+  String get removeTag => 'Retirer le tag';
+
+  @override
+  String get renameTagTitle => 'Renommer le tag ?';
+
+  @override
+  String renameTagMessage(String from, String to, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count morceaux',
+      one: '1 morceau',
+    );
+    return '« $from » devient « $to » dans $_temp0.';
+  }
+
+  @override
+  String get mergeTagsTitle => 'Fusionner les tags ?';
+
+  @override
+  String mergeTagsMessage(String from, String to, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count morceaux',
+      one: '1 morceau',
+    );
+    return '« $to » existe déjà. « $from » est remplacé par « $to » dans $_temp0.';
+  }
+
+  @override
+  String get mergeTags => 'Fusionner';
+
+  @override
+  String get removeTagTitle => 'Retirer le tag ?';
+
+  @override
+  String removeTagMessage(String tag, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count morceaux',
+      one: '1 morceau',
+    );
+    return '« $tag » est retiré de $_temp0. Les morceaux sont conservés.';
+  }
+
+  @override
+  String tagsChanged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count morceaux modifiés',
+      one: '1 morceau modifié',
+      zero: 'Aucun morceau modifié',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tagsSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count morceaux avec un conflit ouvert ignorés',
+      one: '1 morceau avec un conflit ouvert ignoré',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String tagSpellingHint(String tags) {
     return 'La bibliothèque écrit ces tags autrement : $tags';
   }

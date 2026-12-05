@@ -132,4 +132,34 @@ void main() {
       expect(adoptTagSpellings(same, known), same);
     });
   });
+
+  group('mapSourceTags (#1552)', () {
+    const source = '{title: A}\n{tag: Rock}\n  {tag: Live}\nla\n{tag: Advent}';
+    test('renames in place', () {
+      expect(
+        mapSourceTags(source, (t) => t == 'Live' ? 'On stage' : t),
+        '{title: A}\n{tag: Rock}\n  {tag: On stage}\nla\n{tag: Advent}',
+      );
+      expect(mapSourceTags(source, (t) => t), source);
+    });
+
+    test('merging into a tag the song has drops the line', () {
+      expect(
+        mapSourceTags(source, (t) => t == 'Advent' ? 'rock' : t),
+        '{title: A}\n{tag: Rock}\n  {tag: Live}\nla',
+      );
+      expect(
+        mapSourceTags(source, (t) => t == 'Rock' ? 'Advent' : t),
+        '{title: A}\n{tag: Advent}\n  {tag: Live}\nla',
+      );
+    });
+
+    test('removes a tag', () {
+      expect(
+        mapSourceTags(source, (t) => t == 'Rock' ? null : t),
+        '{title: A}\n  {tag: Live}\nla\n{tag: Advent}',
+      );
+      expect(mapSourceTags('{tag: Rock}', (t) => ''), '');
+    });
+  });
 }

@@ -149,6 +149,37 @@ String setSourceTags(String source, List<String> tags) {
   return out.replaceRange(pos, pos, '$prefix${added.join('\n')}\n');
 }
 
+/// [source] with every tag of its first song replaced by [map] of it, in
+/// place (#1552): a tag mapped to null or an empty text loses its line, and
+/// so does a tag that then repeats an earlier one (without case). Lines
+/// whose tag stays the same are not touched.
+String mapSourceTags(String source, String? Function(String tag) map) {
+  final seen = <String>{};
+  final edits = <((int, int), String?)>[];
+  for (final (range, value) in _tagLines(source)) {
+    if (value.isEmpty) continue;
+    final mapped = map(value)?.replaceAll(RegExp(r'[{}\n]'), '').trim() ?? '';
+    if (mapped.isEmpty || !seen.add(mapped.toLowerCase())) {
+      edits.add((range, null));
+    } else if (mapped != value) {
+      edits.add((range, mapped));
+    }
+  }
+  var out = source;
+  for (final ((start, end), tag) in edits.reversed) {
+    if (tag == null) {
+      final lineEnd = end < out.length ? end + 1 : end;
+      // The last line goes with the line break before it.
+      final lineStart = lineEnd == end && start > 0 ? start - 1 : start;
+      out = out.replaceRange(lineStart, lineEnd, '');
+    } else {
+      final indent = RegExp(r'^[ \t]*').firstMatch(out.substring(start))!;
+      out = out.replaceRange(start, end, '${indent.group(0)}{tag: $tag}');
+    }
+  }
+  return out;
+}
+
 /// The tags of [source] that [known] (the tags of the library, one spelling
 /// per tag) writes differently, e.g. `rock` for `Rock` (#1551): each with
 /// the spelling of the song and that of the library, without duplicates.

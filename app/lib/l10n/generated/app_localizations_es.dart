@@ -181,6 +181,86 @@ class AppLocalizationsEs extends AppLocalizations {
   String get addTag => 'Añadir etiqueta';
 
   @override
+  String get manageTags => 'Gestionar etiquetas …';
+
+  @override
+  String get manageTagsTitle => 'Gestionar etiquetas';
+
+  @override
+  String get renameTag => 'Renombrar etiqueta';
+
+  @override
+  String get removeTag => 'Quitar etiqueta';
+
+  @override
+  String get renameTagTitle => '¿Renombrar etiqueta?';
+
+  @override
+  String renameTagMessage(String from, String to, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count canciones',
+      one: '1 canción',
+    );
+    return '\"$from\" pasa a ser \"$to\" en $_temp0.';
+  }
+
+  @override
+  String get mergeTagsTitle => '¿Combinar etiquetas?';
+
+  @override
+  String mergeTagsMessage(String from, String to, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count canciones',
+      one: '1 canción',
+    );
+    return '\"$to\" ya existe. \"$from\" se sustituye por \"$to\" en $_temp0.';
+  }
+
+  @override
+  String get mergeTags => 'Combinar';
+
+  @override
+  String get removeTagTitle => '¿Quitar etiqueta?';
+
+  @override
+  String removeTagMessage(String tag, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count canciones',
+      one: '1 canción',
+    );
+    return '\"$tag\" se quita de $_temp0. Las canciones se conservan.';
+  }
+
+  @override
+  String tagsChanged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count canciones modificadas',
+      one: '1 canción modificada',
+      zero: 'Ninguna canción modificada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tagsSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count canciones con un conflicto abierto omitidas',
+      one: '1 canción con un conflicto abierto omitida',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String tagSpellingHint(String tags) {
     return 'La biblioteca escribe estas etiquetas de otra forma: $tags';
   }

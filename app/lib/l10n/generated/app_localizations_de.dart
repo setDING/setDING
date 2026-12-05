@@ -181,6 +181,86 @@ class AppLocalizationsDe extends AppLocalizations {
   String get addTag => 'Tag hinzufügen';
 
   @override
+  String get manageTags => 'Tags verwalten …';
+
+  @override
+  String get manageTagsTitle => 'Tags verwalten';
+
+  @override
+  String get renameTag => 'Tag umbenennen';
+
+  @override
+  String get removeTag => 'Tag entfernen';
+
+  @override
+  String get renameTagTitle => 'Tag umbenennen?';
+
+  @override
+  String renameTagMessage(String from, String to, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Songs',
+      one: '1 Song',
+    );
+    return '«$from» wird in $_temp0 zu «$to».';
+  }
+
+  @override
+  String get mergeTagsTitle => 'Tags zusammenführen?';
+
+  @override
+  String mergeTagsMessage(String from, String to, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Songs',
+      one: '1 Song',
+    );
+    return '«$to» gibt es schon. «$from» wird in $_temp0 durch «$to» ersetzt.';
+  }
+
+  @override
+  String get mergeTags => 'Zusammenführen';
+
+  @override
+  String get removeTagTitle => 'Tag entfernen?';
+
+  @override
+  String removeTagMessage(String tag, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Songs',
+      one: '1 Song',
+    );
+    return '«$tag» wird aus $_temp0 entfernt. Die Songs bleiben erhalten.';
+  }
+
+  @override
+  String tagsChanged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Songs geändert',
+      one: '1 Song geändert',
+      zero: 'Kein Song geändert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tagsSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Songs mit offenem Konflikt übersprungen',
+      one: '1 Song mit offenem Konflikt übersprungen',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String tagSpellingHint(String tags) {
     return 'Die Bibliothek schreibt diese Tags anders: $tags';
   }

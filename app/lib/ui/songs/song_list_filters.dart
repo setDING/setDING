@@ -132,7 +132,13 @@ class SongFilters extends ConsumerWidget {
     this.attention,
     required this.showPlayed,
     required this.usedLanguages,
+    this.onManageTags,
   });
+
+  /// Opens the dialog that renames, merges and removes tags (#1552), as
+  /// the last entry of the tag menu; null where it is not offered (the
+  /// song picker, people who may not edit all songs).
+  final VoidCallback? onManageTags;
 
   /// The chosen filters.
   final SongListFilter filter;
@@ -354,6 +360,15 @@ class SongFilters extends ConsumerWidget {
                       }),
                       child: Text(t),
                     ),
+                  if (onManageTags != null) ...[
+                    const Divider(height: 1),
+                    MenuItemButton(
+                      key: const Key('songs-tags-manage'),
+                      onPressed: onManageTags,
+                      leadingIcon: const Icon(Icons.edit_outlined, size: 18),
+                      child: Text(l10n.manageTags),
+                    ),
+                  ],
                 ],
                 builder: (context, menu, _) => Tooltip(
                   message: l10n.filterByTags,
