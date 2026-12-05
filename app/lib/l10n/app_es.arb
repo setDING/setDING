@@ -47,6 +47,7 @@
   "tagsFilter": "Etiquetas",
   "filterByTags": "Filtrar por etiquetas",
   "addTag": "Añadir etiqueta",
+  "importTagsHint": "Cada canción importada recibe estas etiquetas, p. ej. \"Navidad 2026\".",
   "tagSelected": "Etiquetas de la selección",
   "tagSelectedAdd": "Añadir",
   "tagSelectedRemove": "Quitar",

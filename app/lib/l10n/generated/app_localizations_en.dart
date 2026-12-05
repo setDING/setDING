@@ -180,6 +180,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addTag => 'Add tag';
 
   @override
+  String get importTagsHint =>
+      'Every imported song gets these tags, e.g. \"Christmas 2026\".';
+
+  @override
   String get tagSelected => 'Tags of the selection';
 
   @override

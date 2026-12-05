@@ -599,6 +599,13 @@ void main() {
       await tester.tap(find.text('import'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('import-open-after')), findsOneWidget);
+      // Tags for every imported song (#1554).
+      await tester.enterText(
+        find.byKey(const ValueKey('tags-input')),
+        lang == 'de' ? 'Weihnachten 2026,' : 'Christmas 2026,',
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(InputChip), findsOneWidget);
       await shot(tester, '${lang}_47a_import_dialog');
       await app.dispose(tester);
     });

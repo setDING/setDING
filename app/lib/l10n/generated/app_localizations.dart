@@ -388,6 +388,12 @@ abstract class AppLocalizations {
   /// **'Tag hinzufügen'**
   String get addTag;
 
+  /// No description provided for @importTagsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Jeder importierte Song bekommt diese Tags, z. B. «Weihnachten 2026».'**
+  String get importTagsHint;
+
   /// No description provided for @tagSelected.
   ///
   /// In de, this message translates to:
