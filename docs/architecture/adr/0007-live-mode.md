@@ -207,11 +207,11 @@ between devices – neither over the local network nor via the backend.
 - 2026-12-04: The control bar keeps the stage tools in sight and puts the rest in menus: Smaller, Larger and Fit to page are one **Font** menu (Smaller and Larger keep it open, for several steps; #1491), and Project lyrics and Report a mistake are in a **More** menu (⋮) at the end of the bar, with a dot on ⋮ while projecting (#1487, #1489).
 - 2026-12-05: Owner request (#1505): the info line can show the time of day (as the system, 24 hours or 12 hours, no seconds) and the playing time in minutes since live mode opened (a tap restarts it, with an undo); two separate device settings, both off by default.
 - 2026-12-05: Owner request (#1515): the info line can show the battery level, in the error colour at or below 20 % off the charger; a device setting, off by default. Read with `battery_plus` (owner decision); the owner accepted a `dependency_overrides` entry for `upower ^0.8.0` until `battery_plus` allows it.
+- 2026-12-05: The open point of #1515 is decided (#1522, ADR-0045): the overview's *Ready to play* warns about a battery at or below 25 % off the charger.
 
 ## Open points
 
 - Remove the `upower` override in `app/pubspec.yaml` once a `battery_plus` release allows `upower ^0.8.0` (#1515).
-- Should the overview's *Ready to play* (ADR-0045) warn about a low battery before the gig (#1515)?
 - Windows: `wakelock_plus` requests only `ES_DISPLAY_REQUIRED`. Check on a real Windows tablet that it does not go to
   sleep during a long song; if it does, additionally request `ES_SYSTEM_REQUIRED` (issue #294).
 - Which page turner model (for testing on real hardware)? Configurable key mapping needed for pedals sending other keys?

@@ -3923,6 +3923,14 @@
       }
     }
   },
+  "readinessBatteryLow": "Akku bei {percent} % – Ladegerät anschliessen",
+  "@readinessBatteryLow": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "readinessBackupNoFolder": "Automatische Sicherung: kein Ordner gewählt",
   "readinessBackupFailed": "Automatische Sicherung fehlgeschlagen",
   "sequenceGuessHint": "Aus den Teilen des Songs:",

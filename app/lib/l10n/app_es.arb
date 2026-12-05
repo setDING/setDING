@@ -1611,6 +1611,7 @@
   "readinessPageTurnerLastUsed": "Pasapáginas: usado por última vez {time}",
   "readinessPageTurnerNever": "Pasapáginas: aún no usado en este dispositivo",
   "readinessPageTurnerDetail": "Pasa: {mode} · pulsa aquí el pedal para probarlo",
+  "readinessBatteryLow": "Batería al {percent} %: conecta el cargador",
   "readinessBackupNoFolder": "Copia automática: ninguna carpeta elegida",
   "readinessBackupFailed": "La copia automática falló",
   "sequenceGuessHint": "Sugerida a partir de las partes de la canción:",

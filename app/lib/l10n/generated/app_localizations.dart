@@ -9786,6 +9786,12 @@ abstract class AppLocalizations {
   /// **'Blättern: {mode} · zum Testen hier aufs Pedal treten'**
   String readinessPageTurnerDetail(String mode);
 
+  /// No description provided for @readinessBatteryLow.
+  ///
+  /// In de, this message translates to:
+  /// **'Akku bei {percent} % – Ladegerät anschliessen'**
+  String readinessBatteryLow(int percent);
+
   /// No description provided for @readinessBackupNoFolder.
   ///
   /// In de, this message translates to:

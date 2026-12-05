@@ -272,6 +272,16 @@ Further rules:
   (#1426, ADR-0012): split at bar lines into rows of at most four bars,
   counted for *To do*, the magic wand and the song view banner. Schema 46
   counts the conversions of every song again.
+- 2026-12-05: Owner request (#1522): *Ready to play* warns about a **low
+  battery**: a line only when the device is at or below **25 %** and not on
+  the charger ("Battery at 18 % – connect the charger"); a battery that is
+  fine, one on the charger and a device without a battery get no line, not
+  even in the details. The threshold is higher than the 20 % at which live
+  mode turns red (ADR-0007), since the gig is still to come. Read through
+  `BatteryPlatform` (`batteryReadingProvider`: at once, every minute and
+  when the charger is connected or removed), independent of the device
+  setting that shows the level in live mode; a tap leads to *Screen & live
+  mode*.
 
 ## Open points
 

@@ -7,6 +7,7 @@ sidebar:
 
 import { Image } from 'astro:assets';
 import readiness from '../../../../../docs/screenshots/overview_readiness_de.png';
+import readinessBattery from '../../../../../docs/screenshots/overview_readiness_battery_de.png';
 import live from '../../../../../docs/screenshots/live_de.png';
 import pageTurner from '../../../../../docs/screenshots/settings_page_turner_de.png';
 import pageTurnerOffer from '../../../../../docs/screenshots/page_turner_offer_de.png';
@@ -196,6 +197,12 @@ alle Punkte:
   öffnen. Hast du dein Pedal [zugeordnet](/live/play/#mit-einem-fusspedal),
   zeigt die Zeile, ob es verbunden ist; unter Android und Windows steht ohne
   Zuordnung **Seitenwender nicht zugeordnet**.
+- **Akku** (nur bei tiefem Stand): Bei 25 % oder weniger ohne Ladegerät steht dort
+  **Akku bei 18 % – Ladegerät anschliessen**. Sobald das Gerät am Ladegerät hängt,
+  verschwindet die Zeile. Auf Geräten ohne Akku erscheint sie nie.
+
+  <Image src={readinessBattery} alt="Der Bühnencheck mit der orange markierten Zeile Akku bei 18 % – Ladegerät anschliessen" />
+
 - **Automatische Sicherung:** wann die letzte gemacht wurde oder warum sie
   fehlgeschlagen ist (nur wenn eingeschaltet).
 

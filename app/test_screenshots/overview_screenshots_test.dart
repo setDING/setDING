@@ -5,6 +5,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:setding/platform/device_battery.dart';
 import 'package:setding/data/database.dart';
 import 'package:setding/platform/input_devices.dart';
 import 'package:setding/ui/widgets/app_info.dart';
@@ -93,6 +94,47 @@ void main() {
       expect(find.byKey(const Key('overview-version')), findsOneWidget);
       expect(find.byKey(const Key('overview-whats-new')), findsOneWidget);
       await shot(tester, '${lang}_44_overview');
+      await app.dispose(tester);
+    });
+  }
+
+  // A low battery off the charger in the readiness tile (#1522).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('overview readiness battery $lang', (tester) async {
+      tester.view.physicalSize = const Size(420, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final app = await TestApp.create(
+        prefs: {
+          'language': lang,
+          'themeMode': dark ? 'dark' : 'light',
+          'instrument': 'guitar',
+          'userName': 'Ann',
+        },
+      );
+      app.battery.reading = const BatteryReading(level: 18, onCharger: false);
+      final now = DateTime.now();
+      await tester.runAsync(() async {
+        final ids = [
+          for (final title in ['Amazing Grace', 'Danny Boy', 'Swing Low'])
+            await app.songs.createSong(source: '{title: $title}\n[G]La'),
+        ];
+        final id = await app.sets.createSet(
+          name: 'Sommerfest',
+          venue: 'Bern',
+          gigDate: DateTime(now.year, now.month, now.day + 3),
+        );
+        await app.sets.addSongs(id, ids);
+      });
+      await tester.pumpWidget(
+        RepaintBoundary(key: UniqueKey(), child: app.build()),
+      );
+      await tester.pumpAndSettle();
+      final line = find.byKey(const ValueKey('overview-readiness-battery'));
+      await tester.ensureVisible(line);
+      await tester.pumpAndSettle();
+      expect(line, findsOneWidget);
+      await shot(tester, '${lang}_44e_overview_readiness_battery');
       await app.dispose(tester);
     });
   }
