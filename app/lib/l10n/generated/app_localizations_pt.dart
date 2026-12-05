@@ -5875,13 +5875,13 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get languageVersions => 'Versões noutros idiomas';
+  String get languageVersions => 'Versões';
 
   @override
-  String get linkLanguageVersion => 'Versões noutros idiomas …';
+  String get linkLanguageVersion => 'Versões …';
 
   @override
-  String get unlinkLanguageVersion => 'Remover das versões noutros idiomas';
+  String get unlinkLanguageVersion => 'Remover das versões';
 
   @override
   String get languageVersionPickerEmpty =>
@@ -5889,7 +5889,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String languageVersionsOf(String title) {
-    return 'Versões noutros idiomas de $title';
+    return 'Versões de $title';
   }
 
   @override
@@ -5908,7 +5908,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Ainda não há outras versões. Escolhe músicas da biblioteca.';
 
   @override
-  String get languageVersionsSaved => 'Versões noutros idiomas guardadas';
+  String get languageVersionsSaved => 'Versões guardadas';
 
   @override
   String languageVersionsNotAllowed(int count) {
@@ -5923,7 +5923,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get languageVersionUnlinked => 'Removida das versões noutros idiomas';
+  String get languageVersionUnlinked => 'Removida das versões';
 
   @override
   String otherLanguageVersionsTooltip(int count) {
@@ -5937,7 +5937,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get switchLanguageVersion => 'Mudar de versão de idioma …';
+  String get switchLanguageVersion => 'Mudar de versão …';
 
   @override
   String switchedLanguageVersion(String version) {
@@ -5963,7 +5963,36 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get switchLanguageVersionTitle => 'Mudar de versão de idioma';
+  String get switchLanguageVersionTitle => 'Mudar de versão';
+
+  @override
+  String get versionLabel => 'Etiqueta';
+
+  @override
+  String versionLabelOf(String title) {
+    return 'Etiqueta para $title';
+  }
+
+  @override
+  String get versionLabelField => 'Etiqueta (opcional)';
+
+  @override
+  String get versionLabelSet => 'Etiqueta …';
+
+  @override
+  String get versionThisSong => 'Esta música';
+
+  @override
+  String get versionLabelAcoustic => 'Acústica';
+
+  @override
+  String get versionLabelShort => 'Curta';
+
+  @override
+  String get versionLabelSimplified => 'Simplificada';
+
+  @override
+  String get versionLabelLive => 'Ao vivo';
 
   @override
   String adjustmentOfferOne(String version, String what) {

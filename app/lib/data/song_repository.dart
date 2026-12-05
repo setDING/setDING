@@ -127,6 +127,7 @@ class SongRepository {
         s.language,
         s.detectedLanguage,
         s.workId,
+        s.versionLabel,
         s.reviewState,
       ])
       ..where(_filter(query, tags))
@@ -156,6 +157,7 @@ class SongRepository {
             language: r.read(s.language) ?? r.read(s.detectedLanguage),
             languageByHand: r.read(s.language) != null,
             workId: r.read(s.workId),
+            versionLabel: r.read(s.versionLabel),
             reviewState: r.read(s.reviewState),
           ),
       ].sortedFor(sort),

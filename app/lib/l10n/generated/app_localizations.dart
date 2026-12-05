@@ -9144,19 +9144,19 @@ abstract class AppLocalizations {
   /// No description provided for @languageVersions.
   ///
   /// In de, this message translates to:
-  /// **'Sprachversionen'**
+  /// **'Versionen'**
   String get languageVersions;
 
   /// No description provided for @linkLanguageVersion.
   ///
   /// In de, this message translates to:
-  /// **'Sprachversionen …'**
+  /// **'Versionen …'**
   String get linkLanguageVersion;
 
   /// No description provided for @unlinkLanguageVersion.
   ///
   /// In de, this message translates to:
-  /// **'Aus den Sprachversionen lösen'**
+  /// **'Aus den Versionen lösen'**
   String get unlinkLanguageVersion;
 
   /// No description provided for @languageVersionPickerEmpty.
@@ -9168,7 +9168,7 @@ abstract class AppLocalizations {
   /// No description provided for @languageVersionsOf.
   ///
   /// In de, this message translates to:
-  /// **'Sprachversionen für {title}'**
+  /// **'Versionen von {title}'**
   String languageVersionsOf(String title);
 
   /// No description provided for @languageVersionsChosen.
@@ -9186,7 +9186,7 @@ abstract class AppLocalizations {
   /// No description provided for @languageVersionsSaved.
   ///
   /// In de, this message translates to:
-  /// **'Sprachversionen gespeichert'**
+  /// **'Versionen gespeichert'**
   String get languageVersionsSaved;
 
   /// No description provided for @languageVersionsNotAllowed.
@@ -9198,7 +9198,7 @@ abstract class AppLocalizations {
   /// No description provided for @languageVersionUnlinked.
   ///
   /// In de, this message translates to:
-  /// **'Aus den Sprachversionen gelöst'**
+  /// **'Aus den Versionen gelöst'**
   String get languageVersionUnlinked;
 
   /// No description provided for @otherLanguageVersionsTooltip.
@@ -9210,7 +9210,7 @@ abstract class AppLocalizations {
   /// No description provided for @switchLanguageVersion.
   ///
   /// In de, this message translates to:
-  /// **'Sprachversion wechseln …'**
+  /// **'Version wechseln …'**
   String get switchLanguageVersion;
 
   /// No description provided for @switchedLanguageVersion.
@@ -9244,8 +9244,62 @@ abstract class AppLocalizations {
   /// No description provided for @switchLanguageVersionTitle.
   ///
   /// In de, this message translates to:
-  /// **'Sprachversion wechseln'**
+  /// **'Version wechseln'**
   String get switchLanguageVersionTitle;
+
+  /// No description provided for @versionLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Bezeichnung'**
+  String get versionLabel;
+
+  /// No description provided for @versionLabelOf.
+  ///
+  /// In de, this message translates to:
+  /// **'Bezeichnung für {title}'**
+  String versionLabelOf(String title);
+
+  /// No description provided for @versionLabelField.
+  ///
+  /// In de, this message translates to:
+  /// **'Bezeichnung (optional)'**
+  String get versionLabelField;
+
+  /// No description provided for @versionLabelSet.
+  ///
+  /// In de, this message translates to:
+  /// **'Bezeichnung …'**
+  String get versionLabelSet;
+
+  /// No description provided for @versionThisSong.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieser Song'**
+  String get versionThisSong;
+
+  /// No description provided for @versionLabelAcoustic.
+  ///
+  /// In de, this message translates to:
+  /// **'Akustik'**
+  String get versionLabelAcoustic;
+
+  /// No description provided for @versionLabelShort.
+  ///
+  /// In de, this message translates to:
+  /// **'Kurz'**
+  String get versionLabelShort;
+
+  /// No description provided for @versionLabelSimplified.
+  ///
+  /// In de, this message translates to:
+  /// **'Vereinfacht'**
+  String get versionLabelSimplified;
+
+  /// No description provided for @versionLabelLive.
+  ///
+  /// In de, this message translates to:
+  /// **'Live'**
+  String get versionLabelLive;
 
   /// No description provided for @adjustmentOfferOne.
   ///

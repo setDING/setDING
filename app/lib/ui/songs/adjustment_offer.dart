@@ -81,7 +81,7 @@ class AdjustmentOfferBanner extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final versions = [song, for (final (v, _) in sources) v];
-    String name(SongEntry v) => languageVersionLabel(l10n, v, versions);
+    String name(SongEntry v) => versionName(l10n, v, versions);
     final message = sources.length == 1
         ? l10n.adjustmentOfferOne(
             name(sources.single.$1),

@@ -249,8 +249,9 @@ void main() {
     });
   }
 
-  // Language versions (ADR-0053, #806): the versions of a song below its
-  // header, and the two-pane picker of the versions (#851).
+  // Versions of a song (ADR-0053, #806; ADR-0077, #1511): the versions
+  // below its header, and the two-pane picker of the versions with their
+  // labels (#851).
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('language versions $lang', (tester) async {
       useTabletSize(tester);
@@ -295,24 +296,45 @@ void main() {
               '[E]Waiting at the station for the train that never comes,\n'
               'and all the people there are counting all the hours.',
         );
+        // Another version in the same language, named by a label
+        // (ADR-0077, #1511).
+        final acoustic = await app.songs.createSong(
+          source:
+              '{title: Morning Light (unplugged)}\n{artist: Ann Trainor}\n'
+              '{key: C}\n'
+              '[C]I walk along the river and you are always there with me,\n'
+              'when the wind is in the willows and the night is calling me.\n'
+              'You are my light, and all the stars will shine for you.',
+        );
+        await app.songs.setVersionLabel(
+          acoustic,
+          lang == 'de' ? 'Akustik' : 'Acoustic',
+        );
         await app.songs.linkLanguageVersions(en, de);
         await app.songs.linkLanguageVersions(en, ch);
+        await app.songs.linkLanguageVersions(en, acoustic);
       });
       await tester.pumpWidget(
         RepaintBoundary(key: UniqueKey(), child: app.build()),
       );
       await tester.pumpAndSettle();
       await openTab(tester, HomeTab.songs);
-      await tester.tap(find.textContaining('Morning Light'));
+      // The first of the two songs with this title, not the unplugged one.
+      await tester.tap(find.textContaining('Morning Light').first);
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('language-versions')), findsOneWidget);
+      expect(
+        find.byKey(const Key('language-version-self')),
+        findsNothing,
+        reason: 'the song view, not the picker',
+      );
       await shot(tester, '${lang}_40_language_versions');
 
       await tester.tap(find.byType(PopupMenuButton<String>));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('song-link-version')));
       await tester.pumpAndSettle();
-      // Two versions linked, a third one ticked (#851).
+      // Three versions linked, another one ticked (#851).
       await tester.tap(find.textContaining('Lumière du matin'));
       await tester.pumpAndSettle();
       await shot(tester, '${lang}_40b_language_version_picker');

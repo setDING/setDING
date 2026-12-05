@@ -47,7 +47,8 @@ Future<bool> confirm(
   return result ?? false;
 }
 
-/// Asks for a single line or multi-line text.
+/// Asks for a single line or multi-line text. [maxLength] limits it with a
+/// counter; [suggestions] are chips below the field that fill it in.
 Future<String?> askText(
   BuildContext context, {
   required String title,
@@ -56,6 +57,8 @@ Future<String?> askText(
   String? hint,
   bool multiline = false,
   bool allowEmpty = false,
+  int? maxLength,
+  List<String> suggestions = const [],
 }) {
   return showDialog<String>(
     context: context,
@@ -66,6 +69,8 @@ Future<String?> askText(
       hint: hint,
       multiline: multiline,
       allowEmpty: allowEmpty,
+      maxLength: maxLength,
+      suggestions: suggestions,
     ),
   );
 }
@@ -78,6 +83,8 @@ class _TextDialog extends StatefulWidget {
     this.hint,
     required this.multiline,
     required this.allowEmpty,
+    this.maxLength,
+    this.suggestions = const [],
   });
 
   final String title;
@@ -86,6 +93,8 @@ class _TextDialog extends StatefulWidget {
   final String? hint;
   final bool multiline;
   final bool allowEmpty;
+  final int? maxLength;
+  final List<String> suggestions;
 
   @override
   State<_TextDialog> createState() => _TextDialogState();
@@ -113,19 +122,44 @@ class _TextDialogState extends State<_TextDialog> {
       title: Text(widget.title),
       content: SizedBox(
         width: 420,
-        child: TextField(
-          controller: _controller,
-          autofocus: true,
-          minLines: widget.multiline ? 3 : 1,
-          maxLines: widget.multiline ? 8 : 1,
-          textInputAction: widget.multiline
-              ? TextInputAction.newline
-              : TextInputAction.done,
-          onSubmitted: widget.multiline ? null : (_) => _submit(),
-          decoration: InputDecoration(
-            labelText: widget.label,
-            hintText: widget.hint,
-          ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: _controller,
+              autofocus: true,
+              minLines: widget.multiline ? 3 : 1,
+              maxLines: widget.multiline ? 8 : 1,
+              maxLength: widget.maxLength,
+              textInputAction: widget.multiline
+                  ? TextInputAction.newline
+                  : TextInputAction.done,
+              onSubmitted: widget.multiline ? null : (_) => _submit(),
+              decoration: InputDecoration(
+                labelText: widget.label,
+                hintText: widget.hint,
+              ),
+            ),
+            if (widget.suggestions.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  for (final s in widget.suggestions)
+                    ActionChip(
+                      key: ValueKey('text-suggestion-$s'),
+                      label: Text(s),
+                      onPressed: () => _controller.value = TextEditingValue(
+                        text: s,
+                        selection: TextSelection.collapsed(offset: s.length),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ],
         ),
       ),
       actions: [

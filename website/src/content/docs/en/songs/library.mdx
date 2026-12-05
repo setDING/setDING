@@ -90,26 +90,42 @@ always wins and reaches the other devices with the next sync.
 
 <Image src={songLanguage} alt="The Language dialog of a song: Automatic: German, and the list of languages with a flag each, Swiss German chosen" />
 
-## Language versions
+## Versions
 
-Many songs exist in several languages: a translation, or a free adaptation in
-Swiss German. Link them, and every version shows the others below its header;
-a tap opens that version. The language of the app comes first.
+Many songs exist in several versions: in another language (a translation, or a
+free adaptation in Swiss German), or with other lyrics and chords, such as an
+acoustic, a short or a simplified version. Link them, and every version shows
+the others below its header; a tap opens that version. The language of the app
+comes first. All versions are equal; there is no original.
 
-<Image src={languageVersions} alt="A song with the chips English (selected), German and Swiss German below its header" />
+A version is named by its language. Where several versions share a language,
+their **label** tells them apart, for example *English* and *English ·
+Acoustic*; without a label the title of the song is shown.
 
-Whoever may edit the song opens **⋮ → Language versions …**. On the left are the
+<Image src={languageVersions} alt="A song with the chips English (selected), English · Acoustic, German and Swiss German below its header" />
+
+Whoever may edit the song opens **⋮ → Versions …**. On the left are the
 songs of the library with a search; songs with the same artist, key, tempo or
 sequence are listed first. Tap as many as you like: they move to the right under
 **Linked versions**, where the **×** removes them again. On a phone they stay in
-the list with a tick, and the linked versions are chips above it. **Save** applies everything at once, with **Undo**. A chosen song that
-already has language versions brings them along.
-**⋮ → Remove from the language versions** takes the open song itself out, also
-with **Undo**.
-In the song list, a translate icon marks
-songs with other language versions.
+the list with a tick, and the linked versions are chips above it.
 
-<Image src={languageVersionPicker} alt="The dialog Language versions of Morning Light: the other songs of the library with a search on the left, the linked versions with a remove button each on the right" />
+Below every linked version, and below the open song itself, is its label: a tap
+on **Label …** opens a field for a short free text (at most 40 characters) with
+suggestions such as *Acoustic*, *Short*, *Simplified* and *Live* and the labels
+the library already uses. On a phone, tap the chip of the version instead. An
+empty field removes the label.
+
+**Save** applies everything at once, with **Undo**. A chosen song that already
+has versions brings them along. **⋮ → Remove from the versions** takes the open
+song itself out, also with **Undo**; it keeps its label. In the song list, a
+translate icon marks songs with other versions.
+
+<Image src={languageVersionPicker} alt="The dialog Versions of Morning Light: the other songs of the library with a search on the left; on the right the song itself and the linked versions, each with its label (one is called Acoustic) and a remove button" />
+
+If you only need another key, sequence or tempo, the
+[band arrangement](/en/sets/key-and-sequence/) is enough; a version of its own
+is worth it when the lyrics or the chords differ.
 
 Every version stays a song of its own, with its own key, arrangements and
 personal adjustments. A song in the trash is not shown as a version; restored, it
@@ -239,7 +255,7 @@ goes into it:
   the file on.
 
 The language of each song and which songs are
-[language versions](#language-versions) of each other always come along: songs
+[versions](#versions) of each other always come along: songs
 that were linked are linked again when they are imported as new songs. Only the
 songs you selected are exported, not their other versions.
 

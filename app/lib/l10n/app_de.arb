@@ -3569,11 +3569,11 @@
       }
     }
   },
-  "languageVersions": "Sprachversionen",
-  "linkLanguageVersion": "Sprachversionen …",
-  "unlinkLanguageVersion": "Aus den Sprachversionen lösen",
+  "languageVersions": "Versionen",
+  "linkLanguageVersion": "Versionen …",
+  "unlinkLanguageVersion": "Aus den Versionen lösen",
   "languageVersionPickerEmpty": "Keine weiteren Songs, die du verknüpfen darfst",
-  "languageVersionsOf": "Sprachversionen für {title}",
+  "languageVersionsOf": "Versionen von {title}",
   "@languageVersionsOf": {
     "placeholders": {
       "title": {
@@ -3590,7 +3590,7 @@
     }
   },
   "languageVersionsChosenEmpty": "Noch keine anderen Versionen. Wähle Songs aus der Bibliothek.",
-  "languageVersionsSaved": "Sprachversionen gespeichert",
+  "languageVersionsSaved": "Versionen gespeichert",
   "languageVersionsNotAllowed": "{count, plural, =1{Ein Song wurde nicht verknüpft: Du darfst seine anderen Versionen nicht ändern.} other{{count} Songs wurden nicht verknüpft: Du darfst ihre anderen Versionen nicht ändern.}}",
   "@languageVersionsNotAllowed": {
     "placeholders": {
@@ -3599,7 +3599,7 @@
       }
     }
   },
-  "languageVersionUnlinked": "Aus den Sprachversionen gelöst",
+  "languageVersionUnlinked": "Aus den Versionen gelöst",
   "otherLanguageVersionsTooltip": "{count, plural, =1{Eine weitere Sprachversion} other{{count} weitere Sprachversionen}}",
   "@otherLanguageVersionsTooltip": {
     "placeholders": {
@@ -3608,7 +3608,7 @@
       }
     }
   },
-  "switchLanguageVersion": "Sprachversion wechseln …",
+  "switchLanguageVersion": "Version wechseln …",
   "switchedLanguageVersion": "Gewechselt zu: {version}",
   "@switchedLanguageVersion": {
     "placeholders": {
@@ -3643,7 +3643,23 @@
       }
     }
   },
-  "switchLanguageVersionTitle": "Sprachversion wechseln",
+  "switchLanguageVersionTitle": "Version wechseln",
+  "versionLabel": "Bezeichnung",
+  "versionLabelOf": "Bezeichnung für {title}",
+  "@versionLabelOf": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "versionLabelField": "Bezeichnung (optional)",
+  "versionLabelSet": "Bezeichnung …",
+  "versionThisSong": "Dieser Song",
+  "versionLabelAcoustic": "Akustik",
+  "versionLabelShort": "Kurz",
+  "versionLabelSimplified": "Vereinfacht",
+  "versionLabelLive": "Live",
   "adjustmentOfferOne": "Deine Anpassungen in «{version}»: {what}. Für diese Version übernehmen?",
   "@adjustmentOfferOne": {
     "placeholders": {

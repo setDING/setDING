@@ -174,7 +174,8 @@ the others are checked in review.
   nothing (installing an update, signing out) pass `destructive: false`.
 - An own dialog that confirms a destructive action uses
   **`destructiveButtonStyle(context)`** for its confirming button.
-- **Text input** with `askText()`. Dialogs are at most about 420 wide for a form.
+- **Text input** with `askText()`; `maxLength` limits it with a counter and
+  `suggestions` offers chips that fill the field (the label of a song version). Dialogs are at most about 420 wide for a form.
 - **Deleting:**
   - one's own or the library's songs, sets, annotations and keyboard programs go to
     the trash or can be restored: confirm (if more than one tap away from undoing),
@@ -219,7 +220,7 @@ the others are checked in review.
   JSON `extra` (`songExtra`, `editorExtra`, `signInExtra`); the screen also works
   without it.
 - Only **full-screen dialogs** that return a value (the song picker, the
-  language version picker, marking a screenshot, an image attachment) keep a
+  versions picker, marking a screenshot, an image attachment) keep a
   `MaterialPageRoute(fullscreenDialog: true)`. `ui_rules_test.dart` fails on any
   other page route.
 - A screen that can lose unsaved changes asks through its `PopScope` and the
