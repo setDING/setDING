@@ -30,6 +30,7 @@ import '../widgets/menu_action.dart';
 
 import 'song_list.dart';
 import 'tag_manager.dart';
+import 'tag_selection.dart';
 import '../routes.dart';
 
 /// Songs of the list in the order [sort], with the hits of the search that
@@ -268,6 +269,20 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
                       if (mounted) setState(() => _selected = null);
                     },
                   ),
+                  if (library.canCreateSongs)
+                    IconButton(
+                      key: const Key('songs-tag-selected'),
+                      tooltip: l10n.tagSelected,
+                      icon: const Icon(Icons.sell_outlined),
+                      onPressed: () async {
+                        final done = await tagSelectedSongs(context, ref, [
+                          for (final s
+                              in _shown?.songs ?? const <SongListEntry>[])
+                            if (selected.contains(s.id)) s,
+                        ]);
+                        if (done && mounted) setState(() => _selected = null);
+                      },
+                    ),
                   IconButton(
                     key: const Key('songs-export-selected'),
                     tooltip: l10n.exportSong,

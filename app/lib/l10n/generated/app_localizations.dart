@@ -388,6 +388,36 @@ abstract class AppLocalizations {
   /// **'Tag hinzufügen'**
   String get addTag;
 
+  /// No description provided for @tagSelected.
+  ///
+  /// In de, this message translates to:
+  /// **'Tags der Auswahl'**
+  String get tagSelected;
+
+  /// No description provided for @tagSelectedAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinzufügen'**
+  String get tagSelectedAdd;
+
+  /// No description provided for @tagSelectedRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Entfernen'**
+  String get tagSelectedRemove;
+
+  /// No description provided for @tagSelectedRemoveHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Tippe die Tags an, die aus den ausgewählten Songs entfernt werden.'**
+  String get tagSelectedRemoveHint;
+
+  /// No description provided for @tagsNotEditable.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Song darfst du nicht bearbeiten} other{{count} Songs darfst du nicht bearbeiten}}'**
+  String tagsNotEditable(int count);
+
   /// No description provided for @manageTags.
   ///
   /// In de, this message translates to:

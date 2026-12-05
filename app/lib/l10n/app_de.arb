@@ -116,6 +116,18 @@
   "tagsFilter": "Tags",
   "filterByTags": "Nach Tags filtern",
   "addTag": "Tag hinzufügen",
+  "tagSelected": "Tags der Auswahl",
+  "tagSelectedAdd": "Hinzufügen",
+  "tagSelectedRemove": "Entfernen",
+  "tagSelectedRemoveHint": "Tippe die Tags an, die aus den ausgewählten Songs entfernt werden.",
+  "tagsNotEditable": "{count, plural, =1{1 Song darfst du nicht bearbeiten} other{{count} Songs darfst du nicht bearbeiten}}",
+  "@tagsNotEditable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "manageTags": "Tags verwalten …",
   "manageTagsTitle": "Tags verwalten",
   "renameTag": "Tag umbenennen",
