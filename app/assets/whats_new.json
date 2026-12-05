@@ -1,4 +1,18 @@
 {
+  "0.26.0": {
+    "de": [
+      "Songs können jetzt weitere Versionen haben, etwa akustisch, kurz oder vereinfacht: Verknüpfe sie unter «Versionen …», gib ihnen eine Bezeichnung oder lege mit «Version erstellen …» direkt eine neue an.",
+      "Geige ist als Instrument dabei, mit Griffbildern ohne Bünde; auf Wunsch stehen die Töne jedes Akkords unter seinem Namen.",
+      "Der Live-Modus zeigt auf Wunsch Uhrzeit, Spielzeit und Akkustand, und «Bereit zum Spielen» warnt vor einem fast leeren Akku.",
+      "Die Einstellungen haben eine Suche, und die Leiste des Live-Modus beschriftet auf breiten Bildschirmen ihre Knöpfe."
+    ],
+    "en": [
+      "Songs can now have other versions, such as acoustic, short or simplified: link them under “Versions …”, give them a label, or create a new one right away with “Create version …”.",
+      "The violin is a new instrument, with chord diagrams on a fingerboard without frets; if you like, the tones of every chord are written below its name.",
+      "Live mode can show the time of day, the playing time and the battery level, and “Ready to play” warns about a low battery.",
+      "The settings have a search, and the live control bar labels its buttons on wide screens."
+    ]
+  },
   "0.25.1": {
     "de": [
       "Das Löschen des eigenen Kontos scheitert nicht mehr, wenn in derselben Organisation schon ein Konto gelöscht wurde."
