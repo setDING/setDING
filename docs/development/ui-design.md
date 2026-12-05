@@ -65,6 +65,12 @@ the others are checked in review.
   grid) choose their columns with `BreakpointBuilder`. The settings are the
   exception: their content uses the full width of its pane and, from 1040, flows its
   sections into two columns (ADR-0050).
+- **People in two columns:** short tiles of the same kind (the people of an
+  organization, the members of a band, people without an account) go into
+  **`TileColumns`** (`widgets/tile_columns.dart`, #1568): two columns where each
+  gets at least 300, one otherwise, filled down the first column first. People are
+  ordered by role, the highest first, and the role is a `RoleTag` at the end of the
+  row, only above *Member*; the full name is the subtitle.
 - Leave room under the last item for a floating action button (`bottom: 88`).
 - **System bars:** the app draws edge to edge, under the Android navigation bar,
   which takes the taps (three-button navigation is 48 high). Content that runs to
@@ -95,6 +101,18 @@ the others are checked in review.
   `SectionHeader.insetPadding` (inside a dialog or another indented container).
 - Optional `icon` before the label (e.g. the scope of a settings group) and
   `trailing` widget after it (a small action such as *Refresh*).
+- **Long management screens** (an organization, a band; #1568): every section
+  after the first starts with a full-width divider (`SectionHeader(divider:
+  true)`) and says how many entries it has (`count`: *Bands (3)*).
+- **The action of a section sits in its header**, not in a row at the end of the
+  list, where it looks like one more entry: `trailing: SectionAction(…)`
+  (`widgets/section_action.dart`), a compact button with icon and a short label
+  (*New band*, *Invite*, *New person*). What it does goes into its `tooltip` and,
+  where it opens a dialog, into that dialog, not under the label. A header with
+  two actions sets `iconOnlyWhenNarrow`, so phones show the icons with the label
+  as tooltip. A help button (`DocsHelpButton`) is always the **last** widget of
+  a header, at the far right, after the actions. The trash of a section (*Deleted bands*) stays the last entry of
+  its list, as a dense row in `onSurfaceVariant`.
 - Settings categories use `SettingsSection` (ADR-0050), which is built on
   `SectionHeader`.
 - A header that needs its own layout (e.g. collapsible) uses

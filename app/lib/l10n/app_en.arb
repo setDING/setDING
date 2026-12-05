@@ -1176,7 +1176,9 @@
   "copyToLibrary": "Copy to song library",
   "copyToLibraryNoTarget": "There is no other song library you may copy to.",
   "copyToLibraryTitle": "Copy to which song library?",
-  "inviteCreate": "Invite people",
+  "inviteShort": "Invite",
+  "contactNewShort": "New person",
+  "invitesOpen": "Open invite links ({count})",
   "inviteCreateHint": "Creates a link that is valid for 7 days. Whoever opens it joins the organization as a member, but no band yet. Then add them to a band; under People you can change their role.",
   "inviteLinkTitle": "Invitation link",
   "inviteLinkHint": "Share the link, e.g. in a group chat, or let people scan the QR code. Valid until {date}. You can show it again from the list of links.",
@@ -1189,7 +1191,6 @@
   },
   "inviteCopy": "Copy link",
   "inviteCopied": "Link copied",
-  "invitesTitle": "Invitation links",
   "inviteDates": "Created {created}, valid until {expires}",
   "@inviteDates": {
     "placeholders": {

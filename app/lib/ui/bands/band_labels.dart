@@ -1,3 +1,5 @@
+import 'package:material_ui/material_ui.dart';
+
 import '../../data/band_role.dart';
 import '../../data/band_view.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -28,3 +30,29 @@ String bandRoleLabel(AppLocalizations l10n, BandView band) => band.substitute
     : band.role == null
     ? l10n.bandRoleOrgAdmin
     : roleLabel(l10n, band.role!);
+
+/// The role of a person at the end of their row (#1568): a small tag, shown
+/// only for a role above *Member*, so the people with more rights stand out.
+class RoleTag extends StatelessWidget {
+  const RoleTag(this.label, {super.key});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        label,
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: theme.colorScheme.onSecondaryContainer,
+        ),
+      ),
+    );
+  }
+}

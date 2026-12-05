@@ -18,7 +18,9 @@ import '../sets/contact_dialog.dart';
 import '../sets/notify_lineup.dart' show lineupMailUri;
 import '../widgets/dialogs.dart';
 import '../widgets/menu_action.dart';
+import '../widgets/section_action.dart';
 import '../widgets/section_header.dart';
+import '../widgets/tile_columns.dart';
 import 'bands_screen.dart';
 
 /// Who may create and edit the contacts of [org] and see their mail
@@ -61,52 +63,71 @@ class ContactsSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(l10n.lineupPeopleWithoutAccount),
-        for (final c in sorted)
-          ListTile(
-            key: ValueKey('contact-${c.id}'),
-            leading: const Icon(Icons.person_off_outlined),
-            title: Text(personLabel(c.person, format)),
-            subtitle: c.email == null ? null : Text(c.email!),
-            onTap: () => _edit(context, ref, c),
-            trailing: PopupMenuButton<String>(
-              key: ValueKey('contact-menu-${c.id}'),
-              onSelected: (value) => switch (value) {
-                'edit' => _edit(context, ref, c),
-                'invite' => _invite(context, ref, c),
-                'delete' => _delete(context, ref, c, format),
-                _ => null,
-              },
-              itemBuilder: (_) => [
-                MenuAction(
-                  value: 'edit',
-                  icon: Icons.edit_outlined,
-                  label: l10n.edit,
-                ),
-                if (invite)
-                  MenuAction(
-                    value: 'invite',
-                    icon: Icons.forward_to_inbox_outlined,
-                    label: l10n.contactInvite,
-                  ),
-                if (org.isAdmin) ...[
-                  const PopupMenuDivider(),
-                  MenuAction(
-                    value: 'delete',
-                    icon: Icons.delete_outline,
-                    label: l10n.delete,
-                    destructive: true,
-                  ),
-                ],
-              ],
+        SectionHeader(
+          l10n.lineupPeopleWithoutAccount,
+          count: sorted.isEmpty ? null : sorted.length,
+          divider: true,
+          trailing: SectionAction(
+            key: const Key('contact-new'),
+            icon: Icons.person_add_alt_outlined,
+            label: l10n.contactNewShort,
+            tooltip: l10n.contactsHint,
+            onPressed: () => _create(context, ref),
+          ),
+        ),
+        // What they are, while there is none to show it.
+        if (sorted.isEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: Text(
+              l10n.contactsHint,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
-        ListTile(
-          key: const Key('contact-new'),
-          leading: const Icon(Icons.person_add_alt_outlined),
-          title: Text(l10n.lineupNewContact),
-          subtitle: Text(l10n.contactsHint),
-          onTap: () => _create(context, ref),
+        TileColumns(
+          children: [
+            for (final c in sorted)
+              ListTile(
+                key: ValueKey('contact-${c.id}'),
+                leading: const Icon(Icons.person_off_outlined),
+                title: Text(personLabel(c.person, format)),
+                subtitle: c.email == null ? null : Text(c.email!),
+                onTap: () => _edit(context, ref, c),
+                trailing: PopupMenuButton<String>(
+                  key: ValueKey('contact-menu-${c.id}'),
+                  onSelected: (value) => switch (value) {
+                    'edit' => _edit(context, ref, c),
+                    'invite' => _invite(context, ref, c),
+                    'delete' => _delete(context, ref, c, format),
+                    _ => null,
+                  },
+                  itemBuilder: (_) => [
+                    MenuAction(
+                      value: 'edit',
+                      icon: Icons.edit_outlined,
+                      label: l10n.edit,
+                    ),
+                    if (invite)
+                      MenuAction(
+                        value: 'invite',
+                        icon: Icons.forward_to_inbox_outlined,
+                        label: l10n.contactInvite,
+                      ),
+                    if (org.isAdmin) ...[
+                      const PopupMenuDivider(),
+                      MenuAction(
+                        value: 'delete',
+                        icon: Icons.delete_outline,
+                        label: l10n.delete,
+                        destructive: true,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+          ],
         ),
       ],
     );

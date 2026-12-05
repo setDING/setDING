@@ -2771,7 +2771,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get copyToLibraryTitle => 'In welche Songbibliothek kopieren?';
 
   @override
-  String get inviteCreate => 'Personen einladen';
+  String get inviteShort => 'Einladen';
+
+  @override
+  String get contactNewShort => 'Neue Person';
+
+  @override
+  String invitesOpen(int count) {
+    return 'Offene Einladungslinks ($count)';
+  }
 
   @override
   String get inviteCreateHint =>
@@ -2790,9 +2798,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get inviteCopied => 'Link kopiert';
-
-  @override
-  String get invitesTitle => 'Einladungslinks';
 
   @override
   String inviteDates(String created, String expires) {

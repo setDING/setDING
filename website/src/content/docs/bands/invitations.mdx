@@ -7,7 +7,6 @@ sidebar:
 
 import { Image } from 'astro:assets';
 import invite from '../../../../../docs/screenshots/invite_de.png';
-import inviteHint from '../../../../../docs/screenshots/invite_hint_de.png';
 import inviteBandHint from '../../../../../docs/screenshots/invite_band_hint_de.png';
 import joinScan from '../../../../../docs/screenshots/join_scan_de.png';
 
@@ -19,30 +18,29 @@ Mail oder QR-Code.
 Es gibt zwei Arten von Einladungen:
 
 - **In die Organisation:** Admins der Organisation öffnen die Organisation und
-  tippen auf **Personen einladen**. Wer den Link öffnet, kommt mit der Rolle
+  tippen im Kopf von **Personen** auf **Einladen**. Wer den Link öffnet, kommt mit der Rolle
   **Mitglied** in die Organisation, aber noch in keine Band: Ein Admin nimmt die
   Person danach in eine Band auf (**Mitglied hinzufügen**) und kann unter **Personen**
   ihre [Rolle](/bands/roles/) ändern, z. B. zu **Songpflege** oder **Admin**.
 - **Direkt in eine Band:** Die **Leitung** der Band und die Admins öffnen die Band
-  und tippen dort auf **Personen einladen**. Wer den Link öffnet, kommt mit der
+  und tippen dort im Kopf von **Mitglieder** auf **Einladen**. Wer den Link öffnet, kommt mit der
   Rolle **Mitglied** in die Organisation und in diese Band. Unter **Mitglieder**
   ändert die Leitung danach die Rolle in der Band, z. B. zu **Setplanung** oder
   **Leitung**.
 
-<Image src={inviteBandHint} alt="«Personen einladen» in der Band mit dem Hinweis, dass die Person als Mitglied in die Organisation und die Band kommt" />
-
-<Image src={inviteHint} alt="«Personen einladen» in der Organisation mit dem Hinweis, dass die Person als Mitglied, aber noch in keine Band kommt" />
-
-setDING zeigt den **Einladungslink** und einen QR-Code. Teile den Link mit **Link
+setDING zeigt den **Einladungslink** und einen QR-Code, darunter steht, wohin der
+Link führt und welche Rolle er gibt. Teile den Link mit **Link
 kopieren** oder lass den QR-Code scannen. Der Link gilt **7 Tage**; mehrere Leute
 können denselben Link verwenden.
 
-<Image src={invite} alt="Der Einladungslink mit QR-Code, «Link kopieren» und der Gültigkeit" />
+<Image src={invite} alt="Der Einladungslink der Organisation mit QR-Code, der Gültigkeit, dem Hinweis, dass die Person als Mitglied, aber noch in keine Band kommt, und «Link kopieren»" />
+
+<Image src={inviteBandHint} alt="Der Einladungslink einer Band mit QR-Code und dem Hinweis, dass die Person als Mitglied in die Organisation und in diese Band kommt" />
 
 ## Einladungen verwalten
 
-Unter **Einladungslinks** siehst du die gültigen Links der Organisation bzw. der
-Band: in welche Band sie führen (oder **Nur Organisation**), wie lange sie gelten
+**Offene Einladungslinks** unter den Personen bzw. Mitgliedern klappt die gültigen
+Links der Organisation bzw. der Band auf: in welche Band sie führen (oder **Nur Organisation**), wie lange sie gelten
 und wer damit beigetreten ist. Tippe auf einen Link oder auf das QR-Code-Symbol, um
 ihn mit QR-Code **wieder anzuzeigen**. **Widerrufen** macht einen Link sofort
 ungültig; wer schon beigetreten ist, bleibt Mitglied. Widerrufene und abgelaufene

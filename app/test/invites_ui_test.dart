@@ -39,15 +39,14 @@ void main() {
       _ann,
       const OrganizationScreen(organizationId: 'o1'),
     );
-    // The hint says the person joins as a member but no band yet (#893).
-    expect(
-      find.textContaining(
-        'joins the organization as a member, but no band yet',
-      ),
-      findsOneWidget,
-    );
     await tester.tap(find.byKey(const Key('invite-create')));
     await tester.pumpAndSettle();
+    // The hint says the person joins as a member but no band yet (#893);
+    // it is in the dialog of the link since #1568.
+    expect(
+      tester.widget<Text>(find.byKey(const Key('invite-hint'))).data,
+      contains('joins the organization as a member, but no band yet'),
+    );
 
     final invite = app.backend.invites.single;
     expect(find.byType(QrImageView), findsOneWidget);
@@ -58,7 +57,10 @@ void main() {
     await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Invitation links'), findsOneWidget);
+    // The open links are collapsed below the people (#1568).
+    await tester.ensureVisible(find.byKey(const Key('invites-open')));
+    await tester.tap(find.text('Open invite links (1)'));
+    await tester.pumpAndSettle();
     expect(find.textContaining('Nobody joined yet'), findsOneWidget);
     // The list grew with the storage line (ADR-0070): scroll to it.
     await tester.ensureVisible(find.text('Revoke'));
@@ -70,7 +72,7 @@ void main() {
     expect(invite.revoked, isTrue);
     // Revoked links are not listed (issue #579).
     expect(find.byKey(Key('invite-${invite.id}')), findsNothing);
-    expect(find.text('Invitation links'), findsNothing);
+    expect(find.byKey(const Key('invites-open')), findsNothing);
     await app.dispose(tester);
   });
 
@@ -92,6 +94,13 @@ void main() {
     await tester.pumpWidget(
       app.build(home: const OrganizationScreen(organizationId: 'o1')),
     );
+    await tester.pumpAndSettle();
+
+    // The open links are collapsed below the people (#1568).
+    expect(find.text('Open invite links (3)'), findsOneWidget);
+    expect(find.byKey(Key('invite-${bandLink.id}')), findsNothing);
+    await tester.ensureVisible(find.byKey(const Key('invites-open')));
+    await tester.tap(find.text('Open invite links (3)'));
     await tester.pumpAndSettle();
 
     expect(find.byKey(Key('invite-${expired.id}')), findsNothing);

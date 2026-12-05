@@ -8,7 +8,7 @@ import '../../sync/auth_providers.dart';
 import '../../sync/sync_backend.dart';
 import '../widgets/dialogs.dart';
 import 'bands_screen.dart';
-import '../widgets/section_header.dart';
+import '../widgets/section_action.dart';
 
 /// Invitation links of an organization (organization admins), or of one
 /// of its bands (band leaders, ADR-0023).
@@ -19,10 +19,72 @@ final invitesProvider = FutureProvider.autoDispose
           .fetchInvites(key.org, bandId: key.band),
     );
 
-/// "Invite people" and the list of links of an organization (ADR-0005,
-/// ADR-0017): links are valid for 7 days, can be used several times and be
-/// revoked; admins see the valid ones with their band and who joined, and
-/// can show a link again (issue #579).
+/// Creates an invitation link into the organization, or into [bandId], and
+/// shows it with what it does (ADR-0005, ADR-0017).
+Future<void> createInvite(
+  BuildContext context,
+  WidgetRef ref, {
+  required String organizationId,
+  String? bandId,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  CreatedInvite? invite;
+  final ok = await runBandAction(
+    context,
+    () async => invite = await ref
+        .read(syncBackendProvider)
+        .createInvite(organizationId, bandId: bandId),
+  );
+  ref.invalidate(invitesProvider((org: organizationId, band: bandId)));
+  if (!ok || !context.mounted) return;
+  await showDialog<void>(
+    context: context,
+    builder: (_) => InviteLinkDialog(
+      invite: invite!,
+      hint: bandId == null ? l10n.inviteCreateHint : l10n.inviteBandHint,
+    ),
+  );
+}
+
+/// *Invite* in the header of the people of an organization or the members
+/// of a band (#1568): creates a link, see [createInvite].
+class InviteAction extends ConsumerWidget {
+  const InviteAction({
+    super.key,
+    required this.organizationId,
+    this.bandId,
+    this.iconOnlyWhenNarrow = false,
+  });
+
+  final String organizationId;
+  final String? bandId;
+  final bool iconOnlyWhenNarrow;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return SectionAction(
+      key: const Key('invite-create'),
+      // A link, unlike adding someone of the organization (#1465).
+      icon: Icons.add_link,
+      label: l10n.inviteShort,
+      tooltip: bandId == null ? l10n.inviteCreateHint : l10n.inviteBandHint,
+      iconOnlyWhenNarrow: iconOnlyWhenNarrow,
+      onPressed: () => createInvite(
+        context,
+        ref,
+        organizationId: organizationId,
+        bandId: bandId,
+      ),
+    );
+  }
+}
+
+/// The open invitation links of an organization or a band (ADR-0005,
+/// ADR-0017), collapsed below its people: links are valid for 7 days, can be
+/// used several times and be revoked; admins see the valid ones with their
+/// band and who joined, and can show a link again (issue #579). Nothing
+/// while there is no link.
 class InvitesSection extends ConsumerWidget {
   const InvitesSection({super.key, required this.organizationId, this.bandId});
 
@@ -32,22 +94,6 @@ class InvitesSection extends ConsumerWidget {
   final String? bandId;
 
   ({String org, String? band}) get _key => (org: organizationId, band: bandId);
-
-  Future<void> _create(BuildContext context, WidgetRef ref) async {
-    CreatedInvite? invite;
-    final ok = await runBandAction(
-      context,
-      () async => invite = await ref
-          .read(syncBackendProvider)
-          .createInvite(organizationId, bandId: bandId),
-    );
-    ref.invalidate(invitesProvider(_key));
-    if (!ok || !context.mounted) return;
-    await showDialog<void>(
-      context: context,
-      builder: (_) => InviteLinkDialog(invite: invite!),
-    );
-  }
 
   /// Shows a valid link again, with its QR code (issue #579).
   Future<void> _show(BuildContext context, WidgetRef ref, String id) async {
@@ -76,20 +122,14 @@ class InvitesSection extends ConsumerWidget {
     final invites = ref.watch(invitesProvider(_key)).value ?? const [];
     final date = MaterialLocalizations.of(context).formatMediumDate;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    if (invites.isEmpty) return const SizedBox.shrink();
+    return ExpansionTile(
+      key: const Key('invites-open'),
+      leading: const Icon(Icons.link),
+      title: Text(l10n.invitesOpen(invites.length)),
+      shape: const Border(),
+      collapsedShape: const Border(),
       children: [
-        ListTile(
-          key: const Key('invite-create'),
-          // A link, unlike adding someone of the organization (#1465).
-          leading: const Icon(Icons.add_link),
-          title: Text(l10n.inviteCreate),
-          subtitle: Text(
-            bandId == null ? l10n.inviteCreateHint : l10n.inviteBandHint,
-          ),
-          onTap: () => _create(context, ref),
-        ),
-        if (invites.isNotEmpty) SectionHeader(l10n.invitesTitle),
         for (final i in invites) _inviteTile(context, ref, i, l10n, date),
       ],
     );
@@ -157,9 +197,12 @@ class InvitesSection extends ConsumerWidget {
 /// Shows a link as text to copy and as a QR code for joining in person at a
 /// rehearsal.
 class InviteLinkDialog extends StatelessWidget {
-  const InviteLinkDialog({super.key, required this.invite});
+  const InviteLinkDialog({super.key, required this.invite, this.hint});
 
   final CreatedInvite invite;
+
+  /// What the link does for whoever opens it, below the link.
+  final String? hint;
 
   @override
   Widget build(BuildContext context) {
@@ -187,6 +230,14 @@ class InviteLinkDialog extends StatelessWidget {
               SelectableText(invite.url, key: const Key('invite-url')),
               const SizedBox(height: 12),
               Text(l10n.inviteLinkHint(date)),
+              if (hint case final hint?) ...[
+                const SizedBox(height: 12),
+                Text(
+                  hint,
+                  key: const Key('invite-hint'),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
             ],
           ),
         ),
