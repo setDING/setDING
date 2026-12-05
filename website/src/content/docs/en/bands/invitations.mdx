@@ -7,7 +7,6 @@ sidebar:
 
 import { Image } from 'astro:assets';
 import invite from '../../../../../../docs/screenshots/invite.png';
-import inviteHint from '../../../../../../docs/screenshots/invite_hint.png';
 import inviteBandHint from '../../../../../../docs/screenshots/invite_band_hint.png';
 import joinScan from '../../../../../../docs/screenshots/join_scan.png';
 
@@ -19,28 +18,28 @@ QR code.
 There are two kinds of invitations:
 
 - **Into the organization:** admins of the organization open the organization and
-  tap **Invite people**. Whoever opens the link joins the organization with the
+  tap **Invite** in the header of **People**. Whoever opens the link joins the organization with the
   role **Member**, but no band yet: an admin then adds them to a band (**Add
   member**) and can change their [role](/en/bands/roles/) under **People**, for
   example to **Librarian** or **Admin**.
 - **Straight into a band:** the band's **Leader** and the admins open the band and
-  tap **Invite people** there. Whoever opens the link joins the organization and
+  tap **Invite** in the header of **Members** there. Whoever opens the link joins the organization and
   this band with the role **Member**. Under **Members** the leader can then change
   their role in the band, for example to **Set planner** or **Leader**.
 
-<Image src={inviteBandHint} alt="“Invite people” in the band with the hint that the person joins the organization and the band as a member" />
-
-<Image src={inviteHint} alt="“Invite people” in the organization with the hint that the person joins as a member, but no band yet" />
-
-setDING shows the **Invitation link** and a QR code. Share the link with **Copy
+setDING shows the **Invitation link** and a QR code, and below them where the link
+leads and which role it gives. Share the link with **Copy
 link** or let people scan the QR code. The link is valid for **7 days**; several
 people can use the same link.
 
-<Image src={invite} alt="The invitation link with QR code, “Copy link” and its validity" />
+<Image src={invite} alt="The invitation link of the organization with QR code, its validity, the hint that the person joins as a member but no band yet, and “Copy link”" />
+
+<Image src={inviteBandHint} alt="The invitation link of a band with QR code and the hint that the person joins the organization and this band as a member" />
 
 ## Manage invitations
 
-**Invitation links** lists the valid links of the organization or the band: which
+**Open invite links** below the people or the members unfolds the valid links of
+the organization or the band: which
 band they lead into (or **Organization only**), how long they are valid and who
 joined with them. Tap a link or its QR code icon to **show it again** with its QR
 code. **Revoke** stops a link at once; people who already joined stay members.

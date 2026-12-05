@@ -12,7 +12,12 @@ class SectionHeader extends StatelessWidget {
     this.trailing,
     this.padding = listPadding,
     this.color,
+    this.count,
+    this.divider = false,
   });
+
+  /// Padding below a [divider]: the divider already sets the section apart.
+  static const dividedPadding = EdgeInsetsDirectional.fromSTEB(16, 4, 16, 4);
 
   /// Padding in a full-width list: aligned with the text of a [ListTile].
   static const listPadding = EdgeInsetsDirectional.fromSTEB(16, 16, 16, 4);
@@ -34,6 +39,14 @@ class SectionHeader extends StatelessWidget {
   /// carries a meaning of its own: the error colour of the danger zone.
   final Color? color;
 
+  /// The number of entries of the section, shown after the label:
+  /// *Bands (3)*.
+  final int? count;
+
+  /// A full-width divider above the header, for the sections of a long
+  /// management screen (#1568). The first section of a screen has none.
+  final bool divider;
+
   /// The text style of a section header, for headers that need their own
   /// layout (e.g. a collapsible one).
   static TextStyle? style(BuildContext context) {
@@ -51,21 +64,35 @@ class SectionHeader extends StatelessWidget {
         : SectionHeader.style(context)?.copyWith(color: color);
     final icon = this.icon;
     final trailing = this.trailing;
-    return Semantics(
+    final count = this.count;
+    final header = Semantics(
       header: true,
       child: Padding(
-        padding: padding,
+        padding: divider && padding == listPadding ? dividedPadding : padding,
         child: Row(
           children: [
             if (icon != null) ...[
               Icon(icon, size: 18, color: style?.color),
               const SizedBox(width: 8),
             ],
-            Expanded(child: Text(label, style: style)),
+            Expanded(
+              child: Text(
+                count == null ? label : '$label ($count)',
+                style: style,
+              ),
+            ),
             ?trailing,
           ],
         ),
       ),
+    );
+    if (!divider) return header;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Divider(key: Key('section-divider'), height: 16),
+        header,
+      ],
     );
   }
 }

@@ -4708,11 +4708,23 @@ abstract class AppLocalizations {
   /// **'In welche Songbibliothek kopieren?'**
   String get copyToLibraryTitle;
 
-  /// No description provided for @inviteCreate.
+  /// No description provided for @inviteShort.
   ///
   /// In de, this message translates to:
-  /// **'Personen einladen'**
-  String get inviteCreate;
+  /// **'Einladen'**
+  String get inviteShort;
+
+  /// No description provided for @contactNewShort.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Person'**
+  String get contactNewShort;
+
+  /// No description provided for @invitesOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Offene Einladungslinks ({count})'**
+  String invitesOpen(int count);
 
   /// No description provided for @inviteCreateHint.
   ///
@@ -4743,12 +4755,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Link kopiert'**
   String get inviteCopied;
-
-  /// No description provided for @invitesTitle.
-  ///
-  /// In de, this message translates to:
-  /// **'Einladungslinks'**
-  String get invitesTitle;
 
   /// No description provided for @inviteDates.
   ///

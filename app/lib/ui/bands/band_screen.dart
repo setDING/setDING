@@ -15,7 +15,9 @@ import 'delete_band.dart';
 import 'invites_section.dart';
 import '../widgets/danger_zone.dart';
 import '../widgets/docs_link.dart';
+import '../widgets/section_action.dart';
 import '../widgets/section_header.dart';
+import '../widgets/tile_columns.dart';
 import '../widgets/page_width.dart';
 import '../widgets/menu_action.dart';
 
@@ -145,34 +147,56 @@ class BandScreen extends ConsumerWidget {
                       ? Text(l10n.bandPlannerHint)
                       : null,
                 ),
-              // What the roles may do (#993); a substitute sees no members.
+              // A substitute sees no members.
               if (!band.substitute)
                 SectionHeader(
                   l10n.bandMembers,
-                  trailing: DocsHelpButton(
-                    key: const Key('roles-docs'),
-                    page: DocsPage.roles,
-                    topic: l10n.bandMembers,
+                  count: members.isEmpty ? null : members.length,
+                  divider: true,
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (band.canManageBand) ...[
+                        // Someone of the organization, not a new person
+                        // by link: its own icon and a hint tell them
+                        // apart (#1465).
+                        SectionAction(
+                          key: const Key('band-add-member'),
+                          icon: Icons.group_add_outlined,
+                          label: l10n.bandAddMember,
+                          tooltip: l10n.bandAddMemberHint,
+                          iconOnlyWhenNarrow: true,
+                          onPressed: () =>
+                              _addMember(context, ref, band, members),
+                        ),
+                        // New people straight into this band (ADR-0023).
+                        InviteAction(
+                          organizationId: band.organizationId!,
+                          bandId: band.id,
+                          iconOnlyWhenNarrow: true,
+                        ),
+                      ],
+                      // What the roles may do (#993): help is always the
+                      // last of a header, at the far right.
+                      DocsHelpButton(
+                        key: const Key('roles-docs'),
+                        page: DocsPage.roles,
+                        topic: l10n.bandMembers,
+                      ),
+                    ],
                   ),
                 ),
-              for (final m in members)
-                _MemberTile(member: m, band: band, isMe: m.userId == me.id),
-              if (band.canManageBand) ...[
-                // Someone of the organization, not a new person by link
-                // as below: its own icon and a hint tell them apart (#1465).
-                ListTile(
-                  key: const Key('band-add-member'),
-                  leading: const Icon(Icons.group_add_outlined),
-                  title: Text(l10n.bandAddMember),
-                  subtitle: Text(l10n.bandAddMemberHint),
-                  onTap: () => _addMember(context, ref, band, members),
-                ),
-                // New people straight into this band (ADR-0023).
+              TileColumns(
+                children: [
+                  for (final m in byBandRole(members))
+                    _MemberTile(member: m, band: band, isMe: m.userId == me.id),
+                ],
+              ),
+              if (band.canManageBand)
                 InvitesSection(
                   organizationId: band.organizationId!,
                   bandId: band.id,
                 ),
-              ],
               // Leaving and deleting (organization admins, ADR-0044) in
               // the danger zone: neither is undone from here (#1465).
               if (own != null || band.canDeleteBand)
@@ -236,6 +260,14 @@ class BandScreen extends ConsumerWidget {
   }
 }
 
+/// The members of a band with the leaders first, then the planners, then
+/// the members, each group in its order (#1568).
+List<MembershipEntry> byBandRole(List<MembershipEntry> members) => [
+  for (final role in BandRole.values)
+    for (final m in members)
+      if (m.role == role) m,
+];
+
 class _MemberTile extends ConsumerWidget {
   const _MemberTile({
     required this.member,
@@ -259,72 +291,77 @@ class _MemberTile extends ConsumerWidget {
     Future<void> setRole(BandRole role) =>
         runBandAction(context, () => service.setRole(member.id, role));
 
+    Widget menu() => PopupMenuButton<String>(
+      key: Key('member-menu-${member.id}'),
+      onSelected: (value) async {
+        switch (value) {
+          case 'admin':
+            await setRole(BandRole.admin);
+          case 'planner':
+            await setRole(BandRole.planner);
+          case 'member':
+            await setRole(BandRole.member);
+          case 'remove':
+            final ok = await confirm(
+              context,
+              title: l10n.bandRemoveTitle(name),
+              message: l10n.bandRemoveMessage(name),
+              action: l10n.bandRemoveMember,
+            );
+            if (ok && context.mounted) {
+              await runBandAction(
+                context,
+                () => service.removeMember(member.id),
+              );
+            }
+        }
+      },
+      itemBuilder: (_) => [
+        if (member.role != BandRole.admin)
+          MenuAction(
+            value: 'admin',
+            icon: Icons.admin_panel_settings_outlined,
+            label: l10n.bandMakeLeader,
+          ),
+        if (member.role != BandRole.planner)
+          MenuAction(
+            value: 'planner',
+            icon: Icons.edit_calendar_outlined,
+            label: l10n.bandMakePlanner,
+          ),
+        if (member.role != BandRole.member)
+          MenuAction(
+            value: 'member',
+            icon: Icons.person_outline,
+            label: l10n.bandMakeMember,
+          ),
+        if (!isMe) ...[
+          const PopupMenuDivider(),
+          MenuAction(
+            value: 'remove',
+            icon: Icons.person_remove_outlined,
+            label: l10n.bandRemoveMember,
+            destructive: true,
+          ),
+        ],
+      ],
+    );
+
     return ListTile(
       leading: Icon(isAdmin ? Icons.shield_outlined : Icons.person_outline),
       title: Text(isMe ? l10n.bandYou(name) : name),
-      subtitle: Text(
-        [
-          if (full.isNotEmpty && !name.contains(full)) full,
-          roleLabel(l10n, member.role),
-        ].join(' · '),
-      ),
-      trailing: !band.canManageBand
-          ? null
-          : PopupMenuButton<String>(
-              key: Key('member-menu-${member.id}'),
-              onSelected: (value) async {
-                switch (value) {
-                  case 'admin':
-                    await setRole(BandRole.admin);
-                  case 'planner':
-                    await setRole(BandRole.planner);
-                  case 'member':
-                    await setRole(BandRole.member);
-                  case 'remove':
-                    final ok = await confirm(
-                      context,
-                      title: l10n.bandRemoveTitle(name),
-                      message: l10n.bandRemoveMessage(name),
-                      action: l10n.bandRemoveMember,
-                    );
-                    if (ok && context.mounted) {
-                      await runBandAction(
-                        context,
-                        () => service.removeMember(member.id),
-                      );
-                    }
-                }
-              },
-              itemBuilder: (_) => [
-                if (member.role != BandRole.admin)
-                  MenuAction(
-                    value: 'admin',
-                    icon: Icons.admin_panel_settings_outlined,
-                    label: l10n.bandMakeLeader,
-                  ),
-                if (member.role != BandRole.planner)
-                  MenuAction(
-                    value: 'planner',
-                    icon: Icons.edit_calendar_outlined,
-                    label: l10n.bandMakePlanner,
-                  ),
-                if (member.role != BandRole.member)
-                  MenuAction(
-                    value: 'member',
-                    icon: Icons.person_outline,
-                    label: l10n.bandMakeMember,
-                  ),
-                if (!isMe) ...[
-                  const PopupMenuDivider(),
-                  MenuAction(
-                    value: 'remove',
-                    icon: Icons.person_remove_outlined,
-                    label: l10n.bandRemoveMember,
-                    destructive: true,
-                  ),
-                ],
-              ],
+      subtitle: full.isNotEmpty && !name.contains(full) ? Text(full) : null,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (member.role != BandRole.member)
+            RoleTag(
+              roleLabel(l10n, member.role),
+              key: Key('member-role-${member.id}'),
             ),
+          if (band.canManageBand) menu(),
+        ],
+      ),
     );
   }
 }

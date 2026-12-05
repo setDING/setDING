@@ -73,14 +73,8 @@ void main() {
       );
       await shot(tester, '${lang}_12_organization');
 
-      // The invitation button is below the people.
-      await tester.scrollUntilVisible(
-        find.byKey(const Key('invite-create')),
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
-      // Its hint says the person joins no band yet (issue #893).
-      await shot(tester, '${lang}_13a_invite_hint');
+      // *Invite* in the header of the people (#1568); the dialog of the
+      // link says the person joins no band yet (issue #893).
       await tester.tap(find.byKey(const Key('invite-create')));
       await tester.pumpAndSettle();
       await shot(tester, '${lang}_13_invite');
@@ -92,12 +86,9 @@ void main() {
         ),
       );
       await shot(tester, '${lang}_14_band');
-      // The band's invitation hint says the role it gives (issue #901).
-      await tester.scrollUntilVisible(
-        find.byKey(const Key('invite-create')),
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
+      // The band's link says the role it gives (issue #901).
+      await tester.tap(find.byKey(const Key('invite-create')));
+      await tester.pumpAndSettle();
       await shot(tester, '${lang}_14a_invite_band_hint');
 
       await tester.pumpWidget(

@@ -697,7 +697,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const Key('band-add-member')),
-          matching: find.text(
+          matching: find.byTooltip(
             'Someone who is already in the organization joins this band.',
           ),
         ),
@@ -945,17 +945,21 @@ void main() {
       expect(ann.role, BandRole.planner);
       expect(find.text('Set planner'), findsOneWidget);
 
-      // The hint says the role a band link gives (issue #901).
-      expect(
-        find.textContaining('joins the organization and this band as a member'),
-        findsOneWidget,
-      );
       await tester.tap(find.byKey(const Key('invite-create')));
       await tester.pumpAndSettle();
       expect(app.backend.invites.single.bandId, 'b1');
+      // The hint says the role a band link gives (issue #901).
+      expect(
+        tester.widget<Text>(find.byKey(const Key('invite-hint'))).data,
+        contains('joins the organization and this band as a member'),
+      );
       await tester.tap(find.text('Close'));
       await tester.pumpAndSettle();
-      // The band's list says when the link was created (issue #637).
+      // The band's list says when the link was created (issue #637); the
+      // open links are collapsed below the members (#1568).
+      await tester.ensureVisible(find.byKey(const Key('invites-open')));
+      await tester.tap(find.text('Open invite links (1)'));
+      await tester.pumpAndSettle();
       expect(
         find.text('Created Sun, Nov 15, valid until Sun, Nov 22'),
         findsOneWidget,

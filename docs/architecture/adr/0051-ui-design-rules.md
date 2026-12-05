@@ -118,6 +118,7 @@ above span all of them.
   deleting or closing it (#1465): the band and organization screens end with one
   `DangerZone` that holds both actions.
 - 2026-12-04: A search field above a list shares the list's left edge (#1468): the song search runs the full width, so search, filters and list start at the same x on wide screens.
+- 2026-12-05: Long management screens (#1568, owner feedback on the organization screen): sections are set apart by a divider and say how many entries they have, the action of a section sits in its header (`SectionAction`) instead of in a row that looks like an entry, and people are listed in two columns where the width allows it (`TileColumns`), ordered by role with the role as a tag. Applied to the organization and band screens; open invite links are a collapsible entry below the people. A help button is always the last widget of a section header, at the far right, after the actions (owner).
 
 ## Open points
 
