@@ -15,6 +15,7 @@ import '../../data/import_export.dart' show safeFileName;
 import '../../data/song_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../platform/web_client.dart';
+import '../../settings/settings.dart';
 import '../../sync/sync_controller.dart' show attachmentFetcherProvider;
 import '../sets/set_archive_dialogs.dart';
 import '../widgets/dialogs.dart';
@@ -306,6 +307,9 @@ class _ExportDialogState extends State<_ExportDialog> {
 /// Imports the song archive [zip] (already read as [archive], if known)
 /// into the current library: a preview first, then the report (ADR-0043
 /// §1c).
+///
+/// The song of an archive with exactly one song opens once the report is
+/// closed, unless the person unticked "Open after import" (#1027, #1543).
 Future<void> importSongArchive(
   BuildContext context,
   Uint8List zip, {
@@ -320,13 +324,16 @@ Future<void> importSongArchive(
     return;
   }
   if (read == null || !context.mounted) return;
-  await showDialog<void>(
+  final songId = await showDialog<String>(
     context: context,
     builder: (_) => SongArchiveImportDialog(archive: read!),
   );
+  if (songId == null || !context.mounted) return;
+  await context.push<void>(AppPaths.song(songId));
 }
 
-/// The preview and report of a song archive import.
+/// The preview and report of a song archive import. Closing the report
+/// pops with the id of the song to open, if any (#1543).
 class SongArchiveImportDialog extends ConsumerStatefulWidget {
   const SongArchiveImportDialog({super.key, required this.archive});
 
@@ -405,6 +412,14 @@ class _ImportDialogState extends ConsumerState<SongArchiveImportDialog> {
       setState(() => _busy = false);
       showMessage(context, l10n.errorGeneric('$e'));
     }
+  }
+
+  /// The song to open when the report of [result] is closed: the only song
+  /// of the archive, new or already here, if "Open after import" is ticked.
+  String? _openId(SongArchiveResult result) {
+    if (!ref.read(settingsProvider).openAfterImport) return null;
+    if (widget.archive.contents.songs.length != 1) return null;
+    return result.songs.songIds.values.singleOrNull;
   }
 
   @override
@@ -672,7 +687,7 @@ class _ImportDialogState extends ConsumerState<SongArchiveImportDialog> {
       actions: [
         FilledButton(
           key: const Key('song-import-close'),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => Navigator.pop(context, _openId(result)),
           child: Text(l10n.close),
         ),
       ],

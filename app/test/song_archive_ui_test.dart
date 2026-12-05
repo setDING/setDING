@@ -311,6 +311,87 @@ void main() {
     await app.dispose(tester);
   });
 
+  // #1543: a song archive with one song (and its PDF) opens the song like
+  // a single ChordPro file does (#1027).
+  Future<TestApp> importArchive(
+    WidgetTester tester, {
+    required List<String> sources,
+    Map<String, Object> prefs = const {},
+  }) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(prefs: {'language': 'en', ...prefs});
+    final zip = (await tester.runAsync(() async {
+      final ids = <String>[];
+      for (final source in sources) {
+        final song = await app.songs.createSong(source: source);
+        await app.songs.addAttachment(song, name: 'Score', bytes: pdf);
+        ids.add(song);
+      }
+      final zip = await SongArchiveService(BackupService(app.db, app.storage))
+          .export(ids);
+      for (final id in ids) {
+        await app.songs.deleteSong(id);
+      }
+      return zip;
+    }))!;
+    await tester.pumpWidget(
+      app.build(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showImportDialog(
+                context,
+                pick: ({extensions}) async => [
+                  ImportFile('Hello.setDING.zip', zip),
+                ],
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Choose files'));
+    await waitFor(tester, () => shown(const Key('song-import-start')));
+    await tester.tap(find.byKey(const Key('song-import-start')));
+    await waitFor(tester, () => shown(const Key('song-import-result')));
+    expect(find.byType(SongScreen), findsNothing);
+    await tester.tap(find.byKey(const Key('song-import-close')));
+    await tester.pumpAndSettle();
+    return app;
+  }
+
+  testWidgets('the song of an archive with one song and its PDF opens after '
+      'the import', (tester) async {
+    final app = await importArchive(tester, sources: ['{title: Hello}\n[C]x']);
+    await waitFor(tester, () => find.byType(SongScreen).evaluate().isNotEmpty);
+    expect(find.byType(SongScreen), findsOneWidget);
+    expect(find.text('Hello'), findsWidgets);
+    await app.dispose(tester);
+  });
+
+  testWidgets('an archive with several songs opens none', (tester) async {
+    final app = await importArchive(
+      tester,
+      sources: ['{title: Hello}\n[C]x', '{title: Bye}\n[G]y'],
+    );
+    expect(find.byType(SongScreen), findsNothing);
+    await app.dispose(tester);
+  });
+
+  testWidgets('with "Open after import" unticked the song of an archive does '
+      'not open', (tester) async {
+    final app = await importArchive(
+      tester,
+      sources: ['{title: Hello}\n[C]x'],
+      prefs: {'openAfterImport': false},
+    );
+    expect(find.byType(SongScreen), findsNothing);
+    await app.dispose(tester);
+  });
+
   testWidgets('the import dialog recognises exported songs, shows a preview '
       'and completes the attachments of a song already here', (tester) async {
     useTabletSize(tester);
