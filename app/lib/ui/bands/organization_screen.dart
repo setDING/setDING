@@ -9,6 +9,7 @@ import '../../data/person_name.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../settings/settings.dart' show nameFormatProvider;
 import '../../sync/auth_providers.dart';
+import '../account/person_name_form.dart';
 import '../widgets/dialogs.dart';
 import 'band_labels.dart';
 import 'close_organization.dart';
@@ -297,6 +298,19 @@ class _PersonTile extends ConsumerWidget {
             await setRole(OrgRole.librarian);
           case 'member':
             await setRole(OrgRole.member);
+          case 'rename':
+            final saved = await showEditPersonNameDialog(
+              context,
+              person: person.person,
+              save: (name) => service.changeOrgPersonName(
+                person.organizationId,
+                person.userId,
+                name,
+              ),
+            );
+            if (saved && context.mounted) {
+              showMessage(context, l10n.accountNameChanged);
+            }
           case 'remove':
             final ok = await confirm(
               context,
@@ -330,6 +344,13 @@ class _PersonTile extends ConsumerWidget {
             value: 'member',
             icon: Icons.person_outline,
             label: l10n.bandMakeMember,
+          ),
+        // Their own name is in the settings, with the account.
+        if (!isMe)
+          MenuAction(
+            value: 'rename',
+            icon: Icons.badge_outlined,
+            label: l10n.orgEditName,
           ),
         if (!isMe) ...[
           const PopupMenuDivider(),

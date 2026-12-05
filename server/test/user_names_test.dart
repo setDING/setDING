@@ -117,6 +117,119 @@ void main() {
       expect((await stored(bob.id))['first_name'], 'Bob');
     });
 
+    test('organization admins change the names of their people', () async {
+      final f = await BandFixture.create(pb);
+      String path(String org, String user) =>
+          '/api/setding/organizations/$org/people/$user/name';
+      final r = await f.admin.send(
+        'POST',
+        path(f.orgId, f.member.id),
+        body: {
+          'first_name': ' Mia  Lou ',
+          'last_name': 'Keller',
+          'nickname': '',
+          // Nothing else of the account is taken.
+          'email': 'taken@setding.test',
+          'name': 'ignored',
+          'verified': false,
+        },
+      );
+      r.expectStatus(200);
+      expect(r.json, {
+        'id': f.member.id,
+        'first_name': 'Mia Lou',
+        'last_name': 'Keller',
+        'nickname': '',
+        'name': 'Mia Lou Keller',
+      });
+      var mia = await stored(f.member.id);
+      expect(
+        [mia['first_name'], mia['last_name'], mia['nickname'], mia['name']],
+        ['Mia Lou', 'Keller', '', 'Mia Lou Keller'],
+      );
+      expect(mia['email'], isNot('taken@setding.test'));
+      // The person stays signed in and changes the name again.
+      (await f.member.patch('users', f.member.id, {
+        'nickname': 'Mimi',
+      })).expectStatus(200);
+      expect((await stored(f.member.id))['name'], 'Mimi');
+
+      // First and last name are required, a missing nickname clears it.
+      for (final body in [
+        <String, dynamic>{},
+        {'first_name': 'Mia'},
+        {'first_name': ' ', 'last_name': 'Keller'},
+        {'first_name': 'Mia', 'last_name': 'x' * 101},
+        {'first_name': 'Mia', 'last_name': 'Keller', 'nickname': 'x' * 101},
+        {'first_name': 1, 'last_name': 'Keller'},
+      ]) {
+        final bad = await f.admin.send(
+          'POST',
+          path(f.orgId, f.member.id),
+          body: body,
+        );
+        expect(bad.status, 400, reason: '$body');
+      }
+      mia = await stored(f.member.id);
+      expect(
+        [mia['first_name'], mia['last_name'], mia['nickname']],
+        ['Mia Lou', 'Keller', 'Mimi'],
+      );
+      (await f.admin.send(
+        'POST',
+        path(f.orgId, f.member.id),
+        body: {'first_name': 'Mia', 'last_name': 'Keller'},
+      )).expectStatus(200);
+      expect((await stored(f.member.id))['name'], 'Mia Keller');
+
+      // Only people of the own organization, and only its admins.
+      final other = await BandFixture.create(pb);
+      for (final (user, org, target) in [
+        (f.admin, f.orgId, f.outsider.id),
+        (f.admin, f.orgId, other.member.id),
+        (f.admin, other.orgId, other.member.id),
+        (f.admin, other.orgId, f.member.id),
+        (f.member, f.orgId, f.admin.id),
+        (f.member, f.orgId, f.member.id),
+        (f.outsider, f.orgId, f.member.id),
+      ]) {
+        final refused = await user.send(
+          'POST',
+          path(org, target),
+          body: {'first_name': 'Hacked', 'last_name': 'Hacked'},
+        );
+        expect(refused.status, 404);
+        expect((await stored(target))['first_name'], isNot('Hacked'));
+      }
+      expect(
+        (await pb.guest.send(
+          'POST',
+          path(f.orgId, f.member.id),
+          body: {'first_name': 'Hacked', 'last_name': 'Hacked'},
+        )).status,
+        401,
+      );
+      expect((await stored(f.member.id))['first_name'], 'Mia');
+
+      // A person who left the organization is not one of its people.
+      final m = await pb.superuser.list(
+        'org_memberships',
+        filter: 'organization = "${f.orgId}" && user = "${f.member.id}"',
+      );
+      (await f.admin.patch('org_memberships', m.single['id'] as String, {
+        'deleted': true,
+      })).expectStatus(200);
+      expect(
+        (await f.admin.send(
+          'POST',
+          path(f.orgId, f.member.id),
+          body: {'first_name': 'Gone', 'last_name': 'Gone'},
+        )).status,
+        404,
+      );
+      expect((await stored(f.member.id))['first_name'], 'Mia');
+    });
+
     test('bandmates see the names, outsiders do not', () async {
       final f = await BandFixture.create(pb);
       final admin = (await f.member.view('users', f.admin.id)).json;

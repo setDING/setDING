@@ -118,10 +118,30 @@ Future<bool> showChangeNameDialog(
     ) ??
     false;
 
+/// Asks an organization admin for first name, last name and nickname of
+/// [person], a person of their organization, and saves them with [save]
+/// (ADR-0023, #1575). Returns whether the names were saved.
+Future<bool> showEditPersonNameDialog(
+  BuildContext context, {
+  required PersonName person,
+  required Future<void> Function(PersonName name) save,
+}) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (_) => _ChangeNameDialog(person: person, save: save),
+    ) ??
+    false;
+
 class _ChangeNameDialog extends ConsumerStatefulWidget {
-  const _ChangeNameDialog({required this.required});
+  const _ChangeNameDialog({this.required = false, this.person, this.save});
 
   final bool required;
+
+  /// The names of somebody else to edit; null for the signed-in user.
+  final PersonName? person;
+
+  /// Saves the names of [person].
+  final Future<void> Function(PersonName name)? save;
 
   @override
   ConsumerState<_ChangeNameDialog> createState() => _ChangeNameDialogState();
@@ -130,7 +150,7 @@ class _ChangeNameDialog extends ConsumerStatefulWidget {
 class _ChangeNameDialogState extends ConsumerState<_ChangeNameDialog> {
   final _form = GlobalKey<FormState>();
   late final _names = PersonNameControllers(
-    ref.read(authProvider)?.person ?? const PersonName(),
+    widget.person ?? ref.read(authProvider)?.person ?? const PersonName(),
   );
   bool _busy = false;
   String? _error;
@@ -149,7 +169,11 @@ class _ChangeNameDialogState extends ConsumerState<_ChangeNameDialog> {
       _error = null;
     });
     try {
-      await ref.read(syncBackendProvider).changeName(_names.value);
+      if (widget.save case final save?) {
+        await save(_names.value);
+      } else {
+        await ref.read(syncBackendProvider).changeName(_names.value);
+      }
       if (mounted) Navigator.pop(context, true);
     } on BackendException catch (e) {
       if (!mounted) return;
@@ -167,7 +191,11 @@ class _ChangeNameDialogState extends ConsumerState<_ChangeNameDialog> {
       canPop: !widget.required,
       child: AlertDialog(
         title: Text(
-          widget.required ? l10n.accountCompleteName : l10n.accountChangeName,
+          widget.person != null
+              ? l10n.orgEditName
+              : widget.required
+              ? l10n.accountCompleteName
+              : l10n.accountChangeName,
         ),
         content: SizedBox(
           width: 420,
@@ -180,6 +208,13 @@ class _ChangeNameDialogState extends ConsumerState<_ChangeNameDialog> {
                 children: [
                   if (widget.required) ...[
                     Text(l10n.accountCompleteNameMessage),
+                    const SizedBox(height: 16),
+                  ],
+                  if (widget.person != null) ...[
+                    Text(
+                      l10n.orgEditNameHint,
+                      key: const Key('person-name-hint'),
+                    ),
                     const SizedBox(height: 16),
                   ],
                   PersonNameFields(controllers: _names, autofocus: true),

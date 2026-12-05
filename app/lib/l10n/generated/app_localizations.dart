@@ -4408,6 +4408,18 @@ abstract class AppLocalizations {
   /// **'Für die Songpflege einsetzen'**
   String get orgMakeLibrarian;
 
+  /// No description provided for @orgEditName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name bearbeiten'**
+  String get orgEditName;
+
+  /// No description provided for @orgEditNameHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Name gehört zum Konto der Person: Er ändert sich überall, auch in ihren anderen Organisationen. Die Person kann ihn selbst wieder ändern.'**
+  String get orgEditNameHint;
+
   /// No description provided for @orgLibrarianHint.
   ///
   /// In de, this message translates to:

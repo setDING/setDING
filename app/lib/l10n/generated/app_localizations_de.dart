@@ -2556,6 +2556,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get orgMakeLibrarian => 'Für die Songpflege einsetzen';
 
   @override
+  String get orgEditName => 'Name bearbeiten';
+
+  @override
+  String get orgEditNameHint =>
+      'Der Name gehört zum Konto der Person: Er ändert sich überall, auch in ihren anderen Organisationen. Die Person kann ihn selbst wieder ändern.';
+
+  @override
   String get orgLibrarianHint =>
       'Die Songpflege erstellt, bearbeitet und löscht die Songs der Organisation.';
 

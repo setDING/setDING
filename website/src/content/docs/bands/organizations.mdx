@@ -7,6 +7,7 @@ sidebar:
 
 import { Image } from 'astro:assets';
 import organization from '../../../../../docs/screenshots/organization_de.png';
+import personName from '../../../../../docs/screenshots/person_name_de.png';
 import band from '../../../../../docs/screenshots/band_de.png';
 import nameFormat from '../../../../../docs/screenshots/name_format_de.png';
 import noBand from '../../../../../docs/screenshots/no_band_de.png';
@@ -53,6 +54,8 @@ zusätzlich:
 
 - den **Name der Organisation** ändern und weitere Bands anlegen,
 - die Rolle jeder Person ändern (siehe [Rollen](/bands/roles/)),
+- den Namen einer Person korrigieren (siehe
+  [Den Namen einer Person bearbeiten](#den-namen-einer-person-bearbeiten)),
 - Leute einladen (siehe [Einladungen](/bands/invitations/)),
 - jemanden **Aus der Organisation entfernen**. Die Person verlässt damit auch alle
   Bands der Organisation.
@@ -66,6 +69,21 @@ Ein Tipp darauf öffnet den Papierkorb. Siehe
 
 Mit **Organisation verlassen**, zuunterst in der *Gefahrenzone*, trittst du selbst
 aus; du verlässt dann auch alle ihre Bands und siehst ihre Songs nicht mehr.
+
+### Den Namen einer Person bearbeiten
+
+Hat sich jemand mit einem Tippfehler oder ohne vollen Namen angemeldet, können
+**Admins** der Organisation das korrigieren: im Menü ⋮ der Person **Name
+bearbeiten** wählen und **Vorname**, **Nachname** und **Anzeigename (optional)**
+anpassen. Vor- und Nachname müssen ausgefüllt sein.
+
+<Image src={personName} alt="Der Dialog «Name bearbeiten» für eine Person der Organisation mit dem Hinweis, dass der Name zum Konto gehört, und den Feldern Vorname, Nachname und Anzeigename" />
+
+Der Name gehört zum Konto der Person: Er ändert sich überall, auch in ihren anderen
+Organisationen, und die Person kann ihn unter **Einstellungen** → **Konto &
+Synchronisation** selbst wieder ändern. Die E-Mail-Adresse und das Passwort ändert
+nur die Person selbst. Deinen eigenen Namen änderst du ebenfalls dort. Personen ohne
+Konto bearbeitest du im Abschnitt **Personen ohne Konto**.
 
 ### Eine Organisation schliessen
 

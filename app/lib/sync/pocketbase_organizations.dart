@@ -88,6 +88,24 @@ mixin PocketBaseOrganizations on PocketBaseSession {
       );
 
   @override
+  Future<void> changeOrgPersonName(
+    String organizationId,
+    String userId,
+    PersonName name,
+  ) => callSignedIn(
+    () => pb.send<dynamic>(
+      '/api/setding/organizations/${Uri.encodeComponent(organizationId)}'
+      '/people/${Uri.encodeComponent(userId)}/name',
+      method: 'POST',
+      body: {
+        'first_name': name.firstName.trim(),
+        'last_name': name.lastName.trim(),
+        'nickname': name.nickname.trim(),
+      },
+    ),
+  );
+
+  @override
   Future<void> removeOrgMember(String orgMembershipId) => callSignedIn(
     () => pb
         .collection('org_memberships')

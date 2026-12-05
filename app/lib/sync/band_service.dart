@@ -512,6 +512,13 @@ class BandService {
   Future<void> setOrgRole(String orgMembershipId, OrgRole role) =>
       _then(backend.setOrgMemberRole(orgMembershipId, role));
 
+  /// Changes the names of a person of the organization (its admins, #1575).
+  Future<void> changeOrgPersonName(
+    String organizationId,
+    String userId,
+    PersonName name,
+  ) => _then(backend.changeOrgPersonName(organizationId, userId, name));
+
   /// Removes a person from the organization (and its bands), or leaves it.
   Future<void> removeOrgMember(String orgMembershipId) =>
       _then(backend.removeOrgMember(orgMembershipId));

@@ -44,8 +44,18 @@ The decisions (owner, 2026-11-23):
   more words becomes first name(s) and last name, a single word becomes the
   nickname. Accounts without a full name stay valid.
 - Visibility does not change: the existing `users` rules (ADR-0015) apply to
-  the new fields as to `name`; no new rule, no new route.
+  the new fields as to `name`; no new rule.
   The lineup routes return the three fields next to `name`.
+- **Organization admins correct the names of their people** (#1575):
+  `POST /api/setding/organizations/{id}/people/{user}/name` with
+  `first_name`, `last_name` (both required) and `nickname` (missing: cleared),
+  cleaned and limited like the account's own update; `name` follows. The
+  caller must be an admin of the organization and the person an active member
+  of it, the organization not closed; everyone else gets 404. The `users`
+  update rule stays "the account itself", so nothing else of an account (mail
+  address, password, verification) can be changed by somebody else. The names
+  belong to the account (one account, several organizations): the change
+  shows in every organization of the person, who can change them again.
 
 ### Client
 
@@ -60,6 +70,10 @@ The decisions (owner, 2026-11-23):
 - **Prompt:** when the signed-in account `needsFullName`, the app shows the
   *Add your full name* dialog over every screen; it cannot be dismissed until
   first and last name are saved.
+- **Edit name** in the menu of a person on the organization screen, for its
+  admins and not for themselves (their own name is in the settings): the same
+  three fields with a hint that the name belongs to the account and changes
+  everywhere (#1575). Online only, like changing the own name.
 - **Setting *Show names as*** (personal, synced with the account, ADR-0027),
   in *Settings → Organization & bands*:
   - *Display name (otherwise full name)*, the default: "Andi", without a
@@ -103,6 +117,13 @@ The decisions (owner, 2026-11-23):
   optional nickname; display format as a personal setting with four variants;
   migration of existing names and a prompt for missing parts.
 - 2026-11-23: Accepted by the owner (#1043), implemented with it.
+- 2026-12-05: Organization admins correct the names of the people of their
+  organization (#1575). Owner decisions: names only (the mail address is the
+  login, changing it would allow taking over the account), and on the account,
+  so the change applies in every organization of the person; a per-organization
+  name on the membership was not chosen (new fields, sync and display logic in
+  every list of people). A server route instead of a wider `users` update rule,
+  so the rule keeps refusing every other field. ADR-0023's matrix has the row.
 
 ## Open points
 

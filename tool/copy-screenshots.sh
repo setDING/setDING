@@ -31,6 +31,7 @@ map=(
   live_font_menu 25c_live_font_menu
   live_diagrams_menu 25d_live_diagrams_menu
   organization 12_organization
+  person_name 12a_person_name
   invite 13_invite
   join_scan 13b_join_scan
   join_scan_tablet 13c_join_scan_tablet
