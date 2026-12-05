@@ -1,4 +1,12 @@
 {
+  "0.25.1": {
+    "de": [
+      "Das Löschen des eigenen Kontos scheitert nicht mehr, wenn in derselben Organisation schon ein Konto gelöscht wurde."
+    ],
+    "en": [
+      "Deleting your own account no longer fails when another account of the same organization was deleted before."
+    ]
+  },
   "0.25.0": {
     "de": [
       "Exportiere Songs als Songblatt-PDF, so wie die Band sie spielt, und hänge die Songs an das PDF der Setliste an – mit Papierformat und QR-Code zum Set.",
