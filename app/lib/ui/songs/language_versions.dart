@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -223,6 +225,62 @@ Future<void> linkLanguageVersion(
   );
 }
 
+/// The labels offered for a version in the group [versions] (ADR-0077): the
+/// ones already used there and a few common ones.
+List<String> versionLabelSuggestions(
+  AppLocalizations l10n,
+  Iterable<String?> used,
+) {
+  final own = {for (final l in used) ?l}.toList()
+    ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+  return {
+    ...own,
+    l10n.versionLabelAcoustic,
+    l10n.versionLabelShort,
+    l10n.versionLabelSimplified,
+    l10n.versionLabelLive,
+  }.take(8).toList();
+}
+
+/// *Create version …* (ADR-0077, #1516): asks for the label, copies the
+/// ChordPro text of [song] into a new song of its versions and opens it in
+/// the editor. Attachments and band arrangements stay with [song].
+Future<void> createSongVersion(
+  BuildContext context,
+  WidgetRef ref,
+  SongEntry song,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final router = GoRouter.of(context);
+  final repo = ref.read(librarySongRepositoryProvider(song.libraryId));
+  final versions = await repo.languageVersions(song.id);
+  if (!context.mounted) return;
+  final label = await askText(
+    context,
+    title: l10n.createVersionTitle(
+      song.title.isEmpty ? l10n.untitled : song.title,
+    ),
+    label: l10n.versionLabelField,
+    allowEmpty: true,
+    maxLength: songVersionLabelMaxLength,
+    suggestions: versionLabelSuggestions(l10n, [
+      song.versionLabel,
+      for (final v in versions) v.versionLabel,
+    ]),
+  );
+  if (label == null) return;
+  final id = await repo.createVersion(song.id, label: label);
+  if (id == null) return;
+  // The new version under the editor, so closing it shows the version.
+  unawaited(router.push(AppPaths.song(id)));
+  unawaited(
+    router.push(
+      AppPaths.songEdit(id),
+      extra: editorExtra(initialSource: song.chordproSource),
+    ),
+  );
+}
+
 /// Removes [song] from its language versions, with Undo (ADR-0053).
 Future<void> unlinkLanguageVersion(
   BuildContext context,
@@ -348,10 +406,6 @@ class _LanguageVersionPickerState
         s.title.isEmpty ? l10n.untitled : s.title;
 
     Future<void> editLabel(SongListEntry s) async {
-      final used = {
-        for (final o in all) ?o.versionLabel,
-        for (final l in _labels.values) ?l,
-      }.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
       final text = await askText(
         context,
         title: l10n.versionLabelOf(titleOf(s)),
@@ -359,13 +413,10 @@ class _LanguageVersionPickerState
         label: l10n.versionLabelField,
         allowEmpty: true,
         maxLength: songVersionLabelMaxLength,
-        suggestions: {
-          ...used,
-          l10n.versionLabelAcoustic,
-          l10n.versionLabelShort,
-          l10n.versionLabelSimplified,
-          l10n.versionLabelLive,
-        }.take(8).toList(),
+        suggestions: versionLabelSuggestions(l10n, [
+          for (final o in all) o.versionLabel,
+          ..._labels.values,
+        ]),
       );
       if (text == null || !mounted) return;
       setState(() => _labels[s.id] = text.isEmpty ? null : text);

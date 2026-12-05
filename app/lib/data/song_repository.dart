@@ -649,6 +649,31 @@ class SongRepository {
     await _setLink(id, song.libraryId, SongLinkField.versionLabel, value);
   });
 
+  /// Creates a new version of the song [id] (ADR-0077): a new song of its
+  /// library with the same ChordPro text and language set by hand, named
+  /// [label], in the group of [id] (a new group if it had none, which needs
+  /// the right to edit [id]). Attachments, band arrangements, personal
+  /// adjustments and the review status are not copied. Returns the new
+  /// song's ID, or null if [id] is gone.
+  Future<String?> createVersion(String id, {String? label}) => _write(() async {
+    final song = await getSong(id);
+    if (song == null) return null;
+    if (song.libraryId != libraryId) {
+      throw ArgumentError('Versions belong to one library');
+    }
+    final newId = await createSong(
+      source: song.chordproSource,
+      title: song.title,
+      artist: song.artist,
+    );
+    await setLanguage(newId, song.language);
+    await setVersionLabel(newId, label);
+    final work = song.workId ?? _uuid.v4();
+    await setWorkId(id, work);
+    await setWorkId(newId, work);
+    return newId;
+  });
+
   /// The other language versions of [id] (ADR-0053) that are not in the
   /// trash, by title.
   Future<List<SongEntry>> languageVersions(String id) async {
