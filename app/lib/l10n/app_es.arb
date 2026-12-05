@@ -717,6 +717,8 @@
   "bandMakeLeader": "Hacer líder",
   "bandMakePlanner": "Hacer planificador de sets",
   "orgMakeLibrarian": "Hacer bibliotecario",
+  "orgEditName": "Editar nombre",
+  "orgEditNameHint": "El nombre pertenece a la cuenta de la persona: cambia en todas partes, también en sus otras organizaciones. La persona puede volver a cambiarlo ella misma.",
   "orgLibrarianHint": "Los bibliotecarios crean, editan y eliminan las canciones de la organización.",
   "bandPlannerHint": "Los planificadores de sets preparan los sets de la banda.",
   "inviteBandHint": "Crea un enlace válido durante 7 días. Quien lo abra se une a la organización y a esta banda como miembro. En Miembros puedes cambiar después su papel en la banda.",

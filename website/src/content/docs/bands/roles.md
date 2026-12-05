@@ -13,7 +13,7 @@ Organisation dürfen alles, auch in jeder ihrer Bands.
 
 | Rolle | Darf |
 |---|---|
-| **Admin** | Alles: Personen und ihre Rollen, Bands, Einladungen, die Songbibliothek, die Sets aller Bands |
+| **Admin** | Alles: Personen, ihre Namen und ihre Rollen, Bands, Einladungen, die Songbibliothek, die Sets aller Bands |
 | **Songpflege** | Songs und PDF-Anhänge der Organisation erstellen, importieren, bearbeiten und löschen |
 | **Mitglied** | Die Personen und Songs der Organisation sehen, Songs für sich selbst anpassen |
 

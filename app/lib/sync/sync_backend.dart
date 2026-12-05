@@ -163,6 +163,15 @@ abstract class SyncBackend {
   /// Changes the organization role of a person (organization admins).
   Future<void> setOrgMemberRole(String orgMembershipId, OrgRole role);
 
+  /// Changes first name, last name and nickname of a person of an
+  /// organization (organization admins, ADR-0023, #1575). The names are
+  /// those of the account: they change everywhere the person is a member.
+  Future<void> changeOrgPersonName(
+    String organizationId,
+    String userId,
+    PersonName name,
+  );
+
   /// Removes a person from an organization and its bands (organization
   /// admins), or leaves it (own membership).
   Future<void> removeOrgMember(String orgMembershipId);

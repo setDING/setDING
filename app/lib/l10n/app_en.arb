@@ -1026,6 +1026,8 @@
   "bandMakeLeader": "Make leader",
   "bandMakePlanner": "Make set planner",
   "orgMakeLibrarian": "Make librarian",
+  "orgEditName": "Edit name",
+  "orgEditNameHint": "The name belongs to the person's account: it changes everywhere, also in their other organizations. The person can change it again themselves.",
   "orgLibrarianHint": "Librarians create, edit and delete the organization's songs.",
   "bandPlannerHint": "Set planners put the band's sets together.",
   "inviteBandHint": "Creates a link that is valid for 7 days. Whoever opens it joins the organization and this band as a member. Under Members you can then change their role in the band.",

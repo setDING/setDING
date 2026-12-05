@@ -336,6 +336,24 @@ class FakeSyncBackend implements SyncBackend {
   }
 
   @override
+  Future<void> changeOrgPersonName(
+    String organizationId,
+    String userId,
+    PersonName name,
+  ) async {
+    _requireUser();
+    if (!_isOrgAdmin(organizationId) ||
+        !orgMembers.any(
+          (m) => m.scopeId == organizationId && m.user.id == userId,
+        )) {
+      throw const BackendException(BackendErrorKind.notAllowed);
+    }
+    for (final m in [...orgMembers, ...members]) {
+      if (m.user.id == userId) m.user = _withName(m.user, name);
+    }
+  }
+
+  @override
   Future<void> removeOrgMember(String orgMembershipId) async {
     _requireUser();
     final m = _find(orgMembers, orgMembershipId);
@@ -1928,7 +1946,7 @@ class FakeMember<R extends Enum> {
 
   final String id;
   final String scopeId;
-  final AuthUser user;
+  AuthUser user;
   R role;
 }
 

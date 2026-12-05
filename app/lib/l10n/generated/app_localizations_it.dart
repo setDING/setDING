@@ -2556,6 +2556,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get orgMakeLibrarian => 'Rendi bibliotecario';
 
   @override
+  String get orgEditName => 'Modifica nome';
+
+  @override
+  String get orgEditNameHint =>
+      'Il nome appartiene all\'account della persona: cambia ovunque, anche nelle sue altre organizzazioni. La persona può modificarlo di nuovo da sé.';
+
+  @override
   String get orgLibrarianHint =>
       'I bibliotecari creano, modificano ed eliminano i brani dell\'organizzazione.';
 

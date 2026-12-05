@@ -765,6 +765,59 @@ void main() {
       );
     }
 
+    // Names of the organization's people (ADR-0023, #1575): its admins.
+    for (final (name, user, org, person) in [
+      ('librarian', () => librarian, () => f.orgId, () => member.id),
+      ('leader', () => leader, () => f.orgId, () => member.id),
+      ('set planner', () => planner, () => f.orgId, () => member.id),
+      ('member', () => member, () => f.orgId, () => planner.id),
+      ('substitute', () => substitute, () => f.orgId, () => member.id),
+      ('outsider', () => outsider, () => f.orgId, () => member.id),
+      (
+        'admin of another organization',
+        () => g.admin,
+        () => f.orgId,
+        () => member.id,
+      ),
+      (
+        'admin of another organization through their own',
+        () => g.admin,
+        () => g.orgId,
+        () => member.id,
+      ),
+      (
+        'admin of a closed organization',
+        () => closed.admin,
+        () => closed.orgId,
+        () => closedLeader.id,
+      ),
+      ('guest', () => pb.guest, () => f.orgId, () => member.id),
+    ]) {
+      refused(
+        '$name changes the name of a person of an organization',
+        () => user().send(
+          'POST',
+          '/api/setding/organizations/${org()}/people/${person()}/name',
+          body: {'first_name': 'Hacked', 'last_name': 'Hacked'},
+        ),
+        unchanged: ('users', person, 'name'),
+      );
+    }
+    refused(
+      'an organization admin changes the name of a person outside it',
+      () => orgAdmin.send(
+        'POST',
+        '/api/setding/organizations/${f.orgId}/people/${outsider.id}/name',
+        body: {'first_name': 'Hacked', 'last_name': 'Hacked'},
+      ),
+      unchanged: ('users', () => outsider.id, 'name'),
+    );
+    refused(
+      'an organization admin changes the mail address of a person',
+      () => orgAdmin.patch('users', member.id, {'email': 'x@setding.test'}),
+      unchanged: ('users', () => member.id, 'email'),
+    );
+
     test('the size of an attachment cannot be forged', () async {
       final before = await field(
         'attachments',
@@ -1360,6 +1413,17 @@ void main() {
           '/api/setding/organizations/${f.orgId}/storage',
         )).expectStatus(200);
       }
+    });
+
+    test('organization admins change the names of their people', () async {
+      final person = await pb.signUp('Person');
+      await BandFixture.addOrgMember(pb, h.orgId, person);
+      (await h.admin.send(
+        'POST',
+        '/api/setding/organizations/${h.orgId}/people/${person.id}/name',
+        body: {'first_name': 'New', 'last_name': 'Name'},
+      )).expectStatus(200);
+      expect(await field('users', person.id, 'name'), 'New Name');
     });
 
     test('organization admins change organization roles', () async {

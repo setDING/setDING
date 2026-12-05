@@ -986,6 +986,76 @@ void main() {
       await app.dispose(tester);
     });
 
+    testWidgets('organization admins edit the names of their people (#1575)', (
+      tester,
+    ) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(prefs: {'language': 'en'}, user: _ann);
+      app.backend.addBand('b1', 'Rock', admin: _ann, organizationId: 'o1');
+      final bob = app.backend.addOrgMember('o1', _bob, OrgRole.member);
+      final ann = app.backend.orgMembers.firstWhere((m) => m.user.id == 'ann');
+      await tester.pumpWidget(app.build(home: const BandsScreen()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Rock').first);
+      await tester.pumpAndSettle();
+      // Their own name is changed in the settings.
+      await tester.tap(find.byKey(Key('person-menu-${ann.id}')));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit name'), findsNothing);
+      await tester.tapAt(Offset.zero);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(Key('person-menu-${bob.id}')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Edit name'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('person-name-hint')), findsOneWidget);
+      // First and last name are required.
+      await tester.tap(find.byKey(const Key('account-name-save')));
+      await tester.pumpAndSettle();
+      expect(bob.user.firstName, isNot('Robert'));
+      await tester.enterText(
+        find.byKey(const Key('account-first-name')),
+        'Robert',
+      );
+      await tester.enterText(
+        find.byKey(const Key('account-last-name')),
+        'Huber',
+      );
+      await tester.enterText(find.byKey(const Key('account-nickname')), '');
+      await tester.tap(find.byKey(const Key('account-name-save')));
+      await tester.pumpAndSettle();
+      expect(bob.user.firstName, 'Robert');
+      expect(bob.user.lastName, 'Huber');
+      expect(find.text('Name changed.'), findsOneWidget);
+      expect(find.text('Robert Huber'), findsOneWidget);
+      // The signed-in admin keeps their own name.
+      expect(app.backend.user!.id, 'ann');
+      expect(app.backend.user!.firstName, isNot('Robert'));
+      await app.dispose(tester);
+    });
+
+    testWidgets('members do not edit names', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(prefs: {'language': 'en'}, user: _bob);
+      app.backend.addBand('b1', 'Rock', admin: _ann, organizationId: 'o1');
+      app.backend.addOrgMember('o1', _bob, OrgRole.member);
+      await expectLater(
+        app.backend.changeOrgPersonName(
+          'o1',
+          'ann',
+          const PersonName(firstName: 'X', lastName: 'Y'),
+        ),
+        throwsA(isA<BackendException>()),
+      );
+      await tester.pumpWidget(app.build(home: const BandsScreen()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Rock').first);
+      await tester.pumpAndSettle();
+      expect(find.byType(PopupMenuButton<String>), findsNothing);
+      await app.dispose(tester);
+    });
+
     testWidgets('leaders do not edit songs of others', (tester) async {
       useTabletSize(tester);
       final app = await TestApp.create(

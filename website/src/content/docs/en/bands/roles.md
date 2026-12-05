@@ -13,7 +13,7 @@ organization may do everything, in every one of its bands too.
 
 | Role | May |
 |---|---|
-| **Admin** | Everything: people and their roles, bands, invitations, the song library, the sets of all bands |
+| **Admin** | Everything: people, their names and their roles, bands, invitations, the song library, the sets of all bands |
 | **Librarian** | Create, import, edit and delete the organization's songs and PDF attachments |
 | **Member** | See the organization's people and songs, adjust songs for themselves |
 

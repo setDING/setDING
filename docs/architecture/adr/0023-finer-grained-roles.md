@@ -128,6 +128,7 @@ for creating an account, like every invitation.
 | Library usage: songs no band played (ADR-0046) | ✓ | ✓ | – | – | – |
 | Invite into the organization | ✓ | – | ✓ (into own band) | – | – |
 | Create bands, organization roles | ✓ | – | – | – | – |
+| Correct the first name, last name and nickname of a person of the organization (ADR-0062, #1575; never the mail address or password) | ✓ | – | – | – | – |
 | Delete a band, restore it from the trash (ADR-0044) | ✓ | – | – | – | – |
 | Close the organization, restore it from the trash (ADR-0044) | ✓ | – | – | – | – |
 | Leave a band or organization | the person themselves | | | | |
@@ -243,6 +244,7 @@ sets of that band like any member; librarian rights concern the library only.
 - 2026-11-26: **ADR-0064** (#1096): contacts (people without an account) are seen by name by everyone in the organization, created and edited by band leaders and set planners of any band and organization admins, who alone see their mail addresses; only organization admins delete them; a personal invitation for a contact follows the right to invite. Server tests with the implementation.
 - 2026-11-28: **ADR-0070** (#1226): the storage usage route `GET /api/setding/organizations/{id}/storage` answers those who may upload PDFs (organization admins, librarians, leaders of one of its bands; everyone else gets 404); a single deleted attachment is purged by those who may delete it (organization admins and librarians); the update rule of attachments refuses a change of `purged` to band leaders.
 - 2026-12-05: Version label (ADR-0077, #1509): `songs.version_label` follows the right to edit the song like the link fields of ADR-0053 and keeps the last editor; the matrix row names it.
+- 2026-12-05: Names of the organization's people (ADR-0062, #1575, owner decision): organization admins correct first name, last name and nickname of the people of their organization through the route `POST /api/setding/organizations/{id}/people/{user}/name`; the names are those of the account, so the change shows in every organization of the person. Mail address and password stay with the person. Everyone else gets 404; server tests in `user_names_test.dart` and the permission matrix.
 
 ## Open points
 

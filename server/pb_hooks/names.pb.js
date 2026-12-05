@@ -10,3 +10,7 @@ onRecordUpdateRequest((e) => {
   require(`${__hooks}/lib/names.js`).check(e, false);
   e.next();
 }, "users");
+
+// Organization admins correct the names of their people (ADR-0023, #1575).
+routerAdd("POST", "/api/setding/organizations/{id}/people/{user}/name", (e) =>
+  require(`${__hooks}/lib/names.js`).rename(e), $apis.requireAuth("users"));

@@ -45,7 +45,13 @@ void main() {
         name: 'Ann Keller',
       );
       const people = [
-        AuthUser(id: 'ben', email: 'ben@example.test', name: 'Ben Frei'),
+        AuthUser(
+          id: 'ben',
+          email: 'ben@example.test',
+          name: 'Ben Frei',
+          firstName: 'Ben',
+          lastName: 'Frei',
+        ),
         AuthUser(id: 'cara', email: 'cara@example.test', name: 'Cara Meier'),
         AuthUser(id: 'dan', email: 'dan@example.test', name: 'Dan Huber'),
         AuthUser(id: 'eva', email: 'eva@example.test', name: 'Eva Graf'),
@@ -58,7 +64,11 @@ void main() {
       app.backend.addOrganization('o1', school, admin: ann);
       app.backend.addBand('b1', 'Rock Band', admin: ann, organizationId: 'o1');
       app.backend.addBand('b2', 'Jazz Combo', admin: ann, organizationId: 'o1');
-      app.backend.addOrgMember('o1', people[0], OrgRole.librarian);
+      final librarian = app.backend.addOrgMember(
+        'o1',
+        people[0],
+        OrgRole.librarian,
+      );
       app.backend.addMember('b1', people[1], BandRole.planner);
       app.backend.addMember('b1', people[2], BandRole.member);
       app.backend.addMember('b2', people[3], BandRole.member);
@@ -72,6 +82,17 @@ void main() {
         ),
       );
       await shot(tester, '${lang}_12_organization');
+
+      // Admins correct the name of a person of the organization (#1575).
+      await tester.tap(find.byKey(Key('person-menu-${librarian.id}')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.text(lang == 'de' ? 'Name bearbeiten' : 'Edit name'),
+      );
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_12a_person_name');
+      await tester.tap(find.text(lang == 'de' ? 'Abbrechen' : 'Cancel'));
+      await tester.pumpAndSettle();
 
       // *Invite* in the header of the people (#1568); the dialog of the
       // link says the person joins no band yet (issue #893).

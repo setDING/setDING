@@ -717,6 +717,8 @@
   "bandMakeLeader": "Nommer leader",
   "bandMakePlanner": "Nommer planificateur de sets",
   "orgMakeLibrarian": "Nommer bibliothécaire",
+  "orgEditName": "Modifier le nom",
+  "orgEditNameHint": "Le nom appartient au compte de la personne : il change partout, y compris dans ses autres organisations. La personne peut le modifier à nouveau elle-même.",
   "orgLibrarianHint": "Les bibliothécaires créent, modifient et suppriment les morceaux de l'organisation.",
   "bandPlannerHint": "Les planificateurs de sets composent les sets du groupe.",
   "inviteBandHint": "Crée un lien valable 7 jours. Quiconque l'ouvre rejoint l'organisation et ce groupe en tant que membre. Sous Membres, tu peux ensuite changer son rôle dans le groupe.",

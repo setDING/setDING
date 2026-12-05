@@ -81,4 +81,54 @@ function check(e, creating) {
   }
 }
 
-module.exports = { MAX, clean, split, display, apply, check };
+/// POST /api/setding/organizations/{id}/people/{user}/name (ADR-0023,
+/// #1575): an admin of the organization sets first name, last name and
+/// nickname of one of its people. The names are those of the account, so
+/// the change shows in every organization of the person, who can change
+/// them again. Nothing else of the account can be changed here. Everyone
+/// else gets 404, as if the organization did not exist; so does a closed
+/// organization (ADR-0044) and a person who is not in it.
+function rename(e) {
+  const orgId = e.request.pathValue("id");
+  const userId = e.request.pathValue("user");
+  const notFound = () => new NotFoundError("The requested resource wasn't found.");
+  let org = null;
+  try {
+    org = e.app.findRecordById("organizations", orgId);
+  } catch (_) {
+    org = null;
+  }
+  if (!org || org.getBool("deleted")) throw notFound();
+  const member = (id, role) =>
+    e.app.countRecords(
+      "org_memberships",
+      $dbx.hashExp(Object.assign({ organization: orgId, user: id, deleted: false }, role ? { role } : {})),
+    ) > 0;
+  if (!member(e.auth.id, "admin") || !member(userId)) throw notFound();
+  const user = e.app.findRecordById("users", userId);
+  const body = e.requestInfo().body || {};
+  const text = (key) => (typeof body[key] === "string" ? clean(body[key]) : "");
+  const errors = {};
+  for (const field of ["first_name", "last_name", "nickname"]) {
+    const value = text(field);
+    if (!value && field !== "nickname") errors[field] = missing();
+    if (value.length > MAX) {
+      errors[field] = new ValidationError("validation_max_text_constraint", `At most ${MAX} characters.`);
+    }
+    user.set(field, value);
+  }
+  if (Object.keys(errors).length > 0) {
+    throw new BadRequestError("First and last name are required.", errors);
+  }
+  apply(user);
+  e.app.save(user);
+  return e.json(200, {
+    id: user.id,
+    first_name: user.getString("first_name"),
+    last_name: user.getString("last_name"),
+    nickname: user.getString("nickname"),
+    name: user.getString("name"),
+  });
+}
+
+module.exports = { MAX, clean, split, display, apply, check, rename };
