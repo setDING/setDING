@@ -8,6 +8,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.27.0-beta.1] - 2026-12-05
+
+Pre-release of 0.27.0 for testing (installed with Obtainium with *Include prereleases*; not on Google Play). It makes tags easier to give, keep tidy and filter by, and joins syllables that a chord pulls apart with a hyphen.
+
+### Added
+
+- **Tag suggestions in the editor:** after `{tag: ` the editor suggests the tags the song library already uses ([#1557](https://github.com/setDING/setDING/pull/1557))
+- **Tags in the song details:** the *Song details* dialog of the editor has a **Tags** field above the sequence, with the library's tags as suggestions ([#1558](https://github.com/setDING/setDING/pull/1558))
+- **Hint for a tag spelled differently:** when a song writes a tag differently from the library (e.g. *advent* instead of *Advent*), the editor says so and **Adopt** takes over the library's spelling ([#1559](https://github.com/setDING/setDING/pull/1559))
+- **Manage tags:** **⋮ → Manage tags …** in the song list shows every tag with its number of songs and renames it, merges it into another tag or removes it from all songs. Songs you may not edit are skipped and counted ([#1560](https://github.com/setDING/setDING/pull/1560))
+- **Tag several songs at once:** select songs in the song list and add a tag to all of them or remove one ([#1561](https://github.com/setDING/setDING/pull/1561))
+- **Tags on import:** the import dialog has a **Tags** field; every imported song gets these tags ([#1562](https://github.com/setDING/setDING/pull/1562))
+- **More tag filters:** the *Tags* filter of the song list and the song picker of a set offers **Only songs with all chosen tags** and **Without tags** ([#1563](https://github.com/setDING/setDING/pull/1563))
+- **Tags in the song view:** a song shows its tags below its header; a tap on one opens the song list filtered by it. Live mode does not show them ([#1564](https://github.com/setDING/setDING/pull/1564))
+- **Hyphen between split syllables:** when a chord inside a word is wider than the syllable below it, a hyphen fills the gap, so the word no longer reads like two. The song PDF prints it too, also in stacked verses ([ADR-0040](docs/architecture/adr/0040-stacked-verses.md), [#1546](https://github.com/setDING/setDING/pull/1546), [#1548](https://github.com/setDING/setDING/pull/1548))
+
+### Fixed
+
+- With **Open after import** ticked, the song of a song archive (`.setDING.zip`) with exactly one song now opens after the import, like a single ChordPro file ([#1545](https://github.com/setDING/setDING/pull/1545))
+
 ## [0.26.0] - 2026-12-05
 
 Everything since 0.25.0, tried in the pre-releases 0.26.0-beta.1 and beta.2.
@@ -822,6 +842,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.27.0-beta.1]: https://github.com/setDING/setDING/compare/v0.26.0...v0.27.0-beta.1
 [0.26.0]: https://github.com/setDING/setDING/compare/v0.25.1...v0.26.0
 [0.26.0-beta.2]: https://github.com/setDING/setDING/compare/v0.26.0-beta.1...v0.26.0-beta.2
 [0.26.0-beta.1]: https://github.com/setDING/setDING/compare/v0.25.0...v0.26.0-beta.1
