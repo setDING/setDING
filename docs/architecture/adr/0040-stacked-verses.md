@@ -113,7 +113,7 @@ one layout measurement used to fit songs to pages (ADR-0007).
   inside the word; a hyphen centred in the gap joins the syllables (#532).
 - Lines that are not stacked join such syllables the same way, but only
   where the chord leaves a gap with room for the hyphen, so no line gets
-  wider (#1542); the song PDF does the same for these lines.
+  wider (#1542). The song PDF prints both hyphens (#1547).
 - Wrapped columns of a long line continue without verse numbers.
 - Every new renderer or exporter of parsed songs must handle `StackedLine`
   (the sealed `Line` type makes this a compile error).
@@ -145,6 +145,9 @@ one layout measurement used to fit songs to pages (ADR-0007).
   the gap has room for the hyphen (0.1 of the font size on each side), so
   the layout measurement is unchanged, and not where the text has a hyphen
   or punctuation at the split.
+- 2026-12-05: Owner decision (#1547): the song PDF prints the hyphen of
+  stacked rows too (#532), centred in the rest of the column, its width
+  counting towards the column width.
 
 ## Open points
 
