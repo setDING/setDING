@@ -41,6 +41,12 @@ before a gig (ADR-0007, ADR-0036).
   was built. No PR or ADR references.
 - An **empty list** deliberately says nothing (e.g. a patch without
   user-visible changes).
+- A **pre-release** (ADR-0069) has an entry of its own under its full version
+  (`"0.27.0-beta.1"`), saying what is new since the version before it. It is
+  for the apps of pre-releases only: an app running a final version never
+  shows it, not even as the fallback for a version without notes, and the
+  website and Google Play skip it. The final release writes its own entry for
+  everything since the last final release.
 - The **release PR** writes the entry together with the `CHANGELOG.md` section,
   shortened from it. `make check` fails when the version in `app/pubspec.yaml`
   has no entry, when a language is missing, when the two languages differ in
@@ -55,7 +61,8 @@ before a gig (ADR-0007, ADR-0036).
   updated and gets the notes of the running version.
 - After an update the app shows the notes of **one version**: the newest one
   after the last seen one up to the running one (SemVer precedence, ADR-0028)
-  that has notes, usually the running one. Versions with an empty list are
+  that has notes, usually the running one. A pre-release counts the entries
+  of pre-releases too, a final version only those of final versions. Versions with an empty list are
   skipped, so a patch without notes shows those of a skipped version before
   it; if nothing is left, the app stays silent and marks the version as seen.
   Older notes are on the website's news page and in the GitHub Releases.
@@ -105,6 +112,11 @@ before a gig (ADR-0007, ADR-0036).
   versions; its header shows the current version (the newest entry) and links
   to that page (#568). The website build fails on a version without a released
   changelog section. Resolves the open point "a news page on the website".
+- 2026-12-05: Pre-releases get notes of their own (#1567, owner decision).
+  Until then a pre-release had no entry, so 0.27.0-beta.1 showed the notes of
+  0.26.0 under *What's new*. The release PR of a pre-release now writes an
+  entry `X.Y.Z-<pre>`, `make check` requires it, the app shows it only while
+  it runs a pre-release, and the website and Google Play skip it.
 
 ## Open points
 

@@ -148,7 +148,8 @@ A pre-release tries a version on devices before Google Play and production
 
 1. Merge a `chore(release): v1.3.0-beta.1` PR like for a release: `version:
    1.3.0-beta.1` in `app/pubspec.yaml` and a `## [1.3.0-beta.1]` section in
-   `CHANGELOG.md` (the workflow checks it). `whats_new.json` needs no entry.
+   `CHANGELOG.md` (the workflow checks it), and its notes as `"1.3.0-beta.1"` in
+   `app/assets/whats_new.json` (see [What's new in the app](#whats-new-in-the-app)).
 2. Tag and push it: `git tag -s v1.3.0-beta.1 -m "setDING 1.3.0-beta.1" && git push
    origin v1.3.0-beta.1`. The Release workflow publishes a **GitHub pre-release**
    with all assets and **uploads nothing to Google Play**; the iOS build goes
@@ -242,9 +243,14 @@ and are written by the release PR together with the changelog section:
 - The same number of notes in de-CH (no "ß") and en.
 - An empty list (`"de": [], "en": []`) on purpose says nothing, e.g. for a patch
   without user-visible changes.
+- A pre-release has its own entry under its full version (`"X.Y.Z-beta.1"`): what
+  is new since the version before it (the last final release or the pre-release
+  before). Only the apps of pre-releases show it; the website and Google Play skip
+  it. The entries of pre-releases stay in the file, and the final release writes
+  its own entry `"X.Y.Z"` for everything since the last final release.
 
 `make check` (`app/test/whats_new_test.dart`) fails when the version in
-`app/pubspec.yaml` has no entry or the entries break these rules.
+`app/pubspec.yaml` (also a pre-release) has no entry or the entries break these rules.
 
 The website shows the same notes on its news page (https://setding.app/news/) and
 the newest version in its header ([website](website.md#news-page-and-version)); it

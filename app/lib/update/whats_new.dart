@@ -39,8 +39,9 @@ class VersionNotes {
   bool get isEmpty => notes.values.every((n) => n.isEmpty);
 }
 
-/// The notes of all versions, newest first. Throws [FormatException] if
-/// [json] is not `{"x.y.z": {"<language>": ["…"]}}`.
+/// The notes of all versions, pre-releases (`x.y.z-beta.1`) included, newest
+/// first. Throws [FormatException] if [json] is not
+/// `{"x.y.z": {"<language>": ["…"]}}`.
 List<VersionNotes> parseWhatsNew(String json) {
   final decoded = jsonDecode(json);
   if (decoded is! Map<String, dynamic>) {
@@ -65,6 +66,16 @@ List<VersionNotes> parseWhatsNew(String json) {
   return versions..sort((a, b) => compareVersions(b.version, a.version));
 }
 
+/// Whether the notes of [version] are for an app running [current] (any
+/// final version if unknown): not newer than it, and those of a pre-release
+/// (`1.3.0-beta.1`, ADR-0069) only for a pre-release. A final version never
+/// falls back to the notes of a pre-release: its own notes cover them.
+bool _appliesTo(String version, String? current) =>
+    current == null || !isPrerelease(current)
+    ? !isPrerelease(version) &&
+          (current == null || compareVersions(version, current) <= 0)
+    : compareVersions(version, current) <= 0;
+
 /// The notes to offer after an update to [current]: of the newest version
 /// after [lastSeen] up to [current] that has notes; without [lastSeen] only
 /// those of [current]. Only one version, so the dialog stays short; older
@@ -76,7 +87,7 @@ VersionNotes? notesSince(
 }) => all
     .where(
       (v) =>
-          compareVersions(v.version, current) <= 0 &&
+          _appliesTo(v.version, current) &&
           (lastSeen == null
               ? compareVersions(v.version, current) == 0
               : compareVersions(v.version, lastSeen) > 0) &&
@@ -86,13 +97,8 @@ VersionNotes? notesSince(
 
 /// The notes of the newest version up to [current] (any if unknown) that has
 /// notes: the running one, or the one before a patch without notes.
-VersionNotes? latestNotes(List<VersionNotes> all, String? current) => all
-    .where(
-      (v) =>
-          (current == null || compareVersions(v.version, current) <= 0) &&
-          !v.isEmpty,
-    )
-    .firstOrNull;
+VersionNotes? latestNotes(List<VersionNotes> all, String? current) =>
+    all.where((v) => _appliesTo(v.version, current) && !v.isEmpty).firstOrNull;
 
 /// On a new installation the running [version] counts as seen, so its notes
 /// are not offered (ADR-0041). Call before anything else is stored: a device

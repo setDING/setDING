@@ -25,8 +25,9 @@ place to test a server version before production.
 ## Decision
 
 A **pre-release** is a tag with a suffix, `vX.Y.Z-<pre>` (e.g. `v1.3.0-beta.1`,
-`v1.3.0-rc.1`), with the same version in `app/pubspec.yaml` and its section in
-`CHANGELOG.md`. It is built by the same release workflow as a release, with these
+`v1.3.0-rc.1`), with the same version in `app/pubspec.yaml`, its section in
+`CHANGELOG.md` and its "What's new" notes in `app/assets/whats_new.json`
+(ADR-0041). It is built by the same release workflow as a release, with these
 differences:
 
 1. **GitHub pre-release.** It is published as a GitHub pre-release with all
@@ -76,6 +77,9 @@ differences:
   staging server; the pre-release server is deployed to staging manually with
   `make server-release`, not from CI.
 - 2026-11-27: Accepted by the owner.
+- 2026-12-05: A pre-release has "What's new" notes of its own, shown only by
+  the apps of pre-releases (#1567, ADR-0041); before, it showed those of the
+  last final release.
 
 ## Open points
 

@@ -68,7 +68,7 @@ do not compile and on broken internal links.
 
 The page *Neuigkeiten* / *What's new* (`news.mdx`, `en/news.mdx`) and the version in
 the header are generated from the checkout the site is built from (ADR-0041): the
-notes of every version from `app/assets/whats_new.json`, the release dates from
+notes of every final version from `app/assets/whats_new.json` (the entries of pre-releases are skipped), the release dates from
 `CHANGELOG.md` (`website/src/releases.ts`, `website/src/release-data.ts`). They need
 no editing; the release PR writes both files, and `make server-site VERSION=X.Y.Z`
 builds the site from the tag. The build runs the unit tests (`node --test src/*.test.ts`) and

@@ -16,6 +16,9 @@ export interface Release {
 
 const versionPattern = /^\d+\.\d+\.\d+$/;
 
+/** A pre-release such as 1.3.0-beta.1 (ADR-0069): notes for the app only. */
+const prereleasePattern = /^\d+\.\d+\.\d+-[0-9A-Za-z]+(\.[0-9A-Za-z]+)*$/;
+
 /** Compares X.Y.Z versions numerically; negative if a is older than b. */
 export function compareVersions(a: string, b: string): number {
   const pa = a.split('.').map(Number);
@@ -36,15 +39,17 @@ export function changelogDates(changelog: string): Map<string, string> {
 }
 
 /**
- * The releases with notes in `lang`, newest first. Fails (and with it the website
- * build) when a version is malformed or has no released CHANGELOG.md section, so
- * the page never shows a version that is not released.
+ * The final releases with notes in `lang`, newest first; the notes of pre-releases
+ * are skipped. Fails (and with it the website build) when a version is malformed or
+ * has no released CHANGELOG.md section, so the page never shows a version that is
+ * not released.
  */
 export function releases(whatsNew: WhatsNew, changelog: string, lang: Lang): Release[] {
   const dates = changelogDates(changelog);
-  const result = Object.entries(whatsNew).map(([version, notes]) => {
+  const final = Object.entries(whatsNew).filter(([version]) => !prereleasePattern.test(version));
+  const result = final.map(([version, notes]) => {
     if (!versionPattern.test(version)) {
-      throw new Error(`whats_new.json: "${version}" is not a version X.Y.Z`);
+      throw new Error(`whats_new.json: "${version}" is not a version X.Y.Z or X.Y.Z-<pre>`);
     }
     const date = dates.get(version);
     if (!date) {
