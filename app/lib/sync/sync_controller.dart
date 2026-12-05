@@ -12,6 +12,7 @@ import '../settings/settings.dart';
 import '../data/attachment_storage.dart';
 import 'attachment_fetcher.dart';
 import 'auth_providers.dart';
+import 'engine/attachment_sync.dart' show preloadedAttachments;
 import 'sync_backend.dart' show BackendErrorKind, RegistrationMode;
 import 'sync_engine.dart';
 
@@ -330,16 +331,16 @@ final missingFilesProvider = StreamProvider<int>((ref) async* {
   final db = ref.watch(databaseProvider);
   final storage = ref.watch(attachmentStorageProvider);
   Future<int> count() async {
-    final rows = await (db.select(
-      db.attachments,
-    )..where((a) => a.deleted.equals(false) & a.remoteFile.isNotNull())).get();
+    // What the sync downloads, no more (#1573).
+    final rows = await preloadedAttachments(db);
     // Synchronous checks: a few local files, and no async I/O per row.
-    return rows.where((a) => !storage.file(a.fileName).existsSync()).length;
+    return rows.where((a) => !storage.file(a.$1.fileName).existsSync()).length;
   }
 
   yield await count();
+  // Songs too: one moved to the trash or restored changes what is loaded.
   await for (final _ in db.tableUpdates(
-    TableUpdateQuery.onTable(db.attachments),
+    TableUpdateQuery.onAllTables([db.attachments, db.songs]),
   )) {
     yield await count();
   }

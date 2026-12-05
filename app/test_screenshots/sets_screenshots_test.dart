@@ -460,7 +460,7 @@ void main() {
             pages: 1,
             sizeBytes: 3,
           ),
-          bytes: [1, 2, 3],
+          // No file: the download fails, so the PDF is not on this device.
         )
         ..putSet(
           RemoteSet(
@@ -484,13 +484,6 @@ void main() {
       );
       await tester.pumpAndSettle();
       await syncNow(tester);
-      // The PDF is gone from this device; the next sync brings another set,
-      // which refreshes the status.
-      await tester.runAsync(() async {
-        for (final f in app.dir.listSync().whereType<File>()) {
-          if (f.path.endsWith('.pdf')) f.deleteSync();
-        }
-      });
       app.backend.putSet(
         RemoteSet(
           id: 'set2',
