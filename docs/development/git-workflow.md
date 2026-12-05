@@ -344,6 +344,16 @@ Agents may create **proposals** for all of these (an ADR, a draft PR), just not 
   CI environment). `make release` still builds the Linux package locally (in a
   container; ADR-0019).
 - Hotfixes follow the normal flow (`fix/…` branch, `priority:high`), then a patch release.
+- **Patch release of the last final version while `main` is ahead** (unreleased
+  features or a pre-release version on `main`): the fix is merged to `main` first, as
+  always. The owner then decides whether it waits for the next release or is released
+  from a **maintenance branch** `release/X.Y.x`, created from the tag `vX.Y.Z` with the
+  fix cherry-picked (`git cherry-pick -x`). The release PR targets that branch, the
+  release gate runs on it and the tag `vX.Y.(Z+1)` is put on it instead of on `main`;
+  everything else is as above. Afterwards the changelog section and the "What's new"
+  entry are carried over to `main` in a PR. Only fixes go onto a maintenance branch,
+  and nothing is merged from it into `main`
+  ([releases.md](releases.md#patch-release-from-a-maintenance-branch)).
 
 ## 11. Without API access (fallback)
 

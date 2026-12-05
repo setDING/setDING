@@ -68,6 +68,9 @@ RULES = [
     ('website/src/content/docs/self-hosting/', ['website', 'ops', 'server']),
     ('website/src/content/docs/en/self-hosting/', ['website', 'ops', 'server']),
     ('tool/sbom', ['sbom']),
+    # Release tags on main or a maintenance branch (#1532).
+    ('tool/release/tag-on-release-branch.sh', ['ops', 'changelog', 'tools']),
+    ('tool/test_tag_on_release_branch.py', ['tools']),
     ('tool/release/', ['changelog']),
     ('CHANGELOG.md', ['changelog']),
     # Coverage summary and ratchet (ratchet.json is read by test_ratchet, #1247).

@@ -155,7 +155,10 @@ def _check_order(sections: list[Section]) -> None:
                 f"line {older.line}: [{older.name}] must come after a lower version than "
                 f"[{newer.name}] (newest first, each version once)"
             )
-        if newer.date < older.date:
+        # A patch release from a maintenance branch may follow a pre-release of
+        # the next version (docs/development/releases.md, #1532).
+        maintenance = "-" in newer.name and "-" not in older.name
+        if newer.date < older.date and not maintenance:
             raise ChangelogError(f"line {older.line}: [{older.name}] is dated after [{newer.name}]")
 
 

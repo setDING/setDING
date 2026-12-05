@@ -35,6 +35,16 @@ Pre-release of 0.26.0 for testing (installed with Obtainium with *Include prerel
 - In the song picker with two columns, the number of the selection order sits on the checkbox of its own song instead of next to the song in the other column ([#1478](https://github.com/setDING/setDING/pull/1478))
 - On wide screens the song search, the filters and the list start at the same left edge ([#1483](https://github.com/setDING/setDING/pull/1483))
 
+## [0.25.1] - 2026-12-05
+
+### Changed
+
+- External libraries are raised to their newest patch versions (audio library `flutter_soloud` 5.5.1) ([#1531](https://github.com/setDING/setDING/pull/1531))
+
+### Fixed
+
+- **Deleting an account** failed with a server error when another account of the same organization or band had been deleted before, for example after deleting an account, signing up again and joining the same organization. The fix is in the server ([#1527](https://github.com/setDING/setDING/pull/1527))
+
 ## [0.25.0] - 2026-12-04
 
 Everything since 0.24.0, tried in the pre-releases 0.25.0-beta.1 to beta.5.
@@ -749,6 +759,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
 [0.26.0-beta.1]: https://github.com/setDING/setDING/compare/v0.25.0...v0.26.0-beta.1
+[0.25.1]: https://github.com/setDING/setDING/compare/v0.25.0...v0.25.1
 [0.25.0]: https://github.com/setDING/setDING/compare/v0.24.0...v0.25.0
 [0.25.0-beta.5]: https://github.com/setDING/setDING/compare/v0.25.0-beta.4...v0.25.0-beta.5
 [0.25.0-beta.4]: https://github.com/setDING/setDING/compare/v0.25.0-beta.3...v0.25.0-beta.4

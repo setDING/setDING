@@ -108,6 +108,39 @@ The tag must equal `v` + the version in `pubspec.yaml`, otherwise the workflow f
 Tags with a suffix (`v1.2.0-beta.1`) become pre-releases, which Obtainium skips by
 default ([Pre-releases](#pre-releases)).
 
+## Patch release from a maintenance branch
+
+A final release is normally tagged on `main`. When a fix must reach production
+while `main` already holds unreleased features (or a pre-release version), the
+owner can ask for a patch release of the last final version instead
+([git workflow](git-workflow.md), section 10; first done for 0.25.1, #1530):
+
+1. Merge the fix to `main` as usual, with its regression test.
+2. Create the maintenance branch from the last final tag and cherry-pick the fix:
+
+   ```bash
+   git push origin 'vX.Y.Z^{commit}:refs/heads/release/X.Y.x'
+   git worktree add -b chore/<issue>-release-X.Y.Z+1 .worktrees/<dir> origin/release/X.Y.x
+   git cherry-pick -x <squash commit of the fix on main>
+   ```
+
+3. Release PR with base `release/X.Y.x`: version, changelog section and "What's
+   new" entry as for any release. **The dependency check of the gate is strict**
+   (the PR changes `pubspec.yaml`), so libraries released since the last tag are
+   upgraded on the branch too (`make upgrade`) and listed under *Changed*.
+   Screenshots are rendered again only if something visible changed.
+4. `make release-gate` in the branch's worktree, squash merge, then tag the
+   maintenance branch and push the tag; the release workflow, `make server-release
+   VERSION=…` and `make server-site VERSION=…` work as for a tag on `main`: both
+   deploy a tag only if it is on `origin/main` or on a branch `origin/release/*`
+   (`tool/release/tag-on-release-branch.sh`).
+5. Carry the changelog section (in version order, below a newer pre-release), its
+   link and the "What's new" entry over to `main` in a PR. The changelog check
+   accepts a final release dated after a newer pre-release for this case.
+
+A pre-release of the next version that is already published stays the newer
+version. The fix must already be on `main`, so the next release contains it.
+
 ## Pre-releases
 
 A pre-release tries a version on devices before Google Play and production
