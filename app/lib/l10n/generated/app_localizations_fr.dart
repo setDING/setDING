@@ -1486,6 +1486,44 @@ class AppLocalizationsFr extends AppLocalizations {
   String get liveAppearanceBlack => 'Noir';
 
   @override
+  String get settingsLiveClock => 'Afficher l’heure';
+
+  @override
+  String get settingsLiveClockHint =>
+      'En mode live, l’heure s’affiche dans la ligne sous le morceau';
+
+  @override
+  String get settingsLiveClockFormat => 'Format de l’heure';
+
+  @override
+  String get clockFormatSystem => 'Comme le système';
+
+  @override
+  String get clockFormat24 => '24 heures';
+
+  @override
+  String get clockFormat12 => '12 heures';
+
+  @override
+  String get settingsLiveElapsed => 'Afficher le temps de jeu';
+
+  @override
+  String get settingsLiveElapsedHint =>
+      'En mode live, les minutes écoulées depuis le début s’affichent dans la ligne sous le morceau. Un appui repart de zéro.';
+
+  @override
+  String liveElapsedMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get liveElapsedTooltip =>
+      'Temps de jeu – appuyer pour repartir de zéro';
+
+  @override
+  String get liveElapsedRestarted => 'Le temps de jeu repart de zéro';
+
+  @override
   String settingsStorageUsed(String size) {
     return 'Les pièces jointes PDF occupent $size';
   }

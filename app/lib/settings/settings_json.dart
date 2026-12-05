@@ -61,6 +61,11 @@ const settingSyncScopes = <String, SettingSyncScope>{
   'annotationFinger': SettingSyncScope.device,
   // Space for the beat (#969): depends on the keyboard of the device.
   'spaceStartsBeat': SettingSyncScope.device,
+  // Time of day and playing time in live mode (#1505): part of the live
+  // appearance of the screen.
+  'liveClock': SettingSyncScope.device,
+  'liveClockFormat': SettingSyncScope.device,
+  'liveElapsed': SettingSyncScope.device,
   // Set or song map on a phone in drummer mode (#952).
   'drumPanelView': SettingSyncScope.device,
   // Parts outside the sequence (ADR-0007): a reading habit of the person.
@@ -151,6 +156,9 @@ extension on AppSettings {
     'repeatedChorusOnce': repeatedChorusOnce,
     'annotationFinger': annotationFinger,
     'spaceStartsBeat': spaceStartsBeat,
+    'liveClock': liveClock,
+    'liveClockFormat': liveClockFormat.name,
+    'liveElapsed': liveElapsed,
     'drumPanelView': drumPanelView.name,
     'songDisplay': songDisplay.toJsonString(),
     'editorTypingAids': editorTypingAids,
@@ -286,6 +294,13 @@ AppSettings decodeSettings(Map<String, Object?> json) {
     repeatedChorusOnce: flag('repeatedChorusOnce', d.repeatedChorusOnce),
     annotationFinger: flag('annotationFinger', d.annotationFinger),
     spaceStartsBeat: flag('spaceStartsBeat', d.spaceStartsBeat),
+    liveClock: flag('liveClock', d.liveClock),
+    liveClockFormat: pick(
+      ClockFormat.values,
+      'liveClockFormat',
+      d.liveClockFormat,
+    ),
+    liveElapsed: flag('liveElapsed', d.liveElapsed),
     drumPanelView: pick(DrumPanelView.values, 'drumPanelView', d.drumPanelView),
     editorTypingAids: flag('editorTypingAids', d.editorTypingAids),
     developerMode: flag('developerMode', d.developerMode),

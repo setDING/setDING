@@ -709,6 +709,24 @@
   "liveAppearanceApp": "Wie App",
   "liveAppearanceDark": "Dunkel",
   "liveAppearanceBlack": "Schwarz",
+  "settingsLiveClock": "Uhrzeit anzeigen",
+  "settingsLiveClockHint": "Im Live-Modus steht die Uhrzeit in der Zeile unter dem Song",
+  "settingsLiveClockFormat": "Format der Uhrzeit",
+  "clockFormatSystem": "Wie System",
+  "clockFormat24": "24 Stunden",
+  "clockFormat12": "12 Stunden",
+  "settingsLiveElapsed": "Spielzeit anzeigen",
+  "settingsLiveElapsedHint": "Im Live-Modus stehen die Minuten seit dem Start in der Zeile unter dem Song. Antippen beginnt wieder bei null.",
+  "liveElapsedMinutes": "{minutes} min",
+  "@liveElapsedMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "liveElapsedTooltip": "Spielzeit – antippen, um neu zu beginnen",
+  "liveElapsedRestarted": "Spielzeit beginnt wieder bei null",
   "settingsStorageUsed": "PDF-Anhänge belegen {size}",
   "@settingsStorageUsed": {
     "placeholders": {

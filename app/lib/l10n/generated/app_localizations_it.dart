@@ -1485,6 +1485,44 @@ class AppLocalizationsIt extends AppLocalizations {
   String get liveAppearanceBlack => 'Nero';
 
   @override
+  String get settingsLiveClock => 'Mostra l’ora';
+
+  @override
+  String get settingsLiveClockHint =>
+      'In modalità live l’ora appare nella riga sotto il brano';
+
+  @override
+  String get settingsLiveClockFormat => 'Formato dell’ora';
+
+  @override
+  String get clockFormatSystem => 'Come il sistema';
+
+  @override
+  String get clockFormat24 => '24 ore';
+
+  @override
+  String get clockFormat12 => '12 ore';
+
+  @override
+  String get settingsLiveElapsed => 'Mostra il tempo di esecuzione';
+
+  @override
+  String get settingsLiveElapsedHint =>
+      'In modalità live i minuti trascorsi dall’inizio appaiono nella riga sotto il brano. Un tocco riparte da zero.';
+
+  @override
+  String liveElapsedMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get liveElapsedTooltip =>
+      'Tempo di esecuzione – tocca per ripartire da zero';
+
+  @override
+  String get liveElapsedRestarted => 'Il tempo di esecuzione riparte da zero';
+
+  @override
   String settingsStorageUsed(String size) {
     return 'Gli allegati PDF occupano $size';
   }

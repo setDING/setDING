@@ -27,6 +27,14 @@ song, all tablets follow automatically. We evaluated whether this is needed.
   icon stays in the bottom bar, its explanation on a tap (#1469), and the log records it. The app cannot stop the
   power button, an empty battery or the user leaving the app; on stage the tablet belongs on the charger, and
   leaving the app by accident is up to the operating system (iOS Guided Access, Android screen pinning).
+- **Time of day and playing time (#1505):** full screen hides the system clock, so the info line below the stage can
+  show the **time of day** and the **playing time**, at its very end like a status bar. Two separate device settings
+  (`liveClock`, `liveElapsed`; ADR-0027), both off by default: nothing new on stage unless asked for. The time is
+  written as the system writes it, in 24 hours or in 12 hours (`liveClockFormat`), **without seconds**: nothing ticks
+  in the corner of the eye. The playing time counts whole minutes since live mode opened ("37 min"); a tap on it
+  starts it again at zero, with an undo, since live mode is often opened before the gig begins and a tap on stage can
+  be an accident. It is kept only while live mode is open. In drummer mode on a small screen in landscape, where the
+  info line only appears for its notices (ADR-0026), neither is shown.
 - **Input:**
   - Tap on the left/right part of the screen, swipe.
   - **Bluetooth page turners** (foot pedals registering as HID keyboards) and keyboards: **right arrow, down arrow,
@@ -187,6 +195,7 @@ between devices – neither over the local network nor via the backend.
 - 2026-12-04: On screens at least 1100 wide every control of the control bar has a short label below it and the chord view toggle names the views (Chords / Nashville / Numerals), but only where the labelled bar fits its width (measured, so long labels in some languages fall back to the symbols); phones keep the symbols, so the bar takes no more of the song (#1463). A label's tap does what its button does; the button's tooltip stays its accessible name.
 - 2026-12-04: A failed wake lock is said once, as a message when live mode starts, where the band can still fix the device's power settings; while playing only an icon stays in the info bar instead of a red line of text, and a tap on it repeats the message (#1469, quiet by default, ADR-0051).
 - 2026-12-04: The control bar keeps the stage tools in sight and puts the rest in menus: Smaller, Larger and Fit to page are one **Font** menu (Smaller and Larger keep it open, for several steps; #1491), and Project lyrics and Report a mistake are in a **More** menu (⋮) at the end of the bar, with a dot on ⋮ while projecting (#1487, #1489).
+- 2026-12-05: Owner request (#1505): the info line can show the time of day (as the system, 24 hours or 12 hours, no seconds) and the playing time in minutes since live mode opened (a tap restarts it, with an undo); two separate device settings, both off by default.
 
 ## Open points
 

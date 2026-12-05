@@ -72,6 +72,9 @@ class AppSettings {
     this.repeatedChorusOnce = false,
     this.annotationFinger = false,
     this.spaceStartsBeat = false,
+    this.liveClock = false,
+    this.liveClockFormat = ClockFormat.system,
+    this.liveElapsed = false,
     this.drumPanelView = DrumPanelView.set,
     this.songDisplay = SongDisplay.classic,
     this.editorTypingAids = true,
@@ -232,6 +235,18 @@ class AppSettings {
   /// forward (#969), like Enter; it depends on the keyboard or page turner
   /// of the device.
   final bool spaceStartsBeat;
+
+  /// The time of day in the info line of live mode (#1505, ADR-0007): the
+  /// system clock is hidden in full screen. Depends on the screen, like the
+  /// rest of the live appearance.
+  final bool liveClock;
+
+  /// How [liveClock] writes the time.
+  final ClockFormat liveClockFormat;
+
+  /// The playing time in the info line of live mode (#1505): the minutes
+  /// since live mode opened.
+  final bool liveElapsed;
 
   /// Set or song map beside the beat on small screens in drummer mode
   /// (ADR-0026, #952); it depends on the screen, so it stays on the device.
@@ -441,6 +456,9 @@ class AppSettings {
     bool? repeatedChorusOnce,
     bool? annotationFinger,
     bool? spaceStartsBeat,
+    bool? liveClock,
+    ClockFormat? liveClockFormat,
+    bool? liveElapsed,
     DrumPanelView? drumPanelView,
     SongDisplay? songDisplay,
     bool? editorTypingAids,
@@ -509,6 +527,9 @@ class AppSettings {
     repeatedChorusOnce: repeatedChorusOnce ?? this.repeatedChorusOnce,
     annotationFinger: annotationFinger ?? this.annotationFinger,
     spaceStartsBeat: spaceStartsBeat ?? this.spaceStartsBeat,
+    liveClock: liveClock ?? this.liveClock,
+    liveClockFormat: liveClockFormat ?? this.liveClockFormat,
+    liveElapsed: liveElapsed ?? this.liveElapsed,
     drumPanelView: drumPanelView ?? this.drumPanelView,
     songDisplay: songDisplay ?? this.songDisplay,
     editorTypingAids: editorTypingAids ?? this.editorTypingAids,

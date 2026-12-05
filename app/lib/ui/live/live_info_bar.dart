@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/database.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../midi/midi_connection.dart';
+import '../../settings/settings.dart' show ClockFormat;
 import 'live_beat.dart';
+import 'live_clock.dart';
 import 'live_control_bar.dart';
 import 'live_item.dart';
 import 'song_page_controller.dart';
@@ -12,7 +14,8 @@ import '../widgets/dialogs.dart';
 
 /// The line below the stage (ADR-0007): what comes next, the notices (web,
 /// no audio for the click, no wake lock, MIDI), the page of the song and
-/// the position in the set.
+/// the position in the set, and on request the playing time and the time of
+/// day (#1505).
 class LiveInfoBar extends StatelessWidget {
   const LiveInfoBar({
     super.key,
@@ -26,6 +29,9 @@ class LiveInfoBar extends StatelessWidget {
     required this.song,
     required this.index,
     required this.count,
+    this.clock,
+    this.elapsedSince,
+    this.onRestartElapsed,
   });
 
   final LiveBeat beat;
@@ -53,6 +59,14 @@ class LiveInfoBar extends StatelessWidget {
   /// Position of the current item in the set, and the number of items.
   final int index;
   final int count;
+
+  /// The format of the time of day, null when it is not shown (#1505).
+  final ClockFormat? clock;
+
+  /// Since when the playing time counts, null when it is not shown; a tap
+  /// on it calls [onRestartElapsed].
+  final DateTime? elapsedSince;
+  final VoidCallback? onRestartElapsed;
 
   @override
   Widget build(BuildContext context) {
@@ -193,6 +207,19 @@ class LiveInfoBar extends StatelessWidget {
               l10n.livePosition(index + 1, count),
               style: theme.textTheme.titleSmall,
             ),
+            // Playing time and time of day (#1505), like a status bar at
+            // the very end. Not on a small screen in landscape, where the
+            // line only shows for its notices.
+            if (!compactLandscape) ...[
+              if (elapsedSince case final since?) ...[
+                const SizedBox(width: 12),
+                LiveElapsed(since: since, onRestart: onRestartElapsed ?? () {}),
+              ],
+              if (clock case final format?) ...[
+                const SizedBox(width: 16),
+                LiveClock(format: format),
+              ],
+            ],
           ],
         ),
       ),

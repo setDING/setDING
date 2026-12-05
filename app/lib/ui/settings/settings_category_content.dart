@@ -461,6 +461,39 @@ class SettingsCategoryContent extends ConsumerWidget {
                     notifier.update((s) => s.copyWith(liveAppearance: v)),
                 hint: l10n.settingsLiveAppearanceHint,
               ),
+              // Time of day and playing time in live mode (#1505).
+              SettingsSwitch(
+                tileKey: const Key('settings-live-clock'),
+                icon: Icons.schedule,
+                title: l10n.settingsLiveClock,
+                hint: l10n.settingsLiveClockHint,
+                value: s.liveClock,
+                onChanged: (v) =>
+                    notifier.update((s) => s.copyWith(liveClock: v)),
+              ),
+              if (s.liveClock)
+                SettingsChoice(
+                  tileKey: const Key('settings-live-clock-format'),
+                  icon: Icons.pin_outlined,
+                  title: l10n.settingsLiveClockFormat,
+                  value: s.liveClockFormat,
+                  options: {
+                    ClockFormat.system: l10n.clockFormatSystem,
+                    ClockFormat.h24: l10n.clockFormat24,
+                    ClockFormat.h12: l10n.clockFormat12,
+                  },
+                  onChanged: (v) =>
+                      notifier.update((s) => s.copyWith(liveClockFormat: v)),
+                ),
+              SettingsSwitch(
+                tileKey: const Key('settings-live-elapsed'),
+                icon: Icons.timer_outlined,
+                title: l10n.settingsLiveElapsed,
+                hint: l10n.settingsLiveElapsedHint,
+                value: s.liveElapsed,
+                onChanged: (v) =>
+                    notifier.update((s) => s.copyWith(liveElapsed: v)),
+              ),
             ],
           ),
           SettingsSection(
