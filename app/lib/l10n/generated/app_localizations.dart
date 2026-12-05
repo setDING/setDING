@@ -388,6 +388,84 @@ abstract class AppLocalizations {
   /// **'Tag hinzufügen'**
   String get addTag;
 
+  /// No description provided for @manageTags.
+  ///
+  /// In de, this message translates to:
+  /// **'Tags verwalten …'**
+  String get manageTags;
+
+  /// No description provided for @manageTagsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Tags verwalten'**
+  String get manageTagsTitle;
+
+  /// No description provided for @renameTag.
+  ///
+  /// In de, this message translates to:
+  /// **'Tag umbenennen'**
+  String get renameTag;
+
+  /// No description provided for @removeTag.
+  ///
+  /// In de, this message translates to:
+  /// **'Tag entfernen'**
+  String get removeTag;
+
+  /// No description provided for @renameTagTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Tag umbenennen?'**
+  String get renameTagTitle;
+
+  /// No description provided for @renameTagMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'«{from}» wird in {count, plural, =1{1 Song} other{{count} Songs}} zu «{to}».'**
+  String renameTagMessage(String from, String to, int count);
+
+  /// No description provided for @mergeTagsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Tags zusammenführen?'**
+  String get mergeTagsTitle;
+
+  /// No description provided for @mergeTagsMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'«{to}» gibt es schon. «{from}» wird in {count, plural, =1{1 Song} other{{count} Songs}} durch «{to}» ersetzt.'**
+  String mergeTagsMessage(String from, String to, int count);
+
+  /// No description provided for @mergeTags.
+  ///
+  /// In de, this message translates to:
+  /// **'Zusammenführen'**
+  String get mergeTags;
+
+  /// No description provided for @removeTagTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Tag entfernen?'**
+  String get removeTagTitle;
+
+  /// No description provided for @removeTagMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'«{tag}» wird aus {count, plural, =1{1 Song} other{{count} Songs}} entfernt. Die Songs bleiben erhalten.'**
+  String removeTagMessage(String tag, int count);
+
+  /// No description provided for @tagsChanged.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Kein Song geändert} =1{1 Song geändert} other{{count} Songs geändert}}'**
+  String tagsChanged(int count);
+
+  /// No description provided for @tagsSkipped.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Song mit offenem Konflikt übersprungen} other{{count} Songs mit offenem Konflikt übersprungen}}'**
+  String tagsSkipped(int count);
+
   /// No description provided for @tagSpellingHint.
   ///
   /// In de, this message translates to:

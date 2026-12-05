@@ -344,6 +344,11 @@ class SongRepository {
 
   /// All tags used in the library, sorted.
   Stream<List<String>> watchTags() =>
+      watchTagCounts().map((counts) => counts.keys.toList());
+
+  /// The tags used in the library, sorted, each with the number of songs
+  /// that have it (#1552).
+  Stream<Map<String, int>> watchTagCounts() =>
       (db.selectOnly(db.songs)
             ..addColumns([db.songs.tags])
             ..where(
@@ -356,17 +361,55 @@ class SongRepository {
             // Tags are matched case-insensitively; show one spelling per
             // tag (the first in sort order, e.g. "Rock" before "rock").
             final byKey = <String, String>{};
+            final counts = <String, int>{};
             for (final r in rows) {
+              final keys = <String>{};
               for (final t in (r.read(db.songs.tags) ?? '').split('\n')) {
                 if (t.isEmpty) continue;
                 final key = t.toLowerCase();
                 final known = byKey[key];
                 if (known == null || t.compareTo(known) < 0) byKey[key] = t;
+                // A tag written twice in a song counts once.
+                if (keys.add(key)) counts[key] = (counts[key] ?? 0) + 1;
               }
             }
-            return byKey.values.toList()
-              ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+            final keys = byKey.keys.toList()..sort();
+            return {for (final k in keys) byKey[k]!: counts[k]!};
           });
+
+  /// The ids of the library's songs with [tag], matched without case.
+  Future<List<String>> songIdsWithTag(String tag) async {
+    final s = db.songs;
+    final rows =
+        await (db.selectOnly(s)
+              ..addColumns([s.id])
+              ..where(
+                s.deleted.equals(false) &
+                    s.libraryId.equals(libraryId) &
+                    s.tags.lower().like('%\n${tag.toLowerCase()}\n%'),
+              ))
+            .get();
+    return [for (final r in rows) r.read(s.id)!];
+  }
+
+  /// Rewrites the sources of [songIds] with [change], e.g.
+  /// `cp.mapSourceTags` to rename a tag (#1552); songs whose source stays
+  /// the same are not written. Returns how many songs changed.
+  Future<int> changeTags(
+    Iterable<String> songIds,
+    String Function(String source) change,
+  ) async {
+    var changed = 0;
+    for (final id in songIds) {
+      final song = await getSong(id);
+      if (song == null) continue;
+      final source = change(song.chordproSource);
+      if (source == song.chordproSource) continue;
+      await updateSource(id, source);
+      changed++;
+    }
+    return changed;
+  }
 
   /// The languages of the songs of [libraryId] (ADR-0053): set by hand or
   /// detected, and the empty string when a song has neither (#843).

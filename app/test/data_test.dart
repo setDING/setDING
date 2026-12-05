@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:chordpro/chordpro.dart' show ChordView;
+import 'package:chordpro/chordpro.dart' as cp;
 
 import 'dart:typed_data';
 
@@ -378,6 +379,44 @@ void main() {
         ['Apple', 'Bolero'],
       );
       expect(await songs.watchTags().first, ['Ballad', 'Latin', 'Rock']);
+    });
+
+    test('counts the songs per tag and changes tags (#1552)', () async {
+      final a = await songs.createSong(
+        source: '{title: A}\n{tag: Rock}\n{tag: rock}\n{tag: Live}\nla',
+      );
+      final b = await songs.createSong(source: '{title: B}\n{tag: rock}\nla');
+      final c = await songs.createSong(source: '{title: C}\n{tag: Advent}');
+      expect(await songs.watchTagCounts().first, {
+        'Advent': 1,
+        'Live': 1,
+        'Rock': 2,
+      });
+      expect((await songs.watchTagCounts().first).keys, [
+        'Advent',
+        'Live',
+        'Rock',
+      ]);
+      expect((await songs.songIdsWithTag('ROCK')).toSet(), {a, b});
+
+      // Rename: only songs whose tags change are written.
+      final before = (await songs.getSong(c))!.updatedAt;
+      final changed = await songs.changeTags(
+        [a, b, c],
+        (source) => cp.mapSourceTags(
+          source,
+          (t) => t.toLowerCase() == 'rock' ? 'Pop' : t,
+        ),
+      );
+      expect(changed, 2);
+      expect((await songs.getSong(c))!.updatedAt, before);
+      expect(
+        (await songs.getSong(a))!.chordproSource,
+        '{title: A}\n{tag: Pop}\n{tag: Live}\nla',
+      );
+      expect(await songs.watchTags().first, ['Advent', 'Live', 'Pop']);
+      await songs.changeTags([a, b], (s) => cp.mapSourceTags(s, (_) => null));
+      expect(await songs.watchTags().first, ['Advent']);
     });
 
     test('the import reports songs with ChordPro problems (#314)', () async {

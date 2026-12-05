@@ -21,6 +21,7 @@ import songImportSkipped from '../../../../../../docs/screenshots/song_import_sk
 import songsConversions from '../../../../../../docs/screenshots/songs_conversions.png';
 import songConversionBanner from '../../../../../../docs/screenshots/song_conversion_banner.png';
 import songsTags from '../../../../../../docs/screenshots/songs_tags.png';
+import tagManager from '../../../../../../docs/screenshots/tag_manager.png';
 import songsLanguages from '../../../../../../docs/screenshots/songs_languages.png';
 import songsLanguageFilter from '../../../../../../docs/screenshots/songs_language_filter.png';
 import songLanguage from '../../../../../../docs/screenshots/song_language.png';
@@ -65,6 +66,27 @@ If you are in several organizations, switch at the top with **Switch song librar
 <Image src={songs} alt="The song list with key, artist and the next gig of each song" />
 
 <Image src={songsTags} alt="The Tags menu with All and the ticked tags Advent & Christmas and Communion; the filter shows Advent & Christmas +1" />
+
+## Tags
+
+A tag is a line `{tag: …}` in a song; you add tags in the editor, in
+[**Song details**](/en/songs/editor/#insert-instead-of-typing) or by typing.
+
+### Rename, merge and remove tags
+
+Librarians and admins tidy up the tags of the whole library: menu ⋮ of the song
+list, then **Manage tags …**. The dialog lists every tag with its number of songs.
+
+- **Rename tag** (pencil) changes the tag in every song that has it. If you type a
+  name that already exists, the two tags are **merged**: the songs get the existing
+  tag instead.
+- **Remove tag** (bin) takes the tag out of every song. The songs themselves stay.
+
+Before anything is changed, setDING tells you how many songs it concerns. Each
+song is changed like an edit in the editor. A song with an open sync conflict is
+skipped and counted below the list; solve the conflict and repeat the step.
+
+<Image src={tagManager} alt="The Manage tags dialog with the tags Advent & Christmas, Archive, Communion and Current songs, each with its number of songs, a pencil and a bin" />
 
 ## Languages
 

@@ -180,6 +180,86 @@ class AppLocalizationsIt extends AppLocalizations {
   String get addTag => 'Aggiungi tag';
 
   @override
+  String get manageTags => 'Gestisci tag …';
+
+  @override
+  String get manageTagsTitle => 'Gestisci tag';
+
+  @override
+  String get renameTag => 'Rinomina tag';
+
+  @override
+  String get removeTag => 'Rimuovi tag';
+
+  @override
+  String get renameTagTitle => 'Rinominare il tag?';
+
+  @override
+  String renameTagMessage(String from, String to, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count brani',
+      one: '1 brano',
+    );
+    return '\"$from\" diventa \"$to\" in $_temp0.';
+  }
+
+  @override
+  String get mergeTagsTitle => 'Unire i tag?';
+
+  @override
+  String mergeTagsMessage(String from, String to, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count brani',
+      one: '1 brano',
+    );
+    return '\"$to\" esiste già. \"$from\" viene sostituito da \"$to\" in $_temp0.';
+  }
+
+  @override
+  String get mergeTags => 'Unisci';
+
+  @override
+  String get removeTagTitle => 'Rimuovere il tag?';
+
+  @override
+  String removeTagMessage(String tag, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count brani',
+      one: '1 brano',
+    );
+    return '\"$tag\" viene rimosso da $_temp0. I brani vengono mantenuti.';
+  }
+
+  @override
+  String tagsChanged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count brani modificati',
+      one: '1 brano modificato',
+      zero: 'Nessun brano modificato',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tagsSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count brani con un conflitto aperto saltati',
+      one: '1 brano con un conflitto aperto saltato',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String tagSpellingHint(String tags) {
     return 'La libreria scrive questi tag diversamente: $tags';
   }

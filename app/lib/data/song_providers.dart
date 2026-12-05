@@ -150,6 +150,11 @@ final searchHitsProvider = StreamProvider.autoDispose
           : ref.watch(songRepositoryProvider).watchSearchHits(query),
     );
 
+/// The tags used in the library with their number of songs (#1552).
+final tagCountsProvider = StreamProvider.autoDispose<Map<String, int>>(
+  (ref) => ref.watch(songRepositoryProvider).watchTagCounts(),
+);
+
 final tagsProvider = StreamProvider<List<String>>(
   (ref) => ref.watch(songRepositoryProvider).watchTags(),
 );

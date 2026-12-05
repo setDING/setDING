@@ -135,6 +135,7 @@ map=(
   songs_language_filter 39a_songs_language_filter
   song_language 39b_song_language
   songs_tags 42_songs_tags
+  tag_manager 42b_tag_manager
   songs_played 42b_songs_played
   no_band 43_no_band
   band_switcher 43b_band_switcher
