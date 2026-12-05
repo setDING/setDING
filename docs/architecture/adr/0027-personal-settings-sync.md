@@ -56,6 +56,7 @@ not.
    | `columns`, `autoFit`, `pageTurn` | device | Depend on the screen size and orientation |
    | `verseChords`, `stackedChoruses` | device | Default for songs without an own choice (ADR-0040, #1493); depends on the screen size |
    | `liveAppearance` | device | Black is meant for OLED screens |
+   | `liveClock`, `liveClockFormat`, `liveElapsed` | device | Time of day and playing time in live mode (ADR-0007, #1505): part of the live appearance of the screen that stands on stage |
    | `serverUrl`, `syncMode` | device | Installation and network |
    | Drummer settings (ADR-0026): click on/off, accent on 1, sound, start, duration, count-in bars | personal | How the drummer plays |
    | Drummer settings (ADR-0026): click volume, latency compensation | device | Depend on the audio output of the device (wired, USB, Bluetooth) |
@@ -187,6 +188,7 @@ not.
 - 2026-12-04: `chordTones` (the notes of each chord with the chord diagrams, #1497) is personal, like `diagrams`.
 - 2026-12-04: `violinChords` (double stop or full chord in the violin's diagrams, #1499) is personal, like `bassStrings`.
 - 2026-12-04: Accepted by the owner (#1493, ADR-0040 decision 9): `verseChords` and `stackedChoruses`, the default for songs without an own choice, are device settings: what fits depends on the screen, like the columns.
+- 2026-12-05: `liveClock`, `liveClockFormat` and `liveElapsed` (ADR-0007, #1505) are device settings, like the live appearance.
 
 ## Open points
 

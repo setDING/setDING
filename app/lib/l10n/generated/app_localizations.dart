@@ -2698,6 +2698,72 @@ abstract class AppLocalizations {
   /// **'Schwarz'**
   String get liveAppearanceBlack;
 
+  /// No description provided for @settingsLiveClock.
+  ///
+  /// In de, this message translates to:
+  /// **'Uhrzeit anzeigen'**
+  String get settingsLiveClock;
+
+  /// No description provided for @settingsLiveClockHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Im Live-Modus steht die Uhrzeit in der Zeile unter dem Song'**
+  String get settingsLiveClockHint;
+
+  /// No description provided for @settingsLiveClockFormat.
+  ///
+  /// In de, this message translates to:
+  /// **'Format der Uhrzeit'**
+  String get settingsLiveClockFormat;
+
+  /// No description provided for @clockFormatSystem.
+  ///
+  /// In de, this message translates to:
+  /// **'Wie System'**
+  String get clockFormatSystem;
+
+  /// No description provided for @clockFormat24.
+  ///
+  /// In de, this message translates to:
+  /// **'24 Stunden'**
+  String get clockFormat24;
+
+  /// No description provided for @clockFormat12.
+  ///
+  /// In de, this message translates to:
+  /// **'12 Stunden'**
+  String get clockFormat12;
+
+  /// No description provided for @settingsLiveElapsed.
+  ///
+  /// In de, this message translates to:
+  /// **'Spielzeit anzeigen'**
+  String get settingsLiveElapsed;
+
+  /// No description provided for @settingsLiveElapsedHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Im Live-Modus stehen die Minuten seit dem Start in der Zeile unter dem Song. Antippen beginnt wieder bei null.'**
+  String get settingsLiveElapsedHint;
+
+  /// No description provided for @liveElapsedMinutes.
+  ///
+  /// In de, this message translates to:
+  /// **'{minutes} min'**
+  String liveElapsedMinutes(int minutes);
+
+  /// No description provided for @liveElapsedTooltip.
+  ///
+  /// In de, this message translates to:
+  /// **'Spielzeit – antippen, um neu zu beginnen'**
+  String get liveElapsedTooltip;
+
+  /// No description provided for @liveElapsedRestarted.
+  ///
+  /// In de, this message translates to:
+  /// **'Spielzeit beginnt wieder bei null'**
+  String get liveElapsedRestarted;
+
   /// No description provided for @settingsStorageUsed.
   ///
   /// In de, this message translates to:

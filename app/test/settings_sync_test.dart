@@ -47,6 +47,10 @@ void main() {
         'stackedChoruses',
         'pageTurn',
         'liveAppearance',
+        // Time of day and playing time in live mode (#1505).
+        'liveClock',
+        'liveClockFormat',
+        'liveElapsed',
         'serverUrl',
         'syncMode',
       ]) {

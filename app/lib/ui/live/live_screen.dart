@@ -36,6 +36,7 @@ import 'live_theme.dart';
 import 'set_progress_bar.dart';
 import 'projection_bar.dart';
 import 'live_control_bar.dart';
+import 'live_clock.dart';
 import 'live_info_bar.dart';
 import 'live_item_page.dart';
 import 'live_keys.dart';
@@ -225,9 +226,30 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
   /// beat when the app is hidden, unless the settings keep it (#424).
   late final AppLifecycleListener _lifecycle;
 
+  /// Since when the playing time counts (#1505): since live mode opened,
+  /// or since the last tap on it.
+  late DateTime _playingSince = ref.read(liveNowProvider)();
+
+  /// Starts the playing time again at zero, with an undo: a tap on the
+  /// info line can happen by accident on stage.
+  void _restartElapsed() {
+    final before = _playingSince;
+    setState(() => _playingSince = ref.read(liveNowProvider)());
+    final l10n = AppLocalizations.of(context);
+    showUndo(
+      ScaffoldMessenger.of(context),
+      l10n.liveElapsedRestarted,
+      undoLabel: l10n.undo,
+      onUndo: () async {
+        if (mounted) setState(() => _playingSince = before);
+      },
+    );
+  }
+
   @override
   void initState() {
     super.initState();
+    _playingSince;
     _wakeLock
       ..addListener(_onWakeLockChanged)
       ..acquire();
@@ -522,6 +544,12 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     final drumView = ref.watch(settingsProvider.select((s) => s.drumPanelView));
     final web = ref.watch(webClientProvider);
     final midi = ref.watch(midiConnectionProvider);
+    // Time of day and playing time in the info line (#1505).
+    final clock = ref.watch(
+      settingsProvider.select(
+        (s) => (s.liveClock, s.liveClockFormat, s.liveElapsed),
+      ),
+    );
     // Small screens in landscape (ADR-0026): the set list shows what comes
     // next; the line below only shows for its notices, so the set has room.
     final screen = MediaQuery.sizeOf(context);
@@ -821,6 +849,9 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
               song: items[_index].song,
               index: _index,
               count: items.length,
+              clock: clock.$1 ? clock.$2 : null,
+              elapsedSince: clock.$3 ? _playingSince : null,
+              onRestartElapsed: _restartElapsed,
             ),
           ],
         ),

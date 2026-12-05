@@ -7,6 +7,7 @@ import 'package:chordpro/chordpro.dart' show Subdivision;
 import 'package:setding/data/database.dart';
 import 'package:setding/data/demo_song.dart';
 import 'package:setding/midi/midi_output.dart';
+import 'package:setding/ui/live/live_clock.dart';
 import 'package:setding/ui/live/live_screen.dart';
 import 'package:setding/ui/settings_screen.dart';
 import 'package:setding/ui/songs/song_screen.dart';
@@ -86,6 +87,52 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('live-wakelock-message')), findsNothing);
       await shot(tester, '${lang}_4i_live_wake_lock_icon');
+      await app.dispose(tester);
+    });
+  }
+
+  // Time of day and playing time in the info line (#1505).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('live clock $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {
+          'language': lang,
+          'themeMode': dark ? 'dark' : 'light',
+          'liveClock': true,
+          'liveClockFormat': dark ? 'h12' : 'h24',
+          'liveElapsed': true,
+        },
+      );
+      final items = await tester.runAsync(() async {
+        final items = <LiveItem>[];
+        for (final source in [
+          demoSongSource,
+          '{title: Morning Light}\n[G]La',
+        ]) {
+          final id = await app.songs.createSong(source: source);
+          items.add(LiveItem.song((await app.songs.getSong(id))!));
+        }
+        return items;
+      });
+      var now = DateTime(2026, 12, 5, 20, 15);
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(
+            home: LiveScreen(items: items!),
+            extra: [liveNowProvider.overrideWithValue(() => now)],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      // 37 minutes into the gig.
+      now = now.add(const Duration(minutes: 37));
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pump();
+      expect(find.byKey(const Key('live-clock')), findsOneWidget);
+      expect(find.byKey(const Key('live-elapsed')), findsOneWidget);
+      await shot(tester, '${lang}_4j_live_clock');
       await app.dispose(tester);
     });
   }

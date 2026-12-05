@@ -14,6 +14,18 @@ enum ColumnMode { auto, one, two, three }
 /// How far a page turn moves.
 enum PageTurnMode { full, half }
 
+/// How the clock of live mode writes the time (#1505).
+enum ClockFormat {
+  /// As the device and the language write it.
+  system,
+
+  /// 14:05.
+  h24,
+
+  /// 2:05 PM.
+  h12,
+}
+
 /// Appearance of live mode on stage, independent of the app theme
 /// (ADR-0007).
 enum LiveAppearance {

@@ -1485,6 +1485,45 @@ class AppLocalizationsEs extends AppLocalizations {
   String get liveAppearanceBlack => 'Negro';
 
   @override
+  String get settingsLiveClock => 'Mostrar la hora';
+
+  @override
+  String get settingsLiveClockHint =>
+      'En el modo en vivo, la hora aparece en la línea debajo de la canción';
+
+  @override
+  String get settingsLiveClockFormat => 'Formato de la hora';
+
+  @override
+  String get clockFormatSystem => 'Como el sistema';
+
+  @override
+  String get clockFormat24 => '24 horas';
+
+  @override
+  String get clockFormat12 => '12 horas';
+
+  @override
+  String get settingsLiveElapsed => 'Mostrar el tiempo de actuación';
+
+  @override
+  String get settingsLiveElapsedHint =>
+      'En el modo en vivo, los minutos desde el inicio aparecen en la línea debajo de la canción. Un toque vuelve a empezar de cero.';
+
+  @override
+  String liveElapsedMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get liveElapsedTooltip =>
+      'Tiempo de actuación: toca para volver a empezar';
+
+  @override
+  String get liveElapsedRestarted =>
+      'El tiempo de actuación vuelve a empezar de cero';
+
+  @override
   String settingsStorageUsed(String size) {
     return 'Los adjuntos PDF ocupan $size';
   }
