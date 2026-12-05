@@ -11,6 +11,33 @@ import '../render/song_view.dart';
 import 'live_item.dart';
 import 'song_page_controller.dart';
 
+/// The version of [versions] that is projected beside [song] in the second
+/// [language] (ADR-0068 §9), or null when none has that language. Among
+/// several (ADR-0077) the one with the same label as [song] wins, then the
+/// one without a label, then the first by title.
+SongEntry? secondLanguageVersion(
+  SongEntry song,
+  List<SongEntry> versions,
+  String language,
+) {
+  int rank(SongEntry v) => v.versionLabel == song.versionLabel
+      ? 0
+      : v.versionLabel == null
+      ? 1
+      : 2;
+  final candidates = [
+    for (final v in versions)
+      if (v.id != song.id && v.language == language) v,
+  ];
+  if (candidates.isEmpty) return null;
+  return candidates.reduce((a, b) {
+    final r = rank(a).compareTo(rank(b));
+    if (r != 0) return r < 0 ? a : b;
+    final t = a.title.compareTo(b.title);
+    return (t != 0 ? t : a.id.compareTo(b.id)) <= 0 ? a : b;
+  });
+}
+
 /// The lyrics projection of live mode (ADR-0068): starts it, tells it what
 /// live mode shows and lets page turns move its slides (#1181). Tells its
 /// listeners whenever the projection changes.
@@ -104,7 +131,7 @@ class LiveProjection extends ChangeNotifier {
       return;
     }
     _languageVersions(song.id).then((versions) {
-      final version = versions.where((v) => v.language == language).firstOrNull;
+      final version = secondLanguageVersion(song, versions, language);
       if (version == null || _disposed) return;
       final second = _parse(version.chordproSource);
       // Paired by position in its own played order (ADR-0068 §9).

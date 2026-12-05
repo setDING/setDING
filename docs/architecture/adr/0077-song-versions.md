@@ -194,6 +194,11 @@ direct API calls as the refused roles.
   `version_label` (schema 50, built again by the migration; a database older than
   schema 10 now gets its index at the end of the migration). Hits are not marked
   in the label.
+- 2026-12-05: Lyrics projection implemented (#1513): `secondLanguageVersion`
+  chooses among several versions in the second language as decided (same label
+  as the song on stage, then no label, then the first by title; never the song
+  itself). As before it reads the language set by hand only; versions whose
+  language is only detected are not paired (#1528).
 
 ## Open points
 
