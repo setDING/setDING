@@ -27,7 +27,7 @@ The schema is defined as versioned migrations in
 |---|---|---|
 | `users` | PocketBase auth collection (`email`, `first_name`, `last_name`, `nickname`, server-maintained display `name`; `emailVisibility` always false) | – |
 | `bands` | `name`, `members_can_edit_songs` | ✓ |
-| `memberships` | `user`, `band`, `role` (`admin`/`member`); unique per user and band | ✓ |
+| `memberships` | `user`, `band`, `role` (`admin`/`member`); unique per user and band (tombstones without a person excepted, ADR-0052) | ✓ |
 | `songs` | `band`, `chordpro`, `title` (redundant copy for the admin UI and conflict dialogs) | ✓ |
 | `attachments` | `band`, `song`, `name`, `file` (PDF, max. 20 MB, protected), `pages`, `size_bytes` | ✓ |
 | `setlists` | `band`, `name`, `gig_date`, `venue`, `origin` (set an imported set was made from, ADR-0043), `items` (JSON array) | ✓ |
@@ -140,6 +140,7 @@ Enforced with PocketBase API rules; the client only mirrors them in the UI.
 - 2026-11-21: Set archive (**ADR-0043** §1b, issue #707): `setlists.origin` (text, optional) holds the ID of the set an imported set was made from, so importing it again can offer to replace it. Written like the other fields; an update without it keeps it.
 - 2026-11-20: Band repertoire (**ADR-0046**, issue #661): `bands.stale_after_months` (number, 0–36, 0 = 6 months). The update rule also lets set planners in; `pb_hooks/bands.pb.js` refuses any other field in their request. Migration `1796400000_band_stale_after.js`.
 - 2026-11-20: Plays across the bands (**ADR-0046**, issue #662): custom route `GET /api/setding/plays/{organization}` (`pb_hooks/plays.pb.js`, `lib/plays.js`) sums up, per song and band, the past non-deleted sets of the organization's non-deleted bands (count, last date, last frozen key); only for active members of the organization, never set names or contents. No schema change.
+- 2026-12-05: Membership tombstones (**ADR-0052**, issue #1525): the unique indexes `idx_org_memberships_user_org` and `idx_memberships_user_band` cover memberships with a person only (`WHERE user != ''`), so an organization or band can hold the tombstones of several deleted accounts. Migration `1797800000_membership_tombstone_indexes.js`.
 
 ## Open points
 
