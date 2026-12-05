@@ -77,10 +77,15 @@ const songLanguages = [
   'other',
 ];
 
-/// A link field of a song (ADR-0053), synced last writer wins per field.
+/// Longest version label of a song (ADR-0077), as on the server.
+const songVersionLabelMaxLength = 40;
+
+/// A link field of a song (ADR-0053, ADR-0077), synced last writer wins per
+/// field.
 enum SongLinkField {
   workId('work_id'),
-  language('language');
+  language('language'),
+  versionLabel('version_label');
 
   const SongLinkField(this.serverName);
 

@@ -623,6 +623,22 @@ class SongRepository {
     await _setLink(id, song.libraryId, SongLinkField.language, language);
   });
 
+  /// Names the version [id] of its work (ADR-0077): free text on one line of
+  /// at most [songVersionLabelMaxLength] characters, trimmed; null or blank
+  /// removes the label. The label is kept when the song leaves its group.
+  Future<void> setVersionLabel(String id, String? label) => _write(() async {
+    final trimmed = label?.trim() ?? '';
+    final value = trimmed.isEmpty ? null : trimmed;
+    if (value != null &&
+        (value.runes.length > songVersionLabelMaxLength ||
+            value.runes.any((r) => r < 0x20 || r == 0x7f))) {
+      throw ArgumentError.value(label, 'label');
+    }
+    final song = await getSong(id);
+    if (song == null || song.versionLabel == value) return;
+    await _setLink(id, song.libraryId, SongLinkField.versionLabel, value);
+  });
+
   /// The other language versions of [id] (ADR-0053) that are not in the
   /// trash, by title.
   Future<List<SongEntry>> languageVersions(String id) async {
@@ -649,12 +665,13 @@ class SongRepository {
     SongLinkField field,
     String? value,
   ) async {
-    await (db.update(db.songs)..where((s) => s.id.equals(id))).write(
-      switch (field) {
-        SongLinkField.workId => SongsCompanion(workId: Value(value)),
-        SongLinkField.language => SongsCompanion(language: Value(value)),
-      },
-    );
+    await (db.update(
+      db.songs,
+    )..where((s) => s.id.equals(id))).write(switch (field) {
+      SongLinkField.workId => SongsCompanion(workId: Value(value)),
+      SongLinkField.language => SongsCompanion(language: Value(value)),
+      SongLinkField.versionLabel => SongsCompanion(versionLabel: Value(value)),
+    });
     await markDirty(
       db,
       SyncCollection.songLinks,

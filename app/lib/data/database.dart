@@ -52,7 +52,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 48;
+  int get schemaVersion => 49;
 
   /// Creates the full-text index of the songs and its triggers (again) and
   /// fills it. Needed after a migration that rebuilds the `songs` table
@@ -122,6 +122,7 @@ class AppDatabase extends _$AppDatabase {
               songs.purged,
               songs.workId,
               songs.language,
+              songs.versionLabel,
               songs.detectedLanguage,
               songs.createdAt,
               songs.reviewState,
@@ -473,6 +474,11 @@ class AppDatabase extends _$AppDatabase {
         // Chord diagrams shown or hidden per song (#1501); before schema 47
         // the rebuilt overlay table adds the column.
         await m.addColumn(personalOverlays, personalOverlays.diagrams);
+      }
+      if (from < 49 && from >= 4) {
+        // Version label (ADR-0077, #1510); before schema 4 the rebuilt
+        // table has the column already.
+        await m.addColumn(songs, songs.versionLabel);
       }
     },
     beforeOpen: (details) async {

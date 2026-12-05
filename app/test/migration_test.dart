@@ -134,9 +134,16 @@ void downgradeToSchema46(Database raw) {
   raw.execute('DROP TABLE overlays_new');
 }
 
+/// Turns a current database back into schema 48: songs without a version
+/// label (ADR-0077, #1510).
+void downgradeToSchema48(Database raw) {
+  raw.execute('ALTER TABLE songs DROP COLUMN version_label');
+}
+
 /// Turns a current database back into schema 47: overlays without the
 /// choice of the chord diagrams (#1501).
 void downgradeToSchema47(Database raw) {
+  downgradeToSchema48(raw);
   raw.execute('ALTER TABLE personal_overlays DROP COLUMN diagrams');
 }
 
@@ -1687,6 +1694,8 @@ void main() {
     await current.close();
 
     final raw = sqlite3.open(file.path);
+    // Schema 45 and 46 have the same tables.
+    downgradeToSchema46(raw);
     raw.execute('UPDATE songs SET chordpro_conversions = 0');
     raw.execute('PRAGMA user_version = 45');
     raw.close();
@@ -1775,6 +1784,34 @@ void main() {
     await songs.saveOverlay(overlay.copyWith(diagrams: const Value(true)));
     overlay = await songs.getOverlay(song);
     expect(overlay.diagrams, isTrue);
+    await upgraded.close();
+  });
+
+  test('upgrades a schema 48 database: songs keep their group and language '
+      'and have no version label (ADR-0077, #1510)', () async {
+    final current = AppDatabase(NativeDatabase(file));
+    final storage = FileAttachmentStorage(dir);
+    final repo = SongRepository(current, storage);
+    final a = await repo.createSong(source: '{title: Old}');
+    final b = await repo.createSong(source: '{title: Alt}');
+    await repo.linkLanguageVersions(a, b);
+    await repo.setLanguage(a, 'en');
+    await current.close();
+
+    final raw = sqlite3.open(file.path);
+    downgradeToSchema48(raw);
+    raw.execute('PRAGMA user_version = 48');
+    raw.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    final songs = SongRepository(upgraded, storage);
+    var song = (await songs.getSong(a))!;
+    expect(song.workId, isNotNull);
+    expect((song.language, song.versionLabel), ('en', null));
+    expect((await songs.languageVersions(a)).single.id, b);
+    await songs.setVersionLabel(a, 'Acoustic');
+    song = (await songs.getSong(a))!;
+    expect(song.versionLabel, 'Acoustic');
     await upgraded.close();
   });
 }
