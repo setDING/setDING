@@ -22,6 +22,7 @@ class RemoteSong {
     this.updatedBy,
     this.workId,
     this.language,
+    this.versionLabel,
     this.contentRevision = 0,
     this.created,
     this.reviewState,
@@ -64,13 +65,14 @@ class RemoteSong {
   /// the server, never sent. Null where unknown.
   final DateTime? created;
 
-  /// Language version group and language set by hand (ADR-0053): last
-  /// writer wins per field, sent on create and by [SyncBackend.pushSongLink],
-  /// never with an update of the content.
+  /// Version group, language set by hand (ADR-0053) and version label
+  /// (ADR-0077): last writer wins per field, sent on create and by
+  /// [SyncBackend.pushSongLink], never with an update of the content.
   final String? workId;
   final String? language;
+  final String? versionLabel;
 
-  /// Revision of the last change of everything but [workId] and [language]
+  /// Revision of the last change of everything but the link fields
   /// (ADR-0053), set by the server; 0 from a server before it, then
   /// [revision] counts.
   final int contentRevision;

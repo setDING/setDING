@@ -345,6 +345,41 @@ void main() {
     await bob.close();
   });
 
+  test('version labels sync without conflicts (ADR-0077)', () async {
+    final (ann, bob, org, _) = await twoDevices();
+    // A new song is created with its label, a synced one gets it alone.
+    final a = await ann.songs(org).createSong(source: '{title: Grace}\n[G]La');
+    await ann.songs(org).setVersionLabel(a, 'Acoustic');
+    final b = await ann.songs(org).createSong(source: '{title: Gnade}\n[G]La');
+    await ann.sync();
+    await ann.songs(org).setVersionLabel(b, ' Kurz ');
+    await ann.sync();
+    await bob.sync();
+    expect((await bob.songs(org).getSong(a))!.versionLabel, 'Acoustic');
+    expect((await bob.songs(org).getSong(b))!.versionLabel, 'Kurz');
+
+    // Bob changes the text offline while Ann renames the version: both
+    // arrive, nobody sees a conflict.
+    await bob.songs(org).updateSource(a, '{title: Grace}\n[C]Bob');
+    await ann.songs(org).setVersionLabel(a, 'Live');
+    await ann.sync();
+    final report = await bob.sync();
+    expect(report.conflicts, 0);
+    await ann.sync();
+    final onAnn = (await ann.songs(org).getSong(a))!;
+    expect(onAnn.chordproSource, contains('Bob'));
+    expect(onAnn.versionLabel, 'Live');
+    expect((await bob.songs(org).getSong(a))!.versionLabel, 'Live');
+
+    // Removing the label reaches the other device.
+    await bob.songs(org).setVersionLabel(a, null);
+    await bob.sync();
+    await ann.sync();
+    expect((await ann.songs(org).getSong(a))!.versionLabel, isNull);
+    await ann.close();
+    await bob.close();
+  });
+
   test('sets: last writer wins', () async {
     final (ann, bob, _, band) = await twoDevices();
     final set = await ann.sets(band).createSet(name: 'First');

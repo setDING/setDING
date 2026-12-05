@@ -877,6 +877,9 @@ class FakeSyncBackend implements SyncBackend {
       updatedBy: editor,
       workId: existing == null ? song.workId : existing.workId,
       language: existing == null ? song.language : existing.language,
+      versionLabel: existing == null
+          ? song.versionLabel
+          : existing.versionLabel,
       contentRevision: revision,
       created: existing?.created ?? song.created ?? DateTime.now(),
       // The review status (ADR-0060) like the link fields.
@@ -936,6 +939,9 @@ class FakeSyncBackend implements SyncBackend {
       updatedBy: s.updatedBy,
       workId: field == SongLinkField.workId ? value : s.workId,
       language: field == SongLinkField.language ? value : s.language,
+      versionLabel: field == SongLinkField.versionLabel
+          ? value
+          : s.versionLabel,
       contentRevision: s.effectiveContentRevision,
       created: s.created,
       reviewState: s.reviewState,
@@ -970,6 +976,7 @@ class FakeSyncBackend implements SyncBackend {
       updatedBy: s.updatedBy,
       workId: s.workId,
       language: s.language,
+      versionLabel: s.versionLabel,
       contentRevision: s.effectiveContentRevision,
       created: s.created,
       reviewState: state,

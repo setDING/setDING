@@ -54,6 +54,7 @@ RemoteSong song(RecordModel r) => RemoteSong(
   updatedBy: nonEmptyOrNull(r.getStringValue('updated_by')),
   workId: nonEmptyOrNull(r.getStringValue('work_id')),
   language: nonEmptyOrNull(r.getStringValue('language')),
+  versionLabel: nonEmptyOrNull(r.getStringValue('version_label')),
   contentRevision: r.getIntValue('content_revision'),
   created: dateOrNull(r.getStringValue('created')),
   reviewState: nonEmptyOrNull(r.getStringValue('review_state')),

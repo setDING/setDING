@@ -316,7 +316,7 @@ class SongSync {
   /// Key of a pending review status in the set of pending link fields.
   static String _reviewKey(String songId) => '$songId:review';
 
-  /// Stores the link fields (ADR-0053) and the review status (ADR-0060) of
+  /// Stores the link fields (ADR-0053, ADR-0077) and the review status (ADR-0060) of
   /// a server song, except those with a local change still in the outbox
   /// ([pendingLinks]): that one wins.
   Future<void> _writeLinks(RemoteSong remote, Set<String> pendingLinks) async {
@@ -331,6 +331,9 @@ class SongSync {
         language: pending(SongLinkField.language)
             ? const Value.absent()
             : Value(remote.language),
+        versionLabel: pending(SongLinkField.versionLabel)
+            ? const Value.absent()
+            : Value(remote.versionLabel),
         reviewState: review ? Value(remote.reviewState) : const Value.absent(),
         reviewReason: review
             ? Value(remote.reviewReason)
@@ -459,9 +462,10 @@ class SongSync {
       deleted: song.deleted,
       deletedAt: song.deletedAt,
       purged: song.purged,
-      // Sent on create only (ADR-0053, ADR-0060).
+      // Sent on create only (ADR-0053, ADR-0077, ADR-0060).
       workId: song.workId,
       language: song.language,
+      versionLabel: song.versionLabel,
       reviewState: song.reviewState,
       reviewReason: song.reviewReason,
     );
@@ -536,11 +540,11 @@ class SongSync {
       return PushResult.skipped; // sent with the song's create
     }
     try {
-      final stored = await backend.pushSongLink(
-        songId,
-        field,
-        field == SongLinkField.workId ? song.workId : song.language,
-      );
+      final stored = await backend.pushSongLink(songId, field, switch (field) {
+        SongLinkField.workId => song.workId,
+        SongLinkField.language => song.language,
+        SongLinkField.versionLabel => song.versionLabel,
+      });
       await db.transaction(() async {
         final current = await (db.select(
           db.songs,

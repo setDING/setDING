@@ -528,6 +528,17 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, SongEntry> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _versionLabelMeta = const VerificationMeta(
+    'versionLabel',
+  );
+  @override
+  late final GeneratedColumn<String> versionLabel = GeneratedColumn<String>(
+    'version_label',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _detectedLanguageMeta = const VerificationMeta(
     'detectedLanguage',
   );
@@ -619,6 +630,7 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, SongEntry> {
     purged,
     workId,
     language,
+    versionLabel,
     detectedLanguage,
     createdAt,
     reviewState,
@@ -790,6 +802,15 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, SongEntry> {
         language.isAcceptableOrUnknown(data['language']!, _languageMeta),
       );
     }
+    if (data.containsKey('version_label')) {
+      context.handle(
+        _versionLabelMeta,
+        versionLabel.isAcceptableOrUnknown(
+          data['version_label']!,
+          _versionLabelMeta,
+        ),
+      );
+    }
     if (data.containsKey('detected_language')) {
       context.handle(
         _detectedLanguageMeta,
@@ -936,6 +957,10 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, SongEntry> {
         DriftSqlType.string,
         data['${effectivePrefix}language'],
       ),
+      versionLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}version_label'],
+      ),
       detectedLanguage: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}detected_language'],
@@ -1036,6 +1061,11 @@ class SongEntry extends DataClass implements Insertable<SongEntry> {
   /// `songLanguages` (outbox.dart); null uses the language detected on the device.
   final String? language;
 
+  /// Name of this version of the work in free text (ADR-0077, schema 49),
+  /// e.g. "Acoustic"; at most [songVersionLabelMaxLength] characters on one
+  /// line. Null if the version has no label.
+  final String? versionLabel;
+
   /// Language detected from the lyrics (ADR-0053, schema 32, #805):
   /// derived on the device like [chordproProblems], never synced; null
   /// when it is unclear.
@@ -1084,6 +1114,7 @@ class SongEntry extends DataClass implements Insertable<SongEntry> {
     required this.purged,
     this.workId,
     this.language,
+    this.versionLabel,
     this.detectedLanguage,
     this.createdAt,
     this.reviewState,
@@ -1142,6 +1173,9 @@ class SongEntry extends DataClass implements Insertable<SongEntry> {
     }
     if (!nullToAbsent || language != null) {
       map['language'] = Variable<String>(language);
+    }
+    if (!nullToAbsent || versionLabel != null) {
+      map['version_label'] = Variable<String>(versionLabel);
     }
     if (!nullToAbsent || detectedLanguage != null) {
       map['detected_language'] = Variable<String>(detectedLanguage);
@@ -1213,6 +1247,9 @@ class SongEntry extends DataClass implements Insertable<SongEntry> {
       language: language == null && nullToAbsent
           ? const Value.absent()
           : Value(language),
+      versionLabel: versionLabel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(versionLabel),
       detectedLanguage: detectedLanguage == null && nullToAbsent
           ? const Value.absent()
           : Value(detectedLanguage),
@@ -1265,6 +1302,7 @@ class SongEntry extends DataClass implements Insertable<SongEntry> {
       purged: serializer.fromJson<bool>(json['purged']),
       workId: serializer.fromJson<String?>(json['workId']),
       language: serializer.fromJson<String?>(json['language']),
+      versionLabel: serializer.fromJson<String?>(json['versionLabel']),
       detectedLanguage: serializer.fromJson<String?>(json['detectedLanguage']),
       createdAt: serializer.fromJson<DateTime?>(json['createdAt']),
       reviewState: serializer.fromJson<String?>(json['reviewState']),
@@ -1300,6 +1338,7 @@ class SongEntry extends DataClass implements Insertable<SongEntry> {
       'purged': serializer.toJson<bool>(purged),
       'workId': serializer.toJson<String?>(workId),
       'language': serializer.toJson<String?>(language),
+      'versionLabel': serializer.toJson<String?>(versionLabel),
       'detectedLanguage': serializer.toJson<String?>(detectedLanguage),
       'createdAt': serializer.toJson<DateTime?>(createdAt),
       'reviewState': serializer.toJson<String?>(reviewState),
@@ -1333,6 +1372,7 @@ class SongEntry extends DataClass implements Insertable<SongEntry> {
     bool? purged,
     Value<String?> workId = const Value.absent(),
     Value<String?> language = const Value.absent(),
+    Value<String?> versionLabel = const Value.absent(),
     Value<String?> detectedLanguage = const Value.absent(),
     Value<DateTime?> createdAt = const Value.absent(),
     Value<String?> reviewState = const Value.absent(),
@@ -1363,6 +1403,7 @@ class SongEntry extends DataClass implements Insertable<SongEntry> {
     purged: purged ?? this.purged,
     workId: workId.present ? workId.value : this.workId,
     language: language.present ? language.value : this.language,
+    versionLabel: versionLabel.present ? versionLabel.value : this.versionLabel,
     detectedLanguage: detectedLanguage.present
         ? detectedLanguage.value
         : this.detectedLanguage,
@@ -1407,6 +1448,9 @@ class SongEntry extends DataClass implements Insertable<SongEntry> {
       purged: data.purged.present ? data.purged.value : this.purged,
       workId: data.workId.present ? data.workId.value : this.workId,
       language: data.language.present ? data.language.value : this.language,
+      versionLabel: data.versionLabel.present
+          ? data.versionLabel.value
+          : this.versionLabel,
       detectedLanguage: data.detectedLanguage.present
           ? data.detectedLanguage.value
           : this.detectedLanguage,
@@ -1452,6 +1496,7 @@ class SongEntry extends DataClass implements Insertable<SongEntry> {
           ..write('purged: $purged, ')
           ..write('workId: $workId, ')
           ..write('language: $language, ')
+          ..write('versionLabel: $versionLabel, ')
           ..write('detectedLanguage: $detectedLanguage, ')
           ..write('createdAt: $createdAt, ')
           ..write('reviewState: $reviewState, ')
@@ -1487,6 +1532,7 @@ class SongEntry extends DataClass implements Insertable<SongEntry> {
     purged,
     workId,
     language,
+    versionLabel,
     detectedLanguage,
     createdAt,
     reviewState,
@@ -1521,6 +1567,7 @@ class SongEntry extends DataClass implements Insertable<SongEntry> {
           other.purged == this.purged &&
           other.workId == this.workId &&
           other.language == this.language &&
+          other.versionLabel == this.versionLabel &&
           other.detectedLanguage == this.detectedLanguage &&
           other.createdAt == this.createdAt &&
           other.reviewState == this.reviewState &&
@@ -1553,6 +1600,7 @@ class SongsCompanion extends UpdateCompanion<SongEntry> {
   final Value<bool> purged;
   final Value<String?> workId;
   final Value<String?> language;
+  final Value<String?> versionLabel;
   final Value<String?> detectedLanguage;
   final Value<DateTime?> createdAt;
   final Value<String?> reviewState;
@@ -1584,6 +1632,7 @@ class SongsCompanion extends UpdateCompanion<SongEntry> {
     this.purged = const Value.absent(),
     this.workId = const Value.absent(),
     this.language = const Value.absent(),
+    this.versionLabel = const Value.absent(),
     this.detectedLanguage = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.reviewState = const Value.absent(),
@@ -1616,6 +1665,7 @@ class SongsCompanion extends UpdateCompanion<SongEntry> {
     this.purged = const Value.absent(),
     this.workId = const Value.absent(),
     this.language = const Value.absent(),
+    this.versionLabel = const Value.absent(),
     this.detectedLanguage = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.reviewState = const Value.absent(),
@@ -1651,6 +1701,7 @@ class SongsCompanion extends UpdateCompanion<SongEntry> {
     Expression<bool>? purged,
     Expression<String>? workId,
     Expression<String>? language,
+    Expression<String>? versionLabel,
     Expression<String>? detectedLanguage,
     Expression<DateTime>? createdAt,
     Expression<String>? reviewState,
@@ -1684,6 +1735,7 @@ class SongsCompanion extends UpdateCompanion<SongEntry> {
       if (purged != null) 'purged': purged,
       if (workId != null) 'work_id': workId,
       if (language != null) 'language': language,
+      if (versionLabel != null) 'version_label': versionLabel,
       if (detectedLanguage != null) 'detected_language': detectedLanguage,
       if (createdAt != null) 'created_at': createdAt,
       if (reviewState != null) 'review_state': reviewState,
@@ -1718,6 +1770,7 @@ class SongsCompanion extends UpdateCompanion<SongEntry> {
     Value<bool>? purged,
     Value<String?>? workId,
     Value<String?>? language,
+    Value<String?>? versionLabel,
     Value<String?>? detectedLanguage,
     Value<DateTime?>? createdAt,
     Value<String?>? reviewState,
@@ -1750,6 +1803,7 @@ class SongsCompanion extends UpdateCompanion<SongEntry> {
       purged: purged ?? this.purged,
       workId: workId ?? this.workId,
       language: language ?? this.language,
+      versionLabel: versionLabel ?? this.versionLabel,
       detectedLanguage: detectedLanguage ?? this.detectedLanguage,
       createdAt: createdAt ?? this.createdAt,
       reviewState: reviewState ?? this.reviewState,
@@ -1832,6 +1886,9 @@ class SongsCompanion extends UpdateCompanion<SongEntry> {
     if (language.present) {
       map['language'] = Variable<String>(language.value);
     }
+    if (versionLabel.present) {
+      map['version_label'] = Variable<String>(versionLabel.value);
+    }
     if (detectedLanguage.present) {
       map['detected_language'] = Variable<String>(detectedLanguage.value);
     }
@@ -1882,6 +1939,7 @@ class SongsCompanion extends UpdateCompanion<SongEntry> {
           ..write('purged: $purged, ')
           ..write('workId: $workId, ')
           ..write('language: $language, ')
+          ..write('versionLabel: $versionLabel, ')
           ..write('detectedLanguage: $detectedLanguage, ')
           ..write('createdAt: $createdAt, ')
           ..write('reviewState: $reviewState, ')
@@ -12799,6 +12857,7 @@ typedef $$SongsTableCreateCompanionBuilder = SongsCompanion Function({
   Value<bool> purged,
   Value<String?> workId,
   Value<String?> language,
+  Value<String?> versionLabel,
   Value<String?> detectedLanguage,
   Value<DateTime?> createdAt,
   Value<String?> reviewState,
@@ -12831,6 +12890,7 @@ typedef $$SongsTableUpdateCompanionBuilder = SongsCompanion Function({
   Value<bool> purged,
   Value<String?> workId,
   Value<String?> language,
+  Value<String?> versionLabel,
   Value<String?> detectedLanguage,
   Value<DateTime?> createdAt,
   Value<String?> reviewState,
@@ -13059,6 +13119,11 @@ class $$SongsTableFilterComposer extends Composer<_$AppDatabase, $SongsTable> {
 
   ColumnFilters<String> get language => $composableBuilder(
     column: $table.language,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get versionLabel => $composableBuilder(
+    column: $table.versionLabel,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -13342,6 +13407,11 @@ class $$SongsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get versionLabel => $composableBuilder(
+    column: $table.versionLabel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get detectedLanguage => $composableBuilder(
     column: $table.detectedLanguage,
     builder: (column) => ColumnOrderings(column),
@@ -13460,6 +13530,11 @@ class $$SongsTableAnnotationComposer
 
   GeneratedColumn<String> get language =>
       $composableBuilder(column: $table.language, builder: (column) => column);
+
+  GeneratedColumn<String> get versionLabel => $composableBuilder(
+    column: $table.versionLabel,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get detectedLanguage => $composableBuilder(
     column: $table.detectedLanguage,
@@ -13672,6 +13747,7 @@ class $$SongsTableTableManager
                 Value<bool> purged = const Value.absent(),
                 Value<String?> workId = const Value.absent(),
                 Value<String?> language = const Value.absent(),
+                Value<String?> versionLabel = const Value.absent(),
                 Value<String?> detectedLanguage = const Value.absent(),
                 Value<DateTime?> createdAt = const Value.absent(),
                 Value<String?> reviewState = const Value.absent(),
@@ -13703,6 +13779,7 @@ class $$SongsTableTableManager
                 purged: purged,
                 workId: workId,
                 language: language,
+                versionLabel: versionLabel,
                 detectedLanguage: detectedLanguage,
                 createdAt: createdAt,
                 reviewState: reviewState,
@@ -13736,6 +13813,7 @@ class $$SongsTableTableManager
                 Value<bool> purged = const Value.absent(),
                 Value<String?> workId = const Value.absent(),
                 Value<String?> language = const Value.absent(),
+                Value<String?> versionLabel = const Value.absent(),
                 Value<String?> detectedLanguage = const Value.absent(),
                 Value<DateTime?> createdAt = const Value.absent(),
                 Value<String?> reviewState = const Value.absent(),
@@ -13767,6 +13845,7 @@ class $$SongsTableTableManager
                 purged: purged,
                 workId: workId,
                 language: language,
+                versionLabel: versionLabel,
                 detectedLanguage: detectedLanguage,
                 createdAt: createdAt,
                 reviewState: reviewState,

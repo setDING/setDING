@@ -177,6 +177,11 @@ class Songs extends Table {
   /// `songLanguages` (outbox.dart); null uses the language detected on the device.
   TextColumn get language => text().nullable()();
 
+  /// Name of this version of the work in free text (ADR-0077, schema 49),
+  /// e.g. "Acoustic"; at most [songVersionLabelMaxLength] characters on one
+  /// line. Null if the version has no label.
+  TextColumn get versionLabel => text().nullable()();
+
   /// Language detected from the lyrics (ADR-0053, schema 32, #805):
   /// derived on the device like [chordproProblems], never synced; null
   /// when it is unclear.

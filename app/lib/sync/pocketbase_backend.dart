@@ -184,9 +184,10 @@ class PocketBaseBackend extends PocketBaseSession
                       'organization': song.organizationId,
                       ...body,
                       // Link fields only on create; later by pushSongLink
-                      // (ADR-0053).
+                      // (ADR-0053, ADR-0077).
                       'work_id': ?song.workId,
                       'language': ?song.language,
+                      'version_label': ?song.versionLabel,
                       // Review status only on create; later by
                       // pushSongReview (ADR-0060).
                       'review_state': ?song.reviewState,

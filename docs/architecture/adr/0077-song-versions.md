@@ -166,6 +166,12 @@ direct API calls as the refused roles.
 - 2026-12-05: Server field implemented (#1509): `songs.version_label`, at most 40
   characters on one line, trimmed by the hooks, a link field (no base revision,
   `content_revision` and the last editor kept); details in ADR-0015.
+- 2026-12-05: Client data and sync implemented (#1510): the column
+  `songs.version_label` (schema 49), pushed on its own from the outbox as the
+  third link field (`SongLinkField.versionLabel`) and with the create of a new
+  song, pulled unless a local change of it is pending;
+  `SongRepository.setVersionLabel` trims it and refuses more than 40 characters
+  or control characters. Nothing in the UI yet.
 
 ## Open points
 
