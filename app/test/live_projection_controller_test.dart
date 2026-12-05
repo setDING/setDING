@@ -18,6 +18,7 @@ void main() {
     String id,
     String source, {
     String? language,
+    String? detected,
     String? label,
     String? title,
   }) => SongEntry(
@@ -33,6 +34,7 @@ void main() {
     deleted: false,
     purged: false,
     language: language,
+    detectedLanguage: detected,
   );
 
   const verses =
@@ -181,6 +183,42 @@ void main() {
       projection.show(0);
       await pumpEventQueue();
       expect(host.last['second'], ['Akustisch']);
+    });
+  });
+
+  group('a language that is only detected counts (#1528)', () {
+    const eins = '{start_of_verse}\nEins\n{end_of_verse}\n';
+
+    test('a version in the detected second language is paired', () async {
+      settings = const AppSettings(projectionSecondLanguage: 'de');
+      versions = [song('b', eins, detected: 'de')];
+      final projection = make([
+        LiveItem.song(song('a', verses, detected: 'en')),
+      ]);
+      await projection.start(lang: 'en');
+      projection.show(0);
+      await pumpEventQueue();
+      expect(host.last['second'], ['Eins']);
+    });
+
+    test('a song detected in the second language is shown alone', () async {
+      settings = const AppSettings(projectionSecondLanguage: 'de');
+      versions = [song('b', eins, language: 'de', label: 'Live')];
+      final projection = make([
+        LiveItem.song(song('a', verses, detected: 'de')),
+      ]);
+      await projection.start(lang: 'en');
+      projection.show(0);
+      await pumpEventQueue();
+      expect(host.last['second'], anyOf(isNull, isEmpty));
+    });
+
+    test('the language set by hand wins over the detected one', () {
+      final stage = song('en', '', language: 'en');
+      final byHand = song('1', '', language: 'fr', detected: 'de');
+      final found = song('2', '', detected: 'de');
+      expect(secondLanguageVersion(stage, [byHand, found], 'de')?.id, '2');
+      expect(secondLanguageVersion(stage, [byHand, found], 'fr')?.id, '1');
     });
   });
 
