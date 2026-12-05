@@ -83,6 +83,7 @@ described in detail in [`docs/development/git-workflow.md`](../../development/gi
 - 2026-11-28: Long fuzz run in the nightly CI run (#1267): a second job `fuzz` of `.github/workflows/nightly.yml` (60-minute budget of its own) runs `make fuzz` (10000 inputs per test) and 5000 scenarios of the sync convergence test (`FUZZ_ITERATIONS=300000`, ADR-0004) on `main`; locally about 1 and 7 minutes, on the runner about four times that. A failure of either job opens the nightly issue. The seeds are fixed, so a red night is reproduced with the seed it prints (`SYNC_FUZZ_SEED`, docs/development/fuzz-tests.md). Not a required check; `make check` keeps its few inputs. Owner request (#1267).
 
 - 2026-11-28: `tool/ci/Dockerfile`, the former CI image, is removed; its Flutter setup is part of the Linux release image (`tool/release/linux.Dockerfile`, ADR-0019, #1300). CI keeps using `subosito/flutter-action`.
+- 2026-12-05: Patch releases from a maintenance branch (#1530, #1532; owner decision): when `main` is ahead of the last final release, a fix can be released as `vX.Y.(Z+1)` from `release/X.Y.x` (the tag of the last release plus the cherry-picked fix) instead of from `main`. First used for 0.25.1 (account deletion, #1525).
 
 ## Open points
 

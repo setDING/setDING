@@ -84,6 +84,15 @@ class ParseTest(unittest.TestCase):
     def test_dates_newest_first(self):
         self.assert_invalid(mutate("2026-11-17", "2026-11-15"), "dated after")
 
+    def test_patch_release_after_a_newer_pre_release(self):
+        # A maintenance release (#1532): 0.1.1 is released after 0.2.0-beta.1.
+        text = mutate("[0.2.0] - 2026-11-17", "[0.2.0-beta.1] - 2026-11-17")
+        text = text.replace("[0.1.0] - 2026-11-16", "[0.1.0] - 2026-11-18")
+        text = text.replace("v0.2.0", "v0.2.0-beta.1").replace("[0.2.0]:", "[0.2.0-beta.1]:")
+        parse(text)
+        # Two final releases still need their dates newest first.
+        self.assert_invalid(mutate("2026-11-16", "2026-11-18"), "dated after")
+
     def test_unknown_category(self):
         self.assert_invalid(mutate("### Fixed", "### Bugfixes"), "unknown category")
 
