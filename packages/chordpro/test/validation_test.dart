@@ -125,8 +125,9 @@ void main() {
   });
 
   test('the feature showcase has no problems', () {
-    final source = File('../../docs/examples/feature-showcase.cho')
-        .readAsStringSync();
+    final source = File(
+      '../../docs/examples/feature-showcase.cho',
+    ).readAsStringSync();
     expect(validateChordPro(source), isEmpty);
   });
 

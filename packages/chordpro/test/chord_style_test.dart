@@ -125,8 +125,9 @@ void main() {
 
   group('Chord styles', () {
     test('Cm9maj7 is raised like Cm(maj9)', () {
-      final parts = Chord.tryParse('Cm9maj7')!
-          .formatParts(ChordNotation.international, style: ChordStyle.standard);
+      final parts = Chord.tryParse(
+        'Cm9maj7',
+      )!.formatParts(ChordNotation.international, style: ChordStyle.standard);
       expect(mergeChordParts(parts), const [
         ChordPart('Cm'),
         ChordPart('(maj9)', raised: true),
@@ -174,8 +175,9 @@ void main() {
 
     test('raised parts', () {
       expect(
-        Chord.tryParse('Am7b5/G')!
-            .formatParts(ChordNotation.international, style: ChordStyle.jazz),
+        Chord.tryParse(
+          'Am7b5/G',
+        )!.formatParts(ChordNotation.international, style: ChordStyle.jazz),
         const [
           ChordPart('A'),
           ChordPart('ø'),

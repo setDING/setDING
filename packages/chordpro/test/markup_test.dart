@@ -33,10 +33,9 @@ void main() {
     });
 
     test('font_desc and symbolic sizes', () {
-      final s = parseMarkup('<span font_desc="Sans Italic 12">x</span>')
-          .runs
-          .single
-          .style;
+      final s = parseMarkup(
+        '<span font_desc="Sans Italic 12">x</span>',
+      ).runs.single.style;
       expect(s.family, 'Sans');
       expect(s.italic, isTrue);
       expect(s.size!.points, 12);

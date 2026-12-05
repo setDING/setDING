@@ -92,10 +92,9 @@ void main() {
     expect(sections(converted), sections(source));
     final grids = [
       for (final s in [source, converted])
-        parseChordPro(s).sections
-            .firstWhere((x) => x.gridShape != null)
-            .gridShape!
-            .cells,
+        parseChordPro(
+          s,
+        ).sections.firstWhere((x) => x.gridShape != null).gridShape!.cells,
     ];
     expect(grids[1], grids[0]);
   });

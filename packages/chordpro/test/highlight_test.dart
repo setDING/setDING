@@ -172,8 +172,9 @@ void main() {
   });
 
   group('feature showcase', () {
-    final source = File('../../docs/examples/feature-showcase.cho')
-        .readAsStringSync();
+    final source = File(
+      '../../docs/examples/feature-showcase.cho',
+    ).readAsStringSync();
     final tokens = highlightChordPro(source);
 
     test('tokens cover the whole text', () {

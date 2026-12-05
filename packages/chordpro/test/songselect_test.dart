@@ -140,9 +140,9 @@ void main() {
   });
 
   test('lyrics before a heading comment keep the paragraph unlabelled', () {
-    final sections = parseChordPro('[G]Lyrics\n{comment: Chorus}\n[C]more\n')
-        .sections
-        .toList();
+    final sections = parseChordPro(
+      '[G]Lyrics\n{comment: Chorus}\n[C]more\n',
+    ).sections.toList();
     expect(sections.single.kind, SectionKind.none);
   });
 
