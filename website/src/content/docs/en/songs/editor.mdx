@@ -18,6 +18,7 @@ import editorGridRows from '../../../../../../docs/screenshots/editor_grid_rows.
 import editorAutoClose from '../../../../../../docs/screenshots/editor_auto_close.png';
 import editorChorusLabels from '../../../../../../docs/screenshots/editor_chorus_labels.png';
 import editorTags from '../../../../../../docs/screenshots/editor_tags.png';
+import editorTagSpelling from '../../../../../../docs/screenshots/editor_tag_spelling.png';
 import songDetailsKey from '../../../../../../docs/screenshots/song_details_key.png';
 import songDetailsSequence from '../../../../../../docs/screenshots/song_details_sequence.png';
 import songDetailsTags from '../../../../../../docs/screenshots/song_details_tags.png';
@@ -133,6 +134,13 @@ those the song has. So a tag is written the same way in every song and the
 [tag filter](/en/songs/library/) finds them all.
 
 <Image src={editorTags} alt="The editor with the suggestions Advent & Christmas and Archive below a line {tag: a}" />
+
+If the song writes a tag differently than your library, e.g. `rock` where other
+songs have `Rock`, a hint above the text names it. **Use** takes over the library's
+spelling; ✕ hides the hint. The filter finds the song either way, since it ignores
+upper and lower case.
+
+<Image src={editorTagSpelling} alt="The editor with the tags communion and current songs in lower case and the hint above it that the library spells them Communion and Current songs, with the Use button" />
 
 ## Closing brackets and sections
 

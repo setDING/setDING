@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:setding/data/import_export.dart';
 import 'package:setding/ui/songs/import_dialog.dart';
 import 'package:setding/data/demo_song.dart';
+import 'package:setding/ui/songs/song_editor_hints.dart';
 import 'package:setding/ui/songs/song_editor_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -189,6 +190,38 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('songDetail-keyGuess-G')), findsOne);
       await shot(tester, '${lang}_47_song_details_key');
+      await app.dispose(tester);
+    });
+  }
+
+  // A tag the library writes differently: the hint above the editor
+  // (#1551).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('tag spelling $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      final (a, b) = lang == 'de'
+          ? ('Abendmahl', 'Aktuelle Songs')
+          : ('Communion', 'Current songs');
+      await tester.runAsync(() async {
+        await app.songs.createSong(source: '{title: Song 1}\n{tag: $a}\n');
+        await app.songs.createSong(source: '{title: Song 2}\n{tag: $b}\n');
+      });
+      final source =
+          '{title: Amazing Grace}\n{key: G}\n'
+          '{tag: ${a.toLowerCase()}}\n{tag: ${b.toLowerCase()}}\n\n'
+          'A[G]mazing [G7]grace, how [C]sweet the [G]sound\n';
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: SongEditorScreen(initialSource: source)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(TagSpellingHint), findsOneWidget);
+      await shot(tester, '${lang}_24g_editor_tag_spelling');
       await app.dispose(tester);
     });
   }

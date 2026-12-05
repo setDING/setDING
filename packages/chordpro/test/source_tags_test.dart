@@ -103,4 +103,33 @@ void main() {
       }
     });
   });
+
+  group('tag spellings (#1551)', () {
+    const known = ['Advent', 'Live', 'Rock'];
+    test('finds tags the library writes differently', () {
+      expect(
+        differingTagSpellings(
+          '{tag: rock}\n{tag: Live}\n{tag: ADVENT}\n{tag: New}\n{tag: rock}',
+          known,
+        ),
+        [(tag: 'rock', known: 'Rock'), (tag: 'ADVENT', known: 'Advent')],
+      );
+      expect(differingTagSpellings('{tag: Rock}', known), isEmpty);
+      expect(differingTagSpellings('{tag: rock}', const []), isEmpty);
+    });
+
+    test('adopting rewrites only those tag lines', () {
+      expect(
+        adoptTagSpellings(
+          '{title: A}\n  {meta: tag rock}\n{tag:}\n{tag: Live}\n{tag: New}\n'
+          'text\n{tag: rock}',
+          known,
+        ),
+        '{title: A}\n  {tag: Rock}\n{tag:}\n{tag: Live}\n{tag: New}\n'
+        'text\n{tag: Rock}',
+      );
+      const same = '{title: A}\n{tag: Rock}\n';
+      expect(adoptTagSpellings(same, known), same);
+    });
+  });
 }

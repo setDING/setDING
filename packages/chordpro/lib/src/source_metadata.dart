@@ -149,6 +149,40 @@ String setSourceTags(String source, List<String> tags) {
   return out.replaceRange(pos, pos, '$prefix${added.join('\n')}\n');
 }
 
+/// The tags of [source] that [known] (the tags of the library, one spelling
+/// per tag) writes differently, e.g. `rock` for `Rock` (#1551): each with
+/// the spelling of the song and that of the library, without duplicates.
+List<({String tag, String known})> differingTagSpellings(
+  String source,
+  List<String> known,
+) {
+  if (known.isEmpty) return const [];
+  final byKey = {for (final t in known) t.toLowerCase(): t};
+  final seen = <String>{};
+  return [
+    for (final tag in sourceTags(source))
+      if (byKey[tag.toLowerCase()] case final k? when k != tag && seen.add(tag))
+        (tag: tag, known: k),
+  ];
+}
+
+/// [source] with the tags [differingTagSpellings] finds written as in
+/// [known]; other tags and lines stay as they are.
+String adoptTagSpellings(String source, List<String> known) {
+  final fixes = {
+    for (final f in differingTagSpellings(source, known)) f.tag: f.known,
+  };
+  if (fixes.isEmpty) return source;
+  var out = source;
+  for (final ((start, end), value) in _tagLines(source).toList().reversed) {
+    final tag = fixes[value];
+    if (tag == null) continue;
+    final indent = RegExp(r'^[ \t]*').firstMatch(out.substring(start))!;
+    out = out.replaceRange(start, end, '${indent.group(0)}{tag: $tag}');
+  }
+  return out;
+}
+
 /// Offset after the header of [source]: the directive lines at the top,
 /// before the first empty line, other text or section.
 int metadataHeaderEnd(String source) {

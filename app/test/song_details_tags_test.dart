@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:setding/ui/songs/song_editor_hints.dart';
 import 'package:setding/ui/songs/song_editor_screen.dart';
 import 'package:setding/ui/widgets/tags_field.dart';
 
@@ -100,6 +101,65 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tag-Live')), findsOneWidget);
     expect(tester.widget<TextField>(find.byKey(input)).controller!.text, '');
+    await app.dispose(tester);
+  });
+
+  // A tag the library writes differently (#1551).
+  testWidgets('the hint takes over the spelling of the library', (
+    tester,
+  ) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    await tester.runAsync(
+      () => app.songs.createSong(source: '{title: A}\n{tag: Rock}\n'),
+    );
+    const source = '{title: Song}\n{tag: rock}\n{tag: New}\nla';
+    await tester.pumpWidget(
+      app.build(home: const SongEditorScreen(initialSource: source)),
+    );
+    await tester.pumpAndSettle();
+    final controller = tester
+        .widget<TextField>(find.byType(TextField))
+        .controller!;
+    expect(
+      find.text('The library spells these tags differently: Rock'),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.descendant(
+        of: find.byType(TagSpellingHint),
+        matching: find.widgetWithText(TextButton, 'Use'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(controller.text, '{title: Song}\n{tag: Rock}\n{tag: New}\nla');
+    expect(find.byType(TagSpellingHint), findsNothing);
+
+    // Hiding leaves the text as it is.
+    controller.text = source;
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(TagSpellingHint),
+        matching: find.byTooltip('Hide hint'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(TagSpellingHint), findsNothing);
+    expect(controller.text, source);
+    await app.dispose(tester);
+  });
+
+  testWidgets('no hint for a tag only this song has', (tester) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    await tester.pumpWidget(
+      app.build(
+        home: const SongEditorScreen(initialSource: '{title: S}\n{tag: rock}'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(TagSpellingHint), findsNothing);
     await app.dispose(tester);
   });
 }

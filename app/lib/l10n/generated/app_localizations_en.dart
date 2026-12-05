@@ -180,6 +180,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addTag => 'Add tag';
 
   @override
+  String tagSpellingHint(String tags) {
+    return 'The library spells these tags differently: $tags';
+  }
+
+  @override
+  String get tagSpellingAdopt => 'Use';
+
+  @override
   String tagsFilterMore(String tag, int count) {
     return '$tag +$count';
   }

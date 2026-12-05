@@ -47,6 +47,8 @@
   "tagsFilter": "Tag",
   "filterByTags": "Filtra per tag",
   "addTag": "Aggiungi tag",
+  "tagSpellingHint": "La libreria scrive questi tag diversamente: {tags}",
+  "tagSpellingAdopt": "Usa",
   "tagsFilterMore": "{tag} +{count}",
   "notes": "Le mie note",
   "notesHint": "Solo tu vedi questa nota.",
