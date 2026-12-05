@@ -57,6 +57,7 @@ void main() {
       (o) => o.copyWith(notes: const Value('Slow intro')),
     );
     await ArrangementRepository(db).save(localBandId, hello, transpose: -2);
+    await songs.setVersionLabel(hello, 'Acoustic');
     final bye = await songs.createSong(source: '[G]Bye', title: 'Bye');
     final set = await sets.createSet(
       name: 'Gig',
@@ -225,6 +226,8 @@ void main() {
       ],
     );
     expect(items.first.song!.title, 'Hello');
+    // The version label comes along (ADR-0077, #1514).
+    expect(items.first.song!.versionLabel, 'Acoustic');
     expect(items.first.item.transpose, 3);
     expect(items[3].item.note, 'Encore');
     final hello = items.first.song!.id;

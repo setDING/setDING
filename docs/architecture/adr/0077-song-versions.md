@@ -199,6 +199,12 @@ direct API calls as the refused roles.
   as the song on stage, then no label, then the first by title; never the song
   itself). As before it reads the language set by hand only; versions whose
   language is only detected are not paired (#1528).
+- 2026-12-05: Archives and copies implemented (#1514): song, set and backup
+  archives write `versionLabel` per song (format version unchanged, the field
+  is optional); the import sets it on new songs only, trimmed, and ignores a
+  value that is no valid label; replacing the local library restores it.
+  A copy into another library keeps the label, also when the copy is not
+  linked there.
 
 ## Open points
 

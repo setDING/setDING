@@ -169,7 +169,8 @@ class BandCopyService {
             // A copy is a new song of the target library (#868).
             createdAt: Value(now),
             // A copy is no language version of the original's work; a group
-            // never spans libraries (ADR-0053). Its language stays; copies
+            // never spans libraries (ADR-0053). Its language and its version
+            // label (ADR-0077) stay; copies
             // of versions copied together are linked by [_linkCopies].
             workId: const Value(null),
           ),

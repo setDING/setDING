@@ -257,9 +257,12 @@ void main() {
       final b = await songs.createSong(source: '{title: B}');
       await songs.linkLanguageVersions(a, b);
       await songs.setLanguage(a, 'en');
+      await songs.setVersionLabel(a, 'Acoustic');
       final copy = (await copies.copySongs([a], 'o1')).single;
       expect((await local(copy)).workId, isNull);
       expect((await local(copy)).language, 'en');
+      // Its version label stays (ADR-0077, #1514).
+      expect((await local(copy)).versionLabel, 'Acoustic');
     });
 
     test('versions copied together are linked again in the target '
@@ -286,6 +289,7 @@ void main() {
       final b = await songs.createSong(source: '{title: B}');
       final d = await songs.createSong(source: '{title: D}');
       await songs.linkLanguageVersions(a, b);
+      await songs.setVersionLabel(a, 'Short');
       const setId = 'set1';
       await db
           .into(db.setlists)
@@ -321,6 +325,7 @@ void main() {
                 ..orderBy([(i) => OrderingTerm.asc(i.position)]))
               .get();
       final [ca, cb, cd] = [for (final i in items) await local(i.songId!)];
+      expect((ca.versionLabel, cb.versionLabel), ('Short', null));
       expect(ca.workId, isNotNull);
       expect(cb.workId, ca.workId);
       expect(ca.workId, isNot((await local(a)).workId));

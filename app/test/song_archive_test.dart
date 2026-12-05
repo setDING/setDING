@@ -522,6 +522,60 @@ void main() {
       expect(added.language, 'gsw');
     });
 
+    test('the version label comes along on new songs (ADR-0077)', () async {
+      final ids = await versions();
+      await songs.setVersionLabel(ids.gnade, 'Akustik');
+      final files = unzip(await service().export([ids.grace, ids.gnade]));
+      final manifest = jsonDecode(
+        utf8.decode(files[backupManifestName]!),
+      ) as Map<String, dynamic>;
+      final byTitle = {
+        for (final s in manifest['songs'] as List) (s as Map)['title']: s,
+      };
+      expect(byTitle['Gnade']!['versionLabel'], 'Akustik');
+      expect(byTitle['Grace']!.containsKey('versionLabel'), isFalse);
+
+      Future<SongArchive> withLabel(Object? label) async {
+        byTitle['Grace']!['versionLabel'] = label;
+        files[backupManifestName] = utf8.encode(jsonEncode(manifest));
+        final archive = Archive();
+        for (final MapEntry(:key, :value) in files.entries) {
+          archive.addFile(ArchiveFile.bytes(key, value));
+        }
+        return read(Uint8List.fromList(ZipEncoder().encode(archive)));
+      }
+
+      Future<(String?, String?)> labels(SongArchive archive) async {
+        final other = AppDatabase(NativeDatabase.memory());
+        addTearDown(other.close);
+        final result = await service(other)
+            .import(archive, libraryId: localBandId, canEditSong: any);
+        final repo = SongRepository(other, storage);
+        return (
+          (await repo.getSong(result.songs.songIds[ids.grace]!))!.versionLabel,
+          (await repo.getSong(result.songs.songIds[ids.gnade]!))!.versionLabel,
+        );
+      }
+
+      // Trimmed like a label typed in the app.
+      expect(await labels(await withLabel('  Live ')), ('Live', 'Akustik'));
+      // A label setDING would not accept is left out, the song is imported.
+      expect(await labels(await withLabel('x' * 41)), (null, 'Akustik'));
+      expect(await labels(await withLabel('two\nlines')), (null, 'Akustik'));
+      expect(await labels(await withLabel('  ')), (null, 'Akustik'));
+
+      // An existing song keeps its label.
+      await songs.setVersionLabel(ids.gnade, 'Kurz');
+      final again = await service().import(
+        await withLabel('Live'),
+        libraryId: localBandId,
+        canEditSong: any,
+      );
+      expect(again.songs.imported, isEmpty);
+      expect((await songs.getSong(ids.gnade))!.versionLabel, 'Kurz');
+      expect((await songs.getSong(ids.grace))!.versionLabel, isNull);
+    });
+
     test('an archive without the fields imports as before', () async {
       final ids = await versions();
       final files = unzip(await service().export([ids.grace, ids.gnade]));
@@ -549,7 +603,7 @@ void main() {
       final repo = SongRepository(other, storage);
       for (final id in result.songs.songIds.values) {
         final s = (await repo.getSong(id))!;
-        expect((s.workId, s.language), (null, null));
+        expect((s.workId, s.language, s.versionLabel), (null, null, null));
       }
     });
   });
@@ -594,6 +648,7 @@ void main() {
     final grace = (await songs.getSong(result.songs.songIds['ccli-7012345']!))!;
     expect((grace.title, grace.artist), ('Amazing Grace', 'John Newton'));
     expect(grace.language, 'en');
+    expect(grace.versionLabel, 'Traditional');
     expect(grace.chordproSource, cho);
     expect(
       {for (final a in await songs.getAttachments(grace.id)) a.name: a.pages},

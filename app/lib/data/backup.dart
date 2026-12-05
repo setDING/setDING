@@ -13,6 +13,7 @@ import 'backup_types.dart';
 import 'database.dart';
 import 'import_export.dart' show archiveExtension, safeFileName;
 import 'marker_icons.dart';
+import 'outbox.dart';
 import 'song_repository.dart';
 import 'song_review.dart' show SongReviewRepository, songToReview;
 import 'zip_reader.dart';
@@ -400,14 +401,35 @@ class BackupService {
 
   /// The language version group and the language set by hand of [song]
   /// in a manifest (ADR-0053): `workId` (the group in the exporting
-  /// library) and `language`; and its review status (ADR-0060):
-  /// `reviewState` and `reviewReason`; each only when set.
+  /// library) and `language`; its version label (ADR-0077): `versionLabel`;
+  /// and its review status (ADR-0060): `reviewState` and `reviewReason`; each
+  /// only when set.
   static Map<String, dynamic> songFieldsJson(SongEntry song) => {
     'workId': ?song.workId,
     'language': ?song.language,
+    'versionLabel': ?song.versionLabel,
     'reviewState': ?song.reviewState,
     'reviewReason': ?song.reviewReason,
   };
+
+  /// Sets the language set by hand and the version label a song had in an
+  /// archive (ADR-0053, ADR-0077) on the new song [id]; a value setDING does
+  /// not know (another language, a label that is too long or has several
+  /// lines) is ignored.
+  static Future<void> restoreLanguageAndLabel(
+    SongRepository songs,
+    String id,
+    Map<String, dynamic> song,
+  ) async {
+    if (song['language'] case final String language
+        when songLanguages.contains(language)) {
+      await songs.setLanguage(id, language);
+    }
+    if (song['versionLabel'] case final String label
+        when isSongVersionLabel(label.trim())) {
+      await songs.setVersionLabel(id, label);
+    }
+  }
 
   /// Sets the review status a song had in an archive (ADR-0060): an
   /// archive import carries it, it never sets a song to review itself.

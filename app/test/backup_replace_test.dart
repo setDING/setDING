@@ -45,6 +45,7 @@ void main() {
     final other = await songs.createSong(source: '{title: Hallo}\n[C]Hallo');
     await songs.setWorkId(song, 'work-1');
     await songs.setWorkId(other, 'work-1');
+    await songs.setVersionLabel(other, 'Akustik');
     final attachment = await songs.addAttachment(
       song,
       name: 'Score',
@@ -137,6 +138,10 @@ void main() {
       contains('[C]Hallo'),
     );
     expect({for (final s in all) s.workId}, {'work-1'});
+    expect(
+      {for (final s in all) s.id: s.versionLabel},
+      {ids.song: null, ids.other: 'Akustik'},
+    );
     expect(await songs.getSong(added), isNull);
 
     final attachment = await (db.select(

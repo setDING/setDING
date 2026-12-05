@@ -275,6 +275,7 @@ void main() {
     final gnade = await songs.createSong(source: '{title: Gnade}\n[G]Gnade');
     await songs.linkLanguageVersions(grace, gnade);
     await songs.setLanguage(gnade, 'de');
+    await songs.setVersionLabel(gnade, 'Akustik');
     final zip = await service().export(localBandId, libraryName: 'Mine');
 
     final other = AppDatabase(NativeDatabase.memory());
@@ -291,6 +292,9 @@ void main() {
     expect(all['Gnade']!.workId, all['Grace']!.workId);
     expect(all['Grace']!.workId, isNot((await songs.getSong(grace))!.workId));
     expect(all['Gnade']!.language, 'de');
+    // The version label too (ADR-0077).
+    expect(all['Gnade']!.versionLabel, 'Akustik');
+    expect(all['Grace']!.versionLabel, isNull);
   });
 
   test('identical songs are not imported again', () async {
