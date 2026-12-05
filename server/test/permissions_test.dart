@@ -686,6 +686,35 @@ void main() {
       () => g.admin.patch('songs', song['id'] as String, {'work_id': uuid()}),
       unchanged: ('songs', () => song['id'] as String, 'work_id'),
     );
+    // Other versions (ADR-0077): the label is a link field like the group.
+    refused(
+      'member sets the version label of a song',
+      () => member.patch('songs', song['id'] as String, {
+        'version_label': 'Acoustic',
+      }),
+      unchanged: ('songs', () => song['id'] as String, 'version_label'),
+    );
+    refused(
+      'set planner sets the version label of a song',
+      () => planner.patch('songs', song['id'] as String, {
+        'version_label': 'Acoustic',
+      }),
+      unchanged: ('songs', () => song['id'] as String, 'version_label'),
+    );
+    refused(
+      'leader sets the version label of a song somebody else created',
+      () => leader.patch('songs', song['id'] as String, {
+        'version_label': 'Acoustic',
+      }),
+      unchanged: ('songs', () => song['id'] as String, 'version_label'),
+    );
+    refused(
+      'admin of another organization sets the version label of a song',
+      () => g.admin.patch('songs', song['id'] as String, {
+        'version_label': 'Acoustic',
+      }),
+      unchanged: ('songs', () => song['id'] as String, 'version_label'),
+    );
     refused(
       'librarian forges the content revision of a song',
       () => librarian.patch('songs', song['id'] as String, {

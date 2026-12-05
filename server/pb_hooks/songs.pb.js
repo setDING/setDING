@@ -4,9 +4,9 @@
 // change is based on in `revision`. If the content of the song changed on the
 // server since then (`content_revision`, ADR-0053), the update is refused with
 // 409 and the client shows both versions; songs are never silently
-// overwritten. A change of the language version group, the language or the
-// review status alone needs no base revision: those fields are last writer
-// wins (ADR-0053, ADR-0060).
+// overwritten. A change of the version group, the language, the version
+// label or the review status alone needs no base revision: those fields are
+// last writer wins (ADR-0053, ADR-0077, ADR-0060).
 // Sets use last writer wins and are not checked.
 onRecordUpdateRequest((e) => {
   const songs = require(`${__hooks}/lib/songs.js`);
@@ -29,6 +29,7 @@ onRecordUpdateRequest((e) => {
     }
   }
   songs.checkWorkId(e);
+  songs.trimVersionLabel(e);
   songs.handleReview(e);
   e.next();
 }, "songs");
@@ -36,6 +37,7 @@ onRecordUpdateRequest((e) => {
 onRecordCreateRequest((e) => {
   const songs = require(`${__hooks}/lib/songs.js`);
   songs.checkWorkId(e);
+  songs.trimVersionLabel(e);
   songs.handleReview(e);
   e.next();
 }, "songs");

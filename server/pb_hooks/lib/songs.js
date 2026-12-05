@@ -1,10 +1,10 @@
-// Helpers for the song hooks: language versions (ADR-0053) and the review
-// status (ADR-0060).
+// Helpers for the song hooks: language versions (ADR-0053), other versions
+// (ADR-0077) and the review status (ADR-0060).
 
 /// Fields of a song that are last writer wins per field and never part of
-/// the conflict check: the language version group, the language and the
-/// review status.
-const LINK_FIELDS = ["work_id", "language", "review_state", "review_reason"];
+/// the conflict check: the version group, the language, the version label
+/// and the review status.
+const LINK_FIELDS = ["work_id", "language", "version_label", "review_state", "review_reason"];
 
 /// Fields of the review status a client writes; `reviewed_by` and
 /// `reviewed_at` follow them and are set by the server.
@@ -47,6 +47,12 @@ function checkWorkId(e) {
   }
 }
 
+/// Trims the version label of a song (ADR-0077), so a label of blanks is no
+/// label and the length limit counts what is shown.
+function trimVersionLabel(e) {
+  e.record.set("version_label", e.record.getString("version_label").trim());
+}
+
 /// Keeps the review fields of a song consistent for a write request: an
 /// approved song has no reason, and `reviewed_by` / `reviewed_at` name who
 /// set the current state and when. Clients cannot set them.
@@ -69,4 +75,4 @@ function handleReview(e) {
   }
 }
 
-module.exports = { LINK_FIELDS, isLinkOnlyRequest, contentChanged, checkWorkId, handleReview };
+module.exports = { LINK_FIELDS, isLinkOnlyRequest, contentChanged, checkWorkId, trimVersionLabel, handleReview };

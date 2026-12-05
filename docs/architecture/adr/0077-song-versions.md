@@ -52,7 +52,7 @@ arrangement (ADR-0025) or a set item's own sequence; the app does not enforce th
 |---|---|---|
 | `songs.version_label` | Short free text naming the version ("Acoustic", "Short") | empty = no label |
 
-- Free text, at most 40 characters, trimmed; the dialog suggests the labels already
+- Free text on one line, at most 40 characters, trimmed; the dialog suggests the labels already
   used in the library and a few common ones in the UI language (*Acoustic*,
   *Short*, *Simplified*, *Live*). The label is stored as typed and not translated.
 - A song without a label is not a default version; it is simply a version without
@@ -163,6 +163,9 @@ direct API calls as the refused roles.
   projection), #1514 (archives) and #1516 (*Create version …*).
 - 2026-12-05: *Create version …* is part of the first implementation (owner,
   #1516), resolving the open point on it.
+- 2026-12-05: Server field implemented (#1509): `songs.version_label`, at most 40
+  characters on one line, trimmed by the hooks, a link field (no base revision,
+  `content_revision` and the last editor kept); details in ADR-0015.
 
 ## Open points
 
