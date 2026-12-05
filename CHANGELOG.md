@@ -10,9 +10,13 @@ with the setDING-specific bump rules of
 
 ## [0.25.1] - 2026-12-05
 
+### Changed
+
+- External libraries are raised to their newest patch versions (audio library `flutter_soloud` 5.5.1) ([#1531](https://github.com/setDING/setDING/pull/1531))
+
 ### Fixed
 
-- **Deleting an account** failed with a server error when another account of the same organization or band had been deleted before, for example after deleting an account, signing up again and joining the same organization. The fix is in the server; the apps are unchanged ([#1527](https://github.com/setDING/setDING/pull/1527))
+- **Deleting an account** failed with a server error when another account of the same organization or band had been deleted before, for example after deleting an account, signing up again and joining the same organization. The fix is in the server ([#1527](https://github.com/setDING/setDING/pull/1527))
 
 ## [0.25.0] - 2026-12-04
 
