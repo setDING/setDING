@@ -47,6 +47,7 @@
   "tagsFilter": "Tag",
   "filterByTags": "Filtra per tag",
   "addTag": "Aggiungi tag",
+  "importTagsHint": "Ogni brano importato riceve questi tag, ad es. \"Natale 2026\".",
   "tagSelected": "Tag della selezione",
   "tagSelectedAdd": "Aggiungi",
   "tagSelectedRemove": "Rimuovi",

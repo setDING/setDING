@@ -147,10 +147,14 @@ class ImportExportService {
   ///
   /// With [reviewReason] (e.g. "After import" in the person's language),
   /// every imported song waits for a check (ADR-0060).
+  ///
+  /// Every imported song gets [tags] as `{tag}` lines, next to its own
+  /// (#1554).
   Future<ImportResult> importFiles(
     List<ImportFile> files, {
     bool germanNotation = false,
     String? reviewReason,
+    List<String> tags = const [],
   }) async {
     final review = reviewReason == null
         ? null
@@ -178,7 +182,12 @@ class ImportExportService {
       // The CCLI footer of SongSelect files would be shown as lyrics (#785).
       text = cp.removeCcliFooters(text);
       // A file may contain several songs separated by {new_song}.
-      final parts = cp.splitChordProSongs(text);
+      final parts = [
+        for (final part in cp.splitChordProSongs(text))
+          tags.isEmpty
+              ? part
+              : cp.setSourceTags(part, [...cp.sourceTags(part), ...tags]),
+      ];
       final base = p.basenameWithoutExtension(name);
       for (var i = 0; i < parts.length; i++) {
         final title = parts.length == 1 ? base : '$base (${i + 1})';

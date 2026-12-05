@@ -181,6 +181,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get addTag => 'Tag hinzufügen';
 
   @override
+  String get importTagsHint =>
+      'Jeder importierte Song bekommt diese Tags, z. B. «Weihnachten 2026».';
+
+  @override
   String get tagSelected => 'Tags der Auswahl';
 
   @override

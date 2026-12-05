@@ -9,6 +9,7 @@ import '../../data/band_providers.dart';
 import '../../data/import_export.dart';
 import '../../data/set_archive.dart';
 import '../../data/song_archive.dart';
+import '../../data/song_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../settings/settings.dart';
 import '../backup/full_backup.dart';
@@ -16,6 +17,7 @@ import '../backup/skipped_files.dart';
 import '../sets/set_archive_dialogs.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/file_actions.dart';
+import '../widgets/tags_field.dart';
 import 'song_archive_dialogs.dart';
 import '../routes.dart';
 
@@ -52,6 +54,16 @@ class _ImportDialog extends ConsumerStatefulWidget {
 class _ImportDialogState extends ConsumerState<_ImportDialog> {
   bool _german = false;
   bool _busy = false;
+
+  /// Tags every imported song gets (#1554).
+  List<String> _tags = const [];
+  final _tagInput = TextEditingController();
+
+  @override
+  void dispose() {
+    _tagInput.dispose();
+    super.dispose();
+  }
 
   /// After an import with ChordPro problems (#314): the result to report.
   ImportResult? _result;
@@ -145,6 +157,12 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
           .importFiles(
             files,
             germanNotation: _german,
+            // A tag typed but not added yet counts too.
+            tags: addTag(
+              _tags,
+              _tagInput.text,
+              ref.read(tagsProvider).value ?? const [],
+            ),
             // Imported songs wait for a check (ADR-0060).
             reviewReason: l10n.reviewReasonAfterImport,
           );
@@ -428,6 +446,24 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
                         .update((s) => s.copyWith(openAfterImport: v ?? true)),
               title: Text(l10n.importOpenAfter),
               subtitle: Text(l10n.importOpenAfterHint),
+            ),
+            const SizedBox(height: 8),
+            IgnorePointer(
+              ignoring: _busy,
+              child: TagsField(
+                key: const Key('import-tags'),
+                tags: _tags,
+                known: ref.watch(tagsProvider).value ?? const [],
+                controller: _tagInput,
+                onChanged: (tags) => setState(() => _tags = tags),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.importTagsHint,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),
