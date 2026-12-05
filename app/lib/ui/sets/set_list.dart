@@ -12,13 +12,23 @@ sealed class SetListRow {
   const SetListRow();
 }
 
-/// A song with its number in the set, key for this set and sequence.
+/// A song with its number in the set, key and tempo for this set and
+/// sequence.
 class SetListSong extends SetListRow {
-  const SetListSong(this.number, this.title, {this.key, this.sequence});
+  const SetListSong(
+    this.number,
+    this.title, {
+    this.key,
+    this.tempo,
+    this.sequence,
+  });
 
   final int number;
   final String title;
   final String? key;
+
+  /// The tempo as it is printed, e.g. `120 BPM`; null without a tempo.
+  final String? tempo;
   final String? sequence;
 }
 
@@ -49,7 +59,8 @@ class SetList {
 }
 
 /// Builds the set list: songs are numbered and get the key for this set
-/// (band arrangement and set transposition, ADR-0025, ADR-0006) and their
+/// (band arrangement and set transposition, ADR-0025, ADR-0006), their
+/// tempo (from the band or from the song, written by [formatTempo]) and their
 /// sequence (set-specific, from the band or from the song). Every marker
 /// is a divider with its text; a marker without a text of its own shows
 /// [markerName] of its icon, the name in the current language (#289,
@@ -63,6 +74,7 @@ SetList buildSetList(
   required String untitled,
   required String songMissing,
   required String Function(String? icon) markerName,
+  required String Function(int tempo) formatTempo,
   String? lineup,
 }) {
   final details = [
@@ -101,6 +113,10 @@ SetList buildSetList(
         number,
         song.title.isEmpty ? untitled : song.title,
         key: key,
+        tempo: switch (band?.tempo ?? song.tempo) {
+          final tempo? => formatTempo(tempo),
+          null => null,
+        },
         sequence:
             item.sequence ??
             band?.sequence ??

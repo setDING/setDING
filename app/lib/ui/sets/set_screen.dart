@@ -93,7 +93,7 @@ class _SetScreenState extends ConsumerState<SetScreen> {
     exportPdf: (options) => _exportSetListPdf(set, options),
   );
 
-  /// The set list: one row per song with title, key and sequence.
+  /// The set list: one row per song with title, key, tempo and sequence.
   Future<SetList?> _setList(SetlistEntry set) async {
     final l10n = AppLocalizations.of(context);
     final items = await _repo.getItems(set.id);
@@ -110,6 +110,7 @@ class _SetScreenState extends ConsumerState<SetScreen> {
       untitled: l10n.untitled,
       songMissing: l10n.songMissing,
       markerName: (icon) => markerIconName(l10n, icon),
+      formatTempo: l10n.bpm,
       lineup: switch (ref.read(setLineupProvider(set.id))) {
         // People without an account are not marked on paper (ADR-0064).
         final lineup? =>

@@ -50,7 +50,8 @@ class SetListSongs {
 
 /// Printable set list (ADR-0013): black on white on the page of [setup]
 /// (landscape A4 by default, ADR-0074 §4), one row per song with number,
-/// title, key and sequence. The font shrinks from [setListMaxFontSize] down
+/// title, key, tempo and sequence; the tempo column is left out when no song
+/// has a tempo. The font shrinks from [setListMaxFontSize] down
 /// to [setListMinFontSize] so that the set fits on one page. In landscape
 /// the songs fill two columns side by side; a set too long for two columns
 /// at the smallest size, and a long set in portrait, continue in one column
@@ -215,15 +216,27 @@ void _addSetList(
   final regular = pw.TextStyle(fontSize: size);
   final bold = pw.TextStyle(fontSize: size, fontWeight: pw.FontWeight.bold);
   final muted = pw.TextStyle(fontSize: size * 0.8, color: _muted);
+  final small = pw.TextStyle(fontSize: size * 0.8);
   final cellPadding = pw.EdgeInsets.symmetric(vertical: size * 0.3);
+  // The tempo column is as wide as the longest tempo, and the same in every
+  // table of the list; without any tempo there is none.
+  final tempoLength = [
+    for (final row in list.rows)
+      if (row case SetListSong(:final tempo?)) tempo.characters.length,
+  ].fold(0, (a, b) => a > b ? a : b);
+  final tempos = tempoLength > 0;
 
   pw.Widget songTable(List<SetListSong> songs) => pw.Table(
     columnWidths: {
-      0: pw.FixedColumnWidth(size * 2),
-      1: const pw.FlexColumnWidth(5),
-      2: pw.FixedColumnWidth(size * 3),
-      3: const pw.FlexColumnWidth(4),
-      if (pages != null) 4: pw.FixedColumnWidth(size * 2.8),
+      for (final (i, width) in <pw.TableColumnWidth>[
+        pw.FixedColumnWidth(size * 2),
+        const pw.FlexColumnWidth(5),
+        pw.FixedColumnWidth(size * 3),
+        if (tempos) pw.FixedColumnWidth(size * (0.5 * tempoLength + 0.5)),
+        const pw.FlexColumnWidth(4),
+        if (pages != null) pw.FixedColumnWidth(size * 2.8),
+      ].indexed)
+        i: width,
     },
     border: const pw.TableBorder(
       horizontalInside: pw.BorderSide(color: _line, width: 0.5),
@@ -249,6 +262,11 @@ void _addSetList(
               padding: cellPadding,
               child: pw.Text(song.key ?? '', style: bold),
             ),
+            if (tempos)
+              pw.Padding(
+                padding: cellPadding,
+                child: pw.Text(song.tempo ?? '', style: small),
+              ),
             pw.Padding(
               padding: cellPadding,
               child: pw.Text(song.sequence ?? '', style: regular),

@@ -5585,7 +5585,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setExportHintPdf =>
-      'The set list shows every song with its key and sequence, for printing for the stage.';
+      'The set list shows every song with its key, tempo and sequence, for printing for the stage.';
 
   @override
   String get setImport => 'Import set';

@@ -352,6 +352,7 @@ void main() {
         untitled: 'Untitled',
         songMissing: 'Missing',
         markerName: (_) => 'Break',
+        formatTempo: (t) => '$t BPM',
       );
     });
     // G + 3 (band) − 1 (tonight) = A; the band's sequence.

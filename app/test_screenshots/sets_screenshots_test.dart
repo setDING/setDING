@@ -650,8 +650,9 @@ void main() {
     });
   }
 
-  // A page of the set list PDF: two columns in landscape, the setDING footer
-  // and the QR code to the set (ADR-0074 §4, §10).
+  // A page of the set list PDF: two columns in landscape with key, tempo and
+  // sequence, the setDING footer and the QR code to the set (ADR-0074 §4,
+  // §10; the tempo #1571).
   for (final lang in ['de', 'en']) {
     screenshotTest('set list pdf page $lang', (tester) async {
       final cache = Directory.systemTemp.createTempSync('setding_pdfrx');
@@ -660,25 +661,31 @@ void main() {
       final l10n = lookupAppLocalizations(Locale(lang));
       final de = lang == 'de';
       const titles = [
-        ('Morning Light', 'E', 'V1, C, V2, C'),
-        ('Amazing Grace', 'G', 'V1, V2, V3'),
-        ('Blue Horizon', 'Am', 'I, V1, C, V2, C, O'),
-        ('City Lights', 'D', 'V1, PC, C, V2, PC, C, B, C'),
-        ('River Song', 'C', 'V1, C, V2, C, C'),
-        ('Golden Hour', 'F', 'I, V1, V2, C, O'),
-        ('Long Road Home', 'Bb', 'V1, C, V2, C, B, C'),
-        ('Northern Star', 'A', 'V1, V2, C, V3, C'),
-        ('Summer Rain', 'G', 'I, V1, C, V2, C, O'),
-        ('Wildflower', 'D', 'V1, C, V2, C'),
-        ('Last Dance', 'E', 'V1, C, V2, C, C'),
-        ('Goodnight', 'C', 'V1, C'),
+        ('Morning Light', 'E', 96, 'V1, C, V2, C'),
+        ('Amazing Grace', 'G', 72, 'V1, V2, V3'),
+        ('Blue Horizon', 'Am', 118, 'I, V1, C, V2, C, O'),
+        ('City Lights', 'D', 124, 'V1, PC, C, V2, PC, C, B, C'),
+        ('River Song', 'C', 88, 'V1, C, V2, C, C'),
+        ('Golden Hour', 'F', null, 'I, V1, V2, C, O'),
+        ('Long Road Home', 'Bb', 104, 'V1, C, V2, C, B, C'),
+        ('Northern Star', 'A', 132, 'V1, V2, C, V3, C'),
+        ('Summer Rain', 'G', 92, 'I, V1, C, V2, C, O'),
+        ('Wildflower', 'D', 110, 'V1, C, V2, C'),
+        ('Last Dance', 'E', 126, 'V1, C, V2, C, C'),
+        ('Goodnight', 'C', 68, 'V1, C'),
       ];
       final list = SetList(
         de ? 'Sommerfest' : 'Summer party',
         '21.6.2027 · Bern',
         [
-          for (final (i, (title, key, sequence)) in titles.indexed) ...[
-            SetListSong(i + 1, title, key: key, sequence: sequence),
+          for (final (i, (title, key, tempo, sequence)) in titles.indexed) ...[
+            SetListSong(
+              i + 1,
+              title,
+              key: key,
+              tempo: tempo == null ? null : l10n.bpm(tempo),
+              sequence: sequence,
+            ),
             if (i == 5)
               SetListMarker(
                 de ? 'Pause' : 'Break',
@@ -691,7 +698,7 @@ void main() {
       final image = (await tester.runAsync(() async {
         // The songs attached, so the list names their pages (§7).
         final songs = [
-          for (final (i, (title, key, sequence)) in titles.indexed)
+          for (final (i, (title, key, _, sequence)) in titles.indexed)
             (
               i + 1,
               songPdfSong(

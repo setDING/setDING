@@ -1,7 +1,7 @@
 import 'package:setding/ui/sets/set_list.dart';
 
 /// [list] as readable lines for tests: the header, then one line per song
-/// (number, title, key and sequence) and per marker, as a divider.
+/// (number, title, key, tempo and sequence) and per marker, as a divider.
 String describeSetList(SetList list) {
   final out = StringBuffer()..writeln(list.name);
   if (list.details case final details?) out.writeln(details);
@@ -14,9 +14,10 @@ String describeSetList(SetList list) {
         :final number,
         :final title,
         :final key,
+        :final tempo,
         :final sequence,
       ):
-        out.writeln('$number. ${[title, ?key, ?sequence].join(' – ')}');
+        out.writeln('$number. ${[title, ?key, ?tempo, ?sequence].join(' – ')}');
     }
   }
   return out.toString();

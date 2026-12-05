@@ -5604,7 +5604,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get setExportHintPdf =>
-      'O alinhamento mostra cada música com o seu tom e sequência, para imprimir para o palco.';
+      'O alinhamento mostra cada música com o seu tom, andamento e sequência, para imprimir para o palco.';
 
   @override
   String get setImport => 'Importar set';

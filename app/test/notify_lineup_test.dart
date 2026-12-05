@@ -91,6 +91,7 @@ void main() {
       untitled: 'Untitled',
       songMissing: 'Missing',
       markerName: (_) => '',
+      formatTempo: (t) => '$t',
       lineup: 'Lineup: Ann, Cleo',
     );
     expect(list.lineup, 'Lineup: Ann, Cleo');
