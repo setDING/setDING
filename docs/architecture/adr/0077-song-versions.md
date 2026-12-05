@@ -158,9 +158,13 @@ direct API calls as the refused roles.
   the master: versions are songs, all equal, linked by the existing group ID, named
   by a free-text label; the case is a version for the whole band.
 - 2026-12-05: Accepted by the owner (#1507).
+- 2026-12-05: Implementation split into #1509 (server field), #1510 (client data
+  and sync), #1511 (picker, version names, sets), #1512 (song list), #1513 (lyrics
+  projection), #1514 (archives) and #1516 (*Create version …*).
+- 2026-12-05: *Create version …* is part of the first implementation (owner,
+  #1516), resolving the open point on it.
 
 ## Open points
 
-- Whether *Create version …* is part of the first implementation or follows later.
 - A filter of the song list by label, once libraries use labels.
 - Parts per instrument in one song (not a version of the song for the whole band).
