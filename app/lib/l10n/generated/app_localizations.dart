@@ -388,6 +388,18 @@ abstract class AppLocalizations {
   /// **'Tag hinzufügen'**
   String get addTag;
 
+  /// No description provided for @tagsNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Tags'**
+  String get tagsNone;
+
+  /// No description provided for @tagsMatchAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur Songs mit allen gewählten Tags'**
+  String get tagsMatchAll;
+
   /// No description provided for @importTagsHint.
   ///
   /// In de, this message translates to:

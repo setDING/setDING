@@ -181,6 +181,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get addTag => 'Añadir etiqueta';
 
   @override
+  String get tagsNone => 'Sin etiquetas';
+
+  @override
+  String get tagsMatchAll => 'Solo canciones con todas las etiquetas elegidas';
+
+  @override
   String get importTagsHint =>
       'Cada canción importada recibe estas etiquetas, p. ej. \"Navidad 2026\".';
 

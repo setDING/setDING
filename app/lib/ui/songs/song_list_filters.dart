@@ -28,11 +28,24 @@ enum PlayedFilter { never, stale }
 /// here, in [SongFilters] and in [filterSongList], and both get it.
 @immutable
 class SongListFilter {
-  const SongListFilter({this.tags = const {}, this.played, this.language});
+  const SongListFilter({
+    this.tags = const {},
+    this.allTags = false,
+    this.untagged = false,
+    this.played,
+    this.language,
+  });
 
-  /// Songs with any of these tags (#816); empty for all songs. Replaced,
-  /// never changed in place: the song providers compare it by identity.
+  /// Songs with any of these tags (#816), or with all of them with
+  /// [allTags]; empty for all songs. Replaced, never changed in place: the
+  /// song providers compare it by identity.
   final Set<String> tags;
+
+  /// Only songs that have every one of [tags] instead of any (#1555).
+  final bool allTags;
+
+  /// Only songs without a tag (#1555); [tags] is empty then.
+  final bool untagged;
 
   /// Only songs the band never played, or has not played for a while
   /// (ADR-0046); null for all songs.
@@ -42,17 +55,54 @@ class SongListFilter {
   /// without one; null for all songs.
   final String? language;
 
-  /// Whether a filter besides the tags is chosen.
-  bool get narrows => played != null || language != null;
+  /// Whether a filter is chosen that narrows the songs on the device,
+  /// after the database's filter by any of the tags.
+  bool get narrows =>
+      played != null ||
+      language != null ||
+      untagged ||
+      (allTags && tags.length > 1);
 
-  SongListFilter withTags(Set<String> tags) =>
-      SongListFilter(tags: tags, played: played, language: language);
+  /// The filter with these [tags]; ticking a tag ends [untagged].
+  SongListFilter withTags(Set<String> tags) => SongListFilter(
+    tags: tags,
+    allTags: allTags,
+    played: played,
+    language: language,
+  );
 
-  SongListFilter withPlayed(PlayedFilter? played) =>
-      SongListFilter(tags: tags, played: played, language: language);
+  /// The filter with any or all of the chosen tags.
+  SongListFilter withAllTags(bool allTags) => SongListFilter(
+    tags: tags,
+    allTags: allTags,
+    untagged: untagged,
+    played: played,
+    language: language,
+  );
 
-  SongListFilter withLanguage(String? language) =>
-      SongListFilter(tags: tags, played: played, language: language);
+  /// The filter for songs without a tag, or for all songs again.
+  SongListFilter withUntagged(bool untagged) => SongListFilter(
+    allTags: allTags,
+    untagged: untagged,
+    played: played,
+    language: language,
+  );
+
+  SongListFilter withPlayed(PlayedFilter? played) => SongListFilter(
+    tags: tags,
+    allTags: allTags,
+    untagged: untagged,
+    played: played,
+    language: language,
+  );
+
+  SongListFilter withLanguage(String? language) => SongListFilter(
+    tags: tags,
+    allTags: allTags,
+    untagged: untagged,
+    played: played,
+    language: language,
+  );
 
   /// [songs] with the language and plays filters (see [filterSongList]).
   List<SongListEntry> apply(
@@ -62,6 +112,8 @@ class SongListFilter {
     bool byLastPlayed = false,
   }) => filterSongList(
     songs,
+    allTags: allTags ? tags : const {},
+    untagged: untagged,
     language: language,
     played: played,
     lastPlayed: lastPlayed,
@@ -70,13 +122,17 @@ class SongListFilter {
   );
 }
 
-/// [songs] of the [language] ([noSongLanguage] for songs without one, null
+/// [songs] that have every one of [allTags] (matched without case, #1555)
+/// or, with [untagged], no tag at all, of the [language] ([noSongLanguage]
+/// for songs without one, null
 /// for all) and the [played] filter by the band's plays [lastPlayed]
 /// (songs not played for [staleAfterMonths] are stale), the most recently
 /// played first with [byLastPlayed] (ADR-0046, ADR-0053). Shared by the
 /// song list and the song picker of a set (#884).
 List<SongListEntry> filterSongList(
   List<SongListEntry> songs, {
+  Set<String> allTags = const {},
+  bool untagged = false,
   String? language,
   PlayedFilter? played,
   Map<String, DateTime>? lastPlayed,
@@ -85,6 +141,18 @@ List<SongListEntry> filterSongList(
   DateTime? now,
 }) {
   var list = songs;
+  if (untagged) {
+    list = [
+      for (final s in list)
+        if (s.tagList.isEmpty) s,
+    ];
+  } else if (allTags.length > 1) {
+    final wanted = {for (final t in allTags) t.toLowerCase()};
+    list = [
+      for (final s in list)
+        if ({for (final t in s.tagList) t.toLowerCase()}.containsAll(wanted)) s,
+    ];
+  }
   if (language != null) {
     list = [
       for (final s in list)
@@ -326,7 +394,7 @@ class SongFilters extends ConsumerWidget {
                 ),
               ),
             ),
-          if (offered.isNotEmpty)
+          if (offered.isNotEmpty || filter.untagged)
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: MenuAnchor(
@@ -334,11 +402,22 @@ class SongFilters extends ConsumerWidget {
                 menuChildren: [
                   MenuItemButton(
                     key: const Key('songs-tags-all'),
-                    onPressed: () => onTags(const {}),
-                    leadingIcon: tags.isEmpty
+                    onPressed: () => onChanged(
+                      filter.withUntagged(false).withAllTags(false),
+                    ),
+                    leadingIcon: tags.isEmpty && !filter.untagged
                         ? const Icon(Icons.check, size: 18)
                         : const SizedBox.square(dimension: 18),
                     child: Text(l10n.allTags),
+                  ),
+                  // Songs no tag was given to yet (#1555).
+                  MenuItemButton(
+                    key: const Key('songs-tags-none'),
+                    onPressed: () => onChanged(filter.withUntagged(true)),
+                    leadingIcon: filter.untagged
+                        ? const Icon(Icons.check, size: 18)
+                        : const SizedBox.square(dimension: 18),
+                    child: Text(l10n.tagsNone),
                   ),
                   const Divider(height: 1),
                   // Several tags can be ticked: the menu stays open.
@@ -354,19 +433,32 @@ class SongFilters extends ConsumerWidget {
                       }),
                       child: Text(t),
                     ),
+                  // Any of the chosen tags, or all of them (#1555).
+                  if (offered.length > 1) ...[
+                    const Divider(height: 1),
+                    CheckboxMenuButton(
+                      key: const Key('songs-tags-match-all'),
+                      value: filter.allTags,
+                      closeOnActivate: false,
+                      onChanged: (on) =>
+                          onChanged(filter.withAllTags(on ?? false)),
+                      child: Text(l10n.tagsMatchAll),
+                    ),
+                  ],
                 ],
                 builder: (context, menu, _) => Tooltip(
                   message: l10n.filterByTags,
                   child: FilterChip(
                     key: const Key('songs-tags'),
-                    avatar: chosen.isEmpty
+                    avatar: chosen.isEmpty && !filter.untagged
                         ? const Icon(Icons.sell_outlined, size: 16)
                         : null,
-                    selected: chosen.isNotEmpty,
+                    selected: chosen.isNotEmpty || filter.untagged,
                     label: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(switch (chosen) {
+                          [] when filter.untagged => l10n.tagsNone,
                           [] => l10n.tagsFilter,
                           [final t] => t,
                           [final t, ...] => l10n.tagsFilterMore(

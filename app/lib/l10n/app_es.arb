@@ -47,6 +47,8 @@
   "tagsFilter": "Etiquetas",
   "filterByTags": "Filtrar por etiquetas",
   "addTag": "Añadir etiqueta",
+  "tagsNone": "Sin etiquetas",
+  "tagsMatchAll": "Solo canciones con todas las etiquetas elegidas",
   "importTagsHint": "Cada canción importada recibe estas etiquetas, p. ej. \"Navidad 2026\".",
   "tagSelected": "Etiquetas de la selección",
   "tagSelectedAdd": "Añadir",

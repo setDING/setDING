@@ -99,6 +99,13 @@ void main() {
       ('songs-tags', 'songs-tag-Jazz'),
       ('songs-tags', 'songs-tag-Ballad'),
     ],
+    // Songs with all of the chosen tags, and songs without a tag (#1555).
+    'all of two tags': [
+      ('songs-tags', 'songs-tag-Jazz'),
+      ('songs-tags', 'songs-tag-Ballad'),
+      ('songs-tags', 'songs-tags-match-all'),
+    ],
+    'without tags': [('songs-tags', 'songs-tags-none')],
     'a language': [('songs-language', 'songs-language-de')],
     'no language': [('songs-language', 'songs-language-none')],
     // The search finds a song by its version label (ADR-0077, #1512).

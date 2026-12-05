@@ -181,6 +181,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get addTag => 'Ajouter un tag';
 
   @override
+  String get tagsNone => 'Sans tags';
+
+  @override
+  String get tagsMatchAll =>
+      'Seulement les morceaux avec tous les tags choisis';
+
+  @override
   String get importTagsHint =>
       'Chaque morceau importé reçoit ces tags, p. ex. « Noël 2026 ».';
 

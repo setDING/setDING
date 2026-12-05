@@ -47,6 +47,8 @@
   "tagsFilter": "Tags",
   "filterByTags": "Filtrer par tags",
   "addTag": "Ajouter un tag",
+  "tagsNone": "Sans tags",
+  "tagsMatchAll": "Seulement les morceaux avec tous les tags choisis",
   "importTagsHint": "Chaque morceau importé reçoit ces tags, p. ex. « Noël 2026 ».",
   "tagSelected": "Tags de la sélection",
   "tagSelectedAdd": "Ajouter",
