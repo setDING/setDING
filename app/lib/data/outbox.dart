@@ -80,6 +80,12 @@ const songLanguages = [
 /// Longest version label of a song (ADR-0077), as on the server.
 const songVersionLabelMaxLength = 40;
 
+/// Whether the trimmed [label] can be the version label of a song
+/// (ADR-0077): one line of at most [songVersionLabelMaxLength] characters.
+bool isSongVersionLabel(String label) =>
+    label.runes.length <= songVersionLabelMaxLength &&
+    !label.runes.any((r) => r < 0x20 || r == 0x7f);
+
 /// A link field of a song (ADR-0053, ADR-0077), synced last writer wins per
 /// field.
 enum SongLinkField {

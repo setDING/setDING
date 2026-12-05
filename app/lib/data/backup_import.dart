@@ -365,10 +365,7 @@ extension BackupImport on BackupService {
         );
         songMap[original] = id;
         songCount++;
-        if (song['language'] case final String language
-            when songLanguages.contains(language)) {
-          await songs.setLanguage(id, language);
-        }
+        await BackupService.restoreLanguageAndLabel(songs, id, song);
         // The IDs are kept, so the language version groups too (ADR-0053).
         if (song['workId'] case final String work when work.isNotEmpty) {
           await songs.setWorkId(id, work);
@@ -563,10 +560,7 @@ extension BackupImport on BackupService {
       );
       result.songIds[originalId] = id;
       result.imported.add(originalId);
-      if (song['language'] case final String language
-          when songLanguages.contains(language)) {
-        await songs.setLanguage(id, language);
-      }
+      await BackupService.restoreLanguageAndLabel(songs, id, song);
       if (song['workId'] case final String work when work.isNotEmpty) {
         (newByWork[work] ??= []).add(id);
       }

@@ -641,9 +641,7 @@ class SongRepository {
   Future<void> setVersionLabel(String id, String? label) => _write(() async {
     final trimmed = label?.trim() ?? '';
     final value = trimmed.isEmpty ? null : trimmed;
-    if (value != null &&
-        (value.runes.length > songVersionLabelMaxLength ||
-            value.runes.any((r) => r < 0x20 || r == 0x7f))) {
+    if (value != null && !isSongVersionLabel(value)) {
       throw ArgumentError.value(label, 'label');
     }
     final song = await getSong(id);

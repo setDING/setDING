@@ -73,6 +73,7 @@ const _texts = {
   'stroke',
   'target',
   'venue',
+  'versionLabel',
   'workId',
   'kind',
 };
