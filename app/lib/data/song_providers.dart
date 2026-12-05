@@ -81,6 +81,21 @@ final songSortProvider = NotifierProvider<SongSortNotifier, SongSort>(
   SongSortNotifier.new,
 );
 
+/// A tag the song list is asked to filter by: a tap on a tag in the song
+/// view (#1556). The song list takes it over and clears the request.
+class RequestedTagNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void request(String tag) => state = tag;
+
+  void clear() => state = null;
+}
+
+final requestedTagProvider = NotifierProvider<RequestedTagNotifier, String?>(
+  RequestedTagNotifier.new,
+);
+
 /// Songs filtered by search text and tags (any of them; all songs when
 /// empty), in the chosen order.
 ///

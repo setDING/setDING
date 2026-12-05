@@ -180,6 +180,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addTag => 'Add tag';
 
   @override
+  String get songTags => 'Tags';
+
+  @override
+  String showSongsWithTag(String tag) {
+    return 'Show the songs tagged “$tag”';
+  }
+
+  @override
   String get tagsNone => 'Without tags';
 
   @override
