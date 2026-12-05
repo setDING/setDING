@@ -13,6 +13,7 @@ import 'package:chordpro/chordpro.dart'
         Line,
         LyricLine,
         SectionRole,
+        StackedLine,
         splitGridRow;
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/widgets.dart' show Locale;
@@ -314,6 +315,33 @@ void main() {
       // Portrait A4 by default (ADR-0074 §4), the song as a bookmark.
       expect(pageSizes(pdf.bytes), [(595, 842)]);
       expect(String.fromCharCodes(pdf.bytes), contains('/Outlines'));
+    });
+
+    testWidgets('stacked verses with words split by a chord (#1547)', (
+      tester,
+    ) async {
+      // A hyphen joins the syllables; its room counts towards the column.
+      final stacked = prepared(
+        '{title: Song}\n'
+        '{start_of_verse}\nA[G]mazing [D]grace, how [Cmaj7]sweet\n'
+        '{end_of_verse}\n'
+        '{start_of_verse}\nThrough many [G]dangers [D]here I [Cmaj7]am\n'
+        '{end_of_verse}\n'
+        '{start_of_verse}\nAl[G]le[D]lu[Cmaj7]ja\n{end_of_verse}',
+        settings: const AppSettings(verseChords: VerseChords.stacked),
+      );
+      final rows = stacked.blocks
+          .expand((b) => b.lines)
+          .whereType<StackedLine>()
+          .single
+          .rows;
+      expect(rows.first.splitsWord(0), isTrue);
+      expect(
+        [for (var i = 0; i < 3; i++) rows.last.splitsWord(i)],
+        [true, true, true],
+      );
+      final pdf = await render(tester, [stacked]);
+      expect(pdf.pages, 1);
     });
 
     testWidgets('two columns when they print larger', (tester) async {

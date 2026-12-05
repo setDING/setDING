@@ -762,10 +762,13 @@ class _SongRenderer {
                     children: [
                       pw.Text('${row.verse}.', style: small),
                       for (final c in columns)
-                        pw.Padding(
-                          padding: pw.EdgeInsets.only(right: f * 0.1),
-                          child: pw.RichText(text: _markup(cells[c], lyrics)),
-                        ),
+                        if (row.splitsWord(c))
+                          _syllable(cells[c], lyrics)
+                        else
+                          pw.Padding(
+                            padding: pw.EdgeInsets.only(right: f * 0.1),
+                            child: pw.RichText(text: _markup(cells[c], lyrics)),
+                          ),
                     ],
                   ),
             ],
@@ -785,6 +788,42 @@ class _SongRenderer {
               ),
         ],
       ),
+    );
+  }
+
+  /// A syllable of a stacked row whose word goes on in the next column: a
+  /// hyphen centred in the rest of the column joins the two, directly
+  /// after the syllable when the column is just as wide (#532, #1547).
+  pw.Widget _syllable(String cell, pw.TextStyle lyrics) {
+    final padding = f * 0.2;
+    pw.Widget text() => pw.RichText(text: _markup(cell, lyrics));
+    pw.Widget hyphen() => pw.Text('-', style: lyrics);
+    return pw.Stack(
+      children: [
+        pw.Row(
+          mainAxisSize: pw.MainAxisSize.min,
+          children: [
+            text(),
+            // Room for the hyphen, so it counts towards the column width.
+            _WidthOf([
+              pw.Padding(
+                padding: pw.EdgeInsets.symmetric(horizontal: padding),
+                child: hyphen(),
+              ),
+            ]),
+          ],
+        ),
+        pw.Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: _GapHyphen(
+            syllable: text(),
+            hyphen: hyphen(),
+            padding: padding,
+          ),
+        ),
+      ],
     );
   }
 
