@@ -1,4 +1,20 @@
 {
+  "0.27.0-beta.1": {
+    "de": [
+      "Vorabversion von 0.27.0 zum Testen.",
+      "Tags sind schneller vergeben: Der Editor schlägt nach «{tag: » und in den Songdetails die Tags der Songbibliothek vor, der Import gibt allen Songs Tags mit, und in der Songliste bekommen mehrere ausgewählte Songs auf einmal einen Tag.",
+      "«Tags verwalten …» in der Songliste zeigt alle Tags mit ihrer Anzahl Songs und benennt sie um, führt sie zusammen oder entfernt sie; der Editor weist auf einen anders geschriebenen Tag hin.",
+      "Der Tag-Filter kennt «Nur Songs mit allen gewählten Tags» und «Ohne Tags», und ein Song zeigt seine Tags unter dem Kopf: Ein Tipp darauf filtert die Songliste.",
+      "Zieht ein Akkord mitten im Wort die Silben auseinander, füllt ein Bindestrich die Lücke."
+    ],
+    "en": [
+      "Pre-release of 0.27.0 for testing.",
+      "Tags are quicker to give: the editor suggests the song library's tags after “{tag: ” and in the song details, the import gives all songs tags, and several selected songs in the song list get a tag at once.",
+      "“Manage tags …” in the song list shows every tag with its number of songs and renames, merges or removes it; the editor points out a tag that is spelled differently.",
+      "The tag filter offers “Only songs with all chosen tags” and “Without tags”, and a song shows its tags below its header: a tap on one filters the song list.",
+      "When a chord inside a word pulls the syllables apart, a hyphen fills the gap."
+    ]
+  },
   "0.26.0": {
     "de": [
       "Songs können jetzt weitere Versionen haben, etwa akustisch, kurz oder vereinfacht: Verknüpfe sie unter «Versionen …», gib ihnen eine Bezeichnung oder lege mit «Version erstellen …» direkt eine neue an.",

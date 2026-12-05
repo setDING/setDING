@@ -69,6 +69,55 @@ void main() {
       expect(latestNotes(all, '0.12.0'), isNull);
     });
 
+    // Regression test for #1567: 0.16.0-beta.1 showed the notes of 0.15.0.
+    group('a pre-release', () {
+      final all = parseWhatsNew('''
+{
+  "0.15.0": {"de": ["Neu."], "en": ["New."]},
+  "0.16.0-beta.1": {"de": ["Beta 1."], "en": ["Beta 1."]},
+  "0.16.0-beta.2": {"de": ["Beta 2."], "en": ["Beta 2."]},
+  "0.16.0": {"de": [], "en": []}
+}''');
+
+      test('has its own notes', () {
+        expect(versions(all), [
+          '0.16.0',
+          '0.16.0-beta.2',
+          '0.16.0-beta.1',
+          '0.15.0',
+        ]);
+        expect(latestNotes(all, '0.16.0-beta.1')?.version, '0.16.0-beta.1');
+        expect(latestNotes(all, '0.16.0-beta.2')?.version, '0.16.0-beta.2');
+        expect(
+          notesSince(
+            all,
+            lastSeen: '0.15.0',
+            current: '0.16.0-beta.1',
+          )?.version,
+          '0.16.0-beta.1',
+        );
+        expect(
+          notesSince(
+            all,
+            lastSeen: '0.16.0-beta.1',
+            current: '0.16.0-beta.2',
+          )?.version,
+          '0.16.0-beta.2',
+        );
+      });
+
+      test('never lends its notes to a final version', () {
+        // 0.16.0 says nothing on purpose: the version before it is 0.15.0.
+        expect(latestNotes(all, '0.16.0')?.version, '0.15.0');
+        expect(latestNotes(all, null)?.version, '0.15.0');
+        expect(notesSince(all, lastSeen: '0.15.0', current: '0.16.0'), isNull);
+        expect(
+          notesSince(all, lastSeen: '0.14.0', current: '0.16.0')?.version,
+          '0.15.0',
+        );
+      });
+    });
+
     test('in the app language, otherwise in English', () {
       final v = all.first;
       expect(v.inLanguage('de'), ['Neu.']);
@@ -103,9 +152,8 @@ void main() {
         r'^version:\s*([^\s+]+)',
         multiLine: true,
       ).firstMatch(pubspec)!.group(1)!;
-      // A pre-release (1.3.0-beta.1) has no notes of its own: the final
-      // release brings them, and the website takes X.Y.Z only (ADR-0069).
-      if (version.contains('-')) return;
+      // Also for a pre-release (1.3.0-beta.1), which would otherwise show
+      // the notes of the last final release (#1567).
       expect(
         versions(bundled),
         contains(version),
