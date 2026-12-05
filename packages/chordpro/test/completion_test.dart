@@ -17,8 +17,68 @@ String accept(String marked, String label) {
 List<String> labels(String marked) =>
     complete(marked)?.items.map((c) => c.label).toList() ?? const [];
 
+void _tagTests() {
+  const tags = ['Advent', 'Communion', 'Rock', 'rock ballad'];
+  CompletionResult? at(String marked) => completeChordPro(
+    marked.replaceFirst('|', ''),
+    marked.indexOf('|'),
+    tags: tags,
+  );
+  List<String> tagLabels(String marked) =>
+      at(marked)?.items.map((c) => c.label).toList() ?? const [];
+  String acceptTag(String marked, String label) {
+    final source = marked.replaceFirst('|', '');
+    final result = at(marked)!;
+    final item = result.items.firstWhere((c) => c.label == label);
+    final (text, cursor) = result.apply(source, item);
+    return text.replaceRange(cursor, cursor, '|');
+  }
+
+  group('tags (#1549)', () {
+    test('suggests the library tags after {tag: ', () {
+      expect(at('{tag: |')!.kind, CompletionKind.tag);
+      expect(tagLabels('{tag: |'), tags);
+      expect(tagLabels('{tag:|}'), tags);
+      expect(tagLabels('  { TAG : |'), tags);
+      expect(tagLabels('{tag |'), tags);
+    });
+
+    test('filters by the typed start without case', () {
+      expect(tagLabels('{tag: ro|'), ['Rock', 'rock ballad']);
+      expect(tagLabels('{tag: rock b|}'), ['rock ballad']);
+      expect(tagLabels('{tag: x|'), isEmpty);
+    });
+
+    test('leaves out the tags of the song and the one already written', () {
+      expect(tagLabels('{tag: rock}\n{tag: |}'), [
+        'Advent',
+        'Communion',
+        'rock ballad',
+      ]);
+      expect(tagLabels('{meta: tag Advent}\n{tag: a|'), isEmpty);
+      // The tag on the line is complete: nothing to suggest.
+      expect(tagLabels('{tag: Advent|}'), isEmpty);
+      // In another spelling the library's one is offered.
+      expect(tagLabels('{tag: advent|}'), ['Advent']);
+    });
+
+    test('accepting writes the tag and the closing brace', () {
+      expect(acceptTag('{tag: |', 'Rock'), '{tag: Rock}|');
+      expect(acceptTag('{tag: ro|}', 'rock ballad'), '{tag: rock ballad}|');
+      expect(acceptTag('{tag: a|dv }\ntext', 'Advent'), '{tag: Advent}|\ntext');
+    });
+
+    test('nothing without tags, and not for other directives', () {
+      expect(completeChordPro('{tag: ', 6), isNull);
+      expect(tagLabels('{tags: |'), isEmpty);
+      expect(tagLabels('{title: |'), isEmpty);
+    });
+  });
+}
+
 void main() {
   _chorusLabelTests();
+  _tagTests();
   group('directives', () {
     test('suggests names after {, long forms first', () {
       expect(labels('{ti|').take(2), ['title', 'time']);

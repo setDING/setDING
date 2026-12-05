@@ -107,4 +107,34 @@ void main() {
     expect(find.byType(ListView), findsNothing);
     await app.dispose(tester);
   });
+
+  // The tags of the library after `{tag: ` (#1549).
+  testWidgets('the tags of the library are suggested after {tag: ', (
+    tester,
+  ) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    await tester.runAsync(() async {
+      await app.songs.createSong(source: '{title: A}\n{tag: Advent}\n');
+      await app.songs.createSong(source: '{title: B}\n{tag: Rock}\n');
+    });
+    await tester.pumpWidget(
+      app.build(home: const SongEditorScreen(initialSource: '')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    final controller = tester
+        .widget<TextField>(find.byType(TextField))
+        .controller!;
+
+    await type(tester, '{title: C}\n{tag: Rock}\n{tag: ');
+    // Not the tag the song already has.
+    expect(find.byIcon(Icons.sell_outlined), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(controller.text, '{title: C}\n{tag: Rock}\n{tag: Advent}');
+    expect(controller.selection.baseOffset, controller.text.length);
+    await app.dispose(tester);
+  });
 }

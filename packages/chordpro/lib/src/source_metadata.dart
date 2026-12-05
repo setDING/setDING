@@ -71,6 +71,31 @@ String? sourceMetadata(String source, String name) {
   return source.substring(found.start, found.end).trim();
 }
 
+/// The `{tag}` values of the first song of [source] in document order
+/// (also written as `{meta: tag …}`), without empty ones.
+List<String> sourceTags(String source) => [
+  for (final (_, value) in _tagLines(source))
+    if (value.isNotEmpty) value,
+];
+
+/// The lines of the `{tag}` directives of the first song of [source] (start
+/// and end of the line without its line break) with their trimmed values.
+Iterable<((int, int), String)> _tagLines(String source) sync* {
+  for (final (start, end, line) in _lines(source)) {
+    final m = _directiveLine.firstMatch(line);
+    if (m == null) continue;
+    var value = m.group(3)!;
+    if (m.group(2)!.toLowerCase() == 'meta') {
+      final meta = _metaValue.firstMatch(value);
+      if (meta == null || _canonical(meta.group(1)!) != 'tag') continue;
+      value = value.substring(meta.end);
+    } else if (_canonical(m.group(2)!) != 'tag') {
+      continue;
+    }
+    yield ((start, end), value.trim());
+  }
+}
+
 /// Offset after the header of [source]: the directive lines at the top,
 /// before the first empty line, other text or section.
 int metadataHeaderEnd(String source) {

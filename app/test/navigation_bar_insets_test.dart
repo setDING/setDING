@@ -18,6 +18,8 @@ void main() {
     tester.view.viewPadding = const FakeViewPadding(bottom: bar);
     addTearDown(tester.view.reset);
     final app = await TestApp.create(prefs: {'language': 'en'});
+    // The editor watches the library's tags (#1549): close the database.
+    addTearDown(() => app.dispose(tester));
     await tester.pumpWidget(
       app.build(home: SongEditorScreen(initialSource: source)),
     );

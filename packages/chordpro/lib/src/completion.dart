@@ -5,6 +5,7 @@ import 'chord.dart';
 import 'directive.dart';
 import 'directive_names.dart';
 import 'highlight.dart';
+import 'source_metadata.dart';
 
 /// A directive the parser knows.
 class DirectiveInfo {
@@ -92,6 +93,9 @@ enum CompletionKind {
 
   /// A label of the song's choruses after `{chorus: ` (#758).
   label,
+
+  /// A tag of the library after `{tag: ` (#1549).
+  tag,
 }
 
 /// Suggestions for the word at the cursor, which is [start]..[end].
@@ -120,6 +124,11 @@ final _chorusRecall = RegExp(
   caseSensitive: false,
 );
 
+final _tagStart = RegExp(
+  r'^\s*\{\s*tag(?:\s*:\s*|\s+)([^}]*)$',
+  caseSensitive: false,
+);
+
 bool _isNameChar(int c) =>
     (c >= 0x30 && c <= 0x39) ||
     (c >= 0x41 && c <= 0x5a) ||
@@ -130,12 +139,15 @@ bool _isNameChar(int c) =>
 /// (including short forms, sections and `x_` directives), the labels of
 /// the song's choruses after `{chorus: ` or `{chorus label="`, and chords after
 /// `[` (chords already used in the song and common chords in the song's
-/// key, sorted alphabetically). Null if there is nothing to suggest. [tokens] are the
-/// highlighting tokens of [source], if already known.
+/// key, sorted alphabetically), and after `{tag: ` those of [tags] (the
+/// tags of the library, #1549) the song does not have yet. Null if there is
+/// nothing to suggest. [tokens] are the highlighting tokens of [source], if
+/// already known.
 CompletionResult? completeChordPro(
   String source,
   int cursor, {
   List<SourceToken>? tokens,
+  List<String> tags = const [],
 }) {
   if (cursor < 0 || cursor > source.length) return null;
   final lineStart = cursor == 0 ? 0 : source.lastIndexOf('\n', cursor - 1) + 1;
@@ -198,6 +210,36 @@ CompletionResult? completeChordPro(
         : CompletionResult(
             kind: CompletionKind.label,
             start: start,
+            end: cursor + m.end,
+            items: items,
+          );
+  }
+
+  final tag = _tagStart.firstMatch(before);
+  if (tag != null) {
+    final partial = tag.group(1)!;
+    final rest = source.substring(cursor, lineEnd);
+    // The rest of the value is replaced too, up to the closing brace,
+    // which is added when missing; the cursor ends after it.
+    final m = RegExp(r'^[^}]*\}?').firstMatch(rest)!;
+    final lower = partial.toLowerCase();
+    // Not the tag being typed on this line; tags match without case.
+    final used = {
+      for (final t in sourceTags(source.replaceRange(lineStart, lineEnd, '')))
+        t.toLowerCase(),
+    };
+    final items = [
+      for (final t in tags)
+        if (t.toLowerCase().startsWith(lower) &&
+            t != partial + rest.replaceFirst(RegExp(r'\s*\}?$'), '') &&
+            !used.contains(t.toLowerCase()))
+          Completion(t, text: '$t}', cursor: t.length + 1),
+    ];
+    return items.isEmpty
+        ? null
+        : CompletionResult(
+            kind: CompletionKind.tag,
+            start: cursor - partial.length,
             end: cursor + m.end,
             items: items,
           );
