@@ -14,11 +14,18 @@ import 'projection_controller_test.dart' show FakeProjectionHost;
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  SongEntry song(String id, String source, {String? language}) => SongEntry(
+  SongEntry song(
+    String id,
+    String source, {
+    String? language,
+    String? label,
+    String? title,
+  }) => SongEntry(
     id: id,
     libraryId: 'l',
     chordproSource: source,
-    title: id,
+    title: title ?? id,
+    versionLabel: label,
     chordproProblems: 0,
     chordproConversions: 0,
     revision: 0,
@@ -102,6 +109,79 @@ void main() {
     projection.show(0);
     await pumpEventQueue();
     expect(host.last['second'], ['Eins']);
+  });
+
+  group('several versions in the second language (ADR-0077, #1513)', () {
+    SongEntry de(String id, {String? label, String? title}) =>
+        song(id, '', language: 'de', label: label, title: title);
+    String? chosen(SongEntry on, List<SongEntry> versions) =>
+        secondLanguageVersion(on, versions, 'de')?.id;
+
+    test('the version with the same label as the song on stage wins', () {
+      final stage = song('en', '', language: 'en', label: 'Acoustic');
+      expect(
+        chosen(stage, [
+          stage,
+          de('plain'),
+          de('live', label: 'Live'),
+          de('acoustic', label: 'Acoustic'),
+        ]),
+        'acoustic',
+      );
+    });
+
+    test('then the version without a label', () {
+      final stage = song('en', '', language: 'en', label: 'Acoustic');
+      expect(
+        chosen(stage, [de('live', label: 'Live'), de('plain'), stage]),
+        'plain',
+      );
+      // A song without a label is paired with the one without a label.
+      final unlabelled = song('en', '', language: 'en');
+      expect(
+        chosen(unlabelled, [de('acoustic', label: 'Acoustic'), de('plain')]),
+        'plain',
+      );
+    });
+
+    test('then the first by title, whatever the order of the versions', () {
+      final stage = song('en', '', language: 'en');
+      final live = de('1', label: 'Live', title: 'Zebra');
+      final short = de('2', label: 'Short', title: 'Alpha');
+      expect(chosen(stage, [live, short]), '2');
+      expect(chosen(stage, [short, live]), '2');
+    });
+
+    test('none without a version in that language, and never the song '
+        'itself', () {
+      final stage = song('de', '', language: 'de', label: 'Live');
+      expect(chosen(stage, [stage, song('fr', '', language: 'fr')]), isNull);
+    });
+
+    test('the projection shows the chosen version', () async {
+      settings = const AppSettings(projectionSecondLanguage: 'de');
+      versions = [
+        song(
+          'live',
+          '{start_of_verse}\nLive\n{end_of_verse}\n',
+          language: 'de',
+          label: 'Live',
+        ),
+        song(
+          'acoustic',
+          '{start_of_verse}\nAkustisch\n{end_of_verse}\n',
+          language: 'de',
+          label: 'Acoustic',
+        ),
+      ];
+      final projection = make([
+        LiveItem.song(song('a', verses, language: 'en', label: 'Acoustic')),
+      ]);
+      await projection.start(lang: 'en');
+      projection.show(0);
+      await pumpEventQueue();
+      expect(host.last['second'], ['Akustisch']);
+    });
   });
 
   test('page turns move the slides when the setting is on (#1181)', () async {

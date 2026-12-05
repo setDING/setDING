@@ -109,6 +109,9 @@ Forces:
    of each version; a section the second version does not have shows the first
    language alone. A song without a version in the second language is projected
    in one language. The version chosen for the set item always comes first.
+   Among several versions in the second language (ADR-0077) the one with the
+   same version label as the song of the set item is taken, then the one without
+   a label, then the first by title.
 
 10. **Lower third for livestreams.** Besides the full-screen page the server serves
     a **lower-third layout** at its own path (`/p/<token>/lower-third`): the current
@@ -251,6 +254,11 @@ Forces:
   (#1172): listening for and accepting incoming TCP connections and listing the
   own interfaces are not local network operations (Apple TN3179), so no alert
   appears when a display connects. Still to confirm in the device test of #1172.
+- 2026-12-05: Several versions in the second language (ADR-0077, #1513): the
+  one with the same version label as the song of the set item is paired, then
+  the one without a label, then the first by title, instead of the first linked
+  version with that language. Only the language set by hand is read, as before
+  (#1528).
 
 ## Open points
 
