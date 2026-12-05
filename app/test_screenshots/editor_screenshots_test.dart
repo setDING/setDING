@@ -5,7 +5,6 @@ import 'dart:convert';
 import 'package:setding/data/import_export.dart';
 import 'package:setding/ui/songs/import_dialog.dart';
 import 'package:setding/data/demo_song.dart';
-import 'package:setding/ui/songs/song_editor_hints.dart';
 import 'package:setding/ui/songs/song_editor_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';

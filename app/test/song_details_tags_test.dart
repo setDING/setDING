@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:setding/ui/songs/song_editor_hints.dart';
 import 'package:setding/ui/songs/song_editor_screen.dart';
 import 'package:setding/ui/widgets/tags_field.dart';
 
