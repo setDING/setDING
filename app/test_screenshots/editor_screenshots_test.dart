@@ -58,6 +58,47 @@ void main() {
     });
   }
 
+  // The tags of the library after `{tag: ` (#1549).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('editor tags $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      final tags = lang == 'de'
+          ? ['Abendmahl', 'Advent & Weihnachten', 'Aktuelle Songs', 'Archiv']
+          : ['Advent & Christmas', 'Archive', 'Communion', 'Current songs'];
+      await tester.runAsync(() async {
+        for (final (i, tag) in tags.indexed) {
+          await app.songs.createSong(source: '{title: Song $i}\n{tag: $tag}\n');
+        }
+      });
+      final source =
+          '{title: Amazing Grace}\n{key: G}\n{tag: ${tags.last}}\n{tag:}\n\n'
+          'A[G]mazing [G7]grace, how [C]sweet the [G]sound\n';
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: SongEditorScreen(initialSource: source)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+      final at = source.indexOf('{tag:}') + 5;
+      tester.testTextInput.updateEditingValue(
+        TextEditingValue(
+          text: source.replaceRange(at, at, ' a'),
+          selection: TextSelection.collapsed(offset: at + 2),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.sell_outlined), findsWidgets);
+      await shot(tester, '${lang}_33b_editor_tags');
+      await app.dispose(tester);
+    });
+  }
+
   // An empty or invalid {key} in the save warning (#933).
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('invalid key $lang', (tester) async {

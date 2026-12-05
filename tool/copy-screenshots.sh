@@ -95,6 +95,7 @@ map=(
   shortcuts 30_shortcuts
   editor_auto_close 31_editor_auto_close
   editor_chorus_labels 33_editor_chorus_labels
+  editor_tags 33b_editor_tags
   editor_save 32_editor_save
   offline_status 34_offline_status
   account 35_account

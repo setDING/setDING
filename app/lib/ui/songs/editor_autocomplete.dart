@@ -5,8 +5,8 @@ import 'package:flutter/services.dart';
 import 'chordpro_editing_controller.dart';
 import 'line_number_gutter.dart';
 
-/// Suggestions for directives and chords below the cursor of the ChordPro
-/// editor (#38). Typing is never blocked: the list follows the text, a tap,
+/// Suggestions for directives, chords, chorus labels and the library's tags
+/// below the cursor of the ChordPro editor (#38). Typing is never blocked: the list follows the text, a tap,
 /// Tab or Enter accepts, Esc dismisses it until the next change.
 class EditorAutocomplete extends StatefulWidget {
   const EditorAutocomplete({
@@ -16,6 +16,7 @@ class EditorAutocomplete extends StatefulWidget {
     required this.fieldKey,
     required this.child,
     this.typingAids = true,
+    this.tags = const [],
   });
 
   final ChordProEditingController controller;
@@ -28,6 +29,9 @@ class EditorAutocomplete extends StatefulWidget {
   /// Whether an accepted section start also renames or adds its end
   /// (setting *Close brackets and sections automatically*, #757).
   final bool typingAids;
+
+  /// The tags used in the library, suggested after `{tag: ` (#1549).
+  final List<String> tags;
 
   /// Number of suggestions visible without scrolling.
   static const visibleItems = 6;
@@ -81,6 +85,7 @@ class _EditorAutocompleteState extends State<EditorAutocomplete> {
             controller.text,
             sel.baseOffset,
             tokens: controller.tokens,
+            tags: widget.tags,
           )
         : null;
     if (result == null) {
@@ -245,6 +250,7 @@ class _EditorAutocompleteState extends State<EditorAutocomplete> {
                           CompletionKind.chord => Icons.music_note,
                           CompletionKind.directive => Icons.data_object,
                           CompletionKind.label => Icons.label_outline,
+                          CompletionKind.tag => Icons.sell_outlined,
                         },
                         size: 16,
                         color: scheme.onSurfaceVariant,

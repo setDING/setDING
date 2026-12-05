@@ -10,6 +10,8 @@ void main() {
   Future<void> pumpEditor(WidgetTester tester, {bool focus = true}) async {
     useTabletSize(tester);
     final app = await TestApp.create(prefs: {'language': 'en'});
+    // The editor watches the library's tags (#1549): close the database.
+    addTearDown(() => app.dispose(tester));
     await tester.pumpWidget(
       app.build(
         home: Builder(

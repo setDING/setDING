@@ -866,6 +866,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
               Expanded(
                 child: EditorAutocomplete(
                   typingAids: typingAids,
+                  tags: ref.watch(tagsProvider).value ?? const [],
                   controller: _controller,
                   focusNode: _focus,
                   fieldKey: _fieldKey,
