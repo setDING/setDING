@@ -201,9 +201,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       await openTab(tester, HomeTab.songs);
-      await tester.tap(find.byKey(const Key('songs-tags')));
+      await tester.tap(find.byKey(const Key('songs-menu')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('songs-tags-manage')));
+      await tester.tap(find.byKey(const Key('songs-manage-tags')));
       await tester.pumpAndSettle();
       expect(find.byKey(ValueKey('manage-tag-$archive')), findsOneWidget);
       await shot(tester, '${lang}_42b_tag_manager');

@@ -68,13 +68,6 @@ void main() {
     // Sections by the first letter, as on the song list.
     expect(find.byType(SongSectionHeader), findsWidgets);
 
-    // Managing the tags belongs to the song list (#1552).
-    await tester.tap(find.byKey(const Key('songs-tags')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('songs-tags-manage')), findsNothing);
-    await tester.tapAt(Offset.zero);
-    await tester.pumpAndSettle();
-
     await choose(tester, 'songs-tags', 'songs-tag-Advent');
     expect(find.text('Carol'), findsOne);
     expect(find.text('Hymn'), findsNothing);

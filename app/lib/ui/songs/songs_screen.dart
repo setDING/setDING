@@ -310,6 +310,7 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
                         AppPaths.songsTrash(library.id),
                       ),
                       'backup' => exportBackup(context, ref, library),
+                      'tags' => manageTags(context),
                       'usage' => context.push<void>(
                         AppPaths.libraryUsage(library.id),
                       ),
@@ -321,6 +322,15 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
                         icon: Icons.checklist,
                         label: l10n.selectMode,
                       ),
+                      // Rename, merge and remove tags (#1552): for those
+                      // who may edit every song of the library.
+                      if (library.isLocal || library.isLibrarian)
+                        MenuAction(
+                          key: const Key('songs-manage-tags'),
+                          value: 'tags',
+                          icon: Icons.sell_outlined,
+                          label: l10n.manageTags,
+                        ),
                       // ADR-0043: whoever may delete songs may restore them.
                       if (library.canDeleteSongs)
                         MenuAction(
@@ -364,10 +374,6 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
               filter: filter,
               onChanged: (filter) => setState(() => _filter = filter),
               usedTags: ref.watch(tagsProvider).value ?? const [],
-              // For those who may edit every song of the library.
-              onManageTags: library.isLocal || library.isLibrarian
-                  ? () => manageTags(context)
-                  : null,
               attention: attention,
               showPlayed: lastPlayed != null,
               usedLanguages: usedLanguages,
