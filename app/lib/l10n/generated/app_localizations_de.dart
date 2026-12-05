@@ -6396,6 +6396,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String readinessBatteryLow(int percent) {
+    return 'Akku bei $percent % – Ladegerät anschliessen';
+  }
+
+  @override
   String get readinessBackupNoFolder =>
       'Automatische Sicherung: kein Ordner gewählt';
 

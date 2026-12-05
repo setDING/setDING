@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../data/auto_backup.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../midi/midi_connection.dart';
+import '../../platform/device_battery.dart';
 import '../../settings/settings.dart';
 import '../../sync/sync_controller.dart';
 import '../../platform/input_devices.dart';
@@ -22,7 +23,15 @@ enum ReadinessLevel {
 }
 
 /// The checks of the readiness tile, in the order of their lines.
-enum ReadinessCheck { musician, midi, offline, sync, pageTurner, backup }
+enum ReadinessCheck {
+  musician,
+  midi,
+  offline,
+  sync,
+  pageTurner,
+  battery,
+  backup,
+}
 
 /// One line of the readiness tile: where it stands and where a tap leads,
 /// a settings [category] or the next set ([setId]).
@@ -231,6 +240,33 @@ ReadinessItem pageTurnerReadiness(
         turns,
       );
   }
+}
+
+/// At or below this level a battery that is not on the charger is a
+/// warning before the gig (#1522, owner decision): higher than the 20 % at
+/// which live mode turns red (ADR-0007), since the gig is still to come.
+const readinessBatteryLevel = 25;
+
+/// The battery of the device (#1522): only a line when it is low and not
+/// on the charger, a warning with the level. A battery that is fine, one
+/// on the charger and a device without a battery ([reading] is null) have
+/// nothing to say. A tap leads to the live settings, where live mode can
+/// be told to show the level (ADR-0007).
+ReadinessItem? batteryReadiness(
+  AppLocalizations l10n,
+  BatteryReading? reading,
+) {
+  if (reading == null ||
+      reading.onCharger ||
+      reading.level > readinessBatteryLevel) {
+    return null;
+  }
+  return ReadinessItem(
+    check: ReadinessCheck.battery,
+    level: ReadinessLevel.warning,
+    title: l10n.readinessBatteryLow(reading.level),
+    category: SettingsCategory.live,
+  );
 }
 
 /// The automatic backup of the local library (ADR-0054), only when it is

@@ -6385,6 +6385,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String readinessBatteryLow(int percent) {
+    return 'Batería al $percent %: conecta el cargador';
+  }
+
+  @override
   String get readinessBackupNoFolder =>
       'Copia automática: ninguna carpeta elegida';
 

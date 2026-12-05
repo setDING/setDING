@@ -1611,6 +1611,7 @@
   "readinessPageTurnerLastUsed": "Tourne-page : utilisé pour la dernière fois {time}",
   "readinessPageTurnerNever": "Tourne-page : pas encore utilisé sur cet appareil",
   "readinessPageTurnerDetail": "Tourne : {mode} · appuie ici sur la pédale pour la tester",
+  "readinessBatteryLow": "Batterie à {percent} % – brancher le chargeur",
   "readinessBackupNoFolder": "Sauvegarde automatique : aucun dossier choisi",
   "readinessBackupFailed": "La sauvegarde automatique a échoué",
   "sequenceGuessHint": "Suggéré d'après les parties du morceau :",

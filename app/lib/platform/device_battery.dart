@@ -108,3 +108,27 @@ class FakeBatteryPlatform implements BatteryPlatform {
 final batteryPlatformProvider = Provider<BatteryPlatform>(
   (ref) => PluginBatteryPlatform(),
 );
+
+/// The battery of the device while someone watches it (the overview's
+/// *Ready to play*, #1522): read at once, every minute and whenever the
+/// device is put on or taken off the charger. Null without a battery.
+final batteryReadingProvider = StreamProvider.autoDispose<BatteryReading?>((
+  ref,
+) {
+  final platform = ref.watch(batteryPlatformProvider);
+  final readings = StreamController<BatteryReading?>();
+  Future<void> read() async {
+    final reading = await platform.read();
+    if (!readings.isClosed) readings.add(reading);
+  }
+
+  read();
+  final timer = Timer.periodic(const Duration(minutes: 1), (_) => read());
+  final changes = platform.changes.listen((_) => read());
+  ref.onDispose(() {
+    timer.cancel();
+    changes.cancel();
+    readings.close();
+  });
+  return readings.stream;
+});

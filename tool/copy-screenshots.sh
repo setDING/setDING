@@ -148,6 +148,7 @@ map=(
   settings_check_update 62c_settings_check_update
   overview 44_overview
   overview_readiness 44c_overview_readiness
+  overview_readiness_battery 44e_overview_readiness_battery
   page_turner_offer 44d_page_turner_offer
   settings_page_turner 19b_settings_page_turner
   settings_space_beat 19c_settings_space_beat

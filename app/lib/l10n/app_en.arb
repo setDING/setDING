@@ -3328,6 +3328,7 @@
   "readinessPageTurnerLastUsed": "Page turner: last used {time}",
   "readinessPageTurnerNever": "Page turner: not used on this device yet",
   "readinessPageTurnerDetail": "Turns: {mode} · press the pedal here to test it",
+  "readinessBatteryLow": "Battery at {percent}% – connect the charger",
   "readinessBackupNoFolder": "Automatic backup: no folder chosen",
   "readinessBackupFailed": "Automatic backup failed",
   "sequenceGuessHint": "Suggested from the song's parts:",

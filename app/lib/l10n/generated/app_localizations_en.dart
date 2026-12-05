@@ -6344,6 +6344,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String readinessBatteryLow(int percent) {
+    return 'Battery at $percent% – connect the charger';
+  }
+
+  @override
   String get readinessBackupNoFolder => 'Automatic backup: no folder chosen';
 
   @override

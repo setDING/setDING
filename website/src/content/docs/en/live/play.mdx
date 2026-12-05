@@ -7,6 +7,7 @@ sidebar:
 
 import { Image } from 'astro:assets';
 import readiness from '../../../../../../docs/screenshots/overview_readiness.png';
+import readinessBattery from '../../../../../../docs/screenshots/overview_readiness_battery.png';
 import live from '../../../../../../docs/screenshots/live.png';
 import pageTurner from '../../../../../../docs/screenshots/settings_page_turner.png';
 import pageTurnerOffer from '../../../../../../docs/screenshots/page_turner_offer.png';
@@ -183,6 +184,12 @@ gig is always shown, marked in orange. **Show details** shows every point:
   [paired](/en/live/play/#with-a-foot-pedal) your pedal, the line shows whether
   it is connected; on Android and Windows without a pairing it says **Page
   turner not paired**.
+- **Battery** (only when it is low): at 25% or less and not on the charger it says
+  **Battery at 18% – connect the charger**. As soon as the device is on the charger,
+  the line goes away. It never appears on devices without a battery.
+
+  <Image src={readinessBattery} alt="Ready to play with the line Battery at 18% – connect the charger marked in orange" />
+
 - **Automatic backup:** when the last one was made or why it failed (only when
   switched on).
 

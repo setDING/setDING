@@ -37,6 +37,7 @@ import '../settings/page_turner_settings.dart' show pageTurnerName;
 import '../widgets/dialogs.dart';
 import '../settings_screen.dart' show settingsJumpProvider;
 import '../theme.dart' show StatusColors;
+import '../../platform/device_battery.dart';
 import 'readiness.dart';
 import 'recent_changes.dart';
 import '../routes.dart';
@@ -530,6 +531,8 @@ class _ReadinessCardState extends ConsumerState<_ReadinessCard> {
           paired: ref.watch(pairedPageTurnerProvider),
           connection: ref.watch(pageTurnerConnectionProvider),
         ),
+      // Only a low battery off the charger (#1522).
+      ?batteryReadiness(l10n, ref.watch(batteryReadingProvider).value),
       ?backupReadiness(
         l10n,
         time,
@@ -606,6 +609,7 @@ IconData _readinessIcon(ReadinessCheck check) => switch (check) {
   ReadinessCheck.offline => Icons.offline_pin_outlined,
   ReadinessCheck.sync => Icons.sync,
   ReadinessCheck.pageTurner => Icons.keyboard_outlined,
+  ReadinessCheck.battery => Icons.battery_alert,
   ReadinessCheck.backup => Icons.backup_outlined,
 };
 

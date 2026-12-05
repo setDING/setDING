@@ -1611,6 +1611,7 @@
   "readinessPageTurnerLastUsed": "Voltapagina: usato l'ultima volta {time}",
   "readinessPageTurnerNever": "Voltapagina: non ancora usato su questo dispositivo",
   "readinessPageTurnerDetail": "Volta: {mode} · premi qui il pedale per provarlo",
+  "readinessBatteryLow": "Batteria al {percent}% – collega il caricatore",
   "readinessBackupNoFolder": "Backup automatico: nessuna cartella scelta",
   "readinessBackupFailed": "Backup automatico non riuscito",
   "sequenceGuessHint": "Suggerita dalle parti del brano:",
