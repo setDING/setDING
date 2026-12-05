@@ -66,6 +66,7 @@ void main() {
         untitled: 'Untitled',
         songMissing: 'Missing',
         markerName: (_) => 'Break',
+        formatTempo: (t) => '$t BPM',
       ),
     );
     expect(
@@ -108,6 +109,7 @@ void main() {
       untitled: 'Untitled',
       songMissing: 'Missing',
       markerName: (icon) => 'name of $icon',
+      formatTempo: (t) => '$t BPM',
     );
     expect(
       describeSetList(list),
@@ -128,6 +130,52 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('a song shows its tempo, the band\'s before the song\'s '
+      '(#1571)', (tester) async {
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    final list = await tester.runAsync(() async {
+      final a = await app.songs.createSong(
+        source: '{title: Late Train}\n{key: G}\n{tempo: 96}',
+      );
+      final b = await app.songs.createSong(
+        source: '{title: Blues}\n{tempo: 120}\n{x_sequence: V1, C}',
+      );
+      final c = await app.songs.createSong(source: '{title: Free}');
+      final setId = await app.sets.createSet(name: 'Gig');
+      await app.sets.addSongs(setId, [a, b, c]);
+      final set = (await app.sets.getSet(setId))!;
+      return buildSetList(
+        set,
+        await app.sets.getItems(setId),
+        arrangements: {
+          a: BandArrangement(
+            bandId: set.bandId,
+            songId: a,
+            transpose: 0,
+            tempo: 104,
+            revision: 0,
+            deleted: false,
+          ),
+        },
+        notation: cp.ChordNotation.international,
+        formatDate: (d) => '',
+        untitled: 'Untitled',
+        songMissing: 'Missing',
+        markerName: (_) => 'Break',
+        formatTempo: (t) => '$t BPM',
+      );
+    });
+    expect(
+      describeSetList(list!),
+      'Gig\n'
+      '\n'
+      '1. Late Train – G – 104 BPM\n'
+      '2. Blues – 120 BPM – V1, C\n'
+      '3. Free\n',
+    );
+    await app.dispose(tester);
+  });
+
   test('a long marker text of an older app is shortened in the PDF', () {
     expect(shortenMarkerText('Zugabe'), 'Zugabe');
     expect(shortenMarkerText('x' * MarkerIcons.maxTextLength), hasLength(24));
@@ -141,12 +189,14 @@ void main() {
     SetList list(
       int songs, {
       String sequence = 'I, V1, C, V2, PC, C x2, B, O',
+      String? Function(int number)? tempo,
     }) => SetList('Summer Festival', '21.6.2027 · Bern', [
       for (var i = 1; i <= songs; i++) ...[
         SetListSong(
           i,
           'Song number $i – Ünïcödé',
           key: 'B♭',
+          tempo: tempo?.call(i),
           sequence: sequence,
         ),
         if (i == 3) const SetListMarker('Pause', icon: MarkerIcons.breakIcon),
@@ -238,6 +288,28 @@ void main() {
       expect(pdf.columns, 2);
       expect(pdf.pages, 1);
       expect(pdf.fontSize, greaterThan(setListMinFontSize));
+    });
+
+    testWidgets('prints the tempos in a column of their own (#1571)', (
+      tester,
+    ) async {
+      final (plain, tempos) = (await tester.runAsync(() async {
+        final assets = await PdfAssets.load();
+        return (
+          await setListPdf(list(12), assets),
+          // Not every song has a tempo.
+          await setListPdf(
+            list(12, tempo: (n) => n.isEven ? null : '${90 + n} BPM'),
+            assets,
+          ),
+        );
+      }))!;
+      expect(tempos.pages, 1);
+      expect(tempos.columns, 2);
+      // The column takes room from the title and the sequence, so the rows
+      // wrap earlier and the type gets smaller; without a tempo there is
+      // no column.
+      expect(tempos.fontSize, lessThan(plain.fontSize));
     });
 
     testWidgets('continues a long landscape set in one column', (tester) async {

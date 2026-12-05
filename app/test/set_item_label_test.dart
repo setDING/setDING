@@ -158,6 +158,7 @@ void main() {
           songMissing: 'Missing',
           markerName: (icon) =>
               markerIconName(language == 'de' ? de : en, icon),
+          formatTempo: (t) => '$t',
         ),
       );
       // Every marker is a divider; the text item named "Text" shows its

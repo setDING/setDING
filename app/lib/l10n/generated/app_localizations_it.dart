@@ -5616,7 +5616,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get setExportHintPdf =>
-      'La scaletta mostra ogni brano con tonalità e sequenza, da stampare per il palco.';
+      'La scaletta mostra ogni brano con tonalità, tempo e sequenza, da stampare per il palco.';
 
   @override
   String get setImport => 'Importa set';

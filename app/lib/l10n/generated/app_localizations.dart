@@ -8736,7 +8736,7 @@ abstract class AppLocalizations {
   /// No description provided for @setExportHintPdf.
   ///
   /// In de, this message translates to:
-  /// **'Die Set-Liste zeigt jeden Song mit Tonart und Ablauf, zum Ausdrucken für die Bühne.'**
+  /// **'Die Set-Liste zeigt jeden Song mit Tonart, Tempo und Ablauf, zum Ausdrucken für die Bühne.'**
   String get setExportHintPdf;
 
   /// No description provided for @setImport.

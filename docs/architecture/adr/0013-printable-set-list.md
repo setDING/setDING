@@ -32,8 +32,9 @@ Constraints:
 3. **Content:** key and sequence for the set as everywhere else in the app (set
    transposition, band arrangement, ADR-0025):
    - Header: set name, date · venue.
-   - One row per song: number, title (bold), key for this set, sequence. Long sequences
-     wrap inside their column.
+   - One row per song: number, title (bold), key for this set, tempo (the band
+     arrangement's, otherwise the song's, ADR-0025; the column is left out when no
+     song has one), sequence. Long sequences wrap inside their column.
    - Pauses and text items appear as separator rows.
    - Footer: page number when there is more than one page.
 4. **Layout:**
@@ -102,6 +103,10 @@ Constraints:
   with the line metrics of Noto Sans so rows keep their height, is the fallback
   font of every PDF export (`app/assets/fonts/NotoMusic-Accidentals.ttf`, built by
   `tool/pdf_fallback_fonts.py`).
+- 2026-12-05: Owner request (#1571): each song row also shows the **tempo** (e.g.
+  *120 BPM*), between key and sequence: the band arrangement's tempo, otherwise the
+  song's `{tempo}`, as on the song sheet (ADR-0074). A set without any tempo prints
+  without the column.
 
 ## Open points
 

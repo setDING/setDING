@@ -1437,7 +1437,7 @@
   "exportFormatArchive": "Archive setDING (ZIP)",
   "exportFormatArchiveHint": "Pour l'importation dans setDING, avec pièces jointes et arrangements si tu veux",
   "songExportHintChordPro": "Le fichier ChordPro contient les paroles et les accords du morceau et s'ouvre dans toute app qui connaît ChordPro.",
-  "setExportHintPdf": "La setlist montre chaque morceau avec sa tonalité et son ordre, à imprimer pour la scène.",
+  "setExportHintPdf": "La setlist montre chaque morceau avec sa tonalité, son tempo et son ordre, à imprimer pour la scène.",
   "setImport": "Importer un set",
   "setImportFromFile": "Importer depuis un fichier …",
   "setImportTitle": "Importer un set",

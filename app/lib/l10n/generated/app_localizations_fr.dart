@@ -5627,7 +5627,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get setExportHintPdf =>
-      'La setlist montre chaque morceau avec sa tonalité et son ordre, à imprimer pour la scène.';
+      'La setlist montre chaque morceau avec sa tonalité, son tempo et son ordre, à imprimer pour la scène.';
 
   @override
   String get setImport => 'Importer un set';

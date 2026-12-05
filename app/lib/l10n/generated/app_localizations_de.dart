@@ -5615,7 +5615,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get setExportHintPdf =>
-      'Die Set-Liste zeigt jeden Song mit Tonart und Ablauf, zum Ausdrucken für die Bühne.';
+      'Die Set-Liste zeigt jeden Song mit Tonart, Tempo und Ablauf, zum Ausdrucken für die Bühne.';
 
   @override
   String get setImport => 'Set importieren';
