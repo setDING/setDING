@@ -8,6 +8,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.26.0-beta.2] - 2026-12-05
+
+Second pre-release of 0.26.0 for testing (installed with Obtainium with *Include prereleases*; not on Google Play). It adds versions of a song beyond languages and the clock, playing time and battery level in live mode.
+
+### Added
+
+- **Versions of a song:** besides language versions a song can now have other versions with different lyrics or chords, for example acoustic, short, simplified or live. They are linked under **⋮ → Versions …** (the former *Language versions …*), and each can get a short **label**; versions that share a language are named by it, e.g. *English · Acoustic*. All versions are equal, there is no original ([ADR-0077](docs/architecture/adr/0077-song-versions.md), [#1519](https://github.com/setDING/setDING/pull/1519), [#1521](https://github.com/setDING/setDING/pull/1521), [#1524](https://github.com/setDING/setDING/pull/1524))
+- **Create version …** in the song menu asks for the label, copies the ChordPro text into a new linked song and opens it in the editor; attachments and band arrangements stay with the original ([#1534](https://github.com/setDING/setDING/pull/1534))
+- **Versions in the song list:** the label is a small tag after the title, the search finds a song by it, and the icon for songs with other versions is the translate icon only when they differ in language ([#1526](https://github.com/setDING/setDING/pull/1526))
+- **Versions in archives:** song, set and backup archives keep the label (`versionLabel`), and so does copying songs into another song library ([#1533](https://github.com/setDING/setDING/pull/1533))
+- **Lyrics projection with several versions in the second language:** the one with the same label as the song on stage is shown, otherwise the one without a label ([#1529](https://github.com/setDING/setDING/pull/1529))
+- **Time of day and playing time in live mode:** two device settings (*Screen & live mode*, off by default) show the time and the minutes since live mode opened in the info line; a tap on the playing time starts it again at zero ([#1508](https://github.com/setDING/setDING/pull/1508))
+- **Battery level in live mode:** a device setting shows the battery in the info line, in the warning colour at 20 % or less when not charging ([#1520](https://github.com/setDING/setDING/pull/1520))
+- **Low battery in *Ready to play*:** the overview warns when the device is at 25 % or less and not on the charger ([#1523](https://github.com/setDING/setDING/pull/1523))
+
+### Changed
+
+- External libraries are raised to their newest versions (audio library `flutter_soloud` 5.5.1)
+
+### Fixed
+
+- The lyrics projection also pairs a version whose language was only detected, not set by hand, and no longer pairs a song with another version in its own language ([#1535](https://github.com/setDING/setDING/pull/1535))
+- Deleting an account no longer fails when an account of the same organization or band was deleted before ([#1527](https://github.com/setDING/setDING/pull/1527))
+- Song view: *Report a mistake …* and *Mistake reports* form their own group in the ⋮ menu, which shows a dot while reports are open, and a divider sets the attachments apart in the title bar ([#1504](https://github.com/setDING/setDING/pull/1504))
+
 ## [0.26.0-beta.1] - 2026-12-04
 
 Pre-release of 0.26.0 for testing (installed with Obtainium with *Include prereleases*; not on Google Play). It works through a usability review of the app and adds the violin and more choices for the chord diagrams.
@@ -758,6 +783,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.26.0-beta.2]: https://github.com/setDING/setDING/compare/v0.26.0-beta.1...v0.26.0-beta.2
 [0.26.0-beta.1]: https://github.com/setDING/setDING/compare/v0.25.0...v0.26.0-beta.1
 [0.25.1]: https://github.com/setDING/setDING/compare/v0.25.0...v0.25.1
 [0.25.0]: https://github.com/setDING/setDING/compare/v0.24.0...v0.25.0
