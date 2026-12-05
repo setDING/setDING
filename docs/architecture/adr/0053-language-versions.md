@@ -22,8 +22,8 @@ like every permission (ADR-0023, owner rule #632).
 
 Songs that are the **same work in another language**: translations and free
 adaptations (e.g. a Swiss German version with another number of verses). Other
-variants of a song (acoustic, short or live versions) are **not** language versions
-and are not linked this way.
+variants of a song (acoustic, short or live versions) are not language versions,
+but are linked in the same group and named by a label (ADR-0077).
 
 All versions of a work are **equal**. There is no "original": it would need a
 place to store it, rules for when it is deleted, and conflict handling when two
@@ -245,11 +245,12 @@ the API directly as the refused roles (permission matrix test).
   (`üe`, doubled `i`, `u` or `ö`, `g` before a consonant at the start) counts as
   German against the other languages; German lyrics with at least 3 such hits and
   20 % of their German hits are Swiss German. Schema 39 detects every song again.
+- 2026-12-05: ADR-0077 accepted (#1506): the group of a work (`work_id`) also
+  holds its other versions (acoustic, short, live), which this ADR excluded until
+  now; a label on the song names them. Everything else here stays; the app is
+  changed with the implementation of ADR-0077.
 
 ## Open points
 
 - Switching the language of a whole set at once (e.g. "all songs in English").
 - Showing two versions side by side or line by line for songs sung in both languages.
-- Other versions of a work in the same group (acoustic, short, live): proposed in
-  ADR-0077 (#1506). Until it is accepted, the exclusion in *What a language version
-  is* stays binding.

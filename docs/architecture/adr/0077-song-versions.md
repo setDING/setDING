@@ -1,6 +1,6 @@
 # ADR-0077: Versions of a song beyond languages
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-05
 
 ## Context
@@ -149,7 +149,7 @@ direct API calls as the refused roles.
 - The website page on language versions becomes the page on versions, with new
   screenshots in both languages (ADR-0030).
 - ADR-0053 changes in one sentence (variants are no longer excluded) and keeps
-  everything else; it gets a decision log entry when this ADR is accepted.
+  everything else, with a decision log entry.
 
 ## Decision log
 
@@ -157,6 +157,7 @@ direct API calls as the refused roles.
   asked whether further ChordPro versions could be attached to a song with one as
   the master: versions are songs, all equal, linked by the existing group ID, named
   by a free-text label; the case is a version for the whole band.
+- 2026-12-05: Accepted by the owner (#1507).
 
 ## Open points
 
