@@ -368,6 +368,10 @@ Deleted songs and sets can be **restored for 30 days**.
   (owner decision, #1261, ADR-0004): only the deleting device removes the song
   from its sets; an item added elsewhere meanwhile shows "Song no longer exists"
   on every device until the song is restored. The set screen looks as before.
+- 2026-12-05: A song archive with exactly one song opens that song once
+  the import report is closed, if "Open after import" (#1027) is ticked
+  (#1543): the song it maps to in the library, new or already here. The
+  option only covered ChordPro files before.
 
 ## Open points
 
