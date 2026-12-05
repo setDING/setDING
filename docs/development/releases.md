@@ -131,7 +131,9 @@ owner can ask for a patch release of the last final version instead
    Screenshots are rendered again only if something visible changed.
 4. `make release-gate` in the branch's worktree, squash merge, then tag the
    maintenance branch and push the tag; the release workflow, `make server-release
-   VERSION=…` and `make server-site VERSION=…` work as for a tag on `main`.
+   VERSION=…` and `make server-site VERSION=…` work as for a tag on `main`: both
+   deploy a tag only if it is on `origin/main` or on a branch `origin/release/*`
+   (`tool/release/tag-on-release-branch.sh`).
 5. Carry the changelog section (in version order, below a newer pre-release), its
    link and the "What's new" entry over to `main` in a PR. The changelog check
    accepts a final release dated after a newer pre-release for this case.

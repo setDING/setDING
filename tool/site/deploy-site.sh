@@ -24,8 +24,8 @@ if [ -n "${1:-}" ]; then
   git -C "$ROOT" fetch -q --tags origin
   git -C "$ROOT" rev-parse -q --verify "refs/tags/$tag^{commit}" >/dev/null ||
     fail "tag $tag does not exist"
-  git -C "$ROOT" merge-base --is-ancestor "$tag^{commit}" origin/main ||
-    fail "tag $tag is not on origin/main"
+  "$ROOT/tool/release/tag-on-release-branch.sh" "$tag" "$ROOT" ||
+    fail "tag $tag is not on origin/main or a maintenance branch origin/release/*"
   # A clean checkout of the tag outside the repository, removed afterwards.
   src="$(mktemp -d "${TMPDIR:-/tmp}/setding-site-$tag.XXXXXX")"
   git -C "$ROOT" worktree add -q --detach "$src" "$tag"

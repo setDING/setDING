@@ -7,7 +7,8 @@
 # 0. The tag (tool/release/release_tag.py, ADR-0069): production gets final
 #    releases only (default the newest final tag); staging also gets
 #    pre-releases (default the newest tag, pre-releases included).
-# 1. The tag must exist and be on origin/main.
+# 1. The tag must exist and be on origin/main or on a maintenance branch
+#    origin/release/* (tool/release/tag-on-release-branch.sh).
 # 2. Waits for the tag's run of the Release workflow; refuses to deploy unless it
 #    succeeded and the GitHub Release exists, so the apps for this version can be
 #    downloaded before the server may refuse older ones (ADR-0029).
@@ -33,8 +34,8 @@ git -C "$ROOT" fetch -q --tags origin
 tag="$("$ROOT/tool/release/release_tag.py" "$TARGET" "${1:-}")" || exit 1
 git -C "$ROOT" rev-parse -q --verify "refs/tags/$tag^{commit}" >/dev/null ||
   fail "tag $tag does not exist"
-git -C "$ROOT" merge-base --is-ancestor "$tag^{commit}" origin/main ||
-  fail "tag $tag is not on origin/main"
+"$ROOT/tool/release/tag-on-release-branch.sh" "$tag" "$ROOT" ||
+  fail "tag $tag is not on origin/main or a maintenance branch origin/release/*"
 version="${tag#v}"
 echo "$tag"
 
