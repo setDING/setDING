@@ -704,6 +704,29 @@ void main() {
     });
   }
 
+  // A hyphen joins the syllables a chord pulls apart (#1542).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('chord hyphen $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      final song = await tester.runAsync(
+        () => app.songs.createSong(source: _chordHyphen),
+      );
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: SongScreen(songId: song!)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('-'), findsWidgets);
+      await shot(tester, '${lang}_58_chord_hyphen');
+      await app.dispose(tester);
+    });
+  }
+
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     for (final view in ChordView.values) {
       screenshotTest('chord view ${view.name} $lang', (tester) async {
@@ -1525,6 +1548,17 @@ const _lilypond = r'''{title: Morning Light}
   \addlyrics { Morn -- ing light, on the hill a -- gain }
 >>
 {end_of_ly}
+''';
+
+/// A song whose chords pull words apart, for the hyphen screenshot (#1542).
+const _chordHyphen = r'''{title: Morning Light}
+{artist: Ann Trainor}
+{key: C}
+
+{start_of_verse: label="Verse 1"}
+[C]Morning light on the [Am7/G]hill[F]side, [Gsus4]o[G]ver the [C]town
+[C]Every [Em7/B]win[Am]dow [Fmaj7]o[G]pen, the [F]night laid [C]down
+{end_of_verse}
 ''';
 
 /// A song with a chord grid for the grid screenshot (#1090).

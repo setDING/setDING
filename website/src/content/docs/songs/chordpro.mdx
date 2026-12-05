@@ -9,6 +9,7 @@ import { Image } from 'astro:assets';
 import drums from '../../../../../docs/screenshots/drums_de.png';
 import songSources from '../../../../../docs/screenshots/song_sources_de.png';
 import chordGrid from '../../../../../docs/screenshots/chord_grid_de.png';
+import chordHyphen from '../../../../../docs/screenshots/chord_hyphen_de.png';
 
 Songs sind in [ChordPro](https://www.chordpro.org/chordpro/) geschrieben, einem
 offenen Textformat für Akkordblätter. Eine ChordPro-Datei ist reiner Text: du kannst
@@ -19,7 +20,9 @@ Wichtigste; setDING unterstützt die ganze Spezifikation.
 ## Die Grundregeln
 
 - **Akkorde** stehen in eckigen Klammern direkt vor der Silbe, auf der sie
-  gespielt werden: `A[G]mazing [G7]grace`.
+  gespielt werden: `A[G]mazing [G7]grace`. Steht ein Akkord mitten in einem Wort
+  und ist er breiter als die Silbe darunter, verbindet ein Bindestrich die Silben
+  («hill - side»), in der App wie im PDF.
 - **Direktiven** stehen in geschweiften Klammern auf einer eigenen Zeile:
   `{title: Amazing Grace}`. Sie geben Song-Infos an, öffnen und schliessen
   Abschnitte oder schreiben Kommentare.
@@ -44,6 +47,8 @@ That [G]saved a wretch like [D]me
 {comment: Langsam ausklingen lassen}
 {chorus}
 ```
+
+<Image src={chordHyphen} alt="Zwei Zeilen mit Akkorden über den Silben; wo ein breiter Akkord ein Wort auseinanderzieht, steht ein Bindestrich in der Lücke: hill - side, o - ver, win - dow" />
 
 ## Song-Infos
 

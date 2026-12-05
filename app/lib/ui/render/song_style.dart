@@ -30,6 +30,11 @@ abstract final class SongSpacing {
   /// of a word split by a chord (#532).
   static const stackedHyphenPadding = 0.2;
 
+  /// Line with chords: least space on each side of the hyphen between the
+  /// syllables of a word pulled apart by a chord; a smaller gap stays
+  /// empty (#1542).
+  static const hyphenMinPadding = 0.1;
+
   /// Size of comments and notes relative to the lyrics.
   static const smallText = 0.85;
 

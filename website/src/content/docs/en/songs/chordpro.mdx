@@ -9,6 +9,7 @@ import { Image } from 'astro:assets';
 import drums from '../../../../../../docs/screenshots/drums.png';
 import songSources from '../../../../../../docs/screenshots/song_sources.png';
 import chordGrid from '../../../../../../docs/screenshots/chord_grid.png';
+import chordHyphen from '../../../../../../docs/screenshots/chord_hyphen.png';
 
 Songs are written in [ChordPro](https://www.chordpro.org/chordpro/), an open text
 format for chord sheets. A ChordPro file is plain text: you can write it in the
@@ -19,7 +20,9 @@ whole specification.
 ## The basic rules
 
 - **Chords** go in square brackets right before the syllable they are played on:
-  `A[G]mazing [G7]grace`.
+  `A[G]mazing [G7]grace`. Where a chord sits inside a word and is wider
+  than the syllable below it, a hyphen joins the syllables (`hill - side`), in the
+  app and in the PDF.
 - **Directives** go in curly braces on a line of their own:
   `{title: Amazing Grace}`. They set song details, open and close sections or add
   comments.
@@ -44,6 +47,8 @@ That [G]saved a wretch like [D]me
 {comment: Let it ring out slowly}
 {chorus}
 ```
+
+<Image src={chordHyphen} alt="Two lines with chords above the syllables; where a wide chord pulls a word apart, a hyphen sits in the gap: hill - side, o - ver, win - dow" />
 
 ## Song details
 

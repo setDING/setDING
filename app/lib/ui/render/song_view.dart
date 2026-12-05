@@ -713,11 +713,14 @@ class _ChordLyricLine extends StatelessWidget {
       textDirection: TextDirection.ltr,
       textScaler: MediaQuery.textScalerOf(context),
     );
-    double measure(String text, TextStyle style) {
-      painter.text = TextSpan(text: text, style: style);
+    double measureSpan(InlineSpan span) {
+      painter.text = span;
       painter.layout();
       return painter.width;
     }
+
+    double measure(String text, TextStyle style) =>
+        measureSpan(TextSpan(text: text, style: style));
 
     final indents = [
       for (final piece in pieces)
@@ -731,6 +734,36 @@ class _ChordLyricLine extends StatelessWidget {
                 measure(piece.leadText, lyricStyle),
               ),
     ];
+    // A word pulled apart by a chord: a hyphen in the gap behind the
+    // syllable, where the gap has room for one (#1542).
+    final hyphens = [
+      for (final (i, piece) in pieces.indexed)
+        piece.joinsNext &&
+            piece.chordParts != null &&
+            hyphenOffset(
+                  pieceWidth:
+                      chordPartsWidth(
+                        piece.chordParts!,
+                        applyMarkupStyle(chordStyle, piece.chordMarkup),
+                        measure,
+                      ) +
+                      size * SongSpacing.chordGap,
+                  textWidth:
+                      indents[i] +
+                      measureSpan(
+                        TextSpan(
+                          style: lyricStyle,
+                          children: [
+                            for (final run in piece.runs)
+                              runSpan(run, lyricStyle, (s) => s, false),
+                          ],
+                        ),
+                      ),
+                  hyphenWidth: measure('-', lyricStyle),
+                  padding: size * SongSpacing.hyphenMinPadding,
+                ) !=
+                null,
+    ];
     painter.dispose();
     return Padding(
       padding: EdgeInsets.only(top: size * SongSpacing.chordLineTop),
@@ -738,48 +771,78 @@ class _ChordLyricLine extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.end,
         children: [
           for (final (i, piece) in pieces.indexed)
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _ChordAt(starts[i], hasChord: piece.chord != null).wrap(
-                  Padding(
-                    padding: EdgeInsets.only(
-                      right: piece.chord == null
-                          ? 0
-                          : size * SongSpacing.chordGap,
-                    ),
-                    child: ChordText(
-                      piece.chordParts ?? const [ChordPart(' ')],
-                      style: applyMarkupStyle(chordStyle, piece.chordMarkup),
-                    ),
-                  ),
-                ),
-                if (piece.runs.isEmpty)
-                  _TextAt(starts[i]).wrap(Text(' ', style: lyricStyle))
-                else
-                  _TextAt(starts[i]).wrap(
+            _piece(
+              hyphens[i],
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _ChordAt(starts[i], hasChord: piece.chord != null).wrap(
                     Padding(
-                      padding: EdgeInsets.only(left: indents[i]),
-                      child: _TextAt(starts[i] + piece.leadText.length).wrap(
-                        Text.rich(
-                          TextSpan(
-                            style: lyricStyle,
-                            children: [
-                              for (final run in piece.runs)
-                                runSpan(run, lyricStyle, (s) => s, false),
-                            ],
-                          ),
-                        ),
+                      padding: EdgeInsets.only(
+                        right: piece.chord == null
+                            ? 0
+                            : size * SongSpacing.chordGap,
+                      ),
+                      child: ChordText(
+                        piece.chordParts ?? const [ChordPart(' ')],
+                        style: applyMarkupStyle(chordStyle, piece.chordMarkup),
                       ),
                     ),
                   ),
-              ],
+                  if (piece.runs.isEmpty)
+                    _TextAt(starts[i]).wrap(Text(' ', style: lyricStyle))
+                  else
+                    _withHyphen(
+                      hyphens[i],
+                      _TextAt(starts[i]).wrap(
+                        Padding(
+                          padding: EdgeInsets.only(left: indents[i]),
+                          child: _TextAt(starts[i] + piece.leadText.length)
+                              .wrap(
+                                Text.rich(
+                                  TextSpan(
+                                    style: lyricStyle,
+                                    children: [
+                                      for (final run in piece.runs)
+                                        runSpan(
+                                          run,
+                                          lyricStyle,
+                                          (s) => s,
+                                          false,
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
         ],
       ),
     );
   }
+
+  /// A piece with a hyphen is as wide as its chord, so the hyphen sits in
+  /// the middle of the gap behind the syllable.
+  Widget _piece(bool hyphen, Widget column) =>
+      hyphen ? IntrinsicWidth(child: column) : column;
+
+  /// [syllable] followed by a hyphen centred in the rest of its piece, as
+  /// wide as the chord above (#1542): `wür - dig`.
+  Widget _withHyphen(bool hyphen, Widget syllable) => hyphen
+      ? Row(
+          children: [
+            syllable,
+            Expanded(
+              child: Center(child: Text('-', style: lyricStyle)),
+            ),
+          ],
+        )
+      : syllable;
 }
 
 /// Lines of stacked verses (#521): the chords once, then a row per verse,

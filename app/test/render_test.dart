@@ -237,6 +237,41 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('a hyphen joins the syllables a chord pulls apart (#1542)', (
+    tester,
+  ) async {
+    // The first chord over "wür" is wider than the syllable; "mäch" and
+    // the second "wür" fill the space under their chord.
+    final app = await pumpSong(
+      tester,
+      '[C]Er isch [Am7b5/C#]wür[G]dig, er isch [C]mäch[D]tig\n[C]wür[D]dig',
+    );
+    final hyphen = find.text('-');
+    expect(hyphen, findsOneWidget);
+    final syllable = tester.getRect(find.text('wür', findRichText: true).first);
+    final rest = tester.getRect(find.text('dig, ', findRichText: true));
+    final dash = tester.getRect(hyphen);
+    expect(dash.left, greaterThan(syllable.right));
+    expect(dash.right, lessThan(rest.left));
+    expect(dash.center.dy, closeTo(syllable.center.dy, 1));
+    // Centred in the gap, and the next syllable stays under its chord.
+    expect(dash.center.dx, closeTo((syllable.right + rest.left) / 2, 0.5));
+    expect(rest.left, tester.getRect(find.text('G')).left);
+    await app.dispose(tester);
+  });
+
+  testWidgets('the hyphen of a split word does not move the words', (
+    tester,
+  ) async {
+    // "dig" starts where it does without a word to join: behind the chord.
+    final app = await pumpSong(tester, '[Am7b5]wür[G]dig\n[Am7b5]wür [G]dig');
+    final joined = tester.getRect(find.text('dig', findRichText: true).first);
+    final apart = tester.getRect(find.text('dig', findRichText: true).last);
+    expect(find.text('-'), findsOneWidget);
+    expect(joined.left, apart.left);
+    await app.dispose(tester);
+  });
+
   testWidgets('chord style without superscript is plain text', (tester) async {
     final app = await pumpSong(
       tester,

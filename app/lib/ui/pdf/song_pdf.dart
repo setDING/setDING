@@ -670,40 +670,63 @@ class _SongRenderer {
         crossAxisAlignment: pw.WrapCrossAlignment.end,
         children: [
           for (final piece in chordLinePieces(line, formatter))
-            pw.Column(
-              mainAxisSize: pw.MainAxisSize.min,
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
-              children: [
-                pw.Padding(
-                  padding: pw.EdgeInsets.only(
-                    right: piece.chord == null ? 0 : f * 0.35,
-                  ),
-                  child: pw.Text(piece.chord ?? ' ', style: chord),
-                ),
-                pw.Row(
-                  mainAxisSize: pw.MainAxisSize.min,
-                  children: [
-                    // A chord over a space: the word starts behind the
-                    // root (#1379).
-                    if (piece.root case final root?)
-                      _WidthOf([
-                        pw.Text(root, style: chord),
-                        pw.Text(piece.leadText, style: lyrics),
-                      ]),
-                    pw.RichText(
-                      text: pw.TextSpan(
-                        style: lyrics,
-                        children: piece.runs.isEmpty
-                            ? [const pw.TextSpan(text: ' ')]
-                            : [for (final r in piece.runs) _run(r, lyrics)],
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+            _piece(piece, lyrics, chord),
         ],
       ),
+    );
+  }
+
+  /// A word with its chord above. Where the chord pulls the word apart
+  /// from its next syllable, a hyphen joins them (#1542).
+  pw.Widget _piece(LinePiece piece, pw.TextStyle lyrics, pw.TextStyle chord) {
+    pw.Widget word() => pw.Row(
+      mainAxisSize: pw.MainAxisSize.min,
+      children: [
+        // A chord over a space: the word starts behind the root (#1379).
+        if (piece.root case final root?)
+          _WidthOf([
+            pw.Text(root, style: chord),
+            pw.Text(piece.leadText, style: lyrics),
+          ]),
+        pw.RichText(
+          text: pw.TextSpan(
+            style: lyrics,
+            children: piece.runs.isEmpty
+                ? [const pw.TextSpan(text: ' ')]
+                : [for (final r in piece.runs) _run(r, lyrics)],
+          ),
+        ),
+      ],
+    );
+    final column = pw.Column(
+      mainAxisSize: pw.MainAxisSize.min,
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Padding(
+          padding: pw.EdgeInsets.only(
+            right: piece.chord == null ? 0 : f * 0.35,
+          ),
+          child: pw.Text(piece.chord ?? ' ', style: chord),
+        ),
+        word(),
+      ],
+    );
+    if (!piece.joinsNext || piece.chord == null) return column;
+    // The syllable is the last row of the piece: the hyphen sits on it.
+    return pw.Stack(
+      children: [
+        column,
+        pw.Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: _GapHyphen(
+            syllable: word(),
+            hyphen: pw.Text('-', style: lyrics),
+            padding: f * 0.1,
+          ),
+        ),
+      ],
     );
   }
 
@@ -1150,6 +1173,48 @@ class _SongRenderer {
 
 /// As wide as the widest of [children], without height and not painted:
 /// the indent of a word behind the root of a chord over a space (#1379).
+/// The [hyphen] of a piece, in the gap behind its [syllable], which is
+/// laid out only to measure it. As wide as the piece (the given width);
+/// empty when the gap is too small ([hyphenOffset], #1542).
+class _GapHyphen extends pw.SingleChildWidget {
+  _GapHyphen({
+    required this.syllable,
+    required pw.Widget hyphen,
+    required this.padding,
+  }) : super(child: hyphen);
+
+  final pw.Widget syllable;
+  final double padding;
+  bool _shown = false;
+
+  @override
+  void layout(
+    pw.Context context,
+    pw.BoxConstraints constraints, {
+    bool parentUsesSize = false,
+  }) {
+    const loose = pw.BoxConstraints();
+    syllable.layout(context, loose, parentUsesSize: true);
+    child!.layout(context, loose, parentUsesSize: true);
+    final size = child!.box!.size;
+    final offset = hyphenOffset(
+      pieceWidth: constraints.maxWidth,
+      textWidth: syllable.box!.width,
+      hyphenWidth: size.x,
+      padding: padding,
+    );
+    _shown = offset != null;
+    child!.box = PdfRect.fromPoints(PdfPoint(offset ?? 0, 0), size);
+    box = PdfRect(0, 0, constraints.maxWidth, size.y);
+  }
+
+  @override
+  void paint(pw.Context context) {
+    super.paint(context);
+    if (_shown) paintChild(context);
+  }
+}
+
 class _WidthOf extends pw.Widget {
   _WidthOf(this.children);
 

@@ -4,6 +4,9 @@ import 'package:chordpro/chordpro.dart';
 
 final _wordPattern = RegExp(r'\S+\s*|\s+');
 
+/// A letter or digit: only these are syllables of a word (#1542).
+final _wordChar = RegExp(r'[\p{L}\p{N}]', unicode: true);
+
 /// A word of a chord/lyrics line, with the chord above its start.
 class LinePiece {
   const LinePiece(
@@ -12,6 +15,7 @@ class LinePiece {
     this.runs, {
     this.root,
     this.lead = const [],
+    this.joinsNext = false,
   });
 
   /// Formatted chord, or null.
@@ -33,10 +37,32 @@ class LinePiece {
   final String? root;
   final List<MarkupRun> lead;
 
+  /// Whether a chord splits a word after this piece: it ends and the next
+  /// piece begins without a space, e.g. `wür[A]dig` (#1542). Where the
+  /// chord above leaves a gap behind the piece, a hyphen joins the
+  /// syllables. False when the text has a hyphen of its own at the split.
+  final bool joinsNext;
+
   /// The spaces of [lead] as plain text.
   String get leadText => lead.map((r) => r.text).join();
 
   String get text => leadText + runs.map((r) => r.text).join();
+}
+
+/// Where the hyphen of a syllable with [LinePiece.joinsNext] starts, from
+/// the start of its piece: centred in the gap between the syllable
+/// ([textWidth] wide) and the end of the piece ([pieceWidth], as wide as
+/// its chord). Null when the gap has no room for the hyphen with [padding]
+/// on each side: the gap stays empty and no line gets wider (#1542).
+double? hyphenOffset({
+  required double pieceWidth,
+  required double textWidth,
+  required double hyphenWidth,
+  required double padding,
+}) {
+  final gap = pieceWidth - textWidth;
+  if (gap < hyphenWidth + 2 * padding) return null;
+  return textWidth + (gap - hyphenWidth) / 2;
 }
 
 /// The columns of [line] to show: all but an empty first one (no chord,
@@ -58,7 +84,7 @@ List<LinePiece> chordLinePieces(LyricLine line, ChordFormatter formatter) {
   final plain = markup.plain;
   final pieces = <LinePiece>[];
   var rawPos = 0;
-  for (final segment in line.segments) {
+  for (final (index, segment) in line.segments.indexed) {
     final start = markup.plainIndex(rawPos);
     rawPos += segment.text.length;
     final end = markup.plainIndex(rawPos);
@@ -79,6 +105,13 @@ List<LinePiece> chordLinePieces(LyricLine line, ChordFormatter formatter) {
         words.length > 1 &&
         words.first.group(0)!.trim().isEmpty;
     final firstWord = overSpace ? 1 : 0;
+    // The segment ends inside a word that goes on under the next chord.
+    final joins =
+        index + 1 < line.segments.length &&
+        end > start &&
+        end < plain.length &&
+        _wordChar.hasMatch(plain[end - 1]) &&
+        _wordChar.hasMatch(plain[end]);
     for (var i = firstWord; i < words.length; i++) {
       final w = words[i];
       final first = i == firstWord;
@@ -91,6 +124,7 @@ List<LinePiece> chordLinePieces(LyricLine line, ChordFormatter formatter) {
           lead: first && overSpace
               ? markup.slice(start + words.first.start, start + w.start)
               : const [],
+          joinsNext: joins && i == words.length - 1,
         ),
       );
     }
