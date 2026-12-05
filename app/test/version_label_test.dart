@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -135,6 +136,44 @@ void main() {
       expect((await local(b)).versionLabel, 'Acoustic');
     });
 
+    test('a new version copies the text and the language into a labelled '
+        'song of the same work (#1516)', () async {
+      final a = await songs.createSong(source: '{title: A}\n[G]La');
+      await songs.setLanguage(a, 'gsw');
+      await songs.addAttachment(
+        a,
+        name: 'Score',
+        bytes: Uint8List.fromList('%PDF-1.4'.codeUnits),
+      );
+      final b = (await songs.createVersion(a, label: ' Acoustic '))!;
+      final (first, second) = (await local(a), await local(b));
+      expect(second.chordproSource, first.chordproSource);
+      expect((second.title, second.language), ('A', 'gsw'));
+      expect(second.versionLabel, 'Acoustic');
+      expect(first.workId, isNotNull);
+      expect(second.workId, first.workId);
+      // Attachments stay with the original.
+      expect(await songs.getAttachments(b), isEmpty);
+      expect(first.versionLabel, isNull);
+
+      // Another one joins the same group, without a label.
+      final c = (await songs.createVersion(b, label: ''))!;
+      expect((await local(c)).workId, first.workId);
+      expect((await local(c)).versionLabel, isNull);
+      expect((await local(a)).workId, first.workId);
+      expect(await songs.createVersion('gone'), isNull);
+    });
+
+    test('a label that is too long creates nothing', () async {
+      final a = await songs.createSong(source: '{title: A}');
+      await expectLater(
+        songs.createVersion(a, label: 'x' * 41),
+        throwsArgumentError,
+      );
+      expect(await db.select(db.songs).get(), hasLength(1));
+      expect((await local(a)).workId, isNull);
+    });
+
     test('the search finds a song by its label, with other words of the '
         'song (#1512)', () async {
       final a = await songs.createSong(source: '{title: River}\nla la');
@@ -177,6 +216,18 @@ void main() {
       await songs.setVersionLabel(a, 'Acoustic');
       await engine.sync();
       expect(server.songs[a]!.versionLabel, 'Acoustic');
+      expect(await outbox(), isEmpty);
+    });
+
+    test('a new version reaches the server linked and labelled '
+        '(#1516)', () async {
+      final a = await synced('A');
+      final b = (await songs.createVersion(a, label: 'Live'))!;
+      await engine.sync();
+      expect(server.songs[b]!.versionLabel, 'Live');
+      expect(server.songs[b]!.workId, isNotNull);
+      expect(server.songs[a]!.workId, server.songs[b]!.workId);
+      expect(server.songs[b]!.chordpro, server.songs[a]!.chordpro);
       expect(await outbox(), isEmpty);
     });
 

@@ -5906,6 +5906,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get unlinkLanguageVersion => 'Retirer des versions';
 
   @override
+  String get createVersion => 'Créer une version …';
+
+  @override
+  String createVersionTitle(String title) {
+    return 'Nouvelle version de $title';
+  }
+
+  @override
   String get languageVersionPickerEmpty =>
       'Aucun autre morceau que tu peux lier';
 

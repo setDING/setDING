@@ -626,6 +626,7 @@ class _SongScreenState extends ConsumerState<SongScreen> {
                       title: song.title,
                     ),
                     'linkVersion' => linkLanguageVersion(context, ref, song),
+                    'createVersion' => createSongVersion(context, ref, song),
                     'unlinkVersion' => unlinkLanguageVersion(
                       context,
                       ref,
@@ -682,6 +683,16 @@ class _SongScreenState extends ConsumerState<SongScreen> {
                         value: 'linkVersion',
                         icon: Icons.link,
                         label: l10n.linkLanguageVersion,
+                      ),
+                    // A new version of this song (ADR-0077, #1516): a new
+                    // song, linked; starting a group changes this song too.
+                    if (library.canCreateSongs &&
+                        (canEdit || song.workId != null))
+                      MenuAction(
+                        key: const Key('song-create-version'),
+                        value: 'createVersion',
+                        icon: Icons.library_add_outlined,
+                        label: l10n.createVersion,
                       ),
                     if (canEdit && hasVersions)
                       MenuAction(

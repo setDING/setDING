@@ -9159,6 +9159,18 @@ abstract class AppLocalizations {
   /// **'Aus den Versionen lösen'**
   String get unlinkLanguageVersion;
 
+  /// No description provided for @createVersion.
+  ///
+  /// In de, this message translates to:
+  /// **'Version erstellen …'**
+  String get createVersion;
+
+  /// No description provided for @createVersionTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Version von {title}'**
+  String createVersionTitle(String title);
+
   /// No description provided for @languageVersionPickerEmpty.
   ///
   /// In de, this message translates to:

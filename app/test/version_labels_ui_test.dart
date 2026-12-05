@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:setding/data/database.dart' show SongEntry;
 import 'package:setding/l10n/generated/app_localizations.dart';
 import 'package:setding/ui/songs/language_versions.dart';
+import 'package:setding/ui/songs/song_editor_screen.dart';
 
 import 'test_app.dart';
 
@@ -224,6 +225,69 @@ void main() {
       await app.dispose(tester);
     },
   );
+
+  testWidgets('Create version asks for the label and opens the new version '
+      'in the editor (#1516)', (tester) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    final en = (await tester.runAsync(
+      () => app.songs.createSong(source: english),
+    ))!;
+    await tester.pumpWidget(app.build());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Songs').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('River').first);
+    await tester.pumpAndSettle();
+
+    Future<void> openDialog() async {
+      await tester.tap(find.byType(PopupMenuButton<String>));
+      await tester.pumpAndSettle();
+      await tester.runAsync(() async {
+        await tester.tap(find.byKey(const Key('song-create-version')));
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pumpAndSettle();
+    }
+
+    // Cancelled: nothing is created.
+    await openDialog();
+    expect(find.text('New version of River'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(
+      await tester.runAsync(() => app.db.select(app.db.songs).get()),
+      hasLength(1),
+    );
+
+    await openDialog();
+    await tester.tap(find.byKey(const ValueKey('text-suggestion-Acoustic')));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    for (var i = 0; i < 5; i++) {
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+    }
+    await tester.pumpAndSettle();
+    expect(find.byType(SongEditorScreen), findsOneWidget);
+
+    final all = (await tester.runAsync(
+      () => app.db.select(app.db.songs).get(),
+    ))!;
+    expect(all, hasLength(2));
+    final created = all.firstWhere((s) => s.id != en);
+    final original = all.firstWhere((s) => s.id == en);
+    expect(created.versionLabel, 'Acoustic');
+    expect(created.chordproSource, english);
+    expect(original.workId, isNotNull);
+    expect(created.workId, original.workId);
+    await app.dispose(tester);
+  });
 
   testWidgets('a label is removed again, and the label used in the library '
       'is suggested', (tester) async {

@@ -3572,6 +3572,15 @@
   "languageVersions": "Versionen",
   "linkLanguageVersion": "Versionen …",
   "unlinkLanguageVersion": "Aus den Versionen lösen",
+  "createVersion": "Version erstellen …",
+  "createVersionTitle": "Neue Version von {title}",
+  "@createVersionTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "languageVersionPickerEmpty": "Keine weiteren Songs, die du verknüpfen darfst",
   "languageVersionsOf": "Versionen von {title}",
   "@languageVersionsOf": {

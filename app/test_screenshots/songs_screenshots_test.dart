@@ -349,6 +349,50 @@ void main() {
     });
   }
 
+  // Create version … in the song menu (ADR-0077, #1516): the dialog that
+  // asks for the label of the new version.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('create version $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      await tester.runAsync(
+        () => app.songs.createSong(
+          source:
+              '{title: Morning Light}\n{artist: Ann Trainor}\n{key: D}\n'
+              '{start_of_verse}\n'
+              '[D]I walk along the [G]river and you are [A]always there with me,\n'
+              'when the [D]wind is in the [G]willows and the [A]night is calling me.\n'
+              '{end_of_verse}\n{start_of_chorus}\n'
+              'You are my [G]light, and [A]all the stars will [D]shine for you.\n'
+              '{end_of_chorus}',
+        ),
+      );
+      await tester.pumpWidget(
+        RepaintBoundary(key: UniqueKey(), child: app.build()),
+      );
+      await tester.pumpAndSettle();
+      await openTab(tester, HomeTab.songs);
+      await tester.tap(find.textContaining('Morning Light').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(PopupMenuButton<String>));
+      await tester.pumpAndSettle();
+      await tester.runAsync(() async {
+        await tester.tap(find.byKey(const Key('song-create-version')));
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextField).last,
+        lang == 'de' ? 'Akustik' : 'Acoustic',
+      );
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_40d_create_version');
+      await app.dispose(tester);
+    });
+  }
+
   // The sources of a song (`{x_link}`) with the SongSelect page of its
   // CCLI number (`{x_ccli}`, #1035) first.
   for (final (lang, dark) in [('de', false), ('en', true)]) {

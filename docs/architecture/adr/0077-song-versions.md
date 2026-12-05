@@ -205,6 +205,14 @@ direct API calls as the refused roles.
   value that is no valid label; replacing the local library restores it.
   A copy into another library keeps the label, also when the copy is not
   linked there.
+- 2026-12-05: *Create version …* implemented (#1516):
+  `SongRepository.createVersion` copies the ChordPro text and the language set
+  by hand into a new song of the same group with the label asked for (it may
+  stay empty), in one transaction; the new version opens in the editor. Nothing
+  else is copied (attachments, band arrangements, personal adjustments, review
+  status). The menu entry needs the right to create songs in the library and,
+  when the song has no group yet, the right to edit it, because starting a
+  group sets its `work_id` (ADR-0023); no new server rule.
 
 ## Open points
 

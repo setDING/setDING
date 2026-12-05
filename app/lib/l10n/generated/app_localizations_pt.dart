@@ -5884,6 +5884,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get unlinkLanguageVersion => 'Remover das versões';
 
   @override
+  String get createVersion => 'Criar versão …';
+
+  @override
+  String createVersionTitle(String title) {
+    return 'Nova versão de $title';
+  }
+
+  @override
   String get languageVersionPickerEmpty =>
       'Não há outras músicas que possas associar';
 
