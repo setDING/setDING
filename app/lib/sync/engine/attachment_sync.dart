@@ -20,6 +20,26 @@ typedef RefusedUpload = ({
   UploadRefusal reason,
 });
 
+/// The attachments whose file every app keeps on the device (ADR-0009),
+/// each with the library of its song: those with a file on the server,
+/// except the ones of songs in the trash, which are downloaded once their
+/// song is restored. The download and the count of missing files both use
+/// it (#1573).
+Future<List<(AttachmentEntry, String)>> preloadedAttachments(
+  AppDatabase db,
+) async => [
+  for (final r
+      in await (db.select(db.attachments).join([
+            innerJoin(db.songs, db.songs.id.equalsExp(db.attachments.songId)),
+          ])..where(
+            db.attachments.deleted.equals(false) &
+                db.attachments.remoteFile.isNotNull() &
+                db.songs.deleted.equals(false),
+          ))
+          .get())
+    (r.readTable(db.attachments), r.readTable(db.songs).libraryId),
+];
+
 /// Sync of attachments (ADR-0009): PDFs and images for `{image}` (#1227).
 /// Metadata by delta pull and push, files uploaded with their record and
 /// downloaded to every device.
@@ -293,19 +313,9 @@ class AttachmentSync {
   Future<int> downloadMissing() async {
     final storage = this.storage;
     if (storage == null) return 0;
-    final rows =
-        await (db.select(db.attachments).join([
-              innerJoin(db.songs, db.songs.id.equalsExp(db.attachments.songId)),
-            ])..where(
-              db.attachments.deleted.equals(false) &
-                  db.attachments.remoteFile.isNotNull() &
-                  db.songs.deleted.equals(false),
-            ))
-            .get();
     final missing = [
-      for (final r in rows)
-        if (!await storage.exists(r.readTable(db.attachments).fileName))
-          (r.readTable(db.attachments), r.readTable(db.songs).libraryId),
+      for (final entry in await preloadedAttachments(db))
+        if (!await storage.exists(entry.$1.fileName)) entry,
     ];
     if (missing.isEmpty) return 0;
     final downloads = backend.openDownloads();
@@ -353,6 +363,8 @@ class AttachmentSync {
       await Future.wait([for (var i = 0; i < parallelDownloads; i++) worker()]);
     } finally {
       downloads.close();
+      // A file is no row: who counts the missing files counts again (#1573).
+      if (count > 0) db.notifyUpdates({TableUpdate.onTable(db.attachments)});
     }
     if (offline case final e?) throw e;
     return count;
