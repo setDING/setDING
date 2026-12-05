@@ -259,6 +259,11 @@ Forces:
   the one without a label, then the first by title, instead of the first linked
   version with that language. Only the language set by hand is read, as before
   (#1528).
+- 2026-12-05: The language of a song in the projection is the one set by hand,
+  else the detected one, as everywhere else (ADR-0053; #1528, owner): a
+  version whose language is only detected is paired, and a song detected in
+  the second language is shown alone. Before, only the language set by hand
+  counted.
 
 ## Open points
 

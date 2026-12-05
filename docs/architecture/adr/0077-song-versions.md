@@ -199,6 +199,8 @@ direct API calls as the refused roles.
   as the song on stage, then no label, then the first by title; never the song
   itself). As before it reads the language set by hand only; versions whose
   language is only detected are not paired (#1528).
+- 2026-12-05: The projection's choice reads the language set by hand, else the
+  detected one (#1528, ADR-0068).
 - 2026-12-05: Archives and copies implemented (#1514): song, set and backup
   archives write `versionLabel` per song (format version unchanged, the field
   is optional); the import sets it on new songs only, trimmed, and ignores a

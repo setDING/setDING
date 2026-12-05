@@ -11,6 +11,10 @@ import '../render/song_view.dart';
 import 'live_item.dart';
 import 'song_page_controller.dart';
 
+/// The language of [song] for the projection: set by hand, else detected
+/// (ADR-0053, #1528).
+String? _languageOf(SongEntry song) => song.language ?? song.detectedLanguage;
+
 /// The version of [versions] that is projected beside [song] in the second
 /// [language] (ADR-0068 §9), or null when none has that language. Among
 /// several (ADR-0077) the one with the same label as [song] wins, then the
@@ -27,7 +31,7 @@ SongEntry? secondLanguageVersion(
       : 2;
   final candidates = [
     for (final v in versions)
-      if (v.id != song.id && v.language == language) v,
+      if (v.id != song.id && _languageOf(v) == language) v,
   ];
   if (candidates.isEmpty) return null;
   return candidates.reduce((a, b) {
@@ -127,7 +131,7 @@ class LiveProjection extends ChangeNotifier {
     if (item is! ProjectionSong ||
         song == null ||
         language.isEmpty ||
-        song.language == language) {
+        _languageOf(song) == language) {
       return;
     }
     _languageVersions(song.id).then((versions) {
