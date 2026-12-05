@@ -61,6 +61,7 @@
 [G]German and Dutch names: [Hm]H minor, [Fis]Fis, [Bes]Bes, [Es]Es, [As]As.
 [G]Chord spellings: [Ami7]Ami7, [A-7]A-7, [CΔ7]CΔ7, [Bø]Bø, [C°7]C°7, [Cm9maj7]Cm9maj7.
 [G]Chord over a space: [Am7b5] the word starts behind the root of the chord.
+[G]Chord inside a word: [Cmaj7/E]A[D]mazing, joined by a hyphen.
 [G]Escaped brackets: \[not a chord\] and an inline chord [C]here.
 {end_of_verse}
 

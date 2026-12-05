@@ -111,6 +111,9 @@ one layout measurement used to fit songs to pages (ADR-0007).
   later verses; the song map and sequences still name the shown parts.
 - Mid-word chords split the word into two columns, which can leave a gap
   inside the word; a hyphen centred in the gap joins the syllables (#532).
+- Lines that are not stacked join such syllables the same way, but only
+  where the chord leaves a gap with room for the hyphen, so no line gets
+  wider (#1542); the song PDF does the same for these lines.
 - Wrapped columns of a long line continue without verse numbers.
 - Every new renderer or exporter of parsed songs must handle `StackedLine`
   (the sealed `Line` type makes this a compile error).
@@ -135,6 +138,13 @@ one layout measurement used to fit songs to pages (ADR-0007).
   (#1493): decision 9. The scope (device, not synced) and the reading of
   existing values as no choice are the agent's proposal.
 - 2026-12-04: Decision 9 (#1493) accepted by the owner as proposed.
+- 2026-12-05: Owner decision (#1542): lines with chords that are not
+  stacked join the syllables of a word split by a chord with a hyphen too
+  (`wür - dig`), also in the song PDF (ADR-0074). The agent's proposal,
+  implemented with it: only where the chord is wider than the syllable and
+  the gap has room for the hyphen (0.1 of the font size on each side), so
+  the layout measurement is unchanged, and not where the text has a hyphen
+  or punctuation at the split.
 
 ## Open points
 
