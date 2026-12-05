@@ -244,4 +244,62 @@ void main() {
     expect(after['deleted'], isTrue);
     expect(after['user'], '');
   });
+
+  // Regression test for #1525: the tombstones without a person collided on
+  // the unique indexes of the memberships, so only one account per
+  // organization and band could ever be deleted.
+  test('several accounts of one organization and band are deleted', () async {
+    final f = await BandFixture.create(pb);
+    final first = await pb.signUp('First');
+    await BandFixture.addMember(pb, f.id, first);
+    final firstOrgM = await orgMembership(f.orgId, first);
+    final firstBandM = await f.membershipOf(first);
+    (await deleteAccount(first, first.id, password)).expectStatus(204);
+
+    // The same person signs up again, joins again and leaves again.
+    final again = await pb.signUp('First');
+    await BandFixture.addMember(pb, f.id, again);
+    final againOrgM = await orgMembership(f.orgId, again);
+    final againBandM = await f.membershipOf(again);
+    final r = await deleteAccount(again, again.id, password);
+    expect(r.status, 204, reason: '${r.json}');
+    expect(await exists(again.id), isFalse);
+
+    // So does another member, also through a superuser.
+    final bandM = await f.membershipOf(f.member);
+    (await pb.superuser.delete('users', f.member.id)).expectStatus(204);
+    expect(await exists(f.member.id), isFalse);
+
+    for (final id in [firstOrgM['id'], againOrgM['id']]) {
+      final m = await record('org_memberships', id as String);
+      expect(m['deleted'], isTrue);
+      expect(m['user'], '');
+    }
+    for (final id in [firstBandM['id'], againBandM['id'], bandM['id']]) {
+      final m = await record('memberships', id as String);
+      expect(m['deleted'], isTrue);
+      expect(m['user'], '');
+    }
+  });
+
+  // #1525: the indexes leave out the tombstones only.
+  test('a person is in an organization and a band only once', () async {
+    final f = await BandFixture.create(pb);
+    final gone = await pb.signUp('Gone');
+    await BandFixture.addMember(pb, f.id, gone);
+    (await deleteAccount(gone, gone.id, password)).expectStatus(204);
+
+    final org = await pb.superuser.post('org_memberships', {
+      'user': f.member.id,
+      'organization': f.orgId,
+      'role': 'member',
+    });
+    expect(org.status, 400, reason: '${org.json}');
+    final band = await pb.superuser.post('memberships', {
+      'user': f.member.id,
+      'band': f.id,
+      'role': 'member',
+    });
+    expect(band.status, 400, reason: '${band.json}');
+  });
 }
