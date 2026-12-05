@@ -189,7 +189,8 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
         ref.watch(songLanguagesProvider).value ?? const <String>{};
     final languages = usedLanguages.difference(const {noSongLanguage});
     final mixedLanguages = languages.length > 1;
-    final works = ref.watch(workCountsProvider).value ?? const <String, int>{};
+    final works =
+        ref.watch(workCountsProvider).value ?? const <String, WorkVersions>{};
     List<SongListEntry> shownSongs(List<SongListEntry> songs) => filter.apply(
       visible(songs),
       lastPlayed: lastPlayed,
@@ -398,10 +399,8 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
                     hasConflict: conflicts.contains(list[i].id),
                     reported: reported.contains(list[i].id),
                     showLanguage: mixedLanguages,
-                    otherVersions: switch (list[i].workId) {
-                      final w? => (works[w] ?? 1) - 1,
-                      null => 0,
-                    },
+                    otherVersions: (works[list[i].workId]?.count ?? 1) - 1,
+                    otherLanguages: works[list[i].workId]?.languages ?? false,
                     showProblems: library.canEditSongBy(
                       createdBy: list[i].createdBy,
                       updatedBy: list[i].updatedBy,

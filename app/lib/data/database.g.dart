@@ -38,8 +38,24 @@ class SongsFts extends Table
     requiredDuringInsert: true,
     $customConstraints: '',
   );
+  static const VerificationMeta _versionLabelMeta = const VerificationMeta(
+    'versionLabel',
+  );
+  late final GeneratedColumn<String> versionLabel = GeneratedColumn<String>(
+    'version_label',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: '',
+  );
   @override
-  List<GeneratedColumn> get $columns => [title, artist, searchText];
+  List<GeneratedColumn> get $columns => [
+    title,
+    artist,
+    searchText,
+    versionLabel,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -76,6 +92,17 @@ class SongsFts extends Table
     } else if (isInserting) {
       context.missing(_searchTextMeta);
     }
+    if (data.containsKey('version_label')) {
+      context.handle(
+        _versionLabelMeta,
+        versionLabel.isAcceptableOrUnknown(
+          data['version_label']!,
+          _versionLabelMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_versionLabelMeta);
+    }
     return context;
   }
 
@@ -97,6 +124,10 @@ class SongsFts extends Table
         DriftSqlType.string,
         data['${effectivePrefix}search_text'],
       )!,
+      versionLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}version_label'],
+      )!,
     );
   }
 
@@ -109,17 +140,19 @@ class SongsFts extends Table
   bool get dontWriteConstraints => true;
   @override
   String get moduleAndArgs =>
-      'fts5(title, artist, search_text, content = \'songs\', content_rowid = \'rowid\', tokenize = \'unicode61 remove_diacritics 2\')';
+      'fts5(title, artist, search_text, version_label, content = \'songs\', content_rowid = \'rowid\', tokenize = \'unicode61 remove_diacritics 2\')';
 }
 
 class SongsFt extends DataClass implements Insertable<SongsFt> {
   final String title;
   final String artist;
   final String searchText;
+  final String versionLabel;
   const SongsFt({
     required this.title,
     required this.artist,
     required this.searchText,
+    required this.versionLabel,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -127,6 +160,7 @@ class SongsFt extends DataClass implements Insertable<SongsFt> {
     map['title'] = Variable<String>(title);
     map['artist'] = Variable<String>(artist);
     map['search_text'] = Variable<String>(searchText);
+    map['version_label'] = Variable<String>(versionLabel);
     return map;
   }
 
@@ -135,6 +169,7 @@ class SongsFt extends DataClass implements Insertable<SongsFt> {
       title: Value(title),
       artist: Value(artist),
       searchText: Value(searchText),
+      versionLabel: Value(versionLabel),
     );
   }
 
@@ -147,6 +182,7 @@ class SongsFt extends DataClass implements Insertable<SongsFt> {
       title: serializer.fromJson<String>(json['title']),
       artist: serializer.fromJson<String>(json['artist']),
       searchText: serializer.fromJson<String>(json['search_text']),
+      versionLabel: serializer.fromJson<String>(json['version_label']),
     );
   }
   @override
@@ -156,15 +192,21 @@ class SongsFt extends DataClass implements Insertable<SongsFt> {
       'title': serializer.toJson<String>(title),
       'artist': serializer.toJson<String>(artist),
       'search_text': serializer.toJson<String>(searchText),
+      'version_label': serializer.toJson<String>(versionLabel),
     };
   }
 
-  SongsFt copyWith({String? title, String? artist, String? searchText}) =>
-      SongsFt(
-        title: title ?? this.title,
-        artist: artist ?? this.artist,
-        searchText: searchText ?? this.searchText,
-      );
+  SongsFt copyWith({
+    String? title,
+    String? artist,
+    String? searchText,
+    String? versionLabel,
+  }) => SongsFt(
+    title: title ?? this.title,
+    artist: artist ?? this.artist,
+    searchText: searchText ?? this.searchText,
+    versionLabel: versionLabel ?? this.versionLabel,
+  );
   SongsFt copyWithCompanion(SongsFtsCompanion data) {
     return SongsFt(
       title: data.title.present ? data.title.value : this.title,
@@ -172,6 +214,9 @@ class SongsFt extends DataClass implements Insertable<SongsFt> {
       searchText: data.searchText.present
           ? data.searchText.value
           : this.searchText,
+      versionLabel: data.versionLabel.present
+          ? data.versionLabel.value
+          : this.versionLabel,
     );
   }
 
@@ -180,51 +225,59 @@ class SongsFt extends DataClass implements Insertable<SongsFt> {
     return (StringBuffer('SongsFt(')
           ..write('title: $title, ')
           ..write('artist: $artist, ')
-          ..write('searchText: $searchText')
+          ..write('searchText: $searchText, ')
+          ..write('versionLabel: $versionLabel')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(title, artist, searchText);
+  int get hashCode => Object.hash(title, artist, searchText, versionLabel);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is SongsFt &&
           other.title == this.title &&
           other.artist == this.artist &&
-          other.searchText == this.searchText);
+          other.searchText == this.searchText &&
+          other.versionLabel == this.versionLabel);
 }
 
 class SongsFtsCompanion extends UpdateCompanion<SongsFt> {
   final Value<String> title;
   final Value<String> artist;
   final Value<String> searchText;
+  final Value<String> versionLabel;
   final Value<int> rowid;
   const SongsFtsCompanion({
     this.title = const Value.absent(),
     this.artist = const Value.absent(),
     this.searchText = const Value.absent(),
+    this.versionLabel = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SongsFtsCompanion.insert({
     required String title,
     required String artist,
     required String searchText,
+    required String versionLabel,
     this.rowid = const Value.absent(),
   }) : title = Value(title),
        artist = Value(artist),
-       searchText = Value(searchText);
+       searchText = Value(searchText),
+       versionLabel = Value(versionLabel);
   static Insertable<SongsFt> custom({
     Expression<String>? title,
     Expression<String>? artist,
     Expression<String>? searchText,
+    Expression<String>? versionLabel,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (title != null) 'title': title,
       if (artist != null) 'artist': artist,
       if (searchText != null) 'search_text': searchText,
+      if (versionLabel != null) 'version_label': versionLabel,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -233,12 +286,14 @@ class SongsFtsCompanion extends UpdateCompanion<SongsFt> {
     Value<String>? title,
     Value<String>? artist,
     Value<String>? searchText,
+    Value<String>? versionLabel,
     Value<int>? rowid,
   }) {
     return SongsFtsCompanion(
       title: title ?? this.title,
       artist: artist ?? this.artist,
       searchText: searchText ?? this.searchText,
+      versionLabel: versionLabel ?? this.versionLabel,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -255,6 +310,9 @@ class SongsFtsCompanion extends UpdateCompanion<SongsFt> {
     if (searchText.present) {
       map['search_text'] = Variable<String>(searchText.value);
     }
+    if (versionLabel.present) {
+      map['version_label'] = Variable<String>(versionLabel.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -267,6 +325,7 @@ class SongsFtsCompanion extends UpdateCompanion<SongsFt> {
           ..write('title: $title, ')
           ..write('artist: $artist, ')
           ..write('searchText: $searchText, ')
+          ..write('versionLabel: $versionLabel, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -12523,15 +12582,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final SongsFts songsFts = SongsFts(this);
   late final $SongsTable songs = $SongsTable(this);
   late final Trigger songsFtsInsert = Trigger(
-    'CREATE TRIGGER songs_fts_insert AFTER INSERT ON songs BEGIN INSERT INTO songs_fts ("rowid", title, artist, search_text) VALUES (new."rowid", new.title, new.artist, new.search_text);END',
+    'CREATE TRIGGER songs_fts_insert AFTER INSERT ON songs BEGIN INSERT INTO songs_fts ("rowid", title, artist, search_text, version_label) VALUES (new."rowid", new.title, new.artist, new.search_text, new.version_label);END',
     'songs_fts_insert',
   );
   late final Trigger songsFtsDelete = Trigger(
-    'CREATE TRIGGER songs_fts_delete AFTER DELETE ON songs BEGIN INSERT INTO songs_fts (songs_fts, "rowid", title, artist, search_text) VALUES (\'delete\', old."rowid", old.title, old.artist, old.search_text);END',
+    'CREATE TRIGGER songs_fts_delete AFTER DELETE ON songs BEGIN INSERT INTO songs_fts (songs_fts, "rowid", title, artist, search_text, version_label) VALUES (\'delete\', old."rowid", old.title, old.artist, old.search_text, old.version_label);END',
     'songs_fts_delete',
   );
   late final Trigger songsFtsUpdate = Trigger(
-    'CREATE TRIGGER songs_fts_update AFTER UPDATE ON songs BEGIN INSERT INTO songs_fts (songs_fts, "rowid", title, artist, search_text) VALUES (\'delete\', old."rowid", old.title, old.artist, old.search_text);INSERT INTO songs_fts ("rowid", title, artist, search_text) VALUES (new."rowid", new.title, new.artist, new.search_text);END',
+    'CREATE TRIGGER songs_fts_update AFTER UPDATE ON songs BEGIN INSERT INTO songs_fts (songs_fts, "rowid", title, artist, search_text, version_label) VALUES (\'delete\', old."rowid", old.title, old.artist, old.search_text, old.version_label);INSERT INTO songs_fts ("rowid", title, artist, search_text, version_label) VALUES (new."rowid", new.title, new.artist, new.search_text, new.version_label);END',
     'songs_fts_update',
   );
   late final $OrganizationsTable organizations = $OrganizationsTable(this);
@@ -12675,12 +12734,14 @@ typedef $SongsFtsCreateCompanionBuilder = SongsFtsCompanion Function({
   required String title,
   required String artist,
   required String searchText,
+  required String versionLabel,
   Value<int> rowid,
 });
 typedef $SongsFtsUpdateCompanionBuilder = SongsFtsCompanion Function({
   Value<String> title,
   Value<String> artist,
   Value<String> searchText,
+  Value<String> versionLabel,
   Value<int> rowid,
 });
 
@@ -12704,6 +12765,11 @@ class $SongsFtsFilterComposer extends Composer<_$AppDatabase, SongsFts> {
 
   ColumnFilters<String> get searchText => $composableBuilder(
     column: $table.searchText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get versionLabel => $composableBuilder(
+    column: $table.versionLabel,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -12730,6 +12796,11 @@ class $SongsFtsOrderingComposer extends Composer<_$AppDatabase, SongsFts> {
     column: $table.searchText,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get versionLabel => $composableBuilder(
+    column: $table.versionLabel,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $SongsFtsAnnotationComposer extends Composer<_$AppDatabase, SongsFts> {
@@ -12748,6 +12819,11 @@ class $SongsFtsAnnotationComposer extends Composer<_$AppDatabase, SongsFts> {
 
   GeneratedColumn<String> get searchText => $composableBuilder(
     column: $table.searchText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get versionLabel => $composableBuilder(
+    column: $table.versionLabel,
     builder: (column) => column,
   );
 }
@@ -12783,11 +12859,13 @@ class $SongsFtsTableManager
                 Value<String> title = const Value.absent(),
                 Value<String> artist = const Value.absent(),
                 Value<String> searchText = const Value.absent(),
+                Value<String> versionLabel = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SongsFtsCompanion(
                 title: title,
                 artist: artist,
                 searchText: searchText,
+                versionLabel: versionLabel,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -12795,11 +12873,13 @@ class $SongsFtsTableManager
                 required String title,
                 required String artist,
                 required String searchText,
+                required String versionLabel,
                 Value<int> rowid = const Value.absent(),
               }) => SongsFtsCompanion.insert(
                 title: title,
                 artist: artist,
                 searchText: searchText,
+                versionLabel: versionLabel,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

@@ -319,6 +319,13 @@ void main() {
       );
       await tester.pumpAndSettle();
       await openTab(tester, HomeTab.songs);
+      // The song list: the label of a version as a tag, and the icon of
+      // songs with other versions (#1512).
+      expect(
+        find.byKey(const ValueKey('song-version-label-tag')),
+        findsOneWidget,
+      );
+      await shot(tester, '${lang}_40c_version_label_list');
       // The first of the two songs with this title, not the unplugged one.
       await tester.tap(find.textContaining('Morning Light').first);
       await tester.pumpAndSettle();

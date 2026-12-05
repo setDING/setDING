@@ -283,7 +283,15 @@ void main() {
       find.byKey(const ValueKey('song-status-versions')),
       findsNWidgets(2),
     );
-    expect(find.byTooltip('One other language version'), findsNWidgets(2));
+    expect(find.byTooltip('One other version'), findsNWidgets(2));
+    // English and German: the translate icon.
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('song-status-versions')),
+        matching: find.byIcon(Icons.translate),
+      ),
+      findsNWidgets(2),
+    );
     await app.dispose(tester);
   });
 

@@ -185,6 +185,15 @@ direct API calls as the refused roles.
   instead of its title. The chips of the song view use a neutral icon instead of
   the translate icon when all versions have one language. `SongListEntry` carries
   the label for the song list (#1512).
+- 2026-12-05: Song list implemented (#1512), in `song_tile.dart`, so the song
+  picker of a set follows: the label as a tag after the title and the language
+  tag (`SongVersionLabelTag`, in every library), the hint of other versions with
+  the translate icon when the group has more than one language and a layers icon
+  otherwise (`watchWorkCounts` returns both), its tooltip speaking of versions.
+  The search finds a song by its label: the full-text index gets the column
+  `version_label` (schema 50, built again by the migration; a database older than
+  schema 10 now gets its index at the end of the migration). Hits are not marked
+  in the label.
 
 ## Open points
 

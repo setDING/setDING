@@ -159,6 +159,10 @@ class SongListEntry {
   );
 }
 
+/// The versions of a work in a library (ADR-0077): how many songs share
+/// the group, and whether they are in more than one language.
+typedef WorkVersions = ({int count, bool languages});
+
 /// Position of a song's key in the list sorted by key: C to B, major before
 /// minor; songs without a (readable) key last.
 int songKeyRank(String? key) {

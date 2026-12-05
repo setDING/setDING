@@ -3600,7 +3600,7 @@
     }
   },
   "languageVersionUnlinked": "Aus den Versionen gelöst",
-  "otherLanguageVersionsTooltip": "{count, plural, =1{Eine weitere Sprachversion} other{{count} weitere Sprachversionen}}",
+  "otherLanguageVersionsTooltip": "{count, plural, =1{Eine weitere Version} other{{count} weitere Versionen}}",
   "@otherLanguageVersionsTooltip": {
     "placeholders": {
       "count": {
@@ -3660,6 +3660,14 @@
   "versionLabelShort": "Kurz",
   "versionLabelSimplified": "Vereinfacht",
   "versionLabelLive": "Live",
+  "versionLabelTooltip": "Bezeichnung: {label}",
+  "@versionLabelTooltip": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "adjustmentOfferOne": "Deine Anpassungen in «{version}»: {what}. Für diese Version übernehmen?",
   "@adjustmentOfferOne": {
     "placeholders": {

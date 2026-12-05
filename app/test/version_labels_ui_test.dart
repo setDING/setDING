@@ -311,4 +311,39 @@ void main() {
     );
     await app.dispose(tester);
   });
+
+  testWidgets('the song list shows the label as a tag and marks versions in '
+      'one language with a neutral icon (#1512)', (tester) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    await tester.runAsync(() async {
+      final en = await app.songs.createSong(source: english);
+      final acoustic = await app.songs.createSong(
+        source: english.replaceFirst('River', 'River unplugged'),
+      );
+      await app.songs.linkLanguageVersions(en, acoustic);
+      await app.songs.setVersionLabel(acoustic, 'Acoustic');
+    });
+    await tester.pumpWidget(app.build());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Songs').first);
+    await tester.pumpAndSettle();
+    // One language in the library: no language tags, but the label.
+    expect(find.byKey(const ValueKey('song-language-tag')), findsNothing);
+    final tag = find.byKey(const ValueKey('song-version-label-tag'));
+    expect(tag, findsOneWidget);
+    expect(
+      find.descendant(of: tag, matching: find.text('Acoustic')),
+      findsOneWidget,
+    );
+    expect(find.byTooltip('Label: Acoustic'), findsOneWidget);
+    final hints = find.byKey(const ValueKey('song-status-versions'));
+    expect(hints, findsNWidgets(2));
+    expect(
+      find.descendant(of: hints, matching: find.byIcon(Icons.layers_outlined)),
+      findsNWidgets(2),
+    );
+    expect(find.byTooltip('One other version'), findsNWidgets(2));
+    await app.dispose(tester);
+  });
 }

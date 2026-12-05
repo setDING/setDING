@@ -9204,7 +9204,7 @@ abstract class AppLocalizations {
   /// No description provided for @otherLanguageVersionsTooltip.
   ///
   /// In de, this message translates to:
-  /// **'{count, plural, =1{Eine weitere Sprachversion} other{{count} weitere Sprachversionen}}'**
+  /// **'{count, plural, =1{Eine weitere Version} other{{count} weitere Versionen}}'**
   String otherLanguageVersionsTooltip(int count);
 
   /// No description provided for @switchLanguageVersion.
@@ -9300,6 +9300,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Live'**
   String get versionLabelLive;
+
+  /// No description provided for @versionLabelTooltip.
+  ///
+  /// In de, this message translates to:
+  /// **'Bezeichnung: {label}'**
+  String versionLabelTooltip(String label);
 
   /// No description provided for @adjustmentOfferOne.
   ///

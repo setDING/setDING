@@ -5960,8 +5960,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count weitere Sprachversionen',
-      one: 'Eine weitere Sprachversion',
+      other: '$count weitere Versionen',
+      one: 'Eine weitere Version',
     );
     return '$_temp0';
   }
@@ -6023,6 +6023,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get versionLabelLive => 'Live';
+
+  @override
+  String versionLabelTooltip(String label) {
+    return 'Bezeichnung: $label';
+  }
 
   @override
   String adjustmentOfferOne(String version, String what) {

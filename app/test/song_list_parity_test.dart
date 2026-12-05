@@ -64,8 +64,21 @@ void main() {
     );
   }
 
-  /// Chooses [item] in the menu of [chip]; a tag is ticked.
+  /// Chooses [item] in the menu of [chip]; a tag is ticked. The chip
+  /// `search` types [item] into the search field instead.
   Future<void> choose(WidgetTester tester, String chip, String item) async {
+    if (chip == 'search') {
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(SongSearchBar),
+          matching: find.byType(TextField),
+        ),
+        item,
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      return;
+    }
     await tester.tap(find.byKey(Key(chip)));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(ValueKey(item)).first);
@@ -88,6 +101,8 @@ void main() {
     ],
     'a language': [('songs-language', 'songs-language-de')],
     'no language': [('songs-language', 'songs-language-none')],
+    // The search finds a song by its version label (ADR-0077, #1512).
+    'a version label': [('search', 'acoustic')],
     'never played': [('songs-played', 'songs-played-never')],
     'not played for a while': [('songs-played', 'songs-played-stale')],
     'tag, language and plays': [
@@ -123,6 +138,7 @@ void main() {
         ]) {
           ids.add(await app.songs.createSong(source: source));
         }
+        await app.songs.setVersionLabel(ids[2], 'Acoustic');
         final now = DateTime.now();
         final recent = await app.sets.createSet(
           name: 'Recent',
