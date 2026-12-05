@@ -547,7 +547,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     // Time of day and playing time in the info line (#1505).
     final clock = ref.watch(
       settingsProvider.select(
-        (s) => (s.liveClock, s.liveClockFormat, s.liveElapsed),
+        (s) => (s.liveClock, s.liveClockFormat, s.liveElapsed, s.liveBattery),
       ),
     );
     // Small screens in landscape (ADR-0026): the set list shows what comes
@@ -852,6 +852,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
               clock: clock.$1 ? clock.$2 : null,
               elapsedSince: clock.$3 ? _playingSince : null,
               onRestartElapsed: _restartElapsed,
+              battery: clock.$4,
             ),
           ],
         ),

@@ -51,6 +51,7 @@ void main() {
         'liveClock',
         'liveClockFormat',
         'liveElapsed',
+        'liveBattery',
         'serverUrl',
         'syncMode',
       ]) {

@@ -66,6 +66,8 @@ const settingSyncScopes = <String, SettingSyncScope>{
   'liveClock': SettingSyncScope.device,
   'liveClockFormat': SettingSyncScope.device,
   'liveElapsed': SettingSyncScope.device,
+  // Battery level in live mode (#1515): not every device has a battery.
+  'liveBattery': SettingSyncScope.device,
   // Set or song map on a phone in drummer mode (#952).
   'drumPanelView': SettingSyncScope.device,
   // Parts outside the sequence (ADR-0007): a reading habit of the person.
@@ -159,6 +161,7 @@ extension on AppSettings {
     'liveClock': liveClock,
     'liveClockFormat': liveClockFormat.name,
     'liveElapsed': liveElapsed,
+    'liveBattery': liveBattery,
     'drumPanelView': drumPanelView.name,
     'songDisplay': songDisplay.toJsonString(),
     'editorTypingAids': editorTypingAids,
@@ -301,6 +304,7 @@ AppSettings decodeSettings(Map<String, Object?> json) {
       d.liveClockFormat,
     ),
     liveElapsed: flag('liveElapsed', d.liveElapsed),
+    liveBattery: flag('liveBattery', d.liveBattery),
     drumPanelView: pick(DrumPanelView.values, 'drumPanelView', d.drumPanelView),
     editorTypingAids: flag('editorTypingAids', d.editorTypingAids),
     developerMode: flag('developerMode', d.developerMode),

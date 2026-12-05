@@ -75,6 +75,7 @@ class AppSettings {
     this.liveClock = false,
     this.liveClockFormat = ClockFormat.system,
     this.liveElapsed = false,
+    this.liveBattery = false,
     this.drumPanelView = DrumPanelView.set,
     this.songDisplay = SongDisplay.classic,
     this.editorTypingAids = true,
@@ -247,6 +248,10 @@ class AppSettings {
   /// The playing time in the info line of live mode (#1505): the minutes
   /// since live mode opened.
   final bool liveElapsed;
+
+  /// The battery level in the info line of live mode (#1515): full screen
+  /// hides the one of the system.
+  final bool liveBattery;
 
   /// Set or song map beside the beat on small screens in drummer mode
   /// (ADR-0026, #952); it depends on the screen, so it stays on the device.
@@ -459,6 +464,7 @@ class AppSettings {
     bool? liveClock,
     ClockFormat? liveClockFormat,
     bool? liveElapsed,
+    bool? liveBattery,
     DrumPanelView? drumPanelView,
     SongDisplay? songDisplay,
     bool? editorTypingAids,
@@ -530,6 +536,7 @@ class AppSettings {
     liveClock: liveClock ?? this.liveClock,
     liveClockFormat: liveClockFormat ?? this.liveClockFormat,
     liveElapsed: liveElapsed ?? this.liveElapsed,
+    liveBattery: liveBattery ?? this.liveBattery,
     drumPanelView: drumPanelView ?? this.drumPanelView,
     songDisplay: songDisplay ?? this.songDisplay,
     editorTypingAids: editorTypingAids ?? this.editorTypingAids,

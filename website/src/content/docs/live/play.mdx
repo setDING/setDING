@@ -19,6 +19,7 @@ import liveSetScrub from '../../../../../docs/screenshots/live_set_scrub_de.png'
 import wakeLock from '../../../../../docs/screenshots/live_wake_lock_de.png';
 import wakeLockIcon from '../../../../../docs/screenshots/live_wake_lock_icon_de.png';
 import liveClock from '../../../../../docs/screenshots/live_clock_de.png';
+import liveBattery from '../../../../../docs/screenshots/live_battery_de.png';
 import sequenceHeader from '../../../../../docs/screenshots/drums_de.png';
 
 Der Live-Modus zeigt einen Song im Vollbild, so gross wie möglich, und blättert mit
@@ -224,6 +225,13 @@ nächsten Set zum Set.
   wieder bei null an (mit **Rückgängig**, falls es ein Versehen war).
 
   <Image src={liveClock} alt="Der Live-Modus mit der Spielzeit 37 min und der Uhrzeit 20:52 rechts in der unteren Leiste" />
+
+- Auch der Akkustand ist im Vollbild nicht zu sehen. Mit **Akkustand anzeigen** am
+  gleichen Ort steht er in der unteren Leiste. Bei 20 % oder weniger ohne Ladegerät
+  wird er rot: Zeit, das Ladegerät anzuschliessen. Auf Geräten ohne Akku erscheint
+  nichts.
+
+  <Image src={liveBattery} alt="Der Live-Modus mit dem Akkustand 18 % in Rot zwischen der Spielzeit und der Uhrzeit in der unteren Leiste" />
 
 - Unter **Einstellungen** → [**Bildschirm & Live-Modus**](/settings/display/#bildschirm--live-modus) stellst du Schriftgrösse,
   Spalten, halbes Blättern und das Aussehen auf der Bühne ein, z. B. **Schwarz** für

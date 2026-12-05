@@ -19,6 +19,7 @@ import liveSetScrub from '../../../../../../docs/screenshots/live_set_scrub.png'
 import wakeLock from '../../../../../../docs/screenshots/live_wake_lock.png';
 import wakeLockIcon from '../../../../../../docs/screenshots/live_wake_lock_icon.png';
 import liveClock from '../../../../../../docs/screenshots/live_clock.png';
+import liveBattery from '../../../../../../docs/screenshots/live_battery.png';
 import sequenceHeader from '../../../../../../docs/screenshots/drums.png';
 
 Live mode shows a song in full screen, as large as possible, and turns pages with a
@@ -208,6 +209,12 @@ Tap a point to go straight to its setting, or to the set for the next set.
   was an accident).
 
   <Image src={liveClock} alt="Live mode with the playing time 37 min and the time 8:52 PM at the right of the bottom bar" />
+
+- Full screen hides the battery level as well. **Show the battery level** in the same
+  place puts it in the bottom bar. At 20% or less and not on the charger it turns red:
+  time to connect the charger. Nothing appears on devices without a battery.
+
+  <Image src={liveBattery} alt="Live mode with the battery level 18% in red between the playing time and the time in the bottom bar" />
 
 - In **Settings** → [**Screen & live mode**](/en/settings/display/#screen--live-mode) you set the font size, columns, half-page
   turns and the appearance on stage, e.g. **Black** for OLED screens.

@@ -5,6 +5,7 @@ import '../../data/database.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../midi/midi_connection.dart';
 import '../../settings/settings.dart' show ClockFormat;
+import 'live_battery.dart';
 import 'live_beat.dart';
 import 'live_clock.dart';
 import 'live_control_bar.dart';
@@ -14,8 +15,8 @@ import '../widgets/dialogs.dart';
 
 /// The line below the stage (ADR-0007): what comes next, the notices (web,
 /// no audio for the click, no wake lock, MIDI), the page of the song and
-/// the position in the set, and on request the playing time and the time of
-/// day (#1505).
+/// the position in the set, and on request the playing time, the battery
+/// level (#1515) and the time of day (#1505).
 class LiveInfoBar extends StatelessWidget {
   const LiveInfoBar({
     super.key,
@@ -32,6 +33,7 @@ class LiveInfoBar extends StatelessWidget {
     this.clock,
     this.elapsedSince,
     this.onRestartElapsed,
+    this.battery = false,
   });
 
   final LiveBeat beat;
@@ -67,6 +69,9 @@ class LiveInfoBar extends StatelessWidget {
   /// on it calls [onRestartElapsed].
   final DateTime? elapsedSince;
   final VoidCallback? onRestartElapsed;
+
+  /// Whether the battery level is shown (#1515).
+  final bool battery;
 
   @override
   Widget build(BuildContext context) {
@@ -207,7 +212,7 @@ class LiveInfoBar extends StatelessWidget {
               l10n.livePosition(index + 1, count),
               style: theme.textTheme.titleSmall,
             ),
-            // Playing time and time of day (#1505), like a status bar at
+            // Playing time, battery level (#1515) and time of day (#1505), like a status bar at
             // the very end. Not on a small screen in landscape, where the
             // line only shows for its notices.
             if (!compactLandscape) ...[
@@ -215,6 +220,7 @@ class LiveInfoBar extends StatelessWidget {
                 const SizedBox(width: 12),
                 LiveElapsed(since: since, onRestart: onRestartElapsed ?? () {}),
               ],
+              if (battery) const LiveBattery(),
               if (clock case final format?) ...[
                 const SizedBox(width: 16),
                 LiveClock(format: format),

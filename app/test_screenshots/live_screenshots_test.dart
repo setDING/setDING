@@ -7,6 +7,7 @@ import 'package:chordpro/chordpro.dart' show Subdivision;
 import 'package:setding/data/database.dart';
 import 'package:setding/data/demo_song.dart';
 import 'package:setding/midi/midi_output.dart';
+import 'package:setding/platform/device_battery.dart';
 import 'package:setding/ui/live/live_clock.dart';
 import 'package:setding/ui/live/live_screen.dart';
 import 'package:setding/ui/settings_screen.dart';
@@ -133,6 +134,53 @@ void main() {
       expect(find.byKey(const Key('live-clock')), findsOneWidget);
       expect(find.byKey(const Key('live-elapsed')), findsOneWidget);
       await shot(tester, '${lang}_4j_live_clock');
+      await app.dispose(tester);
+    });
+  }
+
+  // The battery level in the info line (#1515): low and not on the
+  // charger, next to the playing time and the time of day.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('live battery $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {
+          'language': lang,
+          'themeMode': dark ? 'dark' : 'light',
+          'liveBattery': true,
+          'liveClock': true,
+          'liveClockFormat': dark ? 'h12' : 'h24',
+          'liveElapsed': true,
+        },
+      );
+      app.battery.reading = const BatteryReading(level: 18, onCharger: false);
+      final items = await tester.runAsync(() async {
+        final items = <LiveItem>[];
+        for (final source in [
+          demoSongSource,
+          '{title: Morning Light}\n[G]La',
+        ]) {
+          final id = await app.songs.createSong(source: source);
+          items.add(LiveItem.song((await app.songs.getSong(id))!));
+        }
+        return items;
+      });
+      var now = DateTime(2026, 12, 5, 20, 15);
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(
+            home: LiveScreen(items: items!),
+            extra: [liveNowProvider.overrideWithValue(() => now)],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      now = now.add(const Duration(minutes: 52));
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pump();
+      expect(find.byKey(const Key('live-battery-low')), findsOneWidget);
+      await shot(tester, '${lang}_4k_live_battery');
       await app.dispose(tester);
     });
   }

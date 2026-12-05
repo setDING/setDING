@@ -4,6 +4,7 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   app_links
+  battery_plus
   file_selector_windows
   flutter_midi_command_windows
   flutter_secure_storage_windows

@@ -9,6 +9,7 @@ import 'package:setding/app.dart';
 import 'package:setding/data/database.dart';
 import 'package:setding/data/set_repository.dart';
 import 'package:setding/data/song_repository.dart';
+import 'package:setding/platform/device_battery.dart';
 import 'package:setding/platform/stage_wake_lock.dart';
 import 'package:setding/ui/live/page_turner.dart' show inputDevicesProvider;
 import 'package:setding/data/backup_providers.dart';
@@ -83,6 +84,9 @@ class TestApp {
   /// The screen's "keep on" switch, instead of the platform's.
   final wakeLock = FakeWakeLockPlatform();
 
+  /// The battery of the device (#1515); none by default, like a desktop PC.
+  final battery = FakeBatteryPlatform();
+
   /// One lock for every [build], like the one of the running app: a live
   /// screen in a new tree must not be turned off by the old tree's release
   /// (#1470).
@@ -145,6 +149,7 @@ class TestApp {
     midiOutputProvider.overrideWithValue(midiOutput),
     inputDevicesProvider.overrideWithValue(inputDevices),
     stageWakeLockProvider.overrideWithValue(stageWakeLock),
+    batteryPlatformProvider.overrideWithValue(battery),
   ];
 
   Widget build({Widget? home, List<Override> extra = const []}) =>

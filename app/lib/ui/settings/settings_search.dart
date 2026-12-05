@@ -80,6 +80,7 @@ List<SettingsSearchEntry> settingsSearchEntries(AppLocalizations l10n) {
     e(live, l10n.settingsLiveClock),
     e(live, l10n.settingsLiveClockFormat),
     e(live, l10n.settingsLiveElapsed),
+    e(live, l10n.settingsLiveBattery),
     e(live, l10n.settingsPageTurn),
     e(live, l10n.settingsPageTurnerUse),
     e(live, l10n.settingsSpaceStartsBeat),
