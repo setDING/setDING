@@ -78,7 +78,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     });
     await tester.pumpAndSettle();
-    expect(find.text('Language versions saved'), findsOneWidget);
+    expect(find.text('Versions saved'), findsOneWidget);
     final song = (await tester.runAsync<SongEntry?>(
       () => app.songs.getSong(de),
     ))!;
@@ -112,7 +112,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     });
     await tester.pumpAndSettle();
-    expect(find.text('Removed from the language versions'), findsOneWidget);
+    expect(find.text('Removed from the versions'), findsOneWidget);
     expect(find.byKey(const Key('language-versions')), findsNothing);
     final work = song.workId;
     expect(
@@ -166,7 +166,7 @@ void main() {
 
     await openPicker();
     // The title names the song the versions are chosen for.
-    expect(find.text('Language versions of River'), findsOneWidget);
+    expect(find.text('Versions of River'), findsOneWidget);
     // Nothing changed yet: nothing to save.
     final saveButton = find.byKey(const Key('language-versions-save'));
     expect(tester.widget<TextButton>(saveButton).onPressed, isNull);
@@ -182,7 +182,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Linked versions (2)'), findsOneWidget);
     await save();
-    expect(find.text('Language versions saved'), findsOneWidget);
+    expect(find.text('Versions saved'), findsOneWidget);
     final chips = find.descendant(
       of: find.byKey(const Key('language-versions')),
       matching: find.byType(ChoiceChip),

@@ -54,6 +54,7 @@ class SongListEntry {
     this.language,
     this.languageByHand = false,
     this.workId,
+    this.versionLabel,
     this.reviewState,
   });
 
@@ -96,8 +97,11 @@ class SongListEntry {
   final String? language;
   final bool languageByHand;
 
-  /// Group of the song's language versions (ADR-0053), or null.
+  /// Group of the song's versions (ADR-0053, ADR-0077), or null.
   final String? workId;
+
+  /// Name of this version of the work (ADR-0077), or null.
+  final String? versionLabel;
 
   /// Review status (ADR-0060): `to_review` while the song waits for a
   /// check, null when approved.
@@ -128,6 +132,7 @@ class SongListEntry {
       other.language == language &&
       other.languageByHand == languageByHand &&
       other.workId == workId &&
+      other.versionLabel == versionLabel &&
       other.reviewState == reviewState;
 
   @override
@@ -149,6 +154,7 @@ class SongListEntry {
     language,
     languageByHand,
     workId,
+    versionLabel,
     reviewState,
   );
 }

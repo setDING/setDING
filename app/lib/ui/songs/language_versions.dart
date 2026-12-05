@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../data/band_providers.dart';
 import '../../data/database.dart';
+import '../../data/outbox.dart' show songVersionLabelMaxLength;
 import '../../data/song_providers.dart';
 import '../../data/song_repository.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -15,8 +16,9 @@ import 'song_language.dart';
 import 'song_list.dart';
 import '../routes.dart';
 
-/// The language versions of the work of a song, the song included and not
-/// in the trash (ADR-0053); empty while it has no group.
+/// The versions of the work of a song (language versions, ADR-0053, and
+/// others, ADR-0077), the song included and not in the trash; empty while
+/// it has no group.
 final languageVersionsProvider = StreamProvider.autoDispose
     .family<List<SongEntry>, String>(
       (ref, songId) =>
@@ -26,9 +28,21 @@ final languageVersionsProvider = StreamProvider.autoDispose
 /// The language of a song: set by hand, else detected.
 String? _languageOf(SongEntry song) => song.language ?? song.detectedLanguage;
 
+/// The language that can name a version: not unknown and not *other*.
+String? _namedLanguage(SongEntry song) => switch (_languageOf(song)) {
+  null || 'other' => null,
+  final l => l,
+};
+
+/// The icon of a group of versions: the translate icon when the versions
+/// are in more than one language, a neutral one otherwise (ADR-0077).
+IconData versionsIcon({required bool languages}) =>
+    languages ? Icons.translate : Icons.layers_outlined;
+
 /// [versions] in the order of the version chips: the language of the UI
 /// ([uiLanguage]) first, then by language code, songs without a language
-/// last, each by title.
+/// last; within a language the version without a label first, then by
+/// label and title.
 List<SongEntry> orderedLanguageVersions(
   List<SongEntry> versions,
   String uiLanguage,
@@ -42,30 +56,53 @@ List<SongEntry> orderedLanguageVersions(
     final r = rank(a).compareTo(rank(b));
     if (r != 0) return r;
     final c = (_languageOf(a) ?? '').compareTo(_languageOf(b) ?? '');
-    return c != 0 ? c : a.title.compareTo(b.title);
+    if (c != 0) return c;
+    final l = (a.versionLabel ?? '').toLowerCase().compareTo(
+      (b.versionLabel ?? '').toLowerCase(),
+    );
+    return l != 0 ? l : a.title.compareTo(b.title);
   });
 }
 
-/// The name of the language version [version] among [versions]: its
-/// language, or its title while the language is unknown, *other* or shared
-/// with another version.
-String languageVersionLabel(
+/// The name of the version [version] among [versions], from what sets it
+/// apart in its group (ADR-0077):
+///
+/// - its language, when no other version has that language;
+/// - among versions that share a language, its label, with the language in
+///   front unless every version has that language ("German · Acoustic");
+///   the one version without a label is named by the language alone;
+/// - its title otherwise (no label or the same label as another version,
+///   language unknown or *other*).
+String versionName(
   AppLocalizations l10n,
   SongEntry version,
   List<SongEntry> versions,
 ) {
-  final language = _languageOf(version);
-  final unique =
-      language != null &&
-      language != 'other' &&
-      versions.where((v) => _languageOf(v) == language).length == 1;
-  if (!unique) return version.title.isEmpty ? l10n.untitled : version.title;
-  return songLanguageName(l10n, language);
+  final language = _namedLanguage(version);
+  final label = version.versionLabel;
+  final sharing = [
+    for (final v in versions)
+      if (_namedLanguage(v) == language) v,
+  ];
+  final languageName = language == null
+      ? null
+      : songLanguageName(l10n, language);
+  if (languageName != null && sharing.length == 1) return languageName;
+  final labelUnique = sharing.where((v) => v.versionLabel == label).length == 1;
+  if (labelUnique) {
+    final oneLanguage = sharing.length == versions.length;
+    if (label != null) {
+      return oneLanguage || languageName == null
+          ? label
+          : '$languageName · $label';
+    }
+    if (!oneLanguage && languageName != null) return languageName;
+  }
+  return version.title.isEmpty ? l10n.untitled : version.title;
 }
 
-/// The language versions of [song] below its header (ADR-0053): one chip per
-/// version, named by its language (by its title while the language is
-/// unknown or shared with another version); a tap opens that version.
+/// The versions of [song] below its header (ADR-0053, ADR-0077): one chip
+/// per version, named by [versionName]; a tap opens that version.
 /// Nothing while the song has no other versions.
 class LanguageVersionChips extends ConsumerWidget {
   const LanguageVersionChips({super.key, required this.song});
@@ -82,7 +119,8 @@ class LanguageVersionChips extends ConsumerWidget {
       versions,
       Localizations.localeOf(context).languageCode,
     );
-    String label(SongEntry v) => languageVersionLabel(l10n, v, versions);
+    String label(SongEntry v) => versionName(l10n, v, versions);
+    final languages = {for (final v in versions) _languageOf(v)}.length > 1;
 
     return Semantics(
       container: true,
@@ -96,7 +134,7 @@ class LanguageVersionChips extends ConsumerWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Icon(
-              Icons.translate,
+              versionsIcon(languages: languages),
               size: 18,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -152,7 +190,10 @@ Future<void> linkLanguageVersion(
       builder: (_) => _LanguageVersionPicker(song: song),
     ),
   );
-  if (change == null || (change.add.isEmpty && change.remove.isEmpty)) return;
+  if (change == null ||
+      (change.add.isEmpty && change.remove.isEmpty && change.labels.isEmpty)) {
+    return;
+  }
   final library = ref.read(currentLibraryProvider);
   final repo = ref.read(songRepositoryProvider);
   final result = await repo.updateLanguageVersions(
@@ -161,6 +202,14 @@ Future<void> linkLanguageVersion(
     remove: change.remove,
     mayEdit: library.canEditSong,
   );
+  // A song that was not linked keeps its label.
+  final labelsBefore = <String, String?>{};
+  for (final MapEntry(:key, :value) in change.labels.entries) {
+    final labelled = await repo.getSong(key);
+    if (labelled == null || result.notLinked.contains(key)) continue;
+    labelsBefore[key] = labelled.versionLabel;
+    await repo.setVersionLabel(key, value);
+  }
   final notLinked = result.notLinked.length;
   showUndo(
     messenger,
@@ -171,6 +220,9 @@ Future<void> linkLanguageVersion(
     onUndo: () async {
       for (final MapEntry(:key, :value) in result.before.entries) {
         await repo.setWorkId(key, value);
+      }
+      for (final MapEntry(:key, :value) in labelsBefore.entries) {
+        await repo.setVersionLabel(key, value);
       }
     },
   );
@@ -195,8 +247,13 @@ Future<void> unlinkLanguageVersion(
   );
 }
 
-/// The songs to link to and to remove from a group of language versions.
-typedef _VersionChange = ({Set<String> add, Set<String> remove});
+/// The songs to link to and to remove from a group of versions, and the
+/// new labels of the versions whose label changed (null = no label).
+typedef _VersionChange = ({
+  Set<String> add,
+  Set<String> remove,
+  Map<String, String?> labels,
+});
 
 /// From this width the picker shows the library and the chosen versions
 /// side by side; below it, the chosen versions are chips above the list.
@@ -222,11 +279,14 @@ class _LanguageVersionPickerState
   /// The versions chosen now, in the order they were chosen.
   final _selected = <String>{};
 
+  /// The labels changed in the picker (ADR-0077); null removes a label.
+  final _labels = <String, String?>{};
+
   void _toggle(String id) => setState(
     () => _selected.contains(id) ? _selected.remove(id) : _selected.add(id),
   );
 
-  bool get _changed =>
+  bool get _linksChanged =>
       _initial != null &&
       (_initial!.length != _selected.length ||
           !_initial!.containsAll(_selected));
@@ -272,6 +332,51 @@ class _LanguageVersionPickerState
       });
     }
     final chosen = [for (final id in _selected) ?byId[id]];
+
+    String? labelOf(SongListEntry s) =>
+        _labels.containsKey(s.id) ? _labels[s.id] : s.versionLabel;
+    // The labels to save: of the song and the chosen versions only.
+    final changedLabels = {
+      for (final s in [?self, ...chosen])
+        if (_labels.containsKey(s.id) && _labels[s.id] != s.versionLabel)
+          s.id: _labels[s.id],
+    };
+    final changed = _linksChanged || changedLabels.isNotEmpty;
+    String titleOf(SongListEntry s) =>
+        s.title.isEmpty ? l10n.untitled : s.title;
+
+    Future<void> editLabel(SongListEntry s) async {
+      final used = {
+        for (final o in all) ?o.versionLabel,
+        for (final l in _labels.values) ?l,
+      }.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+      final text = await askText(
+        context,
+        title: l10n.versionLabelOf(titleOf(s)),
+        initial: labelOf(s) ?? '',
+        label: l10n.versionLabelField,
+        allowEmpty: true,
+        maxLength: songVersionLabelMaxLength,
+        suggestions: {
+          ...used,
+          l10n.versionLabelAcoustic,
+          l10n.versionLabelShort,
+          l10n.versionLabelSimplified,
+          l10n.versionLabelLive,
+        }.take(8).toList(),
+      );
+      if (text == null || !mounted) return;
+      setState(() => _labels[s.id] = text.isEmpty ? null : text);
+    }
+
+    // The label of a version, to tap for a change by whoever may edit it.
+    Widget labelChip(SongListEntry s) => ActionChip(
+      key: ValueKey('version-label-${s.id}'),
+      avatar: const Icon(Icons.label_outline, size: 18),
+      label: Text(labelOf(s) ?? l10n.versionLabelSet),
+      tooltip: l10n.versionLabel,
+      onPressed: mayEdit(s) ? () => editLabel(s) : null,
+    );
 
     // Wide, the chosen songs are listed on the right only: a tap on the
     // left adds a song (#860). Narrow, tick boxes show what is chosen.
@@ -351,10 +456,11 @@ class _LanguageVersionPickerState
         actions: [
           TextButton(
             key: const Key('language-versions-save'),
-            onPressed: _changed
+            onPressed: changed
                 ? () => Navigator.pop<_VersionChange>(context, (
                     add: _selected.difference(_initial!),
                     remove: _initial!.difference(_selected),
+                    labels: changedLabels,
                   ))
                 : null,
             child: Text(l10n.save),
@@ -377,26 +483,72 @@ class _LanguageVersionPickerState
                       children: [
                         header,
                         Expanded(
-                          child: chosen.isEmpty
-                              ? EmptyState(
-                                  icon: Icons.translate,
-                                  message: l10n.languageVersionsChosenEmpty,
-                                )
-                              : ListView(
-                                  children: [
-                                    for (final s in chosen)
-                                      SongTile(
-                                        key: ValueKey(
-                                          'language-version-chosen-${s.id}',
-                                        ),
-                                        song: s,
-                                        showLanguage: true,
-                                        trailing: locked(s)
-                                            ? null
-                                            : removeButton(s),
-                                      ),
-                                  ],
+                          child: ListView(
+                            children: [
+                              if (self != null) ...[
+                                SongTile(
+                                  key: const Key('language-version-self'),
+                                  song: self,
+                                  showLanguage: true,
                                 ),
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    16,
+                                    0,
+                                    16,
+                                    8,
+                                  ),
+                                  child: Wrap(
+                                    spacing: 8,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    children: [
+                                      labelChip(self),
+                                      Text(
+                                        l10n.versionThisSong,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.copyWith(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurfaceVariant,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const Divider(height: 1),
+                              ],
+                              if (chosen.isEmpty)
+                                Padding(
+                                  padding: const EdgeInsets.all(16),
+                                  child: Text(l10n.languageVersionsChosenEmpty),
+                                ),
+                              for (final s in chosen) ...[
+                                SongTile(
+                                  key: ValueKey(
+                                    'language-version-chosen-${s.id}',
+                                  ),
+                                  song: s,
+                                  showLanguage: true,
+                                  trailing: locked(s) ? null : removeButton(s),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    16,
+                                    0,
+                                    16,
+                                    8,
+                                  ),
+                                  child: Align(
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: labelChip(s),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -411,27 +563,58 @@ class _LanguageVersionPickerState
                     Padding(
                       key: const Key('language-versions-chosen'),
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: chosen.isEmpty
-                          ? Text(l10n.languageVersionsChosenEmpty)
-                          : Wrap(
-                              spacing: 8,
-                              runSpacing: 4,
-                              children: [
-                                for (final s in chosen)
-                                  InputChip(
-                                    key: ValueKey(
-                                      'language-version-chosen-${s.id}',
-                                    ),
-                                    label: Text(
-                                      s.title.isEmpty ? l10n.untitled : s.title,
-                                    ),
-                                    onDeleted: locked(s)
-                                        ? null
-                                        : () => _toggle(s.id),
-                                    deleteButtonTooltipMessage: l10n.remove,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            children: [
+                              // A tap on a chip names the version.
+                              if (self != null)
+                                InputChip(
+                                  key: const Key('language-version-self'),
+                                  avatar: const Icon(
+                                    Icons.label_outline,
+                                    size: 18,
                                   ),
-                              ],
+                                  label: Text(
+                                    [
+                                      l10n.versionThisSong,
+                                      ?labelOf(self),
+                                    ].join(' · '),
+                                  ),
+                                  tooltip: l10n.versionLabel,
+                                  onPressed: mayEdit(self)
+                                      ? () => editLabel(self)
+                                      : null,
+                                ),
+                              for (final s in chosen)
+                                InputChip(
+                                  key: ValueKey(
+                                    'language-version-chosen-${s.id}',
+                                  ),
+                                  label: Text(
+                                    [titleOf(s), ?labelOf(s)].join(' · '),
+                                  ),
+                                  tooltip: l10n.versionLabel,
+                                  onPressed: mayEdit(s)
+                                      ? () => editLabel(s)
+                                      : null,
+                                  onDeleted: locked(s)
+                                      ? null
+                                      : () => _toggle(s.id),
+                                  deleteButtonTooltipMessage: l10n.remove,
+                                ),
+                            ],
+                          ),
+                          if (chosen.isEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Text(l10n.languageVersionsChosenEmpty),
                             ),
+                        ],
+                      ),
                     ),
                     const Divider(height: 24),
                     Expanded(child: libraryPane(wide: false)),

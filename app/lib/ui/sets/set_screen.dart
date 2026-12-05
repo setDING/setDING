@@ -664,7 +664,7 @@ class _SetItemTile extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(languageVersionLabel(l10n, v, versions)),
+                    Text(versionName(l10n, v, versions)),
                     Text(
                       switch (keyInSet(v)) {
                         final key? => l10n.languageVersionInSet(
@@ -691,7 +691,7 @@ class _SetItemTile extends ConsumerWidget {
       final oldKey = keyInSet(song!);
       final newKey = keyInSet(choice);
       await repo.switchItemSong(item.id, choice.id, keepSequence: keep);
-      final name = languageVersionLabel(l10n, choice, versions);
+      final name = versionName(l10n, choice, versions);
       showMessageOn(
         messenger,
         [

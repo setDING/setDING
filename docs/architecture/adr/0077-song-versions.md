@@ -172,6 +172,19 @@ direct API calls as the refused roles.
   song, pulled unless a local change of it is pending;
   `SongRepository.setVersionLabel` trims it and refuses more than 40 characters
   or control characters. Nothing in the UI yet.
+- 2026-12-05: Picker, version names and sets implemented (#1511). *Language
+  versions* is *Versions* in every text about the group (all ARB files). The
+  picker lists the song itself above the linked versions; a label chip below each
+  (*Label …* while empty; on a phone a tap on the version's chip) opens the text
+  dialog with the labels used in the library and *Acoustic*, *Short*,
+  *Simplified*, *Live* as suggestions; labels are saved with the links and undone
+  with them, and a song that could not be linked keeps its label. Names
+  (`versionName`) follow the three rules above with one refinement: among
+  versions that share a language while others do not, the single version without
+  a label is named by the language alone ("German" next to "German · Acoustic")
+  instead of its title. The chips of the song view use a neutral icon instead of
+  the translate icon when all versions have one language. `SongListEntry` carries
+  the label for the song list (#1512).
 
 ## Open points
 
