@@ -181,6 +181,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get addTag => 'Ajouter un tag';
 
   @override
+  String tagSpellingHint(String tags) {
+    return 'La bibliothèque écrit ces tags autrement : $tags';
+  }
+
+  @override
+  String get tagSpellingAdopt => 'Adopter';
+
+  @override
   String tagsFilterMore(String tag, int count) {
     return '$tag +$count';
   }

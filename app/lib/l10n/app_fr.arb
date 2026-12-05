@@ -47,6 +47,8 @@
   "tagsFilter": "Tags",
   "filterByTags": "Filtrer par tags",
   "addTag": "Ajouter un tag",
+  "tagSpellingHint": "La bibliothèque écrit ces tags autrement : {tags}",
+  "tagSpellingAdopt": "Adopter",
   "tagsFilterMore": "{tag} +{count}",
   "notes": "Mes notes",
   "notesHint": "Toi seul vois cette note.",

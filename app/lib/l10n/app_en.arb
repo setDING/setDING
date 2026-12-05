@@ -53,6 +53,15 @@
   "tagsFilter": "Tags",
   "filterByTags": "Filter by tags",
   "addTag": "Add tag",
+  "tagSpellingHint": "The library spells these tags differently: {tags}",
+  "@tagSpellingHint": {
+    "placeholders": {
+      "tags": {
+        "type": "String"
+      }
+    }
+  },
+  "tagSpellingAdopt": "Use",
   "tagsFilterMore": "{tag} +{count}",
   "notes": "My notes",
   "notesHint": "Only you see this note.",

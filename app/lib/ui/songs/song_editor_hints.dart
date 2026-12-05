@@ -179,6 +179,38 @@ class GermanLabelHint extends StatelessWidget {
   }
 }
 
+/// Hint above the editor that the song writes tags differently than the
+/// library, e.g. `rock` for `Rock` (#1551); the action takes over the
+/// library's spelling, so the library keeps one spelling per tag.
+class TagSpellingHint extends StatelessWidget {
+  const TagSpellingHint({
+    super.key,
+    required this.spellings,
+    required this.onAdopt,
+    required this.onHide,
+  });
+
+  /// The song's spelling and the library's, per tag; the hint names the
+  /// library's.
+  final List<({String tag, String known})> spellings;
+  final VoidCallback onAdopt;
+  final VoidCallback onHide;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return _ConvertHint(
+      icon: Icons.sell_outlined,
+      message: l10n.tagSpellingHint(
+        [for (final s in spellings) s.known].join(', '),
+      ),
+      action: l10n.tagSpellingAdopt,
+      onConvert: onAdopt,
+      onHide: onHide,
+    );
+  }
+}
+
 /// A hint above the editor with a conversion and a button to hide it.
 class _ConvertHint extends StatelessWidget {
   const _ConvertHint({

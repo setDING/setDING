@@ -116,6 +116,15 @@
   "tagsFilter": "Tags",
   "filterByTags": "Nach Tags filtern",
   "addTag": "Tag hinzufügen",
+  "tagSpellingHint": "Die Bibliothek schreibt diese Tags anders: {tags}",
+  "@tagSpellingHint": {
+    "placeholders": {
+      "tags": {
+        "type": "String"
+      }
+    }
+  },
+  "tagSpellingAdopt": "Übernehmen",
   "tagsFilterMore": "{tag} +{count}",
   "@tagsFilterMore": {
     "description": "Tag filter chip with several selected tags: the first one and how many more.",

@@ -388,6 +388,18 @@ abstract class AppLocalizations {
   /// **'Tag hinzufügen'**
   String get addTag;
 
+  /// No description provided for @tagSpellingHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Bibliothek schreibt diese Tags anders: {tags}'**
+  String tagSpellingHint(String tags);
+
+  /// No description provided for @tagSpellingAdopt.
+  ///
+  /// In de, this message translates to:
+  /// **'Übernehmen'**
+  String get tagSpellingAdopt;
+
   /// Tag filter chip with several selected tags: the first one and how many more.
   ///
   /// In de, this message translates to:

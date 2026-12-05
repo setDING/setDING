@@ -193,6 +193,38 @@ void main() {
     });
   }
 
+  // A tag the library writes differently: the hint above the editor
+  // (#1551).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('tag spelling $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      final (a, b) = lang == 'de'
+          ? ('Abendmahl', 'Aktuelle Songs')
+          : ('Communion', 'Current songs');
+      await tester.runAsync(() async {
+        await app.songs.createSong(source: '{title: Song 1}\n{tag: $a}\n');
+        await app.songs.createSong(source: '{title: Song 2}\n{tag: $b}\n');
+      });
+      final source =
+          '{title: Amazing Grace}\n{key: G}\n'
+          '{tag: ${a.toLowerCase()}}\n{tag: ${b.toLowerCase()}}\n\n'
+          'A[G]mazing [G7]grace, how [C]sweet the [G]sound\n';
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: SongEditorScreen(initialSource: source)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(TagSpellingHint), findsOneWidget);
+      await shot(tester, '${lang}_24g_editor_tag_spelling');
+      await app.dispose(tester);
+    });
+  }
+
   // The tags of a song in the song details, with the library's tags as
   // suggestions (#1550).
   for (final (lang, dark) in [('de', false), ('en', true)]) {

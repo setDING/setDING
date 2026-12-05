@@ -627,6 +627,26 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     _focus.requestFocus();
   }
 
+  /// Hint on tags spelled differently than in the library, hidden by the
+  /// author (#1551).
+  bool _tagHintHidden = false;
+
+  /// Writes the song's tags as the library does (#1551); the cursor stays
+  /// where it is: the lines keep their length but for the case of letters.
+  void _adoptTagSpellings(List<String> known) {
+    final text = _controller.text;
+    final adopted = adoptTagSpellings(text, known);
+    if (adopted == text) return;
+    final sel = _controller.selection;
+    _controller.value = TextEditingValue(
+      text: adopted,
+      selection: TextSelection.collapsed(
+        offset: (sel.isValid ? sel.baseOffset : 0).clamp(0, adopted.length),
+      ),
+    );
+    _focus.requestFocus();
+  }
+
   /// Hint on SongSelect directives hidden by the author (#777).
   bool _songSelectHintHidden = false;
 
@@ -837,6 +857,20 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
                 count: count,
                 onConvert: _translateGermanLabels,
                 onHide: () => setState(() => _germanHintHidden = true),
+              );
+            },
+          ),
+        if (!_tagHintHidden)
+          ListenableBuilder(
+            listenable: _controller,
+            builder: (context, _) {
+              final known = ref.watch(tagsProvider).value ?? const <String>[];
+              final spellings = differingTagSpellings(_controller.text, known);
+              if (spellings.isEmpty) return const SizedBox.shrink();
+              return TagSpellingHint(
+                spellings: spellings,
+                onAdopt: () => _adoptTagSpellings(known),
+                onHide: () => setState(() => _tagHintHidden = true),
               );
             },
           ),
