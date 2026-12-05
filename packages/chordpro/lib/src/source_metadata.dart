@@ -96,6 +96,59 @@ Iterable<((int, int), String)> _tagLines(String source) sync* {
   }
 }
 
+/// Sets the tags of the first song of [source] to [tags] (#1550): `{tag}`
+/// lines of tags no longer wanted are removed, missing ones are added after
+/// the last `{tag}` line (at the end of the header without one). Tags match
+/// without case; a kept tag is rewritten only when its spelling differs, so
+/// unchanged tags leave [source] as it is.
+String setSourceTags(String source, List<String> tags) {
+  final wanted = <String, String>{};
+  for (final t in tags) {
+    final tag = t.replaceAll(RegExp(r'[{}\n]'), '').trim();
+    if (tag.isNotEmpty) wanted.putIfAbsent(tag.toLowerCase(), () => tag);
+  }
+  final lines = _tagLines(source).toList();
+  final kept = <String>{};
+  int? after;
+  // Back to front, so that earlier offsets stay valid.
+  var out = source;
+  for (final ((start, end), value) in lines.reversed) {
+    final key = value.toLowerCase();
+    // Repeated tags are dropped; the first line of a tag stays.
+    final first = lines.firstWhere((l) => l.$2.toLowerCase() == key).$1;
+    final tag = first == (start, end) ? wanted[key] : null;
+    if (tag == null) {
+      final lineEnd = end < out.length ? end + 1 : end;
+      // The last line goes with the line break before it.
+      final lineStart = lineEnd == end && start > 0 ? start - 1 : start;
+      out = out.replaceRange(lineStart, lineEnd, '');
+      if (after != null) after -= lineEnd - lineStart;
+      continue;
+    }
+    kept.add(key);
+    var lineEnd = end;
+    if (tag != value) {
+      final indent = RegExp(r'^[ \t]*').firstMatch(out.substring(start))!;
+      final line = '${indent.group(0)}{tag: $tag}';
+      out = out.replaceRange(start, end, line);
+      if (after != null) after += line.length - (end - start);
+      lineEnd = start + line.length;
+    }
+    after ??= lineEnd;
+  }
+  final added = [
+    for (final MapEntry(:key, :value) in wanted.entries)
+      if (!kept.contains(key)) '{tag: $value}',
+  ];
+  if (added.isEmpty) return out;
+  if (after != null) {
+    return out.replaceRange(after, after, '\n${added.join('\n')}');
+  }
+  final pos = metadataHeaderEnd(out);
+  final prefix = pos > 0 && out[pos - 1] != '\n' ? '\n' : '';
+  return out.replaceRange(pos, pos, '$prefix${added.join('\n')}\n');
+}
+
 /// Offset after the header of [source]: the directive lines at the top,
 /// before the first empty line, other text or section.
 int metadataHeaderEnd(String source) {

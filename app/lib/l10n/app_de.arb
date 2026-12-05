@@ -115,6 +115,7 @@
   "allTags": "Alle",
   "tagsFilter": "Tags",
   "filterByTags": "Nach Tags filtern",
+  "addTag": "Tag hinzufügen",
   "tagsFilterMore": "{tag} +{count}",
   "@tagsFilterMore": {
     "description": "Tag filter chip with several selected tags: the first one and how many more.",

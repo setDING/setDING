@@ -193,6 +193,45 @@ void main() {
     });
   }
 
+  // The tags of a song in the song details, with the library's tags as
+  // suggestions (#1550).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('song details tags $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      final tags = lang == 'de'
+          ? ['Abendmahl', 'Advent & Weihnachten', 'Aktuelle Songs', 'Archiv']
+          : ['Advent & Christmas', 'Archive', 'Communion', 'Current songs'];
+      await tester.runAsync(() async {
+        for (final (i, tag) in tags.indexed) {
+          await app.songs.createSong(source: '{title: Song $i}\n{tag: $tag}\n');
+        }
+      });
+      final source =
+          '{title: Amazing Grace}\n{artist: John Newton}\n{key: G}\n'
+          '{tempo: 80}\n{time: 3/4}\n{tag: ${tags.last}}\n\n'
+          'A[G]mazing [G7]grace, how [C]sweet the [G]sound\n';
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: SongEditorScreen(initialSource: source)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.text(lang == 'de' ? 'Songdetails' : 'Song details'),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('tags-input')), 'a');
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.sell_outlined), findsWidgets);
+      await shot(tester, '${lang}_47d_song_details_tags');
+      await app.dispose(tester);
+    });
+  }
+
   // A sequence suggested from the song's parts in the song details (#1445).
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('sequence suggestion $lang', (tester) async {

@@ -656,6 +656,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
       before,
       notation: ref.read(settingsProvider).notation,
       parts: songParts(_parse(before)),
+      tags: ref.read(tagsProvider).value ?? const [],
     );
     if (source == null || !mounted) return;
     if (source != before && _controller.text == before) {
