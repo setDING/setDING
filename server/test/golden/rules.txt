@@ -1083,6 +1083,7 @@ fields:
   review_reason text max=200
   reviewed_by relation collectionId=users maxSelect=1
   reviewed_at date
+  version_label text max=40 pattern=^[^\x00-\x1f\x7f]*$
 
 ## user_settings (base)
 

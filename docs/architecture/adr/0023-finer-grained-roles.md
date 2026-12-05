@@ -118,7 +118,7 @@ for creating an account, like every invitation.
 | Restore songs from the trash or delete them permanently (ADR-0043, #866) | ✓ | ✓ | – | – | – |
 | Delete a single deleted attachment permanently (ADR-0070) | ✓ | ✓ | – | – | – |
 | See the organization's storage usage (ADR-0070) | ✓ | ✓ | ✓ | – | – |
-| Link language versions, set a song's language (ADR-0053) | ✓ | ✓ | own songs²³ | – | – |
+| Link versions of a song, set its language and version label (ADR-0053, ADR-0077) | ✓ | ✓ | own songs²³ | – | – |
 | Report a mistake in a song of the organization (ADR-0060) | ✓ | ✓ | ✓ | ✓ | ✓ |
 | See the mistake reports of a song (ADR-0060) | ✓ | ✓ | ✓ | ✓ | own reports |
 | Approve a song, set it to review, resolve its reports (ADR-0060) | ✓ | ✓ | own songs² | – | – |
@@ -136,7 +136,7 @@ for creating an account, like every invitation.
 
 ² Songs the leader created or imported and nobody else has changed since.
 ³ Linking changes the group of every song it moves; a leader can only move
-their own songs. Linking or setting the language keeps the last editor, so a
+their own songs. Linking or setting the language or label keeps the last editor, so a
 librarian linking a leader's own song leaves it theirs.
 ⁴ A person in a set's lineup who is not a member of the set's band (ADR-0061);
 they see only the sets they are in the lineup of, for as long as they are in it.
@@ -242,6 +242,7 @@ sets of that band like any member; librarian rights concern the library only.
 - 2026-11-23: **ADR-0060** (#985): everyone in the organization reports mistakes in its songs; members see only their own reports, the other roles all; approving a song, setting it to review and resolving reports follow the right to edit the song, and a review-only change keeps `updated_by` (like ADR-0053). Server tests with #987.
 - 2026-11-26: **ADR-0064** (#1096): contacts (people without an account) are seen by name by everyone in the organization, created and edited by band leaders and set planners of any band and organization admins, who alone see their mail addresses; only organization admins delete them; a personal invitation for a contact follows the right to invite. Server tests with the implementation.
 - 2026-11-28: **ADR-0070** (#1226): the storage usage route `GET /api/setding/organizations/{id}/storage` answers those who may upload PDFs (organization admins, librarians, leaders of one of its bands; everyone else gets 404); a single deleted attachment is purged by those who may delete it (organization admins and librarians); the update rule of attachments refuses a change of `purged` to band leaders.
+- 2026-12-05: Version label (ADR-0077, #1509): `songs.version_label` follows the right to edit the song like the link fields of ADR-0053 and keeps the last editor; the matrix row names it.
 
 ## Open points
 
