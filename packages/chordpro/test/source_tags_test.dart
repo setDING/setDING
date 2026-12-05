@@ -19,7 +19,6 @@ void main() {
     test('unchanged tags leave the source as it is', () {
       const source = '{title: A}\n{tag: Rock}\n\ntext\n{tag: Live}\n';
       expect(setSourceTags(source, ['Rock', 'Live']), source);
-      expect(isNot(source));
       expect(setSourceTags(source, ['Live', 'Rock']), source);
     });
 
