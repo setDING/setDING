@@ -250,3 +250,6 @@ the API directly as the refused roles (permission matrix test).
 
 - Switching the language of a whole set at once (e.g. "all songs in English").
 - Showing two versions side by side or line by line for songs sung in both languages.
+- Other versions of a work in the same group (acoustic, short, live): proposed in
+  ADR-0077 (#1506). Until it is accepted, the exclusion in *What a language version
+  is* stays binding.

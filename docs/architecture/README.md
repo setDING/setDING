@@ -437,6 +437,7 @@ See "Open points" in the individual ADRs. The most important:
 68. Can songs be printed or sent as PDF, also together with the set list? → ADR-0074 (accepted, #1358): a song PDF rendered with the `pdf` package on the block model of the song widgets, a format *Song as PDF* in the export dialog, an option *Attach songs* for the set list PDF, no sheet music appended (downloaded and printed separately); paper size and orientation chosen in every PDF export (A4, set list landscape, songs portrait by default; owner decision); a setDING footer on every page and a QR code with the set's share link on the set list, each part printed once with the sequence in the header (owner decisions). Personal adjustments only on request, columns automatic, sheet music included by default, font size fitted between about 9 and 14 pt (owner answers)
 69. Should setDING cost money on iOS to cover the Apple Developer Program fee? → ADR-0075 (accepted, #1394): no, free; a voluntary tip jar (consumable in-app purchases) was planned and implemented, then deferred on 2026-12-02, because it would make the owner a trader whose name and address the stores show (implementation on the branch `feat/1394-ios-tip-jar`); tips go through Ko-fi on the website instead (2026-12-04), linked from the builds outside the stores only. Open: when to take the in-app tip jar up again
 70. How do new users learn to choose their instrument and find sets, the editor and live mode? → ADR-0076 (accepted, #1444): welcome pages once on a new installation (instrument only first, then joining a band with an invitation, sets, editor, live mode with screenshots, *Skip* always), one-time hints the first time live mode or the editor opens, *Show introduction* in the settings; no coach-mark tour across screens, no page about importing, none for band admins (owner answers)
+71. Can a song have other versions than language versions (acoustic, short, simplified, live)? → ADR-0077 (proposed, #1506): not as ChordPro attachments and without a master; every version is a song, all equal, linked by the existing group ID (`songs.work_id`, ADR-0053) and named by a free-text label (`songs.version_label`); *Language versions* becomes *Versions*, set items switch to any version, the lyrics projection prefers the second language with the same label. Open: accepting the ADR.
 
 ## 10. ADR index
 
@@ -517,5 +518,6 @@ See "Open points" in the individual ADRs. The most important:
 | [0074](adr/0074-songs-as-pdf.md) | Songs as PDF and a set list with songs | Accepted |
 | [0075](adr/0075-ios-free-with-tip-jar.md) | setDING is free on iOS, with a voluntary tip jar | Accepted |
 | [0076](adr/0076-first-start-introduction.md) | A short introduction on the first start | Accepted |
+| [0077](adr/0077-song-versions.md) | Versions of a song beyond languages | Proposed |
 
 New ADRs are based on the template [`adr/template.md`](adr/template.md). Documentation and ADRs are written in English.
