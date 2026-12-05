@@ -52,6 +52,7 @@
   "allTags": "All",
   "tagsFilter": "Tags",
   "filterByTags": "Filter by tags",
+  "addTag": "Add tag",
   "tagsFilterMore": "{tag} +{count}",
   "notes": "My notes",
   "notesHint": "Only you see this note.",

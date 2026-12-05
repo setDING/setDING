@@ -382,6 +382,12 @@ abstract class AppLocalizations {
   /// **'Nach Tags filtern'**
   String get filterByTags;
 
+  /// No description provided for @addTag.
+  ///
+  /// In de, this message translates to:
+  /// **'Tag hinzufügen'**
+  String get addTag;
+
   /// Tag filter chip with several selected tags: the first one and how many more.
   ///
   /// In de, this message translates to:

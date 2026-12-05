@@ -20,6 +20,7 @@ import editorChorusLabels from '../../../../../docs/screenshots/editor_chorus_la
 import editorTags from '../../../../../docs/screenshots/editor_tags_de.png';
 import songDetailsKey from '../../../../../docs/screenshots/song_details_key_de.png';
 import songDetailsSequence from '../../../../../docs/screenshots/song_details_sequence_de.png';
+import songDetailsTags from '../../../../../docs/screenshots/song_details_tags_de.png';
 import sequenceDialogSuggestion from '../../../../../docs/screenshots/sequence_dialog_suggestion_de.png';
 import editorInvalidKey from '../../../../../docs/screenshots/editor_invalid_key_de.png';
 import editorPreviewKey from '../../../../../docs/screenshots/editor_preview_key_de.png';
@@ -109,6 +110,14 @@ Feld, wo er sich wie jeder Ablauf anpassen lässt; in den Song geschrieben wird 
 erst mit **OK**. Beim Importieren oder Speichern entsteht nie von selbst ein Ablauf.
 
 <Image src={songDetailsSequence} alt="Die Songdetails ohne Songablauf und der Vorschlag Intro, V1, C, V2, C, B, C x2 unter dem Feld Songablauf" />
+
+**Tags** zeigt die Tags des Songs; das **x** eines Tags entfernt ihn. Tippe in
+**Tag hinzufügen**, um einen zu ergänzen: Das Formular schlägt die Tags vor, die in
+deiner Bibliothek schon vorkommen, und Enter oder ein Komma fügt das Getippte
+hinzu. Ein Tag, den es in anderer Schreibweise schon gibt, wird so übernommen, wie
+ihn die Bibliothek schreibt. Im Text ist jeder Tag eine Zeile `{tag: …}`.
+
+<Image src={songDetailsTags} alt="Die Songdetails mit dem Tag Archiv und den Vorschlägen Abendmahl, Advent & Weihnachten und Aktuelle Songs unter der Eingabe" />
 
 Denselben Vorschlag zeigt der Dialog **Song-Infos → Songablauf**, solange der Ablauf
 leer ist. **Diesen Ablauf übernehmen** setzt seine Teile in den Ablauf, wo sie sich

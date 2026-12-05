@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../render/song_header.dart';
 import '../widgets/sequence_dialog.dart';
+import '../widgets/tags_field.dart';
 
 /// Metadata directives edited in the song details form, in form order.
 const songDetailFields = [
@@ -21,20 +22,26 @@ const songDetailFields = [
 const maxCapoFret = 9;
 
 /// Shows a form with the main metadata of [source] (title, artist, key,
-/// capo, tempo, time signature, sequence) and returns the source with the changed
+/// capo, tempo, time signature, tags, sequence) and returns the source with the changed
 /// directives, or null when cancelled. The ChordPro text stays the source of
 /// truth (ADR-0003): the form only edits its directives. Keys are shown in
 /// [notation] and written in international notation. The sequence is
 /// built from [parts] (see `songParts`) in the same dialog as in a set.
+/// [tags] are the tags used in the library, suggested for the song (#1550).
 Future<String?> editSongDetails(
   BuildContext context,
   String source, {
   cp.ChordNotation notation = cp.ChordNotation.international,
   List<cp.SequenceItem> parts = const [],
+  List<String> tags = const [],
 }) => showDialog<String>(
   context: context,
-  builder: (_) =>
-      _SongDetailsDialog(source: source, notation: notation, parts: parts),
+  builder: (_) => _SongDetailsDialog(
+    source: source,
+    notation: notation,
+    parts: parts,
+    tags: tags,
+  ),
 );
 
 /// One entry of a dropdown: the value written to the source and its label.
@@ -68,16 +75,24 @@ List<DetailOption> keyDetailOptions(String current, cp.ChordNotation notation) {
   return [if (!matched) (value: current, label: current), ...options];
 }
 
+bool _sameTags(List<String> a, List<String> b) =>
+    a.length == b.length &&
+    [for (final (i, t) in a.indexed) t == b[i]].every((same) => same);
+
 class _SongDetailsDialog extends StatefulWidget {
   const _SongDetailsDialog({
     required this.source,
     required this.notation,
     required this.parts,
+    required this.tags,
   });
 
   final String source;
   final cp.ChordNotation notation;
   final List<cp.SequenceItem> parts;
+
+  /// The tags used in the library.
+  final List<String> tags;
 
   @override
   State<_SongDetailsDialog> createState() => _SongDetailsDialogState();
@@ -92,6 +107,10 @@ class _SongDetailsDialogState extends State<_SongDetailsDialog> {
     for (final name in ['title', 'artist', 'tempo', 'time'])
       name: TextEditingController(text: _values[name]),
   };
+
+  /// The song's tags (`{tag}`), written back only when they changed.
+  late List<String> _tags = cp.sourceTags(widget.source);
+  final _tagInput = TextEditingController();
 
   /// The key suggested from the chords while the song has none (#919,
   /// ADR-0056); a person picks it, it is never written on its own.
@@ -116,6 +135,7 @@ class _SongDetailsDialogState extends State<_SongDetailsDialog> {
     for (final c in _text.values) {
       c.dispose();
     }
+    _tagInput.dispose();
     super.dispose();
   }
 
@@ -148,6 +168,11 @@ class _SongDetailsDialogState extends State<_SongDetailsDialog> {
       final value = _values[name]!.trim();
       if (value == (cp.sourceMetadata(source, name) ?? '')) continue;
       source = cp.setSourceMetadata(source, name, value);
+    }
+    // A tag typed but not added yet counts too.
+    final tags = addTag(_tags, _tagInput.text, widget.tags);
+    if (!_sameTags(tags, cp.sourceTags(source))) {
+      source = cp.setSourceTags(source, tags);
     }
     Navigator.pop(context, source);
   }
@@ -256,6 +281,14 @@ class _SongDetailsDialogState extends State<_SongDetailsDialog> {
               pair(
                 field('tempo', l10n.metaTempo, number: true),
                 field('time', l10n.metaTime, hint: l10n.timeHint),
+              ),
+              const SizedBox(height: 8),
+              TagsField(
+                key: const ValueKey('songDetail-tags'),
+                tags: _tags,
+                known: widget.tags,
+                controller: _tagInput,
+                onChanged: (tags) => setState(() => _tags = tags),
               ),
               const SizedBox(height: 8),
               // The sequence is edited in the dialog of the sets, not typed.

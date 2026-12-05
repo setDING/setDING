@@ -46,6 +46,7 @@
   "allTags": "Tutti",
   "tagsFilter": "Tag",
   "filterByTags": "Filtra per tag",
+  "addTag": "Aggiungi tag",
   "tagsFilterMore": "{tag} +{count}",
   "notes": "Le mie note",
   "notesHint": "Solo tu vedi questa nota.",

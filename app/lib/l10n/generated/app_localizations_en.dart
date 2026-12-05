@@ -177,6 +177,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterByTags => 'Filter by tags';
 
   @override
+  String get addTag => 'Add tag';
+
+  @override
   String tagsFilterMore(String tag, int count) {
     return '$tag +$count';
   }

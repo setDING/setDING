@@ -20,6 +20,7 @@ import editorChorusLabels from '../../../../../../docs/screenshots/editor_chorus
 import editorTags from '../../../../../../docs/screenshots/editor_tags.png';
 import songDetailsKey from '../../../../../../docs/screenshots/song_details_key.png';
 import songDetailsSequence from '../../../../../../docs/screenshots/song_details_sequence.png';
+import songDetailsTags from '../../../../../../docs/screenshots/song_details_tags.png';
 import sequenceDialogSuggestion from '../../../../../../docs/screenshots/sequence_dialog_suggestion.png';
 import editorInvalidKey from '../../../../../../docs/screenshots/editor_invalid_key.png';
 import editorPreviewKey from '../../../../../../docs/screenshots/editor_preview_key.png';
@@ -103,6 +104,13 @@ the song only when you tap **OK**. Importing or saving never adds a sequence on 
 own.
 
 <Image src={songDetailsSequence} alt="The song details without a sequence and the suggestion Intro, V1, C, V2, C, B, C x2 below the sequence field" />
+
+**Tags** shows the song's tags; the **x** of a tag removes it. Type in **Add tag**
+to add one: the form suggests the tags already used in your library, and Enter or a
+comma adds what you typed. A tag that exists in another spelling is added the way
+the library writes it. In the text, each tag is a line `{tag: …}`.
+
+<Image src={songDetailsTags} alt="The song details with the tag Current songs and the suggestions Advent & Christmas and Archive below the input" />
 
 The dialog **Song info → Song sequence** shows the same suggestion while the
 sequence is empty. **Use this sequence** puts its parts into the sequence, where you
