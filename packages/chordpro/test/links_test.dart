@@ -114,9 +114,10 @@ void main() {
     test('only in the first song', () {
       const source = '{title: A}\n\nLa\n{new_song}\n{x_link: https://x.com}';
       expect(
-        parseChordPro(
-          addSourceLink(source, 'https://a.com'),
-        ).links.single.domain,
+        parseChordPro(addSourceLink(source, 'https://a.com'))
+            .links
+            .single
+            .domain,
         'a.com',
       );
     });

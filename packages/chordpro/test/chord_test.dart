@@ -65,18 +65,18 @@ void main() {
         'D',
       );
       expect(
-        Chord.tryParse(
-          'A',
-        )!.transpose(1, useFlats: false).format(ChordNotation.international),
+        Chord.tryParse('A')!
+            .transpose(1, useFlats: false)
+            .format(ChordNotation.international),
         'A#',
       );
     });
 
     test('transposes down with flats', () {
       expect(
-        Chord.tryParse(
-          'C/E',
-        )!.transpose(-2, useFlats: true).format(ChordNotation.international),
+        Chord.tryParse('C/E')!
+            .transpose(-2, useFlats: true)
+            .format(ChordNotation.international),
         'Bb/D',
       );
     });

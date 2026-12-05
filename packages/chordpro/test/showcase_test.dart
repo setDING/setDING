@@ -6,9 +6,8 @@ import 'package:test/test.dart';
 /// Regression test for docs/examples/feature-showcase.cho, which uses every
 /// supported ChordPro feature.
 void main() {
-  final source = File(
-    '../../docs/examples/feature-showcase.cho',
-  ).readAsStringSync();
+  final source = File('../../docs/examples/feature-showcase.cho')
+      .readAsStringSync();
 
   List<Line> linesOf(Song song) =>
       song.sections.expand((s) => s.lines).toList();
@@ -85,9 +84,10 @@ void main() {
       expect(c, contains('Album: Test Recordings · This year'));
       expect(c, contains('Instrument: guitar · User: alto'));
       expect(c, contains('Escaped markup characters: %{not metadata}'));
-      final styles = linesOf(
-        song,
-      ).whereType<CommentLine>().map((l) => l.style).toSet();
+      final styles = linesOf(song)
+          .whereType<CommentLine>()
+          .map((l) => l.style)
+          .toSet();
       expect(styles, containsAll(CommentStyle.values));
     });
 

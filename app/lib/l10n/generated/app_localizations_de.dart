@@ -181,6 +181,30 @@ class AppLocalizationsDe extends AppLocalizations {
   String get addTag => 'Tag hinzufügen';
 
   @override
+  String get tagSelected => 'Tags der Auswahl';
+
+  @override
+  String get tagSelectedAdd => 'Hinzufügen';
+
+  @override
+  String get tagSelectedRemove => 'Entfernen';
+
+  @override
+  String get tagSelectedRemoveHint =>
+      'Tippe die Tags an, die aus den ausgewählten Songs entfernt werden.';
+
+  @override
+  String tagsNotEditable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Songs darfst du nicht bearbeiten',
+      one: '1 Song darfst du nicht bearbeiten',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get manageTags => 'Tags verwalten …';
 
   @override

@@ -84,9 +84,8 @@ void main() {
   });
 
   test('the feature showcase has a key, so there is no guess', () {
-    final source = File(
-      '../../docs/examples/feature-showcase.cho',
-    ).readAsStringSync();
+    final source = File('../../docs/examples/feature-showcase.cho')
+        .readAsStringSync();
     expect(guessKey(parseChordPro(source)), isNull);
   });
 }

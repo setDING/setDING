@@ -180,6 +180,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addTag => 'Add tag';
 
   @override
+  String get tagSelected => 'Tags of the selection';
+
+  @override
+  String get tagSelectedAdd => 'Add';
+
+  @override
+  String get tagSelectedRemove => 'Remove';
+
+  @override
+  String get tagSelectedRemoveHint =>
+      'Tap the tags to remove from the selected songs.';
+
+  @override
+  String tagsNotEditable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs you may not edit',
+      one: '1 song you may not edit',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get manageTags => 'Manage tags …';
 
   @override

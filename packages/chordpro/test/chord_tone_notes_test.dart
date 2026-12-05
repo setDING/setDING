@@ -4,9 +4,10 @@ import 'package:test/test.dart';
 String tones(
   String chord, {
   ChordNotation notation = ChordNotation.international,
-}) => chordToneNotes(
-  Chord.tryParse(chord)!,
-).map((n) => n.spell(notation)).join(' ');
+}) =>
+    chordToneNotes(Chord.tryParse(chord)!)
+        .map((n) => n.spell(notation))
+        .join(' ');
 
 void main() {
   group('chordToneNotes (#1497)', () {

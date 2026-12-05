@@ -53,6 +53,18 @@
   "tagsFilter": "Tags",
   "filterByTags": "Filter by tags",
   "addTag": "Add tag",
+  "tagSelected": "Tags of the selection",
+  "tagSelectedAdd": "Add",
+  "tagSelectedRemove": "Remove",
+  "tagSelectedRemoveHint": "Tap the tags to remove from the selected songs.",
+  "tagsNotEditable": "{count, plural, =1{1 song you may not edit} other{{count} songs you may not edit}}",
+  "@tagsNotEditable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "manageTags": "Manage tags …",
   "manageTagsTitle": "Manage tags",
   "renameTag": "Rename tag",
