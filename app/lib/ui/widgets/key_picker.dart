@@ -106,16 +106,38 @@ class KeyPicker extends StatelessWidget {
       null => null,
       final offset => normalizeSemitones(offset),
     };
-    // What an entry is, next to its key: the band's key, the song's
-    // original key, or the distance to the base key.
-    String describe(KeyOption o) {
+    // What an entry is, next to its key. Relative to the song: "Original"
+    // or the distance. In a set: the distance to the band's key in a
+    // column of its own, then the name of the band's and of the song's
+    // own key, so the names line up (#1594).
+    List<Widget> describe(KeyOption o) {
       if (original == null) {
-        return o.isOriginal ? l10n.keyOriginal : formatSemitones(o.semitones);
+        return [
+          Text(
+            o.isOriginal ? l10n.keyOriginal : formatSemitones(o.semitones),
+            style: secondary,
+          ),
+        ];
       }
-      return [
-        o.isOriginal ? l10n.keyOfBand : formatSemitones(o.semitones),
+      final names = [
+        if (o.isOriginal) l10n.keyOfBand,
         if (o.semitones == original) l10n.keyOriginal,
-      ].join(' · ');
+      ];
+      return [
+        SizedBox(
+          width: 32,
+          child: Text(
+            o.isOriginal ? '' : formatSemitones(o.semitones),
+            style: secondary,
+          ),
+        ),
+        if (names.isNotEmpty)
+          Text(
+            names.join(' · '),
+            key: ValueKey('key-picker-name-${o.semitones}'),
+            style: secondary,
+          ),
+      ];
     }
 
     final labelStyle =
@@ -174,11 +196,7 @@ class KeyPicker extends StatelessWidget {
                     ),
                   ),
                 ),
-                Text(
-                  describe(o),
-                  key: o.isOriginal ? const Key('key-picker-base') : null,
-                  style: secondary,
-                ),
+                ...describe(o),
               ],
             ),
           ),

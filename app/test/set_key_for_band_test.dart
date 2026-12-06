@@ -187,7 +187,7 @@ void main() {
     await tester.pumpAndSettle();
     // The band's key and the song's own are named (#1594).
     expect(find.text('Band'), findsOneWidget);
-    expect(find.text('−2 · Original'), findsOneWidget);
+    expect(find.text('Original'), findsOneWidget);
     await tester.tap(entry);
     await tester.pumpAndSettle();
     expect(find.text("E as the band's key?"), findsOneWidget);
@@ -241,9 +241,14 @@ void main() {
     await tester.tap(find.byType(KeyPicker).first);
     await tester.pumpAndSettle();
     expect(says('D', 'Band'), findsOneWidget);
-    expect(says('C', '−2 · Original'), findsOneWidget);
+    expect(says('C', '−2'), findsOneWidget);
+    expect(says('C', 'Original'), findsOneWidget);
+    // The two names start at the same place.
+    expect(
+      tester.getTopLeft(find.text('Band')).dx,
+      tester.getTopLeft(find.text('Original')).dx,
+    );
     expect(says('E', '+2'), findsOneWidget);
-    expect(find.text('Original'), findsNothing);
     await tester.tapAt(const Offset(5, 5));
     await tester.pumpAndSettle();
 
