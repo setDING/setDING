@@ -32,6 +32,9 @@ eigener Benutzer ohne Root-Rechte. Deine Daten liegen in einem Volume.
        environment:
          # Required: encrypts stored invitation links (openssl rand -base64 32).
          SETDING_INVITE_KEY: "replace-with-a-long-random-secret"
+         # Encrypts the stored server settings (SMTP password): exactly 32
+         # characters (openssl rand -hex 16).
+         SETDING_SETTINGS_KEY: "replace-me-exactly-32-characters"
          # invite_only (default) or open.
          SETDING_REGISTRATION: invite_only
          # Header your reverse proxy passes the client IP in (CF-Connecting-IP
@@ -70,6 +73,7 @@ Dasselbe mit `docker run`:
 docker run -d --name setding --restart unless-stopped \
   -p 127.0.0.1:8090:8090 \
   -e SETDING_INVITE_KEY="replace-with-a-long-random-secret" \
+  -e SETDING_SETTINGS_KEY="replace-me-exactly-32-characters" \
   -e SETDING_TRUSTED_PROXY_HEADER=X-Forwarded-For \
   -e TZ=Europe/Zurich \
   -v setding-data:/setding/pb_data \
@@ -78,12 +82,17 @@ docker run -d --name setding --restart unless-stopped \
 
 ## Befehle im Container
 
-Die Verwaltungsbefehle laufen im Container mit `docker compose exec`:
+Die Verwaltungsbefehle laufen im Container mit `docker compose exec`. Jeder Befehl
+endet mit `--encryptionEnv=SETDING_SETTINGS_KEY`, damit er die verschlüsselten
+Einstellungen lesen kann:
 
 ```bash
-docker compose exec setding /setding/pocketbase superuser upsert admin@example.org 'ein-langes-passwort'
-docker compose exec setding /setding/pocketbase founder-invite "Musikschule Beispiel"
-docker compose exec setding /setding/pocketbase healthcheck
+docker compose exec setding /setding/pocketbase superuser upsert admin@example.org 'ein-langes-passwort' \
+  --encryptionEnv=SETDING_SETTINGS_KEY
+docker compose exec setding /setding/pocketbase founder-invite "Musikschule Beispiel" \
+  --encryptionEnv=SETDING_SETTINGS_KEY
+docker compose exec setding /setding/pocketbase healthcheck \
+  --encryptionEnv=SETDING_SETTINGS_KEY
 ```
 
 ## Aktualisieren

@@ -60,6 +60,114 @@ void main() {
     });
   });
 
+  // Issue #1621: PocketBase's settings hold the SMTP password; they are
+  // encrypted with SETDING_SETTINGS_KEY (`--encryptionEnv`).
+  group('encrypted settings', () {
+    const key = '0123456789abcdef0123456789abcdef';
+
+    Future<String> stored(PocketBase pb) async {
+      final r = await Process.run('sqlite3', [
+        '${pb.dataDir}/data.db',
+        "SELECT value FROM _params WHERE id = 'settings'",
+      ]);
+      expect(r.exitCode, 0, reason: '${r.stderr}');
+      return (r.stdout as String).trim();
+    }
+
+    Future<void> setSmtpPassword(PocketBase pb) async {
+      (await pb.superuser.send(
+        'PATCH',
+        '/api/settings',
+        body: {
+          'smtp': {'host': 'mail.example.org', 'password': 'smtp-secret-1621'},
+        },
+      )).expectStatus(200);
+    }
+
+    test('stay in plain text without the key, as before', () async {
+      final pb = await PocketBase.start();
+      addTearDown(pb.stop);
+      await setSmtpPassword(pb);
+      expect(await stored(pb), contains('smtp-secret-1621'));
+    });
+
+    test(
+      'an existing installation is encrypted at the first start with the key',
+      () async {
+        var pb = await PocketBase.start();
+        await setSmtpPassword(pb);
+        expect(await stored(pb), startsWith('{'));
+
+        pb = await pb.restart(environment: {'SETDING_SETTINGS_KEY': key});
+        addTearDown(() => pb.stop());
+        final value = await stored(pb);
+        expect(value, isNot(startsWith('{')));
+        expect(value, isNot(contains('smtp-secret-1621')));
+        expect(value, isNot(contains('mail.example.org')));
+        // The settings are the same.
+        final settings = await pb.superuser.send('GET', '/api/settings');
+        settings.expectStatus(200);
+        expect(settings.field('smtp.host'), 'mail.example.org');
+
+        // Changes stay encrypted, and the next start reads them.
+        (await pb.superuser.send(
+          'PATCH',
+          '/api/settings',
+          body: {
+            'meta': {'appName': 'Encrypted'},
+          },
+        )).expectStatus(200);
+        expect(await stored(pb), isNot(contains('Encrypted')));
+        pb = await pb.restart();
+        expect(
+          (await pb.superuser.send(
+            'GET',
+            '/api/settings',
+          )).field('meta.appName'),
+          'Encrypted',
+        );
+      },
+    );
+
+    test('console commands need the key of encrypted settings', () async {
+      final pb = await PocketBase.start(
+        environment: {'SETDING_SETTINGS_KEY': key},
+      );
+      addTearDown(pb.stop);
+      await setSmtpPassword(pb);
+      final withKey = await pb.command(
+        ['founder-invite', 'Music school'],
+        environment: {'SETDING_SETTINGS_KEY': key},
+      );
+      expect(withKey.exitCode, 0, reason: '${withKey.stderr}');
+      final without = await pb.command(
+        ['founder-invite', 'Music school'],
+        environment: {'SETDING_SETTINGS_KEY': ''},
+      );
+      expect(without.exitCode, isNot(0));
+      expect(
+        '${without.stdout}${without.stderr}',
+        contains('missing encryption key "SETDING_SETTINGS_KEY"'),
+      );
+    });
+
+    test('a key of the wrong length is refused with its reason', () async {
+      final pb = await PocketBase.start();
+      addTearDown(pb.stop);
+      final r = await pb.command(
+        ['founder-invite', 'Music school'],
+        environment: {'SETDING_SETTINGS_KEY': 'too-short'},
+      );
+      expect(r.exitCode, isNot(0));
+      expect(
+        '${r.stdout}${r.stderr}',
+        contains(
+          'SETDING_SETTINGS_KEY must have exactly 32 characters (it has 9)',
+        ),
+      );
+    });
+  });
+
   group('healthcheck command', () {
     test('exits with 0 while the server answers', () async {
       final pb = await PocketBase.start();

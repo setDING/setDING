@@ -10,12 +10,15 @@ import serverSetting from '../../../../../../docs/screenshots/self_hosted_server
 
 The commands below are written for Docker. Without Docker, use the command `setding`
 from [Without Docker](/en/self-hosting/native/#admin-commands) instead of
-`docker compose exec setding /setding/pocketbase`.
+`docker compose exec setding /setding/pocketbase` and leave out
+`--encryptionEnv=SETDING_SETTINGS_KEY`; with Docker every command needs that
+addition, so it can read the encrypted settings.
 
 ## Create the administrator
 
 ```bash
-docker compose exec setding /setding/pocketbase superuser upsert admin@example.org 'a-long-password'
+docker compose exec setding /setding/pocketbase superuser upsert admin@example.org 'a-long-password' \
+  --encryptionEnv=SETDING_SETTINGS_KEY
 ```
 
 Sign in with it at `https://setding.example.org/_/` and turn on two-factor sign-in
@@ -38,6 +41,7 @@ Docker, otherwise `/etc/setding/setding.env`). Restart the server after a change
 
 | Variable | Meaning |
 |---|---|
+| `SETDING_SETTINGS_KEY` | Encrypts the server settings stored in the database (the SMTP password among them), so they are not readable in the backups. **Exactly 32 characters**; create it with `openssl rand -hex 16`. It is not in the backups: without it the server does not start on encrypted settings, so keep it safe. Without the variable the settings stay unencrypted. |
 | `SETDING_INVITE_KEY` | **Required.** Encrypts stored invitation links so they can be shown again. Create it with `openssl rand -base64 32`; it is not in the backups, so keep it safe. |
 | `SETDING_REGISTRATION` | `invite_only` (default): accounts only with an invitation, new organizations only with a founder invitation. `open`: anyone may sign up and found organizations. |
 | `SETDING_EMAIL_VERIFICATION` | `off` (default) or `required`: new accounts confirm their email address. Needs SMTP. |
@@ -76,7 +80,8 @@ On a server with `invite_only`, a **founder invitation** founds the first
 organization:
 
 ```bash
-docker compose exec setding /setding/pocketbase founder-invite "Example Music School"
+docker compose exec setding /setding/pocketbase founder-invite "Example Music School" \
+  --encryptionEnv=SETDING_SETTINGS_KEY
 ```
 
 The command prints a link (`url`), valid for 7 days and usable once. Whoever opens it
@@ -107,8 +112,10 @@ cannot reach the server and shows **No connection to the server**. You can chang
 
 The server puts the automatic backups as ZIP files into `pb_data/backups/`: the
 database and all PDFs. They are on the same machine as the data, so copy them to
-another place regularly (another computer, a NAS, cloud storage). Keep the key
-`SETDING_INVITE_KEY` safe separately.
+another place regularly (another computer, a NAS, cloud storage). Keep the keys
+`SETDING_INVITE_KEY` and `SETDING_SETTINGS_KEY` safe separately: a backup with
+encrypted settings can only be restored on a server that has the same
+`SETDING_SETTINGS_KEY`.
 
 In the admin UI under **Settings → Backups** you can also create and download a
 backup by hand.

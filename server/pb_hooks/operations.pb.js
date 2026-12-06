@@ -1,6 +1,6 @@
 /// <reference path="../pb_data/types.d.ts" />
 
-// Configuration check, automatic backups, log retention, the trusted proxy
+// Configuration check, encrypted settings (#1621), automatic backups, log retention, the trusted proxy
 // header and the health check for running the server without an installer
 // (ADR-0063); the logic is in lib/operations.js.
 
@@ -8,9 +8,11 @@
 // founder-invite, healthcheck) keep working without it.
 onBootstrap((e) => {
   const ops = require(`${__hooks}/lib/operations.js`);
+  ops.checkSettingsKey(e.app.encryptionEnv(), ops.serving());
   if (ops.serving()) ops.checkConfiguration();
   e.next();
   if (ops.serving()) {
+    ops.encryptStoredSettings(e.app);
     ops.applyBackupSettings(e.app);
     ops.applyLogSettings(e.app);
     ops.applyTrustedProxySettings(e.app);

@@ -318,6 +318,14 @@ web client excepted).
   `NSLocalNetworkUsageDescription` (#1172), and the self-hosting page says to
   allow the alert. No Bonjour or multicast, so no `NSBonjourServices` and no
   multicast entitlement.
+- 2026-12-06: Security review (#1621, owner decision: on everywhere). The server
+  is started with `--encryptionEnv=SETDING_SETTINGS_KEY` (systemd example,
+  Docker image, admin commands): with the variable set (32 characters),
+  PocketBase's stored settings, the SMTP password among them, are encrypted in
+  `data.db` and in the backups; settings stored before are encrypted at the
+  first start with the key. The key is optional (without it nothing changes)
+  and, like `SETDING_INVITE_KEY`, not generated into `pb_data`. A lost key
+  means the server does not start on encrypted settings until they are reset.
 
 ## Open points
 

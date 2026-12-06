@@ -78,6 +78,60 @@ function orgStorageLimitBytes() {
   return Number(raw) * MB;
 }
 
+/// The environment variable with the key that encrypts PocketBase's stored
+/// settings (the SMTP password among them, issue #1621). The server is
+/// started with `--encryptionEnv=SETDING_SETTINGS_KEY`; without the variable
+/// the settings stay as they are, in plain text.
+const SETTINGS_KEY = "SETDING_SETTINGS_KEY";
+
+/// What is wrong with the settings key, or "": PocketBase takes a key of
+/// exactly 32 characters and would otherwise fail later, when it saves the
+/// settings, with a message that names neither the variable nor the length.
+/// [encryptionEnv] is the name given with `--encryptionEnv`. A key without
+/// that flag is a problem only for the server ([serving]): it would run
+/// with settings in plain text although the operator set a key.
+function settingsKeyProblem(encryptionEnv, serving) {
+  const name = (encryptionEnv || "").trim();
+  const ours = ($os.getenv(SETTINGS_KEY) || "").trim();
+  if (name === "") {
+    return ours === "" || !serving
+      ? ""
+      : `${SETTINGS_KEY} is set, but the server was started without ` +
+        `--encryptionEnv=${SETTINGS_KEY}.`;
+  }
+  const key = $os.getenv(name) || "";
+  if (key !== "" && key.length !== 32) {
+    return `${name} must have exactly 32 characters (it has ${key.length}); ` +
+      "create one with: openssl rand -hex 16";
+  }
+  return "";
+}
+
+/// Encrypts settings that are still stored in plain text (an installation
+/// from before the key, issue #1621): PocketBase reads them either way but
+/// encrypts only when it saves them. Returns whether it did.
+function encryptStoredSettings(app) {
+  const name = (app.encryptionEnv() || "").trim();
+  if (name === "" || ($os.getenv(name) || "") === "") return false;
+  const row = new DynamicModel({ value: "" });
+  try {
+    app.db().newQuery("SELECT value FROM _params WHERE id = 'settings'").one(row);
+  } catch (_) {
+    return false;
+  }
+  if (!String(row.value).trim().startsWith("{")) return false;
+  app.save(app.settings());
+  app.logger().info("Stored settings are encrypted now", "key", name);
+  return true;
+}
+
+/// Throws when the settings key cannot be used (all commands: PocketBase
+/// loads the settings for every one of them).
+function checkSettingsKey(encryptionEnv, serving) {
+  const problem = settingsKeyProblem(encryptionEnv, serving);
+  if (problem) throw new Error(`setDING cannot start: ${problem}`);
+}
+
 /// Refuses to serve without the required configuration, with a message that
 /// names what is missing or invalid, and logs the effective storage limit.
 function checkConfiguration() {
@@ -207,6 +261,9 @@ module.exports = {
   backupConfig,
   orgStorageLimitBytes,
   checkConfiguration,
+  settingsKeyProblem,
+  checkSettingsKey,
+  encryptStoredSettings,
   applyBackupSettings,
   logDays,
   applyLogSettings,
