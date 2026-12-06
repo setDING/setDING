@@ -16,7 +16,6 @@ import 'package:setding/ui/live/page_turner.dart';
 import 'package:setding/ui/settings_screen.dart';
 import 'package:setding/support/support_link.dart';
 import 'package:setding/sync/auth_providers.dart';
-import 'package:setding/sync/server_invites.dart';
 import 'package:setding/sync/sync_backend.dart';
 import 'package:setding/sync/update_check.dart';
 import 'package:setding/update/app_menu_entry.dart';

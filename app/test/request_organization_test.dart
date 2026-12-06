@@ -2,7 +2,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:setding/l10n/generated/app_localizations_en.dart';
-import 'package:setding/sync/server_invites.dart';
 import 'package:setding/sync/sync_backend.dart';
 import 'package:setding/ui/account/sign_in_screen.dart';
 import 'package:setding/ui/bands/bands_settings.dart';
