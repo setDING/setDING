@@ -37,6 +37,7 @@
   "attachmentsTooltip": "Ha allegati (PDF, immagini)",
   "keyOriginal": "Originale",
   "keyOfBand": "Band",
+  "keyOfSet": "Set",
   "capo": "Capotasto",
   "capoValue": "Capotasto {fret}",
   "capoLabel": "Capotasto: {fret}",
@@ -123,6 +124,15 @@
   "keyPickerSet": "Tonalità in questo set – per tutta la band",
   "keyPickerBand": "Tonalità della band – per tutti i suoi set",
   "keyPickerPreview": "Tonalità dell’anteprima – solo da vedere, il brano resta invariato",
+  "keyPickerTemporary": "La mia tonalità per ora – solo su questo dispositivo, finché esci dalla modalità live",
+  "liveKeyTemporary": "temporanea (set: {key})",
+  "@liveKeyTemporary": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
   "keyUseForBand": "Usa come tonalità della band",
   "keyUseForBandTitle": "{key} come tonalità della band?",
   "@keyUseForBandTitle": {

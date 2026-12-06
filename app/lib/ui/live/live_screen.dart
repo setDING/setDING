@@ -472,12 +472,24 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     );
   }
 
-  /// Changes the key of the current set item. It is stored on the set item,
-  /// so the song itself stays unchanged.
+  /// Changes the key of the current set item. For those who may edit the
+  /// set it is stored on the set item, for the whole band (the song itself
+  /// stays unchanged). For everyone else it is a key for now (#1602): on
+  /// this device only, until live mode is left; nothing is stored, so
+  /// nothing reaches the server, which would refuse it.
   Future<void> _setKey(int transpose) async {
     final item = _items[_index];
     final id = item.setItemId;
     if (id == null) return;
+    if (!ref.read(currentBandProvider).canManageSets) {
+      setState(() {
+        _items[_index] = item.withTemporaryKey(
+          transpose == item.setTranspose ? null : transpose,
+        );
+        _pageWidgets.remove(_index);
+      });
+      return;
+    }
     setState(() {
       _items[_index] = item.withSetTranspose(transpose);
       _pageWidgets.remove(_index);
@@ -828,6 +840,11 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                                   : _adjust,
                               onFit: _fitToPage,
                               onSetKey: _setKey,
+                              canEditSet: ref.watch(
+                                currentBandProvider.select(
+                                  (b) => b.canManageSets,
+                                ),
+                              ),
                               // Leaders and set planners (ADR-0023).
                               onUseKeyForBand:
                                   ref.watch(

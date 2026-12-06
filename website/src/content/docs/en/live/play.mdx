@@ -21,6 +21,8 @@ import wakeLock from '../../../../../../docs/screenshots/live_wake_lock.png';
 import wakeLockIcon from '../../../../../../docs/screenshots/live_wake_lock_icon.png';
 import liveClock from '../../../../../../docs/screenshots/live_clock.png';
 import scopeLiveKey from '../../../../../../docs/screenshots/scope_live_key.png';
+import temporaryKey from '../../../../../../docs/screenshots/live_temporary_key.png';
+import temporaryKeyMenu from '../../../../../../docs/screenshots/live_temporary_key_menu.png';
 import liveBattery from '../../../../../../docs/screenshots/live_battery.png';
 import sequenceHeader from '../../../../../../docs/screenshots/drums.png';
 
@@ -109,6 +111,25 @@ Tap the middle of the screen to show or hide the control bar:
   something.
 
 <Image src={scopeLiveKey} alt="The control bar of live mode in a set: the key carries a small badge with the set symbol in its corner" />
+
+### Changing the key of a set for now
+
+The key of a set is set by the leaders and set planners. Everyone else can still
+change it at once in live mode, for example when the band tries another key in the
+middle of a rehearsal: the key choice then sets a **temporary key** (**My key for
+now – on this device only, until you leave live mode**).
+
+- It applies on your device only. The set does not change and nothing is synced.
+- Next to the key at the top it says **temporary** and names the key of the set,
+  and the button carries the badge of the person instead of the set's.
+- The next time you start live mode you play in the key of the set again.
+
+<Image src={temporaryKey} alt="Live mode of a member: next to the key G it says temporary (set: A), the key button carries the badge of the person" />
+
+The list names the key of the set **Set**; a tap on it takes you back. When the new
+key is to apply to everyone, a leader or set planner sets it in the set.
+
+<Image src={temporaryKeyMenu} alt="The key choice of a member in live mode: the key of the set is named Set, the original key Original" />
 
 On a tablet in landscape each control has a short label below it (**Exit**,
 **Set**, **Draw**, **Key**, **Font**, …) and the chord view shows **Chords**,

@@ -68,6 +68,7 @@
   "attachmentsTooltip": "Hat Anhänge (PDFs, Bilder)",
   "keyOriginal": "Original",
   "keyOfBand": "Band",
+  "keyOfSet": "Set",
   "capo": "Kapo",
   "capoValue": "Kapo {fret}",
   "@capoValue": {
@@ -296,6 +297,15 @@
   "keyPickerSet": "Tonart in diesem Set – für die ganze Band",
   "keyPickerBand": "Tonart der Band – für alle ihre Sets",
   "keyPickerPreview": "Tonart der Vorschau – nur zum Anschauen, der Song bleibt unverändert",
+  "keyPickerTemporary": "Meine Tonart für jetzt – nur auf diesem Gerät, bis du den Live-Modus verlässt",
+  "liveKeyTemporary": "temporär (Set: {key})",
+  "@liveKeyTemporary": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
   "keyUseForBand": "Als Tonart der Band übernehmen",
   "keyUseForBandTitle": "{key} als Tonart der Band?",
   "@keyUseForBandTitle": {

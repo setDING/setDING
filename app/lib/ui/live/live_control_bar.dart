@@ -65,8 +65,13 @@ class LiveMidiProgramLabel extends ConsumerWidget {
 }
 
 /// [picker] with the badge of the set where it changes the set's key.
-Widget _markedForSet(bool inSet, Widget picker) => inSet
-    ? ScopeBadge(scope: SettingScope.set, inset: -5, child: picker)
+Widget _markedForSet(bool inSet, bool canEditSet, Widget picker) => inSet
+    ? ScopeBadge(
+        // A key for now is the user's own (#1602).
+        scope: canEditSet ? SettingScope.set : SettingScope.personal,
+        inset: -5,
+        child: picker,
+      )
     : picker;
 
 /// Minimum width for the chord view toggle in the same row as the controls.
@@ -89,6 +94,7 @@ class LiveControlBar extends ConsumerWidget {
     this.onAdjustClick,
     required this.onFit,
     required this.onSetKey,
+    this.canEditSet = true,
     this.onUseKeyForBand,
     this.onDraw,
     this.onReport,
@@ -109,6 +115,10 @@ class LiveControlBar extends ConsumerWidget {
   final Future<void> Function(SongOverlay Function(SongOverlay))? onAdjustClick;
   final VoidCallback onFit;
   final ValueChanged<int> onSetKey;
+
+  /// Whether the user may edit the set (ADR-0023). Otherwise the key of a
+  /// set item is a key for now, on this device only (#1602), and marked so.
+  final bool canEditSet;
 
   /// Makes the key of the set item the band's key (#1592), with its label;
   /// null for those who may not change the band's key.
@@ -434,12 +444,20 @@ class LiveControlBar extends ConsumerWidget {
           // something for the whole band (#1581).
           _markedForSet(
             inSet,
+            canEditSet,
             KeyPicker(
               baseKey: originalKey,
-              transpose: inSet ? item.setTranspose : overlay?.transpose ?? 0,
+              transpose: inSet
+                  ? item.playedSetTranspose
+                  : overlay?.transpose ?? 0,
               notation: notation,
-              tooltip: inSet ? l10n.keyPickerSet : l10n.keyPickerPersonal,
+              tooltip: !inSet
+                  ? l10n.keyPickerPersonal
+                  : canEditSet
+                  ? l10n.keyPickerSet
+                  : l10n.keyPickerTemporary,
               songOffset: inSet ? -item.bandTranspose : null,
+              setOffset: inSet && !canEditSet ? item.setTranspose : null,
               onChanged: (value) => inSet
                   ? onSetKey(value)
                   : adjust((o) => o.copyWith(transpose: value)),

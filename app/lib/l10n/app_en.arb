@@ -43,6 +43,7 @@
   "attachmentsTooltip": "Has attachments (PDFs, images)",
   "keyOriginal": "Original",
   "keyOfBand": "Band",
+  "keyOfSet": "Set",
   "capo": "Capo",
   "capoValue": "Capo {fret}",
   "capoLabel": "Capo: {fret}",
@@ -214,6 +215,15 @@
   "keyPickerSet": "Key in this set – for the whole band",
   "keyPickerBand": "Key of the band – for all its sets",
   "keyPickerPreview": "Key of the preview – just to look, the song stays unchanged",
+  "keyPickerTemporary": "My key for now – on this device only, until you leave live mode",
+  "liveKeyTemporary": "temporary (set: {key})",
+  "@liveKeyTemporary": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
   "keyUseForBand": "Use as the band's key",
   "keyUseForBandTitle": "{key} as the band's key?",
   "@keyUseForBandTitle": {

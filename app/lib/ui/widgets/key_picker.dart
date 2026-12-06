@@ -55,6 +55,7 @@ class KeyPicker extends StatelessWidget {
     this.hint,
     this.onUseForBand,
     this.songOffset,
+    this.setOffset,
   });
 
   final cp.Key? baseKey;
@@ -84,6 +85,11 @@ class KeyPicker extends StatelessWidget {
   /// then named as such and the song's own key as the original. Null where
   /// [baseKey] is the song's key.
   final int? songOffset;
+
+  /// Set where the choice is a key for now in place of a set's (#1602):
+  /// the set's transposition from [baseKey], whose entry is named as the
+  /// set's key, so one tap leads back to it. Needs [songOffset].
+  final int? setOffset;
 
   /// Menu value of [onUseForBand], outside the semitones.
   static const _useForBand = 100;
@@ -120,6 +126,9 @@ class KeyPicker extends StatelessWidget {
         ];
       }
       final names = [
+        if (setOffset case final set?
+            when o.semitones == normalizeSemitones(set))
+          l10n.keyOfSet,
         if (o.isOriginal) l10n.keyOfBand,
         if (o.semitones == original) l10n.keyOriginal,
       ];
