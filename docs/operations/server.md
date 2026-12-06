@@ -233,6 +233,14 @@ SETDING_REGISTRATION=invite_only
 # they can sign in. Needs SMTP (section 4); without it the server logs an
 # error at start and keeps it off.
 SETDING_EMAIL_VERIFICATION=off
+# Optional: the mail address people ask for a new organization on an
+# invite-only server (ADR-0079). The app then offers "Request an
+# organization", which opens a prepared mail to this address. It is public:
+# anybody who reaches the server reads it in the config route, so use an
+# address made for this purpose (an alias), not a personal one. Not set: no
+# request in the app. Ignored on an open server and when it is not a plain
+# mail address (the server logs an error at start).
+SETDING_OPERATOR_CONTACT=organizations@example.org
 ```
 
 Then `sudo systemctl restart setding`. Check the effective settings with

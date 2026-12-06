@@ -14,12 +14,22 @@ onBootstrap((e) => {
         "email verification stays off.",
     );
   }
+  const contact = reg.operatorContactSetting();
+  if (contact && !reg.isMailAddress(contact)) {
+    console.error(
+      "SETDING_OPERATOR_CONTACT is not a mail address; the app offers no request for an organization.",
+    );
+  }
 });
 
 // Settings the app needs before signing in or up.
 routerAdd("GET", "/api/setding/config", (e) => {
   const reg = require(`${__hooks}/lib/registration.js`);
+  const contact = reg.operatorContact();
   return e.json(200, {
+    // Whom to ask for a new organization on an invite-only server
+    // (ADR-0079); left out when the operator set none.
+    ...(contact ? { operatorContact: contact } : {}),
     registration: reg.mode(),
     emailVerification: reg.emailVerification(e.app),
     // Lowest app version this server accepts (ADR-0029).
