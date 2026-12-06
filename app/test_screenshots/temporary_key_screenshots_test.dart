@@ -1,7 +1,6 @@
 // Screenshot of a key for now in live mode, for those who may not edit the
 // set (#1602). See screenshot_support.dart.
 import 'package:setding/data/arrangement_repository.dart';
-import 'package:setding/data/database.dart';
 import 'package:setding/data/demo_song.dart';
 import 'package:setding/data/set_repository.dart';
 import 'package:setding/sync/sync_backend.dart';
