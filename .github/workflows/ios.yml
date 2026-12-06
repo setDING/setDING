@@ -9,7 +9,10 @@
 #   `xcrun simctl install booted Runner.app`;
 # - macOS: the release app, signed ad hoc, as a zip artifact.
 # It runs by hand (`gh workflow run ios.yml`, any branch) and every night on
-# main. macOS runners are free for public repositories. It is not a required
+# main. macOS runners are free for public repositories. The jobs run on the
+# image `xcode-27` (macOS 27, Xcode 27) instead of `macos-latest`: App Store
+# Connect takes only builds with the iOS 27 SDK from April 2027 (ITMS-90725,
+# #1576), and release.yml builds on the same image. It is not a required
 # check, and it publishes nothing: signed builds, TestFlight and notarisation
 # are open points of ADR-0072.
 name: iOS and macOS
@@ -49,7 +52,7 @@ jobs:
 
   ios:
     needs: version
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - name: Check out
@@ -96,7 +99,7 @@ jobs:
 
   macos:
     needs: version
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - name: Check out

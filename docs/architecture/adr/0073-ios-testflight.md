@@ -100,6 +100,10 @@ macOS runners (ADR-0072), without a Mac keychain kept by hand.
   - The API key has the role *Admin*.
   - The iOS version is `X.Y.Z` without the pre-release suffix (Apple
     refuses `1.3.0-beta.1`); the build number tells the builds apart.
+- 2026-12-06: The `ios` and `testflight` jobs run on GitHub's image
+  `xcode-27` (#1576, ADR-0072): the upload of build 65 brought the warning
+  ITMS-90725, from April 2027 App Store Connect takes only builds with the
+  iOS 27 SDK.
 
 ## Open points
 

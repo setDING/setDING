@@ -466,7 +466,7 @@ installation that updates replace.
 ## macOS
 
 The release contains `setding-X.Y.Z-macos.zip` with `setDING.app`, a universal
-build (arm64 and x86_64) of the `macos` job on `macos-latest` (ADR-0072). It is
+build (arm64 and x86_64) of the `macos` job on the image `xcode-27` (ADR-0072). It is
 signed ad hoc and not notarised, so Gatekeeper refuses the first start of the
 downloaded app until the user clicks *Open Anyway* in *System Settings → Privacy
 & Security* (handbook: installation). After that the app updates itself from
@@ -482,7 +482,7 @@ or the nightly build of `ios.yml` ([apple-builds.md](apple-builds.md)).
 ## iOS and TestFlight
 
 iOS reaches the testers through **TestFlight** (ADR-0073). The `ios` job of the
-Release workflow (`macos-latest`) archives the app without signing, then
+Release workflow (image `xcode-27`) archives the app without signing, then
 `xcodebuild -exportArchive` signs it with **automatic signing**: the App Store
 Connect API key lets Xcode create a cloud-managed distribution certificate and
 the App Store profile, so no certificate or profile is kept anywhere
@@ -502,8 +502,10 @@ The IPA is a workflow artifact (`ios`), not a GitHub Release asset. The build
 number is the Release workflow's run number, as on every platform; a
 pre-release and its final release share the version (`1.3.0`; Apple takes
 only `X.Y.Z`, so the workflow drops the suffix), the build number tells them
-apart. Apple warns that from April 2027 uploads need the iOS 27 SDK (Xcode
-27); `macos-latest` brings it once GitHub updates the image. After the upload, App Store Connect processes the
+apart. From April 2027 App Store Connect takes only uploads built with the
+iOS 27 SDK (ITMS-90725), so the Apple jobs run on GitHub's image `xcode-27`
+(Xcode 27) instead of `macos-latest`
+([apple-builds.md](apple-builds.md#runner-image)). After the upload, App Store Connect processes the
 build (a few minutes up to an hour) and mails the owner if something is wrong
 with it (for example a missing usage description, ITMS-90683).
 
