@@ -439,6 +439,7 @@ class LiveControlBar extends ConsumerWidget {
               transpose: inSet ? item.setTranspose : overlay?.transpose ?? 0,
               notation: notation,
               tooltip: inSet ? l10n.keyPickerSet : l10n.keyPickerPersonal,
+              songOffset: inSet ? -item.bandTranspose : null,
               onChanged: (value) => inSet
                   ? onSetKey(value)
                   : adjust((o) => o.copyWith(transpose: value)),

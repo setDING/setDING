@@ -138,6 +138,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get keyOriginal => 'Original';
 
   @override
+  String get keyOfBand => 'Banda';
+
+  @override
   String get capo => 'Cejilla';
 
   @override

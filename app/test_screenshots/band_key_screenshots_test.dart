@@ -50,6 +50,8 @@ void main() {
       await tester.pumpAndSettle();
       final entry = find.byKey(const Key('key-picker-use-for-band'));
       expect(entry, findsOneWidget);
+      // The band's key and the song's own key are named (#1594).
+      expect(find.text('Band'), findsOneWidget);
       await shot(tester, '${lang}_69_band_key_menu');
 
       // The app asks first and says how many other sets change.

@@ -42,6 +42,7 @@
   "deleteSongMessage": "\"{title}\" will be deleted and removed from all sets.",
   "attachmentsTooltip": "Has attachments (PDFs, images)",
   "keyOriginal": "Original",
+  "keyOfBand": "Band",
   "capo": "Capo",
   "capoValue": "Capo {fret}",
   "capoLabel": "Capo: {fret}",

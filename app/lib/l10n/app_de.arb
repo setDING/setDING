@@ -67,6 +67,7 @@
   },
   "attachmentsTooltip": "Hat Anhänge (PDFs, Bilder)",
   "keyOriginal": "Original",
+  "keyOfBand": "Band",
   "capo": "Kapo",
   "capoValue": "Kapo {fret}",
   "@capoValue": {

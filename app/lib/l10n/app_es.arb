@@ -36,6 +36,7 @@
   "deleteSongMessage": "\"{title}\" se eliminará y se quitará de todos los sets.",
   "attachmentsTooltip": "Tiene adjuntos (PDF, imágenes)",
   "keyOriginal": "Original",
+  "keyOfBand": "Banda",
   "capo": "Cejilla",
   "capoValue": "Cejilla {fret}",
   "capoLabel": "Cejilla: {fret}",
