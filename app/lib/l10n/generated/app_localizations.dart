@@ -3892,6 +3892,108 @@ abstract class AppLocalizations {
   /// **'Die Daten in diesem Browser werden gelöscht. Songs und Sets bleiben auf dem Server.'**
   String get accountSignOutMessageWeb;
 
+  /// No description provided for @accountSwitch.
+  ///
+  /// In de, this message translates to:
+  /// **'Konto wechseln'**
+  String get accountSwitch;
+
+  /// No description provided for @accountAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Konto hinzufügen'**
+  String get accountAdd;
+
+  /// No description provided for @accountAddHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Für eine weitere Person, die dieses Gerät benutzt.'**
+  String get accountAddHint;
+
+  /// No description provided for @accountManage.
+  ///
+  /// In de, this message translates to:
+  /// **'Konten verwalten'**
+  String get accountManage;
+
+  /// No description provided for @accountOthers.
+  ///
+  /// In de, this message translates to:
+  /// **'Weitere Konten auf diesem Gerät'**
+  String get accountOthers;
+
+  /// No description provided for @accountPendingMark.
+  ///
+  /// In de, this message translates to:
+  /// **'Änderungen noch nicht gesendet'**
+  String get accountPendingMark;
+
+  /// No description provided for @accountSwitched.
+  ///
+  /// In de, this message translates to:
+  /// **'Angemeldet als {name}'**
+  String accountSwitched(String name);
+
+  /// No description provided for @accountRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Vom Gerät entfernen'**
+  String get accountRemove;
+
+  /// No description provided for @accountRemoveTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} von diesem Gerät entfernen?'**
+  String accountRemoveTitle(String name);
+
+  /// No description provided for @accountRemoveMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Songs und Sets auf diesem Gerät bleiben erhalten. Das Konto bleibt auf dem Server bestehen; mit E-Mail und Passwort kann es wieder hinzugefügt werden.'**
+  String get accountRemoveMessage;
+
+  /// No description provided for @accountRemoveSendFirst.
+  ///
+  /// In de, this message translates to:
+  /// **'Änderungen zuerst senden'**
+  String get accountRemoveSendFirst;
+
+  /// No description provided for @accountRemoveSendFirstHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Konto hat Änderungen, die noch nicht auf dem Server sind.'**
+  String get accountRemoveSendFirstHint;
+
+  /// No description provided for @accountRemoveDeletePersonal.
+  ///
+  /// In de, this message translates to:
+  /// **'Auch die Anpassungen und Notizen dieser Person von diesem Gerät löschen'**
+  String get accountRemoveDeletePersonal;
+
+  /// No description provided for @accountRemoveNotSent.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Änderungen konnten nicht gesendet werden, das Konto wurde nicht entfernt.'**
+  String get accountRemoveNotSent;
+
+  /// No description provided for @accountRemoveRefused.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Server hat nicht alle Änderungen angenommen.'**
+  String get accountRemoveRefused;
+
+  /// No description provided for @accountRemoved.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} wurde von diesem Gerät entfernt.'**
+  String accountRemoved(String name);
+
+  /// No description provided for @accountAddNotice.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf diesem Gerät ist bereits {name} angemeldet. Das neue Konto kommt dazu: Alle, die dieses Gerät benutzen, können danach ohne Passwort zwischen den Konten wechseln.'**
+  String accountAddNotice(String name);
+
   /// No description provided for @accountEmail.
   ///
   /// In de, this message translates to:

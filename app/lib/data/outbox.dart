@@ -160,6 +160,16 @@ Future<void> markDirty(
 Expression<bool> outboxOf(SyncOutbox o, String userId) =>
     o.userId.isIn([userId, '']);
 
+/// Whether changes of [userId] are waiting to be pushed, kept up to date
+/// (ADR-0078): the mark of an account in the account list.
+Stream<bool> watchPendingChanges(AppDatabase db, String userId) =>
+    (db.select(db.syncOutbox)
+          ..where((o) => o.userId.equals(userId))
+          ..limit(1))
+        .watch()
+        .map((rows) => rows.isNotEmpty)
+        .distinct();
+
 /// Whether changes of [userId] are waiting to be pushed (ADR-0078); entries
 /// without an account do not count.
 Future<bool> hasPendingChanges(AppDatabase db, String userId) async =>

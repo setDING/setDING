@@ -2262,6 +2262,69 @@ class AppLocalizationsEn extends AppLocalizations {
       'The data in this browser is deleted. Songs and sets stay on the server.';
 
   @override
+  String get accountSwitch => 'Switch account';
+
+  @override
+  String get accountAdd => 'Add account';
+
+  @override
+  String get accountAddHint => 'For another person who uses this device.';
+
+  @override
+  String get accountManage => 'Manage accounts';
+
+  @override
+  String get accountOthers => 'Other accounts on this device';
+
+  @override
+  String get accountPendingMark => 'Changes not sent yet';
+
+  @override
+  String accountSwitched(String name) {
+    return 'Signed in as $name';
+  }
+
+  @override
+  String get accountRemove => 'Remove from this device';
+
+  @override
+  String accountRemoveTitle(String name) {
+    return 'Remove $name from this device?';
+  }
+
+  @override
+  String get accountRemoveMessage =>
+      'Songs and sets on this device are kept. The account stays on the server; it can be added again with e-mail and password.';
+
+  @override
+  String get accountRemoveSendFirst => 'Send changes first';
+
+  @override
+  String get accountRemoveSendFirstHint =>
+      'This account has changes that are not on the server yet.';
+
+  @override
+  String get accountRemoveDeletePersonal =>
+      'Also delete this person\'s adjustments and annotations from this device';
+
+  @override
+  String get accountRemoveNotSent =>
+      'The changes could not be sent, the account was not removed.';
+
+  @override
+  String get accountRemoveRefused => 'The server did not accept all changes.';
+
+  @override
+  String accountRemoved(String name) {
+    return '$name was removed from this device.';
+  }
+
+  @override
+  String accountAddNotice(String name) {
+    return '$name is already signed in on this device. The new account is added: everybody who uses this device can then switch between the accounts without a password.';
+  }
+
+  @override
   String get accountEmail => 'Email';
 
   @override

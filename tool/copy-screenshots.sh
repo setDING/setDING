@@ -110,6 +110,9 @@ map=(
   http_server_warning 35f_http_server_warning
   too_many_attempts 35g_too_many_attempts
   foreign_response 35h_foreign_response
+  account_switch 35i_account_switch
+  accounts 35j_accounts
+  remove_account 35k_remove_account
   delete_account 36_delete_account
   song_export 37_song_export
   song_export_pdf 37d_song_export_pdf

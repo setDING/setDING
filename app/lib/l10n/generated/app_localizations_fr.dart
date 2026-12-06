@@ -2281,6 +2281,71 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les données de ce navigateur sont supprimées. Les morceaux et sets restent sur le serveur.';
 
   @override
+  String get accountSwitch => 'Changer de compte';
+
+  @override
+  String get accountAdd => 'Ajouter un compte';
+
+  @override
+  String get accountAddHint =>
+      'Pour une autre personne qui utilise cet appareil.';
+
+  @override
+  String get accountManage => 'Gérer les comptes';
+
+  @override
+  String get accountOthers => 'Autres comptes sur cet appareil';
+
+  @override
+  String get accountPendingMark => 'Modifications pas encore envoyées';
+
+  @override
+  String accountSwitched(String name) {
+    return 'Connecté en tant que $name';
+  }
+
+  @override
+  String get accountRemove => 'Retirer de cet appareil';
+
+  @override
+  String accountRemoveTitle(String name) {
+    return 'Retirer $name de cet appareil ?';
+  }
+
+  @override
+  String get accountRemoveMessage =>
+      'Les chansons et les sets restent sur cet appareil. Le compte reste sur le serveur ; il peut être ajouté à nouveau avec l\'e-mail et le mot de passe.';
+
+  @override
+  String get accountRemoveSendFirst => 'Envoyer d\'abord les modifications';
+
+  @override
+  String get accountRemoveSendFirstHint =>
+      'Ce compte a des modifications qui ne sont pas encore sur le serveur.';
+
+  @override
+  String get accountRemoveDeletePersonal =>
+      'Supprimer aussi de cet appareil les ajustements et les notes de cette personne';
+
+  @override
+  String get accountRemoveNotSent =>
+      'Les modifications n\'ont pas pu être envoyées, le compte n\'a pas été retiré.';
+
+  @override
+  String get accountRemoveRefused =>
+      'Le serveur n\'a pas accepté toutes les modifications.';
+
+  @override
+  String accountRemoved(String name) {
+    return '$name a été retiré de cet appareil.';
+  }
+
+  @override
+  String accountAddNotice(String name) {
+    return '$name est déjà connecté sur cet appareil. Le nouveau compte s\'y ajoute : toutes les personnes qui utilisent cet appareil peuvent ensuite passer d\'un compte à l\'autre sans mot de passe.';
+  }
+
+  @override
   String get accountEmail => 'E-mail';
 
   @override

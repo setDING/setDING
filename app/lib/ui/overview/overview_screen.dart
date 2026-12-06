@@ -17,6 +17,7 @@ import '../../data/set_repository.dart';
 import '../../data/song_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../util/app_version.dart';
+import '../account/account_switcher.dart';
 import '../account/sync_refresh.dart';
 import '../bands/band_switcher.dart';
 import '../bands/no_band_hint.dart';
@@ -191,7 +192,7 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.navOverview),
-        actions: const [BandSwitcher()],
+        actions: const [AccountSwitcher(), BandSwitcher()],
       ),
       body: SyncRefresh(
         // The footer sits at the bottom of the screen while the cards leave

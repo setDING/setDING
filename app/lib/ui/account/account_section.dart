@@ -6,7 +6,12 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../platform/web_client.dart';
 import '../../settings/settings.dart';
 import '../../sync/auth_providers.dart';
+import '../../sync/sync_backend.dart' show AuthUser;
+import '../../sync/sync_controller.dart';
 import '../widgets/dialogs.dart';
+import '../widgets/section_header.dart';
+import 'account_switcher.dart';
+import 'remove_account_dialog.dart';
 import 'change_password_dialog.dart';
 import 'delete_account_dialog.dart';
 import 'person_name_form.dart';
@@ -22,6 +27,8 @@ class AccountSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final user = ref.watch(authProvider);
     final serverUrl = ref.watch(settingsProvider.select((s) => s.serverUrl));
+    final web = ref.watch(webClientProvider);
+    final others = ref.watch(rememberedAccountsProvider);
 
     return Column(
       children: [
@@ -43,22 +50,28 @@ class AccountSection extends ConsumerWidget {
             leading: const Icon(Icons.account_circle),
             title: Text(user.displayName),
             subtitle: user.displayName == user.email ? null : Text(user.email),
-            trailing: OutlinedButton(
-              key: const Key('account-sign-out'),
-              onPressed: () async {
-                final ok = await confirm(
-                  context,
-                  title: l10n.accountSignOutTitle,
-                  message: ref.read(webClientProvider)
-                      ? l10n.accountSignOutMessageWeb
-                      : l10n.accountSignOutMessage,
-                  action: l10n.accountSignOut,
-                  destructive: false,
-                );
-                if (ok) await ref.read(authProvider.notifier).signOut();
-              },
-              child: Text(l10n.accountSignOut),
-            ),
+            // The web client remembers one account and signs it out; a
+            // device removes the account from its list (ADR-0078).
+            trailing: web
+                ? OutlinedButton(
+                    key: const Key('account-sign-out'),
+                    onPressed: () async {
+                      final ok = await confirm(
+                        context,
+                        title: l10n.accountSignOutTitle,
+                        message: l10n.accountSignOutMessageWeb,
+                        action: l10n.accountSignOut,
+                        destructive: false,
+                      );
+                      if (ok) await ref.read(authProvider.notifier).signOut();
+                    },
+                    child: Text(l10n.accountSignOut),
+                  )
+                : OutlinedButton(
+                    key: const Key('account-sign-out'),
+                    onPressed: () => _remove(context, ref, user),
+                    child: Text(l10n.accountRemove),
+                  ),
           ),
         if (user != null) ...[
           ListTile(
@@ -93,6 +106,35 @@ class AccountSection extends ConsumerWidget {
             },
           ),
           const SyncTile(),
+          if (!web) ...[
+            SectionHeader(l10n.accountOthers),
+            for (final account in others)
+              ListTile(
+                key: Key('account-remembered-${account.id}'),
+                leading: const Icon(Icons.account_circle_outlined),
+                title: Text(account.displayName),
+                subtitle: AccountDetails(account: account),
+                onTap: () => switchToAccount(
+                  ScaffoldMessenger.of(context),
+                  l10n,
+                  ref.read(syncControllerProvider.notifier),
+                  account,
+                ),
+                trailing: IconButton(
+                  key: Key('account-remove-${account.id}'),
+                  tooltip: l10n.accountRemove,
+                  icon: const Icon(Icons.person_remove_outlined),
+                  onPressed: () => _remove(context, ref, account),
+                ),
+              ),
+            ListTile(
+              key: const Key('account-add'),
+              leading: const Icon(Icons.person_add_alt),
+              title: Text(l10n.accountAdd),
+              subtitle: Text(l10n.accountAddHint),
+              onTap: () => context.push<bool>(AppPaths.signIn),
+            ),
+          ],
         ],
         ListTile(
           leading: const Icon(Icons.dns_outlined),
@@ -104,6 +146,18 @@ class AccountSection extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  Future<void> _remove(
+    BuildContext context,
+    WidgetRef ref,
+    AuthUser account,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    if (await showRemoveAccountDialog(context, ref, account)) {
+      showMessageOn(messenger, l10n.accountRemoved(account.displayName));
+    }
   }
 
   Future<void> _editServer(
@@ -138,7 +192,6 @@ class AccountSection extends ConsumerWidget {
         )) {
       return;
     }
-    // A session belongs to one server.
     // A session belongs to one server: every remembered account goes too
     // (ADR-0078).
     await ref.read(authProvider.notifier).signOutAll();

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../l10n/generated/app_localizations.dart';
+import '../../platform/web_client.dart';
 import '../../sync/auth_providers.dart';
 import '../../sync/browser_session_store.dart';
 import '../../sync/sync_backend.dart';
@@ -125,6 +126,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     super.dispose();
   }
 
+  late final AuthUser? _signedInBefore = ref.read(authProvider);
+
   Future<void> _submit() async {
     if (_busy || !_form.currentState!.validate()) return;
     setState(() {
@@ -221,6 +224,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         (config?.openRegistration ?? false) || widget.invite != null;
     if (!canSignUp && _signUp) _signUp = false;
 
+    // Who was signed in when the screen opened; not the account that
+    // signs in here.
+    final signedIn = ref.watch(webClientProvider) ? null : _signedInBefore;
+
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: !widget.gate,
@@ -260,6 +267,15 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     const _WhatIsSetding(),
                     const SizedBox(height: 24),
                   ],
+                ],
+                // Somebody is signed in already: the new account joins the
+                // accounts of this device (ADR-0078).
+                if (!widget.gate && signedIn != null) ...[
+                  Text(
+                    l10n.accountAddNotice(signedIn.displayName),
+                    key: const Key('account-add-notice'),
+                  ),
+                  const SizedBox(height: 24),
                 ],
                 if (_signUp) ...[
                   PersonNameFields(controllers: _names),

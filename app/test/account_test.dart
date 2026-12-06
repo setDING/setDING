@@ -310,6 +310,7 @@ void main() {
 
     Future<void> openDialog(WidgetTester tester) async {
       await tester.ensureVisible(find.byKey(const Key('account-delete')));
+      await tester.pumpAndSettle();
       expect(
         find.descendant(
           of: find.byKey(const Key('danger-zone')),
@@ -396,16 +397,21 @@ void main() {
     });
   });
 
-  testWidgets('signs out after confirmation', (tester) async {
+  testWidgets('removes the account from the device after confirmation', (
+    tester,
+  ) async {
     final app = await pumpSettings(tester, user: _ann);
     expect(find.text('Ann'), findsOneWidget);
     await tester.tap(find.byKey(const Key('account-sign-out')));
     await tester.pumpAndSettle();
+    expect(find.text('Remove Ann from this device?'), findsOneWidget);
     expect(
-      find.text('Songs and sets on this device are kept.'),
+      find.textContaining('Songs and sets on this device are kept.'),
       findsOneWidget,
     );
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
+    await tester.tap(
+      find.widgetWithText(FilledButton, 'Remove from this device'),
+    );
     await tester.pumpAndSettle();
     expect(app.backend.user, isNull);
     expect(find.text('Not signed in'), findsOneWidget);

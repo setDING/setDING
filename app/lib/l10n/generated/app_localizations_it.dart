@@ -2275,6 +2275,71 @@ class AppLocalizationsIt extends AppLocalizations {
       'I dati in questo browser vengono eliminati. I brani e i set restano sul server.';
 
   @override
+  String get accountSwitch => 'Cambia account';
+
+  @override
+  String get accountAdd => 'Aggiungi account';
+
+  @override
+  String get accountAddHint =>
+      'Per un\'altra persona che usa questo dispositivo.';
+
+  @override
+  String get accountManage => 'Gestisci gli account';
+
+  @override
+  String get accountOthers => 'Altri account su questo dispositivo';
+
+  @override
+  String get accountPendingMark => 'Modifiche non ancora inviate';
+
+  @override
+  String accountSwitched(String name) {
+    return 'Accesso come $name';
+  }
+
+  @override
+  String get accountRemove => 'Rimuovi dal dispositivo';
+
+  @override
+  String accountRemoveTitle(String name) {
+    return 'Rimuovere $name da questo dispositivo?';
+  }
+
+  @override
+  String get accountRemoveMessage =>
+      'I brani e i set su questo dispositivo restano. L\'account resta sul server; può essere aggiunto di nuovo con e-mail e password.';
+
+  @override
+  String get accountRemoveSendFirst => 'Invia prima le modifiche';
+
+  @override
+  String get accountRemoveSendFirstHint =>
+      'Questo account ha modifiche che non sono ancora sul server.';
+
+  @override
+  String get accountRemoveDeletePersonal =>
+      'Elimina da questo dispositivo anche gli adattamenti e le note di questa persona';
+
+  @override
+  String get accountRemoveNotSent =>
+      'Non è stato possibile inviare le modifiche, l\'account non è stato rimosso.';
+
+  @override
+  String get accountRemoveRefused =>
+      'Il server non ha accettato tutte le modifiche.';
+
+  @override
+  String accountRemoved(String name) {
+    return '$name è stato rimosso da questo dispositivo.';
+  }
+
+  @override
+  String accountAddNotice(String name) {
+    return 'Su questo dispositivo è già connesso $name. Il nuovo account si aggiunge: tutte le persone che usano questo dispositivo possono poi passare da un account all\'altro senza password.';
+  }
+
+  @override
   String get accountEmail => 'E-mail';
 
   @override

@@ -2274,6 +2274,71 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Daten in diesem Browser werden gelöscht. Songs und Sets bleiben auf dem Server.';
 
   @override
+  String get accountSwitch => 'Konto wechseln';
+
+  @override
+  String get accountAdd => 'Konto hinzufügen';
+
+  @override
+  String get accountAddHint =>
+      'Für eine weitere Person, die dieses Gerät benutzt.';
+
+  @override
+  String get accountManage => 'Konten verwalten';
+
+  @override
+  String get accountOthers => 'Weitere Konten auf diesem Gerät';
+
+  @override
+  String get accountPendingMark => 'Änderungen noch nicht gesendet';
+
+  @override
+  String accountSwitched(String name) {
+    return 'Angemeldet als $name';
+  }
+
+  @override
+  String get accountRemove => 'Vom Gerät entfernen';
+
+  @override
+  String accountRemoveTitle(String name) {
+    return '$name von diesem Gerät entfernen?';
+  }
+
+  @override
+  String get accountRemoveMessage =>
+      'Songs und Sets auf diesem Gerät bleiben erhalten. Das Konto bleibt auf dem Server bestehen; mit E-Mail und Passwort kann es wieder hinzugefügt werden.';
+
+  @override
+  String get accountRemoveSendFirst => 'Änderungen zuerst senden';
+
+  @override
+  String get accountRemoveSendFirstHint =>
+      'Dieses Konto hat Änderungen, die noch nicht auf dem Server sind.';
+
+  @override
+  String get accountRemoveDeletePersonal =>
+      'Auch die Anpassungen und Notizen dieser Person von diesem Gerät löschen';
+
+  @override
+  String get accountRemoveNotSent =>
+      'Die Änderungen konnten nicht gesendet werden, das Konto wurde nicht entfernt.';
+
+  @override
+  String get accountRemoveRefused =>
+      'Der Server hat nicht alle Änderungen angenommen.';
+
+  @override
+  String accountRemoved(String name) {
+    return '$name wurde von diesem Gerät entfernt.';
+  }
+
+  @override
+  String accountAddNotice(String name) {
+    return 'Auf diesem Gerät ist bereits $name angemeldet. Das neue Konto kommt dazu: Alle, die dieses Gerät benutzen, können danach ohne Passwort zwischen den Konten wechseln.';
+  }
+
+  @override
   String get accountEmail => 'E-Mail';
 
   @override

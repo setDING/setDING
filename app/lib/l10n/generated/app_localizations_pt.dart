@@ -2274,6 +2274,70 @@ class AppLocalizationsPt extends AppLocalizations {
       'Os dados neste navegador são eliminados. As músicas e os sets ficam no servidor.';
 
   @override
+  String get accountSwitch => 'Mudar de conta';
+
+  @override
+  String get accountAdd => 'Adicionar conta';
+
+  @override
+  String get accountAddHint => 'Para outra pessoa que usa este dispositivo.';
+
+  @override
+  String get accountManage => 'Gerir contas';
+
+  @override
+  String get accountOthers => 'Outras contas neste dispositivo';
+
+  @override
+  String get accountPendingMark => 'Alterações ainda não enviadas';
+
+  @override
+  String accountSwitched(String name) {
+    return 'Sessão iniciada como $name';
+  }
+
+  @override
+  String get accountRemove => 'Remover do dispositivo';
+
+  @override
+  String accountRemoveTitle(String name) {
+    return 'Remover $name deste dispositivo?';
+  }
+
+  @override
+  String get accountRemoveMessage =>
+      'As músicas e os sets neste dispositivo mantêm-se. A conta continua no servidor; pode ser adicionada de novo com o e-mail e a palavra-passe.';
+
+  @override
+  String get accountRemoveSendFirst => 'Enviar primeiro as alterações';
+
+  @override
+  String get accountRemoveSendFirstHint =>
+      'Esta conta tem alterações que ainda não estão no servidor.';
+
+  @override
+  String get accountRemoveDeletePersonal =>
+      'Eliminar também deste dispositivo os ajustes e as notas desta pessoa';
+
+  @override
+  String get accountRemoveNotSent =>
+      'Não foi possível enviar as alterações, a conta não foi removida.';
+
+  @override
+  String get accountRemoveRefused =>
+      'O servidor não aceitou todas as alterações.';
+
+  @override
+  String accountRemoved(String name) {
+    return '$name foi removido deste dispositivo.';
+  }
+
+  @override
+  String accountAddNotice(String name) {
+    return '$name já tem sessão iniciada neste dispositivo. A nova conta é adicionada: todas as pessoas que usam este dispositivo podem depois mudar de conta sem palavra-passe.';
+  }
+
+  @override
   String get accountEmail => 'E-mail';
 
   @override
