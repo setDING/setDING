@@ -1028,6 +1028,7 @@ fields:
   purged bool
   created autodate onCreate=true
   updated autodate onCreate=true onUpdate=true
+  screenshot_bytes number onlyInt=true
 
 ## songs (base)
 

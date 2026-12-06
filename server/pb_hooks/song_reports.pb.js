@@ -7,8 +7,26 @@
 // and when. A screenshot is added once (also after the create, when it was
 // uploaded later from a device that reported offline) and never replaced.
 
+// The screenshot counts against the organization's storage limit
+// (ADR-0070, #1619): the check and the save run in one write transaction,
+// as for attachments (storage.pb.js).
 onRecordCreateRequest((e) => {
-  require(`${__hooks}/lib/storage.js`).dropOversizedScreenshot(e);
+  e.app.runInTransaction((txApp) => {
+    e.app = txApp;
+    require(`${__hooks}/lib/storage.js`).checkScreenshot(e);
+    e.next();
+  });
+}, "song_reports");
+
+onRecordUpdateRequest((e) => {
+  e.app.runInTransaction((txApp) => {
+    e.app = txApp;
+    require(`${__hooks}/lib/storage.js`).checkScreenshot(e);
+    e.next();
+  });
+}, "song_reports");
+
+onRecordCreateRequest((e) => {
   const sync = require(`${__hooks}/lib/sync.js`);
   const userId = sync.requestUserId(e);
   if (userId) e.record.set("author", userId);
@@ -25,7 +43,6 @@ onRecordCreateRequest((e) => {
 }, "song_reports");
 
 onRecordUpdateRequest((e) => {
-  require(`${__hooks}/lib/storage.js`).dropOversizedScreenshot(e);
   const original = e.record.original();
   const status = e.record.getString("status");
   if (status !== original.getString("status")) {

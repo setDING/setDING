@@ -3,24 +3,37 @@
 // Storage limit per organization (ADR-0070). PocketBase runs every hook
 // handler in its own context, so handlers load this module with require().
 
-/// The organization's attachments that are still on the disk (ADR-0070 §3),
-/// PDFs and images for `{image}` (#1227): live ones, deleted ones in the
-/// trash and those of deleted songs.
+/// The organization's files that are still on the disk (ADR-0070 §3):
+/// attachments, PDFs and images for `{image}` (#1227), and the screenshots
+/// of mistake reports (#1619); live ones, deleted ones in the trash and those
+/// of deleted songs.
 /// `used` is all of them, `live` those of songs in the library.
 function usage(app, orgId) {
-  const result = new DynamicModel({ used: 0, live: 0 });
-  app
-    .db()
-    .newQuery(
-      "SELECT COALESCE(SUM(a.size_bytes), 0) AS used, " +
-        "COALESCE(SUM(CASE WHEN a.deleted = FALSE AND COALESCE(s.deleted, FALSE) = FALSE " +
-        "THEN a.size_bytes ELSE 0 END), 0) AS live " +
-        "FROM attachments a LEFT JOIN songs s ON s.id = a.song " +
-        "WHERE a.organization = {:org} AND a.purged = FALSE AND a.file != ''",
-    )
-    .bind({ org: orgId })
-    .one(result);
-  return { used: Number(result.used), live: Number(result.live) };
+  const sum = (table, file, size) => {
+    const result = new DynamicModel({ used: 0, live: 0 });
+    app
+      .db()
+      .newQuery(
+        `SELECT COALESCE(SUM(a.${size}), 0) AS used, ` +
+          "COALESCE(SUM(CASE WHEN a.deleted = FALSE AND COALESCE(s.deleted, FALSE) = FALSE " +
+          `THEN a.${size} ELSE 0 END), 0) AS live ` +
+          `FROM ${table} a LEFT JOIN songs s ON s.id = a.song ` +
+          `WHERE a.organization = {:org} AND a.purged = FALSE AND a.${file} != ''`,
+      )
+      .bind({ org: orgId })
+      .one(result);
+    return { used: Number(result.used), live: Number(result.live) };
+  };
+  const attachments = sum("attachments", "file", "size_bytes");
+  // Not before the migration that adds their size (tests of older schemas).
+  const sized = app.findCollectionByNameOrId("song_reports").fields.getByName("screenshot_bytes");
+  const screenshots = sized
+    ? sum("song_reports", "screenshot", "screenshot_bytes")
+    : { used: 0, live: 0 };
+  return {
+    used: attachments.used + screenshots.used,
+    live: attachments.live + screenshots.live,
+  };
 }
 
 /// The files uploaded with the request for [field]; none when there are none.
@@ -118,15 +131,38 @@ function storage(e) {
   });
 }
 
-/// A report screenshot over the maximum size (300 KB, ADR-0070 §2) is left
-/// out instead of refusing the report: apps from before the limit scale
-/// screenshots to 1 MB only, and reporting must not fail on the size.
-function dropOversizedScreenshot(e) {
-  if (!(e.auth && e.auth.collection().name === "users")) return;
-  const maxSize = e.record.collection().fields.getByName("screenshot").maxSize;
+/// The screenshot of a mistake report (ADR-0070 §2, §3; #1619):
+/// `screenshot_bytes` is set from the uploaded file, whatever the client
+/// sent. For users, a screenshot is left out instead of refusing the report
+/// when it is over the maximum size (300 KB; apps from before the limit
+/// scale screenshots to 1 MB only) or does not fit into the organization's
+/// storage limit any more: reporting must not fail on the screenshot. Runs
+/// in the write transaction of the save (song_reports.pb.js).
+function checkScreenshot(e) {
+  const isUser = e.auth && e.auth.collection().name === "users";
+  const original = e.record.isNew() ? null : e.record.original();
+  const before = original ? original.getString("screenshot") : "";
+  const bytesBefore = original ? original.getInt("screenshot_bytes") : 0;
   const files = uploadedFiles(e, "screenshot");
-  if (maxSize <= 0 || !files.some((f) => Number(f.size) > maxSize)) return;
-  e.record.set("screenshot", e.record.isNew() ? "" : e.record.original().getString("screenshot"));
+  // No new file, or a replacement (refused by song_reports.pb.js).
+  if (files.length === 0 || before !== "") {
+    if (isUser || files.length > 0) e.record.set("screenshot_bytes", bytesBefore);
+    return;
+  }
+  let size = 0;
+  for (const file of files) size += Number(file.size);
+  e.record.set("screenshot_bytes", size);
+  if (!isUser) return;
+  const leaveOut = () => {
+    e.record.set("screenshot", "");
+    e.record.set("screenshot_bytes", 0);
+  };
+  const maxSize = e.record.collection().fields.getByName("screenshot").maxSize;
+  if (maxSize > 0 && files.some((f) => Number(f.size) > maxSize)) return leaveOut();
+  const limit = require(`${__hooks}/lib/operations.js`).orgStorageLimitBytes();
+  if (limit === null) return;
+  const { used } = usage(e.app, e.record.getString("organization"));
+  if (used + size > limit) leaveOut();
 }
 
-module.exports = { usage, checkUpload, mayUpload, storage, dropOversizedScreenshot };
+module.exports = { usage, checkUpload, mayUpload, storage, checkScreenshot };

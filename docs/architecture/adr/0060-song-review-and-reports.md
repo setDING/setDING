@@ -329,6 +329,11 @@ Older clients that import songs do not set *to review*.
 - 2026-11-28: A report screenshot is at most 300 KB (`maxSize` of `screenshot`, was 1 MB; screenshots already stored stay), ADR-0070 (#1226); the app scales a screenshot down before sending it. A larger screenshot (from an app before this change) is left out by the server instead of refusing the report, so reporting never fails on the size. Screenshots do not count against the storage limit of the organization.
 - 2026-11-28: A new report the server refuses for good stays on the reporter's device, marked "Only on this device" with the reason, and is not sent again until the reporter taps *Send again*; *Withdraw* removes it from the device (#1269, ADR-0004).
 - 2026-12-04: *Report a mistake …* and, below it, *Mistake reports* form a group of their own in the song's ⋮ menu, above *Delete* and set apart by a divider; the reports open from there instead of a button between the panel buttons of the title bar (owner decision, #1503). *Mistake reports* shows the number of open reports, and the ⋮ button a dot while there are any.
+- 2026-12-06: Limits against abuse (was an open point; #1619, ADR-0070): one
+  person has at most 200 open reports in an organization
+  (`SETDING_MAX_OPEN_REPORTS_PER_MEMBER`), and screenshots count against the
+  organization's storage limit; one that does not fit is left out and the report
+  is kept. The server's general rate limits stay as they are (ADR-0004).
 
 ## Open points
 
@@ -338,5 +343,3 @@ Older clients that import songs do not set *to review*.
   planned; the overview and the sync messages are the channel.
 - Change proposals by members (a suggested text with a diff) as a later
   extension.
-- Limits against abuse: a maximum number of open reports per person and song,
-  rate limits of the server (ADR-0004).

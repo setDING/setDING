@@ -91,6 +91,7 @@ function checkConfiguration() {
   const limit = orgStorageLimitBytes();
   const text = limit === null ? "off" : `${limit / MB} MB`;
   console.log(`Storage limit per organization: ${text}`);
+  require(`${__hooks}/lib/limits.js`).checkConfiguration();
 }
 
 /// Applies the backup schedule to PocketBase's own automatic backups

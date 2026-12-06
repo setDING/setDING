@@ -141,6 +141,7 @@ Enforced with PocketBase API rules; the client only mirrors them in the UI.
 - 2026-11-20: Band repertoire (**ADR-0046**, issue #661): `bands.stale_after_months` (number, 0–36, 0 = 6 months). The update rule also lets set planners in; `pb_hooks/bands.pb.js` refuses any other field in their request. Migration `1796400000_band_stale_after.js`.
 - 2026-11-20: Plays across the bands (**ADR-0046**, issue #662): custom route `GET /api/setding/plays/{organization}` (`pb_hooks/plays.pb.js`, `lib/plays.js`) sums up, per song and band, the past non-deleted sets of the organization's non-deleted bands (count, last date, last frozen key); only for active members of the organization, never set names or contents. No schema change.
 - 2026-12-05: Membership tombstones (**ADR-0052**, issue #1525): the unique indexes `idx_org_memberships_user_org` and `idx_memberships_user_band` cover memberships with a person only (`WHERE user != ''`), so an organization or band can hold the tombstones of several deleted accounts. Migration `1797800000_membership_tombstone_indexes.js`.
+- 2026-12-06: Limits outside the storage limit (**ADR-0070**, issue #1619): `song_reports.screenshot_bytes`, the size of the screenshot, set by the server from the uploaded file and counted against the organization's storage limit (migration `1798100000_screenshot_bytes.js` fills it in); `pb_hooks/limits.pb.js` refuses a user's new song, set, report or annotation over the limit of its collection (`record_limit_reached`).
 
 ## Open points
 

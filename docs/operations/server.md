@@ -416,12 +416,19 @@ the tunnel creates its own CNAME records.
   themselves) in `/var/lib/setding/pb_data/backups/`. An invalid value stops the
   start with a message.
 - **Disk size** (ADR-0070): each organization may keep at most
-  `SETDING_ORG_STORAGE_LIMIT_MB` of PDF attachments (default 25; `0` or `off` for no
-  limit; deleted PDFs count until purged; an invalid value stops the start, the
-  effective limit is logged at every start). PDFs are at most 1 MB, report
-  screenshots at most 300 KB. Size the disk for the worst case of
-  limit × organizations × (1 + `SETDING_BACKUP_KEEP`), plus the database and the
-  screenshots.
+  `SETDING_ORG_STORAGE_LIMIT_MB` of PDF attachments and report screenshots
+  (default 25; `0` or `off` for no limit; deleted PDFs count until purged; an
+  invalid value stops the start, the effective limit is logged at every start).
+  PDFs are at most 1 MB, report screenshots at most 300 KB. Size the disk for the
+  worst case of limit × organizations × (1 + `SETDING_BACKUP_KEEP`), plus the
+  database.
+- **Numbers of records** (ADR-0070, #1619): a user cannot create more than
+  10 000 songs per organization (`SETDING_MAX_SONGS_PER_ORGANIZATION`), 2 000 sets
+  per band (`SETDING_MAX_SETS_PER_BAND`), 200 open mistake reports
+  (`SETDING_MAX_OPEN_REPORTS_PER_MEMBER`) and 5 000 freehand annotations
+  (`SETDING_MAX_ANNOTATIONS_PER_MEMBER`) per person and organization; `0` or
+  `off` switches a limit off, an invalid value stops the start. They keep one
+  account from filling the disk with records; no band comes near them.
 - **Now and before updates:** `make server-backup` (and `install.sh` before every
   version change) runs `setding-backup-now`: SQLite's online backup of `data.db`
   (integrity checked) plus `storage/`, as a ZIP in the same format and folder, so
