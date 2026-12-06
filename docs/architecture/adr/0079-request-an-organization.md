@@ -42,7 +42,9 @@ by the operator.
 
 - A new operator setting in `pocketbase.env`, `SETDING_OPERATOR_CONTACT`
   (a mail address), is returned by the public route `GET /api/setding/config`.
-  Without it nothing changes.
+  Without it nothing changes. The address is readable by anybody who reaches
+  the server, so `docs/operations/server.md` recommends an address made for
+  this purpose (an alias), not a personal one.
 - With it, the app offers *Request an organization* where it offers *New
   organization* on an open server (settings, *Organization & bands*), and, for
   people without an account, next to *Join with an invitation* on the account
@@ -144,11 +146,14 @@ Used when the server can send mail (SMTP enabled) and the operator sets
 - 2026-12-06: Owner decision: **both stages are built**, stage 1 first. Stage 1
   alone was rejected: the operator would still run a command and write a mail
   for every request.
+- 2026-12-06: Owner decision: the operator's address
+  (`SETDING_OPERATOR_CONTACT`) **is public** in the config route, so people
+  without an account can ask in stage 1 too. Returning it only to signed-in
+  people was rejected for that reason. The same address receives the server's
+  notifications of stage 2, as drafted; operators should use an address made
+  for this purpose, since anybody who reaches the server can read it.
 
 ## Open points
 
-- Is one address (`SETDING_OPERATOR_CONTACT`) right for both the mail from the
-  device and the server's notification, and may it be public in the config
-  route? A stranger who reaches the server can read it.
 - Should the operator be able to change the organization's name when approving?
 - Does the production server have SMTP set up? Stage 2 depends on it.
