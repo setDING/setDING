@@ -399,6 +399,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get liveViewChordPro => 'Texto ChordPro';
 
   @override
+  String get pdfCropMargin => 'Recortar el margen blanco de los PDF';
+
+  @override
+  String get pdfCropMarginHint =>
+      'En modo en vivo, el contenido de las páginas llena la pantalla';
+
+  @override
   String get exportSong => 'Exportar';
 
   @override

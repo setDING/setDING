@@ -329,7 +329,7 @@ void main() {
   }
 
   testWidgets('keys turn a PDF song after tapping the PDF', (tester) async {
-    // Portrait: one page at a time in the PDF viewer.
+    // Portrait with the margin kept: one page at a time in the PDF viewer.
     useTabletSize(tester, landscape: false);
     usePdfCache();
     final app = await TestApp.create(prefs: {'language': 'en'});
@@ -337,6 +337,7 @@ void main() {
       '{title: First}',
       '{title: Second}\n[D]Two',
     ], pdfOnFirst: _pdfWith(1));
+    await keepPdfMargin(tester, app.songs, items[0].song!.id);
     await tester.pumpWidget(app.build(home: LiveScreen(items: items)));
     await settlePdf(tester);
     expect(find.byType(PdfViewer), findsOneWidget);

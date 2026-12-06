@@ -380,6 +380,8 @@ void main() {
       '{title: First}\n[C]One',
       '{title: Scanned}',
     ], pdfAt: 1);
+    // The viewer shows the PDF with its margin kept (#1578).
+    await keepPdfMargin(tester, app.songs, items[1].song!.id);
     await tester.pumpWidget(app.build(home: LiveScreen(items: items)));
     await settlePdf(tester);
 

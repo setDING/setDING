@@ -269,6 +269,8 @@
   },
   "liveView": "Im Live-Modus anzeigen",
   "liveViewChordPro": "ChordPro-Text",
+  "pdfCropMargin": "Weissen Rand der PDFs abschneiden",
+  "pdfCropMarginHint": "Im Live-Modus füllt der Inhalt der Seiten den Bildschirm",
   "exportSong": "Exportieren",
   "exported": "Exportiert",
   "fileSaved": "Gespeichert",

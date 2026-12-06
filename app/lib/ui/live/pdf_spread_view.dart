@@ -2,15 +2,27 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../widgets/loading_indicator.dart';
+import 'pdf_crop.dart';
 
-/// Position in a PDF shown as two pages side by side (ADR-0009).
+/// Position in a PDF shown as two pages side by side, or page by page
+/// (ADR-0009).
 ///
 /// Spreads are pages 1–2, 3–4, …; a last odd page is shown alone on the
-/// left. [next] and [previous] turn a whole spread and return false at the
-/// end or start, so live mode moves on to the next or previous song.
+/// left. Shown page by page, every page is a spread of its own. [next] and
+/// [previous] turn a whole spread and return false at the end or start, so
+/// live mode moves on to the next or previous song.
 class PdfSpreadController extends ChangeNotifier {
   int _first = 1;
   int _pageCount = 0;
+
+  /// Pages per spread: 2, or 1 when the pages are shown one by one.
+  int _perSpread = 2;
+
+  /// Number of spreads; 0 while no document is shown.
+  int get spreadCount => (_pageCount + _perSpread - 1) ~/ _perSpread;
+
+  /// The visible spread, 0-based.
+  int get spread => (_first - 1) ~/ _perSpread;
 
   /// First (left) page number of the visible spread, 1-based.
   int get firstPage => _first;
@@ -22,13 +34,14 @@ class PdfSpreadController extends ChangeNotifier {
 
   /// Called while the spread is built; listeners (the page hint of live
   /// mode) are told about a new page count after the frame.
-  void _attach(int pageCount) {
-    final changed = pageCount != _pageCount;
+  void _attach(int pageCount, {int perSpread = 2}) {
+    final changed = pageCount != _pageCount || perSpread != _perSpread;
     _pageCount = pageCount;
-    if (_first > pageCount) {
-      _first = pageCount.isOdd ? pageCount : pageCount - 1;
-    }
+    _perSpread = perSpread;
+    if (_first > pageCount) _first = pageCount;
     if (_first < 1) _first = 1;
+    // The spread that holds the page shown before (the device was turned).
+    _first -= (_first - 1) % perSpread;
     if (changed) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!_disposed) notifyListeners();
@@ -47,29 +60,39 @@ class PdfSpreadController extends ChangeNotifier {
   void _detach() => _pageCount = 0;
 
   bool next() {
-    if (!isReady || _first + 2 > _pageCount) return false;
-    _first += 2;
+    if (!isReady || _first + _perSpread > _pageCount) return false;
+    _first += _perSpread;
     notifyListeners();
     return true;
   }
 
   bool previous() {
     if (!isReady || _first <= 1) return false;
-    _first -= 2;
+    _first -= _perSpread;
     notifyListeners();
     return true;
   }
 }
 
-/// Shows two pages of a PDF side by side, fitted to the available space.
-/// Taps are left to the live screen, which turns the spreads.
+/// Shows two pages of a PDF side by side, or one page ([single]), fitted to
+/// the available space. Taps are left to the live screen, which turns the
+/// spreads.
 class PdfSpreadView extends StatefulWidget {
   const PdfSpreadView({
     super.key,
     required this.documentRef,
     required this.controller,
     this.pageOverlay,
+    this.single = false,
+    this.crop = false,
   });
+
+  /// One page at a time instead of two side by side (portrait).
+  final bool single;
+
+  /// Cuts off the white margin around the content ([pdfContentCrop], #1578):
+  /// the content is fitted to the space instead of the whole page.
+  final bool crop;
 
   final PdfDocumentRef documentRef;
   final PdfSpreadController controller;
@@ -129,61 +152,74 @@ class _PdfSpreadViewState extends State<PdfSpreadView> {
         loadingBuilder: (context) => const LoadingIndicator(),
         builder: (context, document) {
           if (document == null) return const SizedBox.expand();
-          final controller = widget.controller.._attach(document.pages.length);
+          final controller = widget.controller
+            .._attach(document.pages.length, perSpread: widget.single ? 1 : 2);
           final first = controller.firstPage;
-          Widget page(int number) {
+          Widget page(int number, Rect crop) {
             if (number > document.pages.length) return const SizedBox.shrink();
-            final alignment = number == first
+            final alignment = widget.single
+                ? Alignment.center
+                : number == first
                 ? Alignment.centerRight
                 : Alignment.centerLeft;
-            final view = PdfPageView(
-              key: ValueKey('pdf-spread-page-$number'),
-              document: document,
-              pageNumber: number,
-              alignment: alignment,
-            );
             final overlay = widget.pageOverlay;
-            if (overlay == null) return view;
             final pdfPage = document.pages[number - 1];
+            // The page may reach out of its space with a crop: the stack
+            // clips it.
             return LayoutBuilder(
-              builder: (context, box) => Stack(
-                children: [
-                  Positioned.fill(child: view),
-                  Positioned.fromRect(
-                    rect: fittedPageRect(
-                      box.biggest,
-                      pdfPage.width / pdfPage.height,
-                      alignment,
+              builder: (context, box) {
+                final rect = croppedPageRect(
+                  box.biggest,
+                  pdfPage.width / pdfPage.height,
+                  alignment,
+                  crop,
+                );
+                return Stack(
+                  children: [
+                    Positioned.fromRect(
+                      rect: rect,
+                      child: PdfPageView(
+                        key: ValueKey('pdf-spread-page-$number'),
+                        document: document,
+                        pageNumber: number,
+                      ),
                     ),
-                    child: overlay(number),
-                  ),
-                ],
-              ),
+                    if (overlay != null)
+                      Positioned.fromRect(rect: rect, child: overlay(number)),
+                  ],
+                );
+              },
             );
           }
 
-          return Padding(
+          Widget spread(Rect crop) => Padding(
             padding: const EdgeInsets.all(8),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(child: page(first)),
-                const SizedBox(width: 8),
-                Expanded(child: page(first + 1)),
+                Expanded(child: page(first, crop)),
+                if (!widget.single) ...[
+                  const SizedBox(width: 8),
+                  Expanded(child: page(first + 1, crop)),
+                ],
               ],
             ),
+          );
+
+          if (!widget.crop) return spread(wholePage);
+          // The pages are shown once their content is known, so they do
+          // not change their size under the eyes.
+          return FutureBuilder(
+            future: pdfContentCrop(document),
+            builder: (context, crop) => crop.hasData
+                ? spread(crop.data!)
+                // E.g. the document was closed while its pages were read.
+                : crop.hasError
+                ? spread(wholePage)
+                : const LoadingIndicator(),
           );
         },
       ),
     );
   }
-}
-
-/// Where a page of [aspect] (width / height) is drawn in [box] when it is
-/// fitted (contained) and aligned with [alignment].
-Rect fittedPageRect(Size box, double aspect, Alignment alignment) {
-  final size = box.width / box.height > aspect
-      ? Size(box.height * aspect, box.height)
-      : Size(box.width, box.width / aspect);
-  return alignment.inscribe(size, Offset.zero & box);
 }

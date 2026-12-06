@@ -69,6 +69,7 @@ void main() {
         // Chosen against the setting of the device (#1493).
         verseChords: const Value(VerseChords.all),
         diagrams: const Value(false),
+        cropPdf: const Value(false),
       ),
     );
     await db
@@ -178,6 +179,7 @@ void main() {
     expect(overlay.stackedChoruses, isTrue);
     expect(overlay.verseChords, VerseChords.all);
     expect(overlay.diagrams, isFalse);
+    expect(overlay.cropPdf, isFalse);
     final strokes = await other.select(other.annotations).get();
     expect(strokes.single.songId, hello.id);
     expect(strokes.single.target, score.id);

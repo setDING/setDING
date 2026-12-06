@@ -608,7 +608,7 @@ void main() {
   }
 
   testWidgets('tapping and swiping on a PDF turns the song', (tester) async {
-    // Portrait: one page at a time in the PDF viewer.
+    // Portrait with the margin kept: one page at a time in the PDF viewer.
     useTabletSize(tester, landscape: false);
     final cache = Directory.systemTemp.createTempSync('setding_pdfrx');
     addTearDown(() => cache.deleteSync(recursive: true));
@@ -618,6 +618,7 @@ void main() {
       '{title: First}',
       '{title: Second}\n[D]Two',
     ], pdfOnFirst: true);
+    await keepPdfMargin(tester, app.songs, items[0].song!.id);
     await tester.pumpWidget(app.build(home: LiveScreen(items: items)));
     Future<void> settle() => settlePdf(tester);
 

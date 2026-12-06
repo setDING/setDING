@@ -487,6 +487,10 @@ class PersonalOverlays extends Table {
   /// as the device setting and the song's `{diagrams}` say.
   BoolColumn get diagrams => boolean().nullable()();
 
+  /// Whether live mode cuts off the white margin of this song's PDFs
+  /// (#1578, schema 51); null = yes, the default.
+  BoolColumn get cropPdf => boolean().nullable()();
+
   /// Keyboard program sent in live mode (ADR-0039, schema 19); null =
   /// none, the keyboard keeps its program.
   TextColumn get midi => text().nullable().map(const MidiProgramConverter())();

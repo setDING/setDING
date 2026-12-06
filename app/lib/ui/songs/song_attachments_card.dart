@@ -25,6 +25,7 @@ class SongAttachmentsCard extends ConsumerWidget {
     required this.inPanel,
     required this.onAdd,
     required this.onLiveView,
+    required this.onCropPdf,
     required this.onOpen,
     required this.onSave,
     required this.libraryId,
@@ -45,6 +46,9 @@ class SongAttachmentsCard extends ConsumerWidget {
   final bool canRename;
   final bool canDelete;
   final void Function(String? attachmentId) onLiveView;
+
+  /// Whether live mode cuts off the white margin of the PDFs (#1578).
+  final ValueChanged<bool> onCropPdf;
 
   /// Shows an attachment without changing the live view choice (#507).
   final void Function(AttachmentEntry attachment) onOpen;
@@ -111,6 +115,21 @@ class SongAttachmentsCard extends ConsumerWidget {
             a,
           ),
           secondary: _actions(context, repo, a),
+        ),
+      // Live mode without the white margin of the PDFs (#1578).
+      if (pdfs.isNotEmpty)
+        SwitchListTile(
+          key: const Key('pdf-crop-margin'),
+          secondary: const Icon(Icons.crop),
+          title: Row(
+            children: [
+              Flexible(child: Text(l10n.pdfCropMargin)),
+              const ScopeInfo(SettingScope.personal),
+            ],
+          ),
+          subtitle: Text(l10n.pdfCropMarginHint),
+          value: overlay.cropPdf ?? true,
+          onChanged: onCropPdf,
         ),
       for (final a in images)
         ListTile(

@@ -682,6 +682,18 @@ abstract class AppLocalizations {
   /// **'ChordPro-Text'**
   String get liveViewChordPro;
 
+  /// No description provided for @pdfCropMargin.
+  ///
+  /// In de, this message translates to:
+  /// **'Weissen Rand der PDFs abschneiden'**
+  String get pdfCropMargin;
+
+  /// No description provided for @pdfCropMarginHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Im Live-Modus füllt der Inhalt der Seiten den Bildschirm'**
+  String get pdfCropMarginHint;
+
   /// No description provided for @exportSong.
   ///
   /// In de, this message translates to:

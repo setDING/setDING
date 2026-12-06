@@ -30,6 +30,7 @@ map=(
   live_capo 25b_live_capo
   live_font_menu 25c_live_font_menu
   live_diagrams_menu 25d_live_diagrams_menu
+  live_pdf_cropped 25e_live_pdf_cropped
   organization 12_organization
   person_name 12a_person_name
   invite 13_invite
@@ -189,6 +190,7 @@ map=(
   song_attachment_menu 55_song_attachment_menu
   song_attachment_refused 55b_song_attachment_refused
   song_attachment_storage 55c_song_attachment_storage
+  song_pdf_crop 55d_song_pdf_crop
   song_sources 56_song_sources
   live_projection_start 63_live_projection_start
   projection_sheet 63b_projection_sheet

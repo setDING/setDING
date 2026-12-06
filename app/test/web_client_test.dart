@@ -358,6 +358,14 @@ void main() {
         tester,
       ) async {
         final (app, item) = await pdfSong(tester, landscape: landscape);
+        if (!landscape) {
+          // The viewer shows the PDF with its margin kept (#1578).
+          await keepPdfMargin(
+            tester,
+            TestApp.songsIn(app, 'org-b1'),
+            item.song!.id,
+          );
+        }
         await tester.pumpWidget(app.build(home: LiveScreen(items: [item])));
         await settle(tester);
         expect(find.byKey(const Key('pdf-missing')), findsNothing);

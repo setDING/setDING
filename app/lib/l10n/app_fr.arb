@@ -96,6 +96,8 @@
   "pagesCount": "{count, plural, =1{1 page} other{{count} pages}}",
   "liveView": "Afficher en mode live",
   "liveViewChordPro": "Texte ChordPro",
+  "pdfCropMargin": "Couper la marge blanche des PDF",
+  "pdfCropMarginHint": "En mode live, le contenu des pages remplit l'écran",
   "exportSong": "Exporter",
   "exported": "Exporté",
   "fileSaved": "Enregistré",

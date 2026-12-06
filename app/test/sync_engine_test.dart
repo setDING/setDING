@@ -1865,6 +1865,7 @@ void main() {
             clickSubdivision: const Value(Subdivision.triplets),
             chordView: const Value(ChordView.numerals),
             diagrams: const Value(false),
+            cropPdf: const Value(false),
           ),
         );
         final report = await engine.sync();
@@ -1879,6 +1880,7 @@ void main() {
         expect(remote.data['click_grouping'], '3+2+2');
         expect(remote.data['click_subdivision'], 'triplets');
         expect(remote.data['diagrams'], isFalse);
+        expect(remote.data['crop_pdf'], isFalse);
         // The chord view, and the Nashville flag for older app versions.
         expect(remote.data['chord_view'], 'numerals');
         expect(remote.data['nashville'], isTrue);
@@ -1982,6 +1984,7 @@ void main() {
             'chord_view': 'numerals',
             'nashville': true,
             'diagrams': true,
+            'crop_pdf': false,
           },
         ),
       );
@@ -1994,6 +1997,7 @@ void main() {
       expect(o.clickGrouping, '7');
       expect(o.clickSubdivision, Subdivision.sixteenths);
       expect(o.diagrams, isTrue);
+      expect(o.cropPdf, isFalse);
       expect(
         await outbox(),
         isEmpty,
@@ -2212,6 +2216,8 @@ void main() {
       expect(data.containsKey('verse_chords_chosen'), isFalse);
       // The chord diagrams of the device and the song (#1501).
       expect(data['diagrams'], isNull);
+      // The white margin of PDFs cut off, the default (#1578).
+      expect(data['crop_pdf'], isNull);
       expect(data.containsKey('stacked_choruses_chosen'), isFalse);
       expect(OverlaySync.verseChordsOf(data), isNull);
       expect(OverlaySync.stackedChorusesOf(data), isNull);

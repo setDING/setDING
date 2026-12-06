@@ -181,6 +181,8 @@
   "pagesCount": "{count, plural, =1{1 page} other{{count} pages}}",
   "liveView": "Show in live mode",
   "liveViewChordPro": "ChordPro text",
+  "pdfCropMargin": "Cut off the white margin of PDFs",
+  "pdfCropMarginHint": "In live mode the content of the pages fills the screen",
   "exportSong": "Export",
   "exported": "Exported",
   "fileSaved": "Saved",

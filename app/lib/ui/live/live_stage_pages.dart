@@ -137,7 +137,7 @@ class LiveStagePages {
     }
     final spread = _spread[current];
     if (spread != null && spread.isReady) {
-      return pages((spread.pageCount + 1) ~/ 2, (spread.firstPage - 1) ~/ 2);
+      return pages(spread.spreadCount, spread.spread);
     }
     final pdf = _pdf[current];
     if (pdf != null && pdf.isReady) {
