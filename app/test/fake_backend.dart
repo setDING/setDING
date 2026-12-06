@@ -819,6 +819,66 @@ class FakeSyncBackend implements SyncBackend {
     );
   }
 
+  /// The signed-in account's open request for an organization (ADR-0079).
+  OrganizationRequest? organizationRequest;
+
+  /// What [requestOrganization] was called with.
+  final organizationRequestsSent =
+      <
+        ({
+          String name,
+          String note,
+          String locale,
+          String? requesterName,
+          String? email,
+        })
+      >[];
+
+  /// Makes [requestOrganization] fail like the server refusing it.
+  BackendErrorKind? organizationRequestFailure;
+
+  @override
+  Future<OrganizationRequest?> requestOrganization({
+    required String name,
+    String note = '',
+    required String locale,
+    String? requesterName,
+    String? email,
+  }) async {
+    _check();
+    final failure = organizationRequestFailure;
+    if (failure != null) throw BackendException(failure);
+    if (user != null && organizationRequest != null) {
+      throw const BackendException(BackendErrorKind.orgRequestPending);
+    }
+    organizationRequestsSent.add((
+      name: name,
+      note: note,
+      locale: locale,
+      requesterName: requesterName,
+      email: email,
+    ));
+    if (user == null) return null;
+    return organizationRequest = OrganizationRequest(
+      id: 'request-${organizationRequestsSent.length}',
+      name: name,
+      note: note,
+      requestedAt: DateTime.utc(2027, 3, 14, 12),
+    );
+  }
+
+  @override
+  Future<OrganizationRequest?> fetchOrganizationRequest() async {
+    _requireUser();
+    return organizationRequest;
+  }
+
+  @override
+  Future<void> withdrawOrganizationRequest() async {
+    _requireUser();
+    organizationRequest = null;
+  }
+
   @override
   Future<String> redeemInvite(String token) async {
     _requireUser();

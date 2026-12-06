@@ -68,6 +68,14 @@ BackendException backendExceptionFrom(
       e.response,
     );
   }
+  // Requests for an organization (ADR-0079).
+  final request = switch (codeOf('name')) {
+    'pending_exists' => BackendErrorKind.orgRequestPending,
+    'requests_full' => BackendErrorKind.orgRequestsFull,
+    'mail_failed' => BackendErrorKind.orgRequestNotSent,
+    _ => null,
+  };
+  if (request != null) return BackendException(request, e.response);
   if (credentials && e.statusCode == 400) {
     return BackendException(BackendErrorKind.invalidCredentials, e.response);
   }

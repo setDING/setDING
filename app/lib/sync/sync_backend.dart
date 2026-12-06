@@ -283,6 +283,26 @@ abstract class SyncBackend {
   /// Joins the organization of a link as member; returns its ID.
   Future<String> redeemInvite(String token);
 
+  // Requests for an organization (ADR-0079) -----------------------------------
+
+  /// Asks the operator of the server for a new organization [name]. The
+  /// signed-in account asks as itself and gets its request back; without an
+  /// account [requesterName] and [email] say who asks, and the answer is
+  /// null. [locale] is the language of the mails to the person.
+  Future<OrganizationRequest?> requestOrganization({
+    required String name,
+    String note = '',
+    required String locale,
+    String? requesterName,
+    String? email,
+  });
+
+  /// The signed-in account's request that waits for a decision, or null.
+  Future<OrganizationRequest?> fetchOrganizationRequest();
+
+  /// Withdraws the signed-in account's open request.
+  Future<void> withdrawOrganizationRequest();
+
   // Songs and sets (ADR-0004) ------------------------------------------------------
 
   /// Songs of an organization changed after revision [since] (also deleted

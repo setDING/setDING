@@ -25,6 +25,7 @@ class ServerConfig {
     this.latestClientVersion,
     this.linkBase,
     this.operatorContact,
+    this.organizationRequests = false,
   });
 
   /// Assumed when the server cannot be asked (offline, older server): not
@@ -61,9 +62,38 @@ class ServerConfig {
   /// [RegistrationMode.unknown].
   bool get openRegistration => registration == RegistrationMode.open;
 
+  /// Whether the server takes requests for an organization itself
+  /// (ADR-0079, stage 2); otherwise the app opens a mail to
+  /// [operatorContact].
+  final bool organizationRequests;
+
   /// Whether the app offers *Request an organization* (ADR-0079): only where
   /// organizations need the operator and the operator says whom to ask.
   bool get canRequestOrganization => inviteOnly && operatorContact != null;
+
+  /// Whether *Request an organization* sends the request to the server
+  /// instead of opening a mail.
+  bool get sendsOrganizationRequests =>
+      canRequestOrganization && organizationRequests;
+}
+
+/// A request for a new organization that waits for the operator's decision
+/// (ADR-0079).
+@immutable
+class OrganizationRequest {
+  const OrganizationRequest({
+    required this.id,
+    required this.name,
+    this.note = '',
+    required this.requestedAt,
+  });
+
+  final String id;
+
+  /// The name of the organization asked for.
+  final String name;
+  final String note;
+  final DateTime requestedAt;
 }
 
 /// An invitation link with its URL: right after creating it, or shown again

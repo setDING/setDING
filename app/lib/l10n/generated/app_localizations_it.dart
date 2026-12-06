@@ -3736,6 +3736,60 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get orgRequestServerIntro =>
+      'Il gestore di questo server decide sulla tua richiesta. Ricevi la risposta per e-mail.';
+
+  @override
+  String get orgRequestSend => 'Invia richiesta';
+
+  @override
+  String get orgRequestSent =>
+      'Richiesta inviata. La risposta arriva per e-mail.';
+
+  @override
+  String get orgRequestPerson => 'Il tuo nome';
+
+  @override
+  String get orgRequestEmailHint =>
+      'La risposta viene inviata a questo indirizzo.';
+
+  @override
+  String orgRequestPendingTitle(Object name) {
+    return 'Richiesta: $name';
+  }
+
+  @override
+  String orgRequestPendingHint(Object date) {
+    return 'Inviata il $date. La risposta arriva per e-mail.';
+  }
+
+  @override
+  String get orgRequestWithdraw => 'Ritira';
+
+  @override
+  String get orgRequestWithdrawTitle => 'Ritirare la richiesta?';
+
+  @override
+  String orgRequestWithdrawMessage(Object name) {
+    return 'La tua richiesta per «$name» viene eliminata. Poi puoi farne una nuova.';
+  }
+
+  @override
+  String get orgRequestWithdrawn => 'Richiesta ritirata';
+
+  @override
+  String get orgRequestErrorPending =>
+      'Hai già una richiesta aperta. Attendi la risposta o ritirala.';
+
+  @override
+  String get orgRequestErrorFull =>
+      'Su questo server ci sono troppe richieste aperte. Riprova più tardi.';
+
+  @override
+  String get orgRequestErrorNotSent =>
+      'Non è stato possibile inviare la richiesta. Riprova più tardi.';
+
+  @override
   String get settingsSectionSongDisplay => 'Visualizzazione del brano';
 
   @override

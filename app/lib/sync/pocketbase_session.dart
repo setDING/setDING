@@ -328,6 +328,7 @@ abstract class PocketBaseSession implements SyncBackend {
       minClientVersion: data['minClientVersion'] as String?,
       latestClientVersion: data['latestClientVersion'] as String?,
       linkBase: data['linkBase'] as String?,
+      organizationRequests: data['organizationRequests'] == true,
       operatorContact: switch (data['operatorContact']) {
         final String address when address.trim().isNotEmpty => address.trim(),
         _ => null,

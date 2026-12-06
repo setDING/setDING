@@ -3734,6 +3734,58 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get orgRequestServerIntro =>
+      'Der Betreiber dieses Servers entscheidet über deine Anfrage. Die Antwort bekommst du per Mail.';
+
+  @override
+  String get orgRequestSend => 'Anfrage senden';
+
+  @override
+  String get orgRequestSent => 'Anfrage gesendet. Die Antwort kommt per Mail.';
+
+  @override
+  String get orgRequestPerson => 'Dein Name';
+
+  @override
+  String get orgRequestEmailHint => 'An diese Adresse kommt die Antwort.';
+
+  @override
+  String orgRequestPendingTitle(Object name) {
+    return 'Anfrage: $name';
+  }
+
+  @override
+  String orgRequestPendingHint(Object date) {
+    return 'Gesendet am $date. Die Antwort kommt per Mail.';
+  }
+
+  @override
+  String get orgRequestWithdraw => 'Zurückziehen';
+
+  @override
+  String get orgRequestWithdrawTitle => 'Anfrage zurückziehen?';
+
+  @override
+  String orgRequestWithdrawMessage(Object name) {
+    return 'Deine Anfrage für «$name» wird gelöscht. Du kannst danach eine neue stellen.';
+  }
+
+  @override
+  String get orgRequestWithdrawn => 'Anfrage zurückgezogen';
+
+  @override
+  String get orgRequestErrorPending =>
+      'Du hast schon eine offene Anfrage. Warte auf die Antwort oder zieh sie zurück.';
+
+  @override
+  String get orgRequestErrorFull =>
+      'Auf diesem Server sind zu viele Anfragen offen. Versuch es später nochmals.';
+
+  @override
+  String get orgRequestErrorNotSent =>
+      'Die Anfrage konnte nicht gesendet werden. Versuch es später nochmals.';
+
+  @override
   String get settingsSectionSongDisplay => 'Songdarstellung';
 
   @override

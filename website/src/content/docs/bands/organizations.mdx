@@ -13,6 +13,7 @@ import nameFormat from '../../../../../docs/screenshots/name_format_de.png';
 import noBand from '../../../../../docs/screenshots/no_band_de.png';
 import bandSwitcher from '../../../../../docs/screenshots/band_switcher_de.png';
 import requestOrganization from '../../../../../docs/screenshots/request_organization_de.png';
+import requestOrganizationPending from '../../../../../docs/screenshots/request_organization_pending_de.png';
 
 Eine **Organisation** ist z. B. eine Musikschule, eine Kirche oder einfach deine Band.
 Ihr gehören die Songs und die Leute. Eine **Band** ist eine Gruppe von Leuten aus
@@ -62,6 +63,22 @@ das Gerät kein Mailprogramm, kopiert setDING den Text und zeigt dir die Adresse
 
 Auf einem offenen Server und ohne hinterlegte Adresse erscheint **Organisation
 anfragen** nicht.
+
+Nimmt der Server Anfragen selbst entgegen, heisst der Knopf **Anfrage senden**:
+setDING schickt die Anfrage direkt an den Server, und der Betreiber bestätigt sie
+oder lehnt sie ab. Die Antwort bekommst du per Mail, bei einer Ablehnung allenfalls
+mit einer Begründung.
+
+- **Mit Konto:** Wird die Anfrage bestätigt, bist du Admin der neuen Organisation;
+  sie erscheint nach der nächsten Synchronisation. Bis zur Antwort zeigt
+  **Organisation & Bands** deine offene Anfrage; mit **Zurückziehen** löschst du sie
+  und kannst eine neue stellen. Pro Konto ist eine Anfrage offen.
+- **Ohne Konto:** Gib zusätzlich **Dein Name** und deine **E-Mail** an. Wird die
+  Anfrage bestätigt, bekommst du eine Gründungs-Einladung per Mail.
+
+<Image src={requestOrganizationPending} alt="Organisation & Bands mit der offenen Anfrage «Musikschule Bern» und dem Knopf «Zurückziehen»." />
+
+Eine Anfrage ohne Antwort verfällt nach 30 Tagen.
 
 ## Eine Band anlegen
 

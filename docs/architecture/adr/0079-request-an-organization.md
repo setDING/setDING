@@ -208,6 +208,17 @@ Used when the server can send mail (SMTP enabled) and the operator sets
     log like invitation tokens (#1200).
   - Rate limits per client: 10 per minute on the API routes, 30 per minute on
     the decision page.
+- 2026-12-06: Stage 2 in the app implemented (#1601): where the config route
+  says `organizationRequests`, *Request an organization* sends the request
+  to the server (with the app's language for the mails) instead of opening
+  a mail; a person without an account also enters their name and mail
+  address. A refusal of the server (already an open request, too many on the
+  server, rate limit, mail to the operator failed) is explained in the
+  dialog, which keeps what was entered. *Organization & bands* shows the
+  account's open request with the date instead of the entry to ask, and
+  *Withdraw* deletes it after a confirmation. The request is read from the
+  server when the settings open and is not stored on the device. Website
+  page updated with a screenshot of the open request.
 
 ## Open points
 

@@ -3736,6 +3736,59 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get orgRequestServerIntro =>
+      'El operador de este servidor decide sobre tu solicitud. Recibes la respuesta por correo.';
+
+  @override
+  String get orgRequestSend => 'Enviar solicitud';
+
+  @override
+  String get orgRequestSent =>
+      'Solicitud enviada. La respuesta llega por correo.';
+
+  @override
+  String get orgRequestPerson => 'Tu nombre';
+
+  @override
+  String get orgRequestEmailHint => 'La respuesta se envía a esta dirección.';
+
+  @override
+  String orgRequestPendingTitle(Object name) {
+    return 'Solicitud: $name';
+  }
+
+  @override
+  String orgRequestPendingHint(Object date) {
+    return 'Enviada el $date. La respuesta llega por correo.';
+  }
+
+  @override
+  String get orgRequestWithdraw => 'Retirar';
+
+  @override
+  String get orgRequestWithdrawTitle => '¿Retirar la solicitud?';
+
+  @override
+  String orgRequestWithdrawMessage(Object name) {
+    return 'Tu solicitud para «$name» se elimina. Después puedes hacer una nueva.';
+  }
+
+  @override
+  String get orgRequestWithdrawn => 'Solicitud retirada';
+
+  @override
+  String get orgRequestErrorPending =>
+      'Ya tienes una solicitud abierta. Espera la respuesta o retírala.';
+
+  @override
+  String get orgRequestErrorFull =>
+      'Este servidor tiene demasiadas solicitudes abiertas. Inténtalo más tarde.';
+
+  @override
+  String get orgRequestErrorNotSent =>
+      'No se pudo enviar la solicitud. Inténtalo más tarde.';
+
+  @override
   String get settingsSectionSongDisplay => 'Visualización de canciones';
 
   @override
