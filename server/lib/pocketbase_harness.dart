@@ -580,6 +580,9 @@ class Client {
   Future<Response> delete(String collection, String id) =>
       send('DELETE', '/api/collections/$collection/records/$id');
 
+  /// Collections without a `revision` (not synced to the devices).
+  static const _unsynced = {'users', 'invites', 'org_requests'};
+
   /// Lists all records visible to this client, optionally filtered; synced
   /// collections are sorted by revision.
   Future<List<Map<String, dynamic>>> list(
@@ -588,7 +591,7 @@ class Client {
   }) async {
     final query = {
       'perPage': '500',
-      if (collection != 'users' && collection != 'invites') 'sort': 'revision',
+      if (!_unsynced.contains(collection)) 'sort': 'revision',
       'filter': ?filter,
     };
     final uri = Uri(

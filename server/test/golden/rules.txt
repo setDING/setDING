@@ -643,6 +643,39 @@ fields:
   updated autodate onCreate=true onUpdate=true
   invite relation collectionId=invites maxSelect=1
 
+## org_requests (base)
+
+listRule:
+  null
+
+viewRule:
+  null
+
+createRule:
+  null
+
+updateRule:
+  null
+
+deleteRule:
+  null
+
+fields:
+  id text autogeneratePattern=[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12} max=36 min=36 pattern=^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ primaryKey=true required=true system=true
+  name text max=200 required=true
+  note text max=500
+  user relation cascadeDelete=true collectionId=users maxSelect=1
+  requester_name text max=200
+  email text max=254
+  locale text max=2
+  status select maxSelect=1 required=true values=[pending, approved, declined, expired]
+  reason text max=500
+  token_hash text max=64
+  requested_at date
+  decided_at date
+  created autodate onCreate=true
+  updated autodate onCreate=true onUpdate=true
+
 ## organizations (base)
 
 listRule:

@@ -241,10 +241,32 @@ SETDING_EMAIL_VERIFICATION=off
 # request in the app. Ignored on an open server and when it is not a plain
 # mail address (the server logs an error at start).
 SETDING_OPERATOR_CONTACT=organizations@example.org
+# Optional, off by default: on. People then send the request from the app to
+# the server instead of writing a mail (ADR-0079, stage 2). Needs
+# SETDING_REGISTRATION=invite_only, SETDING_OPERATOR_CONTACT and SMTP
+# (section 4); otherwise the server logs an error at start and keeps it off.
+SETDING_ORG_REQUESTS=on
 ```
 
 Then `sudo systemctl restart setding`. Check the effective settings with
 `curl -s https://api.setding.app/api/setding/config`.
+
+**Requests for an organization** (`SETDING_ORG_REQUESTS=on`): for every request
+the server mails `SETDING_OPERATOR_CONTACT` the organization's name, who asks and
+their note, with a link to **approve** and one to **decline**. Each link opens a
+page on the server; only its button decides, and the decline page takes an
+optional reason that the person reads in the mail. Approving creates the
+organization with the asking account as its admin; a person without an account
+gets a founder invitation by mail (valid 7 days, one use). The links work once.
+You can decide in the admin UI too: open the request in the collection
+`org_requests` and set `status` to `approved` or `declined` (with `reason`).
+
+The server keeps at most 20 open requests and one per account or mail address. A
+request without a decision expires after 30 days; decided and expired requests
+are deleted 30 days later (daily at 03:27, or at once with
+`POST /api/setding/organization-requests/sweep` as a superuser). If the mail to you
+cannot be sent, the request is refused and not stored; if the founder invitation
+cannot be mailed, the request stays open and the page says so.
 
 **New organizations on an invite-only server:** create a founder invitation and send
 the link to the person who will run the organization:
