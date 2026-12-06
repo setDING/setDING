@@ -116,8 +116,10 @@ The limit counts **the PDF attachments on the disk**: every attachment of the
 organization that still has a file (`purged = false` and `file != ""`), that is
 live attachments, attachments in the trash, and attachments of songs in the trash.
 
-**Report screenshots do not count.** Their own maximum size (section 2) bounds
-them.
+**Report screenshots count as well** (since 2026-12-06, #1619; at first they did
+not): every report of the organization that still has a screenshot, with its size
+set by the server (`screenshot_bytes`). A screenshot that does not fit is left out
+and the report is kept.
 
 Counting the trash means that restoring from the trash never fails because of the
 limit, and that deleting does not free space until the purge. Therefore:
@@ -312,6 +314,39 @@ limit, and that deleting does not free space until the purge. Therefore:
   tags, control characters and an `<svg` past the first 4 KB are refused like
   on the server, so the app no longer attaches an SVG that never syncs.
   `server/test/image_attachments_test.dart` pins the server's side.
+- 2026-12-06: Limits for the data outside the storage limit (#1619, security
+  review of 2026-12-06; owner decision of the same day: limits per collection).
+  The storage limit counted attachments only, so one member could fill the
+  server's disk with records and screenshots. Now:
+  - **Numbers of records**, checked when a user creates one, in the write
+    transaction of the insert (`pb_hooks/lib/limits.js`; parallel requests cannot
+    both pass), refused with HTTP 400 `record_limit_reached` on `id`. Superusers
+    are not limited. Each limit has an environment variable; `0` or `off` switches
+    it off, an invalid value stops the start with a message:
+
+    | What | Default | Variable |
+    |---|---|---|
+    | Songs of an organization, with those in the trash | 10 000 | `SETDING_MAX_SONGS_PER_ORGANIZATION` |
+    | Sets of a band, with those in the trash | 2 000 | `SETDING_MAX_SETS_PER_BAND` |
+    | Open mistake reports of one person in an organization | 200 | `SETDING_MAX_OPEN_REPORTS_PER_MEMBER` |
+    | Freehand annotations of one person in an organization | 5 000 | `SETDING_MAX_ANNOTATIONS_PER_MEMBER` |
+
+    The defaults are far above what a band uses, so the app shows no own message
+    for them; a refused record stays on the device like any other change the
+    server refuses. Overlays, arrangements and personal settings need no limit of
+    their own: unique indexes allow one per person or band and song.
+  - **Report screenshots count against the storage limit** (section 3 changed):
+    `song_reports.screenshot_bytes` is set by the server from the uploaded file
+    (migration `1798100000_screenshot_bytes.js` fills it in for stored
+    screenshots), and the usage of an organization is the sum of its attachments
+    and screenshots that still have a file. A screenshot that does not fit is
+    left out and the report is kept, as with a screenshot over 300 KB: reporting
+    must not fail on the screenshot. The storage route (section 6) includes them
+    in `used_bytes`, `live_bytes` and `trash_bytes`.
+  - The limits bound the number of records, not their bytes: a song or a set
+    still holds up to 1 MB of text. Counting those bytes against the storage
+    limit was considered and left out: the limit is sized for files, and every
+    save of a song would have to sum up the organization.
 
 ## Open points
 
