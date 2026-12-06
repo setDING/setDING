@@ -38,7 +38,7 @@ Everything since 0.26.0, including what the pre-release 0.27.0-beta.1 tried. Sev
 
 - **Clearer organization and band screens:** every section is set apart, shows its number of entries (*Bands (3)*, *People (7)*) and carries its action in its header (*New band*, *Invite*, *Add member*, *New person*). People are listed in two columns on wide screens, ordered by role, and the open invite links are a collapsible entry below them ([#1570](https://github.com/setDING/setDING/pull/1570))
 - A pre-release shows its own "What's new" notes instead of those of the last final release ([#1569](https://github.com/setDING/setDING/pull/1569))
-- External libraries are raised to their newest versions (`pdfrx` 3.3.0, `file_picker` 13.5.0, `sqlite3` 3.9.3)
+- External libraries are raised to their newest versions (`pdfrx` 3.4.0, `file_picker` 13.5.0, `sqlite3` 3.9.3)
 
 ### Fixed
 
