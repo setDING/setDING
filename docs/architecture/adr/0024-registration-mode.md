@@ -182,6 +182,12 @@ SETDING_EMAIL_VERIFICATION=off   # or: required
   minute* instead of a generic server error. The self-hosting docs name only a
   client IP header the proxy sets or overwrites, since PocketBase trusts it as it
   is; `X-Real-IP` was a spoofable suggestion.
+- 2026-12-06: **Requesting an organization** (ADR-0079, accepted): on an
+  invite-only server the app lets people ask the operator for a new
+  organization, by a mail from the device or a request on the server. Founder
+  invitations and the operator's approval stay the only way an organization
+  comes about; the config route additionally returns the operator's contact
+  address (`SETDING_OPERATOR_CONTACT`).
 
 ## Open points
 
