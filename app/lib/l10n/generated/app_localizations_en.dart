@@ -3669,6 +3669,47 @@ class AppLocalizationsEn extends AppLocalizations {
       'Join an organization or band with an invitation link.';
 
   @override
+  String get orgRequestTitle => 'Request an organization';
+
+  @override
+  String get orgRequestHint =>
+      'Ask the operator of this server for an organization of your own.';
+
+  @override
+  String orgRequestIntro(Object address) {
+    return 'New organizations are set up by the operator of this server. The app opens a mail to $address; your mail app sends it. With the invitation you get back you become the admin of the organization.';
+  }
+
+  @override
+  String get orgRequestName => 'Name of the organization';
+
+  @override
+  String get orgRequestNote => 'Note (optional)';
+
+  @override
+  String get orgRequestWriteMail => 'Write mail';
+
+  @override
+  String orgRequestMailSubject(Object name) {
+    return 'setDING: new organization “$name”';
+  }
+
+  @override
+  String get orgRequestMailIntro =>
+      'I would like to set up an organization of my own on this setDING server.';
+
+  @override
+  String get orgRequestMailNote => 'Note';
+
+  @override
+  String get orgRequestMailFrom => 'Requested by';
+
+  @override
+  String orgRequestNoMailApp(Object address) {
+    return 'No mail app found. The text is copied: send it to $address.';
+  }
+
+  @override
   String get settingsSectionSongDisplay => 'Song display';
 
   @override

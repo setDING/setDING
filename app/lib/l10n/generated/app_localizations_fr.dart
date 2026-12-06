@@ -3705,6 +3705,47 @@ class AppLocalizationsFr extends AppLocalizations {
       'Rejoins une organisation ou un groupe avec un lien d\'invitation.';
 
   @override
+  String get orgRequestTitle => 'Demander une organisation';
+
+  @override
+  String get orgRequestHint =>
+      'Demande ta propre organisation à l’exploitant de ce serveur.';
+
+  @override
+  String orgRequestIntro(Object address) {
+    return 'Les nouvelles organisations sont créées par l’exploitant de ce serveur. L’app ouvre un e-mail à $address ; c’est ton programme de messagerie qui l’envoie. Avec l’invitation que tu reçois en retour, tu deviens admin de l’organisation.';
+  }
+
+  @override
+  String get orgRequestName => 'Nom de l’organisation';
+
+  @override
+  String get orgRequestNote => 'Remarque (facultatif)';
+
+  @override
+  String get orgRequestWriteMail => 'Écrire l’e-mail';
+
+  @override
+  String orgRequestMailSubject(Object name) {
+    return 'setDING : nouvelle organisation « $name »';
+  }
+
+  @override
+  String get orgRequestMailIntro =>
+      'J’aimerais créer ma propre organisation sur ce serveur setDING.';
+
+  @override
+  String get orgRequestMailNote => 'Remarque';
+
+  @override
+  String get orgRequestMailFrom => 'Demandé par';
+
+  @override
+  String orgRequestNoMailApp(Object address) {
+    return 'Aucun programme de messagerie trouvé. Le texte est copié : envoie-le à $address.';
+  }
+
+  @override
   String get settingsSectionSongDisplay => 'Affichage des morceaux';
 
   @override

@@ -24,6 +24,7 @@ class ServerConfig {
     this.minClientVersion,
     this.latestClientVersion,
     this.linkBase,
+    this.operatorContact,
   });
 
   /// Assumed when the server cannot be asked (offline, older server): not
@@ -49,11 +50,20 @@ class ServerConfig {
   /// not reachable).
   final String? linkBase;
 
+  /// The mail address people ask for a new organization on an invite-only
+  /// server (ADR-0079); null if the operator set none (or an older server,
+  /// or not reachable). Public, set on purpose by the operator.
+  final String? operatorContact;
+
   bool get inviteOnly => registration == RegistrationMode.inviteOnly;
 
   /// Anyone may sign up and found organizations; false while the mode is
   /// [RegistrationMode.unknown].
   bool get openRegistration => registration == RegistrationMode.open;
+
+  /// Whether the app offers *Request an organization* (ADR-0079): only where
+  /// organizations need the operator and the operator says whom to ask.
+  bool get canRequestOrganization => inviteOnly && operatorContact != null;
 }
 
 /// An invitation link with its URL: right after creating it, or shown again

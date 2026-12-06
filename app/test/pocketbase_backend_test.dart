@@ -187,6 +187,41 @@ void main() {
       expect(config.inviteOnly, isTrue);
     });
 
+    test('reads the operator contact (ADR-0079)', () async {
+      Future<ServerConfig> config(Map<String, Object?> json) => backend(
+        MemorySessionStore(),
+        (r) async => _json(200, json),
+      ).fetchServerConfig();
+
+      final closed = await config({
+        'registration': 'invite_only',
+        'operatorContact': ' orgs@example.test ',
+      });
+      expect(closed.operatorContact, 'orgs@example.test');
+      expect(closed.canRequestOrganization, isTrue);
+
+      // An older server, or none set.
+      final none = await config({'registration': 'invite_only'});
+      expect(none.operatorContact, isNull);
+      expect(none.canRequestOrganization, isFalse);
+      for (final value in ['', '  ', 7]) {
+        final odd = await config({
+          'registration': 'invite_only',
+          'operatorContact': value,
+        });
+        expect(odd.operatorContact, isNull);
+      }
+
+      // Never on an open server or with an unknown mode.
+      for (final mode in ['open', 'other']) {
+        final other = await config({
+          'registration': mode,
+          'operatorContact': 'orgs@example.test',
+        });
+        expect(other.canRequestOrganization, isFalse);
+      }
+    });
+
     test('an older server reports no minimum', () async {
       final b = backend(
         MemorySessionStore(),

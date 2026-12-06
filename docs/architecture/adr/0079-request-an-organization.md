@@ -174,6 +174,14 @@ Used when the server can send mail (SMTP enabled) and the operator sets
   value that is not a plain address (a display name, several recipients,
   `?` parameters) is ignored and logged at start, because the app builds a
   `mailto:` link from it.
+- 2026-12-06: Stage 1 in the app implemented (#1599): *Request an organization*
+  in the settings (*Organization & bands*) and on the sign-in screen, offered
+  only on an invite-only server with an operator contact, not with an unknown
+  registration mode. The dialog asks for the name and a note and opens a
+  `mailto:` link; the mail names the organization, the note and, when signed
+  in, the person (first and last name). When the device opens no mail app, the
+  text is copied and the address shown in a message. Website page
+  *Organizations and bands* with a screenshot of the dialog.
 
 ## Open points
 

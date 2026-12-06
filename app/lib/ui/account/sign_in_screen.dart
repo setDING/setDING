@@ -18,6 +18,7 @@ import '../widgets/update_required_banner.dart';
 import '../widgets/page_width.dart';
 import 'person_name_form.dart';
 import '../routes.dart';
+import '../bands/request_organization.dart';
 
 const _log = Log('account');
 
@@ -411,6 +412,18 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         ? null
                         : () => context.push<bool>(AppPaths.join),
                     label: Text(l10n.accountJoin),
+                  ),
+                // Without an invitation: whom to ask for an organization of
+                // one's own on an invite-only server (ADR-0079).
+                if ((config?.canRequestOrganization ?? false) &&
+                    widget.invite == null)
+                  TextButton.icon(
+                    key: const Key('account-request-org'),
+                    icon: const Icon(Icons.domain_add),
+                    onPressed: _busy
+                        ? null
+                        : () => requestOrganization(context, ref),
+                    label: Text(l10n.orgRequestTitle),
                   ),
               ],
             ),
