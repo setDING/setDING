@@ -86,8 +86,10 @@ already today; a quick switch makes them common instead of rare.
 6. **Organizations and bands per account.** The device stores which
    organizations and bands each account sees, with its roles: the stored
    memberships of the organizations and bands, read for the active account.
-   A refresh of one account changes nothing another account sees, except
-   what the refreshing account itself lost. A switch shows the view of the
+   A refresh of one account changes nothing another account of the device
+   sees: a band or organization the refreshing account lost stays, with its
+   members, for the other accounts that still see it by the stored
+   memberships, until their own refresh. A switch shows the view of the
    new account at once, also offline; the next sync refreshes it. The data
    of an organization stays stored once and is shown when the active account
    sees that organization. What no account sees is hidden as today.
@@ -220,9 +222,16 @@ already today; a quick switch makes them common instead of rare.
     for the personal collections, so the data comes back from the server
     when the person signs in on the device again.
   - The web client keeps *Sign out* (decision 10).
+- 2026-12-06: Open point resolved, decision 6 without its exception
+  (#1609): a band or organization one account lost stays for the other
+  accounts of the device (the signed-in and the remembered ones) that still
+  see it by the stored memberships: members of the band, organization
+  admins for all bands of the organization, members of the organization.
+  Only the memberships of the account that lost it are removed. With no
+  such account it is hidden as before; an account that was removed from
+  the device does not count. A closed organization (ADR-0044) is still
+  removed for everybody.
 
 ## Open points
 
 - Substitute bands per account (#1604).
-- A band or organization one account lost stays for the other accounts of
-  the device (#1609).

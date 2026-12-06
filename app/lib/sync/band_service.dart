@@ -228,6 +228,7 @@ class BandService {
     final (:goneBands, :goneOrgs) = await store(
       user.id,
       await backend.fetchOrganizations(),
+      others: {for (final a in backend.rememberedAccounts) a.id},
     );
     var closed = const <ClosedOrganization>[];
     if (goneOrgs.isNotEmpty) {
@@ -260,13 +261,16 @@ class BandService {
   ///
   /// The view of a person is what the stored memberships say; several
   /// people can use one device (ADR-0078). What another person sees stays
-  /// as it is, except a band or organization this user lost: it is hidden
-  /// for everybody on this device until the next refresh of a person who
-  /// still sees it.
+  /// as it is. A band or organization this user lost stays, with its
+  /// members, for the [others] (the other accounts of this device) who
+  /// still see it according to the stored memberships (#1609); their next
+  /// refresh tells whether it is gone for them too. Without such a person
+  /// it is hidden.
   Future<({List<BandEntry> goneBands, Set<String> goneOrgs})> store(
     String userId,
-    List<RemoteOrganization> remote,
-  ) => db.transaction(() async {
+    List<RemoteOrganization> remote, {
+    Set<String> others = const {},
+  }) => db.transaction(() async {
     // What this user could see before, to hide what is gone.
     final previousMemberships = await (db.select(
       db.orgMemberships,
@@ -413,13 +417,45 @@ class BandService {
                 (b) => OrderingTerm.asc(b.name.collate(Collate.noCase)),
               ]))
             .get();
+    final goneOrgs = previousOrgs.difference(orgIds);
+    // What this user lost is theirs no more.
     await (db.delete(
       db.memberships,
-    )..where((m) => m.bandId.isIn(goneBands))).go();
+    )..where((m) => m.bandId.isIn(goneBands) & m.userId.equals(userId))).go();
+    await (db.delete(db.orgMemberships)..where(
+          (m) => m.organizationId.isIn(goneOrgs) & m.userId.equals(userId),
+        ))
+        .go();
+    // The other people of this device keep what they still see: an
+    // organization they belong to, their own bands and, as an organization
+    // admin, all bands of the organization (ADR-0078, #1609).
+    final otherIds = others.difference({userId});
+    final otherOrgMemberships = await (db.select(
+      db.orgMemberships,
+    )..where((m) => m.userId.isIn(otherIds))).get();
+    final keptOrgs = {for (final m in otherOrgMemberships) m.organizationId};
+    final otherAdminOrgs = {
+      for (final m in otherOrgMemberships)
+        if (m.role == OrgRole.admin) m.organizationId,
+    };
+    final keptBands = {
+      for (final m
+          in await (db.select(db.memberships)..where(
+                (m) => m.bandId.isIn(goneBands) & m.userId.isIn(otherIds),
+              ))
+              .get())
+        m.bandId,
+      for (final b in goneEntries)
+        if (otherAdminOrgs.contains(b.organizationId)) b.id,
+    };
+    final hiddenBands = goneBands.difference(keptBands);
+    final hiddenOrgs = goneOrgs.difference(keptOrgs);
+    await (db.delete(
+      db.memberships,
+    )..where((m) => m.bandId.isIn(hiddenBands))).go();
     await (db.update(db.bands)
-          ..where((b) => b.id.isIn(goneBands) & b.deleted.equals(false)))
+          ..where((b) => b.id.isIn(hiddenBands) & b.deleted.equals(false)))
         .write(const BandsCompanion(deleted: Value(true)));
-    final goneOrgs = previousOrgs.difference(orgIds);
     final goneOrgsVisible = {
       for (final o in await (db.select(
         db.organizations,
@@ -428,9 +464,9 @@ class BandService {
     };
     await (db.delete(
       db.orgMemberships,
-    )..where((m) => m.organizationId.isIn(goneOrgs))).go();
+    )..where((m) => m.organizationId.isIn(hiddenOrgs))).go();
     await (db.update(db.organizations)
-          ..where((o) => o.id.isIn(goneOrgs) & o.deleted.equals(false)))
+          ..where((o) => o.id.isIn(hiddenOrgs) & o.deleted.equals(false)))
         .write(const OrganizationsCompanion(deleted: Value(true)));
     return (goneBands: goneEntries, goneOrgs: goneOrgsVisible);
   });
