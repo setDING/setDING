@@ -483,6 +483,37 @@ class AppLocalizationsFr extends AppLocalizations {
       'Tonalité de l’aperçu – pour voir seulement, le morceau reste inchangé';
 
   @override
+  String get keyUseForBand => 'Reprendre comme tonalité du groupe';
+
+  @override
+  String keyUseForBandTitle(String key) {
+    return '$key comme tonalité du groupe ?';
+  }
+
+  @override
+  String get keyUseForBandMessage =>
+      'Le groupe jouera désormais le morceau dans cette tonalité, dans tous ses sets. Ce set sonne comme maintenant.';
+
+  @override
+  String keyUseForBandOtherSets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count autres sets avec ce morceau changent aussi de tonalité.',
+      one: '1 autre set avec ce morceau change aussi de tonalité.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get keyUseForBandAction => 'Reprendre';
+
+  @override
+  String keyUseForBandDone(String key) {
+    return 'Tonalité du groupe : $key';
+  }
+
+  @override
   String get editTitle => 'Modifier le titre';
 
   @override

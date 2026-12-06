@@ -213,6 +213,33 @@
   "keyPickerSet": "Key in this set – for the whole band",
   "keyPickerBand": "Key of the band – for all its sets",
   "keyPickerPreview": "Key of the preview – just to look, the song stays unchanged",
+  "keyUseForBand": "Use as the band's key",
+  "keyUseForBandTitle": "{key} as the band's key?",
+  "@keyUseForBandTitle": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "keyUseForBandMessage": "From now on the band plays the song in this key, in all its sets. This set sounds the same as now.",
+  "keyUseForBandOtherSets": "{count, plural, =1{1 other set with this song changes its key as well.} other{{count} other sets with this song change their key as well.}}",
+  "@keyUseForBandOtherSets": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "keyUseForBandAction": "Use",
+  "keyUseForBandDone": "Key of the band: {key}",
+  "@keyUseForBandDone": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
   "editTitle": "Edit title",
   "title": "Title",
   "artist": "Artist",

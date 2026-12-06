@@ -70,6 +70,18 @@ class LiveItem {
     attachmentId: attachmentId,
   );
 
+  /// The item after the band's key changed (#1592): with the band's
+  /// [arrangement] now and the set's transposition [setTranspose].
+  LiveItem withBandKey(BandArrangement? arrangement, {int? setTranspose}) =>
+      LiveItem.song(
+        song!,
+        arrangement: arrangement,
+        setTranspose: setTranspose ?? this.setTranspose,
+        setSequence: setSequence,
+        setItemId: setItemId,
+        attachmentId: attachmentId,
+      );
+
   /// The song title, or the name of a marker: its own text, otherwise its
   /// icon's name in the current language (#289, ADR-0047).
   String title(AppLocalizations l10n) => song == null

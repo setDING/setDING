@@ -205,6 +205,8 @@ map=(
   scope_panel 68_scope_panel
   scope_set_row 68b_scope_set_row
   scope_live_key 68c_scope_live_key
+  band_key_menu 69_band_key_menu
+  band_key_confirm 69b_band_key_confirm
 )
 
 copied=0

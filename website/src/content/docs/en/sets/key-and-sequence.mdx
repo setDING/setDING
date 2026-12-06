@@ -12,6 +12,8 @@ import sequenceCodes from '../../../../../../docs/screenshots/sequence_codes.png
 import setLanguageVersion from '../../../../../../docs/screenshots/set_language_version.png';
 import songsPlayed from '../../../../../../docs/screenshots/songs_played.png';
 import setsMenu from '../../../../../../docs/screenshots/sets_tools.png';
+import bandKeyMenu from '../../../../../../docs/screenshots/band_key_menu.png';
+import bandKeyConfirm from '../../../../../../docs/screenshots/band_key_confirm.png';
 
 A song is stored the way it was written. How your band plays it – in which key, in
 which sequence, at which tempo – you set without changing the song. setDING has two
@@ -48,6 +50,23 @@ song list, a band icon next to a song shows that the band has an arrangement for
 Each song of the set shows its key on the right. Tap it and pick one of the twelve
 keys (**Key in this set – for the whole band**). If the band has an arrangement, its
 key is the starting point: "−2" means two semitones below the band's key.
+
+### Keep the key for the band
+
+Found the right key in a rehearsal? While the set's key differs from the band's
+key, the key choice shows **Use as the band's key** below the keys. It makes the
+key of this set the key of the band arrangement, so the next set starts in it;
+this set sounds the same as before. The same entry is in the key choice of live
+mode in a set. Without it, a key you choose stays what it is: for this set only.
+
+<Image src={bandKeyMenu} alt="The key choice of a song in a set, with the entry Use as the band's key below the twelve keys" />
+
+The band's other sets with this song follow the band's new key, just as if you had
+changed it in the band arrangement. setDING therefore asks first and says how many
+sets that are still to come change with it. Sets already played keep what was
+played.
+
+<Image src={bandKeyConfirm} alt="The question before the key becomes the band's key: it says that the set sounds the same and how many other sets change" />
 
 The symbol in front of it chooses what *you* see in live mode (ChordPro text or PDF).
 Its small person badge shows that this choice applies only to you (see

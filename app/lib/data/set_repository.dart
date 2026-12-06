@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import 'attachment_storage.dart';
+import 'arrangement_repository.dart';
 import 'database.dart';
 import 'deletions.dart';
 import 'outbox.dart';
@@ -492,6 +493,72 @@ class SetRepository {
         await PlayHistoryRepository(db).refreshItems([itemId]);
         await _touchItem(itemId);
       });
+
+  /// The other sets of the band with the song of the set item [itemId]
+  /// whose gig day has not passed (or that have no date): they follow the
+  /// band's key, so [useItemKeyForBand] changes how they sound.
+  Future<int> otherSetsFollowingBandKey(
+    String itemId, {
+    DateTime? today,
+  }) async {
+    final item = await (db.select(
+      db.setItems,
+    )..where((i) => i.id.equals(itemId))).getSingleOrNull();
+    final songId = item?.songId;
+    final set = item == null ? null : await getSet(item.setId);
+    if (songId == null || set == null) return 0;
+    final now = today ?? DateTime.now();
+    final start = DateTime(now.year, now.month, now.day);
+    final i = db.setItems, l = db.setlists;
+    final rows =
+        await (db.selectOnly(i, distinct: true)
+              ..addColumns([l.id])
+              ..join([innerJoin(l, l.id.equalsExp(i.setId))])
+              ..where(
+                i.songId.equals(songId) &
+                    i.type.equalsValue(SetItemType.song) &
+                    l.bandId.equals(set.bandId) &
+                    l.id.equals(set.id).not() &
+                    l.deleted.equals(false) &
+                    (l.gigDate.isNull() |
+                        l.gigDate.isBiggerOrEqualValue(start)),
+              ))
+            .get();
+    return rows.length;
+  }
+
+  /// Makes the key the set item [itemId] is played in the band's key
+  /// (ADR-0025, #1592): the band arrangement of its song gets the set's
+  /// transposition on top (sequence and tempo stay) and the item's own
+  /// transposition becomes 0, so this set sounds as before. The band's
+  /// other sets keep their transposition and follow the new key.
+  ///
+  /// Returns the band whose key changed, or null when the item has no
+  /// transposition of its own (or no song).
+  Future<String?> useItemKeyForBand(String itemId) => db.transaction(() async {
+    final item = await (db.select(
+      db.setItems,
+    )..where((i) => i.id.equals(itemId))).getSingleOrNull();
+    final songId = item?.songId;
+    if (item == null || songId == null || item.transpose % 12 == 0) {
+      return null;
+    }
+    final set = await getSet(item.setId);
+    if (set == null) return null;
+    final arrangements = ArrangementRepository(db, userId: userId);
+    final current = await arrangements.get(set.bandId, songId);
+    // The shortest way, as the key choice stores it: −5 … +6.
+    final sum = ((current?.transpose ?? 0) + item.transpose) % 12;
+    await arrangements.save(
+      set.bandId,
+      songId,
+      transpose: sum > 6 ? sum - 12 : sum,
+      sequence: current?.sequence,
+      tempo: current?.tempo,
+    );
+    await setItemTranspose(itemId, 0);
+    return set.bandId;
+  });
 
   /// Puts another language version [songId] of its song into the set item
   /// [itemId] (ADR-0053): the transposition stays (relative to the band's

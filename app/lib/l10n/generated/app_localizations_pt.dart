@@ -480,6 +480,37 @@ class AppLocalizationsPt extends AppLocalizations {
       'Tom da pré-visualização – só para ver, a música fica inalterada';
 
   @override
+  String get keyUseForBand => 'Usar como tonalidade da banda';
+
+  @override
+  String keyUseForBandTitle(String key) {
+    return '$key como tonalidade da banda?';
+  }
+
+  @override
+  String get keyUseForBandMessage =>
+      'A partir de agora a banda toca a música nesta tonalidade, em todos os seus sets. Este set soa como agora.';
+
+  @override
+  String keyUseForBandOtherSets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mais $count sets com esta música também mudam de tonalidade.',
+      one: 'Mais 1 set com esta música também muda de tonalidade.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get keyUseForBandAction => 'Usar';
+
+  @override
+  String keyUseForBandDone(String key) {
+    return 'Tonalidade da banda: $key';
+  }
+
+  @override
   String get editTitle => 'Editar título';
 
   @override

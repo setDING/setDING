@@ -480,6 +480,37 @@ class AppLocalizationsEn extends AppLocalizations {
       'Key of the preview – just to look, the song stays unchanged';
 
   @override
+  String get keyUseForBand => 'Use as the band\'s key';
+
+  @override
+  String keyUseForBandTitle(String key) {
+    return '$key as the band\'s key?';
+  }
+
+  @override
+  String get keyUseForBandMessage =>
+      'From now on the band plays the song in this key, in all its sets. This set sounds the same as now.';
+
+  @override
+  String keyUseForBandOtherSets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count other sets with this song change their key as well.',
+      one: '1 other set with this song changes its key as well.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get keyUseForBandAction => 'Use';
+
+  @override
+  String keyUseForBandDone(String key) {
+    return 'Key of the band: $key';
+  }
+
+  @override
   String get editTitle => 'Edit title';
 
   @override

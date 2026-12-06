@@ -481,6 +481,37 @@ class AppLocalizationsDe extends AppLocalizations {
       'Tonart der Vorschau – nur zum Anschauen, der Song bleibt unverändert';
 
   @override
+  String get keyUseForBand => 'Als Tonart der Band übernehmen';
+
+  @override
+  String keyUseForBandTitle(String key) {
+    return '$key als Tonart der Band?';
+  }
+
+  @override
+  String get keyUseForBandMessage =>
+      'Die Band spielt den Song künftig in dieser Tonart, in allen ihren Sets. Dieses Set klingt gleich wie jetzt.';
+
+  @override
+  String keyUseForBandOtherSets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weitere Sets mit diesem Song ändern ihre Tonart mit.',
+      one: '1 weiteres Set mit diesem Song ändert seine Tonart mit.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get keyUseForBandAction => 'Übernehmen';
+
+  @override
+  String keyUseForBandDone(String key) {
+    return 'Tonart der Band: $key';
+  }
+
+  @override
   String get editTitle => 'Titel bearbeiten';
 
   @override

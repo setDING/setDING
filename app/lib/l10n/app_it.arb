@@ -122,6 +122,33 @@
   "keyPickerSet": "Tonalità in questo set – per tutta la band",
   "keyPickerBand": "Tonalità della band – per tutti i suoi set",
   "keyPickerPreview": "Tonalità dell’anteprima – solo da vedere, il brano resta invariato",
+  "keyUseForBand": "Usa come tonalità della band",
+  "keyUseForBandTitle": "{key} come tonalità della band?",
+  "@keyUseForBandTitle": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "keyUseForBandMessage": "D'ora in poi la band suona il brano in questa tonalità, in tutti i suoi set. Questo set suona come adesso.",
+  "keyUseForBandOtherSets": "{count, plural, =1{Anche 1 altro set con questo brano cambia tonalità.} other{Anche {count} altri set con questo brano cambiano tonalità.}}",
+  "@keyUseForBandOtherSets": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "keyUseForBandAction": "Usa",
+  "keyUseForBandDone": "Tonalità della band: {key}",
+  "@keyUseForBandDone": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
   "editTitle": "Modifica titolo",
   "title": "Titolo",
   "artist": "Artista",
