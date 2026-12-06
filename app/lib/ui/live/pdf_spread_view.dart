@@ -211,8 +211,12 @@ class _PdfSpreadViewState extends State<PdfSpreadView> {
           // not change their size under the eyes.
           return FutureBuilder(
             future: pdfContentCrop(document),
-            builder: (context, crop) =>
-                crop.hasData ? spread(crop.data!) : const LoadingIndicator(),
+            builder: (context, crop) => crop.hasData
+                ? spread(crop.data!)
+                // E.g. the document was closed while its pages were read.
+                : crop.hasError
+                ? spread(wholePage)
+                : const LoadingIndicator(),
           );
         },
       ),
