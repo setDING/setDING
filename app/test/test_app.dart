@@ -261,3 +261,24 @@ Future<void> openTab(WidgetTester tester, HomeTab tab) async {
   await tester.tap(find.byKey(Key('nav-${tab.name}')));
   await tester.pumpAndSettle();
 }
+
+/// Waits until a PDF is opened and rendered, then settles (#1582).
+///
+/// pdfrx works in real time, outside the fake clock of the test, so
+/// `pumpAndSettle` alone never sees it finish: while the PDF loads, something
+/// keeps animating (the loading indicator) and it times out. This waits in
+/// real time until no frame is scheduled any more, at least half a second and
+/// at most [timeout]; under load (the parallel check) a PDF takes seconds.
+Future<void> settlePdf(
+  WidgetTester tester, {
+  Duration timeout = const Duration(seconds: 30),
+}) async {
+  const step = Duration(milliseconds: 50);
+  final watch = Stopwatch()..start();
+  for (var i = 0; watch.elapsed < timeout; i++) {
+    await tester.runAsync(() => Future<void>.delayed(step));
+    await tester.pump(const Duration(milliseconds: 100));
+    if (i >= 9 && !tester.binding.hasScheduledFrame) break;
+  }
+  await tester.pumpAndSettle();
+}

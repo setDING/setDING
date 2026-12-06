@@ -597,16 +597,6 @@ void main() {
     });
   }
 
-  Future<void> settlePdf(WidgetTester tester) async {
-    for (var i = 0; i < 10; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    await tester.pumpAndSettle();
-  }
-
   testWidgets('tapping and swiping on a PDF turns the song', (tester) async {
     // Portrait with the margin kept: one page at a time in the PDF viewer.
     useTabletSize(tester, landscape: false);

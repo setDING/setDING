@@ -312,16 +312,6 @@ void main() {
     await app.dispose(tester);
   });
 
-  Future<void> settlePdf(WidgetTester tester) async {
-    for (var i = 0; i < 10; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    await tester.pumpAndSettle();
-  }
-
   void usePdfCache() {
     final cache = Directory.systemTemp.createTempSync('setding_pdfrx');
     addTearDown(() => cache.deleteSync(recursive: true));
