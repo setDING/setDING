@@ -271,3 +271,7 @@ be in the lineup of old sets:
   sets for good).
 - Merging two contacts that turn out to be the same person.
 - Roles per person in the lineup (ADR-0061), for contacts as well.
+- 2026-12-06: Security review (#1618): hiding the mail address only in the answer
+  let every member filter and sort contacts by it and so read it. `email` is now a
+  hidden field: PocketBase refuses it in the filters and sorts of users, the server
+  shows it to set editors (decision 4 unchanged) and takes it from their requests.

@@ -149,6 +149,104 @@ void main() {
     );
   });
 
+  // Regression test for #1618: the mail address of a contact is hidden from
+  // people who do not edit sets, so they must not filter or sort by it.
+  group('hidden mail addresses of contacts', () {
+    const first = 'aaa-guest@setding.test';
+    const last = 'zzz-guest@setding.test';
+    late String firstId;
+    late String lastId;
+
+    Future<String> contact(String name, String email) async {
+      final r = await a.admin.post('contacts', {
+        'id': uuid(),
+        'organization': a.orgId,
+        'first_name': name,
+        'email': email,
+      });
+      r.expectStatus(200);
+      return r.json['id'] as String;
+    }
+
+    setUp(() async {
+      // Created in the order opposite to their addresses.
+      lastId = await contact('Last', last);
+      firstId = await contact('First', first);
+    });
+
+    test('cannot be probed with a filter', () async {
+      await expectNoLeak(a.member, 'contacts', (v) => 'email = "$v"', first);
+      await expectNoLeak(a.member, 'contacts', (v) => 'email ~ "$v"', 'aaa-');
+      await expectNoLeak(
+        a.member,
+        'organizations',
+        (v) => 'contacts_via_organization.email ?= "$v"',
+        first,
+      );
+      await expectNoLeak(
+        a.member,
+        'setlists',
+        (v) => 'band.organization.contacts_via_organization.email ?= "$v"',
+        first,
+      );
+    });
+
+    test('do not order a list', () async {
+      Future<List<String>?> sorted(String sort) async {
+        final r = await a.member.send(
+          'GET',
+          Uri(
+            path: '/api/collections/contacts/records',
+            queryParameters: {'sort': sort},
+          ).toString(),
+        );
+        if (r.status != 200) return null;
+        return [
+          for (final item
+              in (r.json['items'] as List).cast<Map<String, dynamic>>())
+            item['id'] as String,
+        ];
+      }
+
+      final up = await sorted('email');
+      final down = await sorted('-email');
+      // Refused, or the same order both ways: the addresses do not show.
+      expect(up, down);
+      expect(up, anyOf(isNull, isNot([firstId, lastId])));
+    });
+
+    test('still reach those who edit sets', () async {
+      final seen = await a.admin.view('contacts', firstId);
+      seen.expectStatus(200);
+      expect(seen.json['email'], first);
+      final listed = await a.admin.list('contacts');
+      expect(listed.map((c) => c['email']), containsAll([first, last]));
+      final hidden = await a.member.view('contacts', firstId);
+      hidden.expectStatus(200);
+      expect(hidden.json.containsKey('email'), isFalse);
+    });
+
+    test('are still written by those who edit sets', () async {
+      // An update without the address keeps it.
+      (await a.admin.patch('contacts', firstId, {
+        'nickname': 'Nick',
+      })).expectStatus(200);
+      expect((await a.admin.view('contacts', firstId)).json['email'], first);
+      // The field still validates what is sent.
+      (await a.admin.patch('contacts', firstId, {
+        'email': 'no address',
+      })).expectStatus(400);
+      expect((await a.admin.view('contacts', firstId)).json['email'], first);
+      (await a.admin.patch('contacts', firstId, {
+        'email': 'new-guest@setding.test',
+      })).expectStatus(200);
+      (await a.admin.patch('contacts', firstId, {
+        'email': '',
+      })).expectStatus(200);
+      expect((await pb.superuser.view('contacts', firstId)).json['email'], '');
+    });
+  });
+
   test('hidden invitation fields cannot be probed', () async {
     final link = await b.admin.send(
       'POST',

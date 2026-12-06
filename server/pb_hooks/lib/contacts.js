@@ -30,9 +30,27 @@ function editsContacts(app, orgId, userId) {
   );
 }
 
+/// Takes the mail address from the request of a user. PocketBase drops a
+/// hidden field (issue #1618) from what a user sends, so it is read from
+/// the request body again; the access rules already decided that this
+/// person may write the contact, and the field validates the address.
+/// A request without `email` changes nothing.
+function takeEmail(e) {
+  const unset = "\u0000";
+  const sent = new DynamicModel({ email: unset });
+  try {
+    e.bindBody(sent);
+  } catch (_) {
+    return;
+  }
+  if (sent.email === unset) return;
+  e.record.set("email", String(sent.email || "").trim());
+}
+
 function onCreate(e) {
   const userId = require(`${__hooks}/lib/sync.js`).requestUserId(e);
   if (!userId) return;
+  takeEmail(e);
   e.record.set("created_by", userId);
   e.record.set("linked_user", "");
   e.record.set("deleted", false);
@@ -44,6 +62,7 @@ function onUpdate(e) {
   e.record.set("created_by", original.getString("created_by"));
   if (require(`${__hooks}/lib/sync.js`).requestUserId(e)) {
     e.record.set("linked_user", original.getString("linked_user"));
+    takeEmail(e);
   }
 }
 
@@ -66,7 +85,11 @@ function enrich(e) {
   const auth = info && info.auth;
   if (auth && auth.collection().name === "_superusers") return;
   const userId = auth && auth.collection().name === "users" ? auth.id : "";
-  if (!editsContacts(e.app, e.record.getString("organization"), userId)) {
+  // The field is hidden (issue #1618), so nobody else filters or sorts by
+  // it; shown here to those who may see it.
+  if (editsContacts(e.app, e.record.getString("organization"), userId)) {
+    e.record.unhide("email");
+  } else {
     e.record.hide("email");
   }
 }
