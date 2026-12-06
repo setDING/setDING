@@ -4,6 +4,7 @@ import 'attachment_storage.dart';
 import 'database.dart';
 import 'organization_cleanup.dart';
 import 'outbox.dart';
+import 'substitute_bands.dart';
 
 /// Removes what belonged to the deleted account [userId] from this device
 /// (ADR-0052): the data of every organization it could see (as after
@@ -18,6 +19,7 @@ Future<void> removeAccountData(
     await removeOrganizationData(db, org.id, storage: storage);
   }
   await removePersonalData(db, userId);
+  await forgetSubstituteBands(db, userId);
 }
 
 /// Removes what belongs to the person [userId] alone from this device: the

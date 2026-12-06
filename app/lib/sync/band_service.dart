@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../data/attachment_storage.dart';
 import '../data/band_view.dart';
 import '../data/database.dart';
+import '../data/substitute_bands.dart';
 import '../data/organization_cleanup.dart';
 import 'sync_backend.dart';
 
@@ -31,6 +32,7 @@ class BandService {
       db.orgMemberships,
       db.bands,
       db.memberships,
+      db.substituteBands,
     ]);
     late StreamController<T> controller;
     StreamSubscription<void>? sub;
@@ -166,11 +168,14 @@ class BandService {
 
   Future<List<BandView>> _bands(String userId) async {
     final (:orgs, :bands, :own, :library) = await _rights(userId);
+    // As a substitute, per account (ADR-0078): another person of the
+    // device may see the same band as a member.
+    final substitute = await substituteBandsOf(db, userId);
     final views = [
       for (final b in bands)
         if (own.containsKey(b.id) ||
             orgs[b.organizationId]!.isAdmin ||
-            b.substitute)
+            substitute.contains(b.id))
           BandView(
             id: b.id,
             name: b.name,
@@ -180,7 +185,10 @@ class BandService {
             orgRole: orgs[b.organizationId]!.role,
             orgLibrary: library(b.organizationId!),
             staleAfterSetting: b.staleAfterMonths,
-            substitute: b.substitute && !own.containsKey(b.id),
+            substitute:
+                substitute.contains(b.id) &&
+                !own.containsKey(b.id) &&
+                !orgs[b.organizationId]!.isAdmin,
           ),
     ];
     int byName(String a, String b) =>
@@ -448,7 +456,27 @@ class BandService {
       for (final b in goneEntries)
         if (otherAdminOrgs.contains(b.organizationId)) b.id,
     };
-    final hiddenBands = goneBands.difference(keptBands);
+    // A band somebody else plays in as a substitute stays as a substitute
+    // band: the lineup route keeps its sets from now on (#1604).
+    final substituteBands = {
+      for (final s
+          in await (db.select(db.substituteBands)..where(
+                (s) =>
+                    s.bandId.isIn(goneBands.difference(keptBands)) &
+                    s.userId.equals(userId).not(),
+              ))
+              .get())
+        s.bandId,
+    };
+    await (db.delete(
+      db.memberships,
+    )..where((m) => m.bandId.isIn(substituteBands))).go();
+    await (db.update(db.bands)..where((b) => b.id.isIn(substituteBands))).write(
+      const BandsCompanion(substitute: Value(true)),
+    );
+    final hiddenBands = goneBands
+        .difference(keptBands)
+        .difference(substituteBands);
     final hiddenOrgs = goneOrgs.difference(keptOrgs);
     await (db.delete(
       db.memberships,

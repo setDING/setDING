@@ -3178,10 +3178,11 @@ class BandEntry extends DataClass implements Insertable<BandEntry> {
   /// (ADR-0046); 0 = the default (schema 25).
   final int staleAfterMonths;
 
-  /// The signed-in user sees this band only as a substitute, through the
-  /// lineups of some of its sets (ADR-0061, schema 38): the sets and
-  /// arrangements come from the lineup route and are replaced at every
-  /// sync; the band is no member list or set permission of theirs.
+  /// This device has the band only through the lineups of some of its sets
+  /// (ADR-0061, schema 38), for the accounts in [SubstituteBands]: no
+  /// account of the device sees it as a member or organization admin. Its
+  /// sets and arrangements come from the lineup route and are replaced at
+  /// every sync; it has no member list.
   final bool substitute;
   const BandEntry({
     required this.id,
@@ -12681,6 +12682,219 @@ class ContactsCompanion extends UpdateCompanion<ContactEntry> {
   }
 }
 
+class $SubstituteBandsTable extends SubstituteBands
+    with TableInfo<$SubstituteBandsTable, SubstituteBand> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SubstituteBandsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bandIdMeta = const VerificationMeta('bandId');
+  @override
+  late final GeneratedColumn<String> bandId = GeneratedColumn<String>(
+    'band_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [userId, bandId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'substitute_bands';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SubstituteBand> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('band_id')) {
+      context.handle(
+        _bandIdMeta,
+        bandId.isAcceptableOrUnknown(data['band_id']!, _bandIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bandIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {userId, bandId};
+  @override
+  SubstituteBand map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SubstituteBand(
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      bandId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}band_id'],
+      )!,
+    );
+  }
+
+  @override
+  $SubstituteBandsTable createAlias(String alias) {
+    return $SubstituteBandsTable(attachedDatabase, alias);
+  }
+}
+
+class SubstituteBand extends DataClass implements Insertable<SubstituteBand> {
+  final String userId;
+  final String bandId;
+  const SubstituteBand({required this.userId, required this.bandId});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['user_id'] = Variable<String>(userId);
+    map['band_id'] = Variable<String>(bandId);
+    return map;
+  }
+
+  SubstituteBandsCompanion toCompanion(bool nullToAbsent) {
+    return SubstituteBandsCompanion(
+      userId: Value(userId),
+      bandId: Value(bandId),
+    );
+  }
+
+  factory SubstituteBand.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SubstituteBand(
+      userId: serializer.fromJson<String>(json['userId']),
+      bandId: serializer.fromJson<String>(json['bandId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'userId': serializer.toJson<String>(userId),
+      'bandId': serializer.toJson<String>(bandId),
+    };
+  }
+
+  SubstituteBand copyWith({String? userId, String? bandId}) => SubstituteBand(
+    userId: userId ?? this.userId,
+    bandId: bandId ?? this.bandId,
+  );
+  SubstituteBand copyWithCompanion(SubstituteBandsCompanion data) {
+    return SubstituteBand(
+      userId: data.userId.present ? data.userId.value : this.userId,
+      bandId: data.bandId.present ? data.bandId.value : this.bandId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SubstituteBand(')
+          ..write('userId: $userId, ')
+          ..write('bandId: $bandId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(userId, bandId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SubstituteBand &&
+          other.userId == this.userId &&
+          other.bandId == this.bandId);
+}
+
+class SubstituteBandsCompanion extends UpdateCompanion<SubstituteBand> {
+  final Value<String> userId;
+  final Value<String> bandId;
+  final Value<int> rowid;
+  const SubstituteBandsCompanion({
+    this.userId = const Value.absent(),
+    this.bandId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SubstituteBandsCompanion.insert({
+    required String userId,
+    required String bandId,
+    this.rowid = const Value.absent(),
+  }) : userId = Value(userId),
+       bandId = Value(bandId);
+  static Insertable<SubstituteBand> custom({
+    Expression<String>? userId,
+    Expression<String>? bandId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (userId != null) 'user_id': userId,
+      if (bandId != null) 'band_id': bandId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SubstituteBandsCompanion copyWith({
+    Value<String>? userId,
+    Value<String>? bandId,
+    Value<int>? rowid,
+  }) {
+    return SubstituteBandsCompanion(
+      userId: userId ?? this.userId,
+      bandId: bandId ?? this.bandId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (bandId.present) {
+      map['band_id'] = Variable<String>(bandId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SubstituteBandsCompanion(')
+          ..write('userId: $userId, ')
+          ..write('bandId: $bandId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -12720,6 +12934,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $OrgPlaysTable orgPlays = $OrgPlaysTable(this);
   late final $SongReportsTable songReports = $SongReportsTable(this);
   late final $ContactsTable contacts = $ContactsTable(this);
+  late final $SubstituteBandsTable substituteBands = $SubstituteBandsTable(
+    this,
+  );
   late final Index orgMembershipsUser = Index(
     'org_memberships_user',
     'CREATE INDEX org_memberships_user ON org_memberships (user_id)',
@@ -12796,6 +13013,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     orgPlays,
     songReports,
     contacts,
+    substituteBands,
     orgMembershipsUser,
     membershipsBand,
     membershipsUser,
@@ -21014,6 +21232,164 @@ typedef $$ContactsTableProcessedTableManager =
       ContactEntry,
       PrefetchHooks Function()
     >;
+typedef $$SubstituteBandsTableCreateCompanionBuilder =
+    SubstituteBandsCompanion Function({
+      required String userId,
+      required String bandId,
+      Value<int> rowid,
+    });
+typedef $$SubstituteBandsTableUpdateCompanionBuilder =
+    SubstituteBandsCompanion Function({
+      Value<String> userId,
+      Value<String> bandId,
+      Value<int> rowid,
+    });
+
+class $$SubstituteBandsTableFilterComposer
+    extends Composer<_$AppDatabase, $SubstituteBandsTable> {
+  $$SubstituteBandsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bandId => $composableBuilder(
+    column: $table.bandId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SubstituteBandsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SubstituteBandsTable> {
+  $$SubstituteBandsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bandId => $composableBuilder(
+    column: $table.bandId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SubstituteBandsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SubstituteBandsTable> {
+  $$SubstituteBandsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get bandId =>
+      $composableBuilder(column: $table.bandId, builder: (column) => column);
+}
+
+class $$SubstituteBandsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SubstituteBandsTable,
+          SubstituteBand,
+          $$SubstituteBandsTableFilterComposer,
+          $$SubstituteBandsTableOrderingComposer,
+          $$SubstituteBandsTableAnnotationComposer,
+          $$SubstituteBandsTableCreateCompanionBuilder,
+          $$SubstituteBandsTableUpdateCompanionBuilder,
+          (
+            SubstituteBand,
+            BaseReferences<
+              _$AppDatabase,
+              $SubstituteBandsTable,
+              SubstituteBand
+            >,
+          ),
+          SubstituteBand,
+          PrefetchHooks Function()
+        > {
+  $$SubstituteBandsTableTableManager(
+    _$AppDatabase db,
+    $SubstituteBandsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SubstituteBandsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SubstituteBandsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SubstituteBandsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> userId = const Value.absent(),
+                Value<String> bandId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SubstituteBandsCompanion(
+                userId: userId,
+                bandId: bandId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String userId,
+                required String bandId,
+                Value<int> rowid = const Value.absent(),
+              }) => SubstituteBandsCompanion.insert(
+                userId: userId,
+                bandId: bandId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SubstituteBandsTable, SubstituteBand>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $SubstituteBandsTable,
+                    SubstituteBand
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SubstituteBandsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SubstituteBandsTable,
+      SubstituteBand,
+      $$SubstituteBandsTableFilterComposer,
+      $$SubstituteBandsTableOrderingComposer,
+      $$SubstituteBandsTableAnnotationComposer,
+      $$SubstituteBandsTableCreateCompanionBuilder,
+      $$SubstituteBandsTableUpdateCompanionBuilder,
+      (
+        SubstituteBand,
+        BaseReferences<_$AppDatabase, $SubstituteBandsTable, SubstituteBand>,
+      ),
+      SubstituteBand,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -21058,4 +21434,6 @@ class $AppDatabaseManager {
       $$SongReportsTableTableManager(_db, _db.songReports);
   $$ContactsTableTableManager get contacts =>
       $$ContactsTableTableManager(_db, _db.contacts);
+  $$SubstituteBandsTableTableManager get substituteBands =>
+      $$SubstituteBandsTableTableManager(_db, _db.substituteBands);
 }

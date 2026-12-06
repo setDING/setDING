@@ -46,6 +46,7 @@ const localOwnerId = 'local';
     OrgPlays,
     SongReports,
     Contacts,
+    SubstituteBands,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -57,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
   String outboxUser = '';
 
   @override
-  int get schemaVersion => 52;
+  int get schemaVersion => 53;
 
   /// Creates the full-text index of the songs and its triggers (again) and
   /// fills it. Needed after a migration that rebuilds the `songs` table
@@ -506,6 +507,16 @@ class AppDatabase extends _$AppDatabase {
         // account and are pushed by the next one that syncs.
         await m.alterTable(
           TableMigration(syncOutbox, newColumns: [syncOutbox.userId]),
+        );
+      }
+      if (from < 53) {
+        // Substitute bands per account (ADR-0078, #1604). The bands the
+        // device has as substitute bands so far have no account: they
+        // count for every account until its next sync.
+        await m.createTable(substituteBands);
+        await customStatement(
+          "INSERT INTO substitute_bands (user_id, band_id) "
+          "SELECT '', id FROM bands WHERE substitute = 1 AND deleted = 0",
         );
       }
     },

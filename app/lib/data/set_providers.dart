@@ -18,6 +18,7 @@ final setRepositoryProvider = Provider<SetRepository>(
     bandMember: ref.watch(
       currentBandProvider.select((b) => b.isLocal || b.role != null),
     ),
+    substitute: ref.watch(currentBandProvider.select((b) => b.substitute)),
   ),
 );
 
@@ -75,9 +76,13 @@ final setsProvider = StreamProvider<List<SetSummary>>(
 
 /// The upcoming sets the user plays as a substitute in other bands
 /// (ADR-0061), for the overview.
-final substituteGigsProvider = StreamProvider.autoDispose<List<SubstituteGig>>(
-  (ref) => watchSubstituteGigs(ref.watch(databaseProvider)),
-);
+final substituteGigsProvider = StreamProvider.autoDispose<List<SubstituteGig>>((
+  ref,
+) {
+  final userId = ref.watch(authProvider.select((u) => u?.id));
+  if (userId == null) return Stream.value(const []);
+  return watchSubstituteGigs(ref.watch(databaseProvider), userId);
+});
 
 final setProvider = StreamProvider.autoDispose.family<SetlistEntry?, String>(
   (ref, id) => ref.watch(setRepositoryProvider).watchSet(id),

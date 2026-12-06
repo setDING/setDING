@@ -271,6 +271,19 @@ band but a person in a set's lineup.
 - 2026-11-26: ADR-0064 accepted (#1095, #1096): people without an account as
   contacts of the organization in the lineup (`lineup_contacts`), next to
   the people of decision 1.
+- 2026-12-06: Substitute bands per account (ADR-0078, #1604, schema 53):
+  several people can use one device, so which bands an account sees only as
+  a substitute is stored per account (`substitute_bands`), from its last
+  answer of the lineup route. A substitute sees of such a band the sets
+  whose lineup has them, also when the band's other sets are on the device
+  for another account. The lineup sync of one account deletes no set or
+  arrangement another account of the device still sees: nothing in a band
+  an account sees as a member (that account's sync owns its sets), and in a
+  band the device has through lineups only (`bands.substitute`) only the
+  sets no substitute of the device is in the lineup of. A member who loses
+  a band somebody else plays in as a substitute leaves it as a substitute
+  band. Entries from before schema 53 count for every account until the
+  first sync on the device.
 
 ## Open points
 

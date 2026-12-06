@@ -231,7 +231,14 @@ already today; a quick switch makes them common instead of rare.
   such account it is hidden as before; an account that was removed from
   the device does not count. A closed organization (ADR-0044) is still
   removed for everybody.
+- 2026-12-06: Open point resolved, substitute bands per account (#1604,
+  schema 53): the bands an account sees only as a substitute (ADR-0061) are
+  stored per account, a substitute sees only the sets whose lineup has
+  them, and the lineup sync of one account deletes nothing another account
+  of the device still sees. Removing an account from the device forgets
+  its substitute bands. Details in the decision log of ADR-0061. With this,
+  decision 6 holds for substitutes too.
 
 ## Open points
 
-- Substitute bands per account (#1604).
+- None.
