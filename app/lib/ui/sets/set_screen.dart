@@ -789,6 +789,7 @@ class _SetItemTile extends ConsumerWidget {
                         transpose: item.transpose,
                         notation: notation,
                         tooltip: l10n.keyPickerSet,
+                        songOffset: -(band?.transpose ?? 0),
                         hint: keyHistoryHint(
                           l10n,
                           ref

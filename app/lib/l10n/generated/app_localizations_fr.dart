@@ -138,6 +138,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get keyOriginal => 'Originale';
 
   @override
+  String get keyOfBand => 'Groupe';
+
+  @override
   String get capo => 'Capodastre';
 
   @override

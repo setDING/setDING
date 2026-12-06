@@ -322,6 +322,12 @@ abstract class AppLocalizations {
   /// **'Original'**
   String get keyOriginal;
 
+  /// No description provided for @keyOfBand.
+  ///
+  /// In de, this message translates to:
+  /// **'Band'**
+  String get keyOfBand;
+
   /// No description provided for @capo.
   ///
   /// In de, this message translates to:

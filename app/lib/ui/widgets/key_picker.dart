@@ -54,6 +54,7 @@ class KeyPicker extends StatelessWidget {
     this.dense = false,
     this.hint,
     this.onUseForBand,
+    this.songOffset,
   });
 
   final cp.Key? baseKey;
@@ -77,6 +78,13 @@ class KeyPicker extends StatelessWidget {
   /// key is not a set's or the user may not change the band's key.
   final VoidCallback? onUseForBand;
 
+  /// Set where [baseKey] is the band's key, in a set (ADR-0025, #1594):
+  /// the transposition from it to the key the song is written in, 0 when
+  /// the band plays the song as written. The entry of the band's key is
+  /// then named as such and the song's own key as the original. Null where
+  /// [baseKey] is the song's key.
+  final int? songOffset;
+
   /// Menu value of [onUseForBand], outside the semitones.
   static const _useForBand = 100;
 
@@ -94,6 +102,44 @@ class KeyPicker extends StatelessWidget {
       (o) => o.semitones == selected,
       orElse: () => options.first,
     );
+    final original = switch (songOffset) {
+      null => null,
+      final offset => normalizeSemitones(offset),
+    };
+    // What an entry is, next to its key. Relative to the song: "Original"
+    // or the distance. In a set: the distance to the band's key in a
+    // column of its own, then the name of the band's and of the song's
+    // own key, so the names line up (#1594).
+    List<Widget> describe(KeyOption o) {
+      if (original == null) {
+        return [
+          Text(
+            o.isOriginal ? l10n.keyOriginal : formatSemitones(o.semitones),
+            style: secondary,
+          ),
+        ];
+      }
+      final names = [
+        if (o.isOriginal) l10n.keyOfBand,
+        if (o.semitones == original) l10n.keyOriginal,
+      ];
+      return [
+        SizedBox(
+          width: 32,
+          child: Text(
+            o.isOriginal ? '' : formatSemitones(o.semitones),
+            style: secondary,
+          ),
+        ),
+        if (names.isNotEmpty)
+          Text(
+            names.join(' · '),
+            key: ValueKey('key-picker-name-${o.semitones}'),
+            style: secondary,
+          ),
+      ];
+    }
+
     final labelStyle =
         (dense ? theme.textTheme.titleSmall : theme.textTheme.titleMedium)
             ?.copyWith(
@@ -150,12 +196,7 @@ class KeyPicker extends StatelessWidget {
                     ),
                   ),
                 ),
-                Text(
-                  o.isOriginal
-                      ? l10n.keyOriginal
-                      : formatSemitones(o.semitones),
-                  style: secondary,
-                ),
+                ...describe(o),
               ],
             ),
           ),

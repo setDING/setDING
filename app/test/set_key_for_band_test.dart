@@ -185,6 +185,9 @@ void main() {
     final picker = find.byType(KeyPicker);
     await tester.tap(picker);
     await tester.pumpAndSettle();
+    // The band's key and the song's own are named (#1594).
+    expect(find.text('Band'), findsOneWidget);
+    expect(find.text('Original'), findsOneWidget);
     await tester.tap(entry);
     await tester.pumpAndSettle();
     expect(find.text("E as the band's key?"), findsOneWidget);
@@ -209,6 +212,55 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('the key choice of a set names the band\'s key and the '
+      'original', (tester) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    final ids = (await tester.runAsync(() async {
+      final ids = await setUp(app);
+      // A second song the band plays as written.
+      final plain = await app.songs.createSong(
+        source: '{title: Plain}\n{key: G}\n[G]Line',
+      );
+      await app.sets.addSongs(ids.set, [plain]);
+      return ids;
+    }))!;
+    await tester.pumpWidget(app.build(home: SetScreen(setId: ids.set)));
+    await tester.pumpAndSettle();
+    Finder row(String key) => find.ancestor(
+      of: find.descendant(
+        of: find.byType(CheckedPopupMenuItem<int>),
+        matching: find.text(key),
+      ),
+      matching: find.byType(CheckedPopupMenuItem<int>),
+    );
+    Finder says(String key, String text) =>
+        find.descendant(of: row(key), matching: find.text(text));
+
+    // Written in C, the band plays D, this set E.
+    await tester.tap(find.byType(KeyPicker).first);
+    await tester.pumpAndSettle();
+    expect(says('D', 'Band'), findsOneWidget);
+    expect(says('C', '−2'), findsOneWidget);
+    expect(says('C', 'Original'), findsOneWidget);
+    // The two names start at the same place.
+    expect(
+      tester.getTopLeft(find.text('Band')).dx,
+      tester.getTopLeft(find.text('Original')).dx,
+    );
+    expect(says('E', '+2'), findsOneWidget);
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+
+    // Played as written: the band's key is the original.
+    await tester.tap(find.byType(KeyPicker).last);
+    await tester.pumpAndSettle();
+    expect(says('G', 'Band · Original'), findsOneWidget);
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    await app.dispose(tester);
+  });
+
   testWidgets('a single song played live has no such entry', (tester) async {
     useTabletSize(tester);
     final app = await TestApp.create(prefs: {'language': 'en'});
@@ -224,6 +276,9 @@ void main() {
     await tester.tap(find.byType(KeyPicker));
     await tester.pumpAndSettle();
     expect(find.text('D'), findsWidgets);
+    // The personal key is relative to the song: "Original", no band.
+    expect(find.text('Original'), findsOneWidget);
+    expect(find.text('Band'), findsNothing);
     expect(entry, findsNothing);
     await tester.tapAt(const Offset(5, 5));
     await tester.pumpAndSettle();

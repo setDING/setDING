@@ -36,6 +36,7 @@
   "deleteSongMessage": "« {title} » sera supprimé et retiré de tous les sets.",
   "attachmentsTooltip": "Contient des pièces jointes (PDF, images)",
   "keyOriginal": "Originale",
+  "keyOfBand": "Groupe",
   "capo": "Capodastre",
   "capoValue": "Capodastre {fret}",
   "capoLabel": "Capodastre : {fret}",

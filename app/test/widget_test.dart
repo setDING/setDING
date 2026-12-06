@@ -897,7 +897,8 @@ void main() {
     expect(find.text('F'), findsOneWidget);
     await tester.tap(find.byType(KeyPicker));
     await tester.pumpAndSettle();
-    expect(find.text('Original'), findsOneWidget);
+    // Without an arrangement the band's key is the song's own (#1594).
+    expect(find.text('Band · Original'), findsOneWidget);
     await tester.tap(find.text('D').last);
     await tester.pumpAndSettle();
 

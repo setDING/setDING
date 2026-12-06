@@ -137,6 +137,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get keyOriginal => 'Originale';
 
   @override
+  String get keyOfBand => 'Band';
+
+  @override
   String get capo => 'Capotasto';
 
   @override

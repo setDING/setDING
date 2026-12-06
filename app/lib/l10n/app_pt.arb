@@ -36,6 +36,7 @@
   "deleteSongMessage": "\"{title}\" será eliminada e removida de todos os sets.",
   "attachmentsTooltip": "Tem anexos (PDF, imagens)",
   "keyOriginal": "Original",
+  "keyOfBand": "Banda",
   "capo": "Capotraste",
   "capoValue": "Capotraste {fret}",
   "capoLabel": "Capotraste: {fret}",
