@@ -1,0 +1,257 @@
+import 'package:chordpro/chordpro.dart' as cp;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:setding/data/arrangement_repository.dart';
+import 'package:setding/data/database.dart';
+import 'package:setding/ui/live/live_screen.dart';
+import 'package:setding/ui/sets/set_screen.dart';
+import 'package:setding/ui/widgets/key_picker.dart';
+
+import 'test_app.dart';
+
+const _source = '{title: Morning}\n{key: C}\n[C]Line [G]two';
+
+/// The key chosen in a set becomes the band's key (ADR-0025, #1592), from
+/// the key choice of the set and of live mode.
+void main() {
+  final entry = find.byKey(const Key('key-picker-use-for-band'));
+
+  /// A song in C the band plays in D (+2), in the set "Gig" in E (+2).
+  Future<({String song, String set, String item})> setUp(
+    TestApp app, {
+    int band = 2,
+    int inSet = 2,
+  }) async {
+    final song = await app.songs.createSong(source: _source);
+    if (band != 0) {
+      await ArrangementRepository(app.db)
+          .save(localBandId, song, transpose: band, tempo: 96);
+    }
+    final set = await app.sets.createSet(name: 'Gig');
+    await app.sets.addSongs(set, [song]);
+    final item = (await app.sets.getItems(set)).single.item.id;
+    await app.sets.setItemTranspose(item, inSet);
+    return (song: song, set: set, item: item);
+  }
+
+  Future<int> transposeOf(TestApp app, String item) async =>
+      (await (app.db.select(
+        app.db.setItems,
+      )..where((i) => i.id.equals(item))).getSingle()).transpose;
+
+  test('the band gets the set\'s key, the set item loses its own', () async {
+    final app = await TestApp.create();
+    final ids = await setUp(app);
+    // Another set of the band, one semitone below the band's key.
+    final other = await app.sets.createSet(name: 'Later');
+    await app.sets.addSongs(other, [ids.song]);
+    final otherItem = (await app.sets.getItems(other)).single.item.id;
+    await app.sets.setItemTranspose(otherItem, -1);
+
+    expect(await app.sets.otherSetsFollowingBandKey(ids.item), 1);
+    expect(await app.sets.useItemKeyForBand(ids.item), localBandId);
+
+    final band = await ArrangementRepository(app.db).get(localBandId, ids.song);
+    expect(band!.transpose, 4);
+    // Sequence and tempo of the arrangement stay.
+    expect(band.tempo, 96);
+    expect(await transposeOf(app, ids.item), 0);
+    // The other set keeps its own transposition and follows the band.
+    expect(await transposeOf(app, otherItem), -1);
+
+    // Nothing left to take over.
+    expect(await app.sets.useItemKeyForBand(ids.item), isNull);
+    await app.db.close();
+  });
+
+  test(
+    'the band\'s key takes the shortest way and may be the song\'s',
+    () async {
+      final app = await TestApp.create();
+      // +5 and +4 are +9, stored as −3.
+      final up = await setUp(app, band: 5, inSet: 4);
+      await app.sets.useItemKeyForBand(up.item);
+      final repo = ArrangementRepository(app.db);
+      expect((await repo.get(localBandId, up.song))!.transpose, -3);
+
+      // +2 and −2 are the song's key again; the tempo keeps the arrangement.
+      final back = await setUp(app, inSet: -2);
+      await app.sets.useItemKeyForBand(back.item);
+      final band = await repo.get(localBandId, back.song);
+      expect(band!.transpose, 0);
+      expect(band.tempo, 96);
+      await app.db.close();
+    },
+  );
+
+  test('only upcoming and undated other sets of the band count', () async {
+    final app = await TestApp.create();
+    final ids = await setUp(app);
+    final today = DateTime(2026, 12, 6, 15);
+    Future<void> another(String name, DateTime? date) async {
+      final set = await app.sets.createSet(name: name, gigDate: date);
+      await app.sets.addSongs(set, [ids.song, ids.song]);
+    }
+
+    await another('Played', DateTime(2026, 12, 5));
+    expect(await app.sets.otherSetsFollowingBandKey(ids.item, today: today), 0);
+    // A set with the song twice counts once.
+    await another('Today', DateTime(2026, 12, 6));
+    await another('Undated', null);
+    expect(await app.sets.otherSetsFollowingBandKey(ids.item, today: today), 2);
+    await app.db.close();
+  });
+
+  testWidgets('the key choice of a set offers it and asks first', (
+    tester,
+  ) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    final ids = (await tester.runAsync(() async {
+      final ids = await setUp(app);
+      final other = await app.sets.createSet(name: 'Later');
+      await app.sets.addSongs(other, [ids.song]);
+      return ids;
+    }))!;
+    await tester.pumpWidget(app.build(home: SetScreen(setId: ids.set)));
+    await tester.pumpAndSettle();
+
+    // E in the set, two above the band's D.
+    await tester.tap(find.byType(KeyPicker));
+    await tester.pumpAndSettle();
+    expect(find.text("Use as the band's key"), findsOneWidget);
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    expect(find.text("E as the band's key?"), findsOneWidget);
+    expect(
+      find.text(
+        'From now on the band plays the song in this key, in all its sets. '
+        'This set sounds the same as now. '
+        '1 other set with this song changes its key as well.',
+      ),
+      findsOneWidget,
+    );
+
+    // Cancelled: nothing changes.
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect((await tester.runAsync(() => transposeOf(app, ids.item)))!, 2);
+
+    await tester.tap(find.byType(KeyPicker));
+    await tester.pumpAndSettle();
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm-action')));
+    await tester.pumpAndSettle();
+    expect(find.text('Key of the band: E'), findsOneWidget);
+    final band = (await tester.runAsync(
+      () => ArrangementRepository(app.db).get(localBandId, ids.song),
+    ))!;
+    expect(band.transpose, 4);
+    expect((await tester.runAsync(() => transposeOf(app, ids.item)))!, 0);
+
+    // The set still shows E, now as the band's key: nothing to take over.
+    final picker = tester.widget<KeyPicker>(find.byType(KeyPicker));
+    expect(picker.baseKey!.transpose(picker.transpose).toString(), 'E');
+    await tester.tap(find.byType(KeyPicker));
+    await tester.pumpAndSettle();
+    expect(entry, findsNothing);
+    await app.dispose(tester);
+  });
+
+  testWidgets('live mode in a set offers it and keeps showing the key', (
+    tester,
+  ) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    final items = (await tester.runAsync(() async {
+      final ids = await setUp(app);
+      final song = (await app.songs.getSong(ids.song))!;
+      final band = await ArrangementRepository(app.db)
+          .get(localBandId, ids.song);
+      return [
+        LiveItem.song(
+          song,
+          arrangement: band,
+          setTranspose: 2,
+          setItemId: ids.item,
+        ),
+      ];
+    }))!;
+    await tester.pumpWidget(app.build(home: LiveScreen(items: items)));
+    await tester.pumpAndSettle();
+    await tester.tapAt(tester.getCenter(find.byType(PageView)));
+    await tester.pumpAndSettle();
+    final picker = find.byType(KeyPicker);
+    await tester.tap(picker);
+    await tester.pumpAndSettle();
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    expect(find.text("E as the band's key?"), findsOneWidget);
+    await tester.tap(find.byKey(const Key('confirm-action')));
+    await tester.pumpAndSettle();
+
+    // Still E on stage: the band's key now, without a transposition of the
+    // set.
+    final shown = tester.widget<KeyPicker>(picker);
+    expect(shown.transpose, 0);
+    expect(shown.baseKey.toString(), 'E');
+    final band = (await tester.runAsync(
+      () =>
+          ArrangementRepository(app.db).get(localBandId, items.single.song!.id),
+    ))!;
+    expect(band.transpose, 4);
+    await tester.tap(picker);
+    await tester.pumpAndSettle();
+    expect(entry, findsNothing);
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    await app.dispose(tester);
+  });
+
+  testWidgets('a single song played live has no such entry', (tester) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    final item = (await tester.runAsync(() async {
+      final id = await app.songs.createSong(source: _source);
+      await app.songs.updateOverlay(id, (o) => o.copyWith(transpose: 2));
+      return LiveItem.song((await app.songs.getSong(id))!);
+    }))!;
+    await tester.pumpWidget(app.build(home: LiveScreen(items: [item])));
+    await tester.pumpAndSettle();
+    await tester.tapAt(tester.getCenter(find.byType(PageView)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(KeyPicker));
+    await tester.pumpAndSettle();
+    expect(find.text('D'), findsWidgets);
+    expect(entry, findsNothing);
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    await app.dispose(tester);
+  });
+
+  testWidgets('a key choice without the action shows no entry', (tester) async {
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    await tester.pumpWidget(
+      app.build(
+        home: Scaffold(
+          body: KeyPicker(
+            baseKey: null,
+            transpose: 2,
+            notation: cp.ChordNotation.values.first,
+            tooltip: 'Key',
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(KeyPicker));
+    await tester.pumpAndSettle();
+    expect(find.text('+2'), findsWidgets);
+    expect(entry, findsNothing);
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    await app.dispose(tester);
+  });
+}

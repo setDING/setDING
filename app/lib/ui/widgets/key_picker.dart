@@ -53,6 +53,7 @@ class KeyPicker extends StatelessWidget {
     required this.tooltip,
     this.dense = false,
     this.hint,
+    this.onUseForBand,
   });
 
   final cp.Key? baseKey;
@@ -70,6 +71,14 @@ class KeyPicker extends StatelessWidget {
   /// Shown above the keys, e.g. how the band played the song before
   /// (ADR-0046).
   final String? hint;
+
+  /// Makes the chosen key of a set the band's key (#1592); offered below
+  /// the keys while the set's key differs from the band's. Null where the
+  /// key is not a set's or the user may not change the band's key.
+  final VoidCallback? onUseForBand;
+
+  /// Menu value of [onUseForBand], outside the semitones.
+  static const _useForBand = 100;
 
   @override
   Widget build(BuildContext context) {
@@ -96,7 +105,11 @@ class KeyPicker extends StatelessWidget {
       tooltip: tooltip,
       initialValue: selected,
       onSelected: (value) {
-        if (value != selected) onChanged(value);
+        if (value == _useForBand) {
+          onUseForBand?.call();
+        } else if (value != selected) {
+          onChanged(value);
+        }
       },
       // Tall enough for all twelve keys without scrolling on tablets.
       constraints: const BoxConstraints(minWidth: 160, maxHeight: 640),
@@ -146,6 +159,24 @@ class KeyPicker extends StatelessWidget {
               ],
             ),
           ),
+        if (onUseForBand != null && selected != 0) ...[
+          const PopupMenuDivider(),
+          PopupMenuItem<int>(
+            key: const Key('key-picker-use-for-band'),
+            value: _useForBand,
+            child: Row(
+              children: [
+                Icon(
+                  Icons.groups_outlined,
+                  size: 18,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 8),
+                Flexible(child: Text(l10n.keyUseForBand)),
+              ],
+            ),
+          ),
+        ],
       ],
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: dense ? 4 : 0, vertical: 4),

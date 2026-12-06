@@ -838,6 +838,42 @@ abstract class AppLocalizations {
   /// **'Tonart der Vorschau – nur zum Anschauen, der Song bleibt unverändert'**
   String get keyPickerPreview;
 
+  /// No description provided for @keyUseForBand.
+  ///
+  /// In de, this message translates to:
+  /// **'Als Tonart der Band übernehmen'**
+  String get keyUseForBand;
+
+  /// No description provided for @keyUseForBandTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'{key} als Tonart der Band?'**
+  String keyUseForBandTitle(String key);
+
+  /// No description provided for @keyUseForBandMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Band spielt den Song künftig in dieser Tonart, in allen ihren Sets. Dieses Set klingt gleich wie jetzt.'**
+  String get keyUseForBandMessage;
+
+  /// No description provided for @keyUseForBandOtherSets.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 weiteres Set mit diesem Song ändert seine Tonart mit.} other{{count} weitere Sets mit diesem Song ändern ihre Tonart mit.}}'**
+  String keyUseForBandOtherSets(int count);
+
+  /// No description provided for @keyUseForBandAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Übernehmen'**
+  String get keyUseForBandAction;
+
+  /// No description provided for @keyUseForBandDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Tonart der Band: {key}'**
+  String keyUseForBandDone(String key);
+
   /// No description provided for @editTitle.
   ///
   /// In de, this message translates to:

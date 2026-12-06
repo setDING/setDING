@@ -37,6 +37,7 @@ import 'set_list_pdf.dart';
 import '../pdf/pdf_branding.dart';
 import '../pdf/song_pdf_export.dart';
 import '../widgets/app_shortcuts.dart';
+import 'band_key_action.dart';
 import 'set_archive_dialogs.dart';
 import 'lineup_dialog.dart';
 import 'lineup_view.dart';
@@ -803,6 +804,20 @@ class _SetItemTile extends ConsumerWidget {
                         ),
                         onChanged: (value) =>
                             repo.setItemTranspose(item.id, value),
+                        onUseForBand: () => useSetKeyForBand(
+                          context,
+                          ref,
+                          itemId: item.id,
+                          keyLabel: songKey == null
+                              ? formatSemitones(
+                                  normalizeSemitones(
+                                    (band?.transpose ?? 0) + item.transpose,
+                                  ),
+                                )
+                              : songKey
+                                    .transpose(item.transpose)
+                                    .format(notation),
+                        ),
                       )
                     : _readOnlyKey(context, songKey, item.transpose, notation),
               ),

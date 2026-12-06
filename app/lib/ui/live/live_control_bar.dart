@@ -20,6 +20,7 @@ import '../render/render_cache.dart';
 import '../songs/midi_program_field.dart' show midiPatchShortLabel;
 import '../widgets/capo_picker.dart';
 import '../widgets/chord_view_picker.dart' show chordViewLabel;
+import '../widgets/dialogs.dart';
 import '../widgets/key_picker.dart';
 import '../widgets/menu_action.dart';
 import '../widgets/menu_padding.dart';
@@ -88,6 +89,7 @@ class LiveControlBar extends ConsumerWidget {
     this.onAdjustClick,
     required this.onFit,
     required this.onSetKey,
+    this.onUseKeyForBand,
     this.onDraw,
     this.onReport,
     this.onSendProgram,
@@ -107,6 +109,10 @@ class LiveControlBar extends ConsumerWidget {
   final Future<void> Function(SongOverlay Function(SongOverlay))? onAdjustClick;
   final VoidCallback onFit;
   final ValueChanged<int> onSetKey;
+
+  /// Makes the key of the set item the band's key (#1592), with its label;
+  /// null for those who may not change the band's key.
+  final ValueChanged<String>? onUseKeyForBand;
 
   /// Starts drawing mode (ADR-0032); null when the item cannot be drawn on.
   final VoidCallback? onDraw;
@@ -436,6 +442,19 @@ class LiveControlBar extends ConsumerWidget {
               onChanged: (value) => inSet
                   ? onSetKey(value)
                   : adjust((o) => o.copyWith(transpose: value)),
+              onUseForBand: !inSet || onUseKeyForBand == null
+                  ? null
+                  : () => onUseKeyForBand!(
+                      originalKey == null
+                          ? formatSemitones(
+                              normalizeSemitones(
+                                item.bandTranspose + item.setTranspose,
+                              ),
+                            )
+                          : originalKey
+                                .transpose(item.setTranspose)
+                                .format(notation),
+                    ),
             ),
           ),
           l10n.liveLabelKey,

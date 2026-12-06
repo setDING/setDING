@@ -28,6 +28,9 @@ import 'live_preparation.dart';
 import '../../audio/metronome.dart';
 import '../../data/annotation_providers.dart';
 import '../../data/set_providers.dart';
+import '../../data/arrangement_providers.dart';
+import '../../data/band_providers.dart';
+import '../sets/band_key_action.dart';
 import '../../data/song_providers.dart';
 import '../../platform/web_client.dart';
 import 'live_beat.dart';
@@ -482,6 +485,36 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     await ref.read(setRepositoryProvider).setItemTranspose(id, transpose);
   }
 
+  /// Makes the key of the current set item, shown as [keyLabel], the
+  /// band's key (#1592): every item of the song in this set gets the
+  /// band's new arrangement, this one loses its own transposition.
+  Future<void> _useKeyForBand(String keyLabel) async {
+    final item = _items[_index];
+    final id = item.setItemId, song = item.song;
+    if (id == null || song == null) return;
+    final band = await useSetKeyForBand(
+      context,
+      ref,
+      itemId: id,
+      keyLabel: keyLabel,
+    );
+    if (band == null || !mounted) return;
+    final arrangement = await ref
+        .read(arrangementRepositoryProvider)
+        .get(band, song.id);
+    if (!mounted) return;
+    setState(() {
+      for (final (i, other) in _items.indexed) {
+        if (other.song?.id != song.id || other.setItemId == null) continue;
+        _items[i] = other.withBandKey(
+          arrangement,
+          setTranspose: i == _index ? 0 : null,
+        );
+        _pageWidgets.remove(i);
+      }
+    });
+  }
+
   Future<void> _adjust(SongOverlay Function(SongOverlay) change) async {
     final song = _items[_index].song;
     if (song == null) return;
@@ -795,6 +828,15 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                                   : _adjust,
                               onFit: _fitToPage,
                               onSetKey: _setKey,
+                              // Leaders and set planners (ADR-0023).
+                              onUseKeyForBand:
+                                  ref.watch(
+                                    currentBandProvider.select(
+                                      (b) => b.canManageSets,
+                                    ),
+                                  )
+                                  ? _useKeyForBand
+                                  : null,
                               onDraw: items[_index].song == null || showSongMap
                                   ? null
                                   : () => _annotations.active = true,
