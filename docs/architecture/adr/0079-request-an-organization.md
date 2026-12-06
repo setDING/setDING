@@ -1,6 +1,6 @@
 # ADR-0079: Requesting a new organization on a closed server
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-06
 
 ## Context
@@ -165,6 +165,8 @@ Used when the server can send mail (SMTP enabled) and the operator sets
   in the mail.
 - 2026-12-06: Owner answer: the production server **has SMTP set up**, so
   stage 2 can be switched on there once it is implemented.
+- 2026-12-06: Accepted by the owner. Implementation: stage 1 server #1598 and
+  app #1599, stage 2 server #1600 and app #1601.
 
 ## Open points
 
