@@ -29,10 +29,20 @@
         tools:replace="android:required"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove"/>
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove"/>
+    <!-- No part in Android's backup and device transfer (issue #1622): the
+         data of the organizations comes from the server again, the local
+         library has setDING's own backups (ADR-0043, ADR-0054), and a
+         restored session could not be read anyway, since its key stays in
+         the old device's Keystore. `allowBackup` covers Android up to 11
+         and adb, the extraction rules Android 12 and later, where a
+         transfer between devices ignores `allowBackup`. -->
     <application
         android:label="${appLabel}"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules">
         <activity
             android:name=".MainActivity"
             android:exported="true"
