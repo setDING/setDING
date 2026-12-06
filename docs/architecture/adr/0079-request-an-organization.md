@@ -66,7 +66,8 @@ Used when the server can send mail (SMTP enabled) and the operator sets
   name and an optional note. A signed-in person asks as their account; a person
   without an account also gives their name and mail address.
   The request is stored in a new collection `org_requests` (name, note, user or
-  name and mail address, status `pending` / `approved` / `declined`, timestamps)
+  name and mail address, status `pending` / `approved` / `declined`, the reason
+  of a decline, timestamps)
   that no API rule opens: only the routes below and the superuser reach it.
 - **Notification:** the server mails the operator (`SETDING_OPERATOR_CONTACT`)
   the request with a link to **approve** and one to **decline**. The links carry
@@ -81,7 +82,14 @@ Used when the server can send mail (SMTP enabled) and the operator sets
   - For a request **without an account**, the server creates a founder
     invitation with the requested name and mails the link to the person.
     Redeeming it creates the account and the organization (ADR-0024).
-- **Decline:** the person gets a mail; the operator may add a sentence.
+- **Decline:** the confirmation page of the decline link has a text field for
+  an optional **reason**. The person gets a mail that the request was declined,
+  with the reason as the operator wrote it. The reason is stored with the
+  request (`org_requests.reason`) and deleted with it; in the PocketBase admin
+  UI the operator fills in the same field.
+- The operator **cannot change the requested name** when approving. A name that
+  does not fit is declined with a reason; the organization's admin can rename
+  the organization later (ADR-0017).
 - **In the app:** a signed-in person sees their pending request (name, date) and
   can withdraw it; the outcome arrives by mail and, for accounts, with the sync.
 - **Flood protection:** one pending request per account or mail address; a rate
@@ -152,8 +160,10 @@ Used when the server can send mail (SMTP enabled) and the operator sets
   people was rejected for that reason. The same address receives the server's
   notifications of stage 2, as drafted; operators should use an address made
   for this purpose, since anybody who reaches the server can read it.
+- 2026-12-06: Owner decisions: the operator **does not change the name** when
+  approving, and **can give a reason when declining**, which the person reads
+  in the mail.
 
 ## Open points
 
-- Should the operator be able to change the organization's name when approving?
 - Does the production server have SMTP set up? Stage 2 depends on it.
