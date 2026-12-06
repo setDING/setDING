@@ -257,16 +257,36 @@ class BandService {
   /// and organizations the user could see before but no longer can. Only
   /// rows that changed are written, so an unchanged refresh notifies no
   /// watcher.
+  ///
+  /// The view of a person is what the stored memberships say; several
+  /// people can use one device (ADR-0078). What another person sees stays
+  /// as it is, except a band or organization this user lost: it is hidden
+  /// for everybody on this device until the next refresh of a person who
+  /// still sees it.
   Future<({List<BandEntry> goneBands, Set<String> goneOrgs})> store(
     String userId,
     List<RemoteOrganization> remote,
   ) => db.transaction(() async {
     // What this user could see before, to hide what is gone.
+    final previousMemberships = await (db.select(
+      db.orgMemberships,
+    )..where((m) => m.userId.equals(userId))).get();
     final previousOrgs = {
+      for (final m in previousMemberships) m.organizationId,
+    };
+    // The bands this user could see: their own and, as an organization
+    // admin, all of the organization (ADR-0023). Not the bands another
+    // person of this device sees in the same organization (ADR-0078): the
+    // server does not send those to this user, and they are not gone.
+    final adminOrgs = {
+      for (final m in previousMemberships)
+        if (m.role == OrgRole.admin) m.organizationId,
+    };
+    final ownBands = {
       for (final m in await (db.select(
-        db.orgMemberships,
+        db.memberships,
       )..where((m) => m.userId.equals(userId))).get())
-        m.organizationId,
+        m.bandId,
     };
     final previousBands = {
       // Substitute bands come from the lineups, not from here (ADR-0061).
@@ -277,7 +297,8 @@ class BandService {
                     b.substitute.equals(false),
               ))
               .get())
-        b.id,
+        if (ownBands.contains(b.id) || adminOrgs.contains(b.organizationId))
+          b.id,
     };
 
     final orgIds = {for (final o in remote) o.id};

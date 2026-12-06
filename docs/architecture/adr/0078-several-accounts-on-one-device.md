@@ -23,10 +23,15 @@ What the client does today (issue #1586):
   overlays, annotations and personal settings) and stays there after signing
   out (ADR-0016), except on web (ADR-0018).
 - **One session:** `SecureSessionStore` holds a single entry.
-- **One view of organizations and bands per device:** `BandService.store`
-  replaces it with the view of the user who signed in, and only once the
-  server has answered. After a change of account while offline, the device
-  still shows the bands of the previous user and not those of the new one.
+- **Organizations and bands:** what a person sees is derived from the
+  memberships stored on the device, so it is separate per person. But a
+  refresh (`BandService.store`) treated every band of the person's
+  organizations that the server did not send as gone. The server sends a
+  member only their own bands, so the refresh of one person hid the bands of
+  another person in the same organization, deleted their memberships and
+  reported them as no longer available (corrected on 2026-12-06, see the
+  decision log). Which bands a person sees as a substitute (ADR-0061) is
+  stored once per device.
 - **The outbox has no owner** (`sync_outbox`: collection, record ID, version).
   Changes one user made offline are pushed with the token of the next user:
   the server refuses them or records the wrong person.
@@ -79,11 +84,13 @@ already today; a quick switch makes them common instead of rare.
    and the local library ("On this device", ADR-0017) belong to the device and
    stay the same for every account.
 6. **Organizations and bands per account.** The device stores which
-   organizations and bands each remembered account sees, with its roles,
-   instead of one view per device. A switch shows the view of the new account
-   at once, also offline; the next sync refreshes it. The data of an
-   organization stays stored once and is shown when the active account sees
-   that organization. What no remembered account sees is hidden as today.
+   organizations and bands each account sees, with its roles: the stored
+   memberships of the organizations and bands, read for the active account.
+   A refresh of one account changes nothing another account sees, except
+   what the refreshing account itself lost. A switch shows the view of the
+   new account at once, also offline; the next sync refreshes it. The data
+   of an organization stays stored once and is shown when the active account
+   sees that organization. What no account sees is hidden as today.
 7. **Pending changes belong to the account that made them.** An outbox entry
    records its user. Only the entries of the active account are pushed. Before
    a switch the app pushes the pending changes of the current account if the
@@ -166,7 +173,15 @@ already today; a quick switch makes them common instead of rare.
   account that syncs. The number of pending changes the app shows counts
   those of the signed-in account. Pushing before a switch and the mark in
   the account list follow with #1590 and #1591.
+- 2026-12-06: Decision 6 implemented (#1589), and the context corrected: the
+  view was already separate per person through the stored memberships, so
+  no new table and no migration were needed. The defect was the refresh,
+  which now hides only bands the refreshing user could see before (their own
+  bands; all bands of the organization for its admins). A band or
+  organization a person lost is still hidden for everybody on the device
+  until a person who still sees it refreshes. Substitute bands are stored
+  once per device and follow in #1604.
 
 ## Open points
 
-- None.
+- Substitute bands per account (#1604).

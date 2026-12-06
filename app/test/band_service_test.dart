@@ -243,6 +243,69 @@ void main() {
     ]);
   });
 
+  group('two people on one device (ADR-0078, #1589)', () {
+    const cat = AuthUser(id: 'cat', email: 'cat@example.test', name: 'Cat');
+
+    setUp(() {
+      // One organization: Cat is its admin, Ann plays in Rock, Bob in Jazz.
+      backend.addOrganization('o1', 'School', admin: cat);
+      backend.addBand('b1', 'Rock', admin: _ann, organizationId: 'o1');
+      backend.addBand('b2', 'Jazz', admin: _bob, organizationId: 'o1');
+    });
+
+    Future<BandChanges> refreshAs(AuthUser user) {
+      backend.user = user;
+      return service.refresh();
+    }
+
+    test('the refresh of one person keeps the bands of the other, and '
+        'reports none of them as gone', () async {
+      await refreshAs(_ann);
+      expect((await bands()).map((b) => b.id), [localBandId, 'b1']);
+
+      final changes = await refreshAs(_bob);
+      expect(changes.goneBands, isEmpty);
+      expect((await bands('bob')).map((b) => b.id), [localBandId, 'b2']);
+      expect((await bands()).map((b) => b.id), [
+        localBandId,
+        'b1',
+      ], reason: 'Ann opens the app again without a network');
+      expect(band(await bands(), 'b1').isBandAdmin, isTrue);
+
+      expect((await refreshAs(_ann)).goneBands, isEmpty);
+      expect((await bands('bob')).map((b) => b.id), [localBandId, 'b2']);
+    });
+
+    test('an organization admin and a member on one device', () async {
+      await refreshAs(cat);
+      expect((await bands('cat')).map((b) => b.id), [localBandId, 'b2', 'b1']);
+
+      expect((await refreshAs(_ann)).goneBands, isEmpty);
+      expect((await bands()).map((b) => b.id), [localBandId, 'b1']);
+      expect((await bands('cat')).map((b) => b.id), [localBandId, 'b2', 'b1']);
+    });
+
+    test('a band a person lost is still reported and hidden', () async {
+      await refreshAs(_bob);
+      await refreshAs(_ann);
+      backend.members.removeWhere(
+        (m) => m.scopeId == 'b1' && m.user.id == 'ann',
+      );
+      expect((await refreshAs(_ann)).goneBands, ['Rock']);
+      expect((await bands()).map((b) => b.id), [localBandId]);
+      expect((await bands('bob')).map((b) => b.id), [localBandId, 'b2']);
+    });
+
+    test('a band deleted on the server is gone for an organization admin '
+        'who is no member of it', () async {
+      await refreshAs(cat);
+      backend.bands.remove('b2');
+      backend.members.removeWhere((m) => m.scopeId == 'b2');
+      expect((await refreshAs(cat)).goneBands, ['Jazz']);
+      expect((await bands('cat')).map((b) => b.id), [localBandId, 'b1']);
+    });
+  });
+
   test('creates a band in a new or an existing organization', () async {
     final first = await service.createBand('Rock');
     var all = await bands();
