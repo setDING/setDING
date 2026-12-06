@@ -37,6 +37,7 @@
   "attachmentsTooltip": "Contient des pièces jointes (PDF, images)",
   "keyOriginal": "Originale",
   "keyOfBand": "Groupe",
+  "keyOfSet": "Set",
   "capo": "Capodastre",
   "capoValue": "Capodastre {fret}",
   "capoLabel": "Capodastre : {fret}",
@@ -123,6 +124,15 @@
   "keyPickerSet": "Tonalité dans ce set – pour tout le groupe",
   "keyPickerBand": "Tonalité du groupe – pour tous ses sets",
   "keyPickerPreview": "Tonalité de l’aperçu – pour voir seulement, le morceau reste inchangé",
+  "keyPickerTemporary": "Ma tonalité pour l'instant – sur cet appareil uniquement, jusqu'à la sortie du mode live",
+  "liveKeyTemporary": "temporaire (set : {key})",
+  "@liveKeyTemporary": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
   "keyUseForBand": "Reprendre comme tonalité du groupe",
   "keyUseForBandTitle": "{key} comme tonalité du groupe ?",
   "@keyUseForBandTitle": {

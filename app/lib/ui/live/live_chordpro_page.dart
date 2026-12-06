@@ -38,6 +38,7 @@ class LiveChordProPage extends ConsumerWidget {
     required this.dimSection,
     required this.overlay,
     required this.transpose,
+    this.temporaryKeyNote,
     required this.setSequence,
     required this.bandSequence,
     required this.bandTempo,
@@ -78,6 +79,10 @@ class LiveChordProPage extends ConsumerWidget {
   /// Semitones to the song as played: band arrangement and set item in a
   /// set, the personal key otherwise ([LiveItem.transposeWith]).
   final int transpose;
+
+  /// Says on the stage that the key is one for now and names the set's
+  /// (#1602); null when the song is played in the key of the set.
+  final String? temporaryKeyNote;
   final String? setSequence;
   final String? bandSequence;
   final int? bandTempo;
@@ -139,6 +144,7 @@ class LiveChordProPage extends ConsumerWidget {
               formatter: formatter,
               compact: true,
               stage: true,
+              stageKeyNote: temporaryKeyNote,
               setSequence: setSequence,
               bandSequence: bandSequence,
               bandTempo: bandTempo,

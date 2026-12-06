@@ -37,6 +37,7 @@
   "attachmentsTooltip": "Tem anexos (PDF, imagens)",
   "keyOriginal": "Original",
   "keyOfBand": "Banda",
+  "keyOfSet": "Set",
   "capo": "Capotraste",
   "capoValue": "Capotraste {fret}",
   "capoLabel": "Capotraste: {fret}",
@@ -123,8 +124,17 @@
   "keyPickerSet": "Tom neste set – para toda a banda",
   "keyPickerBand": "Tom da banda – para todos os seus sets",
   "keyPickerPreview": "Tom da pré-visualização – só para ver, a música fica inalterada",
-  "keyUseForBand": "Usar como tonalidade da banda",
-  "keyUseForBandTitle": "{key} como tonalidade da banda?",
+  "keyPickerTemporary": "O meu tom por agora – só neste dispositivo, até saíres do modo ao vivo",
+  "liveKeyTemporary": "temporário (set: {key})",
+  "@liveKeyTemporary": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "keyUseForBand": "Usar como tom da banda",
+  "keyUseForBandTitle": "{key} como tom da banda?",
   "@keyUseForBandTitle": {
     "placeholders": {
       "key": {
@@ -132,8 +142,8 @@
       }
     }
   },
-  "keyUseForBandMessage": "A partir de agora a banda toca a música nesta tonalidade, em todos os seus sets. Este set soa como agora.",
-  "keyUseForBandOtherSets": "{count, plural, =1{Mais 1 set com esta música também muda de tonalidade.} other{Mais {count} sets com esta música também mudam de tonalidade.}}",
+  "keyUseForBandMessage": "A partir de agora a banda toca a música neste tom, em todos os seus sets. Este set soa como agora.",
+  "keyUseForBandOtherSets": "{count, plural, =1{Mais 1 set com esta música também muda de tom.} other{Mais {count} sets com esta música também mudam de tom.}}",
   "@keyUseForBandOtherSets": {
     "placeholders": {
       "count": {
@@ -142,7 +152,7 @@
     }
   },
   "keyUseForBandAction": "Usar",
-  "keyUseForBandDone": "Tonalidade da banda: {key}",
+  "keyUseForBandDone": "Tom da banda: {key}",
   "@keyUseForBandDone": {
     "placeholders": {
       "key": {

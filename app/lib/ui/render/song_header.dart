@@ -20,6 +20,7 @@ class SongHeader extends StatelessWidget {
     this.stage = false,
     this.stageTempo,
     this.stageBeat,
+    this.stageKeyNote,
   });
 
   final String title;
@@ -56,6 +57,10 @@ class SongHeader extends StatelessWidget {
   /// On stage: shown after the time signature (the beat display).
   final Widget? stageBeat;
 
+  /// On stage: said right after the key, where it is not the key of the
+  /// set, e.g. "temporary (set: D)" (#1602).
+  final String? stageKeyNote;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -71,6 +76,8 @@ class SongHeader extends StatelessWidget {
       final capo = capoText(l10n, formatter);
       infoChips.addAll([
         if (key != null) StageChip(key, key: const Key('stage-key')),
+        if (stageKeyNote case final note?)
+          StageChip(note, key: const Key('stage-key-note')),
         if (capo != null) StageChip(capo, key: const Key('stage-capo')),
         if (stageTempo != null)
           KeyedSubtree(key: const Key('stage-tempo'), child: stageTempo!)

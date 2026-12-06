@@ -37,6 +37,7 @@
   "attachmentsTooltip": "Tiene adjuntos (PDF, imágenes)",
   "keyOriginal": "Original",
   "keyOfBand": "Banda",
+  "keyOfSet": "Set",
   "capo": "Cejilla",
   "capoValue": "Cejilla {fret}",
   "capoLabel": "Cejilla: {fret}",
@@ -123,6 +124,15 @@
   "keyPickerSet": "Tonalidad en este set – para toda la banda",
   "keyPickerBand": "Tonalidad de la banda – para todos sus sets",
   "keyPickerPreview": "Tonalidad de la vista previa – solo para ver, la canción no cambia",
+  "keyPickerTemporary": "Mi tonalidad por ahora – solo en este dispositivo, hasta que salgas del modo en vivo",
+  "liveKeyTemporary": "temporal (set: {key})",
+  "@liveKeyTemporary": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
   "keyUseForBand": "Usar como tonalidad de la banda",
   "keyUseForBandTitle": "¿{key} como tonalidad de la banda?",
   "@keyUseForBandTitle": {

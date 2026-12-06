@@ -141,6 +141,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get keyOfBand => 'Banda';
 
   @override
+  String get keyOfSet => 'Set';
+
+  @override
   String get capo => 'Cejilla';
 
   @override
@@ -482,6 +485,15 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get keyPickerPreview =>
       'Tonalidad de la vista previa – solo para ver, la canción no cambia';
+
+  @override
+  String get keyPickerTemporary =>
+      'Mi tonalidad por ahora – solo en este dispositivo, hasta que salgas del modo en vivo';
+
+  @override
+  String liveKeyTemporary(String key) {
+    return 'temporal (set: $key)';
+  }
 
   @override
   String get keyUseForBand => 'Usar como tonalidad de la banda';

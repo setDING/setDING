@@ -22,6 +22,8 @@ import wakeLockIcon from '../../../../../docs/screenshots/live_wake_lock_icon_de
 import liveClock from '../../../../../docs/screenshots/live_clock_de.png';
 import liveBattery from '../../../../../docs/screenshots/live_battery_de.png';
 import scopeLiveKey from '../../../../../docs/screenshots/scope_live_key_de.png';
+import temporaryKey from '../../../../../docs/screenshots/live_temporary_key_de.png';
+import temporaryKeyMenu from '../../../../../docs/screenshots/live_temporary_key_menu_de.png';
 import sequenceHeader from '../../../../../docs/screenshots/drums_de.png';
 
 Der Live-Modus zeigt einen Song im Vollbild, so gross wie möglich, und blättert mit
@@ -115,6 +117,28 @@ Tippe in die Mitte des Bildschirms, um die Steuerleiste ein- oder auszublenden:
   Nur bei Songs, bei denen sich damit etwas ändert.
 
 <Image src={scopeLiveKey} alt="Die Steuerleiste des Live-Modus in einem Set: die Tonart trägt in der Ecke ein kleines Abzeichen mit dem Set-Symbol" />
+
+### Die Tonart im Set vorübergehend ändern
+
+Die Tonart eines Sets legen Leitung und Setplanung fest. Alle anderen können sie im
+Live-Modus trotzdem sofort ändern, etwa wenn die Band mitten in der Probe eine
+andere Tonart ausprobiert: Die Tonart-Auswahl setzt dann eine **temporäre Tonart**
+(**Meine Tonart für jetzt – nur auf diesem Gerät, bis du den Live-Modus
+verlässt**).
+
+- Sie gilt nur auf deinem Gerät. Am Set ändert sich nichts, und es wird nichts
+  synchronisiert.
+- Oben neben der Tonart steht **temporär** und die Tonart des Sets, und der Knopf
+  trägt das Kopf-Abzeichen statt des Set-Abzeichens.
+- Beim nächsten Start des Live-Modus spielst du wieder in der Tonart des Sets.
+
+<Image src={temporaryKey} alt="Der Live-Modus eines Mitglieds: neben der Tonart G steht temporär (Set: A), der Tonart-Knopf trägt das Kopf-Abzeichen" />
+
+In der Liste ist die Tonart des Sets mit **Set** bezeichnet; ein Tipp darauf bringt
+dich zurück. Soll die neue Tonart für alle gelten, setzt sie jemand aus der Leitung
+oder der Setplanung im Set.
+
+<Image src={temporaryKeyMenu} alt="Die Tonart-Auswahl eines Mitglieds im Live-Modus: die Tonart des Sets ist mit Set bezeichnet, die Original-Tonart mit Original" />
 
 Auf einem Tablet quer steht unter jedem Knopf eine kurze Beschriftung
 (**Beenden**, **Set**, **Zeichnen**, **Tonart**, **Schrift**, …), und die

@@ -328,6 +328,12 @@ abstract class AppLocalizations {
   /// **'Band'**
   String get keyOfBand;
 
+  /// No description provided for @keyOfSet.
+  ///
+  /// In de, this message translates to:
+  /// **'Set'**
+  String get keyOfSet;
+
   /// No description provided for @capo.
   ///
   /// In de, this message translates to:
@@ -843,6 +849,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Tonart der Vorschau – nur zum Anschauen, der Song bleibt unverändert'**
   String get keyPickerPreview;
+
+  /// No description provided for @keyPickerTemporary.
+  ///
+  /// In de, this message translates to:
+  /// **'Meine Tonart für jetzt – nur auf diesem Gerät, bis du den Live-Modus verlässt'**
+  String get keyPickerTemporary;
+
+  /// No description provided for @liveKeyTemporary.
+  ///
+  /// In de, this message translates to:
+  /// **'temporär (Set: {key})'**
+  String liveKeyTemporary(String key);
 
   /// No description provided for @keyUseForBand.
   ///

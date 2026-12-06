@@ -140,6 +140,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get keyOfBand => 'Band';
 
   @override
+  String get keyOfSet => 'Set';
+
+  @override
   String get capo => 'Capo';
 
   @override
@@ -481,6 +484,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get keyPickerPreview =>
       'Key of the preview – just to look, the song stays unchanged';
+
+  @override
+  String get keyPickerTemporary =>
+      'My key for now – on this device only, until you leave live mode';
+
+  @override
+  String liveKeyTemporary(String key) {
+    return 'temporary (set: $key)';
+  }
 
   @override
   String get keyUseForBand => 'Use as the band\'s key';

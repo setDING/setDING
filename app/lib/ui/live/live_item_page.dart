@@ -249,6 +249,10 @@ class LiveItemPage extends ConsumerWidget {
       dimSection: selection.outside.isEmpty ? null : selection.isOutside,
       overlay: overlay,
       transpose: item.transposeWith(overlay.transpose),
+      temporaryKeyNote: item.temporaryKeyNote(
+        AppLocalizations.of(context),
+        ref.watch(settingsProvider.select((s) => s.notation)),
+      ),
       setSequence: item.setSequence,
       bandSequence: item.arrangement?.sequence,
       bandTempo: item.arrangement?.tempo,

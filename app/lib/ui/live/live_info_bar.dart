@@ -255,7 +255,7 @@ String liveItemLabel(
   final shown = parsed == null
       ? key
       : parsed
-            .transpose(item.bandTranspose + item.setTranspose)
+            .transpose(item.bandTranspose + item.playedSetTranspose)
             .format(notation);
   return '$title ($shown)$beatText';
 }
