@@ -23,6 +23,27 @@ function emailVerification(app) {
   return verificationRequested() && app.settings().smtp.enabled ? "required" : "off";
 }
 
+/// What the operator set as SETDING_OPERATOR_CONTACT, trimmed.
+function operatorContactSetting() {
+  return ($os.getenv("SETDING_OPERATOR_CONTACT") || "").trim();
+}
+
+/// Whether [value] is a plain mail address (no display name, no spaces, no
+/// characters that would let it carry a subject or further recipients into
+/// the `mailto:` link the app builds from it).
+function isMailAddress(value) {
+  return value.length <= 254 && /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(value);
+}
+
+/// The mail address people ask for a new organization (ADR-0079), or ""
+/// when none is set, it is not a mail address or the server is open, where
+/// everybody founds organizations themselves. Public: anybody who reaches
+/// the server reads it in the config route.
+function operatorContact() {
+  const value = operatorContactSetting();
+  return inviteOnly() && isMailAddress(value) ? value : "";
+}
+
 /// Whether a request comes from a superuser (operator, admin UI).
 function isSuperuser(e) {
   return !!(e.auth && e.auth.collection().name === "_superusers");
@@ -59,6 +80,9 @@ module.exports = {
   inviteOnly,
   verificationRequested,
   emailVerification,
+  operatorContactSetting,
+  isMailAddress,
+  operatorContact,
   isSuperuser,
   requireOrganizationCreation,
   requireSignupInvitation,

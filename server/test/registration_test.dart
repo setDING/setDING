@@ -234,6 +234,56 @@ void main() {
     });
   });
 
+  group('operator contact (ADR-0079)', () {
+    Future<Map<String, dynamic>> config(Map<String, String> environment) async {
+      final pb = await PocketBase.start(environment: environment);
+      addTearDown(pb.stop);
+      final r = await pb.guest.send('GET', '/api/setding/config');
+      r.expectStatus(200);
+      return r.json;
+    }
+
+    test('is in the config route of an invite-only server, trimmed', () async {
+      final json = await config({
+        'SETDING_REGISTRATION': 'invite_only',
+        'SETDING_OPERATOR_CONTACT': '  orgs@example.org ',
+      });
+      expect(json['operatorContact'], 'orgs@example.org');
+    });
+
+    test('is left out when the operator set none', () async {
+      final json = await config({'SETDING_REGISTRATION': 'invite_only'});
+      expect(json.containsKey('operatorContact'), isFalse);
+    });
+
+    test('is left out on an open server', () async {
+      final json = await config({
+        'SETDING_REGISTRATION': 'open',
+        'SETDING_OPERATOR_CONTACT': 'orgs@example.org',
+      });
+      expect(json.containsKey('operatorContact'), isFalse);
+    });
+
+    // The app puts the address into a mailto: link, so nothing but a plain
+    // address may come through.
+    for (final value in [
+      'not an address',
+      'Operator <orgs@example.org>',
+      'orgs@example.org?bcc=other@example.org',
+      'orgs@example.org,other@example.org',
+      'orgs@localhost',
+      '${'a' * 250}@example.org',
+    ]) {
+      test('ignores the invalid value "$value"', () async {
+        final json = await config({
+          'SETDING_REGISTRATION': 'invite_only',
+          'SETDING_OPERATOR_CONTACT': value,
+        });
+        expect(json.containsKey('operatorContact'), isFalse);
+      });
+    }
+  });
+
   group('email verification', () {
     test('required without SMTP stays off', () async {
       final pb = await PocketBase.start(

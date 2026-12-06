@@ -167,6 +167,13 @@ Used when the server can send mail (SMTP enabled) and the operator sets
   stage 2 can be switched on there once it is implemented.
 - 2026-12-06: Accepted by the owner. Implementation: stage 1 server #1598 and
   app #1599, stage 2 server #1600 and app #1601.
+- 2026-12-06: Stage 1 on the server implemented (#1598): the config route
+  returns `operatorContact` when `SETDING_OPERATOR_CONTACT` is a plain mail
+  address and the server is invite-only, and leaves the key out otherwise. An
+  open server does not publish the address, since nobody needs it there. A
+  value that is not a plain address (a display name, several recipients,
+  `?` parameters) is ignored and logged at start, because the app builds a
+  `mailto:` link from it.
 
 ## Open points
 
