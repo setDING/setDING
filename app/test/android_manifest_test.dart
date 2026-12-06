@@ -28,6 +28,41 @@ void main() {
     );
   });
 
+  // The local database, the attachments and the session stay out of
+  // Android's cloud backup and device transfer (issue #1622).
+  test('the app takes no part in Android backups and transfers', () {
+    final manifest = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
+    expect(manifest, contains('android:allowBackup="false"'));
+    expect(manifest, contains('android:fullBackupContent="false"'));
+    expect(
+      manifest,
+      contains('android:dataExtractionRules="@xml/data_extraction_rules"'),
+    );
+    final rules = File('android/app/src/main/res/xml/data_extraction_rules.xml')
+        .readAsStringSync();
+    for (final section in ['cloud-backup', 'device-transfer']) {
+      final body = RegExp(
+        '<$section>(.*?)</$section>',
+        dotAll: true,
+      ).firstMatch(rules)!.group(1)!;
+      expect(body, isNot(contains('<include')), reason: section);
+      for (final domain in [
+        'root',
+        'file',
+        'database',
+        'sharedpref',
+        'external',
+      ]) {
+        expect(
+          body,
+          contains('<exclude domain="$domain" path="."/>'),
+          reason: '$section $domain',
+        );
+      }
+    }
+  });
+
   test('debug builds allow plain HTTP to local addresses only', () {
     final config = File(
       'android/app/src/debug/res/xml/network_security_config.xml',
