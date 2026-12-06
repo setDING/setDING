@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:setding/data/attachment_storage_io.dart';
 import 'package:setding/data/band_copy.dart';
-import 'package:setding/data/band_role.dart';
 import 'package:setding/data/database.dart';
 import 'package:setding/data/outbox.dart';
 import 'package:setding/data/song_repository.dart';

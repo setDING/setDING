@@ -140,24 +140,16 @@ Future<void> markDirty(
   required String scope,
 }) async {
   if (scope == localBandId) return;
-  final user = db.outboxUser;
-  await db.transaction(() async {
-    final bumped = await db.customUpdate(
-      'UPDATE sync_outbox SET version = version + 1 '
-      "WHERE collection = ? AND record_id = ? AND user_id IN (?, '')",
-      variables: [
-        Variable.withString(collection),
-        Variable.withString(recordId),
-        Variable.withString(user),
-      ],
-    );
-    if (bumped > 0) return;
-    await db.customStatement(
-      'INSERT INTO sync_outbox (collection, record_id, user_id, version) '
-      'VALUES (?, ?, ?, 1)',
-      [collection, recordId, user],
-    );
-  });
+  // One statement, so a caller's write and its entry fail together.
+  await db.customStatement(
+    'INSERT INTO sync_outbox (collection, record_id, user_id, version) '
+    'VALUES (?1, ?2, CASE WHEN EXISTS (SELECT 1 FROM sync_outbox '
+    "WHERE collection = ?1 AND record_id = ?2 AND user_id = '') "
+    "THEN '' ELSE ?3 END, 1) "
+    'ON CONFLICT (collection, record_id, user_id) '
+    'DO UPDATE SET version = version + 1',
+    [collection, recordId, db.outboxUser],
+  );
   db.notifyUpdates({
     TableUpdate.onTable(db.syncOutbox, kind: UpdateKind.insert),
   });
