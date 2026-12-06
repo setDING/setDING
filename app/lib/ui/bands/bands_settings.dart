@@ -41,6 +41,7 @@ class _BandsSettingsState extends ConsumerState<BandsSettings> {
     final orgs = ref.watch(organizationsProvider).value ?? const [];
     final canCreate = canCreateBand(ref);
     final canRequest = organizationRequestContact(ref) != null;
+    final pending = ref.watch(organizationRequestProvider).value;
     return Column(
       children: [
         if (orgs.isEmpty)
@@ -59,7 +60,27 @@ class _BandsSettingsState extends ConsumerState<BandsSettings> {
           ),
         // On an invite-only server organizations come from the operator
         // (ADR-0024); the app says whom to ask (ADR-0079).
-        if (canRequest)
+        // A request the operator has not decided yet (stage 2): shown
+        // instead of asking again, since the server keeps one per account.
+        if (pending != null)
+          ListTile(
+            key: const Key('settings-bands-org-request-pending'),
+            leading: const Icon(Icons.hourglass_top),
+            title: Text(l10n.orgRequestPendingTitle(pending.name)),
+            subtitle: Text(
+              l10n.orgRequestPendingHint(
+                MaterialLocalizations.of(context)
+                    .formatMediumDate(pending.requestedAt.toLocal()),
+              ),
+            ),
+            trailing: TextButton(
+              key: const Key('settings-bands-org-request-withdraw'),
+              onPressed: () =>
+                  withdrawOrganizationRequest(context, ref, pending),
+              child: Text(l10n.orgRequestWithdraw),
+            ),
+          )
+        else if (canRequest)
           ListTile(
             key: const Key('settings-bands-request-org'),
             leading: const Icon(Icons.domain_add),

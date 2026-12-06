@@ -54,6 +54,17 @@ enum BackendErrorKind {
   inviteUsed,
 
   /// The server only accepts new accounts with an invitation (ADR-0024).
+  /// The account already has an open request for an organization
+  /// (ADR-0079).
+  orgRequestPending,
+
+  /// The server keeps no more open requests for organizations (ADR-0079).
+  orgRequestsFull,
+
+  /// The server could not mail the request for an organization to its
+  /// operator, so it was not stored (ADR-0079).
+  orgRequestNotSent,
+
   invitationRequired,
 
   /// The email address is not confirmed yet; the server sent a mail

@@ -3746,6 +3746,58 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get orgRequestServerIntro =>
+      'L’exploitant de ce serveur décide de ta demande. Tu reçois la réponse par e-mail.';
+
+  @override
+  String get orgRequestSend => 'Envoyer la demande';
+
+  @override
+  String get orgRequestSent => 'Demande envoyée. La réponse arrive par e-mail.';
+
+  @override
+  String get orgRequestPerson => 'Ton nom';
+
+  @override
+  String get orgRequestEmailHint => 'La réponse est envoyée à cette adresse.';
+
+  @override
+  String orgRequestPendingTitle(Object name) {
+    return 'Demande : $name';
+  }
+
+  @override
+  String orgRequestPendingHint(Object date) {
+    return 'Envoyée le $date. La réponse arrive par e-mail.';
+  }
+
+  @override
+  String get orgRequestWithdraw => 'Retirer';
+
+  @override
+  String get orgRequestWithdrawTitle => 'Retirer la demande ?';
+
+  @override
+  String orgRequestWithdrawMessage(Object name) {
+    return 'Ta demande pour « $name » est supprimée. Tu peux ensuite en faire une nouvelle.';
+  }
+
+  @override
+  String get orgRequestWithdrawn => 'Demande retirée';
+
+  @override
+  String get orgRequestErrorPending =>
+      'Tu as déjà une demande en cours. Attends la réponse ou retire-la.';
+
+  @override
+  String get orgRequestErrorFull =>
+      'Trop de demandes sont en cours sur ce serveur. Réessaie plus tard.';
+
+  @override
+  String get orgRequestErrorNotSent =>
+      'La demande n’a pas pu être envoyée. Réessaie plus tard.';
+
+  @override
   String get settingsSectionSongDisplay => 'Affichage des morceaux';
 
   @override

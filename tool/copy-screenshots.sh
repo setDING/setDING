@@ -34,6 +34,7 @@ map=(
   organization 12_organization
   person_name 12a_person_name
   request_organization 12c_request_organization
+  request_organization_pending 12d_request_organization_pending
   invite 13_invite
   join_scan 13b_join_scan
   join_scan_tablet 13c_join_scan_tablet

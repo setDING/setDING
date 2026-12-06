@@ -3726,6 +3726,58 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get orgRequestServerIntro =>
+      'O operador deste servidor decide sobre o teu pedido. Recebes a resposta por e-mail.';
+
+  @override
+  String get orgRequestSend => 'Enviar pedido';
+
+  @override
+  String get orgRequestSent => 'Pedido enviado. A resposta chega por e-mail.';
+
+  @override
+  String get orgRequestPerson => 'O teu nome';
+
+  @override
+  String get orgRequestEmailHint => 'A resposta é enviada para este endereço.';
+
+  @override
+  String orgRequestPendingTitle(Object name) {
+    return 'Pedido: $name';
+  }
+
+  @override
+  String orgRequestPendingHint(Object date) {
+    return 'Enviado em $date. A resposta chega por e-mail.';
+  }
+
+  @override
+  String get orgRequestWithdraw => 'Retirar';
+
+  @override
+  String get orgRequestWithdrawTitle => 'Retirar o pedido?';
+
+  @override
+  String orgRequestWithdrawMessage(Object name) {
+    return 'O teu pedido para «$name» é eliminado. Depois podes fazer um novo.';
+  }
+
+  @override
+  String get orgRequestWithdrawn => 'Pedido retirado';
+
+  @override
+  String get orgRequestErrorPending =>
+      'Já tens um pedido em aberto. Espera pela resposta ou retira-o.';
+
+  @override
+  String get orgRequestErrorFull =>
+      'Este servidor tem demasiados pedidos em aberto. Tenta mais tarde.';
+
+  @override
+  String get orgRequestErrorNotSent =>
+      'Não foi possível enviar o pedido. Tenta mais tarde.';
+
+  @override
   String get settingsSectionSongDisplay => 'Visualização das músicas';
 
   @override

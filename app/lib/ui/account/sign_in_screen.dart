@@ -45,6 +45,9 @@ String backendErrorText(
   BackendErrorKind.inviteRevoked => l10n.inviteErrorRevoked,
   BackendErrorKind.inviteUsed => l10n.inviteErrorUsed,
   BackendErrorKind.inviteNotStored => l10n.inviteErrorNotStored,
+  BackendErrorKind.orgRequestPending => l10n.orgRequestErrorPending,
+  BackendErrorKind.orgRequestsFull => l10n.orgRequestErrorFull,
+  BackendErrorKind.orgRequestNotSent => l10n.orgRequestErrorNotSent,
   BackendErrorKind.invitationRequired => l10n.accountErrorInvitationRequired,
   BackendErrorKind.emailNotVerified => l10n.accountErrorEmailNotVerified,
   BackendErrorKind.founderInvitationRequired =>

@@ -199,6 +199,31 @@ void main() {
       });
       expect(closed.operatorContact, 'orgs@example.test');
       expect(closed.canRequestOrganization, isTrue);
+      expect(closed.sendsOrganizationRequests, isFalse);
+
+      // Stage 2: the server takes the request itself.
+      final server = await config({
+        'registration': 'invite_only',
+        'operatorContact': 'orgs@example.test',
+        'organizationRequests': true,
+      });
+      expect(server.sendsOrganizationRequests, isTrue);
+      // Never without somebody to ask, and only a real true.
+      for (final json in [
+        {'registration': 'invite_only', 'organizationRequests': true},
+        {
+          'registration': 'open',
+          'operatorContact': 'orgs@example.test',
+          'organizationRequests': true,
+        },
+        {
+          'registration': 'invite_only',
+          'operatorContact': 'orgs@example.test',
+          'organizationRequests': 'yes',
+        },
+      ]) {
+        expect((await config(json)).sendsOrganizationRequests, isFalse);
+      }
 
       // An older server, or none set.
       final none = await config({'registration': 'invite_only'});
@@ -618,6 +643,156 @@ void main() {
         predicate<http.Request>((r) => r.url.queryParameters['token'] == 'ft'),
       ),
     );
+  });
+
+  group('requests for an organization (ADR-0079)', () {
+    const route = '/api/setding/organization-requests';
+    const pending = {
+      'request': {
+        'id': 'r1',
+        'name': 'Music School',
+        'note': 'Three bands',
+        'requestedAt': '2027-03-14 09:00:00.000Z',
+      },
+    };
+
+    test('an account asks as itself', () async {
+      final b = backend(
+        MemorySessionStore(_storedSession()),
+        (r) async => _json(200, pending),
+      );
+      final request = await b.requestOrganization(
+        name: 'Music School',
+        note: 'Three bands',
+        locale: 'de',
+        requesterName: 'Ignored',
+        email: 'ignored@example.test',
+      );
+      expect(request!.id, 'r1');
+      expect(request.name, 'Music School');
+      expect(request.note, 'Three bands');
+      expect(request.requestedAt, DateTime.utc(2027, 3, 14, 9));
+      final sent = requests.single;
+      expect(sent.method, 'POST');
+      expect(sent.url.path, route);
+      expect(sent.headers['authorization'], isNotEmpty);
+      expect(jsonDecode(sent.body), {
+        'name': 'Music School',
+        'note': 'Three bands',
+        'locale': 'de',
+      });
+    });
+
+    test('a person without an account gives name and address', () async {
+      final b = backend(
+        MemorySessionStore(),
+        (r) async => http.Response('', 204),
+      );
+      final request = await b.requestOrganization(
+        name: 'Choir',
+        locale: 'en',
+        requesterName: 'Cleo Graf',
+        email: 'cleo@example.test',
+      );
+      expect(request, isNull);
+      expect(requests.single.headers.containsKey('authorization'), isFalse);
+      expect(jsonDecode(requests.single.body), {
+        'name': 'Choir',
+        'note': '',
+        'locale': 'en',
+        'requesterName': 'Cleo Graf',
+        'email': 'cleo@example.test',
+      });
+    });
+
+    for (final (status, code, kind) in [
+      (409, 'pending_exists', BackendErrorKind.orgRequestPending),
+      (409, 'requests_full', BackendErrorKind.orgRequestsFull),
+      (503, 'mail_failed', BackendErrorKind.orgRequestNotSent),
+    ]) {
+      test('the refusal $code is its own error', () async {
+        http.Response refuse() => _json(status, {
+          'status': status,
+          'message': 'Refused.',
+          'data': {
+            'name': {'code': code, 'message': 'Refused.'},
+          },
+        });
+        for (final store in [
+          MemorySessionStore(_storedSession()),
+          MemorySessionStore(),
+        ]) {
+          final b = backend(store, (r) async => refuse());
+          await expectLater(
+            b.requestOrganization(name: 'X', locale: 'en'),
+            throwsA(
+              isA<BackendException>().having((e) => e.kind, 'kind', kind),
+            ),
+          );
+        }
+      });
+    }
+
+    test('a server that takes no requests refuses', () async {
+      final b = backend(
+        MemorySessionStore(),
+        (r) async => _json(404, {
+          'status': 404,
+          'message': 'This server takes no requests for organizations.',
+          'data': <String, dynamic>{},
+        }),
+      );
+      await expectLater(
+        b.requestOrganization(name: 'X', locale: 'en'),
+        throwsA(
+          isA<BackendException>().having(
+            (e) => e.kind,
+            'kind',
+            BackendErrorKind.notAllowed,
+          ),
+        ),
+      );
+    });
+
+    test('reads and withdraws the own open request', () async {
+      final b = backend(
+        MemorySessionStore(_storedSession()),
+        (r) async =>
+            r.method == 'DELETE' ? http.Response('', 204) : _json(200, pending),
+      );
+      expect((await b.fetchOrganizationRequest())!.name, 'Music School');
+      expect(requests.single.method, 'GET');
+      expect(requests.single.url.path, '$route/mine');
+      await b.withdrawOrganizationRequest();
+      expect(requests.last.method, 'DELETE');
+      expect(requests.last.url.path, '$route/mine');
+
+      final none = backend(
+        MemorySessionStore(_storedSession()),
+        (r) async => _json(200, {'request': null}),
+      );
+      expect(await none.fetchOrganizationRequest(), isNull);
+    });
+
+    test('only a signed-in account has a request of its own', () async {
+      final b = backend(MemorySessionStore(), (r) async => _json(200, pending));
+      for (final call in [
+        b.fetchOrganizationRequest,
+        b.withdrawOrganizationRequest,
+      ]) {
+        await expectLater(
+          call(),
+          throwsA(
+            isA<BackendException>().having(
+              (e) => e.kind,
+              'kind',
+              BackendErrorKind.signedOut,
+            ),
+          ),
+        );
+      }
+      expect(requests, isEmpty);
+    });
   });
 
   group('rate limits (HTTP 429)', () {

@@ -6160,6 +6160,90 @@ abstract class AppLocalizations {
   /// **'Kein Mailprogramm gefunden. Der Text ist kopiert: Schick ihn an {address}.'**
   String orgRequestNoMailApp(Object address);
 
+  /// No description provided for @orgRequestServerIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Betreiber dieses Servers entscheidet über deine Anfrage. Die Antwort bekommst du per Mail.'**
+  String get orgRequestServerIntro;
+
+  /// No description provided for @orgRequestSend.
+  ///
+  /// In de, this message translates to:
+  /// **'Anfrage senden'**
+  String get orgRequestSend;
+
+  /// No description provided for @orgRequestSent.
+  ///
+  /// In de, this message translates to:
+  /// **'Anfrage gesendet. Die Antwort kommt per Mail.'**
+  String get orgRequestSent;
+
+  /// No description provided for @orgRequestPerson.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Name'**
+  String get orgRequestPerson;
+
+  /// No description provided for @orgRequestEmailHint.
+  ///
+  /// In de, this message translates to:
+  /// **'An diese Adresse kommt die Antwort.'**
+  String get orgRequestEmailHint;
+
+  /// No description provided for @orgRequestPendingTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Anfrage: {name}'**
+  String orgRequestPendingTitle(Object name);
+
+  /// No description provided for @orgRequestPendingHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gesendet am {date}. Die Antwort kommt per Mail.'**
+  String orgRequestPendingHint(Object date);
+
+  /// No description provided for @orgRequestWithdraw.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurückziehen'**
+  String get orgRequestWithdraw;
+
+  /// No description provided for @orgRequestWithdrawTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Anfrage zurückziehen?'**
+  String get orgRequestWithdrawTitle;
+
+  /// No description provided for @orgRequestWithdrawMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Anfrage für «{name}» wird gelöscht. Du kannst danach eine neue stellen.'**
+  String orgRequestWithdrawMessage(Object name);
+
+  /// No description provided for @orgRequestWithdrawn.
+  ///
+  /// In de, this message translates to:
+  /// **'Anfrage zurückgezogen'**
+  String get orgRequestWithdrawn;
+
+  /// No description provided for @orgRequestErrorPending.
+  ///
+  /// In de, this message translates to:
+  /// **'Du hast schon eine offene Anfrage. Warte auf die Antwort oder zieh sie zurück.'**
+  String get orgRequestErrorPending;
+
+  /// No description provided for @orgRequestErrorFull.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf diesem Server sind zu viele Anfragen offen. Versuch es später nochmals.'**
+  String get orgRequestErrorFull;
+
+  /// No description provided for @orgRequestErrorNotSent.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Anfrage konnte nicht gesendet werden. Versuch es später nochmals.'**
+  String get orgRequestErrorNotSent;
+
   /// No description provided for @settingsSectionSongDisplay.
   ///
   /// In de, this message translates to:

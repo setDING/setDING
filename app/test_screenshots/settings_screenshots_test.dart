@@ -92,6 +92,61 @@ void main() {
     });
   }
 
+  // A request the server took (ADR-0079, stage 2) waits for the operator:
+  // shown in the settings, where it can be withdrawn.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('request organization pending $lang', (tester) async {
+      useTabletSize(tester);
+      const ann = AuthUser(
+        id: 'ann',
+        email: 'ann@example.test',
+        name: 'Ann Keller',
+        firstName: 'Ann',
+        lastName: 'Keller',
+      );
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+        user: ann,
+      );
+      app.backend
+        ..config = const ServerConfig(
+          registration: RegistrationMode.inviteOnly,
+          operatorContact: 'organizations@example.org',
+          organizationRequests: true,
+        )
+        ..organizationRequest = OrganizationRequest(
+          id: 'r1',
+          name: lang == 'de' ? 'Musikschule Bern' : 'Music School',
+          requestedAt: DateTime.utc(2027, 3, 14, 12),
+        );
+      app.backend.addBand('b1', 'Rock Band', admin: ann, organizationId: 'o1');
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(
+            home: Scaffold(
+              appBar: AppBar(
+                title: Text(
+                  lang == 'de'
+                      ? 'Organisation & Bands'
+                      : 'Organization & bands',
+                ),
+              ),
+              body: const SingleChildScrollView(child: BandsSettings()),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('settings-bands-org-request-pending')),
+        findsOneWidget,
+      );
+      await shot(tester, '${lang}_12d_request_organization_pending');
+      await app.dispose(tester);
+    });
+  }
+
   // Organization, band and invitation screens for the user documentation
   // (website, ADR-0030), signed in as the organization admin.
   for (final (lang, dark) in [('de', false), ('en', true)]) {
