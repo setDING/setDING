@@ -7,6 +7,17 @@ on `main` and by hand on any branch. It needs no Apple developer account and
 publishes nothing. Releases build the macOS app in `release.yml` the same way
 ([releases.md](releases.md#macos)).
 
+## Runner image
+
+The Apple jobs of `ios.yml` and `release.yml` run on GitHub's image
+**`xcode-27`** (macOS 27, Xcode 27 with the iOS 27 SDK), not on `macos-latest`
+(#1576): App Store Connect warned with ITMS-90725 that from April 2027 it takes
+only builds made with the iOS 27 SDK, and `macos-latest` (macOS 26) has Xcode 26
+only, since an image carries one major version of Xcode. The step *Versions*
+of a run prints the Xcode version used. Apple raises the required SDK every
+April: when the warning names the next one, move all five jobs to the image
+that has it (or back to `macos-latest` once that image does).
+
 | Job | Builds | Artifact (14 days) |
 |---|---|---|
 | `ios` | `flutter build ios --release --no-codesign` (the compile check of the device build) and `flutter build ios --simulator --debug` | `ios-simulator`: `setding-<version>-build<run>-ios-simulator.zip` with `Runner.app` |
