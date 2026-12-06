@@ -163,7 +163,9 @@ Used when the server can send mail (SMTP enabled) and the operator sets
 - 2026-12-06: Owner decisions: the operator **does not change the name** when
   approving, and **can give a reason when declining**, which the person reads
   in the mail.
+- 2026-12-06: Owner answer: the production server **has SMTP set up**, so
+  stage 2 can be switched on there once it is implemented.
 
 ## Open points
 
-- Does the production server have SMTP set up? Stage 2 depends on it.
+- None.
