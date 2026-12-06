@@ -296,6 +296,108 @@ void main() {
       expect((await bands('bob')).map((b) => b.id), [localBandId, 'b2']);
     });
 
+    group('a band or organization one person lost stays for the other '
+        'accounts of the device (#1609)', () {
+      /// Everybody refreshed once; [user] is signed in, the [others] are
+      /// remembered.
+      Future<void> device(AuthUser user, List<AuthUser> others) async {
+        for (final u in [...others, user]) {
+          await refreshAs(u);
+        }
+        backend.remembered
+          ..clear()
+          ..addAll(others);
+      }
+
+      test('a band, with its members, for an organization admin', () async {
+        await device(_ann, [cat]);
+        backend.members.removeWhere(
+          (m) => m.scopeId == 'b1' && m.user.id == 'ann',
+        );
+        backend.addMember('b1', _bob, BandRole.member);
+        expect((await service.refresh()).goneBands, ['Rock']);
+        expect((await bands()).map((b) => b.id), [localBandId]);
+        expect((await bands('cat')).map((b) => b.id), [
+          localBandId,
+          'b2',
+          'b1',
+        ]);
+        expect(
+          (await service.watchMembers('b1').first).map((m) => m.userId),
+          isNot(contains('ann')),
+        );
+
+        // Cat's refresh brings the members up to date.
+        backend.remembered
+          ..clear()
+          ..add(_ann);
+        expect((await refreshAs(cat)).goneBands, isEmpty);
+        expect((await service.watchMembers('b1').first).map((m) => m.userId), [
+          'bob',
+        ]);
+      });
+
+      test('a band for another member of it', () async {
+        backend.addMember('b1', _bob, BandRole.member);
+        await device(_ann, [_bob]);
+        backend.members.removeWhere(
+          (m) => m.scopeId == 'b1' && m.user.id == 'ann',
+        );
+        expect((await service.refresh()).goneBands, ['Rock']);
+        expect((await bands()).map((b) => b.id), [localBandId]);
+        expect((await bands('bob')).map((b) => b.id), [
+          localBandId,
+          'b2',
+          'b1',
+        ]);
+        expect((await service.watchMembers('b1').first).map((m) => m.userId), [
+          'bob',
+        ]);
+      });
+
+      test('an organization', () async {
+        await device(_ann, [_bob]);
+        backend.members.removeWhere((m) => m.user.id == 'ann');
+        backend.orgMembers.removeWhere((m) => m.user.id == 'ann');
+        expect((await service.refresh()).goneBands, ['Rock']);
+        expect((await bands()).map((b) => b.id), [localBandId]);
+        expect(await service.watchOrganizations('ann').first, isEmpty);
+        expect((await bands('bob')).map((b) => b.id), [localBandId, 'b2']);
+        expect(
+          (await service.watchOrgMembers('o1').first).map((m) => m.userId),
+          unorderedEquals(['bob', 'cat']),
+        );
+      });
+
+      test('not for an account that does not see it: hidden as before, and '
+          'not for an account that is not on the device', () async {
+        backend.addMember('b1', cat, BandRole.member);
+        await device(_ann, [_bob]);
+        // Cat used the device once and was removed from it.
+        await refreshAs(cat);
+        backend.user = _ann;
+        backend.members.removeWhere(
+          (m) => m.scopeId == 'b1' && m.user.id == 'ann',
+        );
+        // Cat is an organization admin, but no account of this device.
+        expect((await service.refresh()).goneBands, ['Rock']);
+        expect((await bands('cat')).map((b) => b.id), [localBandId, 'b2']);
+        expect(await service.watchMembers('b1').first, isEmpty);
+      });
+
+      test('a closed organization is removed for everybody', () async {
+        await device(_ann, [_bob]);
+        backend.closedOrganizations['o1'] = (
+          at: DateTime.now().toUtc(),
+          by: cat,
+        );
+        final changes = await service.refresh();
+        expect(changes.closedOrganizations.map((c) => c.id), ['o1']);
+        expect((await bands('bob')).map((b) => b.id), [localBandId]);
+        expect(await db.select(db.organizations).get(), isEmpty);
+      });
+    });
+
     test('a band deleted on the server is gone for an organization admin '
         'who is no member of it', () async {
       await refreshAs(cat);
