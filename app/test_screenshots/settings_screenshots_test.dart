@@ -8,6 +8,7 @@ import 'package:setding/data/database.dart' show localBandId;
 import 'package:setding/ui/account/sign_in_screen.dart';
 import 'package:setding/ui/backup/backup_actions.dart';
 import 'package:setding/ui/bands/band_screen.dart';
+import 'package:setding/ui/bands/bands_settings.dart';
 import 'package:setding/ui/bands/join_screen.dart';
 import 'package:setding/ui/bands/organization_screen.dart';
 import 'package:setding/platform/input_devices.dart';
@@ -15,6 +16,7 @@ import 'package:setding/ui/live/page_turner.dart';
 import 'package:setding/ui/settings_screen.dart';
 import 'package:setding/support/support_link.dart';
 import 'package:setding/sync/auth_providers.dart';
+import 'package:setding/sync/server_invites.dart';
 import 'package:setding/sync/sync_backend.dart';
 import 'package:setding/sync/update_check.dart';
 import 'package:setding/update/app_menu_entry.dart';
@@ -33,6 +35,63 @@ import 'screenshot_support.dart';
 
 void main() {
   setUpScreenshots();
+
+  // Request an organization on an invite-only server (ADR-0079): the dialog
+  // that prepares the mail to the operator.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('request organization $lang', (tester) async {
+      useTabletSize(tester);
+      const ann = AuthUser(
+        id: 'ann',
+        email: 'ann@example.test',
+        name: 'Ann Keller',
+        firstName: 'Ann',
+        lastName: 'Keller',
+      );
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+        user: ann,
+      );
+      app.backend.config = const ServerConfig(
+        registration: RegistrationMode.inviteOnly,
+        operatorContact: 'organizations@example.org',
+      );
+      app.backend.addBand('b1', 'Rock Band', admin: ann, organizationId: 'o1');
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(
+            home: Scaffold(
+              appBar: AppBar(
+                title: Text(
+                  lang == 'de'
+                      ? 'Organisation & Bands'
+                      : 'Organization & bands',
+                ),
+              ),
+              body: const SingleChildScrollView(child: BandsSettings()),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('settings-bands-request-org')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('org-request-name')),
+        lang == 'de' ? 'Musikschule Bern' : 'Music School',
+      );
+      await tester.enterText(
+        find.byKey(const Key('org-request-note')),
+        lang == 'de'
+            ? 'Drei Bands, rund 20 Leute.'
+            : 'Three bands, about 20 people.',
+      );
+      await tester.pump();
+      await shot(tester, '${lang}_12c_request_organization');
+      await app.dispose(tester);
+    });
+  }
 
   // Organization, band and invitation screens for the user documentation
   // (website, ADR-0030), signed in as the organization admin.

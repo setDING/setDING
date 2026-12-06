@@ -33,6 +33,7 @@ map=(
   live_pdf_cropped 25e_live_pdf_cropped
   organization 12_organization
   person_name 12a_person_name
+  request_organization 12c_request_organization
   invite 13_invite
   join_scan 13b_join_scan
   join_scan_tablet 13c_join_scan_tablet

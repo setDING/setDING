@@ -6094,6 +6094,72 @@ abstract class AppLocalizations {
   /// **'Mit einem Einladungslink einer Organisation oder Band beitreten.'**
   String get settingsBandsJoinHint;
 
+  /// No description provided for @orgRequestTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Organisation anfragen'**
+  String get orgRequestTitle;
+
+  /// No description provided for @orgRequestHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Den Betreiber dieses Servers um eine eigene Organisation bitten.'**
+  String get orgRequestHint;
+
+  /// No description provided for @orgRequestIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Organisationen richtet der Betreiber dieses Servers ein. Die App öffnet eine Mail an {address}; gesendet wird sie von deinem Mailprogramm. Mit der Einladung, die du zurückbekommst, wirst du Admin der Organisation.'**
+  String orgRequestIntro(Object address);
+
+  /// No description provided for @orgRequestName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name der Organisation'**
+  String get orgRequestName;
+
+  /// No description provided for @orgRequestNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Bemerkung (freiwillig)'**
+  String get orgRequestNote;
+
+  /// No description provided for @orgRequestWriteMail.
+  ///
+  /// In de, this message translates to:
+  /// **'Mail schreiben'**
+  String get orgRequestWriteMail;
+
+  /// No description provided for @orgRequestMailSubject.
+  ///
+  /// In de, this message translates to:
+  /// **'setDING: neue Organisation «{name}»'**
+  String orgRequestMailSubject(Object name);
+
+  /// No description provided for @orgRequestMailIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Ich möchte auf diesem setDING-Server eine eigene Organisation einrichten.'**
+  String get orgRequestMailIntro;
+
+  /// No description provided for @orgRequestMailNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Bemerkung'**
+  String get orgRequestMailNote;
+
+  /// No description provided for @orgRequestMailFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'Angefragt von'**
+  String get orgRequestMailFrom;
+
+  /// No description provided for @orgRequestNoMailApp.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Mailprogramm gefunden. Der Text ist kopiert: Schick ihn an {address}.'**
+  String orgRequestNoMailApp(Object address);
+
   /// No description provided for @settingsSectionSongDisplay.
   ///
   /// In de, this message translates to:

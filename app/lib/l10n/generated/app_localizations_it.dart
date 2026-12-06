@@ -3695,6 +3695,47 @@ class AppLocalizationsIt extends AppLocalizations {
       'Unisciti a un\'organizzazione o a una band con un link d\'invito.';
 
   @override
+  String get orgRequestTitle => 'Richiedi un\'organizzazione';
+
+  @override
+  String get orgRequestHint =>
+      'Chiedi al gestore di questo server un\'organizzazione tua.';
+
+  @override
+  String orgRequestIntro(Object address) {
+    return 'Le nuove organizzazioni vengono create dal gestore di questo server. L\'app apre un\'e-mail a $address; la invia il tuo programma di posta. Con l\'invito che ricevi in risposta diventi admin dell\'organizzazione.';
+  }
+
+  @override
+  String get orgRequestName => 'Nome dell\'organizzazione';
+
+  @override
+  String get orgRequestNote => 'Nota (facoltativa)';
+
+  @override
+  String get orgRequestWriteMail => 'Scrivi e-mail';
+
+  @override
+  String orgRequestMailSubject(Object name) {
+    return 'setDING: nuova organizzazione «$name»';
+  }
+
+  @override
+  String get orgRequestMailIntro =>
+      'Vorrei creare una mia organizzazione su questo server setDING.';
+
+  @override
+  String get orgRequestMailNote => 'Nota';
+
+  @override
+  String get orgRequestMailFrom => 'Richiesto da';
+
+  @override
+  String orgRequestNoMailApp(Object address) {
+    return 'Nessun programma di posta trovato. Il testo è stato copiato: invialo a $address.';
+  }
+
+  @override
   String get settingsSectionSongDisplay => 'Visualizzazione del brano';
 
   @override
