@@ -50,14 +50,29 @@ already today; a quick switch makes them common instead of rare.
 3. **Adding and removing.** *Add account* signs in a further account (sign in,
    or join with an invitation) and makes it active. *Sign out* becomes
    *Remove account from this device*: it deletes that session; the next
-   remembered account becomes active, or the app is signed out. The data stays
-   on the device as after signing out today (ADR-0016). Deleting the own
-   account (ADR-0052) removes its session and data as today.
+   remembered account becomes active, or the app is signed out. Songs and sets
+   stay on the device as after signing out today (ADR-0016). The confirmation
+   dialog offers two choices:
+   - **Send changes first** (shown and preselected when the account has
+     pending changes): the app pushes them before it removes the account. If
+     that fails (offline, refused), the account is not removed and the app
+     says why.
+   - **Also delete this person's adjustments and annotations from this
+     device** (not preselected): removes the personal adjustments,
+     annotations and personal settings of that account from the device; they
+     stay in the account on the server.
+
+   Pending changes that were not sent stay in the outbox under their account
+   and are pushed when that person signs in on the device again; personal
+   ones are lost if the person chose to delete the personal data.
+   Deleting the own account (ADR-0052) removes its session and data as today.
+   There is no limit for the number of remembered accounts.
 4. **Quick switch.** The overview (ADR-0045) shows the active person in the
    app bar; tapping it lists the remembered accounts (name, and the bands as a
    second line), *Add account* and *Manage accounts* (settings → account &
    sync). Choosing an account switches without a password and returns to the
-   overview. There is no switch in live mode.
+   overview. There is no switch in live mode. The list has a fixed order
+   (by name); the app does not suggest an account.
 5. **What a switch changes.** The active user ID changes; with it the personal
    adjustments, annotations and personal settings (theme, language,
    instrument), which are already stored per owner. Device settings (ADR-0027)
@@ -74,6 +89,10 @@ already today; a quick switch makes them common instead of rare.
    a switch the app pushes the pending changes of the current account if the
    server is reachable; otherwise they wait until that account is active
    again, and the account list marks the account ("changes not sent yet").
+   A switch is never blocked by pending changes. A record is pushed as a
+   whole: if two accounts change the same song or set while offline, the
+   account that syncs first also sends the other one's change and is recorded
+   as its author. This is accepted; nothing is lost.
 8. **Sync.** Only the active account syncs. A switch starts a sync, unless the
    sync mode is manual. When the app starts and the server is reachable, the
    sessions of all remembered accounts are refreshed (sliding expiry,
@@ -85,7 +104,8 @@ already today; a quick switch makes them common instead of rare.
    and it is no more than the single remembered session allows today, but for
    more accounts. The sign-in dialog therefore says so when an account is
    added to a device that already remembers one, and *Remove account from
-   this device* is one tap away in the account list. Nothing changes on the
+   this device* is one tap away in the account list. A switch is not
+   protected by a PIN or biometrics. Nothing changes on the
    server: it enforces the permissions of the token it receives (ADR-0023),
    and no token gains rights through this ADR.
 10. **Web client.** Not offered: signing out there deletes the local database
@@ -101,7 +121,9 @@ already today; a quick switch makes them common instead of rare.
 | Several accounts active at once, all syncing in the background | Every account is always up to date | Much more complex sync and error handling; unclear who a change belongs to; no benefit on stage |
 | A local database per account | Clean separation, no view or outbox ownership needed | Songs and PDFs of the same organization stored once per account; the local library would have to be shared separately |
 | User profiles of the operating system | No work in the app | Android tablets only, slow to switch, not on iOS or in one Windows session |
-| Switch protected by a PIN per account | Protects an admin account on a shared device | Another secret to forget; weak protection without device encryption per account; can be added later (open point) |
+| Switch protected by a PIN per account | Protects an admin account on a shared device | Another secret to forget; weak protection without device encryption per account; whoever does not want an account open on a shared device does not add it there; can be added later |
+| No switch while the active account has pending changes | Every change is pushed by its author | The device is blocked for everybody else while offline |
+| Suggest the account from the lineup of the next set (ADR-0061) | The right person is one tap away | More logic and UI for a list of a few names; can follow as an issue of its own |
 
 ## Consequences
 
@@ -122,17 +144,16 @@ already today; a quick switch makes them common instead of rare.
 
 - 2026-12-06: Proposed after the owner's question about people sharing one
   device across bands (issue #1586).
+- 2026-12-06: Open points answered by the owner (#1586):
+  - No PIN or biometrics before a switch, also not for admin accounts.
+  - Two accounts changing the same record offline is accepted; a switch is
+    never blocked by pending changes.
+  - No limit for the number of remembered accounts.
+  - The app does not suggest an account from the lineup in the first version.
+  - Removing an account asks whether to delete that person's adjustments and
+    annotations from the device too, and offers to send pending changes
+    first.
 
 ## Open points
 
-- **A PIN or the device's biometrics** before switching to an account, at
-  least for accounts with an admin role?
-- **Two accounts change the same record offline.** A record is pushed as a
-  whole, so the account that syncs first also sends the other one's change
-  and is recorded as its author. Accept this, or keep a switch from happening
-  while changes of an organization both accounts see are pending?
-- **A limit** for the number of remembered accounts (the account list stays
-  usable up to about ten)?
-- **Suggest the account** from the lineup of the next set (ADR-0061)?
-- Should *Remove account from this device* offer to delete that person's
-  adjustments and annotations from the device too?
+- None.
