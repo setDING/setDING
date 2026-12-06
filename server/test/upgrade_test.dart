@@ -254,6 +254,9 @@ void main() {
         'upsert',
         PocketBase.superuserEmail,
         PocketBase.superuserPassword,
+        // As in the docs: the example sets the key, so the settings are
+        // encrypted and every command needs the flag (#1621).
+        '--encryptionEnv=SETDING_SETTINGS_KEY',
       ]);
       var pb = await PocketBase.remote(baseUrl);
       final seed = await _Seed.write(pb);

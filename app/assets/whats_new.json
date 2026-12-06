@@ -1,4 +1,20 @@
 {
+  "0.27.0": {
+    "de": [
+      "Mehrere Personen teilen sich ein Gerät: Die Übersicht zeigt, wer angemeldet ist, und wechselt ohne Passwort zwischen den Konten des Geräts, auch offline.",
+      "Der Live-Modus schneidet den weissen Rand von PDF-Songs automatisch ab, das Blatt wird grösser. In einem Set ändern auch Mitglieder die Tonart: vorübergehend und nur auf ihrem Gerät.",
+      "Die Tonart-Auswahl eines Sets nennt «Band» und «Original» und übernimmt die gewählte Tonart auf Wunsch als Tonart der Band; die druckbare Setliste zeigt das Tempo jedes Songs.",
+      "Tags sind schneller vergeben und aufgeräumt: Vorschläge im Editor und beim Import, ein Tag für mehrere ausgewählte Songs auf einmal, «Tags verwalten …» in der Songliste und neue Tag-Filter.",
+      "Auf einem Server nur mit Einladung lässt sich in den Einstellungen und auf dem Anmeldebildschirm eine neue Organisation anfragen."
+    ],
+    "en": [
+      "Several people share one device: the overview shows who is signed in and switches between the accounts of the device without a password, also offline.",
+      "Live mode cuts off the white margin of PDF songs automatically, so the sheet is larger. In a set, members change the key too: temporarily and on their device only.",
+      "The key choice of a set names “Band” and “Original” and takes the chosen key over as the band's key if you want; the printable set list shows the tempo of each song.",
+      "Tags are quicker to give and keep tidy: suggestions in the editor and on import, one tag for several selected songs at once, “Manage tags …” in the song list and new tag filters.",
+      "On an invite-only server, a new organization can be requested in the settings and on the sign-in screen."
+    ]
+  },
   "0.27.0-beta.1": {
     "de": [
       "Vorabversion von 0.27.0 zum Testen.",
