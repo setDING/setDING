@@ -240,7 +240,7 @@ void main() {
       addTearDown(pb.stop);
       final r = await pb.guest.send('GET', '/api/setding/config');
       r.expectStatus(200);
-      return r.json as Map<String, dynamic>;
+      return r.json;
     }
 
     test('is in the config route of an invite-only server, trimmed', () async {
