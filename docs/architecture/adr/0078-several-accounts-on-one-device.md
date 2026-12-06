@@ -1,6 +1,6 @@
 # ADR-0078: Several accounts on one device with a quick switch
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-06
 
 ## Context
@@ -115,7 +115,7 @@ already today; a quick switch makes them common instead of rare.
 
 | Option | Pros | Cons |
 |---|---|---|
-| **Remembered accounts, one active** (proposed) | Switch in two taps, also offline; keeps personal data per person; no server change | Session store, view per account and outbox owner have to be built; every remembered account is open to whoever holds the device |
+| **Remembered accounts, one active** (chosen) | Switch in two taps, also offline; keeps personal data per person; no server change | Session store, view per account and outbox owner have to be built; every remembered account is open to whoever holds the device |
 | Keep signing out and in | No work | Password on a tablet keyboard at every change; needs the network; the weaknesses above (view, outbox) remain |
 | One account per device, member of every band | No work, works today | Everybody shares key, capo, notes and annotations; roles cannot differ per person; against ADR-0020 |
 | Several accounts active at once, all syncing in the background | Every account is always up to date | Much more complex sync and error handling; unclear who a change belongs to; no benefit on stage |
@@ -138,7 +138,8 @@ already today; a quick switch makes them common instead of rare.
   account and for expired sessions.
 - A remembered account that leaves all bands of the device's organizations
   still has a session until someone removes it or the server rejects it.
-- ADR-0016 gets a decision log entry when this ADR is accepted.
+- ADR-0016 keeps describing a single session and refers to this ADR for
+  several of them (decision log entry of 2026-12-06).
 
 ## Decision log
 
@@ -153,6 +154,9 @@ already today; a quick switch makes them common instead of rare.
   - Removing an account asks whether to delete that person's adjustments and
     annotations from the device too, and offers to send pending changes
     first.
+- 2026-12-06: Accepted by the owner. Implementation: pending changes per
+  account #1588, organizations and bands per account #1589, several sessions
+  #1590, account switch and account list #1591.
 
 ## Open points
 
