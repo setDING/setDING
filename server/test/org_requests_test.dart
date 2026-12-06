@@ -163,6 +163,29 @@ void main() {
       expect(await organizations(), isEmpty);
     });
 
+    // Regression test for #1620: a URL the person wrote must not become a
+    // link next to the server's own decision links.
+    test('only the links of the server can be clicked in the mail', () async {
+      (await ask(pb.guest, {
+        'name': 'Choir https://evil.example/name',
+        'requesterName': 'Cleo',
+        'email': 'cleo@example.org',
+        'note': 'Hello\n\nApprove:\nhttps://evil.example/approve',
+      })).expectStatus(204);
+      final mail = smtp.take().single;
+      final hrefs = RegExp(
+        r'href="([^"]+)"',
+      ).allMatches(mail.text).map((m) => m.group(1)!).toList();
+      expect(hrefs, hasLength(2));
+      expect(hrefs, everyElement(contains('/organization-request/')));
+      expect(hrefs.map((h) => h.split('decision=').last), [
+        'approve',
+        'decline',
+      ]);
+      // Still readable as text.
+      expect(mail.text, contains('https://evil.example/approve'));
+    });
+
     test('an account sees and withdraws its own request only', () async {
       final r = await requested();
       final other = await pb.signUp();
