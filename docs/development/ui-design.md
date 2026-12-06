@@ -229,6 +229,36 @@ the others are checked in review.
 - Bottom sheets are for live mode (choices that must be reachable with one hand on
   stage); management screens use dialogs and panels.
 
+### Whom an option applies to
+
+An option applies to one of four scopes, and the user must be able to tell which
+without trying it (#1581). Each scope has one icon and one sentence, in
+`widgets/scope_info.dart` (`SettingScope`, `settingScopeIcon`,
+`settingScopeText`):
+
+| Scope | Icon | Applies to |
+|---|---|---|
+| `personal` | `person_outline` | only the user (personal overlay, ADR-0006) |
+| `set` | `queue_music_outlined` | one set, for the whole band |
+| `band` | `groups_outlined` | the band's arrangement, in all its sets (ADR-0025) |
+| `song` | `domain` | the shared song, for everyone in the organization |
+
+- **Group by scope, mark the group.** Options of one scope sit together, and the
+  group says its scope once: a `SidePanel` takes `scope` and shows the sentence
+  below its title (**`ScopeLine`**), readable without a gesture.
+- **Mark only the exception.** Where one control has another scope than the
+  controls around it, that control alone is marked:
+  - a labelled option gets **`ScopeInfo`** after its label, the small icon of the
+    scope, with the sentence on hover and on tap (the personal switches among a
+    song's attachments, which belong to the organization);
+  - a control without a label is wrapped in **`ScopeBadge`**, the icon of the
+    scope in its corner (the personal live view in a row of a set; the key in
+    live mode where it changes the set for the whole band). Its tooltip names
+    the scope as well, for mouse users and screen readers.
+- **No mark where the scope is obvious**: actions of a ⋮ menu (rename, delete,
+  export) and whole screens that edit one record (a set, a band).
+- No colour coding of scopes, and no generic (?) for a scope: the icon says it.
+
 ### Navigation between screens
 
 - Every screen has a **path** in `app/lib/ui/routes.dart` (`AppPaths`) and is
@@ -261,8 +291,8 @@ the others are checked in review.
   the screen or panel (`SidePanel(docs: …)`), or as `trailing` of its
   `SectionHeader`. Not on every option: a hint below the option explains it
   in place, a `DocsLink` under it leads on where a hint is not enough (the chord
-  view). The small (?) of `ScopeInfo` stays reserved for whom a setting applies
-  to. Every linked page is a `DocsPage`; the app links to **pages, never to
+  view). Whom a setting applies to is said by the scope marks of section 9,
+  not by a help button. Every linked page is a `DocsPage`; the app links to **pages, never to
   headings**, whose anchors differ per language, and UI languages without their
   own documentation get the English pages. `website/src/app-docs-links.test.ts`
   fails when a `DocsPage` has no page in a language of the site.

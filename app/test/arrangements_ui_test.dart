@@ -124,9 +124,8 @@ void main() {
     expect(
       find.descendant(
         of: card,
-        matching: find.byTooltip(
-          'For the whole band – applies in all its sets.',
-        ),
+        // Below the title, readable without a gesture (#1581).
+        matching: find.text('For the whole band – applies in all its sets.'),
       ),
       findsOneWidget,
     );

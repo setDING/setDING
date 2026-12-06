@@ -9,6 +9,7 @@ import 'package:setding/data/marker_icons.dart';
 import 'package:setding/data/song_repository.dart';
 import 'package:setding/ui/sets/set_screen.dart';
 import 'package:setding/ui/widgets/key_picker.dart';
+import 'package:setding/ui/widgets/scope_info.dart';
 
 import 'test_app.dart';
 
@@ -99,6 +100,19 @@ void main() {
       ),
       findsOneWidget,
     );
+    // The one personal choice of the row carries the badge of the person,
+    // also where no tooltip shows (#1581).
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: _button(ids.songId),
+          matching: find.byType(ScopeBadge),
+        ),
+        matching: find.byIcon(Icons.person_outline),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('scope-badge-set')), findsNothing);
     // The key of a set item applies to the whole band, not just to me.
     expect(
       find.byTooltip('Key in this set – for the whole band'),

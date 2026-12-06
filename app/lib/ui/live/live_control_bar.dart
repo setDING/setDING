@@ -23,6 +23,7 @@ import '../widgets/chord_view_picker.dart' show chordViewLabel;
 import '../widgets/key_picker.dart';
 import '../widgets/menu_action.dart';
 import '../widgets/menu_padding.dart';
+import '../widgets/scope_info.dart';
 import '../widgets/verse_chords_picker.dart';
 import 'live_beat.dart';
 import 'live_chordpro_page.dart';
@@ -61,6 +62,11 @@ class LiveMidiProgramLabel extends ConsumerWidget {
     );
   }
 }
+
+/// [picker] with the badge of the set where it changes the set's key.
+Widget _markedForSet(bool inSet, Widget picker) => inSet
+    ? ScopeBadge(scope: SettingScope.set, inset: -5, child: picker)
+    : picker;
 
 /// Minimum width for the chord view toggle in the same row as the controls.
 const _wideControlBar = 720.0;
@@ -418,14 +424,19 @@ class LiveControlBar extends ConsumerWidget {
     List<Widget> trailing({required bool wide}) => [
       if (adjust != null) ...[
         labeled(
-          KeyPicker(
-            baseKey: originalKey,
-            transpose: inSet ? item.setTranspose : overlay?.transpose ?? 0,
-            notation: notation,
-            tooltip: inSet ? l10n.keyPickerSet : l10n.keyPickerPersonal,
-            onChanged: (value) => inSet
-                ? onSetKey(value)
-                : adjust((o) => o.copyWith(transpose: value)),
+          // In a set the key is the one control of the bar that changes
+          // something for the whole band (#1581).
+          _markedForSet(
+            inSet,
+            KeyPicker(
+              baseKey: originalKey,
+              transpose: inSet ? item.setTranspose : overlay?.transpose ?? 0,
+              notation: notation,
+              tooltip: inSet ? l10n.keyPickerSet : l10n.keyPickerPersonal,
+              onChanged: (value) => inSet
+                  ? onSetKey(value)
+                  : adjust((o) => o.copyWith(transpose: value)),
+            ),
           ),
           l10n.liveLabelKey,
         ),

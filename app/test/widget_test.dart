@@ -113,21 +113,15 @@ void main() {
     expect(find.text('Personal adjustments'), findsOneWidget);
     expect(find.text('My notes'), findsOneWidget);
     expect(find.byTooltip('My key – just for me'), findsOneWidget);
-    // The scope is behind a (?) icon; tapping it shows for whom it applies.
-    final scope = find.byKey(const ValueKey('scope-info-personal'));
-    expect(scope, findsOneWidget);
+    // The panel says below its title whom it applies to, without a
+    // gesture (#1581); no (?) to tap.
     expect(
-      find.text('Just for you – the song stays unchanged for everyone else.'),
-      findsNothing,
+      tester
+          .widget<Text>(find.byKey(const ValueKey('scope-line-personal')))
+          .data,
+      'Just for you – the song stays unchanged for everyone else.',
     );
-    await tester.tap(scope);
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(
-      find.text('Just for you – the song stays unchanged for everyone else.'),
-      findsOneWidget,
-    );
-    await tester.pump(const Duration(seconds: 6));
-    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.help_outline), findsNothing);
 
     // Choose key A in the dropdown → D/F# becomes E/G#.
     await tester.tap(find.byType(KeyPicker));

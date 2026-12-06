@@ -16,6 +16,8 @@ import attachmentStorage from '../../../../../../docs/screenshots/song_attachmen
 import adjustmentOffer from '../../../../../../docs/screenshots/adjustment_offer.png';
 import phoneMenu from '../../../../../../docs/screenshots/song_phone_menu.png';
 import stackedChoruses from '../../../../../../docs/screenshots/live_stacked_choruses.png';
+import scopePanel from '../../../../../../docs/screenshots/scope_panel.png';
+import scopeSetRow from '../../../../../../docs/screenshots/scope_set_row.png';
 
 When you open a song, there are three icons at the top:
 
@@ -31,6 +33,25 @@ the top of the **⋮** menu, above a line. A dot or number shows there as well, 
 dot on **⋮** tells you that one of them is in effect, e.g. your personal adjustments.
 
 <Image src={phoneMenu} alt="The ⋮ menu of a song on a phone: personal adjustments, attachments and sources at the top, above the other song actions" />
+
+## Whom does a setting apply to?
+
+Not every setting applies only to you. setDING shows with four symbols whom a change
+affects:
+
+| Symbol | Applies to |
+|---|---|
+| Person | **Just you** – the song stays unchanged for everyone else. |
+| Set list | **This set** – applies to the whole band. |
+| Group | **The whole band** – applies in all its sets. |
+| Building | **The song** – changes it for everyone in the organization. |
+
+A panel says it below its title. Where a single setting applies differently from the
+ones next to it, it carries the symbol itself: small after its name (tap it for the
+explanation) or as a small badge in the corner of the button, e.g. on the
+[key in live mode](/en/live/play/).
+
+<Image src={scopePanel} alt="The panel Personal adjustments of a song: below the title it says: Just for you – the song stays unchanged for everyone else." />
 
 ## Personal adjustments
 
@@ -170,6 +191,12 @@ Under **Show in live mode** you choose whether you see the **ChordPro text** or 
 of the PDFs in live mode. The choice is yours alone. So the guitarist plays from the
 chord sheet and the trumpeter from their part – in the same set. A PDF is turned
 with the same gestures as a chord sheet.
+
+You make the same choice right in the set, with the symbol in front of the song's
+key. Its small person badge shows that it applies only to you, while the key and the
+sequence next to it apply to the whole band.
+
+<Image src={scopeSetRow} alt="A set with two songs: in front of the first song's key is the symbol for what live mode shows, with a small person badge in its corner" />
 
 PDF sheet music often has a wide white margin. Live mode **cuts it off
 automatically** and fits the content of the pages to the screen, so the sheet is as
