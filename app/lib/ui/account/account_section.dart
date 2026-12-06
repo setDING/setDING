@@ -139,7 +139,9 @@ class AccountSection extends ConsumerWidget {
       return;
     }
     // A session belongs to one server.
-    await ref.read(authProvider.notifier).signOut();
+    // A session belongs to one server: every remembered account goes too
+    // (ADR-0078).
+    await ref.read(authProvider.notifier).signOutAll();
     await ref
         .read(settingsProvider.notifier)
         .update((s) => s.copyWith(serverUrl: url));

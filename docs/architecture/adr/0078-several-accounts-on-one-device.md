@@ -181,7 +181,29 @@ already today; a quick switch makes them common instead of rare.
   organization a person lost is still hidden for everybody on the device
   until a person who still sees it refreshes. Substitute bands are stored
   once per device and follow in #1604.
+- 2026-12-06: Decisions 1 to 3, 5 and 8 implemented below the UI (#1590):
+  - The session of the active account stays where it was
+    (`setding.session`), so an older app version still finds it; every
+    other remembered session is an entry `setding.session.<user ID>`, with
+    the list of their IDs in `setding.sessions`. The web client remembers
+    none.
+  - Signing in, or creating an account, while signed in adds the account
+    and keeps the one signed in so far as a remembered one; a wrong password
+    changes nothing.
+  - A switch needs no request. `SyncController.switchAccount` pushes the
+    pending changes of the account signed in so far first; the sync of the
+    new account starts as after signing in.
+  - Removing the signed-in account makes the next remembered one (by name)
+    the signed-in one. A signed-in session the server **rejects** signs out
+    instead, and the remembered accounts stay for a switch: the device does
+    not become another person without anybody choosing it.
+  - Signed out with remembered accounts, the app keeps talking to their
+    server.
+  - The account list and the switch on the overview follow with #1591; a
+    band one account lost stays for the others with #1609.
 
 ## Open points
 
 - Substitute bands per account (#1604).
+- A band or organization one account lost stays for the other accounts of
+  the device (#1609).

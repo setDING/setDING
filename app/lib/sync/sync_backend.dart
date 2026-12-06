@@ -129,8 +129,26 @@ abstract class SyncBackend {
   /// are ignored (offline); a session rejected by the server is cleared.
   Future<void> refreshSession();
 
-  /// Signs out on this device. Local songs and sets are kept.
+  /// Removes the signed-in account from this device. Local songs and sets
+  /// are kept. The next remembered account becomes the signed-in one
+  /// (ADR-0078); without one the device is signed out.
   Future<void> signOut();
+
+  /// The other accounts this device remembers (ADR-0078), by name; never
+  /// the signed-in one. Signing in while signed in remembers the account
+  /// that was signed in. [userChanges] also emits when this list changes.
+  List<AuthUser> get rememberedAccounts;
+
+  /// Makes the remembered account [userId] the signed-in one, without a
+  /// password, also offline; the account signed in before stays remembered.
+  /// Fails with [BackendErrorKind.signedOut] if it is not remembered.
+  Future<void> switchAccount(String userId);
+
+  /// Removes the remembered account [userId] from this device.
+  Future<void> forgetAccount(String userId);
+
+  /// Signs out and forgets every remembered account (the server changes).
+  Future<void> signOutAll();
 
   /// Changes first name, last name and nickname of the signed-in user
   /// (issue #779, ADR-0062); bandmates see them after their next sync.

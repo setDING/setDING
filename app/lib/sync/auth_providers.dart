@@ -64,7 +64,9 @@ class AuthNotifier extends Notifier<AuthUser?> {
     db.outboxUser = backend.currentUser?.id ?? '';
     final subscription = backend.userChanges.listen((user) {
       db.outboxUser = user?.id ?? '';
-      final signedIn = state == null && user != null;
+      // Signing in, or another account of this device became the
+      // signed-in one (ADR-0078).
+      final signedIn = user != null && state?.id != user.id;
       final signedOut = state != null && user == null;
       state = user;
       if (signedOut) _clearWebData();
@@ -145,7 +147,24 @@ class AuthNotifier extends Notifier<AuthUser?> {
     }
   }
 
+  /// Removes the signed-in account from this device; the next remembered
+  /// account becomes the signed-in one (ADR-0078).
   Future<void> signOut() => ref.read(syncBackendProvider).signOut();
+
+  /// Signs out and forgets every remembered account (ADR-0078): before the
+  /// server changes.
+  Future<void> signOutAll() => ref.read(syncBackendProvider).signOutAll();
+
+  /// Makes the remembered account [userId] the signed-in one (ADR-0078),
+  /// without a password and also offline. The UI switches through
+  /// [SyncController.switchAccount], which pushes the pending changes of
+  /// the account signed in so far first.
+  Future<void> switchAccount(String userId) =>
+      ref.read(syncBackendProvider).switchAccount(userId);
+
+  /// Removes the remembered account [userId] from this device (ADR-0078).
+  Future<void> forgetAccount(String userId) =>
+      ref.read(syncBackendProvider).forgetAccount(userId);
 
   /// Deletes the account for good (ADR-0052), which signs out, and removes
   /// its data from this device. Throws [BackendException] if the server
@@ -172,3 +191,12 @@ class AuthNotifier extends Notifier<AuthUser?> {
 final authProvider = NotifierProvider<AuthNotifier, AuthUser?>(
   AuthNotifier.new,
 );
+
+/// The other accounts this device remembers (ADR-0078), by name; never the
+/// signed-in one. Always empty in the web client.
+final rememberedAccountsProvider = Provider<List<AuthUser>>((ref) {
+  final backend = ref.watch(syncBackendProvider);
+  final subscription = backend.userChanges.listen((_) => ref.invalidateSelf());
+  ref.onDispose(subscription.cancel);
+  return backend.rememberedAccounts;
+});

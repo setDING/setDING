@@ -67,6 +67,16 @@ class BrowserSessionStore implements SessionStore {
   @override
   String? get current => _current;
 
+  // One account per browser (ADR-0078): a browser profile separates people.
+  @override
+  Map<String, String> get remembered => const {};
+
+  @override
+  Future<void> remember(String userId, String value) async {}
+
+  @override
+  Future<void> forget(String userId) async {}
+
   @override
   Future<void> load() async {
     if (tab.read(key) case final value?) {

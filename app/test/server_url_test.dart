@@ -9,13 +9,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Which server the app talks to when none is chosen (ADR-0069, #1178).
 void main() {
-  Future<String> serverUrl({String? chosen, String? session}) async {
+  Future<String> serverUrl({
+    String? chosen,
+    String? session,
+    Map<String, String>? remembered,
+  }) async {
     SharedPreferences.setMockInitialValues({'serverUrl': ?chosen});
     final prefs = await SharedPreferences.getInstance();
     final container = ProviderContainer(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
-        sessionStoreProvider.overrideWithValue(MemorySessionStore(session)),
+        sessionStoreProvider.overrideWithValue(
+          MemorySessionStore(session, remembered),
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -41,6 +47,18 @@ void main() {
       'https://api.setding.dev',
     );
   });
+
+  test(
+    'signed out, a remembered account keeps its server (ADR-0078)',
+    () async {
+      expect(
+        await serverUrl(
+          remembered: {'bob': sessionOn('https://api.setding.dev')},
+        ),
+        'https://api.setding.dev',
+      );
+    },
+  );
 
   test('a chosen server wins over the session', () async {
     expect(
