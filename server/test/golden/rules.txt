@@ -413,7 +413,7 @@ fields:
   first_name text max=100 required=true
   last_name text max=100
   nickname text max=100
-  email email
+  email email hidden=true
   linked_user relation collectionId=users maxSelect=1
   created_by relation collectionId=users maxSelect=1
   revision number onlyInt=true
