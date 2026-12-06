@@ -62,7 +62,7 @@ Used when the server can send mail (SMTP enabled) and the operator sets
 
 - **Request:** `POST /api/setding/organization-requests` with the organization's
   name and an optional note. A signed-in person asks as their account; a person
-  without an account also gives their name and mail address (see *Open points*).
+  without an account also gives their name and mail address.
   The request is stored in a new collection `org_requests` (name, note, user or
   name and mail address, status `pending` / `approved` / `declined`, timestamps)
   that no API rule opens: only the routes below and the superuser reach it.
@@ -136,12 +136,14 @@ Used when the server can send mail (SMTP enabled) and the operator sets
   organization on the closed production server can ask its operator from the
   app, the operator gets a mail and confirms, and the asking account becomes the
   organization's admin.
+- 2026-12-06: Owner decision: in stage 2 **people without an account may ask
+  too**, with the limits of *Flood protection* (one pending request per mail
+  address, rate limit per IP, at most 20 pending requests, expiry after 30
+  days). Requests from accounts only were rejected because they exclude the
+  people who are new to the server.
 
 ## Open points
 
-- **May people without an account ask in stage 2?** Proposed: yes, with the
-  limits above. The alternative is accounts only, and stage 1 for everybody
-  else.
 - **Both stages or only one?** Stage 1 alone may be enough for the number of
   requests the production server sees.
 - Is one address (`SETDING_OPERATOR_CONTACT`) right for both the mail from the
