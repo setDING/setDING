@@ -6,6 +6,7 @@ import 'package:setding/data/arrangement_repository.dart';
 import 'package:setding/data/attachment_storage_io.dart';
 import 'package:setding/data/change_log.dart';
 import 'package:setding/data/database.dart';
+import 'package:setding/data/outbox.dart';
 import 'package:setding/data/person_name.dart';
 import 'package:setding/data/set_repository.dart';
 import 'package:setding/data/song_repository.dart';
@@ -134,9 +135,26 @@ void downgradeToSchema46(Database raw) {
   raw.execute('DROP TABLE overlays_new');
 }
 
+/// Turns a current database back into schema 51: pending changes without
+/// an account, one per record (ADR-0078, #1588).
+void downgradeToSchema51(Database raw) {
+  raw.execute(
+    'CREATE TABLE outbox_51 (collection TEXT NOT NULL, '
+    'record_id TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1, '
+    'PRIMARY KEY (collection, record_id))',
+  );
+  raw.execute(
+    'INSERT OR IGNORE INTO outbox_51 '
+    'SELECT collection, record_id, version FROM sync_outbox',
+  );
+  raw.execute('DROP TABLE sync_outbox');
+  raw.execute('ALTER TABLE outbox_51 RENAME TO sync_outbox');
+}
+
 /// Turns a current database back into schema 50: overlays without the
 /// choice of the white margin of PDFs (#1578).
 void downgradeToSchema50(Database raw) {
+  downgradeToSchema51(raw);
   raw.execute('ALTER TABLE personal_overlays DROP COLUMN crop_pdf');
 }
 
@@ -1911,6 +1929,45 @@ void main() {
     await songs.saveOverlay(overlay.copyWith(cropPdf: const Value(false)));
     overlay = await songs.getOverlay(song);
     expect(overlay.cropPdf, isFalse);
+    await upgraded.close();
+  });
+
+  test('upgrades a schema 51 database: pending changes stay, without an '
+      'account, and the next change of a person is recorded for them '
+      '(ADR-0078, #1588)', () async {
+    final current = AppDatabase(NativeDatabase(file));
+    await markDirty(current, SyncCollection.songs, 's1', scope: 'o1');
+    await markDirty(current, SyncCollection.songs, 's1', scope: 'o1');
+    await markDirty(current, SyncCollection.setlists, 'set1', scope: 'b1');
+    await current.close();
+
+    final raw = sqlite3.open(file.path);
+    downgradeToSchema51(raw);
+    raw.execute('PRAGMA user_version = 51');
+    raw.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file))..outboxUser = 'ann';
+    Future<List<(String, String, int)>> outbox() async => [
+      for (final e
+          in await (upgraded.select(upgraded.syncOutbox)..orderBy([
+                (o) => OrderingTerm.asc(o.recordId),
+                (o) => OrderingTerm.asc(o.userId),
+              ]))
+              .get())
+        (e.recordId, e.userId, e.version),
+    ];
+    expect(await outbox(), [('s1', '', 2), ('set1', '', 1)]);
+    await markDirty(upgraded, SyncCollection.songs, 's2', scope: 'o1');
+    await markDirty(upgraded, SyncCollection.songs, 's1', scope: 'o1');
+    expect(await outbox(), [('s1', '', 3), ('s2', 'ann', 1), ('set1', '', 1)]);
+    upgraded.outboxUser = 'bob';
+    await markDirty(upgraded, SyncCollection.songs, 's2', scope: 'o1');
+    expect(await outbox(), [
+      ('s1', '', 3),
+      ('s2', 'ann', 1),
+      ('s2', 'bob', 1),
+      ('set1', '', 1),
+    ]);
     await upgraded.close();
   });
 }

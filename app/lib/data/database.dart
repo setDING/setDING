@@ -51,8 +51,13 @@ const localOwnerId = 'local';
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
+  /// The signed-in account, or empty: local changes are recorded for it in
+  /// the outbox ([markDirty], ADR-0078). Set by the sign-in state
+  /// (`AuthNotifier`); a device state, not stored.
+  String outboxUser = '';
+
   @override
-  int get schemaVersion => 51;
+  int get schemaVersion => 52;
 
   /// Creates the full-text index of the songs and its triggers (again) and
   /// fills it. Needed after a migration that rebuilds the `songs` table
@@ -493,6 +498,15 @@ class AppDatabase extends _$AppDatabase {
         // White margin of PDFs cut off or kept per song (#1578); before
         // schema 47 the rebuilt overlay table adds the column.
         await m.addColumn(personalOverlays, personalOverlays.cropPdf);
+      }
+      if (from < 52 && from >= 5) {
+        // Pending changes belong to the account that made them (ADR-0078,
+        // #1588): the table is rebuilt for the new primary key; before
+        // schema 5 it is created with the column. Existing entries have no
+        // account and are pushed by the next one that syncs.
+        await m.alterTable(
+          TableMigration(syncOutbox, newColumns: [syncOutbox.userId]),
+        );
       }
     },
     beforeOpen: (details) async {

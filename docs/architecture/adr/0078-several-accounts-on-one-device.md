@@ -157,6 +157,15 @@ already today; a quick switch makes them common instead of rare.
 - 2026-12-06: Accepted by the owner. Implementation: pending changes per
   account #1588, organizations and bands per account #1589, several sessions
   #1590, account switch and account list #1591.
+- 2026-12-06: Decision 7 implemented in the data layer and the sync engine
+  (#1588, schema 52): `sync_outbox.user_id` is part of the key, so two
+  accounts can each have a pending change of the same record; after a push
+  the entries other accounts have for that record are removed, because the
+  record went as a whole. A change made while nobody is signed in, and every
+  entry from before schema 52, has no account and is pushed by the next
+  account that syncs. The number of pending changes the app shows counts
+  those of the signed-in account. Pushing before a switch and the mark in
+  the account list follow with #1590 and #1591.
 
 ## Open points
 

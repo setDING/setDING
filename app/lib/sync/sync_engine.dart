@@ -382,9 +382,17 @@ class SyncEngine {
       String select,
       List<String> args,
     ) async => added += await db.customUpdate(
-      'INSERT OR IGNORE INTO sync_outbox (collection, record_id, version) '
-      "SELECT '$collection', id, 1 FROM ($select)",
-      variables: [for (final a in args) Variable.withString(a)],
+      // Not a record with a pending change of any account (ADR-0078): that
+      // account pushes it.
+      'INSERT OR IGNORE INTO sync_outbox '
+      '(collection, record_id, user_id, version) '
+      "SELECT '$collection', id, ?, 1 FROM ($select) AS missing "
+      'WHERE NOT EXISTS (SELECT 1 FROM sync_outbox o '
+      "WHERE o.collection = '$collection' AND o.record_id = missing.id)",
+      variables: [
+        Variable.withString(userId),
+        for (final a in args) Variable.withString(a),
+      ],
     );
     if (libraries.isNotEmpty) {
       final libs = libraries.toList();
@@ -518,12 +526,20 @@ class SyncEngine {
       SyncCollection.arrangements,
       SyncCollection.userSettings,
     ];
-    final entries = await db.select(db.syncOutbox).get()
-      ..sort(
-        (a, b) =>
-            order.indexOf(a.collection).compareTo(order.indexOf(b.collection)),
-      );
+    // Only the changes of this account and those without one (ADR-0078):
+    // another person's changes on a shared device wait for their sync.
+    _store.userId = userId;
+    final entries =
+        await (db.select(
+            db.syncOutbox,
+          )..where((o) => outboxOf(o, userId))).get()
+          ..sort(
+            (a, b) => order
+                .indexOf(a.collection)
+                .compareTo(order.indexOf(b.collection)),
+          );
     for (final entry in entries) {
+      final before = pushed;
       switch (entry.collection) {
         case SyncCollection.songs:
           final r = await _songs.push(entry);
@@ -558,6 +574,7 @@ class SyncEngine {
             pushed++;
           }
       }
+      if (pushed > before) await _store.sent(entry);
     }
     return (pushed, conflicts);
   }
