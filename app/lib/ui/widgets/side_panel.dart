@@ -21,7 +21,7 @@ class SidePanel extends StatelessWidget {
   final IconData icon;
   final String title;
 
-  /// Whom the settings in the panel apply to; null shows no (?) icon.
+  /// Whom the settings in the panel apply to; shown below the title.
   final SettingScope? scope;
 
   /// The page of the user documentation about the panel, opened by a help
@@ -43,12 +43,11 @@ class SidePanel extends StatelessWidget {
                 Icon(icon, color: theme.colorScheme.primary),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Flexible(
-                        child: Text(title, style: theme.textTheme.titleMedium),
-                      ),
-                      if (scope case final scope?) ScopeInfo(scope),
+                      Text(title, style: theme.textTheme.titleMedium),
+                      if (scope case final scope?) ScopeLine(scope),
                     ],
                   ),
                 ),

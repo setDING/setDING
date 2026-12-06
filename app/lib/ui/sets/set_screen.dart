@@ -31,6 +31,7 @@ import '../widgets/dialogs.dart';
 import '../widgets/export_file.dart';
 import '../widgets/key_picker.dart';
 import '../widgets/menu_padding.dart';
+import '../widgets/scope_info.dart';
 import '../widgets/sequence_dialog.dart';
 import 'set_list_pdf.dart';
 import '../pdf/pdf_branding.dart';
@@ -940,18 +941,23 @@ class _LiveViewButton extends ConsumerWidget {
         for (final a in pdfs)
           entry(a.id, Icons.picture_as_pdf_outlined, a.name),
       ],
-      builder: (context, controller, _) => IconButton(
-        key: ValueKey('live-view-${song.id}'),
-        tooltip:
-            '${l10n.liveView}: ${selected?.name ?? l10n.liveViewChordPro}\n'
-            '${l10n.scopePersonal}',
-        icon: Icon(
-          selected == null
-              ? Icons.text_snippet_outlined
-              : Icons.picture_as_pdf_outlined,
+      // The one personal choice in a row of the set (#1581).
+      builder: (context, controller, _) => ScopeBadge(
+        scope: SettingScope.personal,
+        inset: 6,
+        child: IconButton(
+          key: ValueKey('live-view-${song.id}'),
+          tooltip:
+              '${l10n.liveView}: ${selected?.name ?? l10n.liveViewChordPro}\n'
+              '${l10n.scopePersonal}',
+          icon: Icon(
+            selected == null
+                ? Icons.text_snippet_outlined
+                : Icons.picture_as_pdf_outlined,
+          ),
+          onPressed: () =>
+              controller.isOpen ? controller.close() : controller.open(),
         ),
-        onPressed: () =>
-            controller.isOpen ? controller.close() : controller.open(),
       ),
     );
   }

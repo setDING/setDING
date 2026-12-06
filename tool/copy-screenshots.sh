@@ -202,6 +202,9 @@ map=(
   set_share_link 61_set_share_link
   link_not_available 61b_link_not_available
   web_sign_in_link 61c_web_sign_in_link
+  scope_panel 68_scope_panel
+  scope_set_row 68b_scope_set_row
+  scope_live_key 68c_scope_live_key
 )
 
 copied=0

@@ -119,6 +119,7 @@ above span all of them.
   `DangerZone` that holds both actions.
 - 2026-12-04: A search field above a list shares the list's left edge (#1468): the song search runs the full width, so search, filters and list start at the same x on wide screens.
 - 2026-12-05: Long management screens (#1568, owner feedback on the organization screen): sections are set apart by a divider and say how many entries they have, the action of a section sits in its header (`SectionAction`) instead of in a row that looks like an entry, and people are listed in two columns where the width allows it (`TileColumns`), ordered by role with the role as a tag. Applied to the organization and band screens; open invite links are a collapsible entry below the people. A help button is always the last widget of a section header, at the far right, after the actions (owner).
+- 2026-12-06: Whom an option applies to (#1581, owner's wish: with options spread over song, set and live mode it was hard to tell what is personal, for the band or for the organization): one icon and one sentence per scope (personal, set, band, song/organization) in `widgets/scope_info.dart`; a `SidePanel` says its scope in a line below the title instead of behind a (?), `ScopeInfo` shows the scope's icon instead of a generic (?), and `ScopeBadge` marks the one control whose scope differs from its neighbours (the personal live view in a row of a set, the key in live mode where it changes the set). Groups are marked once and only exceptions per control, ⋮ menus stay unmarked, no colour coding.
 
 ## Open points
 

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:setding/data/database.dart';
 import 'package:setding/ui/live/live_screen.dart';
+import 'package:setding/ui/widgets/scope_info.dart';
 
 import 'test_app.dart';
 
@@ -85,6 +86,19 @@ void main() {
     // The capo picker of the control bar names the same shapes.
     await tester.tapAt(tester.getCenter(find.byType(PageView)));
     await tester.pumpAndSettle();
+    // In a set the key changes the set for the whole band, unlike every
+    // other control of the bar: it carries the badge of the set (#1581).
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: find.byTooltip('Key in this set – for the whole band'),
+          matching: find.byType(ScopeBadge),
+        ),
+        matching: find.byKey(const ValueKey('scope-badge-set')),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(ScopeBadge), findsOneWidget);
     await tester.tap(find.byKey(const Key('live-capo')));
     await tester.pumpAndSettle();
     expect(
@@ -104,6 +118,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(chip('stage-key', 'D'), findsOneWidget);
     expect(chip('stage-capo', 'Capo: 5 (A)'), findsOneWidget);
+    // The key is personal like the rest of the bar: no badge (#1581).
+    await tester.tapAt(tester.getCenter(find.byType(PageView)));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('My key – just for me'), findsOneWidget);
+    expect(find.byType(ScopeBadge), findsNothing);
     await app.dispose(tester);
   });
 }

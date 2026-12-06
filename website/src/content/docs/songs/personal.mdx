@@ -16,6 +16,8 @@ import attachmentStorage from '../../../../../docs/screenshots/song_attachment_s
 import adjustmentOffer from '../../../../../docs/screenshots/adjustment_offer_de.png';
 import phoneMenu from '../../../../../docs/screenshots/song_phone_menu_de.png';
 import stackedChoruses from '../../../../../docs/screenshots/live_stacked_choruses_de.png';
+import scopePanel from '../../../../../docs/screenshots/scope_panel_de.png';
+import scopeSetRow from '../../../../../docs/screenshots/scope_set_row_de.png';
 
 Öffnest du einen Song, findest du oben drei Symbole:
 
@@ -32,6 +34,25 @@ siehst du auch dort, und ein Punkt auf **⋮** zeigt, dass eines davon wirkt, z.
 deine persönlichen Anpassungen.
 
 <Image src={phoneMenu} alt="Das ⋮-Menü eines Songs auf dem Handy: persönliche Anpassungen, Anhänge und Quellen zuoberst, über den anderen Song-Aktionen" />
+
+## Für wen gilt eine Einstellung?
+
+Nicht jede Einstellung gilt nur für dich. setDING zeigt mit vier Symbolen, wen eine
+Änderung betrifft:
+
+| Symbol | Gilt für |
+|---|---|
+| Kopf | **Nur für dich** – für alle anderen bleibt der Song unverändert. |
+| Notenliste | **Dieses Set** – gilt für die ganze Band. |
+| Gruppe | **Die ganze Band** – gilt in allen ihren Sets. |
+| Gebäude | **Den Song** – ändert ihn für alle in der Organisation. |
+
+Ein Panel sagt es unter seinem Titel. Wo eine einzelne Einstellung anders gilt als
+die anderen daneben, trägt sie das Symbol selbst: klein hinter ihrem Namen (tippe
+darauf für die Erklärung) oder als kleines Abzeichen in der Ecke des Knopfs, z. B.
+bei der [Tonart im Live-Modus](/live/play/).
+
+<Image src={scopePanel} alt="Das Panel «Persönliche Anpassungen» eines Songs: unter dem Titel steht «Nur für dich – für alle anderen bleibt der Song unverändert.»" />
 
 ## Persönliche Anpassungen
 
@@ -177,6 +198,12 @@ Unter **Im Live-Modus anzeigen** wählst du, ob du im Live-Modus den
 **ChordPro-Text** oder eines der PDFs siehst. Die Wahl gilt nur für dich. So spielt
 die Gitarristin aus dem Akkordblatt und der Trompeter aus seiner Stimme – im selben
 Set. Das PDF wird mit denselben Gesten geblättert wie ein Akkordblatt.
+
+Dieselbe Wahl triffst du auch direkt im Set, mit dem Symbol vor der Tonart des
+Songs. Das kleine Kopf-Abzeichen daran zeigt, dass sie nur für dich gilt, während
+Tonart und Ablauf daneben für die ganze Band gelten.
+
+<Image src={scopeSetRow} alt="Ein Set mit zwei Songs: beim ersten Song steht vor der Tonart das Symbol für die Anzeige im Live-Modus, mit einem kleinen Kopf-Abzeichen in der Ecke" />
 
 PDF-Noten haben oft einen breiten weissen Rand. Der Live-Modus **schneidet ihn
 automatisch ab** und passt den Inhalt der Seiten auf den Bildschirm ein, damit die
