@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import 'attachment_storage.dart';
 import 'arrangement_repository.dart';
 import 'database.dart';
+import 'substitute_bands.dart';
 import 'deletions.dart';
 import 'outbox.dart';
 import 'play_history.dart';
@@ -56,32 +57,44 @@ Future<int> countBandSets(AppDatabase db, String bandId) {
       .getSingle();
 }
 
-/// The sets with a gig date from [today] on in the bands the user sees only
-/// as a substitute (ADR-0061), next gig first: on this device these are
-/// exactly the sets whose lineup has the user.
+/// The sets with a gig date from [today] on in the bands [userId] sees
+/// only as a substitute (ADR-0061), next gig first: the sets of those
+/// bands whose lineup has the user. Other sets of such a band can be on
+/// the device for another account (ADR-0078, #1604).
 Stream<List<SubstituteGig>> watchSubstituteGigs(
-  AppDatabase db, {
+  AppDatabase db,
+  String userId, {
   DateTime? today,
 }) {
   final now = today ?? DateTime.now();
   final start = DateTime(now.year, now.month, now.day);
-  final l = db.setlists, b = db.bands;
-  final q = db.select(l).join([innerJoin(b, b.id.equalsExp(l.bandId))])
-    ..where(
-      b.substitute.equals(true) &
+  final l = db.setlists, b = db.bands, s = db.substituteBands;
+  final q =
+      db.select(l).join([
+          innerJoin(b, b.id.equalsExp(l.bandId)),
+          innerJoin(
+            s,
+            s.bandId.equalsExp(b.id) & substituteOf(s, userId),
+            useColumns: false,
+          ),
+        ])
+        ..where(
           b.deleted.equals(false) &
-          l.deleted.equals(false) &
-          l.gigDate.isBiggerOrEqualValue(start),
-    )
-    ..orderBy([OrderingTerm.asc(l.gigDate), OrderingTerm.asc(l.name)]);
+              l.deleted.equals(false) &
+              l.lineupCustom.equals(true) &
+              l.gigDate.isBiggerOrEqualValue(start),
+        )
+        ..groupBy([l.id])
+        ..orderBy([OrderingTerm.asc(l.gigDate), OrderingTerm.asc(l.name)]);
   return q.watch().map(
     (rows) => [
       for (final row in rows)
-        (
-          set: row.readTable(l),
-          bandId: row.readTable(b).id,
-          bandName: row.readTable(b).name,
-        ),
+        if (row.readTable(l).lineup.contains(userId))
+          (
+            set: row.readTable(l),
+            bandId: row.readTable(b).id,
+            bandName: row.readTable(b).name,
+          ),
     ],
   );
 }
@@ -173,6 +186,7 @@ class SetRepository {
     this.bandId = localBandId,
     this.userId,
     this.bandMember = true,
+    this.substitute = false,
   });
 
   final AppDatabase db;
@@ -187,6 +201,11 @@ class SetRepository {
   /// The signed-in user is a member of the band; false for an organization
   /// admin outside it and for a substitute (ADR-0061).
   final bool bandMember;
+
+  /// The signed-in user sees the band only as a substitute (ADR-0061):
+  /// of its sets only those whose lineup has them, also when the others
+  /// are on the device for another account (ADR-0078, #1604).
+  final bool substitute;
 
   /// Whether the signed-in user plays [set] (ADR-0061, [plannedFor]).
   bool isPlanned(SetlistEntry set) =>
@@ -253,7 +272,8 @@ class SetRepository {
     return q.watch().map(
       (rows) => [
         for (final r in rows)
-          SetSummary(r.readTable(db.setlists), r.read(count) ?? 0),
+          if (!substitute || isPlanned(r.readTable(db.setlists)))
+            SetSummary(r.readTable(db.setlists), r.read(count) ?? 0),
       ],
     );
   }

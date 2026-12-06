@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:setding/data/attachment_storage_io.dart';
 import 'package:setding/data/band_copy.dart';
+import 'package:setding/data/band_view.dart';
 import 'package:setding/data/database.dart';
 import 'package:setding/data/set_repository.dart';
 import 'package:setding/sync/band_service.dart';
@@ -194,6 +195,168 @@ void main() {
       await engine.sync();
       expect(server.pushCount, pushes);
       expect(await db.select(db.syncOutbox).get(), isEmpty);
+    });
+  });
+
+  group('two people on one device (ADR-0078, #1604)', () {
+    const bob = AuthUser(id: 'bob', email: 'bob@example.test', name: 'Bob');
+
+    setUp(() {
+      server
+        ..addOrgMember('o1', _ann, OrgRole.member)
+        ..addOrgMember('o1', bob, OrgRole.member);
+      song('s1');
+      song('s2');
+      arrangement('s1', 2);
+      arrangement('s2', -1);
+    });
+
+    Future<void> syncAs(AuthUser user) async {
+      server.user = user;
+      expect((await engine.sync()).error, isNull);
+    }
+
+    Future<BandView?> band(String userId) async =>
+        (await bands.watchBands(userId).first)
+            .where((b) => b.id == 'b1')
+            .firstOrNull;
+
+    Future<List<String>> setsOf(String userId) async {
+      final view = (await band(userId))!;
+      final repo = SetRepository(
+        db,
+        FileAttachmentStorage(dir),
+        bandId: 'b1',
+        userId: userId,
+        bandMember: view.role != null,
+        substitute: view.substitute,
+      );
+      return [for (final s in await repo.watchSets().first) s.set.id]..sort();
+    }
+
+    test('a substitute band of one person is none of the other, and the '
+        'sync of the other keeps its sets', () async {
+      set('gig', lineup: ['leo', 'ann'], songs: ['s1']);
+      await syncAs(_ann);
+      expect((await band('ann'))?.substitute, isTrue);
+      server.user = bob;
+      expect(await band('bob'), isNull, reason: 'before the first sync of Bob');
+
+      await syncAs(bob);
+      expect(await band('bob'), isNull);
+      expect(await localSets(), ['gig']);
+      expect(await localArrangements(), ['s1']);
+      expect((await band('ann'))?.substitute, isTrue);
+
+      // Ann is taken out of the lineup: her sync removes the set.
+      set('gig', lineup: ['leo']);
+      await syncAs(_ann);
+      expect(await localSets(), isEmpty);
+      expect(await localArrangements(), isEmpty);
+      expect(await band('ann'), isNull);
+    });
+
+    test('a substitute sees only their sets of a band another person of the '
+        'device is a member of; nothing of the member is deleted', () async {
+      final gig = DateTime.now().add(const Duration(days: 3));
+      server.addMember('b1', bob, BandRole.member);
+      set('gig', lineup: ['leo', 'ann'], songs: ['s1'], gig: gig);
+      set('other', lineup: ['leo', 'bob'], songs: ['s2'], gig: gig);
+      set('whole', songs: ['s2']);
+
+      await syncAs(bob);
+      await syncAs(_ann);
+      expect(await localSets(), unorderedEquals(['gig', 'other', 'whole']));
+      expect(await localArrangements(), unorderedEquals(['s1', 's2']));
+      expect((await band('ann'))?.substitute, isTrue);
+      expect((await band('bob'))?.substitute, isFalse);
+      expect(await setsOf('ann'), ['gig']);
+      expect(await setsOf('bob'), ['gig', 'other', 'whole']);
+      expect(
+        (await watchSubstituteGigs(db, 'ann').first).map((g) => g.set.id),
+        ['gig'],
+      );
+      expect(await watchSubstituteGigs(db, 'bob').first, isEmpty);
+
+      // And again, in both orders.
+      await syncAs(bob);
+      await syncAs(_ann);
+      expect(await localSets(), unorderedEquals(['gig', 'other', 'whole']));
+      expect(await setsOf('ann'), ['gig']);
+    });
+
+    test('the member syncs after the substitute: the band is a band of the '
+        'member, the substitute keeps their view', () async {
+      server.addMember('b1', bob, BandRole.member);
+      set('gig', lineup: ['leo', 'ann'], songs: ['s1']);
+      set('whole', songs: ['s2']);
+
+      await syncAs(_ann);
+      expect(await localSets(), ['gig']);
+      await syncAs(bob);
+      expect(await localSets(), unorderedEquals(['gig', 'whole']));
+      await syncAs(_ann);
+      expect(await localSets(), unorderedEquals(['gig', 'whole']));
+      expect(await setsOf('ann'), ['gig']);
+      expect((await band('bob'))?.substitute, isFalse);
+    });
+
+    test('two substitutes of one band keep the sets of each other', () async {
+      set('gig', lineup: ['leo', 'ann'], songs: ['s1']);
+      set('other', lineup: ['leo', 'bob'], songs: ['s2']);
+      await syncAs(_ann);
+      await syncAs(bob);
+      expect(await localSets(), unorderedEquals(['gig', 'other']));
+      expect(await localArrangements(), unorderedEquals(['s1', 's2']));
+      expect(await setsOf('ann'), ['gig']);
+      expect(await setsOf('bob'), ['other']);
+      await syncAs(_ann);
+      expect(await localSets(), unorderedEquals(['gig', 'other']));
+
+      // Bob is taken out: his set and its arrangement go, Ann's stay.
+      set('other', lineup: ['leo'], songs: ['s2']);
+      await syncAs(bob);
+      expect(await localSets(), ['gig']);
+      expect(await localArrangements(), ['s1']);
+      expect(await band('bob'), isNull);
+      expect((await band('ann'))?.substitute, isTrue);
+    });
+
+    test('a member who loses a band another person plays in as a substitute '
+        'leaves it as a substitute band', () async {
+      final m = server.addMember('b1', bob, BandRole.member);
+      set('gig', lineup: ['leo', 'ann'], songs: ['s1']);
+      set('whole', songs: ['s2']);
+      await syncAs(bob);
+      await syncAs(_ann);
+
+      server.members.remove(m);
+      await syncAs(bob);
+      expect(await band('bob'), isNull);
+      expect((await band('ann'))?.substitute, isTrue);
+      expect(await setsOf('ann'), ['gig']);
+      // Ann's next sync cleans up what only the member saw.
+      await syncAs(_ann);
+      expect(await localSets(), ['gig']);
+    });
+
+    test('an entry from before schema 53 counts for everybody until the '
+        'first sync', () async {
+      set('gig', lineup: ['leo', 'ann'], songs: ['s1']);
+      await syncAs(_ann);
+      await db.delete(db.substituteBands).go();
+      await db
+          .into(db.substituteBands)
+          .insert(SubstituteBandsCompanion.insert(userId: '', bandId: 'b1'));
+      expect((await band('ann'))?.substitute, isTrue);
+      expect(await setsOf('ann'), ['gig']);
+
+      await syncAs(_ann);
+      expect(
+        [for (final s in await db.select(db.substituteBands).get()) s.userId],
+        ['ann'],
+      );
+      expect(await band('bob'), isNull);
     });
   });
 

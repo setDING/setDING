@@ -111,6 +111,7 @@ Future<void> removeOrganizationData(
     await run('DELETE FROM contacts WHERE organization_id = ?');
     await run('DELETE FROM songs WHERE library_id = ?');
     await run('DELETE FROM memberships WHERE band_id IN ($bandsOf)');
+    await run('DELETE FROM substitute_bands WHERE band_id IN ($bandsOf)');
     for (final scope in [orgId, ...bands]) {
       await (db.delete(
         db.syncCursors,

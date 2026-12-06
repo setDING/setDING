@@ -70,14 +70,29 @@ class Bands extends Table {
   /// (ADR-0046); 0 = the default (schema 25).
   IntColumn get staleAfterMonths => integer().withDefault(const Constant(0))();
 
-  /// The signed-in user sees this band only as a substitute, through the
-  /// lineups of some of its sets (ADR-0061, schema 38): the sets and
-  /// arrangements come from the lineup route and are replaced at every
-  /// sync; the band is no member list or set permission of theirs.
+  /// This device has the band only through the lineups of some of its sets
+  /// (ADR-0061, schema 38), for the accounts in [SubstituteBands]: no
+  /// account of the device sees it as a member or organization admin. Its
+  /// sets and arrangements come from the lineup route and are replaced at
+  /// every sync; it has no member list.
   BoolColumn get substitute => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};
+}
+
+/// The bands an account sees only as a substitute (ADR-0061), per account
+/// of the device (ADR-0078, schema 53): the bands of its last answer of the
+/// lineup route. The sets it sees there are those whose lineup has it. An
+/// empty [userId] is an entry from before schema 53 and counts for every
+/// account, until a sync replaces it.
+@DataClassName('SubstituteBand')
+class SubstituteBands extends Table {
+  TextColumn get userId => text()();
+  TextColumn get bandId => text()();
+
+  @override
+  Set<Column> get primaryKey => {userId, bandId};
 }
 
 /// Membership of a user in a band, cached from the server so that roles

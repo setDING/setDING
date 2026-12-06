@@ -135,9 +135,16 @@ void downgradeToSchema46(Database raw) {
   raw.execute('DROP TABLE overlays_new');
 }
 
+/// Turns a current database back into schema 52: substitute bands per
+/// device, not per account (ADR-0078, #1604).
+void downgradeToSchema52(Database raw) {
+  raw.execute('DROP TABLE substitute_bands');
+}
+
 /// Turns a current database back into schema 51: pending changes without
 /// an account, one per record (ADR-0078, #1588).
 void downgradeToSchema51(Database raw) {
+  downgradeToSchema52(raw);
   raw.execute(
     'CREATE TABLE outbox_51 (collection TEXT NOT NULL, '
     'record_id TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1, '
@@ -1929,6 +1936,48 @@ void main() {
     await songs.saveOverlay(overlay.copyWith(cropPdf: const Value(false)));
     overlay = await songs.getOverlay(song);
     expect(overlay.cropPdf, isFalse);
+    await upgraded.close();
+  });
+
+  test('upgrades a schema 52 database: the substitute bands of the device '
+      'count for every account until the next sync, hidden ones do not '
+      '(ADR-0078, #1604)', () async {
+    final current = AppDatabase(NativeDatabase(file));
+    await current
+        .into(current.organizations)
+        .insert(OrganizationsCompanion.insert(id: 'o1', name: 'School'));
+    for (final (id, substitute, deleted) in [
+      ('sub', true, false),
+      ('gone', true, true),
+      ('own', false, false),
+    ]) {
+      await current
+          .into(current.bands)
+          .insert(
+            BandsCompanion.insert(
+              id: id,
+              name: id,
+              organizationId: const Value('o1'),
+              substitute: Value(substitute),
+              deleted: Value(deleted),
+            ),
+          );
+    }
+    await current.close();
+
+    final raw = sqlite3.open(file.path);
+    downgradeToSchema52(raw);
+    raw.execute('PRAGMA user_version = 52');
+    raw.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    expect(
+      [
+        for (final s in await upgraded.select(upgraded.substituteBands).get())
+          (s.userId, s.bandId),
+      ],
+      [('', 'sub')],
+    );
     await upgraded.close();
   });
 
