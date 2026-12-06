@@ -182,6 +182,32 @@ Used when the server can send mail (SMTP enabled) and the operator sets
   in, the person (first and last name). When the device opens no mail app, the
   text is copied and the address shown in a message. Website page
   *Organizations and bands* with a screenshot of the dialog.
+- 2026-12-06: Stage 2 on the server implemented (#1600): collection
+  `org_requests` without API rules, the routes
+  `POST /api/setding/organization-requests`, `GET` and `DELETE …/mine`, the
+  decision page `/organization-request/{token}` (`GET` asks, `POST` decides)
+  and `organizationRequests: true` in the config route while requests are
+  taken. Details settled while implementing:
+  - A second request of a **person without an account** for the same mail
+    address is answered like a new one (HTTP 204) but neither stored nor
+    mailed, so nobody learns whether an address has an open request. An
+    account gets HTTP 409 `pending_exists`; a full server answers 409
+    `requests_full`.
+  - When the mail to the operator cannot be sent, the request is refused
+    (HTTP 503) and **not stored**, since nobody would decide it.
+  - When the founder invitation cannot be mailed, the invitation is deleted
+    and the request **stays open**; the page tells the operator. A failed
+    mail to an account does not undo the approval: the organization arrives
+    with the sync, and the page says that the mail failed.
+  - A pending request that expires gets the status `expired`, so the 30
+    days until its deletion count from then.
+  - The operator decides in the admin UI by setting `status` of a pending
+    request; any other change of the status is refused.
+  - Name, requester name and mail address are reduced to one line, so they
+    add no header to a mail; the decision token is kept out of the request
+    log like invitation tokens (#1200).
+  - Rate limits per client: 10 per minute on the API routes, 30 per minute on
+    the decision page.
 
 ## Open points
 

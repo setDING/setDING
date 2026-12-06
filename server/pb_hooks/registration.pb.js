@@ -30,6 +30,9 @@ routerAdd("GET", "/api/setding/config", (e) => {
     // Whom to ask for a new organization on an invite-only server
     // (ADR-0079); left out when the operator set none.
     ...(contact ? { operatorContact: contact } : {}),
+    // Whether the server takes requests for organizations (ADR-0079,
+    // stage 2); left out when it does not.
+    ...(require(`${__hooks}/lib/org_requests.js`).enabled(e.app) ? { organizationRequests: true } : {}),
     registration: reg.mode(),
     emailVerification: reg.emailVerification(e.app),
     // Lowest app version this server accepts (ADR-0029).

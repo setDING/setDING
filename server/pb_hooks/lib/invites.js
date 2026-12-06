@@ -161,6 +161,8 @@ function hasLegacyToken(invite) {
 const TOKEN_PATHS = [
   /^(\/invite\/)[^/]+(\/?)$/,
   /^(\/api\/setding\/invites\/)[^/]+((?:\/redeem)?\/?)$/,
+  // The operator's decision links of organization requests (ADR-0079).
+  /^(\/organization-request\/)[^/]+(\/?)$/,
 ];
 
 /// `path` with an invitation token replaced by "REDACTED", or `path`.
@@ -677,6 +679,7 @@ function appleAppSiteAssociation(e) {
 }
 
 module.exports = {
+  VALID_DAYS,
   baseUrl,
   findByToken,
   status,
