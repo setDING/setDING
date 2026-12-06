@@ -141,11 +141,12 @@ Used when the server can send mail (SMTP enabled) and the operator sets
   address, rate limit per IP, at most 20 pending requests, expiry after 30
   days). Requests from accounts only were rejected because they exclude the
   people who are new to the server.
+- 2026-12-06: Owner decision: **both stages are built**, stage 1 first. Stage 1
+  alone was rejected: the operator would still run a command and write a mail
+  for every request.
 
 ## Open points
 
-- **Both stages or only one?** Stage 1 alone may be enough for the number of
-  requests the production server sees.
 - Is one address (`SETDING_OPERATOR_CONTACT`) right for both the mail from the
   device and the server's notification, and may it be public in the config
   route? A stranger who reaches the server can read it.
