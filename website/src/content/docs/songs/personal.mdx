@@ -9,6 +9,8 @@ import { Image } from 'astro:assets';
 import ExampleSong from '../../../components/ExampleSong.astro';
 import song from '../../../../../docs/screenshots/song_de.png';
 import attachmentMenu from '../../../../../docs/screenshots/song_attachment_menu_de.png';
+import livePdfCropped from '../../../../../docs/screenshots/live_pdf_cropped_de.png';
+import songPdfCrop from '../../../../../docs/screenshots/song_pdf_crop_de.png';
 import attachmentRefused from '../../../../../docs/screenshots/song_attachment_refused_de.png';
 import attachmentStorage from '../../../../../docs/screenshots/song_attachment_storage_de.png';
 import adjustmentOffer from '../../../../../docs/screenshots/adjustment_offer_de.png';
@@ -175,6 +177,22 @@ Unter **Im Live-Modus anzeigen** wählst du, ob du im Live-Modus den
 **ChordPro-Text** oder eines der PDFs siehst. Die Wahl gilt nur für dich. So spielt
 die Gitarristin aus dem Akkordblatt und der Trompeter aus seiner Stimme – im selben
 Set. Das PDF wird mit denselben Gesten geblättert wie ein Akkordblatt.
+
+PDF-Noten haben oft einen breiten weissen Rand. Der Live-Modus **schneidet ihn
+automatisch ab** und passt den Inhalt der Seiten auf den Bildschirm ein, damit die
+Noten möglichst gross sind: im Querformat zwei Seiten nebeneinander, im Hochformat
+eine Seite. Alle Seiten eines PDFs werden gleich zugeschnitten, die Grösse springt
+beim Blättern also nicht. Die Datei selbst bleibt unverändert, und deine
+[Freihand-Notizen](/live/annotations/) bleiben an ihrem Ort.
+
+<Image src={livePdfCropped} alt="Der Live-Modus im Querformat mit zwei Seiten eines PDFs nebeneinander: der Inhalt der Seiten füllt die Höhe des Bildschirms, der Seitenrand ist abgeschnitten" />
+
+Passt der Zuschnitt für einen Song nicht, schaltest du in seinen Anhängen
+**Weissen Rand der PDFs abschneiden** aus. Das gilt nur für dich und nur für diesen
+Song. Im Hochformat wird die Seite dann wieder auf die Breite eingepasst, und du
+kannst scrollen und zoomen.
+
+<Image src={songPdfCrop} alt="Das Panel «Anhänge» eines Songs: unter den PDFs der eingeschaltete Schalter «Weissen Rand der PDFs abschneiden» mit dem Hinweis, dass im Live-Modus der Inhalt der Seiten den Bildschirm füllt" />
 
 Um ein PDF oder Bild anzuschauen, ohne die Wahl zu ändern, tippst du auf das
 Augen-Symbol daneben. Ein PDF öffnet sich im Live-Modus, ein Bild im Vollbild.

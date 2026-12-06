@@ -9,6 +9,8 @@ import { Image } from 'astro:assets';
 import ExampleSong from '../../../../components/ExampleSong.astro';
 import song from '../../../../../../docs/screenshots/song.png';
 import attachmentMenu from '../../../../../../docs/screenshots/song_attachment_menu.png';
+import livePdfCropped from '../../../../../../docs/screenshots/live_pdf_cropped.png';
+import songPdfCrop from '../../../../../../docs/screenshots/song_pdf_crop.png';
 import attachmentRefused from '../../../../../../docs/screenshots/song_attachment_refused.png';
 import attachmentStorage from '../../../../../../docs/screenshots/song_attachment_storage.png';
 import adjustmentOffer from '../../../../../../docs/screenshots/adjustment_offer.png';
@@ -168,6 +170,21 @@ Under **Show in live mode** you choose whether you see the **ChordPro text** or 
 of the PDFs in live mode. The choice is yours alone. So the guitarist plays from the
 chord sheet and the trumpeter from their part – in the same set. A PDF is turned
 with the same gestures as a chord sheet.
+
+PDF sheet music often has a wide white margin. Live mode **cuts it off
+automatically** and fits the content of the pages to the screen, so the sheet is as
+large as possible: two pages side by side in landscape, one page in portrait. All
+pages of a PDF get the same crop, so the size does not jump when you turn. The file
+itself is not changed, and your [freehand notes](/en/live/annotations/) stay where
+they are.
+
+<Image src={livePdfCropped} alt="Live mode in landscape with two pages of a PDF side by side: the content of the pages fills the height of the screen, the page margin is cut off" />
+
+If the crop does not suit a song, switch off **Cut off the white margin of PDFs** in
+its attachments. This applies to you and to this song only. In portrait the page is
+then fitted to the width again, and you can scroll and zoom.
+
+<Image src={songPdfCrop} alt="The Attachments panel of a song: below the PDFs the switch “Cut off the white margin of PDFs”, switched on, with the hint that in live mode the content of the pages fills the screen" />
 
 To look at a PDF or image without changing this choice, tap the eye icon next to
 it. A PDF opens in live mode, an image full screen.

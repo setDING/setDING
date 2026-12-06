@@ -7,12 +7,13 @@ import 'package:pdfrx/pdfrx.dart';
 /// The whole page: nothing is cut off.
 const wholePage = Rect.fromLTWH(0, 0, 1, 1);
 
-/// Width in pixels a page is rendered at to look for its content.
-const _scanWidth = 160;
+/// Width in pixels a page is rendered at to look for its content: enough
+/// for the small grey page number of a footer to count.
+const _scanWidth = 400;
 
 /// A pixel darker than this (0–255, on every colour channel at once) is
 /// ink; the light grey of a scan is paper.
-const _inkBelow = 200;
+const _inkBelow = 216;
 
 /// Kept around the content, as a share of the page.
 const _padding = 0.015;
@@ -44,7 +45,7 @@ Rect? inkBounds(Uint8List pixels, int width, int height) {
       }
     }
   }
-  // Two pixels at this size are a thin line across less than 2 % of the
+  // Two pixels at this size are a thin line across half a percent of the
   // page: page numbers and single notes still count.
   (int, int)? range(Uint32List counts) {
     final first = counts.indexWhere((c) => c >= 2);

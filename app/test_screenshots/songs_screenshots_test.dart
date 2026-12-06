@@ -45,6 +45,7 @@ void main() {
   setUpScreenshots();
   songImportSkippedScreenshots();
   songsTrashPdfScreenshots();
+  pdfCropScreenshots();
 
   // Songs with possible conversions (#798): the song list filtered from the
   // overview's To do card, with the icon and Convert all. The second song
@@ -1701,3 +1702,79 @@ A || B . B . | E F# B . | E . F# . | G#m . G#m . || x2
 [B]Morning light on the [E]hill a[F#]gain
 {end_of_verse}
 ''';
+
+/// Live mode without the white margin of a PDF (#1578): the switch in the
+/// attachments of the song, and two pages of sheet music whose content
+/// fills the screen.
+void pdfCropScreenshots() {
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('pdf crop $lang', (tester) async {
+      useTabletSize(tester);
+      final cache = Directory.systemTemp.createTempSync('setding_pdfrx');
+      addTearDown(() => cache.deleteSync(recursive: true));
+      Pdfrx.cacheDirectoryPath = cache.path;
+      final l10n = lookupAppLocalizations(Locale(lang));
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      // Two song sheets on A4 as the sheet music, with their page margins.
+      final song = (await tester.runAsync(() async {
+        final id = await app.songs.createSong(source: demoSongSource);
+        final entry = (await app.songs.getSong(id))!;
+        final sheet = songPdfSong(
+          SongPdfSource(entry),
+          l10n: l10n,
+          settings: const AppSettings(),
+        );
+        final pdf = await songsPdf(
+          [sheet, sheet],
+          await PdfAssets.load(),
+          texts: SongPdfTexts(
+            madeWith: l10n.pdfMadeWith,
+            delegatePlaceholder: (_) => '',
+            imagePlaceholder: l10n.pdfImageMissing,
+          ),
+        );
+        final sheetId = await app.songs.addAttachment(
+          id,
+          name: lang == 'de' ? 'Noten' : 'Sheet music',
+          bytes: pdf.bytes,
+          pages: 2,
+        );
+        await app.songs.updateOverlay(
+          id,
+          (o) => o.copyWith(liveView: Value(sheetId)),
+        );
+        return (await app.songs.getSong(id))!;
+      }))!;
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: SongScreen(songId: song.id)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('open-attachments')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('pdf-crop-margin')), findsOneWidget);
+      await shot(tester, '${lang}_55d_song_pdf_crop');
+
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: LiveScreen(items: [LiveItem.song(song)])),
+        ),
+      );
+      // The pages are rendered outside the test's fake time.
+      for (var i = 0; i < 20; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byKey(const ValueKey('pdf-spread-page-2')), findsOneWidget);
+      await shot(tester, '${lang}_25e_live_pdf_cropped');
+      await app.dispose(tester);
+    });
+  }
+}
