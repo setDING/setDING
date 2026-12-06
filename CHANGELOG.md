@@ -8,6 +8,51 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.27.0] - 2026-12-06
+
+Everything since 0.26.0, including what the pre-release 0.27.0-beta.1 tried. Several people can share one device and switch between their accounts, tags are easier to give and keep tidy, PDF songs fill more of the screen in live mode, and a new organization can be requested on an invite-only server.
+
+### Added
+
+- **Several accounts on one device:** the overview shows who is signed in; its menu lists the accounts of the device with their bands and switches between them without a password, also offline. **Add account** signs in another person, and *Settings → Account & sync* lists and removes the other accounts. Changes made offline belong to the account that made them and are sent only by it, and each account sees its own bands and substitute bands. *Sign out* became **Remove from this device**, which can send the pending changes first ([ADR-0078](docs/architecture/adr/0078-several-accounts-on-one-device.md), [#1603](https://github.com/setDING/setDING/pull/1603), [#1606](https://github.com/setDING/setDING/pull/1606), [#1611](https://github.com/setDING/setDING/pull/1611), [#1614](https://github.com/setDING/setDING/pull/1614), [#1616](https://github.com/setDING/setDING/pull/1616), [#1617](https://github.com/setDING/setDING/pull/1617))
+- **Request an organization:** on an invite-only server whose operator set a contact address, **Request an organization** in the settings (*Organization & bands*) and on the sign-in screen asks for the organization's name and a note. The app sends the request to the server, shows the open request and lets you withdraw it; where the server does not take requests, it opens a prepared mail to the operator instead ([ADR-0079](docs/architecture/adr/0079-request-an-organization.md), [#1608](https://github.com/setDING/setDING/pull/1608), [#1612](https://github.com/setDING/setDING/pull/1612))
+- **Server operators:** `SETDING_OPERATOR_CONTACT` sets the contact address the app offers on an invite-only server. With `SETDING_ORG_REQUESTS=on` (and SMTP) the server takes requests for a new organization: the operator gets a mail with a link to approve and one to decline; approving creates the organization with the asking account as its admin, or invites a person without an account. Off by default ([#1605](https://github.com/setDING/setDING/pull/1605), [#1610](https://github.com/setDING/setDING/pull/1610))
+- **PDF songs without the white margin:** live mode cuts off the white margin of PDF songs automatically, so the sheet is larger. The switch **Cut off the white margin of PDFs** in the attachments of a song keeps the margin for that song, for you only ([#1580](https://github.com/setDING/setDING/pull/1580))
+- **A temporary key in live mode:** members who may not edit the set can still change the key of a song in live mode from a set. It applies on their device only, until they leave live mode; the stage marks it as temporary and names the set's key ([#1607](https://github.com/setDING/setDING/pull/1607))
+- **Use as the band's key:** the key choice of a song in a set (set screen and live mode) offers to take the chosen key over as the band's key, which every later set starts from. The set sounds the same, and the band's other sets follow the new key ([#1593](https://github.com/setDING/setDING/pull/1593))
+- **Band and Original in the key choice of a set:** the entry of the band's key is named *Band*, the key the song is written in *Original* ([#1597](https://github.com/setDING/setDING/pull/1597))
+- **Tempo in the set list PDF:** the printable set list shows the tempo of each song between key and sequence ([#1572](https://github.com/setDING/setDING/pull/1572))
+- **Edit the names of people:** organization admins correct the first name, last name and nickname of the people of their organization with **Edit name** in the person's ⋮ menu ([#1577](https://github.com/setDING/setDING/pull/1577))
+- **Whom an option applies to:** options of a song, a set and live mode show with an icon and a sentence whether they are personal, for the set, for the band or for the organization ([#1583](https://github.com/setDING/setDING/pull/1583))
+- **Tag suggestions in the editor:** after `{tag: ` the editor suggests the tags the song library already uses ([#1557](https://github.com/setDING/setDING/pull/1557))
+- **Tags in the song details:** the *Song details* dialog of the editor has a **Tags** field above the sequence, with the library's tags as suggestions ([#1558](https://github.com/setDING/setDING/pull/1558))
+- **Hint for a tag spelled differently:** when a song writes a tag differently from the library (e.g. *advent* instead of *Advent*), the editor says so and **Adopt** takes over the library's spelling ([#1559](https://github.com/setDING/setDING/pull/1559))
+- **Manage tags:** **⋮ → Manage tags …** in the song list shows every tag with its number of songs and renames it, merges it into another tag or removes it from all songs. Songs you may not edit are skipped and counted ([#1560](https://github.com/setDING/setDING/pull/1560))
+- **Tag several songs at once:** select songs in the song list and add a tag to all of them or remove one ([#1561](https://github.com/setDING/setDING/pull/1561))
+- **Tags on import:** the import dialog has a **Tags** field; every imported song gets these tags ([#1562](https://github.com/setDING/setDING/pull/1562))
+- **More tag filters:** the *Tags* filter of the song list and the song picker of a set offers **Only songs with all chosen tags** and **Without tags** ([#1563](https://github.com/setDING/setDING/pull/1563))
+- **Tags in the song view:** a song shows its tags below its header; a tap on one opens the song list filtered by it. Live mode does not show them ([#1564](https://github.com/setDING/setDING/pull/1564))
+- **Hyphen between split syllables:** when a chord inside a word is wider than the syllable below it, a hyphen fills the gap, so the word no longer reads like two. The song PDF prints it too, also in stacked verses ([ADR-0040](docs/architecture/adr/0040-stacked-verses.md), [#1546](https://github.com/setDING/setDING/pull/1546), [#1548](https://github.com/setDING/setDING/pull/1548))
+
+### Changed
+
+- **Clearer organization and band screens:** every section is set apart, shows its number of entries (*Bands (3)*, *People (7)*) and carries its action in its header (*New band*, *Invite*, *Add member*, *New person*). People are listed in two columns on wide screens, ordered by role, and the open invite links are a collapsible entry below them ([#1570](https://github.com/setDING/setDING/pull/1570))
+- A pre-release shows its own "What's new" notes instead of those of the last final release ([#1569](https://github.com/setDING/setDING/pull/1569))
+- External libraries are raised to their newest versions (`pdfrx` 3.3.0, `file_picker` 13.5.0, `sqlite3` 3.9.3)
+
+### Fixed
+
+- The sync tile no longer says that attachments are still being loaded after a finished sync: attachments of songs in the trash are not counted, and the number follows the downloads ([#1574](https://github.com/setDING/setDING/pull/1574))
+- With **Open after import** ticked, the song of a song archive (`.setDING.zip`) with exactly one song now opens after the import, like a single ChordPro file ([#1545](https://github.com/setDING/setDING/pull/1545))
+
+### Security
+
+- The mail address of a contact can no longer be probed through filters and sorting by people who may not see it ([#1626](https://github.com/setDING/setDING/pull/1626))
+- A member can no longer fill the server's disk: songs per organization, sets per band, open mistake reports and annotations per person are limited, and report screenshots count against the organization's storage limit. Server operators adjust or switch off each limit with an environment variable ([#1631](https://github.com/setDING/setDING/pull/1631))
+- In the mails about a request for an organization only the links the server writes can be clicked ([#1627](https://github.com/setDING/setDING/pull/1627))
+- Android: the app's data is kept out of Android's cloud backup and device-to-device transfer; setDING has its own backups and loads the shared data from the server again ([#1628](https://github.com/setDING/setDING/pull/1628))
+- **Server operators:** with `SETDING_SETTINGS_KEY` set, the server encrypts its stored settings (the SMTP password among them), also in backups; `install.sh` generates the key. Without the variable nothing changes ([#1633](https://github.com/setDING/setDING/pull/1633))
+
 ## [0.27.0-beta.1] - 2026-12-05
 
 Pre-release of 0.27.0 for testing (installed with Obtainium with *Include prereleases*; not on Google Play). It makes tags easier to give, keep tidy and filter by, and joins syllables that a chord pulls apart with a hyphen.
@@ -842,6 +887,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.27.0]: https://github.com/setDING/setDING/compare/v0.26.0...v0.27.0
 [0.27.0-beta.1]: https://github.com/setDING/setDING/compare/v0.26.0...v0.27.0-beta.1
 [0.26.0]: https://github.com/setDING/setDING/compare/v0.25.1...v0.26.0
 [0.26.0-beta.2]: https://github.com/setDING/setDING/compare/v0.26.0-beta.1...v0.26.0-beta.2
