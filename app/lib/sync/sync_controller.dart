@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/band_providers.dart';
 import '../data/database.dart';
-import '../data/outbox.dart' show outboxOf;
+import '../data/outbox.dart' show hasPendingChanges, outboxOf;
 import '../data/storage_providers.dart';
 import '../platform/web_client.dart';
 import '../settings/settings.dart';
@@ -205,6 +205,23 @@ class SyncController extends Notifier<SyncStatus> {
 
   /// Runs a sync now (or after live mode); returns null when deferred.
   /// [refreshBands] false skips loading the bands (see [SyncEngine.sync]).
+  /// Switches to the remembered account [userId] (ADR-0078). The pending
+  /// changes of the account signed in so far are pushed first if the
+  /// server is reachable; otherwise they wait until that account is signed
+  /// in again. The sync of the new account starts by itself, unless the
+  /// sync mode is manual.
+  Future<void> switchAccount(String userId) async {
+    final current = _userId;
+    final auth = ref.read(authProvider.notifier);
+    // A sync that fails (offline) reports it and throws nothing.
+    if (current != null &&
+        current != userId &&
+        await hasPendingChanges(ref.read(databaseProvider), current)) {
+      await syncNow(refreshBands: false);
+    }
+    await auth.switchAccount(userId);
+  }
+
   Future<SyncReport?> syncNow({bool refreshBands = true}) async {
     if (_paused > 0) {
       _requested = true;

@@ -36,8 +36,7 @@ abstract class PocketBaseSession implements SyncBackend {
       serverUrl,
       authStore: AsyncAuthStore(
         initial: _sessionFor(store.current, serverUrl),
-        save: (data) =>
-            _store.write(jsonEncode({'server': serverUrl, 'auth': data})),
+        save: (data) => _store.write(_stored(data)),
         clear: _store.delete,
       ),
       httpClientFactory: clientFactory,
@@ -92,10 +91,44 @@ abstract class PocketBaseSession implements SyncBackend {
     }
   }
 
+  /// The stored form of the SDK's auth [data]: with the server it belongs
+  /// to.
+  String _stored(String data) =>
+      jsonEncode({'server': serverUrl, 'auth': data});
+
+  /// The SDK's auth data of [token] and [record], as its `AsyncAuthStore`
+  /// encodes them.
+  static String _authData(String token, RecordModel? record) =>
+      jsonEncode({'token': token, 'model': record});
+
+  /// Token and user record of a stored session of this server, or null.
+  (String, RecordModel)? _session(String? stored) {
+    final data = _sessionFor(stored, serverUrl);
+    if (data == null || data.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(data);
+      if (decoded
+          case {
+            'token': final String token,
+            'model': final Map<String, dynamic> model,
+          }
+          when token.isNotEmpty) {
+        return (token, RecordModel.fromJson(model));
+      }
+    } on FormatException {
+      // An unreadable session is no session.
+    }
+    return null;
+  }
+
   @override
   AuthUser? get currentUser {
     final record = pb.authStore.record;
     if (pb.authStore.token.isEmpty || record == null) return null;
+    return _user(record);
+  }
+
+  static AuthUser _user(RecordModel record) {
     String? known(String field) =>
         record.data.containsKey(field) ? record.getStringValue(field) : null;
     return AuthUser(
@@ -117,12 +150,119 @@ abstract class PocketBaseSession implements SyncBackend {
     required String email,
     required String password,
   }) async {
+    final previous = currentUser;
     try {
-      await pb.collection(_users).authWithPassword(email.trim(), password);
+      if (previous == null) {
+        await pb.collection(_users).authWithPassword(email.trim(), password);
+      } else {
+        // A further account (ADR-0078): signed in on a client of its own,
+        // so a wrong password leaves the signed-in account as it is, and
+        // that account stays remembered.
+        final fresh = await PocketBase(
+          serverUrl,
+          httpClientFactory: clientFactory,
+        ).collection(_users).authWithPassword(email.trim(), password);
+        if (fresh.record.id != previous.id) await _park();
+        pb.authStore.save(fresh.token, fresh.record);
+      }
     } on ClientException catch (e) {
       throw backendExceptionFrom(e, credentials: true);
     }
+    // Signed in with the password: no longer only remembered.
+    await _store.forget(currentUser!.id);
     return currentUser!;
+  }
+
+  /// Keeps the session of the signed-in account as a remembered one.
+  Future<void> _park() async {
+    final user = currentUser;
+    if (user == null) return;
+    await _store.remember(
+      user.id,
+      _stored(_authData(pb.authStore.token, pb.authStore.record)),
+    );
+  }
+
+  @override
+  List<AuthUser> get rememberedAccounts {
+    final active = currentUser?.id;
+    final accounts = [
+      for (final entry in _store.remembered.entries)
+        if (entry.key != active)
+          if (_session(entry.value) case (_, final record)) _user(record),
+    ];
+    return accounts..sort(
+      (a, b) =>
+          a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase()),
+    );
+  }
+
+  @override
+  Future<void> switchAccount(String userId) async {
+    if (userId == currentUser?.id) return;
+    final session = _session(_store.remembered[userId]);
+    if (session == null) {
+      throw const BackendException(BackendErrorKind.signedOut);
+    }
+    await _park();
+    await _store.forget(userId);
+    pb.authStore.save(session.$1, session.$2);
+  }
+
+  @override
+  Future<void> forgetAccount(String userId) async {
+    await _store.forget(userId);
+    _changes.add(currentUser);
+  }
+
+  @override
+  Future<void> signOutAll() async {
+    for (final id in _store.remembered.keys.toList()) {
+      await _store.forget(id);
+    }
+    pb.authStore.clear();
+  }
+
+  /// Refreshes the sessions of the remembered accounts (ADR-0078), so an
+  /// account that is used rarely does not expire while the device is used.
+  /// A session the server rejects is forgotten; network errors change
+  /// nothing.
+  Future<void> _refreshRemembered() async {
+    var forgotten = false;
+    for (final entry in _store.remembered.entries.toList()) {
+      final session = _session(entry.value);
+      // A session of another server: not of this backend.
+      if (session == null) continue;
+      final client = PocketBase(
+        serverUrl,
+        authStore: AuthStore()..save(session.$1, session.$2),
+        httpClientFactory: clientFactory,
+      );
+      try {
+        if (client.authStore.isValid) {
+          await client.collection(_users).authRefresh();
+          await _store.remember(
+            entry.key,
+            _stored(_authData(client.authStore.token, client.authStore.record)),
+          );
+        } else {
+          await client.health.check();
+          await _store.forget(entry.key);
+          forgotten = true;
+        }
+      } on ClientException catch (e) {
+        if (e.statusCode == 401 || e.statusCode == 403 || e.statusCode == 404) {
+          await _store.forget(entry.key);
+          forgotten = true;
+        } else {
+          _log.warning(
+            'Refresh of a remembered session failed: ${e.statusCode} '
+            '${e.response}',
+          );
+        }
+      }
+    }
+    if (forgotten) _changes.add(currentUser);
   }
 
   @override
@@ -197,6 +337,11 @@ abstract class PocketBaseSession implements SyncBackend {
 
   @override
   Future<void> refreshSession() async {
+    await _refreshActive();
+    await _refreshRemembered();
+  }
+
+  Future<void> _refreshActive() async {
     if (currentUser == null) return;
     try {
       if (pb.authStore.isValid) {
@@ -218,7 +363,16 @@ abstract class PocketBaseSession implements SyncBackend {
   }
 
   @override
-  Future<void> signOut() async => pb.authStore.clear();
+  Future<void> signOut() async {
+    final next = rememberedAccounts.firstOrNull;
+    final session = next == null ? null : _session(_store.remembered[next.id]);
+    if (next == null || session == null) {
+      pb.authStore.clear();
+      return;
+    }
+    await _store.forget(next.id);
+    pb.authStore.save(session.$1, session.$2);
+  }
 
   @override
   Future<AuthUser> changeName(PersonName name) async {

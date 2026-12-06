@@ -50,10 +50,14 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
 /// server, ADR-0069) stays signed in where it was instead of signing out.
 class ServerUrlNotifier extends Notifier<String> {
   @override
-  String build() =>
-      ref.watch(sharedPreferencesProvider).getString('serverUrl') ??
-      sessionServer(ref.watch(sessionStoreProvider).current) ??
-      initialServerUrl();
+  String build() {
+    final store = ref.watch(sessionStoreProvider);
+    return ref.watch(sharedPreferencesProvider).getString('serverUrl') ??
+        sessionServer(store.current) ??
+        // Signed out, but the device remembers accounts (ADR-0078).
+        store.remembered.values.map(sessionServer).nonNulls.firstOrNull ??
+        initialServerUrl();
+  }
 
   Future<void> set(String url) async {
     state = url;

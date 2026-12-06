@@ -66,6 +66,60 @@ void main() {
     },
   );
 
+  test('remembers several accounts, switches between them and forgets a '
+      'session the server rejects (ADR-0078)', () async {
+    final store = MemorySessionStore();
+    final b = PocketBaseBackend(serverUrl: url, store: store);
+    final annMail = email();
+    final bobMail = email();
+    final ann = await b.signUp(
+      email: annMail,
+      password: 'password-123',
+      name: const PersonName(firstName: 'Ann', lastName: 'Test'),
+    );
+    await b.createBand(id: const Uuid().v4(), name: 'Rock');
+    // A further account, created while Ann is signed in.
+    final bob = await b.signUp(
+      email: bobMail,
+      password: 'password-456',
+      name: const PersonName(firstName: 'Bob', lastName: 'Test'),
+    );
+    expect(b.currentUser, bob);
+    expect(b.rememberedAccounts, [ann]);
+    expect(await b.fetchOrganizations(), isEmpty, reason: 'Bob has no band');
+
+    await b.switchAccount(ann.id);
+    expect(b.currentUser, ann);
+    expect(b.rememberedAccounts, [bob]);
+    expect((await b.fetchOrganizations()).single.bands.single.name, 'Rock');
+
+    // "Restart": both sessions are refreshed and stay.
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    b.dispose();
+    final again = PocketBaseBackend(serverUrl: url, store: store);
+    await again.refreshSession();
+    expect(again.currentUser, ann);
+    expect(again.rememberedAccounts, [bob]);
+
+    // Bob changes his password on another device: the session here is
+    // rejected and forgotten; Ann stays signed in.
+    final elsewhere = PocketBaseBackend(
+      serverUrl: url,
+      store: MemorySessionStore(),
+    );
+    await elsewhere.signIn(email: bobMail, password: 'password-456');
+    await elsewhere.changePassword(
+      oldPassword: 'password-456',
+      newPassword: 'password-789',
+    );
+    elsewhere.dispose();
+    await again.refreshSession();
+    expect(again.currentUser, ann);
+    expect(again.rememberedAccounts, isEmpty);
+    expect(store.remembered, isEmpty);
+    again.dispose();
+  });
+
   test('reports wrong credentials, taken email and weak password', () async {
     final b = PocketBaseBackend(serverUrl: url, store: MemorySessionStore());
     final address = email();

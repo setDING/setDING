@@ -72,8 +72,44 @@ class FakeSyncBackend implements SyncBackend {
       throw const BackendException(BackendErrorKind.emailNotVerified);
     }
     final u = AuthUser(id: 'u-$email', email: email.trim(), name: '');
-    _set(u);
+    _activate(u);
     return u;
+  }
+
+  /// The other accounts this device remembers (ADR-0078).
+  final remembered = <AuthUser>[];
+
+  /// Makes [u] the signed-in account; the one before stays remembered.
+  void _activate(AuthUser u) {
+    if (user case final previous? when previous.id != u.id) {
+      remembered.add(previous);
+    }
+    remembered.removeWhere((a) => a.id == u.id);
+    _set(u);
+  }
+
+  @override
+  List<AuthUser> get rememberedAccounts =>
+      [...remembered]..sort((a, b) => a.displayName.compareTo(b.displayName));
+
+  @override
+  Future<void> switchAccount(String userId) async {
+    if (userId == user?.id) return;
+    final next = remembered.where((a) => a.id == userId).firstOrNull;
+    if (next == null) throw const BackendException(BackendErrorKind.signedOut);
+    _activate(next);
+  }
+
+  @override
+  Future<void> forgetAccount(String userId) async {
+    remembered.removeWhere((a) => a.id == userId);
+    _changes.add(user);
+  }
+
+  @override
+  Future<void> signOutAll() async {
+    remembered.clear();
+    _set(null);
   }
 
   @override
@@ -100,7 +136,7 @@ class FakeSyncBackend implements SyncBackend {
       AuthUser(id: 'u-$email', email: email.trim(), name: ''),
       name,
     );
-    _set(u);
+    _activate(u);
     return u;
   }
 
@@ -169,7 +205,11 @@ class FakeSyncBackend implements SyncBackend {
   Future<void> refreshSession() async => refreshCount++;
 
   @override
-  Future<void> signOut() async => _set(null);
+  Future<void> signOut() async {
+    final next = rememberedAccounts.firstOrNull;
+    if (next != null) remembered.remove(next);
+    _set(next);
+  }
 
   // Organizations and bands ----------------------------------------------------
 
