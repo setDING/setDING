@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:setding_server/pocketbase_harness.dart';
 import 'package:test/test.dart';
 
-import 'support/smtp.dart';
+import 'package:setding_server/fake_smtp.dart';
 
 const _operator = 'orgs@example.org';
 

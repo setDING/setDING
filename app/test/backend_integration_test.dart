@@ -4,10 +4,12 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:setding/sync/pocketbase_backend.dart';
 import 'package:setding/sync/session_store.dart';
 import 'package:setding/sync/sync_backend.dart';
 import 'package:uuid/uuid.dart';
+import 'package:setding_server/fake_smtp.dart';
 import 'package:setding_server/pocketbase_harness.dart';
 
 void main() {
@@ -866,6 +868,230 @@ void main() {
       );
       expect(await kindOf(backend.fetchServerConfig), BackendErrorKind.network);
       backend.dispose();
+    });
+  });
+
+  // Requests for an organization (ADR-0079): the app's calls against the
+  // real routes of an invite-only server that takes requests and mails the
+  // operator (a fake SMTP server keeps the mails).
+  group('organization requests', () {
+    const operator = 'orgs@example.org';
+    late PocketBase server;
+    late FakeSmtp smtp;
+    late String serverUrl;
+
+    setUpAll(() async {
+      smtp = await FakeSmtp.start();
+      server = await PocketBase.start(
+        environment: {
+          'SETDING_REGISTRATION': 'invite_only',
+          'SETDING_OPERATOR_CONTACT': operator,
+          'SETDING_ORG_REQUESTS': 'on',
+        },
+      );
+      serverUrl = server.baseUrl.toString().replaceAll(RegExp(r'/$'), '');
+      (await server.superuser.send(
+        'PATCH',
+        '/api/settings',
+        body: {
+          'meta': {
+            'appURL': serverUrl,
+            'senderName': 'setDING',
+            'senderAddress': 'noreply@setding.test',
+          },
+          'smtp': {'enabled': true, 'host': '127.0.0.1', 'port': smtp.port},
+        },
+      )).expectStatus(200);
+    });
+    tearDownAll(() async {
+      await server.stop();
+      await smtp.stop();
+    });
+
+    /// A backend signed in as a new account (created by the operator, as
+    /// the server is invite-only).
+    Future<({PocketBaseBackend backend, String email})> account() async {
+      final address = email();
+      (await server.superuser.post('users', {
+        'email': address,
+        'password': 'password-123',
+        'passwordConfirm': 'password-123',
+        'first_name': 'Ann',
+        'last_name': 'Keller',
+      })).expectStatus(200);
+      final backend = PocketBaseBackend(
+        serverUrl: serverUrl,
+        store: MemorySessionStore(),
+      );
+      await backend.signIn(email: address, password: 'password-123');
+      return (backend: backend, email: address);
+    }
+
+    /// Presses the button of the operator's page for [decision].
+    Future<int> decide(Mail mail, String decision) async {
+      final link = mail.links.singleWhere(
+        (l) => l.endsWith('decision=$decision'),
+      );
+      final r = await http.post(Uri.parse(link), body: {'decision': decision});
+      return r.statusCode;
+    }
+
+    test('the server says that it takes requests', () async {
+      final guest = PocketBaseBackend(
+        serverUrl: serverUrl,
+        store: MemorySessionStore(),
+      );
+      final config = await guest.fetchServerConfig();
+      expect(config.operatorContact, operator);
+      expect(config.sendsOrganizationRequests, isTrue);
+      guest.dispose();
+    });
+
+    test('an account asks, sees its request and withdraws it', () async {
+      final ann = await account();
+      smtp.take();
+      expect(await ann.backend.fetchOrganizationRequest(), isNull);
+
+      final sent = await ann.backend.requestOrganization(
+        name: 'Music School',
+        note: 'Three bands',
+        locale: 'de',
+      );
+      expect(sent!.name, 'Music School');
+      expect(sent.note, 'Three bands');
+      expect(
+        DateTime.now().toUtc().difference(sent.requestedAt).inMinutes.abs(),
+        lessThan(5),
+      );
+      final mail = smtp.take().single;
+      expect(mail.to, [operator]);
+      expect(mail.text, contains('Organization: Music School'));
+      expect(mail.text, contains('Ann Keller <${ann.email}>'));
+
+      final open = await ann.backend.fetchOrganizationRequest();
+      expect(open!.id, sent.id);
+      expect(open.requestedAt, sent.requestedAt);
+
+      expect(
+        await kindOf(
+          () => ann.backend.requestOrganization(name: 'Again', locale: 'de'),
+        ),
+        BackendErrorKind.orgRequestPending,
+      );
+      expect(smtp.take(), isEmpty);
+
+      await ann.backend.withdrawOrganizationRequest();
+      expect(await ann.backend.fetchOrganizationRequest(), isNull);
+      // Withdrawn: the operator's link is worth nothing.
+      expect(await decide(mail, 'approve'), 410);
+      expect(await ann.backend.fetchOrganizations(), isEmpty);
+      ann.backend.dispose();
+    });
+
+    test('an approved request makes the account the admin', () async {
+      final ann = await account();
+      smtp.take();
+      await ann.backend.requestOrganization(name: 'Choir', locale: 'de');
+      final mail = smtp.take().single;
+      expect(await decide(mail, 'approve'), 200);
+
+      final org = (await ann.backend.fetchOrganizations()).single;
+      expect(org.name, 'Choir');
+      expect(org.members.single.role, OrgRole.admin);
+      expect(await ann.backend.fetchOrganizationRequest(), isNull);
+      // The answer is written in the app's language.
+      final answer = smtp.take().single;
+      expect(answer.to, [ann.email]);
+      expect(answer.text, contains('Deine Anfrage wurde bestätigt.'));
+      // The admin creates a band in it, which an invite-only server allows
+      // only inside an organization the account administers.
+      await ann.backend.createBand(
+        id: const Uuid().v4(),
+        name: 'Rock',
+        organizationId: org.id,
+      );
+      ann.backend.dispose();
+    });
+
+    test('a person without an account asks and gets an invitation', () async {
+      smtp.take();
+      final guest = PocketBaseBackend(
+        serverUrl: serverUrl,
+        store: MemorySessionStore(),
+      );
+      final address = email();
+      expect(
+        await guest.requestOrganization(
+          name: 'Brass Band',
+          locale: 'en',
+          requesterName: 'Cleo Graf',
+          email: address,
+        ),
+        isNull,
+      );
+      final mail = smtp.take().single;
+      expect(mail.text, contains('Cleo Graf <$address>'));
+      // A second request looks accepted too, and mails nobody.
+      expect(
+        await guest.requestOrganization(
+          name: 'Other',
+          locale: 'en',
+          requesterName: 'Cleo Graf',
+          email: address,
+        ),
+        isNull,
+      );
+      expect(smtp.take(), isEmpty);
+      // Only an account has a request of its own.
+      expect(
+        await kindOf(guest.fetchOrganizationRequest),
+        BackendErrorKind.signedOut,
+      );
+
+      expect(await decide(mail, 'approve'), 200);
+      final invitation = smtp.take().single;
+      expect(invitation.to, [address]);
+      final token = Uri.parse(invitation.links.single).pathSegments.last;
+      final preview = await guest.previewInvite(token);
+      expect(preview.founder, isTrue);
+      expect(preview.organizationName, 'Brass Band');
+
+      // The app's sign-up with the invitation founds the organization.
+      await guest.signUp(
+        email: address,
+        password: 'password-123',
+        name: const PersonName(firstName: 'Cleo', lastName: 'Graf'),
+        invite: token,
+      );
+      await guest.redeemInvite(token);
+      final org = (await guest.fetchOrganizations()).single;
+      expect(org.name, 'Brass Band');
+      expect(org.members.single.role, OrgRole.admin);
+      guest.dispose();
+    });
+
+    test('a server that takes no requests refuses them', () async {
+      // The default server of this file: open, without requests.
+      final guest = PocketBaseBackend(
+        serverUrl: url,
+        store: MemorySessionStore(),
+      );
+      expect(
+        (await guest.fetchServerConfig()).sendsOrganizationRequests,
+        isFalse,
+      );
+      expect(
+        await kindOf(
+          () => guest.requestOrganization(
+            name: 'X',
+            locale: 'en',
+            requesterName: 'Cleo',
+            email: 'cleo@example.org',
+          ),
+        ),
+        BackendErrorKind.notAllowed,
+      );
+      guest.dispose();
     });
   });
 }
