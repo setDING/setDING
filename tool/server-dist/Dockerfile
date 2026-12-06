@@ -29,7 +29,10 @@ EXPOSE 8090
 
 # The binary checks itself (no curl in distroless); every 2 s while starting.
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --start-interval=2s --retries=3 \
-  CMD ["/setding/pocketbase", "healthcheck"]
+  CMD ["/setding/pocketbase", "healthcheck", "--encryptionEnv=SETDING_SETTINGS_KEY"]
 
+# --encryptionEnv: PocketBase's settings (the SMTP password among them) are
+# encrypted when SETDING_SETTINGS_KEY is set (issue #1621); every command
+# needs the flag then, also the health check.
 ENTRYPOINT ["/setding/pocketbase"]
-CMD ["serve", "--http=0.0.0.0:8090", "--dir=/setding/pb_data", "--hooksDir=/setding/pb_hooks", "--hooksWatch=false", "--migrationsDir=/setding/pb_migrations", "--publicDir=/setding/pb_public"]
+CMD ["serve", "--encryptionEnv=SETDING_SETTINGS_KEY", "--http=0.0.0.0:8090", "--dir=/setding/pb_data", "--hooksDir=/setding/pb_hooks", "--hooksWatch=false", "--migrationsDir=/setding/pb_migrations", "--publicDir=/setding/pb_public"]

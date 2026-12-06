@@ -138,6 +138,9 @@ class PocketBase {
       '--migrationsDir',
       migrations,
       if (publicDir != null) ...['--publicDir', publicDir],
+      // As every installation starts it (issue #1621): the settings are
+      // encrypted once `SETDING_SETTINGS_KEY` is in the environment.
+      '--encryptionEnv=SETDING_SETTINGS_KEY',
     ];
     return _launch(
       binary: binary,
@@ -298,13 +301,20 @@ class PocketBase {
     required Map<String, String> environment,
     required bool rateLimits,
   }) async {
-    final upsert = await Process.run(binary, [
-      'superuser',
-      'upsert',
-      _superuserEmail,
-      _superuserPassword,
-      ..._without(flags, ['--hooksDir', '--publicDir', '--http']),
-    ], workingDirectory: workingDirectory);
+    final upsert = await Process.run(
+      binary,
+      [
+        'superuser',
+        'upsert',
+        _superuserEmail,
+        _superuserPassword,
+        ..._without(flags, ['--hooksDir', '--publicDir', '--http']),
+        // With the server's environment: encrypted settings need their key
+        // (issue #1621).
+      ],
+      workingDirectory: workingDirectory,
+      environment: environment,
+    );
     if (upsert.exitCode != 0) {
       throw StateError('superuser upsert failed: ${upsert.stderr}');
     }

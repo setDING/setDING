@@ -136,6 +136,7 @@ void main() {
       'upsert',
       PocketBase.superuserEmail,
       PocketBase.superuserPassword,
+      '--encryptionEnv=SETDING_SETTINGS_KEY',
     ]);
   });
 
@@ -179,6 +180,7 @@ void main() {
       'CMD',
       '/setding/pocketbase',
       'healthcheck',
+      '--encryptionEnv=SETDING_SETTINGS_KEY',
     ]);
     expect((config['Volumes'] as Map).keys, contains('/setding/pb_data'));
   }, skip: _skip);
@@ -216,6 +218,7 @@ void main() {
     expect(kept.json['title'], 'From the image');
   }, skip: _skip);
 
+  // With the flag of the docs: the settings are encrypted (#1621).
   test('admin commands run in the container', () async {
     final invite = await compose([
       'exec',
@@ -225,6 +228,7 @@ void main() {
       'founder-invite',
       'Music',
       'school',
+      '--encryptionEnv=SETDING_SETTINGS_KEY',
     ]);
     expect('${invite.stdout}${invite.stderr}', contains('"token"'));
     final check = await compose([
@@ -233,6 +237,7 @@ void main() {
       'setding',
       '/setding/pocketbase',
       'healthcheck',
+      '--encryptionEnv=SETDING_SETTINGS_KEY',
     ]);
     expect('${check.stdout}${check.stderr}', contains('healthy'));
   }, skip: _skip);

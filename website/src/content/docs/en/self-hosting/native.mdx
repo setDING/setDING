@@ -48,6 +48,8 @@ setDING as a systemd service as described here. The commands run as `root`.
    cat >/etc/setding/setding.env <<EOF
    # Required: encrypts stored invitation links.
    SETDING_INVITE_KEY=$(openssl rand -base64 32)
+   # Encrypts the stored server settings (SMTP password); exactly 32 characters.
+   SETDING_SETTINGS_KEY=$(openssl rand -hex 16)
    SETDING_REGISTRATION=invite_only
    # Header your reverse proxy passes the client IP in (CF-Connecting-IP
    # with Cloudflare); "none" without a proxy.
@@ -71,6 +73,7 @@ setDING as a systemd service as described here. The commands run as `root`.
    Group=setding
    EnvironmentFile=/etc/setding/setding.env
    ExecStart=/opt/setding/current/pocketbase serve \
+     --encryptionEnv=SETDING_SETTINGS_KEY \
      --http=127.0.0.1:8090 \
      --dir=/var/lib/setding/pb_data \
      --hooksDir=/opt/setding/current/pb_hooks \
@@ -112,7 +115,11 @@ command for them:
 ```bash
 cat >/usr/local/bin/setding <<'EOF'
 #!/bin/sh
+# The key of the encrypted settings, as the service has it.
+SETDING_SETTINGS_KEY="$(sed -n 's/^SETDING_SETTINGS_KEY=//p' /etc/setding/setding.env)"
+export SETDING_SETTINGS_KEY
 cd / && exec runuser -u setding -- /opt/setding/current/pocketbase "$@" \
+  --encryptionEnv=SETDING_SETTINGS_KEY \
   --dir=/var/lib/setding/pb_data \
   --hooksDir=/opt/setding/current/pb_hooks \
   --migrationsDir=/opt/setding/current/pb_migrations

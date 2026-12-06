@@ -165,7 +165,21 @@ working. **The server does not start without it** (ADR-0063): `pocketbase serve`
 stops with `missing environment variable(s) SETDING_INVITE_KEY`; console commands
 such as `founder-invite` still work. A host that takes over existing data gets the
 key of the old host (see [Moving production](#moving-production-1055)).
-The AES key is derived from it with HMAC-SHA256 (issue #1200); links stored with
+
+**Settings key** (issue #1621): `install.sh` also adds a random
+`SETDING_SETTINGS_KEY` (32 characters) once. The service and the `setding` command
+start PocketBase with `--encryptionEnv=SETDING_SETTINGS_KEY`, so PocketBase's stored
+settings (the SMTP password among them) are encrypted in `data.db` and in every
+backup; settings stored before are encrypted at the first start with the key
+(log: *Stored settings are encrypted now*). **Without this key the server does
+not start on encrypted settings** (`invalid settings db data or missing encryption
+key`), and a backup can only be restored on a host with the same key: keep it with
+`SETDING_INVITE_KEY`, outside the backups. If it is lost for good, delete the row
+`settings` of the table `_params` in `data.db` (`sqlite3`, server stopped) and set
+the settings again in the admin UI. A key of another length stops every command
+with a message that says so.
+
+The AES key of the invitation links is derived from `SETDING_INVITE_KEY` with HMAC-SHA256 (issue #1200); links stored with
 the earlier derivation are still shown and re-encrypted then, so the secret itself
 never has to change for this.
 
@@ -222,7 +236,7 @@ link to it.
 ## 7. Registration and email verification (owner)
 
 Who may create accounts is set in `/etc/setding/setding.env` (ADR-0024);
-`install.sh` only adds a missing `SETDING_INVITE_KEY` (section 5) and leaves the rest of this file alone:
+`install.sh` only adds a missing `SETDING_INVITE_KEY` and `SETDING_SETTINGS_KEY` (section 5) and leaves the rest of this file alone:
 
 ```bash
 # invite_only (default): accounts only with an invitation link, new
@@ -436,7 +450,9 @@ the tunnel creates its own CNAME records.
   `SETDING_BACKUP_KEEP`; delete old ones by hand.
 - **Off-host:** `make server-fetch-backup` copies the newest backup to
   `.server-backups/` on the development machine; do it regularly. The test server
-  is also in the Proxmox backup job. Keep `SETDING_INVITE_KEY` safe separately.
+  is also in the Proxmox backup job. Keep `SETDING_INVITE_KEY` and
+  `SETDING_SETTINGS_KEY` safe separately; a backup is restored only with the same
+  `SETDING_SETTINGS_KEY`.
 
 ### Restore
 
