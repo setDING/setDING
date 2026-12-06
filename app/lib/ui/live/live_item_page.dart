@@ -81,7 +81,8 @@ class LiveItemPage extends ConsumerWidget {
     child: const SizedBox.expand(),
   );
 
-  /// Portrait: one page at a time, fit to width.
+  /// Portrait with the white margin kept: one page at a time, fit to
+  /// width.
   /// The background around the pages follows the stage appearance.
   Widget _portraitPdf(
     StoredFile file,
@@ -172,21 +173,28 @@ class LiveItemPage extends ConsumerWidget {
         number,
         hidden: overlay.hideAnnotations,
       );
+      // Without the white margin unless the person keeps it for this song
+      // (#1578): then portrait shows the whole cropped page as well.
+      final crop = overlay.cropPdf ?? true;
       return LayoutBuilder(
-        builder: (context, constraints) =>
-            constraints.maxWidth > constraints.maxHeight
-            ? PdfSpreadView(
-                key: pdfKey,
-                documentRef: storedPdfDocumentRef(stored),
-                controller: spreadController,
-                pageOverlay: annotationsOn,
-              )
-            : _portraitPdf(
-                stored,
-                pdfKey,
-                Theme.of(context).colorScheme.surfaceContainerHighest,
-                pageOverlay: annotationsOn,
-              ),
+        builder: (context, constraints) {
+          final landscape = constraints.maxWidth > constraints.maxHeight;
+          return landscape || crop
+              ? PdfSpreadView(
+                  key: pdfKey,
+                  documentRef: storedPdfDocumentRef(stored),
+                  controller: spreadController,
+                  pageOverlay: annotationsOn,
+                  single: !landscape,
+                  crop: crop,
+                )
+              : _portraitPdf(
+                  stored,
+                  pdfKey,
+                  Theme.of(context).colorScheme.surfaceContainerHighest,
+                  pageOverlay: annotationsOn,
+                );
+        },
       );
     }
     // The parts outside the sequence are shown dimmed or, as a personal

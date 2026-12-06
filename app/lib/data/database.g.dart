@@ -6615,6 +6615,20 @@ class $PersonalOverlaysTable extends PersonalOverlays
       'CHECK ("diagrams" IN (0, 1))',
     ),
   );
+  static const VerificationMeta _cropPdfMeta = const VerificationMeta(
+    'cropPdf',
+  );
+  @override
+  late final GeneratedColumn<bool> cropPdf = GeneratedColumn<bool>(
+    'crop_pdf',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("crop_pdf" IN (0, 1))',
+    ),
+  );
   @override
   late final GeneratedColumnWithTypeConverter<MidiProgram?, String> midi =
       GeneratedColumn<String>(
@@ -6683,6 +6697,7 @@ class $PersonalOverlaysTable extends PersonalOverlays
     verseChords,
     stackedChoruses,
     diagrams,
+    cropPdf,
     midi,
     midiPrograms,
     clickGrouping,
@@ -6775,6 +6790,12 @@ class $PersonalOverlaysTable extends PersonalOverlays
         diagrams.isAcceptableOrUnknown(data['diagrams']!, _diagramsMeta),
       );
     }
+    if (data.containsKey('crop_pdf')) {
+      context.handle(
+        _cropPdfMeta,
+        cropPdf.isAcceptableOrUnknown(data['crop_pdf']!, _cropPdfMeta),
+      );
+    }
     if (data.containsKey('click_grouping')) {
       context.handle(
         _clickGroupingMeta,
@@ -6854,6 +6875,10 @@ class $PersonalOverlaysTable extends PersonalOverlays
       diagrams: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}diagrams'],
+      ),
+      cropPdf: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}crop_pdf'],
       ),
       midi: $PersonalOverlaysTable.$convertermidi.fromSql(
         attachedDatabase.typeMapping.read(
@@ -6952,6 +6977,10 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
   /// as the device setting and the song's `{diagrams}` say.
   final bool? diagrams;
 
+  /// Whether live mode cuts off the white margin of this song's PDFs
+  /// (#1578, schema 51); null = yes, the default.
+  final bool? cropPdf;
+
   /// Keyboard program sent in live mode (ADR-0039, schema 19); null =
   /// none, the keyboard keeps its program.
   final MidiProgram? midi;
@@ -6986,6 +7015,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
     this.verseChords,
     this.stackedChoruses,
     this.diagrams,
+    this.cropPdf,
     this.midi,
     this.midiPrograms,
     this.clickGrouping,
@@ -7025,6 +7055,9 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
     }
     if (!nullToAbsent || diagrams != null) {
       map['diagrams'] = Variable<bool>(diagrams);
+    }
+    if (!nullToAbsent || cropPdf != null) {
+      map['crop_pdf'] = Variable<bool>(cropPdf);
     }
     if (!nullToAbsent || midi != null) {
       map['midi'] = Variable<String>(
@@ -7079,6 +7112,9 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
       diagrams: diagrams == null && nullToAbsent
           ? const Value.absent()
           : Value(diagrams),
+      cropPdf: cropPdf == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cropPdf),
       midi: midi == null && nullToAbsent ? const Value.absent() : Value(midi),
       midiPrograms: midiPrograms == null && nullToAbsent
           ? const Value.absent()
@@ -7116,6 +7152,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
       ),
       stackedChoruses: serializer.fromJson<bool?>(json['stackedChoruses']),
       diagrams: serializer.fromJson<bool?>(json['diagrams']),
+      cropPdf: serializer.fromJson<bool?>(json['cropPdf']),
       midi: serializer.fromJson<MidiProgram?>(json['midi']),
       midiPrograms: serializer.fromJson<MidiPrograms?>(json['midiPrograms']),
       clickGrouping: serializer.fromJson<String?>(json['clickGrouping']),
@@ -7145,6 +7182,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
       ),
       'stackedChoruses': serializer.toJson<bool?>(stackedChoruses),
       'diagrams': serializer.toJson<bool?>(diagrams),
+      'cropPdf': serializer.toJson<bool?>(cropPdf),
       'midi': serializer.toJson<MidiProgram?>(midi),
       'midiPrograms': serializer.toJson<MidiPrograms?>(midiPrograms),
       'clickGrouping': serializer.toJson<String?>(clickGrouping),
@@ -7171,6 +7209,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
     Value<VerseChords?> verseChords = const Value.absent(),
     Value<bool?> stackedChoruses = const Value.absent(),
     Value<bool?> diagrams = const Value.absent(),
+    Value<bool?> cropPdf = const Value.absent(),
     Value<MidiProgram?> midi = const Value.absent(),
     Value<MidiPrograms?> midiPrograms = const Value.absent(),
     Value<String?> clickGrouping = const Value.absent(),
@@ -7192,6 +7231,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
         ? stackedChoruses.value
         : this.stackedChoruses,
     diagrams: diagrams.present ? diagrams.value : this.diagrams,
+    cropPdf: cropPdf.present ? cropPdf.value : this.cropPdf,
     midi: midi.present ? midi.value : this.midi,
     midiPrograms: midiPrograms.present ? midiPrograms.value : this.midiPrograms,
     clickGrouping: clickGrouping.present
@@ -7223,6 +7263,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
           ? data.stackedChoruses.value
           : this.stackedChoruses,
       diagrams: data.diagrams.present ? data.diagrams.value : this.diagrams,
+      cropPdf: data.cropPdf.present ? data.cropPdf.value : this.cropPdf,
       midi: data.midi.present ? data.midi.value : this.midi,
       midiPrograms: data.midiPrograms.present
           ? data.midiPrograms.value
@@ -7253,6 +7294,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
           ..write('verseChords: $verseChords, ')
           ..write('stackedChoruses: $stackedChoruses, ')
           ..write('diagrams: $diagrams, ')
+          ..write('cropPdf: $cropPdf, ')
           ..write('midi: $midi, ')
           ..write('midiPrograms: $midiPrograms, ')
           ..write('clickGrouping: $clickGrouping, ')
@@ -7277,6 +7319,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
     verseChords,
     stackedChoruses,
     diagrams,
+    cropPdf,
     midi,
     midiPrograms,
     clickGrouping,
@@ -7300,6 +7343,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
           other.verseChords == this.verseChords &&
           other.stackedChoruses == this.stackedChoruses &&
           other.diagrams == this.diagrams &&
+          other.cropPdf == this.cropPdf &&
           other.midi == this.midi &&
           other.midiPrograms == this.midiPrograms &&
           other.clickGrouping == this.clickGrouping &&
@@ -7321,6 +7365,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
   final Value<VerseChords?> verseChords;
   final Value<bool?> stackedChoruses;
   final Value<bool?> diagrams;
+  final Value<bool?> cropPdf;
   final Value<MidiProgram?> midi;
   final Value<MidiPrograms?> midiPrograms;
   final Value<String?> clickGrouping;
@@ -7341,6 +7386,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
     this.verseChords = const Value.absent(),
     this.stackedChoruses = const Value.absent(),
     this.diagrams = const Value.absent(),
+    this.cropPdf = const Value.absent(),
     this.midi = const Value.absent(),
     this.midiPrograms = const Value.absent(),
     this.clickGrouping = const Value.absent(),
@@ -7362,6 +7408,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
     this.verseChords = const Value.absent(),
     this.stackedChoruses = const Value.absent(),
     this.diagrams = const Value.absent(),
+    this.cropPdf = const Value.absent(),
     this.midi = const Value.absent(),
     this.midiPrograms = const Value.absent(),
     this.clickGrouping = const Value.absent(),
@@ -7383,6 +7430,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
     Expression<String>? verseChords,
     Expression<bool>? stackedChoruses,
     Expression<bool>? diagrams,
+    Expression<bool>? cropPdf,
     Expression<String>? midi,
     Expression<String>? midiPrograms,
     Expression<String>? clickGrouping,
@@ -7404,6 +7452,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
       if (verseChords != null) 'verse_chords': verseChords,
       if (stackedChoruses != null) 'stacked_choruses': stackedChoruses,
       if (diagrams != null) 'diagrams': diagrams,
+      if (cropPdf != null) 'crop_pdf': cropPdf,
       if (midi != null) 'midi': midi,
       if (midiPrograms != null) 'midi_programs': midiPrograms,
       if (clickGrouping != null) 'click_grouping': clickGrouping,
@@ -7427,6 +7476,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
     Value<VerseChords?>? verseChords,
     Value<bool?>? stackedChoruses,
     Value<bool?>? diagrams,
+    Value<bool?>? cropPdf,
     Value<MidiProgram?>? midi,
     Value<MidiPrograms?>? midiPrograms,
     Value<String?>? clickGrouping,
@@ -7448,6 +7498,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
       verseChords: verseChords ?? this.verseChords,
       stackedChoruses: stackedChoruses ?? this.stackedChoruses,
       diagrams: diagrams ?? this.diagrams,
+      cropPdf: cropPdf ?? this.cropPdf,
       midi: midi ?? this.midi,
       midiPrograms: midiPrograms ?? this.midiPrograms,
       clickGrouping: clickGrouping ?? this.clickGrouping,
@@ -7503,6 +7554,9 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
     if (diagrams.present) {
       map['diagrams'] = Variable<bool>(diagrams.value);
     }
+    if (cropPdf.present) {
+      map['crop_pdf'] = Variable<bool>(cropPdf.value);
+    }
     if (midi.present) {
       map['midi'] = Variable<String>(
         $PersonalOverlaysTable.$convertermidi.toSql(midi.value),
@@ -7548,6 +7602,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
           ..write('verseChords: $verseChords, ')
           ..write('stackedChoruses: $stackedChoruses, ')
           ..write('diagrams: $diagrams, ')
+          ..write('cropPdf: $cropPdf, ')
           ..write('midi: $midi, ')
           ..write('midiPrograms: $midiPrograms, ')
           ..write('clickGrouping: $clickGrouping, ')
@@ -17484,6 +17539,7 @@ typedef $$PersonalOverlaysTableCreateCompanionBuilder =
       Value<VerseChords?> verseChords,
       Value<bool?> stackedChoruses,
       Value<bool?> diagrams,
+      Value<bool?> cropPdf,
       Value<MidiProgram?> midi,
       Value<MidiPrograms?> midiPrograms,
       Value<String?> clickGrouping,
@@ -17506,6 +17562,7 @@ typedef $$PersonalOverlaysTableUpdateCompanionBuilder =
       Value<VerseChords?> verseChords,
       Value<bool?> stackedChoruses,
       Value<bool?> diagrams,
+      Value<bool?> cropPdf,
       Value<MidiProgram?> midi,
       Value<MidiPrograms?> midiPrograms,
       Value<String?> clickGrouping,
@@ -17608,6 +17665,11 @@ class $$PersonalOverlaysTableFilterComposer
 
   ColumnFilters<bool> get diagrams => $composableBuilder(
     column: $table.diagrams,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get cropPdf => $composableBuilder(
+    column: $table.cropPdf,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -17732,6 +17794,11 @@ class $$PersonalOverlaysTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get cropPdf => $composableBuilder(
+    column: $table.cropPdf,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get midi => $composableBuilder(
     column: $table.midi,
     builder: (column) => ColumnOrderings(column),
@@ -17833,6 +17900,9 @@ class $$PersonalOverlaysTableAnnotationComposer
   GeneratedColumn<bool> get diagrams =>
       $composableBuilder(column: $table.diagrams, builder: (column) => column);
 
+  GeneratedColumn<bool> get cropPdf =>
+      $composableBuilder(column: $table.cropPdf, builder: (column) => column);
+
   GeneratedColumnWithTypeConverter<MidiProgram?, String> get midi =>
       $composableBuilder(column: $table.midi, builder: (column) => column);
 
@@ -17923,6 +17993,7 @@ class $$PersonalOverlaysTableTableManager
                 Value<VerseChords?> verseChords = const Value.absent(),
                 Value<bool?> stackedChoruses = const Value.absent(),
                 Value<bool?> diagrams = const Value.absent(),
+                Value<bool?> cropPdf = const Value.absent(),
                 Value<MidiProgram?> midi = const Value.absent(),
                 Value<MidiPrograms?> midiPrograms = const Value.absent(),
                 Value<String?> clickGrouping = const Value.absent(),
@@ -17943,6 +18014,7 @@ class $$PersonalOverlaysTableTableManager
                 verseChords: verseChords,
                 stackedChoruses: stackedChoruses,
                 diagrams: diagrams,
+                cropPdf: cropPdf,
                 midi: midi,
                 midiPrograms: midiPrograms,
                 clickGrouping: clickGrouping,
@@ -17965,6 +18037,7 @@ class $$PersonalOverlaysTableTableManager
                 Value<VerseChords?> verseChords = const Value.absent(),
                 Value<bool?> stackedChoruses = const Value.absent(),
                 Value<bool?> diagrams = const Value.absent(),
+                Value<bool?> cropPdf = const Value.absent(),
                 Value<MidiProgram?> midi = const Value.absent(),
                 Value<MidiPrograms?> midiPrograms = const Value.absent(),
                 Value<String?> clickGrouping = const Value.absent(),
@@ -17985,6 +18058,7 @@ class $$PersonalOverlaysTableTableManager
                 verseChords: verseChords,
                 stackedChoruses: stackedChoruses,
                 diagrams: diagrams,
+                cropPdf: cropPdf,
                 midi: midi,
                 midiPrograms: midiPrograms,
                 clickGrouping: clickGrouping,

@@ -377,6 +377,10 @@ class _SongScreenState extends ConsumerState<SongScreen> {
           canDelete: library.canDeleteSongs,
           onLiveView: (id) =>
               _updateOverlay((o) => o.copyWith(liveView: Value(id))),
+          // Cutting off is the default, stored as no choice.
+          onCropPdf: (crop) => _updateOverlay(
+            (o) => o.copyWith(cropPdf: Value(crop ? null : false)),
+          ),
           onOpen: (a) => isPdfFile(a.fileName)
               ? LiveScreen.openSong(context, song.id, attachmentId: a.id)
               : showImageAttachment(context, a),

@@ -134,9 +134,16 @@ void downgradeToSchema46(Database raw) {
   raw.execute('DROP TABLE overlays_new');
 }
 
+/// Turns a current database back into schema 50: overlays without the
+/// choice of the white margin of PDFs (#1578).
+void downgradeToSchema50(Database raw) {
+  raw.execute('ALTER TABLE personal_overlays DROP COLUMN crop_pdf');
+}
+
 /// Turns a current database back into schema 49: the search index without
 /// the version label (ADR-0077, #1512).
 void downgradeToSchema49(Database raw) {
+  downgradeToSchema50(raw);
   for (final trigger in ['insert', 'delete', 'update']) {
     raw.execute('DROP TRIGGER songs_fts_$trigger');
   }
@@ -1880,4 +1887,30 @@ void main() {
       await upgraded.close();
     },
   );
+
+  test('upgrades a schema 50 database: overlays get the choice of the white '
+      'margin of PDFs, not chosen (#1578)', () async {
+    final current = AppDatabase(NativeDatabase(file));
+    final storage = FileAttachmentStorage(dir);
+    final repo = SongRepository(current, storage);
+    final song = await repo.createSong(source: '{title: Old}');
+    await repo.saveOverlay(
+      (await repo.getOverlay(song)).copyWith(transpose: 2),
+    );
+    await current.close();
+
+    final raw = sqlite3.open(file.path);
+    downgradeToSchema50(raw);
+    raw.execute('PRAGMA user_version = 50');
+    raw.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    final songs = SongRepository(upgraded, storage);
+    var overlay = await songs.getOverlay(song);
+    expect((overlay.transpose, overlay.cropPdf), (2, null));
+    await songs.saveOverlay(overlay.copyWith(cropPdf: const Value(false)));
+    overlay = await songs.getOverlay(song);
+    expect(overlay.cropPdf, isFalse);
+    await upgraded.close();
+  });
 }

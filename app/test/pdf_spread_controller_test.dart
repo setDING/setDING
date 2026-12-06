@@ -9,5 +9,6 @@ void main() {
     expect(c.next(), isFalse);
     expect(c.previous(), isFalse);
     expect(c.firstPage, 1);
+    expect(c.spreadCount, 0);
   });
 }

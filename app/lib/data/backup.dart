@@ -469,6 +469,7 @@ class BackupService {
     'clickGrouping': ?o.clickGrouping,
     'clickSubdivision': ?o.clickSubdivision?.name,
     'diagrams': ?o.diagrams,
+    'cropPdf': ?o.cropPdf,
   };
 
   /// A file name for the archive of [libraryName] on [date].

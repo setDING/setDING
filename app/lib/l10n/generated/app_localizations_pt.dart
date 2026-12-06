@@ -398,6 +398,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get liveViewChordPro => 'Texto ChordPro';
 
   @override
+  String get pdfCropMargin => 'Cortar a margem branca dos PDF';
+
+  @override
+  String get pdfCropMarginHint =>
+      'No modo ao vivo, o conteúdo das páginas preenche o ecrã';
+
+  @override
   String get exportSong => 'Exportar';
 
   @override

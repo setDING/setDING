@@ -53,6 +53,8 @@ class OverlaySync {
     'click_subdivision': o.clickSubdivision?.name,
     // Null follows the setting of the device and the song (#1501).
     'diagrams': o.diagrams,
+    // Null cuts off the white margin of PDFs, the default (#1578).
+    'crop_pdf': o.cropPdf,
   };
 
   /// How verses show their chords in the server overlay's [data]:
@@ -153,6 +155,10 @@ class OverlaySync {
                 stackedChoruses: Value(stackedChorusesOf(d)),
                 // Anything but a boolean counts as no choice.
                 diagrams: Value(switch (d['diagrams']) {
+                  final bool on => on,
+                  _ => null,
+                }),
+                cropPdf: Value(switch (d['crop_pdf']) {
                   final bool on => on,
                   _ => null,
                 }),

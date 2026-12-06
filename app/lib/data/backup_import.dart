@@ -733,6 +733,10 @@ SongOverlay _overlayFrom(
     final bool on => on,
     _ => null,
   }),
+  cropPdf: Value(switch (o['cropPdf']) {
+    final bool on => on,
+    _ => null,
+  }),
   midi: Value(MidiProgram.fromJson(o['midi'])),
   midiPrograms: Value(MidiPrograms.fromJson(o['midiPrograms'])),
   clickGrouping: Value(o['clickGrouping'] as String?),

@@ -23,7 +23,7 @@ import 'package:setding/sync/sync_controller.dart';
 import 'package:setding/ui/deep_links.dart';
 import 'package:setding/ui/home_tab.dart';
 import 'package:setding/ui/settings_screen.dart';
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,6 +39,18 @@ import 'fake_input_devices.dart';
 import 'fake_midi_output.dart';
 
 /// App with an in-memory database for widget tests.
+/// Keeps the white margin of the PDFs of song [songId] (#1578): portrait
+/// then shows them in the PDF viewer, fitted to the width.
+Future<void> keepPdfMargin(
+  WidgetTester tester,
+  SongRepository songs,
+  String songId,
+) => tester.runAsync(
+  () async => songs.saveOverlay(
+    (await songs.getOverlay(songId)).copyWith(cropPdf: const Value(false)),
+  ),
+);
+
 class TestApp {
   TestApp._(
     this.db,
