@@ -9,8 +9,8 @@
 # - the systemd unit of the docs' example (also the owner's servers) with `systemd-analyze verify`, if the
 #   machine has it (unknown keys, bad values; the installed binaries the units
 #   start are missing on a development machine and are ignored);
-# - every GitHub Action the workflows use resolves to a tag, branch or commit
-#   (tool/check_actions.py, #1311; skipped without network).
+# - every GitHub Action the workflows use is pinned to a commit
+#   (tool/check_actions.py, #1623).
 # ShellCheck and Caddy are pinned and fetched by tool/fetch-tool.sh. Their
 # behaviour (backup restore, the website server) is tested in server/test/.
 set -euo pipefail

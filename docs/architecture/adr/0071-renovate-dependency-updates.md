@@ -134,6 +134,10 @@ Forces:
   ADR-0019), so its Node base leaves the scope; the release image's base
   `buildpack-deps:bookworm` carries no version (the Debian series is the glibc
   baseline of ADR-0019 and changes by hand).
+- 2026-12-06: Security review (#1623): every GitHub Action is pinned to a
+  commit with its version as a comment, not only `r0adkll/upload-google-play`;
+  `tool/check_actions.py` refuses a tag or branch. Renovate raises the pins as
+  before.
 
 ## Open points
 

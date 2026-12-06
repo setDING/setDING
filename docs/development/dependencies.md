@@ -57,8 +57,8 @@ configuration is [`renovate.json`](../../renovate.json) in the repository root.
   hand) turns the nightly check red.
 - **Covered:** pub (the four `pubspec.yaml`, constraints raised like
   `make upgrade`, with `pubspec.lock`), npm (`website/`), the GitHub Actions
-  (a commit-pinned action keeps its pin with the version as a comment,
-  `@<sha> # v1.2.3`) and the JDK of `setup-java` in `release.yml`, the server
+  (every action is pinned to a commit with the version as a comment,
+  `@<sha> # v1.2.3`, #1623; Renovate raises both, `make check` refuses a tag) and the JDK of `setup-java` in `release.yml`, the server
   image's `Dockerfile` (digest), the SBOM's Gradle plugin, `FLUTTER_VERSION` in the
   `Makefile` and the Caddy version of `tool/fetch-tool.sh`.
 - **By hand:** the pinned packages (`ignoreDeps`), `PB_VERSION` (pinned with
