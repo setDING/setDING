@@ -5,6 +5,7 @@ import 'package:chordpro/chordpro.dart' show SectionRole;
 import 'package:setding/data/auto_backup.dart';
 import 'package:setding/data/backup.dart';
 import 'package:setding/data/database.dart' show localBandId;
+import 'package:setding/data/song_repository.dart';
 import 'package:setding/ui/account/sign_in_screen.dart';
 import 'package:setding/ui/backup/backup_actions.dart';
 import 'package:setding/ui/bands/band_screen.dart';
@@ -28,6 +29,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../test/sync_ui_test.dart' show syncNow;
 import '../test/test_app.dart';
 
 import 'screenshot_support.dart';
@@ -328,6 +330,8 @@ void main() {
       await tester.tap(find.text(lang == 'de' ? 'Abbrechen' : 'Cancel'));
       await tester.pumpAndSettle();
       // Deleting the account (ADR-0052).
+      await tester.ensureVisible(find.byKey(const Key('account-delete')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('account-delete')));
       await tester.pumpAndSettle();
       await tester.enterText(
@@ -335,6 +339,76 @@ void main() {
         'password-123',
       );
       await shot(tester, '${lang}_36_delete_account');
+      await app.dispose(tester);
+    });
+  }
+
+  // Several accounts on a shared device (ADR-0078, #1591): the account
+  // switch on the overview, the accounts in the settings and the question
+  // before an account is removed.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('account switch $lang', (tester) async {
+      useTabletSize(tester);
+      const ann = AuthUser(
+        id: 'ann',
+        email: 'ann@example.test',
+        name: 'Ann Keller',
+      );
+      const bob = AuthUser(
+        id: 'bob',
+        email: 'bob@example.test',
+        name: 'Bob Meier',
+      );
+      final de = lang == 'de';
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+        user: bob,
+      );
+      app.backend
+        ..addOrganization('o1', de ? 'Kirchgemeinde' : 'Parish', admin: ann)
+        ..addBand(
+          'b1',
+          de ? 'Lobpreis' : 'Worship',
+          admin: ann,
+          organizationId: 'o1',
+        )
+        ..addBand(
+          'b2',
+          de ? 'Jugendband' : 'Youth band',
+          admin: bob,
+          organizationId: 'o1',
+        )
+        ..remembered.add(ann);
+      await tester.pumpWidget(
+        RepaintBoundary(key: UniqueKey(), child: app.build()),
+      );
+      await tester.pumpAndSettle();
+      // Each person has loaded their bands once; Bob has a change that is
+      // not sent yet.
+      await syncNow(tester);
+      await SongRepository(
+        app.db,
+        app.storage,
+        libraryId: 'o1',
+      ).createSong(source: '{title: Morning Light}');
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(Scaffold).first),
+      );
+      await container.read(authProvider.notifier).switchAccount('ann');
+      await tester.pumpAndSettle();
+      await syncNow(tester);
+
+      await tester.tap(find.byKey(const Key('account-switcher')));
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_35i_account_switch');
+      await tester.tap(find.byKey(const Key('account-switcher-manage')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('account-add')));
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_35j_accounts');
+      await tester.tap(find.byKey(const Key('account-remove-bob')));
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_35k_remove_account');
       await app.dispose(tester);
     });
   }

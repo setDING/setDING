@@ -201,6 +201,25 @@ already today; a quick switch makes them common instead of rare.
     server.
   - The account list and the switch on the overview follow with #1591; a
     band one account lost stays for the others with #1609.
+- 2026-12-06: Decisions 3, 4, 7 (the mark) and 9 implemented in the UI
+  (#1591):
+  - The overview shows the signed-in person in its app bar, before the band
+    switcher; below 600 px width only the icon, so the title and the band
+    switcher keep their place on a phone (the menu names the person). The
+    menu lists the accounts with their bands (the e-mail address while an
+    account has none on the device) and the mark *Changes not sent yet*.
+  - Settings → account & sync lists the other accounts (a tap switches, a
+    button removes) and *Add account*. *Add account* opens the sign-in
+    screen (sign in or create an account); joining with an invitation link
+    keeps its own way in.
+  - *Send changes first* for an account that is not signed in: the app
+    switches to it, pushes, removes it and switches back, because only the
+    signed-in account can push (decision 7). If the push fails, or the
+    server refuses a change, the account stays and the dialog says why.
+  - Deleting the personal data of an account also resets its sync cursors
+    for the personal collections, so the data comes back from the server
+    when the person signs in on the device again.
+  - The web client keeps *Sign out* (decision 10).
 
 ## Open points
 

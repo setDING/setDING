@@ -6,7 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/band_providers.dart';
 import '../data/database.dart';
-import '../data/outbox.dart' show hasPendingChanges, outboxOf;
+import '../data/account_cleanup.dart' show removePersonalData;
+import '../data/outbox.dart'
+    show hasPendingChanges, outboxOf, watchPendingChanges;
 import '../data/storage_providers.dart';
 import '../platform/web_client.dart';
 import '../settings/settings.dart';
@@ -203,8 +205,6 @@ class SyncController extends Notifier<SyncStatus> {
     _debounce = Timer(delay, () => syncNow(refreshBands: _refreshBands));
   }
 
-  /// Runs a sync now (or after live mode); returns null when deferred.
-  /// [refreshBands] false skips loading the bands (see [SyncEngine.sync]).
   /// Switches to the remembered account [userId] (ADR-0078). The pending
   /// changes of the account signed in so far are pushed first if the
   /// server is reachable; otherwise they wait until that account is signed
@@ -222,6 +222,61 @@ class SyncController extends Notifier<SyncStatus> {
     await auth.switchAccount(userId);
   }
 
+  /// Whether the account [userId] has changes that are not sent yet.
+  Future<bool> hasPending(String userId) =>
+      hasPendingChanges(ref.read(databaseProvider), userId);
+
+  /// Removes the account [userId] from this device (ADR-0078): the
+  /// signed-in one (the next remembered account becomes the signed-in one)
+  /// or a remembered one. Songs and sets stay on the device.
+  ///
+  /// With [sendFirst] its pending changes are pushed before; if that fails
+  /// (offline, refused), nothing is removed and the result says why. With
+  /// [deletePersonalData] the person's adjustments, annotations and
+  /// personal settings are deleted from this device too.
+  Future<AccountRemoval> removeAccount(
+    String userId, {
+    bool sendFirst = false,
+    bool deletePersonalData = false,
+  }) async {
+    final db = ref.read(databaseProvider);
+    final auth = ref.read(authProvider.notifier);
+    final settings = ref.read(userSettingsStoreProvider);
+    final backend = ref.read(syncBackendProvider);
+    final engine = ref.read(syncEngineProvider);
+    final active = _userId;
+    if (sendFirst && await hasPendingChanges(db, userId)) {
+      // Only the signed-in account can push.
+      if (active != userId) await backend.switchAccount(userId);
+      final report = await engine.sync(refreshBands: false);
+      final sent = report.error == null && !await hasPendingChanges(db, userId);
+      if (!sent) {
+        if (active != null && active != userId) {
+          await backend.switchAccount(active);
+        }
+        return AccountRemoval.notSent(report.error);
+      }
+    }
+    if (backend.currentUser?.id == userId) {
+      await auth.signOut();
+    } else {
+      await auth.forgetAccount(userId);
+    }
+    // Back to the account that was signed in, if it was another one.
+    if (active != null &&
+        active != userId &&
+        backend.currentUser?.id != active) {
+      await backend.switchAccount(active);
+    }
+    if (deletePersonalData) {
+      await removePersonalData(db, userId);
+      await settings.reload();
+    }
+    return const AccountRemoval.removed();
+  }
+
+  /// Runs a sync now (or after live mode); returns null when deferred.
+  /// [refreshBands] false skips loading the bands (see [SyncEngine.sync]).
   Future<SyncReport?> syncNow({bool refreshBands = true}) async {
     if (_paused > 0) {
       _requested = true;
@@ -284,6 +339,40 @@ class SyncController extends Notifier<SyncStatus> {
 final syncControllerProvider = NotifierProvider<SyncController, SyncStatus>(
   SyncController.new,
 );
+
+/// What [SyncController.removeAccount] did.
+class AccountRemoval {
+  const AccountRemoval.removed() : removed = true, error = null;
+
+  /// The changes of the account could not be sent, so it stays.
+  const AccountRemoval.notSent(this.error) : removed = false;
+
+  final bool removed;
+
+  /// Why sending failed; null when the server refused single changes.
+  final BackendErrorKind? error;
+}
+
+/// Whether the account [userId] of this device has changes that are not on
+/// the server yet (ADR-0078).
+final accountPendingProvider = StreamProvider.autoDispose.family<bool, String>(
+  (ref, userId) => watchPendingChanges(ref.watch(databaseProvider), userId),
+);
+
+/// The names of the bands the account [userId] sees on this device, as the
+/// second line of the account list (ADR-0078).
+final accountBandNamesProvider = StreamProvider.autoDispose
+    .family<List<String>, String>(
+      (ref, userId) => ref
+          .watch(bandServiceProvider)
+          .watchBands(userId)
+          .map(
+            (bands) => [
+              for (final b in bands)
+                if (!b.isLocal) b.name,
+            ],
+          ),
+    );
 
 /// Number of local changes of the signed-in account not yet on the server;
 /// those of other accounts on a shared device wait for their sync

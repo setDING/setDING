@@ -1,6 +1,6 @@
 ---
 title: Konto und Synchronisation
-description: Anmelden, Konto erstellen, Name und Passwort ändern, synchronisieren, abmelden, Server wählen und Konto löschen.
+description: Anmelden, Konto erstellen, Name und Passwort ändern, synchronisieren, mehrere Konten auf einem Gerät, Konto vom Gerät entfernen, Server wählen und Konto löschen.
 sidebar:
   order: 4
 ---
@@ -16,6 +16,9 @@ import changeName from '../../../../../docs/screenshots/change_name_de.png';
 import httpServerWarning from '../../../../../docs/screenshots/http_server_warning_de.png';
 import tooManyAttempts from '../../../../../docs/screenshots/too_many_attempts_de.png';
 import foreignResponse from '../../../../../docs/screenshots/foreign_response_de.png';
+import accountSwitch from '../../../../../docs/screenshots/account_switch_de.png';
+import accounts from '../../../../../docs/screenshots/accounts_de.png';
+import removeAccount from '../../../../../docs/screenshots/remove_account_de.png';
 
 setDING funktioniert auch ohne Konto, aber nur auf deinem Gerät. Mit einem Konto
 teilst du Songs und Sets mit deiner Band, und deine persönlichen Anpassungen und
@@ -151,12 +154,66 @@ fragt setDING nach dem Anmelden mit **Vollen Namen ergänzen** danach. Dein bish
 Name steht dann im Anzeigenamen; aus einem Namen mit zwei oder mehr Wörtern hat der
 Server Vor- und Nachname schon übernommen.
 
-## Abmelden
+## Mehrere Konten auf einem Gerät
 
-**Abmelden** beendet die Anmeldung auf diesem Gerät. Songs und Sets auf dem Gerät
-bleiben erhalten.
+Teilt ihr euch ein Gerät, zum Beispiel ein Tablet der Kirchgemeinde, das mehrere
+Bands benutzen? Dann kann sich jede Person einmal mit ihrem Konto anmelden, und
+danach wechselt ihr mit zwei Tippern.
 
-Wechselst du im Feld **Server** den Server, wirst du abgemeldet.
+In der **Übersicht** steht oben rechts, wer angemeldet ist. Tippe darauf: Das Menü
+zeigt alle Konten dieses Geräts mit ihren Bands. Tippe auf ein Konto, und setDING
+zeigt die Bands, Sets, persönlichen Anpassungen und Einstellungen dieser Person. Der
+Wechsel braucht kein Passwort und geht auch ohne Verbindung. Auf einem schmalen
+Bildschirm (Telefon) zeigt der Knopf nur das Symbol.
+
+<Image src={accountSwitch} alt="Die Übersicht mit dem offenen Konto-Menü: Ann Keller ist angemeldet, darunter Bob Meier mit seiner Band und dem Vermerk «Änderungen noch nicht gesendet», «Konto hinzufügen» und «Konten verwalten»" />
+
+- **Konto hinzufügen** öffnet die Anmeldung für eine weitere Person. Das bisherige
+  Konto bleibt auf dem Gerät.
+- **Konten verwalten** öffnet **Einstellungen** → **Konto & Synchronisation**. Dort
+  stehen unter **Weitere Konten auf diesem Gerät** die anderen Konten: Ein Tipper
+  wechselt, das Symbol rechts entfernt das Konto vom Gerät.
+- **Änderungen noch nicht gesendet** bei einem Konto heisst: Diese Person hat etwas
+  geändert, das noch nicht auf dem Server ist. Beim Wechsel versucht setDING zuerst,
+  deine eigenen Änderungen zu senden; was nicht gesendet werden kann, bleibt auf dem
+  Gerät und wird übertragen, sobald diese Person wieder angemeldet und online ist.
+
+<Image src={accounts} alt="«Konto & Synchronisation» mit dem Abschnitt «Weitere Konten auf diesem Gerät»: Bob Meier mit seiner Band und «Konto hinzufügen»" />
+
+:::caution
+Wer das Gerät in der Hand hat, kann ohne Passwort zu jedem Konto wechseln, das darauf
+angemeldet ist, auch zu einem Admin-Konto. Melde dein Konto nur auf Geräten an, deren
+Benutzerinnen und Benutzern du vertraust, und entferne es sonst wieder.
+:::
+
+Im Live-Modus gibt es den Wechsel nicht, und im Browser (Web-App) ist immer nur ein
+Konto angemeldet.
+
+## Konto vom Gerät entfernen
+
+**Vom Gerät entfernen** (neben deinem Namen unter **Konto & Synchronisation**)
+beendet die Anmeldung auf diesem Gerät. Songs und Sets auf dem Gerät bleiben
+erhalten, dein Konto bleibt auf dem Server; mit E-Mail und Passwort fügst du es
+jederzeit wieder hinzu. Sind noch andere Konten auf dem Gerät, ist danach das
+nächste angemeldet.
+
+setDING fragt vorher nach:
+
+- **Änderungen zuerst senden** erscheint nur, wenn das Konto Änderungen hat, die
+  noch nicht auf dem Server sind, und ist dann angekreuzt. Klappt das Senden nicht
+  (zum Beispiel ohne Verbindung), bleibt das Konto auf dem Gerät, und setDING sagt
+  warum.
+- **Auch die Anpassungen und Notizen dieser Person von diesem Gerät löschen**
+  entfernt ihre persönlichen Anpassungen, Freihand-Notizen und Einstellungen von
+  diesem Gerät. Was schon synchronisiert ist, bleibt im Konto und kommt beim
+  nächsten Anmelden zurück.
+
+<Image src={removeAccount} alt="Der Dialog «Bob Meier von diesem Gerät entfernen?» mit «Änderungen zuerst senden» und «Auch die Anpassungen und Notizen dieser Person von diesem Gerät löschen»" />
+
+Im Browser heisst der Knopf **Abmelden**; dabei werden die Daten in diesem Browser
+gelöscht.
+
+Wechselst du im Feld **Server** den Server, werden alle Konten vom Gerät entfernt.
 
 ## Server
 

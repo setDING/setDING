@@ -1,6 +1,6 @@
 ---
 title: Account and sync
-description: Sign in, create an account, change your name and password, sync, sign out, choose the server and delete your account.
+description: Sign in, create an account, change your name and password, sync, use several accounts on one device, remove an account from the device, choose the server and delete your account.
 sidebar:
   order: 4
 ---
@@ -16,6 +16,9 @@ import changeName from '../../../../../../docs/screenshots/change_name.png';
 import httpServerWarning from '../../../../../../docs/screenshots/http_server_warning.png';
 import tooManyAttempts from '../../../../../../docs/screenshots/too_many_attempts.png';
 import foreignResponse from '../../../../../../docs/screenshots/foreign_response.png';
+import accountSwitch from '../../../../../../docs/screenshots/account_switch.png';
+import accounts from '../../../../../../docs/screenshots/accounts.png';
+import removeAccount from '../../../../../../docs/screenshots/remove_account.png';
 
 setDING works without an account too, but only on your device. With an account you
 share songs and sets with your band, and your personal adjustments and settings are
@@ -141,11 +144,64 @@ change), setDING asks for it with **Add your full name** after you sign in. Your
 previous name is then your display name; from a name with two or more words the
 server has taken first and last name already.
 
-## Sign out
+## Several accounts on one device
 
-**Sign out** ends the sign-in on this device. Songs and sets on the device are kept.
+Do you share a device, for example a tablet of your church that several bands use?
+Then every person signs in once with their account, and after that you switch with
+two taps.
 
-Changing the **Server** field signs you out.
+The **Overview** shows at the top right who is signed in. Tap it: the menu lists
+all accounts of this device with their bands. Tap an account, and setDING shows the
+bands, sets, personal adjustments and settings of that person. Switching needs no
+password and also works without a connection. On a narrow screen (phone) the button
+shows only the icon.
+
+<Image src={accountSwitch} alt="The overview with the account menu open: Ann Keller is signed in, below her Bob Meier with his band and the mark “Changes not sent yet”, “Add account” and “Manage accounts”" />
+
+- **Add account** opens the sign-in for another person. The account signed in so
+  far stays on the device.
+- **Manage accounts** opens **Settings** → **Account & sync**. There, **Other
+  accounts on this device** lists the other accounts: a tap switches, the icon on
+  the right removes the account from the device.
+- **Changes not sent yet** at an account means: this person changed something that
+  is not on the server yet. When you switch, setDING first tries to send your own
+  changes; what cannot be sent stays on the device and is transferred as soon as
+  that person is signed in and online again.
+
+<Image src={accounts} alt="“Account & sync” with the section “Other accounts on this device”: Bob Meier with his band, and “Add account”" />
+
+:::caution
+Whoever holds the device can switch to every account signed in on it without a
+password, also to an admin account. Sign in only on devices whose users you trust,
+and remove your account again otherwise.
+:::
+
+Live mode has no account switch, and in the browser (web app) only one account is
+signed in at a time.
+
+## Remove an account from the device
+
+**Remove from this device** (next to your name under **Account & sync**) ends the
+sign-in on this device. Songs and sets on the device are kept, and your account
+stays on the server; you can add it again at any time with e-mail and password. If
+there are other accounts on the device, the next one is signed in afterwards.
+
+setDING asks first:
+
+- **Send changes first** appears only if the account has changes that are not on
+  the server yet, and is ticked then. If sending fails (for example without a
+  connection), the account stays on the device and setDING says why.
+- **Also delete this person's adjustments and annotations from this device**
+  removes their personal adjustments, freehand annotations and settings from this
+  device. What is already synced stays in the account and comes back at the next
+  sign-in.
+
+<Image src={removeAccount} alt="The dialog “Remove Bob Meier from this device?” with “Send changes first” and “Also delete this person's adjustments and annotations from this device”" />
+
+In the browser the button is called **Sign out**; it deletes the data in this
+browser.
+
+Changing the **Server** field removes all accounts from the device.
 
 ## Server
 

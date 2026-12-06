@@ -2278,6 +2278,69 @@ class AppLocalizationsEs extends AppLocalizations {
       'Los datos de este navegador se eliminan. Las canciones y los sets se quedan en el servidor.';
 
   @override
+  String get accountSwitch => 'Cambiar de cuenta';
+
+  @override
+  String get accountAdd => 'Añadir cuenta';
+
+  @override
+  String get accountAddHint => 'Para otra persona que usa este dispositivo.';
+
+  @override
+  String get accountManage => 'Gestionar cuentas';
+
+  @override
+  String get accountOthers => 'Otras cuentas en este dispositivo';
+
+  @override
+  String get accountPendingMark => 'Cambios aún no enviados';
+
+  @override
+  String accountSwitched(String name) {
+    return 'Sesión iniciada como $name';
+  }
+
+  @override
+  String get accountRemove => 'Quitar del dispositivo';
+
+  @override
+  String accountRemoveTitle(String name) {
+    return '¿Quitar a $name de este dispositivo?';
+  }
+
+  @override
+  String get accountRemoveMessage =>
+      'Las canciones y los sets de este dispositivo se conservan. La cuenta sigue en el servidor; se puede volver a añadir con el correo y la contraseña.';
+
+  @override
+  String get accountRemoveSendFirst => 'Enviar primero los cambios';
+
+  @override
+  String get accountRemoveSendFirstHint =>
+      'Esta cuenta tiene cambios que aún no están en el servidor.';
+
+  @override
+  String get accountRemoveDeletePersonal =>
+      'Eliminar también de este dispositivo los ajustes y las notas de esta persona';
+
+  @override
+  String get accountRemoveNotSent =>
+      'No se pudieron enviar los cambios, la cuenta no se ha quitado.';
+
+  @override
+  String get accountRemoveRefused => 'El servidor no aceptó todos los cambios.';
+
+  @override
+  String accountRemoved(String name) {
+    return '$name se ha quitado de este dispositivo.';
+  }
+
+  @override
+  String accountAddNotice(String name) {
+    return '$name ya tiene la sesión iniciada en este dispositivo. La nueva cuenta se añade: todas las personas que usan este dispositivo pueden después cambiar de cuenta sin contraseña.';
+  }
+
+  @override
   String get accountEmail => 'Correo electrónico';
 
   @override
