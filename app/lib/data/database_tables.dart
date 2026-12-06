@@ -609,8 +609,8 @@ class Annotations extends Table {
 }
 
 /// Local changes waiting to be pushed to the server (ADR-0004, schema 5).
-/// One row per record; [version] grows with every change, so a change made
-/// while a push is running is not lost.
+/// One row per record and account; [version] grows with every change, so a
+/// change made while a push is running is not lost.
 @DataClassName('OutboxEntry')
 class SyncOutbox extends Table {
   /// Server collection: `songs`, `setlists` or `attachments`.
@@ -618,8 +618,14 @@ class SyncOutbox extends Table {
   TextColumn get recordId => text()();
   IntColumn get version => integer().withDefault(const Constant(1))();
 
+  /// The account that made the change (ADR-0078, schema 52): only that
+  /// account pushes it. Empty for a change made while nobody was signed in
+  /// and for entries of older schemas, which the next account that syncs
+  /// pushes.
+  TextColumn get userId => text().withDefault(const Constant(''))();
+
   @override
-  Set<Column> get primaryKey => {collection, recordId};
+  Set<Column> get primaryKey => {collection, recordId, userId};
 }
 
 /// Highest server revision pulled per scope (organization or band) and

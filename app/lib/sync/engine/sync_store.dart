@@ -14,6 +14,9 @@ class SyncStore {
 
   final AppDatabase db;
 
+  /// The account of the running sync (ADR-0078), set when it starts.
+  String userId = '';
+
   /// Highest server revision pulled for [scope] (organization, band or
   /// user) and [collection]; 0 before the first pull.
   Future<int> cursor(String scope, String collection) async {
@@ -101,7 +104,21 @@ class SyncStore {
             (o) =>
                 o.collection.equals(entry.collection) &
                 o.recordId.equals(entry.recordId) &
+                o.userId.equals(entry.userId) &
                 o.version.equals(entry.version),
+          ))
+          .go();
+
+  /// After [entry] was pushed: removes the entries other accounts have for
+  /// the same record. A record is pushed as a whole, so their changes went
+  /// along (ADR-0078). Entries of this account and without an account stay;
+  /// they may be newer than the push.
+  Future<void> sent(OutboxEntry entry) =>
+      (db.delete(db.syncOutbox)..where(
+            (o) =>
+                o.collection.equals(entry.collection) &
+                o.recordId.equals(entry.recordId) &
+                o.userId.isNotIn([userId, entry.userId, '']),
           ))
           .go();
 }

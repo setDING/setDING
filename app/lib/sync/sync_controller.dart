@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/band_providers.dart';
 import '../data/database.dart';
+import '../data/outbox.dart' show outboxOf;
 import '../data/storage_providers.dart';
 import '../platform/web_client.dart';
 import '../settings/settings.dart';
@@ -267,13 +268,18 @@ final syncControllerProvider = NotifierProvider<SyncController, SyncStatus>(
   SyncController.new,
 );
 
-/// Number of local changes not yet on the server.
+/// Number of local changes of the signed-in account not yet on the server;
+/// those of other accounts on a shared device wait for their sync
+/// (ADR-0078).
 final pendingChangesProvider = StreamProvider<int>((ref) {
   final db = ref.watch(databaseProvider);
+  final userId = ref.watch(authProvider.select((u) => u?.id)) ?? '';
   final count = db.syncOutbox.recordId.count();
-  return (db.selectOnly(
-    db.syncOutbox,
-  )..addColumns([count])).watchSingle().map((r) => r.read(count) ?? 0);
+  return (db.selectOnly(db.syncOutbox)
+        ..addColumns([count])
+        ..where(outboxOf(db.syncOutbox, userId)))
+      .watchSingle()
+      .map((r) => r.read(count) ?? 0);
 });
 
 /// The last successful sync is older than this: the sets on this device may

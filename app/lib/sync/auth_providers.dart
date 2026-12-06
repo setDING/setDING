@@ -59,7 +59,11 @@ class AuthNotifier extends Notifier<AuthUser?> {
   @override
   AuthUser? build() {
     final backend = ref.watch(syncBackendProvider);
+    final db = ref.watch(databaseProvider);
+    // Local changes are recorded for the signed-in account (ADR-0078).
+    db.outboxUser = backend.currentUser?.id ?? '';
     final subscription = backend.userChanges.listen((user) {
+      db.outboxUser = user?.id ?? '';
       final signedIn = state == null && user != null;
       final signedOut = state != null && user == null;
       state = user;

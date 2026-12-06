@@ -127,8 +127,12 @@ String overlayRecordId(String ownerId, String songId) => '$ownerId:$songId';
   return (id.substring(0, i), id.substring(i + 1));
 }
 
-/// Records a local change for the sync (ADR-0004). Changes in the local
-/// library ([localBandId]) are never synced.
+/// Records a local change for the sync (ADR-0004) as a change of the
+/// signed-in account ([AppDatabase.outboxUser], ADR-0078). Changes in the
+/// local library ([localBandId]) are never synced.
+///
+/// A pending entry of the record without an account (made signed out or
+/// before schema 52) takes the change too instead of a second entry.
 Future<void> markDirty(
   AppDatabase db,
   String collection,
@@ -136,12 +140,31 @@ Future<void> markDirty(
   required String scope,
 }) async {
   if (scope == localBandId) return;
+  // One statement, so a caller's write and its entry fail together.
   await db.customStatement(
-    'INSERT INTO sync_outbox (collection, record_id, version) VALUES (?, ?, 1) '
-    'ON CONFLICT (collection, record_id) DO UPDATE SET version = version + 1',
-    [collection, recordId],
+    'INSERT INTO sync_outbox (collection, record_id, user_id, version) '
+    'VALUES (?1, ?2, CASE WHEN EXISTS (SELECT 1 FROM sync_outbox '
+    "WHERE collection = ?1 AND record_id = ?2 AND user_id = '') "
+    "THEN '' ELSE ?3 END, 1) "
+    'ON CONFLICT (collection, record_id, user_id) '
+    'DO UPDATE SET version = version + 1',
+    [collection, recordId, db.outboxUser],
   );
   db.notifyUpdates({
     TableUpdate.onTable(db.syncOutbox, kind: UpdateKind.insert),
   });
 }
+
+/// The outbox entries [userId] pushes (ADR-0078): its own and those
+/// without an account.
+Expression<bool> outboxOf(SyncOutbox o, String userId) =>
+    o.userId.isIn([userId, '']);
+
+/// Whether changes of [userId] are waiting to be pushed (ADR-0078); entries
+/// without an account do not count.
+Future<bool> hasPendingChanges(AppDatabase db, String userId) async =>
+    (await (db.select(db.syncOutbox)
+              ..where((o) => o.userId.equals(userId))
+              ..limit(1))
+            .get())
+        .isNotEmpty;

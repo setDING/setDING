@@ -9018,8 +9018,18 @@ class $SyncOutboxTable extends SyncOutbox
     requiredDuringInsert: false,
     defaultValue: const Constant(1),
   );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
   @override
-  List<GeneratedColumn> get $columns => [collection, recordId, version];
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [collection, recordId, version, userId];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -9054,11 +9064,17 @@ class $SyncOutboxTable extends SyncOutbox
         version.isAcceptableOrUnknown(data['version']!, _versionMeta),
       );
     }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
     return context;
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {collection, recordId};
+  Set<GeneratedColumn> get $primaryKey => {collection, recordId, userId};
   @override
   OutboxEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
@@ -9075,6 +9091,10 @@ class $SyncOutboxTable extends SyncOutbox
         DriftSqlType.int,
         data['${effectivePrefix}version'],
       )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
     );
   }
 
@@ -9089,10 +9109,17 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
   final String collection;
   final String recordId;
   final int version;
+
+  /// The account that made the change (ADR-0078, schema 52): only that
+  /// account pushes it. Empty for a change made while nobody was signed in
+  /// and for entries of older schemas, which the next account that syncs
+  /// pushes.
+  final String userId;
   const OutboxEntry({
     required this.collection,
     required this.recordId,
     required this.version,
+    required this.userId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -9100,6 +9127,7 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
     map['collection'] = Variable<String>(collection);
     map['record_id'] = Variable<String>(recordId);
     map['version'] = Variable<int>(version);
+    map['user_id'] = Variable<String>(userId);
     return map;
   }
 
@@ -9108,6 +9136,7 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
       collection: Value(collection),
       recordId: Value(recordId),
       version: Value(version),
+      userId: Value(userId),
     );
   }
 
@@ -9120,6 +9149,7 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
       collection: serializer.fromJson<String>(json['collection']),
       recordId: serializer.fromJson<String>(json['recordId']),
       version: serializer.fromJson<int>(json['version']),
+      userId: serializer.fromJson<String>(json['userId']),
     );
   }
   @override
@@ -9129,15 +9159,21 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
       'collection': serializer.toJson<String>(collection),
       'recordId': serializer.toJson<String>(recordId),
       'version': serializer.toJson<int>(version),
+      'userId': serializer.toJson<String>(userId),
     };
   }
 
-  OutboxEntry copyWith({String? collection, String? recordId, int? version}) =>
-      OutboxEntry(
-        collection: collection ?? this.collection,
-        recordId: recordId ?? this.recordId,
-        version: version ?? this.version,
-      );
+  OutboxEntry copyWith({
+    String? collection,
+    String? recordId,
+    int? version,
+    String? userId,
+  }) => OutboxEntry(
+    collection: collection ?? this.collection,
+    recordId: recordId ?? this.recordId,
+    version: version ?? this.version,
+    userId: userId ?? this.userId,
+  );
   OutboxEntry copyWithCompanion(SyncOutboxCompanion data) {
     return OutboxEntry(
       collection: data.collection.present
@@ -9145,6 +9181,7 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
           : this.collection,
       recordId: data.recordId.present ? data.recordId.value : this.recordId,
       version: data.version.present ? data.version.value : this.version,
+      userId: data.userId.present ? data.userId.value : this.userId,
     );
   }
 
@@ -9153,37 +9190,42 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
     return (StringBuffer('OutboxEntry(')
           ..write('collection: $collection, ')
           ..write('recordId: $recordId, ')
-          ..write('version: $version')
+          ..write('version: $version, ')
+          ..write('userId: $userId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(collection, recordId, version);
+  int get hashCode => Object.hash(collection, recordId, version, userId);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is OutboxEntry &&
           other.collection == this.collection &&
           other.recordId == this.recordId &&
-          other.version == this.version);
+          other.version == this.version &&
+          other.userId == this.userId);
 }
 
 class SyncOutboxCompanion extends UpdateCompanion<OutboxEntry> {
   final Value<String> collection;
   final Value<String> recordId;
   final Value<int> version;
+  final Value<String> userId;
   final Value<int> rowid;
   const SyncOutboxCompanion({
     this.collection = const Value.absent(),
     this.recordId = const Value.absent(),
     this.version = const Value.absent(),
+    this.userId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SyncOutboxCompanion.insert({
     required String collection,
     required String recordId,
     this.version = const Value.absent(),
+    this.userId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : collection = Value(collection),
        recordId = Value(recordId);
@@ -9191,12 +9233,14 @@ class SyncOutboxCompanion extends UpdateCompanion<OutboxEntry> {
     Expression<String>? collection,
     Expression<String>? recordId,
     Expression<int>? version,
+    Expression<String>? userId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (collection != null) 'collection': collection,
       if (recordId != null) 'record_id': recordId,
       if (version != null) 'version': version,
+      if (userId != null) 'user_id': userId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -9205,12 +9249,14 @@ class SyncOutboxCompanion extends UpdateCompanion<OutboxEntry> {
     Value<String>? collection,
     Value<String>? recordId,
     Value<int>? version,
+    Value<String>? userId,
     Value<int>? rowid,
   }) {
     return SyncOutboxCompanion(
       collection: collection ?? this.collection,
       recordId: recordId ?? this.recordId,
       version: version ?? this.version,
+      userId: userId ?? this.userId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -9227,6 +9273,9 @@ class SyncOutboxCompanion extends UpdateCompanion<OutboxEntry> {
     if (version.present) {
       map['version'] = Variable<int>(version.value);
     }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -9239,6 +9288,7 @@ class SyncOutboxCompanion extends UpdateCompanion<OutboxEntry> {
           ..write('collection: $collection, ')
           ..write('recordId: $recordId, ')
           ..write('version: $version, ')
+          ..write('userId: $userId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -19076,12 +19126,14 @@ typedef $$SyncOutboxTableCreateCompanionBuilder = SyncOutboxCompanion Function({
   required String collection,
   required String recordId,
   Value<int> version,
+  Value<String> userId,
   Value<int> rowid,
 });
 typedef $$SyncOutboxTableUpdateCompanionBuilder = SyncOutboxCompanion Function({
   Value<String> collection,
   Value<String> recordId,
   Value<int> version,
+  Value<String> userId,
   Value<int> rowid,
 });
 
@@ -19106,6 +19158,11 @@ class $$SyncOutboxTableFilterComposer
 
   ColumnFilters<int> get version => $composableBuilder(
     column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -19133,6 +19190,11 @@ class $$SyncOutboxTableOrderingComposer
     column: $table.version,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SyncOutboxTableAnnotationComposer
@@ -19154,6 +19216,9 @@ class $$SyncOutboxTableAnnotationComposer
 
   GeneratedColumn<int> get version =>
       $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
 }
 
 class $$SyncOutboxTableTableManager
@@ -19190,11 +19255,13 @@ class $$SyncOutboxTableTableManager
                 Value<String> collection = const Value.absent(),
                 Value<String> recordId = const Value.absent(),
                 Value<int> version = const Value.absent(),
+                Value<String> userId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SyncOutboxCompanion(
                 collection: collection,
                 recordId: recordId,
                 version: version,
+                userId: userId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -19202,11 +19269,13 @@ class $$SyncOutboxTableTableManager
                 required String collection,
                 required String recordId,
                 Value<int> version = const Value.absent(),
+                Value<String> userId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SyncOutboxCompanion.insert(
                 collection: collection,
                 recordId: recordId,
                 version: version,
+                userId: userId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
