@@ -89,18 +89,28 @@ function escapeHtml(text) {
     .replace(/"/g, "&quot;");
 }
 
-/// Sends a plain mail with an HTML copy in which the links can be clicked.
-function send(app, to, subject, text) {
+/// Sends a plain mail with an HTML copy in which [links] can be clicked:
+/// the URLs the server itself wrote into [text]. Nothing else becomes a
+/// link, so a URL in what a person wrote (the organization's name, the
+/// note, the operator's reason) stays text and cannot pose as one of the
+/// server's links (issue #1620).
+function send(app, to, subject, text, links) {
   const meta = app.settings().meta;
   const html = text
     .split("\n\n")
-    .map((p) =>
-      "<p>" +
-      escapeHtml(p)
-        .replace(/\n/g, "<br>")
-        .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1">$1</a>') +
-      "</p>",
-    )
+    .map((p) => {
+      let part = escapeHtml(p).replace(/\n/g, "<br>");
+      for (const link of links || []) {
+        const url = escapeHtml(link);
+        // A paragraph of its own or a line of its own, as the server
+        // writes its links; never a part of a longer text.
+        part = part
+          .split("<br>")
+          .map((line) => (line === url ? `<a href="${url}">${url}</a>` : line))
+          .join("<br>");
+      }
+      return "<p>" + part + "</p>";
+    })
     .join("\n");
   app.newMailClient().send(
     new MailerMessage({
@@ -138,6 +148,8 @@ function decisionUrl(app, token, decision) {
 function notifyOperator(app, request, token) {
   const who = requester(app, request);
   const note = request.getString("note");
+  const approveUrl = decisionUrl(app, token, "approve");
+  const declineUrl = decisionUrl(app, token, "decline");
   const text = [
     `Somebody asks for a new organization on your setDING server (${invites().baseUrl(app)}).`,
     [
@@ -146,8 +158,8 @@ function notifyOperator(app, request, token) {
         (who.account ? " (has an account)" : " (no account yet)"),
     ].join("\n"),
     note ? `Note:\n${note}` : "",
-    `Approve:\n${decisionUrl(app, token, "approve")}`,
-    `Decline:\n${decisionUrl(app, token, "decline")}`,
+    `Approve:\n${approveUrl}`,
+    `Decline:\n${declineUrl}`,
     "Each link opens a page where you confirm. Nothing happens before that. " +
       `Without a decision the request expires after ${KEEP_DAYS} days.`,
   ].filter((part) => part).join("\n\n");
@@ -156,6 +168,7 @@ function notifyOperator(app, request, token) {
     registration().operatorContact(),
     `setDING: request for the organization “${request.getString("name")}”`,
     text,
+    [approveUrl, declineUrl],
   );
 }
 
@@ -336,6 +349,7 @@ function approve(app, id) {
       who.email,
       t.approvedSubject(name),
       t.approvedGuest(name, invite.url, invites().VALID_DAYS),
+      [invite.url],
     );
   } catch (err) {
     if (invite) app.delete(app.findRecordById("invites", invite.id));
