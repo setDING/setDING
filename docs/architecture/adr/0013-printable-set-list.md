@@ -103,6 +103,8 @@ Constraints:
   column in every orientation and in **portrait by default**, replacing the two
   columns in landscape; the title column is as wide as the longest title, the
   sequence gets the rest, and the font shrinks until no row wraps.
+- 2026-12-07: Owner decision (ADR-0074 §4, #1650): **landscape by default** again;
+  the single column stays.
 - 2026-11-30: Fixed in #1366: Noto Music (SIL OFL 1.1) cut down to ♭ ♮ ♯ 𝄪 𝄫,
   with the line metrics of Noto Sans so rows keep their height, is the fallback
   font of every PDF export (`app/assets/fonts/NotoMusic-Accidentals.ttf`, built by

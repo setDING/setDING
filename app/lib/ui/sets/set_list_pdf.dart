@@ -48,7 +48,7 @@ class SetListSongs {
 }
 
 /// Printable set list (ADR-0013): black on white on the page of [setup]
-/// (portrait A4 by default, ADR-0074 §4), one row per song with number,
+/// (landscape A4 by default, ADR-0074 §4), one row per song with number,
 /// title, key, tempo and sequence; the tempo column is left out when no song
 /// has a tempo. The songs stand below each other in one column in every
 /// orientation, so a row has the whole page width and its sequence reads on

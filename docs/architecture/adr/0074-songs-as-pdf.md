@@ -61,8 +61,8 @@ Constraints and forces:
 4. **Page setup for every PDF export** (owner decision, 2026-11-30): the *Export …*
    dialog lets people choose the **paper size** (A4, A5, Letter; **A4 by default**)
    and the **orientation** of every PDF it makes, also of the set list PDF of
-   ADR-0013. Defaults: **portrait** for the set list and for songs (owner
-   decision, 2026-12-07, replacing "the set list in landscape"). When
+   ADR-0013. Defaults: the **set list in landscape**, **songs in portrait** (owner
+   decision, 2026-12-07, #1650; portrait for both lasted from #1648 to #1650). When
    the songs are attached to the set list (§7), the set list and the songs each
    have their own orientation in the same file (one paper size). The last choice
    is remembered on the device per kind (set list, songs). Layouts follow the page:
@@ -195,6 +195,12 @@ Constraints and forces:
   device stays as chosen. A long set (from about 26 songs on A4 portrait with
   tempos and the QR code) takes a second page; the owner accepts this rather than
   a font below 12 pt, which is hard to read from a distance on stage.
+- 2026-12-07: Owner decision (#1650), after seeing the result of #1648: the set
+  list is **landscape by default** again; the single column in every orientation
+  stays. Landscape gives the rows the most width for title and sequence; fewer
+  rows fit on a page than in portrait, so a long set reaches a second page
+  earlier. Portrait stays selectable, and a page setup remembered on a device
+  stays as chosen. Songs stay portrait by default.
 - 2026-11-30: Implemented in #1359: `songsPdf` (`app/lib/ui/pdf/song_pdf.dart`) draws
   the `SongBlock`s of `buildSongBlocks`; the block model, the column logic, the
   chord/lyrics pieces (`line_pieces.dart`) and the diagram data (`diagram_data.dart`)
