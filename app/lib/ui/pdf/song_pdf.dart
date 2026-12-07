@@ -352,6 +352,11 @@ class PdfGridMeasure {
     return w;
   }
 
+  /// The width of [text] in the regular or the [bold] font, in units of its
+  /// font size: the set list sizes its columns with it (#1648).
+  double textWidth(String text, {bool bold = false}) =>
+      _width(bold ? _bold : _regular, text);
+
   /// The [GridTextWidth] of a section printed in [style].
   GridTextWidth widthFor(SectionStyle style) =>
       (text, {chord = false}) => chord

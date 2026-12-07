@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:setding/data/marker_icons.dart';
 import 'package:setding/ui/pdf/page_setup.dart';
@@ -13,6 +15,7 @@ import 'package:setding/ui/pdf/song_pdf_export.dart';
 import 'package:setding/ui/sets/set_list.dart';
 import 'package:chordpro/chordpro.dart' as cp;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pdfrx/pdfrx.dart';
 
 import 'set_list_lines.dart';
 import 'test_app.dart';
@@ -246,11 +249,11 @@ void main() {
       expect(pdf.pages, greaterThan(1));
     });
 
-    testWidgets('is landscape A4 by default', (tester) async {
+    testWidgets('is portrait A4 by default (#1648)', (tester) async {
       final pdf = (await tester.runAsync(() async {
         return setListPdf(list(12), await PdfAssets.load());
       }))!;
-      expect(pageSizes(pdf.bytes), [(842, 595)]);
+      expect(pageSizes(pdf.bytes), [(595, 842)]);
     });
 
     testWidgets('uses the chosen paper size and orientation', (tester) async {
@@ -278,16 +281,57 @@ void main() {
       });
     });
 
-    testWidgets('fills two columns in landscape', (tester) async {
-      final pdf = (await tester.runAsync(() async {
-        return setListPdf(
-          list(20, sequence: 'V1, C, V2, C'),
-          await PdfAssets.load(),
+    const landscape = PdfPageSetup(orientation: PaperOrientation.landscape);
+
+    /// How many times [sequence] stands on one line of the first page of
+    /// [bytes]: a wrapped sequence is broken by a line end.
+    Future<int> unbroken(Uint8List bytes, String sequence) async {
+      final doc = await PdfDocument.openData(bytes);
+      final text = (await doc.pages.first.loadText())!.fullText;
+      await doc.dispose();
+      return sequence.allMatches(text).length;
+    }
+
+    testWidgets('prints every sequence on one line, also in landscape '
+        '(#1648)', (tester) async {
+      final cache = Directory.systemTemp.createTempSync('setding_pdfrx');
+      addTearDown(() => cache.deleteSync(recursive: true));
+      Pdfrx.cacheDirectoryPath = cache.path;
+      const sequence = 'I, V1, C, V2, PC, C x2, B, O';
+      Future<int> count(PdfPageSetup setup) async => (await tester.runAsync(
+        () async => unbroken(
+          (await setListPdf(
+            list(6, sequence: sequence),
+            await PdfAssets.load(),
+            setup: setup,
+          )).bytes,
+          sequence,
+        ),
+      ))!;
+      expect(await count(portrait), 6);
+      expect(await count(landscape), 6);
+      // The check sees a wrapped sequence: A5 is too narrow for these rows
+      // even at the smallest size.
+      expect(await count(const PdfPageSetup(paper: PaperSize.a5)), 0);
+    });
+
+    testWidgets('shrinks the font until no sequence wraps (#1648)', (
+      tester,
+    ) async {
+      final (short, long, wide) = (await tester.runAsync(() async {
+        final assets = await PdfAssets.load();
+        return (
+          await setListPdf(list(6, sequence: 'V1, C'), assets),
+          await setListPdf(list(6), assets),
+          await setListPdf(list(6), assets, setup: landscape),
         );
       }))!;
-      expect(pdf.columns, 2);
-      expect(pdf.pages, 1);
-      expect(pdf.fontSize, greaterThan(setListMinFontSize));
+      // Six songs fit at any size: only the width of the rows decides.
+      expect(short.fontSize, setListMaxFontSize);
+      expect(long.fontSize, lessThan(setListMaxFontSize));
+      expect(long.fontSize, greaterThanOrEqualTo(setListMinFontSize));
+      // The wider page has room for the same rows in larger type.
+      expect(wide.fontSize, greaterThan(long.fontSize));
     });
 
     testWidgets('prints the tempos in a column of their own (#1571)', (
@@ -305,18 +349,18 @@ void main() {
         );
       }))!;
       expect(tempos.pages, 1);
-      expect(tempos.columns, 2);
-      // The column takes room from the title and the sequence, so the rows
-      // wrap earlier and the type gets smaller; without a tempo there is
-      // no column.
+      // The column takes room from the title and the sequence, so the type
+      // gets smaller to keep them on one line; without a tempo there is no
+      // column.
       expect(tempos.fontSize, lessThan(plain.fontSize));
     });
 
-    testWidgets('continues a long landscape set in one column', (tester) async {
+    testWidgets('continues a long landscape set on further pages', (
+      tester,
+    ) async {
       final pdf = (await tester.runAsync(() async {
-        return setListPdf(list(80), await PdfAssets.load());
+        return setListPdf(list(80), await PdfAssets.load(), setup: landscape);
       }))!;
-      expect(pdf.columns, 1);
       expect(pdf.fontSize, setListMinFontSize);
       expect(pdf.pages, greaterThan(1));
       expect(pageSizes(pdf.bytes).toSet(), {(842, 595)});
@@ -463,10 +507,8 @@ void main() {
         expect(pdf.songPages[3], 3);
         expect(pdf.songPages[4], greaterThan(4));
         expect(pdf.pages, pdf.songPages[4]);
-        // The set list landscape, the songs portrait, one paper (§4).
-        final sizes = pageSizes(pdf.bytes);
-        expect(sizes.first, (842, 595));
-        expect(sizes.skip(1).toSet(), {(595, 842)});
+        // The set list and the songs portrait, one paper (§4).
+        expect(pageSizes(pdf.bytes).toSet(), {(595, 842)});
         expect(String.fromCharCodes(pdf.bytes), contains('/Outlines'));
       });
 

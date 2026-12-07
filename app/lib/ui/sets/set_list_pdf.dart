@@ -18,7 +18,6 @@ typedef SetListPdf = ({
   Uint8List bytes,
   double fontSize,
   int pages,
-  int columns,
 
   /// The page each attached song starts on, by its number in the set list.
   Map<int, int> songPages,
@@ -49,14 +48,17 @@ class SetListSongs {
 }
 
 /// Printable set list (ADR-0013): black on white on the page of [setup]
-/// (landscape A4 by default, ADR-0074 §4), one row per song with number,
+/// (portrait A4 by default, ADR-0074 §4), one row per song with number,
 /// title, key, tempo and sequence; the tempo column is left out when no song
-/// has a tempo. The font shrinks from [setListMaxFontSize] down
-/// to [setListMinFontSize] so that the set fits on one page. In landscape
-/// the songs fill two columns side by side; a set too long for two columns
-/// at the smallest size, and a long set in portrait, continue in one column
-/// on further pages. Every page has the setDING [footer], the first page the
-/// [qr] code bottom right (ADR-0074 §10).
+/// has a tempo. The songs stand below each other in one column in every
+/// orientation, so a row has the whole page width and its sequence reads on
+/// one line (#1648): the title column is as wide as the longest title, the
+/// sequence gets the rest. The font shrinks from [setListMaxFontSize] down
+/// to [setListMinFontSize] so that the set fits on one page and, where a
+/// size allows it, no title or sequence wraps; a set too long for one page
+/// at the smallest size continues on further pages. Every page has the
+/// setDING [footer], the first page the [qr] code bottom right
+/// (ADR-0074 §10).
 ///
 /// With [songs], the song sheets follow the set list in the same file
 /// (ADR-0074 §7), each on a new page in its own orientation, and every song
@@ -72,10 +74,12 @@ Future<SetListPdf> setListPdf(
 }) async {
   final page = setup ?? PdfKind.setList.defaultSetup;
   final attached = songs != null && songs.songs.isNotEmpty ? songs : null;
+  final measure = PdfGridMeasure(assets);
   // Room for the page references while fitting: wider than any real one.
   final fit = await _fit(
     list,
     assets,
+    measure,
     page,
     footer,
     qr,
@@ -116,11 +120,11 @@ Future<SetListPdf> setListPdf(
     doc,
     list,
     assets,
+    measure,
     fit.fontSize,
     page,
     footer,
     qr,
-    columns: fit.columns,
     pages: (pages: songPages, label: attached.pageLabel),
   );
   addSongPages(doc, printed, layouts, assets, songSetup, attached.texts);
@@ -128,7 +132,6 @@ Future<SetListPdf> setListPdf(
     bytes: await doc.save(),
     fontSize: fit.fontSize,
     pages: doc.document.pdfPageList.pages.length,
-    columns: fit.columns,
     songPages: songPages,
   );
 }
@@ -136,65 +139,127 @@ Future<SetListPdf> setListPdf(
 /// The page each song starts on, by its number, and how it is written.
 typedef _SongPages = ({Map<int, int> pages, String Function(int) label});
 
-/// The set list alone, at the largest size that fits one page.
+/// The set list alone: at the largest size at which it fits on one page
+/// without a wrapped title or sequence, else at the largest size at which
+/// it fits on one page, else at the smallest size on several pages.
 Future<SetListPdf> _fit(
   SetList list,
   PdfAssets assets,
+  PdfGridMeasure measure,
   PdfPageSetup page,
   PdfFooterTexts footer,
   SetListQr? qr,
   _SongPages? pages,
 ) async {
-  pw.Document build(double size, int columns) {
+  final built = <double, SetListPdf>{};
+  Future<SetListPdf> build(double size) async {
+    if (built[size] case final pdf?) return pdf;
     final doc = _document(list, assets);
     _addSetList(
       doc,
       list,
       assets,
+      measure,
       size,
       page,
       footer,
       qr,
-      columns: columns,
       pages: pages,
     );
-    return doc;
+    final bytes = await doc.save();
+    return built[size] = (
+      bytes: bytes,
+      fontSize: size,
+      pages: doc.document.pdfPageList.pages.length,
+      songPages: const <int, int>{},
+    );
   }
 
-  if (page.orientation == PaperOrientation.landscape) {
-    for (var size = setListMaxFontSize; size >= setListMinFontSize; size--) {
-      try {
-        final doc = build(size, 2);
-        final bytes = await doc.save();
-        if (doc.document.pdfPageList.pages.length == 1) {
-          return (
-            bytes: bytes,
-            fontSize: size,
-            pages: 1,
-            columns: 2,
-            songPages: const <int, int>{},
-          );
-        }
-      } on PdfException {
-        // The two columns are taller than the page: try a smaller size.
-      }
-    }
+  final sizes = [
+    for (var s = setListMaxFontSize; s >= setListMinFontSize; s--) s,
+  ];
+  for (final size in sizes) {
+    if (_columns(list, measure, size, page, pages).wraps) continue;
+    final pdf = await build(size);
+    if (pdf.pages == 1) return pdf;
   }
-  for (var size = setListMaxFontSize; ; size--) {
-    final doc = build(size, 1);
-    final bytes = await doc.save();
-    final count = doc.document.pdfPageList.pages.length;
-    if (count == 1 || size <= setListMinFontSize) {
-      return (
-        bytes: bytes,
-        fontSize: size,
-        pages: count,
-        columns: 1,
-        songPages: const <int, int>{},
-      );
-    }
+  for (final size in sizes) {
+    final pdf = await build(size);
+    if (pdf.pages == 1) return pdf;
   }
+  return build(setListMinFontSize);
 }
+
+/// Margins of a set list page; the footer sits in the lower one
+/// (ADR-0074 §10).
+const _margin = pw.EdgeInsets.fromLTRB(
+  15 * PdfPageFormat.mm,
+  15 * PdfPageFormat.mm,
+  15 * PdfPageFormat.mm,
+  8 * PdfPageFormat.mm,
+);
+
+/// The columns of the song rows at font size [size]: the width of the title
+/// column in points, the longest tempo in characters (0 without any tempo)
+/// and whether a title or a sequence wraps.
+///
+/// The title column is as wide as the longest title and the sequence gets
+/// the rest of the row. When both do not fit, the shorter of the two keeps
+/// its line and the other one wraps; the title never gets less than 5/9 of
+/// their room unless it is shorter.
+({double title, int tempoLength, bool wraps}) _columns(
+  SetList list,
+  PdfGridMeasure measure,
+  double size,
+  PdfPageSetup setup,
+  _SongPages? pages,
+) {
+  final songs = list.rows.whereType<SetListSong>();
+  double widest(Iterable<double> widths) =>
+      widths.fold(0, (a, b) => a > b ? a : b);
+  // The tempo column is as wide as the longest tempo; without any tempo
+  // there is none.
+  final tempoLength = widest([
+    for (final song in songs)
+      if (song.tempo case final tempo?) tempo.characters.length.toDouble(),
+  ]).toInt();
+  final room =
+      setup.format.width -
+      _margin.horizontal -
+      size * _numberWidth -
+      size * _keyWidth -
+      (tempoLength > 0 ? size * _tempoWidth(tempoLength) : 0) -
+      (pages != null ? size * _pageWidth : 0);
+  // A little wider than measured, so a rounding does not wrap a line; the
+  // title also has its padding to the key.
+  final title =
+      widest([
+            for (final song in songs)
+              measure.textWidth(song.title, bold: true) * size,
+          ]) *
+          1.02 +
+      size * _titleGap;
+  final sequence =
+      widest([
+        for (final song in songs)
+          if (song.sequence case final s?) measure.textWidth(s) * size,
+      ]) *
+      1.02;
+  final least = room - sequence > room * 5 / 9 ? room - sequence : room * 5 / 9;
+  return (
+    title: title < least ? title : least,
+    tempoLength: tempoLength,
+    wraps: title + sequence > room,
+  );
+}
+
+/// Widths of the fixed columns and the gap after the title, in units of the
+/// font size.
+const _numberWidth = 2.0;
+const _keyWidth = 3.0;
+const _pageWidth = 2.8;
+const _titleGap = 0.5;
+double _tempoWidth(int length) => 0.5 * length + 0.5;
 
 pw.Document _document(SetList list, PdfAssets assets) =>
     pw.Document(title: list.name, creator: 'setDING', theme: assets.theme);
@@ -206,11 +271,11 @@ void _addSetList(
   pw.Document doc,
   SetList list,
   PdfAssets assets,
+  PdfGridMeasure measure,
   double size,
   PdfPageSetup setup,
   PdfFooterTexts footer,
   SetListQr? qr, {
-  required int columns,
   _SongPages? pages,
 }) {
   final regular = pw.TextStyle(fontSize: size);
@@ -218,23 +283,20 @@ void _addSetList(
   final muted = pw.TextStyle(fontSize: size * 0.8, color: _muted);
   final small = pw.TextStyle(fontSize: size * 0.8);
   final cellPadding = pw.EdgeInsets.symmetric(vertical: size * 0.3);
-  // The tempo column is as wide as the longest tempo, and the same in every
-  // table of the list; without any tempo there is none.
-  final tempoLength = [
-    for (final row in list.rows)
-      if (row case SetListSong(:final tempo?)) tempo.characters.length,
-  ].fold(0, (a, b) => a > b ? a : b);
-  final tempos = tempoLength > 0;
+  // The same columns in every table of the list.
+  final columns = _columns(list, measure, size, setup, pages);
+  final tempos = columns.tempoLength > 0;
 
   pw.Widget songTable(List<SetListSong> songs) => pw.Table(
     columnWidths: {
       for (final (i, width) in <pw.TableColumnWidth>[
-        pw.FixedColumnWidth(size * 2),
-        const pw.FlexColumnWidth(5),
-        pw.FixedColumnWidth(size * 3),
-        if (tempos) pw.FixedColumnWidth(size * (0.5 * tempoLength + 0.5)),
-        const pw.FlexColumnWidth(4),
-        if (pages != null) pw.FixedColumnWidth(size * 2.8),
+        pw.FixedColumnWidth(size * _numberWidth),
+        pw.FixedColumnWidth(columns.title),
+        pw.FixedColumnWidth(size * _keyWidth),
+        if (tempos)
+          pw.FixedColumnWidth(size * _tempoWidth(columns.tempoLength)),
+        const pw.FlexColumnWidth(),
+        if (pages != null) pw.FixedColumnWidth(size * _pageWidth),
       ].indexed)
         i: width,
     },
@@ -255,7 +317,7 @@ void _addSetList(
               ),
             ),
             pw.Padding(
-              padding: cellPadding.copyWith(right: size * 0.5),
+              padding: cellPadding.copyWith(right: size * _titleGap),
               child: pw.Text(song.title, style: bold),
             ),
             pw.Padding(
@@ -326,36 +388,12 @@ void _addSetList(
     return body;
   }
 
-  // Two columns (landscape): the first half of the rows on the left, the
-  // rest on the right, on one page.
-  final half = (list.rows.length + 1) ~/ 2;
-  final body = columns == 1
-      ? rows(list.rows)
-      : [
-          pw.Row(
-            crossAxisAlignment: pw.CrossAxisAlignment.start,
-            children: [
-              pw.Expanded(
-                child: pw.Column(children: rows(list.rows.take(half))),
-              ),
-              pw.SizedBox(width: size * 1.5),
-              pw.Expanded(
-                child: pw.Column(children: rows(list.rows.skip(half))),
-              ),
-            ],
-          ),
-        ];
+  final body = rows(list.rows);
 
   doc.addPage(
     pw.MultiPage(
       pageFormat: setup.format,
-      // The footer sits in the lower margin (ADR-0074 §10).
-      margin: const pw.EdgeInsets.fromLTRB(
-        15 * PdfPageFormat.mm,
-        15 * PdfPageFormat.mm,
-        15 * PdfPageFormat.mm,
-        8 * PdfPageFormat.mm,
-      ),
+      margin: _margin,
       header: (context) => context.pageNumber > 1
           ? pw.Padding(
               padding: pw.EdgeInsets.only(bottom: size * 0.5),
