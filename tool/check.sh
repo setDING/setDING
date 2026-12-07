@@ -126,6 +126,8 @@ job_changelog() {
   python3 -m unittest -q test_release_tag
   # The release build make server-release waits for (#1432).
   python3 -m unittest -q test_release_run
+  # The App Store version gets the build of the final release (#1641).
+  python3 -m unittest -q test_appstore_version
   ./changelog.py check --version pubspec
 }
 

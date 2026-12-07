@@ -1,0 +1,105 @@
+# App Store version of a final release (ADR-0073, #1641,
+# docs/development/releases.md#app-store).
+#
+# A pre-release and its final release share the iOS version (Apple takes only
+# X.Y.Z), so App Store Connect offers the builds of both for the App Store
+# version; 0.27.0 went out with the build of 0.27.0-beta.1 that way. This
+# workflow takes the build number from the Release workflow run of the final
+# tag vX.Y.Z and attaches that build through the App Store Connect API, so
+# nobody picks a build by hand. It never submits for review: that stays the
+# owner's click in App Store Connect (git-workflow section 9).
+#
+# Started by hand only:
+#   gh workflow run appstore.yml -f version=X.Y.Z                 prepare
+#   gh workflow run appstore.yml -f version=X.Y.Z -f check_only=true
+name: App Store
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Final version X.Y.Z (the tag vX.Y.Z must be released)
+        required: true
+        type: string
+      check_only:
+        description: Only check which build the App Store version has
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: appstore
+  cancel-in-progress: false
+
+jobs:
+  appstore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      VERSION: ${{ inputs.version }}
+      ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The build number of a release is the run number of the Release
+      # workflow run of its tag (git-workflow section 10).
+      - name: Build number of the final release
+        id: build
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::$VERSION is not a final version X.Y.Z: a pre-release never goes to the App Store"
+            exit 1
+          fi
+          tag="v$VERSION"
+          commit="$(git ls-remote origin "refs/tags/$tag^{}" | cut -f1)"
+          [ -n "$commit" ] || commit="$(git ls-remote origin "refs/tags/$tag" | cut -f1)"
+          if [ -z "$commit" ]; then
+            echo "::error::The tag $tag does not exist"
+            exit 1
+          fi
+          run="$(gh run list --workflow release.yml --limit 100 \
+            --json databaseId,event,headBranch,headSha,status,conclusion |
+            tool/release/release_run.py "$tag" "$commit")"
+          read -r id status conclusion <<<"$run"
+          if [ "$status" != completed ] || [ "$conclusion" != success ]; then
+            echo "::error::The release build of $tag did not pass (${run:-no run found})"
+            exit 1
+          fi
+          number="$(gh run view "$id" --json number --jq .number)"
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+          echo "Release build of $tag: run $id, build number $number"
+
+      - name: App Store Connect API key
+        env:
+          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+        run: |
+          for name in ASC_KEY ASC_KEY_ID ASC_ISSUER_ID; do
+            if [ -z "${!name}" ]; then
+              echo "::error::An App Store Connect secret is missing ($name; docs/development/releases.md#ios-and-testflight)"
+              exit 1
+            fi
+          done
+          umask 077
+          printf '%s\n' "$ASC_KEY" > "$RUNNER_TEMP/asc-key.p8"
+          echo "ASC_KEY_PATH=$RUNNER_TEMP/asc-key.p8" >> "$GITHUB_ENV"
+
+      # bash: with pipefail, so a failing script fails the step behind tee.
+      - name: App Store version
+        shell: bash
+        run: |
+          command=prepare
+          [ "${{ inputs.check_only }}" = true ] && command=check
+          tool/release/appstore_version.py "$command" "$VERSION" "${{ steps.build.outputs.number }}" |
+            tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove the API key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/asc-key.p8"

@@ -80,6 +80,10 @@ differences:
 - 2026-12-05: A pre-release has "What's new" notes of its own, shown only by
   the apps of pre-releases (#1567, ADR-0041); before, it showed those of the
   last final release.
+- 2026-12-07: On iOS a pre-release and its final release share the version
+  `X.Y.Z` in App Store Connect; version 0.27.0 reached the App Store with the
+  pre-release build and its staging default. The App Store version now gets
+  its build from the final tag's release run by a workflow (#1641, ADR-0073).
 
 ## Open points
 
