@@ -249,11 +249,11 @@ void main() {
       expect(pdf.pages, greaterThan(1));
     });
 
-    testWidgets('is portrait A4 by default (#1648)', (tester) async {
+    testWidgets('is landscape A4 by default (#1650)', (tester) async {
       final pdf = (await tester.runAsync(() async {
         return setListPdf(list(12), await PdfAssets.load());
       }))!;
-      expect(pageSizes(pdf.bytes), [(595, 842)]);
+      expect(pageSizes(pdf.bytes), [(842, 595)]);
     });
 
     testWidgets('uses the chosen paper size and orientation', (tester) async {
@@ -321,8 +321,8 @@ void main() {
       final (short, long, wide) = (await tester.runAsync(() async {
         final assets = await PdfAssets.load();
         return (
-          await setListPdf(list(6, sequence: 'V1, C'), assets),
-          await setListPdf(list(6), assets),
+          await setListPdf(list(6, sequence: 'V1, C'), assets, setup: portrait),
+          await setListPdf(list(6), assets, setup: portrait),
           await setListPdf(list(6), assets, setup: landscape),
         );
       }))!;
@@ -340,11 +340,13 @@ void main() {
       final (plain, tempos) = (await tester.runAsync(() async {
         final assets = await PdfAssets.load();
         return (
-          await setListPdf(list(12), assets),
+          // In portrait, where the width of the rows decides the type size.
+          await setListPdf(list(12), assets, setup: portrait),
           // Not every song has a tempo.
           await setListPdf(
             list(12, tempo: (n) => n.isEven ? null : '${90 + n} BPM'),
             assets,
+            setup: portrait,
           ),
         );
       }))!;
@@ -507,8 +509,9 @@ void main() {
         expect(pdf.songPages[3], 3);
         expect(pdf.songPages[4], greaterThan(4));
         expect(pdf.pages, pdf.songPages[4]);
-        // The set list and the songs portrait, one paper (§4).
-        expect(pageSizes(pdf.bytes).toSet(), {(595, 842)});
+        // The set list landscape, the songs portrait, one paper (§4).
+        expect(pageSizes(pdf.bytes).first, (842, 595));
+        expect(pageSizes(pdf.bytes).skip(1).toSet(), {(595, 842)});
         expect(String.fromCharCodes(pdf.bytes), contains('/Outlines'));
       });
 

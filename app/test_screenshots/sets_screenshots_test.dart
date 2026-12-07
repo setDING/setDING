@@ -643,8 +643,8 @@ void main() {
     });
   }
 
-  // A page of the set list PDF: one column in portrait with key, tempo and
-  // sequence on one line per song (#1648), the setDING footer and the QR code to the set (ADR-0074 §4,
+  // A page of the set list PDF: one column in landscape (the default, #1650)
+  // with key, tempo and sequence on one line per song (#1648), the setDING footer and the QR code to the set (ADR-0074 §4,
   // §10; the tempo #1571).
   for (final lang in ['de', 'en']) {
     screenshotTest('set list pdf page $lang', (tester) async {
