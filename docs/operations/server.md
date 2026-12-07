@@ -367,6 +367,10 @@ the tunnel creates its own CNAME records.
   passed (git workflow section 10). The running version is in
   `/opt/setding/current/VERSION` and in `/api/setding/config` (`serverVersion`).
   Before switching, `install.sh` writes the backup `pre-update-<old version>`.
+  The package work (system packages, cloudflared) comes before that, and every
+  `apt-get` call waits up to five minutes for the dpkg lock: when another
+  `apt-get` runs on the host (unattended-upgrades), the install waits, and when a
+  package step fails, the running version is untouched (#1643).
 - **Rollback:** point `/opt/setding/current` back to the previous bundle
   (`sudo ln -sfn /opt/setding/setding-server-<old> /opt/setding/current`), restore
   the `pre-update-…` backup ([Restore](#restore)) if the new version has migrated the

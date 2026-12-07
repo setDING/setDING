@@ -45,14 +45,39 @@ fi
 restart=0
 
 # --- System packages and automatic security updates -------------------------
+# All package work comes first: when it fails, the running version is
+# untouched. Another apt-get (unattended-upgrades, apt-daily) may hold the
+# dpkg lock: wait for it instead of failing at once (#1643).
+apt() { apt-get -o DPkg::Lock::Timeout=300 "$@"; }
 step "System packages"
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -q
-apt-get install -y -q ca-certificates curl sqlite3 zip unzip unattended-upgrades >/dev/null
+apt update -q
+apt install -y -q ca-certificates curl sqlite3 zip unzip unattended-upgrades >/dev/null
 cat >/etc/apt/apt.conf.d/20auto-upgrades <<'EOF'
 APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";
 EOF
+
+# --- cloudflared (the tunnel itself is connected by the owner, see docs) ------
+step "cloudflared"
+if [ ! -f /etc/apt/sources.list.d/cloudflared.list ]; then
+  install -d -m 755 /usr/share/keyrings
+  curl -fsSL https://pkg.cloudflare.com/cloudflare-public-v2.gpg \
+    -o /usr/share/keyrings/cloudflare-public-v2.gpg
+  echo 'deb [signed-by=/usr/share/keyrings/cloudflare-public-v2.gpg] https://pkg.cloudflare.com/cloudflared any main' \
+    >/etc/apt/sources.list.d/cloudflared.list
+  apt update -q
+fi
+# Not covered by unattended-upgrades (Debian's security origin only): it is
+# updated here, and a running tunnel is restarted onto the new version (#1079).
+before="$(cloudflared --version 2>/dev/null || true)"
+apt install -y -q cloudflared >/dev/null
+after="$(cloudflared --version)"
+echo "$after"
+if [ -n "$before" ] && [ "$before" != "$after" ] && systemctl is-active --quiet cloudflared; then
+  systemctl restart cloudflared
+  echo "cloudflared restarted (was: $before)"
+fi
 
 # --- Time zone ----------------------------------------------------------------
 TIMEZONE="${TIMEZONE:-Europe/Zurich}"
@@ -168,27 +193,6 @@ systemctl daemon-reload
 systemctl enable setding.service >/dev/null
 if [ "$restart" -eq 1 ] || ! systemctl is-active --quiet setding.service; then
   systemctl restart setding.service
-fi
-
-# --- cloudflared (the tunnel itself is connected by the owner, see docs) ------
-step "cloudflared"
-if [ ! -f /etc/apt/sources.list.d/cloudflared.list ]; then
-  install -d -m 755 /usr/share/keyrings
-  curl -fsSL https://pkg.cloudflare.com/cloudflare-public-v2.gpg \
-    -o /usr/share/keyrings/cloudflare-public-v2.gpg
-  echo 'deb [signed-by=/usr/share/keyrings/cloudflare-public-v2.gpg] https://pkg.cloudflare.com/cloudflared any main' \
-    >/etc/apt/sources.list.d/cloudflared.list
-  apt-get update -q
-fi
-# Not covered by unattended-upgrades (Debian's security origin only): it is
-# updated here, and a running tunnel is restarted onto the new version (#1079).
-before="$(cloudflared --version 2>/dev/null || true)"
-apt-get install -y -q cloudflared >/dev/null
-after="$(cloudflared --version)"
-echo "$after"
-if [ -n "$before" ] && [ "$before" != "$after" ] && systemctl is-active --quiet cloudflared; then
-  systemctl restart cloudflared
-  echo "cloudflared restarted (was: $before)"
 fi
 
 # --- Old bundles -----------------------------------------------------------------
