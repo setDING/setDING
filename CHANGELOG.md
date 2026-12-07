@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.27.1] - 2026-12-07
+
+### Changed
+
+- External libraries are raised to their newest patch versions (PDF library `pdfrx` 3.4.2) ([#1640](https://github.com/setDING/setDING/issues/1640))
+
+### Fixed
+
+- **iOS, App Store:** version 0.27.0 in the App Store was the build of the pre-release 0.27.0-beta.1, whose default server is the test server `api.setding.dev`. A newly installed app therefore signed in and registered on the test server instead of `api.setding.app`. 0.27.1 is the final build with the right default server. If you installed 0.27.0 from the App Store and signed in with it, the app stays on the test server after the update: *Settings → Account & sync* shows the server. Remove the account from the device there and sign in on `api.setding.app`; an account created on the test server does not exist on `api.setding.app`. Android, Windows, macOS, Linux and the web client were not affected ([#1640](https://github.com/setDING/setDING/issues/1640))
+
 ## [0.27.0] - 2026-12-06
 
 Everything since 0.26.0, including what the pre-release 0.27.0-beta.1 tried. Several people can share one device and switch between their accounts, tags are easier to give and keep tidy, PDF songs fill more of the screen in live mode, and a new organization can be requested on an invite-only server.
@@ -887,6 +897,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.27.1]: https://github.com/setDING/setDING/compare/v0.27.0...v0.27.1
 [0.27.0]: https://github.com/setDING/setDING/compare/v0.26.0...v0.27.0
 [0.27.0-beta.1]: https://github.com/setDING/setDING/compare/v0.26.0...v0.27.0-beta.1
 [0.26.0]: https://github.com/setDING/setDING/compare/v0.25.1...v0.26.0

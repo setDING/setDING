@@ -1,4 +1,12 @@
 {
+  "0.27.1": {
+    "de": [
+      "iPhone und iPad: Die App aus dem App Store verbindet sich standardmässig mit dem setDING-Server und nicht mehr mit dem Testserver. Auf den anderen Geräten ändert sich nichts."
+    ],
+    "en": [
+      "iPhone and iPad: the app from the App Store connects to the setDING server by default and no longer to the test server. Nothing changes on other devices."
+    ]
+  },
   "0.27.0": {
     "de": [
       "Mehrere Personen teilen sich ein Gerät: Die Übersicht zeigt, wer angemeldet ist, und wechselt ohne Passwort zwischen den Konten des Geräts, auch offline.",
