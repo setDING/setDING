@@ -31,8 +31,17 @@ macOS runners (ADR-0072), without a Mac keychain kept by hand.
   the test server.
 - **Pre-releases and final releases** (ADR-0069) both go to TestFlight;
   pre-release builds point at the test server, as on Android. Submitting a
-  build to the **App Store** stays a manual owner step (outward-facing,
-  git-workflow section 9) and a later decision.
+  version to the **App Store** stays a manual owner step (outward-facing,
+  git-workflow section 9).
+- **The build of an App Store version is attached by a workflow, never picked
+  by hand** (#1641). A pre-release and its final release share the iOS version
+  (Apple takes only `X.Y.Z`), so App Store Connect offers the builds of both.
+  The workflow `appstore.yml` (started by hand with the final version) takes
+  the build number from the Release workflow run of the final tag, creates the
+  App Store version if needed and attaches that build through the App Store
+  Connect API (`tool/release/appstore_version.py`); it refuses a version with
+  a suffix and never submits for review. Its check mode reports the build a
+  version has and fails on any other than the final one.
 - **Automatic signing with the App Store Connect API key**: `xcodebuild
   -allowProvisioningUpdates` with `-authenticationKeyPath/-ID/-IssuerID`, and
   a **cloud-managed distribution certificate**. No `.p12`, no provisioning
@@ -104,6 +113,14 @@ macOS runners (ADR-0072), without a Mac keychain kept by hand.
   `xcode-27` (#1576, ADR-0072): the upload of build 65 brought the warning
   ITMS-90725, from April 2027 App Store Connect takes only builds with the
   iOS 27 SDK.
+- 2026-12-07: App Store version 0.27.0 was released with build 65, the build of
+  the pre-release `v0.27.0-beta.1` (test server as the default, and without
+  the commits merged before the final tag), picked by hand next to build 67
+  of the final release; 0.27.1 replaced it (#1640). Owner decision (#1641):
+  the build is attached by the workflow `appstore.yml` from the final tag's
+  release run instead. "TestFlight Internal Only" builds for pre-releases
+  were considered and dropped: all iOS testers are external. Not yet run
+  against App Store Connect when this was written.
 
 ## Open points
 

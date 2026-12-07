@@ -515,6 +515,35 @@ The first build of every version goes through Beta App Review (about a day),
 with the demo account on the test server; later builds of the same version
 do not. TestFlight builds expire after 90 days.
 
+### App Store
+
+A pre-release and its final release are both in App Store Connect as version
+`X.Y.Z`, so the build of an App Store version is **never picked by hand**
+(#1641: version 0.27.0 went out with the build of 0.27.0-beta.1, which talks
+to the test server). After the release build of the final tag passed:
+
+```bash
+gh workflow run appstore.yml -f version=X.Y.Z
+```
+
+The workflow [`appstore.yml`](../../.github/workflows/appstore.yml) takes the
+build number from the Release workflow run of the tag `vX.Y.Z`, creates the
+App Store version `X.Y.Z` if it does not exist, attaches that build and fills
+empty "What's New" texts (German, English) from `app/assets/whats_new.json`
+([`appstore_version.py`](../../tool/release/appstore_version.py)). It refuses
+a version with a suffix, a build that is still processing or expired, and a
+version whose build can no longer be changed. **It does not submit:** the owner
+checks the version in App Store Connect and submits it for review there.
+
+```bash
+gh workflow run appstore.yml -f version=X.Y.Z -f check_only=true
+```
+
+only reports the build the version has, and fails unless it is the one of the
+final release: run it before the version is released (for example while it
+waits for review). The build of a released version cannot be replaced; a wrong
+one is fixed with the next patch version.
+
 ### Setting up (once, owner)
 
 #1350: Apple Developer Program (team `LCZ5XZ7487`), the App ID `app.setding`
