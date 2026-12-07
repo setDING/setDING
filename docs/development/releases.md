@@ -103,6 +103,12 @@ same time never read a half-written worker. The builds also never write the comm
    ```bash
    make server-site VERSION=X.Y.Z
    ```
+6. For a final release, prepare the App Store version, so its build is never picked
+   by hand ([App Store](#app-store)); the owner then submits it for review:
+
+   ```bash
+   gh workflow run appstore.yml -f version=X.Y.Z
+   ```
 
 The tag must equal `v` + the version in `pubspec.yaml`, otherwise the workflow fails.
 Tags with a suffix (`v1.2.0-beta.1`) become pre-releases, which Obtainium skips by
