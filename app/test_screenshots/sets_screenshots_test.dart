@@ -643,8 +643,8 @@ void main() {
     });
   }
 
-  // A page of the set list PDF: two columns in landscape with key, tempo and
-  // sequence, the setDING footer and the QR code to the set (ADR-0074 §4,
+  // A page of the set list PDF: one column in portrait with key, tempo and
+  // sequence on one line per song (#1648), the setDING footer and the QR code to the set (ADR-0074 §4,
   // §10; the tempo #1571).
   for (final lang in ['de', 'en']) {
     screenshotTest('set list pdf page $lang', (tester) async {
@@ -737,7 +737,7 @@ void main() {
         );
         final doc = await PdfDocument.openData(pdf.bytes);
         final page = doc.pages.first;
-        const width = 1123;
+        const width = 900;
         final height = (width * page.height / page.width).round();
         final rendered = await page.render(
           fullWidth: width.toDouble(),

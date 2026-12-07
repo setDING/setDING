@@ -123,7 +123,7 @@ void main() {
       .selected
       .contains(value);
 
-  testWidgets('the set list is landscape A4 unless chosen otherwise', (
+  testWidgets('the set list is portrait A4 unless chosen otherwise', (
     tester,
   ) async {
     final bytes = <Uint8List>[];
@@ -134,12 +134,12 @@ void main() {
         expect(find.text('Page'), findsOneWidget);
         expect(selected(tester, 'pdf-paper', PaperSize.a4), isTrue);
         expect(
-          selected(tester, 'pdf-orientation', PaperOrientation.landscape),
+          selected(tester, 'pdf-orientation', PaperOrientation.portrait),
           isTrue,
         );
       },
     );
-    expect(pageSizes(bytes.single), [(842, 595)]);
+    expect(pageSizes(bytes.single), [(595, 842)]);
     await app.dispose(tester);
   });
 
@@ -209,8 +209,8 @@ void main() {
         );
       },
     );
-    // The set list in landscape, the song in portrait.
-    expect(pageSizes(bytes.single), [(842, 595), (595, 842)]);
+    // The set list and the song in portrait.
+    expect(pageSizes(bytes.single), [(595, 842), (595, 842)]);
     expect(app.prefs.getBool('pdfAttachSongs'), isTrue);
     expect(app.prefs.getString('pdfPageSetup.songs'), 'a4-portrait');
     await app.dispose(tester);
@@ -226,10 +226,7 @@ void main() {
     for (final bad in [null, '', 'a4', 'a3-portrait', 'a4-sideways', 'a-b-c']) {
       expect(PdfPageSetup.decode(bad), isNull, reason: bad);
     }
-    expect(
-      PdfKind.setList.defaultSetup.orientation,
-      PaperOrientation.landscape,
-    );
+    expect(PdfKind.setList.defaultSetup.orientation, PaperOrientation.portrait);
     expect(PdfKind.songs.defaultSetup.orientation, PaperOrientation.portrait);
   });
 }

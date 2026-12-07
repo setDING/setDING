@@ -21,8 +21,8 @@ enum PaperOrientation { portrait, landscape }
 
 /// What a PDF export makes; each kind remembers its own page setup.
 enum PdfKind {
-  /// The printable set list (ADR-0013): landscape by default.
-  setList(PdfPageSetup(orientation: PaperOrientation.landscape)),
+  /// The printable set list (ADR-0013): portrait by default (#1648).
+  setList(PdfPageSetup()),
 
   /// Song sheets (ADR-0074): portrait by default.
   songs(PdfPageSetup());

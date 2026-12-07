@@ -61,14 +61,19 @@ Constraints and forces:
 4. **Page setup for every PDF export** (owner decision, 2026-11-30): the *Export …*
    dialog lets people choose the **paper size** (A4, A5, Letter; **A4 by default**)
    and the **orientation** of every PDF it makes, also of the set list PDF of
-   ADR-0013. Defaults: the **set list in landscape**, **songs in portrait**. When
+   ADR-0013. Defaults: **portrait** for the set list and for songs (owner
+   decision, 2026-12-07, replacing "the set list in landscape"). When
    the songs are attached to the set list (§7), the set list and the songs each
    have their own orientation in the same file (one paper size). The last choice
    is remembered on the device per kind (set list, songs). Layouts follow the page:
    the set list fits its font to the page width and height, songs choose one or two
-   columns from the page. In landscape the set list fills **two columns** side by
-   side (owner decision, 2026-11-30); a set too long for two columns at the smallest
-   size, and a long set in portrait, continue in one column on further pages.
+   columns from the page. The set list always stands in **one column**, in portrait
+   and in landscape (owner decision, 2026-12-07, replacing the two columns in
+   landscape of 2026-11-30): a row has the whole page width, the title column is as
+   wide as the longest title and the sequence gets the rest. The font is the
+   largest at which the set fits on one page and no title or sequence wraps; when
+   no size keeps every row on one line, the largest that fits on one page; a set
+   too long for one page at the smallest size continues on further pages.
 5. **Layout:** black on white. A header with title, artist, key for
    the set, tempo, time and sequence; the body in one or two columns (two when the
    song then fits on one page, as in live mode's fit); the font size fitted like live
@@ -181,6 +186,15 @@ Constraints and forces:
   landscape, because one column leaves too little height (16 songs already fell to
   12 pt, 20 songs took two pages). Implemented in #1363 with paper size,
   orientation, footer and QR code of the set list PDF.
+- 2026-12-07: Owner decision (#1648): the set list is printed in **one column** in
+  every orientation and in **portrait by default** (§4). In two columns a row had
+  half the page width, so sequences wrapped onto two or three lines and the running
+  order was hard to read. Portrait gives one column the height that was missing in
+  landscape. The title column is sized to the longest title, the sequence gets the
+  rest, and the font also shrinks until no row wraps. A page setup remembered on a
+  device stays as chosen. A long set (from about 26 songs on A4 portrait with
+  tempos and the QR code) takes a second page; the owner accepts this rather than
+  a font below 12 pt, which is hard to read from a distance on stage.
 - 2026-11-30: Implemented in #1359: `songsPdf` (`app/lib/ui/pdf/song_pdf.dart`) draws
   the `SongBlock`s of `buildSongBlocks`; the block model, the column logic, the
   chord/lyrics pieces (`line_pieces.dart`) and the diagram data (`diagram_data.dart`)
