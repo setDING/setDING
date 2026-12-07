@@ -334,14 +334,23 @@ Agents may create **proposals** for all of these (an ADR, a draft PR), just not 
      (`/api/setding/config` → `serverVersion`). A pre-release goes to the test server
      only ([releases.md](releases.md#pre-releases), ADR-0069).
   5. **Update the website:** `make server-site VERSION=X.Y.Z` builds the website from
-     the tag and deploys it to its own server (ADR-0063 §8). Only after this step is
-     the release done.
-  6. Report the release (version, build number, server version) on the release PR.
+     the tag and deploys it to its own server (ADR-0063 §8).
+  6. **Prepare the App Store version** (final releases only, ADR-0073):
+     `gh workflow run appstore.yml -f version=X.Y.Z` attaches the iOS build of the
+     final tag to the App Store version `X.Y.Z`; its build is never picked by hand in
+     App Store Connect, where the builds of the pre-releases have the same version
+     ([releases.md](releases.md#app-store), #1641). The workflow does not submit: the
+     owner submits the version for review (section 9). Only after this step is the
+     release done.
+  7. Report the release (version, build number, server version, the build attached
+     to the App Store version) on the release PR.
 - The production server only runs released versions. `make server-install` deploys the
   working tree, stamped `X.Y.Z-dev+<commit>`, to the test server (`setding.dev`); on
   production only with `TARGET=prod FORCE=1` in an emergency.
-- iOS is not built yet. **Publishing to the stores requires human approval** (protected
-  CI environment). `make release` still builds the Linux package locally (in a
+- **Publishing to the stores requires human approval:** the release workflow uploads
+  to Google Play's internal track and to TestFlight, and `appstore.yml` prepares the
+  App Store version; promoting in the Play Console and submitting to App Review are
+  the owner's steps. `make release` still builds the Linux package locally (in a
   container; ADR-0019).
 - Hotfixes follow the normal flow (`fix/…` branch, `priority:high`), then a patch release.
 - **Patch release of the last final version while `main` is ahead** (unreleased
