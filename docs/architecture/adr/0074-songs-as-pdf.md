@@ -192,7 +192,9 @@ Constraints and forces:
   order was hard to read. Portrait gives one column the height that was missing in
   landscape. The title column is sized to the longest title, the sequence gets the
   rest, and the font also shrinks until no row wraps. A page setup remembered on a
-  device stays as chosen.
+  device stays as chosen. A long set (from about 26 songs on A4 portrait with
+  tempos and the QR code) takes a second page; the owner accepts this rather than
+  a font below 12 pt, which is hard to read from a distance on stage.
 - 2026-11-30: Implemented in #1359: `songsPdf` (`app/lib/ui/pdf/song_pdf.dart`) draws
   the `SongBlock`s of `buildSongBlocks`; the block model, the column logic, the
   chord/lyrics pieces (`line_pieces.dart`) and the diagram data (`diagram_data.dart`)
