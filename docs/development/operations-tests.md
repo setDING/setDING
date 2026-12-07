@@ -71,6 +71,10 @@ only on the server, so a mistake in them would otherwise show up there first.
   `SERVER_SITE`), that `server-install` needs `FORCE=1` for production, that remote
   commands run as root or with `sudo -n`, and that the old `SERVER`/`SITE_SERVER`
   are refused; the deploy scripts and `ssh` are stubs.
+- **Server install** (`tool/test_server_install.py`, job `tools`, #1643): reads
+  `tool/server/install.sh`, which cannot run without root: every `apt-get` call
+  goes through the helper that waits for the dpkg lock, and all package work
+  comes before the bundle is switched and the service restarted.
 - **Website server** (`site_server_test.dart`): runs Caddy with the real
   Caddyfile (only the port and site directory replaced) and checks the
   `www` redirect, the 404 page, compression and the cache headers.
@@ -95,5 +99,5 @@ GitHub shows for the release's `.tar.gz` archives).
 ## Not tested
 
 `install.sh`, `deploy.sh` and the release scripts need root, SSH to a server or
-Docker; they are only linted. The restore on a Debian container was tested by
+Docker; they are only linted (`install.sh` also has the structure test above). The restore on a Debian container was tested by
 hand (see the server guide).

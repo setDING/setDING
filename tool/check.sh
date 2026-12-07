@@ -66,6 +66,8 @@ job_tools() {
   python3 -m unittest -q test_renovate_config
   # Which server the make server-* targets work on (#1055).
   python3 -m unittest -q test_server_targets
+  # install.sh waits for the dpkg lock and installs packages first (#1643).
+  python3 -m unittest -q test_server_install
   # The systemd check of check-ops.sh ignores other units' problems (#1254).
   python3 -m unittest -q test_systemd_verify_filter
   # The runner of make release-gate: strands, failures, order (#1312).
