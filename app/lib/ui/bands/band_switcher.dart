@@ -66,12 +66,19 @@ class BandSwitcher extends ConsumerWidget {
                           ? Icons.groups
                           : Icons.groups_outlined),
               ),
-              title: Text(bandLabel(l10n, b)),
-              subtitle: b.isLocal ? Text(l10n.bandLocalHint) : null,
-              trailing: _BandTrailing(
-                role: b.isLocal ? null : bandRoleLabel(l10n, b),
-                chosen: b.id == current.id,
+              // A long name takes at most two lines; the role is the
+              // second line, so it never squeezes the name (#1664).
+              title: Text(
+                bandLabel(l10n, b),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
+              subtitle: Text(
+                b.isLocal ? l10n.bandLocalHint : bandRoleLabel(l10n, b),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              trailing: _ChosenCheck(chosen: b.id == current.id),
             ),
           ),
         ],
@@ -139,35 +146,17 @@ class _OrganizationHeader extends StatelessWidget {
   }
 }
 
-/// The user's role in a band, compact at the end of its row, and the check
-/// of the chosen band (#864).
-class _BandTrailing extends StatelessWidget {
-  const _BandTrailing({required this.role, required this.chosen});
+/// The check of the chosen band at the end of its row (#864).
+class _ChosenCheck extends StatelessWidget {
+  const _ChosenCheck({required this.chosen});
 
-  final String? role;
   final bool chosen;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (role != null)
-          Text(
-            role!,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        const SizedBox(width: 8),
-        SizedBox(
-          width: 24,
-          child: chosen
-              ? Icon(Icons.check, color: theme.colorScheme.primary)
-              : null,
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => SizedBox(
+    width: 24,
+    child: chosen
+        ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary)
+        : null,
+  );
 }

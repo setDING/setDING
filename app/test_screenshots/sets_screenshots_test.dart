@@ -572,7 +572,16 @@ void main() {
           admin: bob,
           organizationId: 'o2',
         )
-        ..addMember('b3', ann, BandRole.member);
+        ..addMember('b3', ann, BandRole.member)
+        // A long name takes two lines next to the role below it (#1664).
+        ..addBand(
+          'b4',
+          de
+              ? 'Lobpreis-Team Abendgottesdienst Sonntag'
+              : 'Evening Service Worship Team Sunday',
+          admin: bob,
+          organizationId: 'o1',
+        );
       await tester.pumpWidget(
         RepaintBoundary(key: UniqueKey(), child: app.build()),
       );

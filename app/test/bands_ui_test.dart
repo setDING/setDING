@@ -216,12 +216,41 @@ void main() {
       findsOneWidget,
     );
     expect(find.byIcon(Icons.check), findsOneWidget);
-    // The role is a compact label of the row, not a second line.
-    expect(
-      find.descendant(of: rock, matching: find.text('Leader')),
-      findsOneWidget,
-    );
+    // The role is the second line of the row (#1664).
+    expect(tile.subtitle, isA<Text>());
+    expect((tile.subtitle! as Text).data, 'Leader');
     expect(find.byType(PopupMenuDivider), findsNWidgets(3));
+    await app.dispose(tester);
+  });
+
+  testWidgets('a long band name keeps its width in the band switcher (#1664)', (
+    tester,
+  ) async {
+    const long = 'N3S (Niu 3rd Sandei) Lobpreis-Team Abendgottesdienst';
+    final app = await start(
+      tester,
+      user: _ann,
+      server: (app) {
+        app.backend.addOrganization('o1', 'Church', admin: _ann);
+        app.backend.addBand('b1', 'Rock', admin: _ann, organizationId: 'o1');
+        app.backend.addBand('b2', long, admin: _bob, organizationId: 'o1');
+      },
+    );
+    await switchTo(tester, 'Rock');
+    await tester.tap(find.byKey(const Key('band-switcher')).first);
+    await tester.pumpAndSettle();
+
+    // The name used to share its row with the role and wrapped letter by
+    // letter; now it spans the row and takes at most two lines.
+    final name = find.text(long).last;
+    final row = tester.getSize(
+      find.ancestor(of: name, matching: find.byType(ListTile)),
+    );
+    expect(tester.getSize(name).width, greaterThan(row.width * 0.6));
+    final text = tester.widget<Text>(name);
+    expect(text.maxLines, 2);
+    expect(text.overflow, TextOverflow.ellipsis);
+    expect(find.text('Organization admin'), findsOneWidget);
     await app.dispose(tester);
   });
 
