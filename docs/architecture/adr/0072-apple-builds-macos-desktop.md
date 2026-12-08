@@ -104,8 +104,8 @@ runners cost nothing.
   same image, so the nightly build checks what a release builds
   ([guide](../../development/apple-builds.md#runner-image)).
 - 2026-12-08: The open point "Notarisation (needs the Developer Program)" is
-  taken up by ADR-0080 (proposed, #1652): Developer ID signing and
-  notarisation of the macOS release. Until it is accepted and implemented,
+  taken up by ADR-0080 (accepted, #1652): Developer ID signing and
+  notarisation of the macOS release. Until it is implemented,
   the release stays signed ad hoc as decided here.
 
 ## Open points

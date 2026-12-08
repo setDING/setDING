@@ -1,6 +1,6 @@
 # ADR-0080: The macOS release is signed with Developer ID and notarised
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-08
 
 ## Context
@@ -109,6 +109,7 @@ Constraints:
 - 2026-12-08: Proposed (#1652), after the owner joined the Apple Developer
   Program and the iOS app reached the App Store; takes up the open point
   "Notarisation" of ADR-0072.
+- 2026-12-08: Accepted by the owner. Not implemented yet.
 
 ## Open points
 
