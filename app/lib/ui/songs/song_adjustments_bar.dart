@@ -32,6 +32,7 @@ class SongAdjustmentsBar extends StatelessWidget {
     this.beatEnabled = false,
     this.playClick = false,
     this.subdivisionSetting = Subdivision.off,
+    this.accentSetting = true,
     required this.onChanged,
   });
 
@@ -65,6 +66,9 @@ class SongAdjustmentsBar extends StatelessWidget {
   final bool beatEnabled;
   final bool playClick;
   final Subdivision subdivisionSetting;
+
+  /// The accent on the 1 of the settings, offered per song (#1666).
+  final bool accentSetting;
   final Future<void> Function(SongOverlay Function(SongOverlay)) onChanged;
 
   @override
@@ -167,6 +171,13 @@ class SongAdjustmentsBar extends StatelessWidget {
               (o) => o.copyWith(clickSubdivision: Value(subdivision)),
             ),
           ),
+        if (playClick || overlay.clickAccent != null)
+          ClickAccentPicker(
+            accent: overlay.clickAccent,
+            setting: accentSetting,
+            onChanged: (accent) =>
+                onChanged((o) => o.copyWith(clickAccent: Value(accent))),
+          ),
         ActionChip(
           avatar: const Icon(Icons.sticky_note_2_outlined, size: 18),
           label: Text(l10n.notes),
@@ -201,6 +212,7 @@ class SongAdjustmentsBar extends StatelessWidget {
                 diagrams: const Value(null),
                 clickGrouping: const Value(null),
                 clickSubdivision: const Value(null),
+                clickAccent: const Value(null),
               ),
             ),
           ),
@@ -271,5 +283,6 @@ extension SongOverlayAdjustments on SongOverlay {
       stackedChoruses != null ||
       diagrams != null ||
       clickGrouping != null ||
-      clickSubdivision != null;
+      clickSubdivision != null ||
+      clickAccent != null;
 }

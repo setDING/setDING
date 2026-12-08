@@ -65,6 +65,7 @@ void main() {
         clickGrouping: const Value('3+2+2'),
         chordView: const Value(ChordView.numerals),
         clickSubdivision: const Value(Subdivision.sixteenths),
+        clickAccent: const Value(false),
         stackedChoruses: const Value(true),
         // Chosen against the setting of the device (#1493).
         verseChords: const Value(VerseChords.all),
@@ -175,6 +176,7 @@ void main() {
     expect(overlay.liveView, score.id, reason: 'mapped to the copy');
     expect(overlay.clickGrouping, '3+2+2');
     expect(overlay.clickSubdivision, Subdivision.sixteenths);
+    expect(overlay.clickAccent, isFalse);
     expect(overlay.chordView, ChordView.numerals);
     expect(overlay.stackedChoruses, isTrue);
     expect(overlay.verseChords, VerseChords.all);

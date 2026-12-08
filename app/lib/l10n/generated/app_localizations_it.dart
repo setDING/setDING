@@ -1547,6 +1547,21 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsClickAccent => 'Accento sull\'1';
 
   @override
+  String get settingsClickAccentHint =>
+      'Accentua il primo battito di ogni battuta. Ogni brano può averne uno proprio nei suoi adattamenti personali.';
+
+  @override
+  String get clickAccentOn => 'Attivo';
+
+  @override
+  String get clickAccentOff => 'Disattivo';
+
+  @override
+  String clickAccentAsInSettings(String value) {
+    return 'Come nelle impostazioni ($value)';
+  }
+
+  @override
   String get settingsClickSound => 'Suono';
 
   @override

@@ -1547,6 +1547,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsClickAccent => 'Betonung auf der 1';
 
   @override
+  String get settingsClickAccentHint =>
+      'Betont den ersten Schlag jedes Takts. Jeder Song kann in den persönlichen Anpassungen eine eigene Betonung haben.';
+
+  @override
+  String get clickAccentOn => 'Ein';
+
+  @override
+  String get clickAccentOff => 'Aus';
+
+  @override
+  String clickAccentAsInSettings(String value) {
+    return 'Wie in den Einstellungen ($value)';
+  }
+
+  @override
   String get settingsClickSound => 'Klang';
 
   @override

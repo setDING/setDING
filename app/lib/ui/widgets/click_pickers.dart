@@ -156,6 +156,72 @@ class ClickSubdivisionPicker extends StatelessWidget {
   }
 }
 
+/// Chooses the accent on the 1 of the click for a song (a personal
+/// adjustment, #1666): a chip in the song's personal panel, an icon button
+/// in the tempo row of live mode ([compact]). [accent] is the song's choice
+/// (null = the setting [setting]).
+class ClickAccentPicker extends StatelessWidget {
+  const ClickAccentPicker({
+    super.key,
+    required this.accent,
+    required this.setting,
+    required this.onChanged,
+    this.compact = false,
+  });
+
+  final bool? accent;
+  final bool setting;
+  final ValueChanged<bool?> onChanged;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    String label(bool on) => on ? l10n.clickAccentOn : l10n.clickAccentOff;
+    final current = label(accent ?? setting);
+    return MenuAnchor(
+      reservedPadding: menuReservedPadding(context),
+      builder: (context, controller, _) {
+        void toggle() =>
+            controller.isOpen ? controller.close() : controller.open();
+        if (compact) {
+          // "Off" alone does not say what is off.
+          return Tooltip(
+            message: l10n.settingsClickAccent,
+            child: TextButton.icon(
+              key: const Key('click-accent-button'),
+              icon: const Icon(Icons.looks_one_outlined),
+              label: Text(current),
+              onPressed: toggle,
+            ),
+          );
+        }
+        return ActionChip(
+          key: const Key('click-accent-button'),
+          avatar: const Icon(Icons.looks_one_outlined, size: 18),
+          label: Text('${l10n.settingsClickAccent}: $current'),
+          onPressed: toggle,
+        );
+      },
+      menuChildren: [
+        _item(
+          'click-accent-settings',
+          l10n.clickAccentAsInSettings(label(setting)),
+          accent == null,
+          () => onChanged(null),
+        ),
+        for (final on in [true, false])
+          _item(
+            'click-accent-$on',
+            label(on),
+            accent == on,
+            () => onChanged(on),
+          ),
+      ],
+    );
+  }
+}
+
 Widget _item(
   String key,
   String label,

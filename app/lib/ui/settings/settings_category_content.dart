@@ -768,6 +768,7 @@ Widget _beatSection(
         title: l10n.settingsClickAccent,
         value: s.clickAccent,
         onChanged: (v) => notifier.update((s) => s.copyWith(clickAccent: v)),
+        hint: l10n.settingsClickAccentHint,
       ),
       SettingsChoice(
         icon: Icons.more_horiz,

@@ -454,6 +454,7 @@ class _SongScreenState extends ConsumerState<SongScreen> {
                     beatEnabled: settings.beatEnabled,
                     playClick: settings.playClick,
                     subdivisionSetting: settings.clickSubdivision,
+                    accentSetting: settings.clickAccent,
                     onChanged: _updateOverlay,
                   ),
                   // The keyboard programs per profile (ADR-0039, ADR-0042).

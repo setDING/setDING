@@ -1218,9 +1218,23 @@ void main() {
       expect(overlay!.clickGrouping, '2+3+2');
       expect(overlay.clickSubdivision, Subdivision.triplets);
 
+      // The accent on the 1 (#1666).
+      expect(find.text('Accent on the 1: On'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('click-accent-button')));
+      await tester.pumpAndSettle();
+      expect(find.text('As in the settings (On)'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('click-accent-false')));
+      await tester.pumpAndSettle();
+      expect(find.text('Accent on the 1: Off'), findsOneWidget);
+      expect(
+        (await tester.runAsync(() => app.songs.getOverlay(id)))!.clickAccent,
+        isFalse,
+      );
+
       await tester.tap(find.text('Reset personal adjustments'));
       await tester.pumpAndSettle();
       expect(find.text('Grouping: No groups'), findsOneWidget);
+      expect(find.text('Accent on the 1: On'), findsOneWidget);
       expect(badge(tester, 'open-personal-adjustments'), isFalse);
       await app.dispose(tester);
     });
@@ -1241,6 +1255,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('click-grouping-button')), findsNothing);
       expect(find.byKey(const Key('click-subdivision-button')), findsNothing);
+      expect(find.byKey(const Key('click-accent-button')), findsNothing);
       await app.dispose(tester);
     });
 

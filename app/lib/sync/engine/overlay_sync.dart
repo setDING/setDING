@@ -51,6 +51,8 @@ class OverlaySync {
     if (o.stackedChoruses == false) 'stacked_choruses_chosen': true,
     'click_grouping': o.clickGrouping,
     'click_subdivision': o.clickSubdivision?.name,
+    // Null follows the personal setting (#1666).
+    'click_accent': o.clickAccent,
     // Null follows the setting of the device and the song (#1501).
     'diagrams': o.diagrams,
     // Null cuts off the white margin of PDFs, the default (#1578).
@@ -169,6 +171,10 @@ class OverlaySync {
                 clickSubdivision: Value(
                   Subdivision.values.asNameMap()[d['click_subdivision']],
                 ),
+                clickAccent: Value(switch (d['click_accent']) {
+                  final bool on => on,
+                  _ => null,
+                }),
                 revision: Value(o.revision),
               ),
             );

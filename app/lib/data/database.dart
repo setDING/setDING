@@ -58,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
   String outboxUser = '';
 
   @override
-  int get schemaVersion => 53;
+  int get schemaVersion => 54;
 
   /// Creates the full-text index of the songs and its triggers (again) and
   /// fills it. Needed after a migration that rebuilds the `songs` table
@@ -182,6 +182,7 @@ class AppDatabase extends _$AppDatabase {
               personalOverlays.midiPrograms,
               personalOverlays.clickGrouping,
               personalOverlays.clickSubdivision,
+              personalOverlays.clickAccent,
             ],
             // The Nashville flag becomes the chord view (ADR-0055).
             columnTransformer: {
@@ -463,9 +464,13 @@ class AppDatabase extends _$AppDatabase {
           TableMigration(
             personalOverlays,
             // The rebuilt table has the choice of the chord diagrams
-            // (#1501, schema 48) and of the PDF margin (#1578, schema 51)
-            // already.
-            newColumns: [personalOverlays.diagrams, personalOverlays.cropPdf],
+            // (#1501, schema 48), of the PDF margin (#1578, schema 51) and
+            // of the accent on the 1 (#1666, schema 54) already.
+            newColumns: [
+              personalOverlays.diagrams,
+              personalOverlays.cropPdf,
+              personalOverlays.clickAccent,
+            ],
             columnTransformer: {
               personalOverlays.verseChords: const CustomExpression<String>(
                 "CASE WHEN verse_chords IN ('first', 'stacked') "
@@ -518,6 +523,11 @@ class AppDatabase extends _$AppDatabase {
           "INSERT INTO substitute_bands (user_id, band_id) "
           "SELECT '', id FROM bands WHERE substitute = 1 AND deleted = 0",
         );
+      }
+      if (from < 54 && from >= 47) {
+        // Accent on the 1 of the click per song (#1666); before schema 47
+        // the rebuilt overlay table adds the column.
+        await m.addColumn(personalOverlays, personalOverlays.clickAccent);
       }
     },
     beforeOpen: (details) async {

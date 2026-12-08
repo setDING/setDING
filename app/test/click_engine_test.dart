@@ -226,17 +226,52 @@ void main() {
       );
       final start = out.plays.single.at;
       out.time = start + const Duration(milliseconds: 500);
-      await m.changeBar(meter: sevenEight, subdivision: Subdivision.off);
+      await m.changeBar(
+        meter: sevenEight,
+        subdivision: Subdivision.off,
+        accent: true,
+      );
       expect(out.plays, hasLength(1), reason: 'nothing changed');
       final grouped = sevenEight.withGrouping('3+2+2');
-      await m.changeBar(meter: grouped, subdivision: Subdivision.sixteenths);
+      await m.changeBar(
+        meter: grouped,
+        subdivision: Subdivision.sixteenths,
+        accent: true,
+      );
       expect(out.plays, hasLength(2));
       expect(out.plays.last.at, start + m.timeline!.barLength(210));
       expect(m.timeline!.meter.groups, [3, 2, 2]);
       expect(m.tempo.value, 210);
       // Another number of beats would change the bar length: ignored.
-      await m.changeBar(meter: fourFour, subdivision: Subdivision.off);
+      await m.changeBar(
+        meter: fourFour,
+        subdivision: Subdivision.off,
+        accent: true,
+      );
       expect(out.plays, hasLength(2));
+      await m.stop();
+    });
+
+    test('switching the accent on the 1 off renders the next bar without '
+        'it, from the bar line on (#1666)', () async {
+      final out = FakeClickOutput();
+      final m = Metronome(output: out);
+      await m.start(
+        meter: fourFour,
+        bpm: 120,
+        config: const ClickConfig(enabled: true),
+      );
+      final start = out.plays.single.at;
+      expect(out.loaded.single, renderClickBar(fourFour, 120));
+      out.time = start + const Duration(milliseconds: 500);
+      await m.changeBar(
+        meter: fourFour,
+        subdivision: Subdivision.off,
+        accent: false,
+      );
+      expect(out.plays, hasLength(2));
+      expect(out.plays.last.at, start + m.timeline!.barLength(120));
+      expect(out.loaded.last, renderClickBar(fourFour, 120, accent: false));
       await m.stop();
     });
 

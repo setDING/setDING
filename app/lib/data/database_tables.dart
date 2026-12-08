@@ -525,6 +525,10 @@ class PersonalOverlays extends Table {
   /// personal setting.
   TextColumn get clickSubdivision => textEnum<Subdivision>().nullable()();
 
+  /// Accent on the 1 of the click for this song (#1666, schema 54); null =
+  /// the personal setting.
+  BoolColumn get clickAccent => boolean().nullable()();
+
   /// Server revision; 0 = not on the server (schema 9, ADR-0020).
   IntColumn get revision => integer().withDefault(const Constant(0))();
 

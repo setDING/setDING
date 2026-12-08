@@ -1546,6 +1546,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsClickAccent => 'Acento no 1';
 
   @override
+  String get settingsClickAccentHint =>
+      'Acentua o primeiro tempo de cada compasso. Cada música pode ter o seu nos seus ajustes pessoais.';
+
+  @override
+  String get clickAccentOn => 'Ligado';
+
+  @override
+  String get clickAccentOff => 'Desligado';
+
+  @override
+  String clickAccentAsInSettings(String value) {
+    return 'Como nas definições ($value)';
+  }
+
+  @override
   String get settingsClickSound => 'Som';
 
   @override

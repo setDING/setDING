@@ -1863,6 +1863,7 @@ void main() {
             stackedChoruses: const Value(true),
             clickGrouping: const Value('3+2+2'),
             clickSubdivision: const Value(Subdivision.triplets),
+            clickAccent: const Value(false),
             chordView: const Value(ChordView.numerals),
             diagrams: const Value(false),
             cropPdf: const Value(false),
@@ -1879,6 +1880,7 @@ void main() {
         expect(remote.data['stacked_choruses'], isTrue);
         expect(remote.data['click_grouping'], '3+2+2');
         expect(remote.data['click_subdivision'], 'triplets');
+        expect(remote.data['click_accent'], isFalse);
         expect(remote.data['diagrams'], isFalse);
         expect(remote.data['crop_pdf'], isFalse);
         // The chord view, and the Nashville flag for older app versions.
@@ -1981,6 +1983,7 @@ void main() {
             'stacked_choruses': true,
             'click_grouping': '7',
             'click_subdivision': 'sixteenths',
+            'click_accent': true,
             'chord_view': 'numerals',
             'nashville': true,
             'diagrams': true,
@@ -1996,6 +1999,7 @@ void main() {
       expect(o.stackedChoruses, isTrue);
       expect(o.clickGrouping, '7');
       expect(o.clickSubdivision, Subdivision.sixteenths);
+      expect(o.clickAccent, isTrue);
       expect(o.diagrams, isTrue);
       expect(o.cropPdf, isFalse);
       expect(

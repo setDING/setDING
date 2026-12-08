@@ -1547,6 +1547,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsClickAccent => 'Acento en el 1';
 
   @override
+  String get settingsClickAccentHint =>
+      'Acentúa el primer tiempo de cada compás. Cada canción puede tener el suyo en sus ajustes personales.';
+
+  @override
+  String get clickAccentOn => 'Activado';
+
+  @override
+  String get clickAccentOff => 'Desactivado';
+
+  @override
+  String clickAccentAsInSettings(String value) {
+    return 'Como en los ajustes ($value)';
+  }
+
+  @override
   String get settingsClickSound => 'Sonido';
 
   @override
