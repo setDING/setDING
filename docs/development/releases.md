@@ -542,7 +542,8 @@ bundle, so every release must contain the zip under this name. An app that may
 not write to its bundle links to the release page instead.
 
 To try it before a release, start a test build
-(`gh workflow run release.yml --ref <branch>`) and download the `macos` artifact,
+(`gh workflow run release.yml --ref <branch>`; `-f macos_only=true` skips the
+other platforms and the SBOM check) and download the `macos` artifact,
 or the nightly build of `ios.yml` ([apple-builds.md](apple-builds.md)).
 
 ## iOS and TestFlight
