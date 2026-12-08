@@ -399,14 +399,23 @@ jobs:
             ${{ needs.version.outputs.name }}-windows-x64-setup.exe.cdx.json
           if-no-files-found: error
 
-  # The macOS desktop app (ADR-0072): universal (arm64, x86_64), signed ad hoc,
-  # not notarised (Gatekeeper asks once, docs: website start/install). The zip
-  # holds setDING.app; ditto keeps the frameworks' symbolic links.
+  # The macOS desktop app (ADR-0072): universal (arm64, x86_64). With the App
+  # Store Connect secrets it is signed with the team's Developer ID
+  # certificate under the hardened runtime, notarised and stapled (ADR-0080):
+  # archived signed ad hoc, then exported and signed by Xcode's automatic
+  # signing with a cloud-managed certificate, like iOS, so no certificate is
+  # kept in the secrets. Without the secrets (a fork) it is signed ad hoc as
+  # before, and Gatekeeper asks once. The zip holds setDING.app; ditto keeps
+  # the frameworks' symbolic links.
   macos:
     if: ${{ !inputs.ios_only }}
     needs: version
     runs-on: xcode-27
     timeout-minutes: 60
+    env:
+      ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -418,23 +427,141 @@ jobs:
           flutter-version: ${{ needs.version.outputs.flutter }}
           cache: true
 
-      - name: Build
+      # Developer ID with all four secrets, ad hoc with none; some but not
+      # all is a broken setup and fails. The key file is removed at the end
+      # of the job.
+      - name: Signing mode
+        id: signing
+        env:
+          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+        run: |
+          missing=0
+          for name in ASC_KEY ASC_KEY_ID ASC_ISSUER_ID APPLE_TEAM_ID; do
+            if [ -z "${!name}" ]; then missing=$((missing + 1)); fi
+          done
+          if [ "$missing" = 4 ]; then
+            echo "::notice::No App Store Connect secrets: the macOS app is signed ad hoc and not notarised (ADR-0080)"
+            echo "mode=adhoc" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$missing" != 0 ]; then
+            echo "::error::Some App Store Connect secrets are missing (docs/development/releases.md#macos)"
+            exit 1
+          fi
+          umask 077
+          dir="$HOME/.appstoreconnect/private_keys"
+          mkdir -p "$dir"
+          printf '%s\n' "$ASC_KEY" > "$dir/AuthKey_$ASC_KEY_ID.p8"
+          echo "ASC_KEY_PATH=$dir/AuthKey_$ASC_KEY_ID.p8" >> "$GITHUB_ENV"
+          echo "mode=developer-id" >> "$GITHUB_OUTPUT"
+
+      - name: Build (ad hoc)
+        if: steps.signing.outputs.mode == 'adhoc'
         working-directory: app
         run: |
           flutter config --no-analytics >/dev/null
           flutter build macos --release --build-number "$GITHUB_RUN_NUMBER" ${{ needs.version.outputs.defines }} --dart-define=SETDING_SUPPORT_LINK=true \
             --extra-gen-snapshot-options=--print-instructions-sizes-to="$PWD/build/instruction-sizes.json"
+          echo "MAC_APP=$PWD/build/macos/Build/Products/Release/setDING.app" >> "$GITHUB_ENV"
+
+      # Flutter writes the build number and the dart defines into the Xcode
+      # configuration; Xcode's build phase compiles the Dart code.
+      - name: Configure
+        if: steps.signing.outputs.mode == 'developer-id'
+        working-directory: app
+        run: |
+          flutter config --no-analytics >/dev/null
+          flutter build macos --release --config-only --build-number "$GITHUB_RUN_NUMBER" ${{ needs.version.outputs.defines }} --dart-define=SETDING_SUPPORT_LINK=true \
+            --extra-gen-snapshot-options=--print-instructions-sizes-to="$PWD/build/instruction-sizes.json"
+          xcodebuild -version
+
+      # Signed ad hoc with the hardened runtime, which notarisation requires
+      # and the export keeps. The setting is given here and not in the
+      # project, so the ad-hoc builds stay as they are.
+      - name: Archive
+        if: steps.signing.outputs.mode == 'developer-id'
+        working-directory: app/macos
+        run: |
+          xcodebuild archive -quiet \
+            -workspace Runner.xcworkspace -scheme Runner -configuration Release \
+            -destination 'generic/platform=macOS' \
+            -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
+            ENABLE_HARDENED_RUNTIME=YES
+
+      - name: Export (signed with Developer ID)
+        if: steps.signing.outputs.mode == 'developer-id'
+        run: |
+          plutil -replace teamID -string "$APPLE_TEAM_ID" app/macos/ExportOptions.plist
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
+            -exportOptionsPlist app/macos/ExportOptions.plist \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          echo "MAC_APP=$RUNNER_TEMP/export/setDING.app" >> "$GITHUB_ENV"
 
       - name: Check signature
         run: |
-          app=app/build/macos/Build/Products/Release/setDING.app
-          codesign --verify --deep --strict --verbose=2 "$app"
-          lipo -info "$app/Contents/MacOS/setDING" | grep -q 'x86_64 arm64'
+          codesign --verify --deep --strict --verbose=2 "$MAC_APP"
+          lipo -info "$MAC_APP/Contents/MacOS/setDING" | grep -q 'x86_64 arm64'
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$MAC_APP/Contents/Info.plist")" = app.setding
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$MAC_APP/Contents/Info.plist")" = "$GITHUB_RUN_NUMBER"
+
+      # The team's Developer ID, the hardened runtime and a secure timestamp
+      # on the app and on every framework and library in it.
+      - name: Check Developer ID signature
+        if: steps.signing.outputs.mode == 'developer-id'
+        run: |
+          check() {
+            info="$(codesign -dvv "$1" 2>&1)"
+            for want in '^Authority=Developer ID Application: ' "^TeamIdentifier=$APPLE_TEAM_ID\$" '^CodeDirectory .*flags=0x[0-9a-f]*\(.*runtime' '^Timestamp='; do
+              if ! grep -Eq "$want" <<<"$info"; then
+                echo "::error::$1: the signature lacks $want"
+                grep -Ev '^TeamIdentifier=' <<<"$info"
+                exit 1
+              fi
+            done
+          }
+          check "$MAC_APP"
+          while IFS= read -r -d '' item; do
+            check "$item"
+          done < <(find "$MAC_APP/Contents/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -print0)
+
+      # Apple's notary service scans a zip of the app; the ticket is stapled
+      # to the bundle, so the first start needs no network. The notary log
+      # names the reason when the app is not accepted.
+      - name: Notarise and staple
+        if: steps.signing.outputs.mode == 'developer-id'
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent "$MAC_APP" "$RUNNER_TEMP/notarise.zip"
+          xcrun notarytool submit "$RUNNER_TEMP/notarise.zip" \
+            --key "$ASC_KEY_PATH" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID" \
+            --wait --timeout 30m --output-format json > "$RUNNER_TEMP/notary.json" || true
+          status="$(plutil -extract status raw -o - "$RUNNER_TEMP/notary.json" 2>/dev/null || true)"
+          id="$(plutil -extract id raw -o - "$RUNNER_TEMP/notary.json" 2>/dev/null || true)"
+          echo "Notarisation: ${status:-no answer}"
+          if [ "$status" != Accepted ]; then
+            if [ -n "$id" ]; then
+              xcrun notarytool log "$id" \
+                --key "$ASC_KEY_PATH" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID" || true
+            fi
+            echo "::error::Apple's notary service did not accept the macOS app"
+            exit 1
+          fi
+          xcrun stapler staple "$MAC_APP"
+          xcrun stapler validate "$MAC_APP"
+          spctl --assess --type execute --verbose=2 "$MAC_APP"
+          codesign --verify --deep --strict "$MAC_APP"
+
+      - name: Remove the API key
+        if: always()
+        run: rm -rf "$HOME/.appstoreconnect"
 
       - name: Package
         run: |
-          ditto -c -k --sequesterRsrc --keepParent \
-            app/build/macos/Build/Products/Release/setDING.app \
+          ditto -c -k --sequesterRsrc --keepParent "$MAC_APP" \
             "${{ needs.version.outputs.name }}-macos.zip"
 
       # SBOM (ADR-0037): the compiled Dart packages, the bundled assets, the
