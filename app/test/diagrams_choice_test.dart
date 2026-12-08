@@ -56,6 +56,9 @@ void main() {
     await tester.fling(find.byType(PageView), const Offset(-600, 0), 2000);
     await tester.pumpAndSettle();
     expect(find.textContaining('No chords here'), findsOneWidget);
+    // The turn closed the controls (#1660).
+    await tester.tapAt(tester.getCenter(find.byType(PageView)));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('live-more')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('live-diagrams')), findsNothing);
