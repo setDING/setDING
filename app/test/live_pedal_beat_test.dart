@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:setding/ui/live/live_screen.dart';
 
 import 'test_app.dart';
@@ -68,6 +69,29 @@ void main() {
     );
     expect(find.text('2 / 2'), findsOneWidget);
     expect(out.plays, hasLength(1));
+    await app.dispose(tester);
+  });
+
+  testWidgets('starting the beat keeps the controls open, a turn closes '
+      'them (#1660)', (tester) async {
+    final app = await open(tester);
+    await tester.pumpAndSettle();
+    final screen = tester.getRect(find.byType(LiveScreen));
+    await tester.tapAt(screen.center);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('live-top-bar')), findsOneWidget);
+
+    await hold(tester, LogicalKeyboardKey.pageDown, const Duration(seconds: 1));
+    expect(app.clickOutput.plays, hasLength(1));
+    expect(find.byKey(const Key('live-top-bar')), findsOneWidget);
+
+    await hold(
+      tester,
+      LogicalKeyboardKey.pageDown,
+      const Duration(milliseconds: 100),
+    );
+    expect(find.text('2 / 2'), findsOneWidget);
+    expect(find.byKey(const Key('live-top-bar')), findsNothing);
     await app.dispose(tester);
   });
 

@@ -207,6 +207,31 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
   final _view = GlobalKey();
   bool _controls = false;
 
+  /// A turn closes the controls (#1660): whoever turns is playing again,
+  /// and the bars at the top and the bottom cover the page.
+  void _closeControls() {
+    if (_controls) setState(() => _controls = false);
+  }
+
+  /// Turns forward: by tap, swipe, page turner or keyboard (ADR-0007).
+  void _next() {
+    _closeControls();
+    _stage.next();
+  }
+
+  /// Turns back, like [_next].
+  void _previous() {
+    _closeControls();
+    _stage.previous();
+  }
+
+  /// Jumps to item [target] (set overview, set list of the wide song map,
+  /// progress bar).
+  void _jumpTo(int target) {
+    _closeControls();
+    _stage.jumpTo(target);
+  }
+
   /// Builds the neighbours of the page on stage in idle time (issue #296).
   late final LivePreparation _preparation = LivePreparation(
     length: widget.items.length,
@@ -580,8 +605,8 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     current: () => _index,
     canBeat: _beat.canBeat,
     toggleBeat: _beat.toggle,
-    next: _stage.next,
-    previous: _stage.previous,
+    next: _next,
+    previous: _previous,
     escape: () {
       if (_annotations.active) {
         _annotations.active = false;
@@ -613,9 +638,9 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
   void _onStageTap(double x) {
     final width = _stageWidth > 0 ? _stageWidth : _width;
     if (x < width * 0.3) {
-      _stage.previous();
+      _previous();
     } else if (x > width * 0.7) {
-      _stage.next();
+      _next();
     } else {
       setState(() => _controls = !_controls);
     }
@@ -628,7 +653,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
       items: _items,
       current: _index,
     );
-    if (target != null) _stage.jumpTo(target);
+    if (target != null) _jumpTo(target);
   }
 
   /// The keyboard program of the current song (#607); [context] is below
@@ -811,7 +836,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                   markers: [for (final item in items) item.song == null],
                   progress: _stage.progress,
                   labelOf: (i) => _nextLabel(i, l10n),
-                  onJump: _stage.jumpTo,
+                  onJump: _jumpTo,
                   child: LayoutBuilder(
                     builder: (context, outer) {
                       // Phones (ADR-0026): every turn is a song.
@@ -863,8 +888,8 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                         key: _pageAreaKey,
                         child: LiveTurnArea(
                           onTap: _onTap,
-                          onNext: _stage.next,
-                          onPrevious: _stage.previous,
+                          onNext: _next,
+                          onPrevious: _previous,
                           onWidth: (width) => _width = width,
                           // A song laid out anew (e.g. larger text) may
                           // scroll further or no longer scroll at all.
@@ -948,7 +973,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                               page: page,
                               items: items,
                               current: _index,
-                              onSelect: _stage.jumpTo,
+                              onSelect: _jumpTo,
                               onStageTap: _onStageTap,
                               compact: compact,
                               compactMap: compactMap,

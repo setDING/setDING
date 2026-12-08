@@ -84,6 +84,12 @@ song, all tablets follow automatically. We evaluated whether this is needed.
     screen opens it again in one tap.
   - **End of the set:** a forward turn at the last page of the last item says *End of the set* (*End of the song* for
     a single song) with **Exit**, instead of doing nothing; a message that goes away by itself, nothing covers the page.
+- **The controls close on a turn (#1660):** the control bar and the bar at the top stay open until the next tap in
+  the middle, or until a turn: a tap on the left or right third, a swipe, a page turner or keyboard key, a jump to
+  another item (set overview, set list of the wide song map). Whoever turns is playing again, and the bars cover
+  the page and block jumping on the progress bar. What does not turn leaves them open: a long press of a forward key
+  that starts or stops the beat, and the menus and dialogs opened from the bar, whose keys stay theirs. No timer
+  closes them: a bar that disappears while someone is still choosing would be a surprise on stage.
 - **Page turn modes:** full page, half page (top half already shows the next page), optional auto-scroll based on tempo/duration.
 - **Layout – fit to screen (default, configurable in the settings):** the whole song fits on the screen without scrolling.
   Sections are kept whole and arranged automatically in reading order into 1–4 columns; the arrangement with the largest
@@ -234,6 +240,8 @@ between devices – neither over the local network nor via the backend.
   title), shown with the control bar, whose ✕ goes; a back of the system leaves only when repeated within 3 s,
   every way out asks while the lyrics are projected, *Resume* after leaving a set continues at the same item, page
   and playing time, and a turn past the end of the set says so with *Exit*.
+- 2026-12-08: Owner request (#1660): every turn (tap zone, swipe, page turner or key, jump to another item) closes
+  the control bar and the bar at the top; a long press that starts the beat does not. No timer closes them.
 
 ## Open points
 

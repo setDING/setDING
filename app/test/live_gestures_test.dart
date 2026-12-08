@@ -409,6 +409,10 @@ void main() {
       tester.getTopRight(find.byType(PageView)) + const Offset(-20, 200),
     );
     await tester.pumpAndSettle();
+    // The turn closed the controls (#1660).
+    expect(toggle, findsNothing);
+    await tester.tapAt(tester.getCenter(find.byType(PageView)));
+    await tester.pumpAndSettle();
     final button = tester.widget<SegmentedButton<ChordView>>(toggle);
     expect(button.onSelectionChanged, isNull);
     await app.dispose(tester);
