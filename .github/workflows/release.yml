@@ -531,22 +531,27 @@ jobs:
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$MAC_APP/Contents/Info.plist")" = app.setding
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$MAC_APP/Contents/Info.plist")" = "$GITHUB_RUN_NUMBER"
 
-      # The team's Developer ID, the hardened runtime and a secure timestamp
-      # on the app and on every framework and library in it.
+      # The team's Developer ID and a secure timestamp on the app and on
+      # every framework and library in it, the hardened runtime on the app:
+      # it applies to the process, so the notary service asks it of
+      # executables only, and the frameworks of the build hooks are signed
+      # without it.
       - name: Check Developer ID signature
         if: steps.signing.outputs.mode == 'developer-id'
         run: |
           check() {
-            info="$(codesign -dvv "$1" 2>&1)"
-            for want in '^Authority=Developer ID Application: ' "^TeamIdentifier=$APPLE_TEAM_ID\$" '^CodeDirectory .*flags=0x[0-9a-f]*\(.*runtime' '^Timestamp='; do
+            item="$1"
+            shift
+            info="$(codesign -dvv "$item" 2>&1)"
+            for want in '^Authority=Developer ID Application: ' "^TeamIdentifier=$APPLE_TEAM_ID\$" '^Timestamp=' "$@"; do
               if ! grep -Eq "$want" <<<"$info"; then
-                echo "::error::$1: the signature lacks $want"
+                echo "::error::$item: the signature lacks $want"
                 grep -Ev '^TeamIdentifier=' <<<"$info"
                 exit 1
               fi
             done
           }
-          check "$MAC_APP"
+          check "$MAC_APP" '^CodeDirectory .*flags=0x[0-9a-f]*\(.*runtime'
           while IFS= read -r -d '' item; do
             check "$item"
           done < <(find "$MAC_APP/Contents/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -print0)

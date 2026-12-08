@@ -33,9 +33,10 @@ Constraints:
 1. **Distribution stays outside the Mac App Store**, as the zip of the GitHub
    Release. The App Sandbox stays off; nothing changes in what the app may do.
 2. **The `macos` job of `release.yml` signs the app with a *Developer ID
-   Application* certificate** of the owner's team, with the **hardened
-   runtime** and a secure timestamp, for the app, its frameworks and the
-   libraries of the build hooks alike. The release build is compiled ahead of
+   Application* certificate** of the owner's team and a secure timestamp, for
+   the app, its frameworks and the libraries of the build hooks alike, and
+   with the **hardened runtime** for the app (it applies to the process, so
+   the notary service asks it of executables only). The release build is compiled ahead of
    time, so the release entitlements need no exception of the hardened runtime
    (no JIT, no unsigned memory, no disabled library validation).
 3. **The job notarises the app** (`xcrun notarytool submit --wait`, with the

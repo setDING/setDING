@@ -481,8 +481,9 @@ command line, not in the project, so the ad-hoc builds stay as they are), then
 Application** certificate (`app/macos/ExportOptions.plist`, method
 `developer-id`). The certificate and its key come from the secrets as a
 `.p12` and live in a keychain of their own for the length of the job. The job
-checks the team's signature, the hardened runtime and the timestamp on the app
-and every framework, sends a zip to Apple's notary service (`notarytool
+checks the team's signature and the timestamp on the app and every framework
+and the hardened runtime on the app (it applies to the process; the
+frameworks of the build hooks are signed without it), sends a zip to Apple's notary service (`notarytool
 submit --wait` with the App Store Connect API key; the notary log is printed
 when the app is not accepted), **staples** the ticket to the bundle and asks
 Gatekeeper (`spctl --assess`). Only then are the published zip, its SBOM and
