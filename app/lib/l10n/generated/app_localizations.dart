@@ -2710,6 +2710,30 @@ abstract class AppLocalizations {
   /// **'Betonung auf der 1'**
   String get settingsClickAccent;
 
+  /// No description provided for @settingsClickAccentHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Betont den ersten Schlag jedes Takts. Jeder Song kann in den persönlichen Anpassungen eine eigene Betonung haben.'**
+  String get settingsClickAccentHint;
+
+  /// No description provided for @clickAccentOn.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein'**
+  String get clickAccentOn;
+
+  /// No description provided for @clickAccentOff.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus'**
+  String get clickAccentOff;
+
+  /// No description provided for @clickAccentAsInSettings.
+  ///
+  /// In de, this message translates to:
+  /// **'Wie in den Einstellungen ({value})'**
+  String clickAccentAsInSettings(String value);
+
   /// No description provided for @settingsClickSound.
   ///
   /// In de, this message translates to:

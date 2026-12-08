@@ -468,6 +468,7 @@ class BackupService {
     'midiPrograms': ?o.midiPrograms?.toJson(),
     'clickGrouping': ?o.clickGrouping,
     'clickSubdivision': ?o.clickSubdivision?.name,
+    'clickAccent': ?o.clickAccent,
     'diagrams': ?o.diagrams,
     'cropPdf': ?o.cropPdf,
   };

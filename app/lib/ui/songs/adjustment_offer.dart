@@ -48,7 +48,9 @@ String musicalAdjustmentNames(AppLocalizations l10n, SongOverlay overlay) => [
   if (overlay.capoFret != null) l10n.adjustmentKindCapo,
   if (!(overlay.midiPrograms?.isEmpty ?? overlay.midi == null))
     l10n.adjustmentKindMidi,
-  if (overlay.clickGrouping != null || overlay.clickSubdivision != null)
+  if (overlay.clickGrouping != null ||
+      overlay.clickSubdivision != null ||
+      overlay.clickAccent != null)
     l10n.adjustmentKindClick,
 ].join(', ');
 

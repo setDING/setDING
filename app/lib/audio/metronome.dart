@@ -39,13 +39,18 @@ class ClickConfig {
   final bool accent;
   final Subdivision subdivision;
 
-  /// The same with [subdivision] instead (a song's personal choice, #698).
-  ClickConfig withSubdivision(Subdivision subdivision) => ClickConfig(
+  /// The same with the given values instead: a song's personal
+  /// subdivisions (#698) and accent on the 1 (#1666), a new volume.
+  ClickConfig copyWith({
+    double? volume,
+    bool? accent,
+    Subdivision? subdivision,
+  }) => ClickConfig(
     enabled: enabled,
-    volume: volume,
+    volume: volume ?? this.volume,
     sound: sound,
-    accent: accent,
-    subdivision: subdivision,
+    accent: accent ?? this.accent,
+    subdivision: subdivision ?? this.subdivision,
     latency: latency,
   );
 
@@ -214,21 +219,26 @@ class Metronome {
     }
   }
 
-  /// Changes the grouping ([meter], with the same beats per bar) or the
-  /// subdivisions of a running beat (a personal choice of the song, #698):
-  /// the display at once, the click from the next bar line on, like a
-  /// tempo change.
+  /// Changes the grouping ([meter], with the same beats per bar), the
+  /// subdivisions or the accent on the 1 of a running beat (a personal
+  /// choice of the song, #698, #1666): the display at once, the click from
+  /// the next bar line on, like a tempo change.
   Future<void> changeBar({
     required Meter meter,
     required Subdivision subdivision,
+    required bool accent,
   }) async {
     final timeline = _timeline;
     if (timeline == null || meter.beatsPerBar != timeline.meter.beatsPerBar) {
       return;
     }
-    if (meter == timeline.meter && subdivision == _config.subdivision) return;
+    if (meter == timeline.meter &&
+        subdivision == _config.subdivision &&
+        accent == _config.accent) {
+      return;
+    }
     timeline.meter = meter;
-    _config = _config.withSubdivision(subdivision);
+    _config = _config.copyWith(subdivision: subdivision, accent: accent);
     await setTempo(timeline.bpm);
   }
 
@@ -248,14 +258,7 @@ class Metronome {
 
   /// Changes the volume of a running click.
   void setVolume(double volume) {
-    _config = ClickConfig(
-      enabled: _config.enabled,
-      volume: volume,
-      sound: _config.sound,
-      accent: _config.accent,
-      subdivision: _config.subdivision,
-      latency: _config.latency,
-    );
+    _config = _config.copyWith(volume: volume);
     final handle = _handle;
     if (_audio && handle != null) _output!.setVolume(handle, volume);
   }

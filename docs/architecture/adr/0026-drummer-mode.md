@@ -113,6 +113,9 @@ with the idle-time preparation of the next song (#296).
   and is the default (the old `true` reads as *eighths*, in 6/8 as before the
   triplets of the felt pulse); the overlay overrides it per song. A 4/4 with eighths,
   or with triplets for a shuffle, is a preference, not another meter.
+- **Accent on the 1** (#1666): *as in the settings* / *on* / *off* per song; the
+  global personal setting `clickAccent` is the default. Like the subdivisions, a
+  personal preference, not a property of the song.
 - The **meter** (`{time}`) stays in the song: it defines what the BPM refers to, and a
   wrong meter is fixed by the library.
 - **Precedence:** personal overlay, then the song (`{x_time_grouping}`), then the
@@ -216,6 +219,7 @@ with the idle-time preparation of the next song (#296).
 - 2026-11-23: Owner request (#968): in the panel beside the song map on wide screens the beat also takes a third of the height and the set two thirds (was half and half), like on phones (#961, #965). The panel keeps its width (36 % of the screen, 300–480 px).
 - 2026-11-23: Owner request (#969): a device setting *Space starts the beat* (`spaceStartsBeat`, off by default, in *Screen & live mode* → *Controls*, offered while the beat is on). When on, Space starts and stops the beat like Enter and no longer turns forward or counts as a page-turn key; the other forward keys and the long press are unchanged. Off by default because page turners send Space for turning.
 - 2026-11-23: Owner request (#974): screens between phones and the wide song map (shortest side from 600 px, width below 900 px, e.g. tablets in portrait) showed only the song map with the dots beside the title, without the large beat and the set. They now get the drum panel of the phones (beat a third, set or song map two thirds, the switch). Owner choice for the pedal there: it scrolls the song map and turns to the next song at its end, as on tablets before; beside the set it turns from song to song. Phones keep turning songs only. Key, font and Nashville stay in the control bar while the song map is shown on these screens. This replaces "Tablets in portrait keep the song map" of #421.
+- 2026-12-08: Accent on the 1 per song (#1666, owner request after drummer feedback): a nullable personal overlay field like the subdivisions; local column `personal_overlays.click_accent` (schema 54), `click_accent` in the server overlay's `data` (no server migration), part of the backup archive and of the musical adjustments copied between language versions (ADR-0053). `Metronome.changeBar` also swaps the accent of a running beat at the next bar line; `ClickConfig.withSubdivision` became `copyWith`. Live mode: an accent button in the tempo row (with the click on, or while set); song screen: a chip in the personal panel; it counts as an adjustment (dot, reset). The settings tile says that each song can have its own accent.
 
 ## Open points
 

@@ -743,6 +743,10 @@ SongOverlay _overlayFrom(
   clickSubdivision: Value(
     Subdivision.values.asNameMap()[o['clickSubdivision']],
   ),
+  clickAccent: Value(switch (o['clickAccent']) {
+    final bool on => on,
+    _ => null,
+  }),
 );
 
 /// The attachment [a] of [song] in [contents] as it is reported when it

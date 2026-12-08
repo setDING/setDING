@@ -135,9 +135,16 @@ void downgradeToSchema46(Database raw) {
   raw.execute('DROP TABLE overlays_new');
 }
 
+/// Turns a current database back into schema 53: overlays without the
+/// accent on the 1 of the click (#1666).
+void downgradeToSchema53(Database raw) {
+  raw.execute('ALTER TABLE personal_overlays DROP COLUMN click_accent');
+}
+
 /// Turns a current database back into schema 52: substitute bands per
 /// device, not per account (ADR-0078, #1604).
 void downgradeToSchema52(Database raw) {
+  downgradeToSchema53(raw);
   raw.execute('DROP TABLE substitute_bands');
 }
 
@@ -1936,6 +1943,32 @@ void main() {
     await songs.saveOverlay(overlay.copyWith(cropPdf: const Value(false)));
     overlay = await songs.getOverlay(song);
     expect(overlay.cropPdf, isFalse);
+    await upgraded.close();
+  });
+
+  test('upgrades a schema 53 database: overlays get the accent on the 1 '
+      'of the click, not chosen (#1666)', () async {
+    final current = AppDatabase(NativeDatabase(file));
+    final storage = FileAttachmentStorage(dir);
+    final repo = SongRepository(current, storage);
+    final song = await repo.createSong(source: '{title: Old}');
+    await repo.saveOverlay(
+      (await repo.getOverlay(song)).copyWith(transpose: 2),
+    );
+    await current.close();
+
+    final raw = sqlite3.open(file.path);
+    downgradeToSchema53(raw);
+    raw.execute('PRAGMA user_version = 53');
+    raw.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    final songs = SongRepository(upgraded, storage);
+    var overlay = await songs.getOverlay(song);
+    expect((overlay.transpose, overlay.clickAccent), (2, null));
+    await songs.saveOverlay(overlay.copyWith(clickAccent: const Value(false)));
+    overlay = await songs.getOverlay(song);
+    expect(overlay.clickAccent, isFalse);
     await upgraded.close();
   });
 

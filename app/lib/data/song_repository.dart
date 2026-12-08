@@ -931,7 +931,8 @@ class SongRepository {
       overlay.capoFret != null ||
       !(overlay.midiPrograms?.isEmpty ?? overlay.midi == null) ||
       overlay.clickGrouping != null ||
-      overlay.clickSubdivision != null;
+      overlay.clickSubdivision != null ||
+      overlay.clickAccent != null;
 
   /// The other language versions of [songId] whose personal adjustments
   /// are musical (ADR-0053), with them, by title.
@@ -961,6 +962,7 @@ class SongRepository {
         midiPrograms: Value(source.midiPrograms),
         clickGrouping: Value(source.clickGrouping),
         clickSubdivision: Value(source.clickSubdivision),
+        clickAccent: Value(source.clickAccent),
       ),
     );
     return before;

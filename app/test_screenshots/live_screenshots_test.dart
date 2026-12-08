@@ -224,8 +224,9 @@ void main() {
     });
   }
 
-  // The grouping and subdivisions of the click per song (#698): in the tempo
-  // row of the control bar, with the grouping menu open.
+  // The grouping, subdivisions (#698) and accent on the 1 (#1666) of the
+  // click per song: in the tempo row of the control bar, with the menu of
+  // the accent open.
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('click per song $lang', (tester) async {
       useTabletSize(tester);
@@ -241,8 +242,10 @@ void main() {
         final id = await app.songs.createSong(source: _oddMeter);
         await app.songs.updateOverlay(
           id,
-          (o) =>
-              o.copyWith(clickSubdivision: const Value(Subdivision.sixteenths)),
+          (o) => o.copyWith(
+            clickSubdivision: const Value(Subdivision.sixteenths),
+            clickAccent: const Value(false),
+          ),
         );
         final next = await app.songs.createSong(source: _drumsNext);
         return [
@@ -259,7 +262,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tapAt(tester.getCenter(find.byType(LiveScreen)));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('click-grouping-button')));
+      await tester.tap(find.byKey(const Key('click-accent-button')));
       await shot(tester, '${lang}_25_live_click');
       await app.dispose(tester);
     });

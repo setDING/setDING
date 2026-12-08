@@ -766,6 +766,17 @@
   "countInTwoBars": "2 Takte",
   "settingsClickVolume": "Lautstärke",
   "settingsClickAccent": "Betonung auf der 1",
+  "settingsClickAccentHint": "Betont den ersten Schlag jedes Takts. Jeder Song kann in den persönlichen Anpassungen eine eigene Betonung haben.",
+  "clickAccentOn": "Ein",
+  "clickAccentOff": "Aus",
+  "clickAccentAsInSettings": "Wie in den Einstellungen ({value})",
+  "@clickAccentAsInSettings": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "settingsClickSound": "Klang",
   "clickSoundClick": "Klick",
   "clickSoundWoodblock": "Woodblock",

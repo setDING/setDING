@@ -125,6 +125,14 @@ class LiveBeat extends ChangeNotifier {
   Subdivision? subdivisionChoiceOf(int index) =>
       _overlayOf(index)?.clickSubdivision;
 
+  /// The personal accent on the 1 of the song; null = the setting (#1666).
+  bool? accentChoiceOf(int index) => _overlayOf(index)?.clickAccent;
+
+  /// The accent on the 1 of the click: the song's personal choice, else
+  /// the setting (#1666).
+  bool accentOf(int index) =>
+      _overlayOf(index)?.clickAccent ?? settings.clickAccent;
+
   /// The song's meter with the personal grouping (#698).
   Meter meterOf(int index) =>
       _song(index)?.meter.withGrouping(_overlayOf(index)?.clickGrouping) ??
@@ -136,7 +144,8 @@ class LiveBeat extends ChangeNotifier {
       _overlayOf(index)?.clickSubdivision ?? settings.clickSubdivision;
 
   /// The personal adjustments of a song changed: a running beat of it takes
-  /// the new grouping and subdivisions at the next bar line (#698).
+  /// the new grouping, subdivisions (#698) and accent on the 1 (#1666) at
+  /// the next bar line.
   Future<void> overlayChanged(SongOverlay overlay) async {
     _overlays[overlay.songId] = overlay;
     notifyListeners();
@@ -145,6 +154,7 @@ class LiveBeat extends ChangeNotifier {
     await metronome.changeBar(
       meter: meterOf(index),
       subdivision: subdivisionOf(index),
+      accent: accentOf(index),
     );
   }
 
@@ -171,7 +181,8 @@ class LiveBeat extends ChangeNotifier {
       bpm: tempoOf(index)!,
       countInBars: s.countInBars,
       countInOnly: s.clickDuration == ClickDuration.countIn,
-      config: ClickConfig.of(s).withSubdivision(subdivisionOf(index)),
+      config: ClickConfig.of(s)
+          .copyWith(subdivision: subdivisionOf(index), accent: accentOf(index)),
     );
   }
 
@@ -644,6 +655,15 @@ class StageTempoControls extends StatelessWidget {
             compact: true,
             onChanged: (subdivision) =>
                 adjust((o) => o.copyWith(clickSubdivision: Value(subdivision))),
+          ),
+        if (adjust != null &&
+            (beat.settings.playClick || beat.accentChoiceOf(index) != null))
+          ClickAccentPicker(
+            accent: beat.accentChoiceOf(index),
+            setting: beat.settings.clickAccent,
+            compact: true,
+            onChanged: (accent) =>
+                adjust((o) => o.copyWith(clickAccent: Value(accent))),
           ),
       ],
     );

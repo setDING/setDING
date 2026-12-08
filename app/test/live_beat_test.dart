@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:setding/audio/click_sound.dart';
 import 'package:setding/audio/metronome.dart';
 import 'package:setding/data/database.dart' show SongOverlay;
 import 'package:setding/ui/live/live_beat.dart';
@@ -265,6 +266,56 @@ void main() {
     await settle(tester);
     await tester.pump();
     expect(metronome.timeline!.meter.groups, [2, 2, 3]);
+    await tester.tap(find.byKey(const Key('beat-toggle')));
+    await tester.pump(const Duration(milliseconds: 300));
+    await app.dispose(tester);
+  });
+
+  testWidgets('the accent on the 1 per song, stored in the personal '
+      'adjustments (#1666)', (tester) async {
+    final (app, items) = await open(
+      tester,
+      prefs: {'instrument': 'drums', 'clickStart': 'manual'},
+      metas: ['{tempo: 120}\n{time: 4/4}\n'],
+    );
+    final out = app.clickOutput;
+    await tester.tapAt(tester.getCenter(find.byType(LiveScreen)));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('click-accent-button')));
+    await settle(tester);
+    expect(find.text('As in the settings (On)'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('click-accent-false')));
+    await settle(tester);
+    final songId = items.single.song!.id;
+    expect(
+      (await tester.runAsync(() => app.songs.getOverlay(songId)))!.clickAccent,
+      isFalse,
+    );
+
+    // Started without the accent.
+    await tester.tap(find.byKey(const Key('beat-toggle')));
+    await tester.pump();
+    await tester.pump();
+    final metronome = ProviderScope.containerOf(
+      tester.element(find.byType(LiveScreen)),
+    ).read(metronomeProvider);
+    final meter = metronome.timeline!.meter;
+    expect(out.loaded.last, renderClickBar(meter, 120, accent: false));
+
+    // Back to the setting while it runs: from the next bar line on.
+    out.time = out.plays.first.at + const Duration(milliseconds: 500);
+    await tester.tap(find.byKey(const Key('click-accent-button')));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('click-accent-settings')));
+    await settle(tester);
+    await tester.pump();
+    expect(out.plays, hasLength(2));
+    expect(
+      out.plays.last.at,
+      out.plays.first.at + metronome.timeline!.barLength(120),
+    );
+    expect(out.loaded.last, renderClickBar(meter, 120));
     await tester.tap(find.byKey(const Key('beat-toggle')));
     await tester.pump(const Duration(milliseconds: 300));
     await app.dispose(tester);
