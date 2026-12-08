@@ -81,6 +81,12 @@ The introduction has two parts, both built with Flutter and
 - Shown with the shared message widgets (ADR-0051) and closed with one tap;
   in live mode only before the first song is turned, in the stage theme, and
   never during a running set again.
+- **Live mode draws its tap zones** while its hint shows (#1662): three
+  translucent areas over the stage in their real widths (30 / 40 / 30 %),
+  each with an icon and what a tap there does (*Previous page*, *Controls*,
+  *Next page*). They take no taps, so the first tap already does what it
+  says, and they go with the hint (*OK*, its 12 seconds) or at the first tap
+  or turn. *Show introduction* brings them back with the hint.
 
 ### 3. Showing it again
 
@@ -139,6 +145,9 @@ The introduction has two parts, both built with Flutter and
 - 2026-12-04: The pending flag is removed when the welcome pages are closed
   on purpose (*Done*, *Skip*, Esc, Back), no longer when they open (#1457):
   an introduction interrupted by closing the app comes again.
+- 2026-12-08: Owner request (#1662): the first-visit hint of live mode draws
+  the three tap zones over the stage while it shows; they take no taps and go
+  with the hint or at the first tap or turn.
 
 ## Open points
 

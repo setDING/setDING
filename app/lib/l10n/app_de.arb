@@ -530,6 +530,9 @@
   "liveEnd": "Ende des Sets",
   "liveSetOverview": "Set-Übersicht",
   "liveExit": "Live-Modus beenden",
+  "liveZonePrevious": "Zurückblättern",
+  "liveZoneControls": "Steuerung",
+  "liveZoneNext": "Weiterblättern",
   "liveBackAgain": "Nochmals zurück, um den Live-Modus zu beenden",
   "liveLeaveProjectingTitle": "Live-Modus beenden?",
   "liveLeaveProjectingMessage": "Die Projektion der Liedtexte endet, das Publikum sieht dann keine Texte mehr.",
@@ -5075,7 +5078,7 @@
   "@introductionShowHint": {
     "description": "Subtitle of that settings tile."
   },
-  "introductionLiveHint": "Blättern: rechtes oder linkes Drittel antippen, wischen oder Fusspedal. Die Mitte zeigt die Steuerung, oben links ← (oder Esc) beendet den Live-Modus.",
+  "introductionLiveHint": "Blättern: rechtes oder linkes Drittel antippen, wischen oder Fusspedal. Die Mitte zeigt die Steuerung, der Pfeil oben links (oder Esc) beendet den Live-Modus.",
   "@introductionLiveHint": {
     "description": "One-time hint the first time live mode opens on this device."
   },

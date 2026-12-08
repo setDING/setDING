@@ -912,6 +912,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get liveExit => 'Quitter le mode live';
 
   @override
+  String get liveZonePrevious => 'Page précédente';
+
+  @override
+  String get liveZoneControls => 'Commandes';
+
+  @override
+  String get liveZoneNext => 'Page suivante';
+
+  @override
   String get liveBackAgain =>
       'Reviens encore une fois en arrière pour quitter le mode live';
 
@@ -7814,7 +7823,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get introductionLiveHint =>
-      'Tourner les pages : touche le tiers droit ou gauche, balaie ou utilise une pédale. Le milieu affiche les commandes ; ← en haut à gauche (ou Échap) quitte le mode live.';
+      'Tourner les pages : touche le tiers droit ou gauche, balaie ou utilise une pédale. Le milieu affiche les commandes ; la flèche en haut à gauche (ou Échap) quitte le mode live.';
 
   @override
   String get introductionEditorHint =>

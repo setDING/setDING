@@ -46,7 +46,9 @@ song, all tablets follow automatically. We evaluated whether this is needed.
   `upower ^0.7.0`, whose `dbus ^0.7.0` clashes with the `dbus ^0.8.0` of `wakelock_plus`. Not shown where the time of
   day is not (drummer mode on a small screen in landscape).
 - **Input:**
-  - Tap on the left/right part of the screen, swipe.
+  - Tap on the left/right part of the screen (the outer 30 % each; the middle 40 % shows the controls), swipe. The
+    first time live mode opens on a device, the zones are drawn over the stage with the first-visit hint (ADR-0076,
+    #1662).
   - **Bluetooth page turners** (foot pedals registering as HID keyboards) and keyboards: **right arrow, down arrow,
     Page Down and Space** turn forward, **left arrow, up arrow and Page Up** back, exactly like the right/left tap zones
     (the scroll position, the pages of a song and PDF pages/spreads first, then the next/previous song). Down/up arrow
@@ -242,6 +244,8 @@ between devices – neither over the local network nor via the backend.
   and playing time, and a turn past the end of the set says so with *Exit*.
 - 2026-12-08: Owner request (#1660): every turn (tap zone, swipe, page turner or key, jump to another item) closes
   the control bar and the bar at the top; a long press that starts the beat does not. No timer closes them.
+- 2026-12-08: The tap zones (30 / 40 / 30 %) are drawn over the stage with the first-visit hint of live mode
+  (#1662, ADR-0076); their widths stay as they are.
 
 ## Open points
 
