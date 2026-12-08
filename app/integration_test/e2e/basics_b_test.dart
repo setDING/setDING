@@ -5,6 +5,7 @@
 // Ben sees Anna's new song arrive without syncing by hand, sees her edit on
 // the song screen he has open (with a hint who changed it), plays her gig live from the overview and then
 // changes the set's order.
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -85,7 +86,8 @@ void main() {
     );
     await pumpFor(tester, const Duration(seconds: 1));
     expect(tester.takeException(), isNull);
-    Navigator.of(tester.element(find.byType(LiveScreen))).pop();
+    // Leaves live mode the way a person does (#1657).
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await pumpUntil(tester, find.byType(HomeScreen));
 
     // 4. As set planner, Ben puts the PDF song first; Anna gets the order.

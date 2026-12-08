@@ -139,6 +139,58 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('the browser back button leaves live mode only when '
+      'repeated (#1657)', (tester) async {
+    final history = _BrowserHistory(tester);
+    final app = await start(tester);
+    final song = await app.songs.createSong(source: '{title: Ending}\n[C]La');
+    final setId = await app.sets.createSet(name: 'Gig');
+    await app.sets.addSongs(setId, [song]);
+    await go(tester, AppPaths.set(setId));
+    unawaited(routerOf(tester).push(AppPaths.setLive(setId)));
+    await tester.pumpAndSettle();
+    expect(find.byType(LiveScreen), findsOneWidget);
+
+    await history.back();
+    expect(find.byType(LiveScreen), findsOneWidget);
+    expect(find.text('Go back again to leave live mode'), findsOneWidget);
+    await history.back();
+    expect(find.byType(LiveScreen), findsNothing);
+    expect(location(tester), AppPaths.set(setId));
+    await app.dispose(tester);
+  });
+
+  testWidgets(
+    'resume opens the live mode of the set where it was left (#1657)',
+    (tester) async {
+      final app = await start(tester);
+      final first = await app.songs.createSong(
+        source: '{title: Opener}\n[C]La',
+      );
+      final second = await app.songs.createSong(
+        source: '{title: Ending}\n[D]La',
+      );
+      final setId = await app.sets.createSet(name: 'Gig');
+      await app.sets.addSongs(setId, [first, second]);
+      await go(tester, AppPaths.set(setId));
+      unawaited(routerOf(tester).push(AppPaths.setLive(setId)));
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(find.text('2 / 2'), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.byType(LiveScreen), findsNothing);
+      expect(find.text('Live mode left at Ending'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('live-resume')));
+      await tester.pumpAndSettle();
+      expect(find.byType(LiveScreen), findsOneWidget);
+      expect(find.text('2 / 2'), findsOneWidget);
+      await app.dispose(tester);
+    },
+  );
+
   testWidgets('a link opens its screen above its tab, with a back button', (
     tester,
   ) async {

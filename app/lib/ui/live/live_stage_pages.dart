@@ -23,6 +23,7 @@ class LiveStagePages {
     required this._step,
     required this._turnSlide,
     required this._onSongPage,
+    required this._onEnd,
   }) : pageView = PageController(initialPage: initialIndex);
 
   /// The items of live mode as shown.
@@ -44,6 +45,10 @@ class LiveStagePages {
 
   /// The page of the song [index] changed.
   final void Function(int index) _onSongPage;
+
+  /// A forward turn found nothing more to turn to: the end of the last
+  /// item (#1657).
+  final VoidCallback _onEnd;
 
   final _scroll = <int, ScrollController>{};
   final _pdf = <int, PdfViewerController>{};
@@ -150,7 +155,11 @@ class LiveStagePages {
     if (_turnSlide(forward: true)) return;
     // Small screens show no song (ADR-0026): every turn is a song.
     if (compact) {
-      if (current < items.length - 1) jumpTo(current + 1);
+      if (current < items.length - 1) {
+        jumpTo(current + 1);
+      } else {
+        _onEnd();
+      }
       return;
     }
     final sc = _scroll[current];
@@ -184,6 +193,8 @@ class LiveStagePages {
       _songPages[current + 1]?.first();
       _preparation.complete(current + 1);
       pageView.nextPage(duration: pageAnimation, curve: Curves.easeOut);
+    } else {
+      _onEnd();
     }
   }
 

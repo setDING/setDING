@@ -907,6 +907,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveExit => 'Exit live mode';
 
   @override
+  String get liveBackAgain => 'Go back again to leave live mode';
+
+  @override
+  String get liveLeaveProjectingTitle => 'Leave live mode?';
+
+  @override
+  String get liveLeaveProjectingMessage =>
+      'The lyrics projection ends, and the audience no longer sees any lyrics.';
+
+  @override
+  String liveEnded(String title) {
+    return 'Live mode left at $title';
+  }
+
+  @override
+  String get liveResume => 'Resume';
+
+  @override
+  String get liveSetEnd => 'End of the set';
+
+  @override
+  String get liveSongEnd => 'End of the song';
+
+  @override
   String get liveLabelExit => 'Exit';
 
   @override
@@ -7734,7 +7758,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get introductionLiveHint =>
-      'Turn pages: tap the right or left third, swipe or use a foot pedal. The middle shows the control bar, Esc leaves live mode.';
+      'Turn pages: tap the right or left third, swipe or use a foot pedal. The middle shows the controls; ← at the top left (or Esc) leaves live mode.';
 
   @override
   String get introductionEditorHint =>

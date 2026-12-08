@@ -36,7 +36,7 @@ void main() {
   ) async {
     final app = await pumpLive(tester, const Size(1280, 800));
     expect(tester.takeException(), isNull);
-    for (final label in ['Exit', 'Set', 'Key', 'Capo', 'Font', 'More']) {
+    for (final label in ['Set', 'Key', 'Capo', 'Font', 'More']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
     // The chord view toggle names the views.

@@ -910,6 +910,31 @@ class AppLocalizationsIt extends AppLocalizations {
   String get liveExit => 'Esci dalla modalità live';
 
   @override
+  String get liveBackAgain =>
+      'Torna indietro ancora una volta per uscire dalla modalità live';
+
+  @override
+  String get liveLeaveProjectingTitle => 'Uscire dalla modalità live?';
+
+  @override
+  String get liveLeaveProjectingMessage =>
+      'La proiezione dei testi si interrompe e il pubblico non vede più alcun testo.';
+
+  @override
+  String liveEnded(String title) {
+    return 'Modalità live chiusa a $title';
+  }
+
+  @override
+  String get liveResume => 'Riprendi';
+
+  @override
+  String get liveSetEnd => 'Fine del set';
+
+  @override
+  String get liveSongEnd => 'Fine del brano';
+
+  @override
   String get liveLabelExit => 'Esci';
 
   @override
@@ -7778,7 +7803,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get introductionLiveHint =>
-      'Girare pagina: tocca il terzo destro o sinistro, scorri o usa un pedale. Il centro mostra la barra dei comandi, Esc esce dalla modalità live.';
+      'Girare pagina: tocca il terzo destro o sinistro, scorri o usa un pedale. Il centro mostra i comandi; ← in alto a sinistra (o Esc) esce dalla modalità live.';
 
   @override
   String get introductionEditorHint =>

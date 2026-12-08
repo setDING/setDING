@@ -558,12 +558,16 @@ void main() {
     final toggle = tester.getRect(find.byKey(const Key('live-chord-view')));
     expect(
       toggle.bottom,
-      lessThanOrEqualTo(tester.getRect(find.byIcon(Icons.close)).top),
+      lessThanOrEqualTo(
+        tester.getRect(find.byIcon(Icons.format_list_numbered)).top,
+      ),
     );
     // The capo button too, so the row below keeps room (#1399).
     expect(
       tester.getRect(find.byKey(const Key('live-capo'))).bottom,
-      lessThanOrEqualTo(tester.getRect(find.byIcon(Icons.close)).top),
+      lessThanOrEqualTo(
+        tester.getRect(find.byIcon(Icons.format_list_numbered)).top,
+      ),
     );
     expect(find.byTooltip('Stufen'), findsOneWidget);
     await tester.tap(find.byKey(const Key('live-chord-view-numerals')));
@@ -591,7 +595,7 @@ void main() {
       // In the same row as the other controls: less than half a row
       // apart, where labels under the icons lift them a little (#1463).
       final toggle = tester.getRect(find.byKey(const Key('live-chord-view')));
-      final close = tester.getRect(find.byIcon(Icons.close));
+      final close = tester.getRect(find.byIcon(Icons.format_list_numbered));
       expect(toggle.center.dy, closeTo(close.center.dy, 24));
       await app.dispose(tester);
     });

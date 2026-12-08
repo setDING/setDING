@@ -375,6 +375,15 @@
   "liveEnd": "End of set",
   "liveSetOverview": "Set overview",
   "liveExit": "Exit live mode",
+  "liveBackAgain": "Go back again to leave live mode",
+  "@liveBackAgain": {"description": "After the first system back (gesture, back button, browser) in live mode (#1657): a second one within a few seconds leaves."},
+  "liveLeaveProjectingTitle": "Leave live mode?",
+  "liveLeaveProjectingMessage": "The lyrics projection ends, and the audience no longer sees any lyrics.",
+  "liveEnded": "Live mode left at {title}",
+  "@liveEnded": {"placeholders": {"title": {"type": "String"}}, "description": "After leaving live mode of a set (#1657): the item on stage when it was left; the message offers liveResume."},
+  "liveResume": "Resume",
+  "liveSetEnd": "End of the set",
+  "liveSongEnd": "End of the song",
   "liveLabelExit": "Exit",
   "@liveLabelExit": {
     "description": "Short labels under the buttons of the live control bar on wide screens (#1463): liveLabel*. One or two words."
@@ -4217,6 +4226,6 @@
   "introductionDone": "Let's go",
   "introductionShow": "Show introduction",
   "introductionShowHint": "The welcome pages and the hints for live mode and the editor",
-  "introductionLiveHint": "Turn pages: tap the right or left third, swipe or use a foot pedal. The middle shows the control bar, Esc leaves live mode.",
+  "introductionLiveHint": "Turn pages: tap the right or left third, swipe or use a foot pedal. The middle shows the controls; ← at the top left (or Esc) leaves live mode.",
   "introductionEditorHint": "Chords go in square brackets right in the lyrics, e.g. [G]Amazing. The insert menus help with sections and details, the preview shows the song."
 }

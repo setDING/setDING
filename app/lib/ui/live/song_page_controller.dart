@@ -55,6 +55,10 @@ class SongPageController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Starts at [page] before the song is laid out (live mode resumed,
+  /// #1657); a page the song does not have becomes its last.
+  void startAt(int page) => _page = math.max(0, page);
+
   /// Shows the first page.
   void first() {
     if (_page == 0) return;

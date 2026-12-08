@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart' show InsertMode, Value;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -115,7 +116,7 @@ void main() {
     expect(live.items.length, 3);
     expect(live.initialIndex, 1);
     expect(live.items[1].song?.title, 'Opener');
-    Navigator.of(tester.element(find.byType(LiveScreen))).pop();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     // Leaving live mode returns to the overview.
     expect(find.byType(OverviewScreen), findsOneWidget);

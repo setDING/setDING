@@ -267,6 +267,13 @@
   "liveEnd": "Fine del set",
   "liveSetOverview": "Panoramica del set",
   "liveExit": "Esci dalla modalità live",
+  "liveBackAgain": "Torna indietro ancora una volta per uscire dalla modalità live",
+  "liveLeaveProjectingTitle": "Uscire dalla modalità live?",
+  "liveLeaveProjectingMessage": "La proiezione dei testi si interrompe e il pubblico non vede più alcun testo.",
+  "liveEnded": "Modalità live chiusa a {title}",
+  "liveResume": "Riprendi",
+  "liveSetEnd": "Fine del set",
+  "liveSongEnd": "Fine del brano",
   "liveLabelExit": "Esci",
   "liveLabelSet": "Set",
   "liveLabelProgram": "Programma",
@@ -1997,6 +2004,6 @@
   "introductionDone": "Iniziamo",
   "introductionShow": "Mostra l'introduzione",
   "introductionShowHint": "Le pagine di benvenuto e i suggerimenti per la modalità live e l'editor",
-  "introductionLiveHint": "Girare pagina: tocca il terzo destro o sinistro, scorri o usa un pedale. Il centro mostra la barra dei comandi, Esc esce dalla modalità live.",
+  "introductionLiveHint": "Girare pagina: tocca il terzo destro o sinistro, scorri o usa un pedale. Il centro mostra i comandi; ← in alto a sinistra (o Esc) esce dalla modalità live.",
   "introductionEditorHint": "Gli accordi vanno tra parentesi quadre direttamente nel testo, ad es. [G]Amazing. I menu di inserimento aiutano con sezioni e dettagli, l'anteprima mostra il brano."
 }

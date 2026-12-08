@@ -168,7 +168,8 @@ void main() {
     // The control bar opens with a tap in the middle of the screen.
     await tester.tapAt(tester.getCenter(find.byType(PageView)));
     await tester.pumpAndSettle();
-    final close = Focus.of(tester.element(find.byIcon(Icons.close)));
+    // The back arrow of the bar at the top (#1657).
+    final close = Focus.of(tester.element(find.byType(BackButtonIcon)));
     close.requestFocus();
     await tester.pump();
     expect(close.hasPrimaryFocus, isTrue);

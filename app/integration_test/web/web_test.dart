@@ -10,6 +10,7 @@
 // which deletes the local data.
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -83,7 +84,8 @@ void main() {
     );
     await pumpFor(tester, const Duration(seconds: 2));
     expect(tester.takeException(), isNull);
-    Navigator.of(tester.element(find.byType(LiveScreen))).pop();
+    // Leaves live mode the way a person does (#1657).
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await pumpUntil(tester, find.byType(HomeScreen));
 
     // Signing out through the real UI deletes the local data and the
