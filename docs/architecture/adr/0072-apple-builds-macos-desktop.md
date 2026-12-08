@@ -103,10 +103,13 @@ runners cost nothing.
   `macos-latest` (macOS 26) has Xcode 26 only. The macOS app is built on the
   same image, so the nightly build checks what a release builds
   ([guide](../../development/apple-builds.md#runner-image)).
+- 2026-12-08: The open point "Notarisation (needs the Developer Program)" is
+  taken up by ADR-0080 (proposed, #1652): Developer ID signing and
+  notarisation of the macOS release. Until it is accepted and implemented,
+  the release stays signed ad hoc as decided here.
 
 ## Open points
 
-- Notarisation (needs the Developer Program).
 - Signed iOS builds and TestFlight: see ADR-0073.
 - iOS simulator integration tests in the workflow (`integration_test/` against a
   local PocketBase, `xcrun simctl openurl` for links), like `make android-test`.
