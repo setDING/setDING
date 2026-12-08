@@ -492,6 +492,12 @@ offline. Releases up to 0.27.1 were signed ad hoc: there Gatekeeper refuses
 the first start until the user clicks *Open Anyway* in *System Settings →
 Privacy & Security*.
 
+The job waits 30 minutes for the notary service. Apple looks longer at the
+first submissions of a team (hours, seen in the test runs of #1654); the job
+then fails with the submission's ID, and a later run takes minutes. On a Mac,
+`xcrun notarytool info <id>` and `xcrun notarytool history` (with `--key`,
+`--key-id`, `--issuer` of the API key) show what became of a submission.
+
 Without the certificate in the secrets (a fork) the job builds as before,
 signed ad hoc and not notarised, and says so in a warning; with the
 certificate but without one of the other secrets it fails. The nightly and

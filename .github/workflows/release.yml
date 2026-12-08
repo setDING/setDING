@@ -568,7 +568,13 @@ jobs:
             --wait --timeout 30m --output-format json > "$RUNNER_TEMP/notary.json" || true
           status="$(plutil -extract status raw -o - "$RUNNER_TEMP/notary.json" 2>/dev/null || true)"
           id="$(plutil -extract id raw -o - "$RUNNER_TEMP/notary.json" 2>/dev/null || true)"
-          echo "Notarisation: ${status:-no answer}"
+          echo "Notarisation: ${status:-no answer} (submission ${id:-unknown})"
+          if [ -z "$status" ] && grep -q 'Timeout' "$RUNNER_TEMP/notary.json"; then
+            # Apple looks longer at the first submissions of a team (hours);
+            # the submission goes on and later ones take minutes.
+            echo "::error::Apple's notary service has not finished submission $id within 30 minutes; run the workflow again later (docs/development/releases.md#macos)"
+            exit 1
+          fi
           if [ "$status" != Accepted ]; then
             if [ -n "$id" ]; then
               xcrun notarytool log "$id" \
