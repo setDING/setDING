@@ -485,6 +485,14 @@ jobs:
           fi
           echo "mode=developer-id" >> "$GITHUB_OUTPUT"
 
+      # What became of the earlier submissions to the notary service: the
+      # first ones of a team can take hours (docs/development/releases.md).
+      - name: Notary history
+        if: steps.signing.outputs.mode == 'developer-id'
+        run: |
+          xcrun notarytool history \
+            --key "$ASC_KEY_PATH" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID" || true
+
       - name: Build (ad hoc)
         if: steps.signing.outputs.mode == 'adhoc'
         working-directory: app
@@ -569,9 +577,10 @@ jobs:
           ditto -c -k --sequesterRsrc --keepParent "$MAC_APP" "$RUNNER_TEMP/notarise.zip"
           xcrun notarytool submit "$RUNNER_TEMP/notarise.zip" \
             --key "$ASC_KEY_PATH" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID" \
-            --wait --timeout 30m --output-format json > "$RUNNER_TEMP/notary.json" || true
-          status="$(plutil -extract status raw -o - "$RUNNER_TEMP/notary.json" 2>/dev/null || true)"
-          id="$(plutil -extract id raw -o - "$RUNNER_TEMP/notary.json" 2>/dev/null || true)"
+            --wait --timeout 30m --output-format json > "$RUNNER_TEMP/notary.json" 2>&1 || true
+          cat "$RUNNER_TEMP/notary.json"
+          status="$(sed -n 's/.*"status":"\([^"]*\)".*/\1/p' "$RUNNER_TEMP/notary.json" | tail -1)"
+          id="$(sed -n 's/.*"id":"\([^"]*\)".*/\1/p' "$RUNNER_TEMP/notary.json" | tail -1)"
           echo "Notarisation: ${status:-no answer} (submission ${id:-unknown})"
           if [ -z "$status" ] && grep -q 'Timeout' "$RUNNER_TEMP/notary.json"; then
             # Apple looks longer at the first submissions of a team (hours);
