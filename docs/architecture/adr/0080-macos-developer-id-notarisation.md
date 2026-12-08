@@ -46,20 +46,20 @@ Constraints:
 4. **The job fails unless the result is accepted**: `codesign --verify --deep
    --strict`, the team ID in the signature, `spctl --assess --type execute`
    and `stapler validate`, next to the existing check of the architectures.
-5. **The certificate is cloud-managed, like on iOS**: the app is archived and
-   exported with `xcodebuild -exportArchive` (method `developer-id`, automatic
-   signing, `-allowProvisioningUpdates` with the API key), so no certificate
-   and no private key are stored anywhere. **Fallback** if the API key may not
-   use a cloud-managed Developer ID certificate: a Developer ID certificate
-   created by the owner (account holder), kept as a password-protected `.p12`
-   in the GitHub secrets and imported into a temporary keychain of the job.
-   Which of the two is used is settled by the first test run and recorded in
-   the decision log.
+5. **The certificate is created by the owner and kept as a `.p12` in the
+   GitHub secrets** (`MACOS_DEVELOPER_ID_P12_BASE64`, `…_PASSWORD`), imported
+   into a temporary keychain of the job; the app is archived and exported with
+   `xcodebuild -exportArchive` (method `developer-id`, manual signing). A
+   cloud-managed certificate like on iOS, which would keep no key anywhere,
+   was the first choice and is not possible: Apple refuses the API key for
+   cloud-managed Developer ID certificates (decision log, 2026-12-08).
 6. **Signing happens where the secrets are, and only there.** Tags and manual
    runs of `release.yml` sign and notarise; `ios.yml` (nightly, branches) keeps
    building ad hoc without secrets, as the compile check and test build of
-   ADR-0072. A run without the secrets (a fork) falls back to ad hoc and says
-   so instead of failing.
+   ADR-0072. A run without the certificate (a fork) falls back to ad hoc and
+   says so instead of failing. The hardened runtime is switched on for the
+   signed build only (on the `xcodebuild` command line), so the ad-hoc builds
+   stay as they are.
 7. **The self update checks who signed the update.** Today it accepts every
    intact signature (`verifyMacApp`); with a real identity it requires the
    team's Developer ID (`codesign --verify -R` with the team ID as the
@@ -78,7 +78,7 @@ Constraints:
 | Stay ad hoc | Nothing to do, no dependency on Apple's notary service | *Open Anyway* stays the hardest step of the installation; the self update cannot tell the owner's build from any other |
 | Mac App Store | Installation and updates by the store, found next to the iOS app | App Sandbox with security-scoped bookmarks for the backup folder, entitlements for client and server sockets, no self update, App Review for every release, a second distribution channel to keep; rejected in ADR-0072 for these reasons |
 | iOS app on Apple silicon Macs (*Designed for iPad*) | No work: a setting of the iOS app in App Store Connect | Apple silicon only; an iPad app in a window (no desktop behaviour: backup folder, menus, window size); can exist next to the chosen option |
-| `.p12` certificate as a secret from the start | Works for certain, independent of the API key's role | A private key in the secrets, to be renewed every five years; only the account holder can create it |
+| Cloud-managed Developer ID certificate (automatic signing with the API key, as on iOS) | No certificate and no private key stored anywhere, renewed by Apple | Not possible: `exportArchive` fails with "Cloud signing permission error" for the API key (role *Admin*); the access can only be given to people, not to keys |
 | A `.dmg` or `.pkg` instead of the zip | Familiar *drag to Applications* window | The self update and `SHA256SUMS` are built on the zip; a second asset to sign, notarise and document |
 
 ## Consequences
@@ -97,8 +97,9 @@ Constraints:
   macOS may ask once for the login password, or the user signs in again. This
   is tested before the release and mentioned in the release notes.
 - A Developer ID certificate is valid for five years; apps signed and
-  timestamped before it expires keep running. A cloud-managed certificate is
-  renewed by Apple.
+  timestamped before it expires keep running. The owner renews it before then
+  ([releases.md](../../development/releases.md#macos)). Its private key is a
+  repository secret, like the Android release key.
 - The Apple team ID becomes visible in the signature of a public download (it
   is not a secret; the workflow keeps reading it from `APPLE_TEAM_ID`).
 - The test builds of branches from `ios.yml` stay ad hoc and still need
@@ -110,12 +111,16 @@ Constraints:
   Program and the iOS app reached the App Store; takes up the open point
   "Notarisation" of ADR-0072.
 - 2026-12-08: Accepted by the owner. Not implemented yet.
+- 2026-12-08: **The certificate is a `.p12` secret, not cloud-managed**
+  (#1654). The test run of the Release workflow archived the app, but
+  `xcodebuild -exportArchive` with automatic signing and the API key of
+  ADR-0073 (role *Admin*) failed: "Cloud signing permission error: You haven't
+  been given access to cloud-managed distribution certificates". Decision 5
+  named this fallback; it is now the decision. The `macos` job of
+  `release.yml` implements decisions 2 to 6.
 
 ## Open points
 
-- Does the App Store Connect API key of ADR-0073 have the role and the
-  permission for a cloud-managed Developer ID certificate? Decided by the first
-  test run (decision 5).
 - What does an installed ad-hoc copy do with its keychain entry after the
   update to a signed build: nothing, one prompt, or a new sign-in?
 - Make the iOS app available on Apple silicon Macs as well, or keep it off so
