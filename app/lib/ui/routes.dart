@@ -389,15 +389,20 @@ class _Routes {
         child: SetScreen(setId: s.pathParameters['setId']!),
       ),
       routes: [
-        _page('live', (_, s) {
-          final query = s.uri.queryParameters;
-          return LiveRoute(
-            location: s.uri.toString(),
-            setId: s.pathParameters['setId']!,
-            index: int.tryParse(query['index'] ?? '') ?? 0,
-            firstSong: query['first'] == '1',
-          );
-        }),
+        _page(
+          'live',
+          (_, s) {
+            final query = s.uri.queryParameters;
+            return LiveRoute(
+              location: s.uri.toString(),
+              setId: s.pathParameters['setId']!,
+              index: int.tryParse(query['index'] ?? '') ?? 0,
+              firstSong: query['first'] == '1',
+            );
+          },
+          // The browser's back button does not ask the PopScope (#1657).
+          onExit: (_, _) => LiveScreen.mayLeaveOpenLive(),
+        ),
       ],
     ),
   ];
@@ -438,6 +443,7 @@ class _Routes {
             songId: s.pathParameters['songId']!,
             attachmentId: s.uri.queryParameters['attachment'],
           ),
+          onExit: (_, _) => LiveScreen.mayLeaveOpenLive(),
         ),
       ],
     ),
@@ -486,9 +492,13 @@ class _LiveRouteState extends ConsumerState<LiveRoute> {
   List<LiveItem>? _items;
   int _start = 0;
 
+  /// Where live mode was left, when *Resume* opened it (#1657).
+  late final LiveResume? _resumed = LiveScreen.takeResumed(widget.location);
+
   @override
   void initState() {
     super.initState();
+    _resumed;
     final loaded = LiveScreen.takeLoaded(widget.location);
     if (loaded != null) {
       _items = loaded;
@@ -537,7 +547,19 @@ class _LiveRouteState extends ConsumerState<LiveRoute> {
             : AppPaths.song(widget.songId!),
       );
     }
-    return LiveScreen(items: items, initialIndex: _start);
+    final setId = widget.setId;
+    final router = GoRouter.of(context);
+    return LiveScreen(
+      items: items,
+      initialIndex: _start,
+      initialSongPage: _resumed?.songPage ?? 0,
+      playingSince: _resumed?.playingSince,
+      // A set can be resumed where it was left; a single song is one tap
+      // away on its screen (#1657).
+      onResume: setId == null
+          ? null
+          : (resume) => LiveScreen.resumeSet(router, setId, resume),
+    );
   }
 }
 

@@ -71,6 +71,9 @@ map=(
   live_wake_lock_icon 4i_live_wake_lock_icon
   live_clock 4j_live_clock
   live_battery 4k_live_battery
+  live_back_again 4l_live_back_again
+  live_set_end 4m_live_set_end
+  live_resume 4n_live_resume
   annotations 17_annotations
   annotations_live 17b_annotations_live
   annotations_colors 17c_annotations_colors

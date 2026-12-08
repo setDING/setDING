@@ -55,7 +55,7 @@ song, all tablets follow automatically. We evaluated whether this is needed.
     One press turns once: a held key (key repeat) does not turn again, so it never races through the set. The keys are
     taken before the focused widget (an early key handler of the focus manager), so they work whichever widget of live
     mode has the focus, and Space never presses a focused button; while a dialog, sheet or menu opened from live mode
-    is on top, and in text fields, the keys stay theirs. Escape leaves live mode.
+    is on top, and in text fields, the keys stay theirs. Escape leaves live mode (see *Leaving live mode*).
     On Android the Flutter view keeps the focus in touch mode (`MainActivity`): otherwise Android consumes the
     first navigation key after a touch to assign the focus and draws its focus frame around the whole screen, so
     the first press of a page turner would not turn (issue #663).
@@ -63,6 +63,27 @@ song, all tablets follow automatically. We evaluated whether this is needed.
     stops it and does not turn; a shorter press turns when the key is released (otherwise forward keys turn on
     key down as before). Enter (also on the number pad) starts and stops the beat; Space as well instead of
     turning when the device setting *Space starts the beat* is on (#969).
+- **Leaving live mode (#1657):** easy on purpose, hard by accident, and cheap to undo.
+  - The tap in the middle that shows the control bar also shows a slim **bar at the top** with the back arrow at the
+    top left (*Exit live mode*), where every app has its way back, and the title of the item on stage; the position
+    in the set stays in the info bar. The control bar has no way out of its own any more. Like the control bar, the
+    top bar overlays the page (it covers the song header and, in drummer mode, the panel's switch until the controls
+    are closed), so showing it never fits the song again.
+  - The back arrow and **Escape** leave at once: both are pressed on purpose.
+  - A **back of the system** does not leave at once: the Android back gesture or button, iOS swipe-back and the
+    browser's back button. On stage a swipe that turns back can start at the screen edge and become a system back,
+    and leaving ends the projection, the beat, MIDI and the playing time. The first one only says *Go back again to
+    leave live mode*; a second one within 3 s leaves. Live mode has a `PopScope` for the back of the system and the
+    live routes an `onExit` guard for the browser's back button, which does not ask the `PopScope` (ADR-0065).
+  - **While the lyrics are projected**, every way out asks first (*Leave live mode?*): leaving ends what the
+    audience sees (ADR-0051: ask before something that affects others).
+  - **Resume:** after leaving the live mode of a set, a message says where it stood (*Live mode left at <title>*)
+    and offers **Resume**, which opens it again with the items as they were on stage (a key for now and keys changed
+    on stage included), at the same item and page of the song, the playing time going on (ADR-0051: undo rather than
+    ask). It is offered while the message shows; the position is not stored. A single song offers no resume: its
+    screen opens it again in one tap.
+  - **End of the set:** a forward turn at the last page of the last item says *End of the set* (*End of the song* for
+    a single song) with **Exit**, instead of doing nothing; a message that goes away by itself, nothing covers the page.
 - **Page turn modes:** full page, half page (top half already shows the next page), optional auto-scroll based on tempo/duration.
 - **Layout – fit to screen (default, configurable in the settings):** the whole song fits on the screen without scrolling.
   Sections are kept whole and arranged automatically in reading order into 1–4 columns; the arrangement with the largest
@@ -208,6 +229,11 @@ between devices – neither over the local network nor via the backend.
 - 2026-12-05: Owner request (#1505): the info line can show the time of day (as the system, 24 hours or 12 hours, no seconds) and the playing time in minutes since live mode opened (a tap restarts it, with an undo); two separate device settings, both off by default.
 - 2026-12-05: Owner request (#1515): the info line can show the battery level, in the error colour at or below 20 % off the charger; a device setting, off by default. Read with `battery_plus` (owner decision); the owner accepted a `dependency_overrides` entry for `upower ^0.8.0` until `battery_plus` allows it.
 - 2026-12-05: The open point of #1515 is decided (#1522, ADR-0045): the overview's *Ready to play* warns about a battery at or below 25 % off the charger.
+
+- 2026-12-08: Owner request (#1657): leaving live mode moves to a bar at the top (back arrow at the top left,
+  title), shown with the control bar, whose ✕ goes; a back of the system leaves only when repeated within 3 s,
+  every way out asks while the lyrics are projected, *Resume* after leaving a set continues at the same item, page
+  and playing time, and a turn past the end of the set says so with *Exit*.
 
 ## Open points
 

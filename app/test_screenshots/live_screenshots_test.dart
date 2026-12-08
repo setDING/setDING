@@ -1,5 +1,6 @@
 // Screenshots of live mode for drums, keyboard and freehand notes.
 // See screenshot_support.dart.
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:chordpro/chordpro.dart' show Subdivision;
@@ -16,6 +17,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:setding/ui/sets/set_screen.dart';
+import 'package:flutter/services.dart';
 
 import '../test/test_app.dart';
 
@@ -687,6 +690,69 @@ void main() {
       expect(find.byKey(const Key('live-set-progress-label')), findsOneWidget);
       await shot(tester, '${lang}_4g_live_set_scrub');
       await gesture.cancel();
+      await app.dispose(tester);
+    });
+  }
+
+  // Leaving live mode (#1657): a back of the system only says how, the
+  // end of the set says so, and after leaving the set offers to resume.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('live exit $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      final setId = (await tester.runAsync(() async {
+        final first = await app.songs.createSong(source: demoSongSource);
+        final second = await app.songs.createSong(
+          source: '{title: Morning Light}\n{key: G}\n[G]Morning [C]light',
+        );
+        final setId = await app.sets.createSet(name: 'Jazz Club');
+        await app.sets.addSongs(setId, [first, second]);
+        return setId;
+      }))!;
+      final items = (await tester.runAsync(
+        () async => [
+          for (final v in await app.sets.getItems(setId))
+            LiveItem.song(v.song!),
+        ],
+      ))!;
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: SetScreen(setId: setId)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      // Opened from the set, which the message after leaving shows on.
+      unawaited(
+        Navigator.of(tester.element(find.byType(SetScreen))).push(
+          MaterialPageRoute<void>(
+            builder: (_) => LiveScreen(items: items, onResume: (_) {}),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // A back of the system, like the Android back gesture.
+      await tester.state<NavigatorState>(find.byType(Navigator)).maybePop();
+      await tester.pump();
+      expect(find.byKey(const Key('live-back-again')), findsOneWidget);
+      await shot(tester, '${lang}_4l_live_back_again');
+
+      // Through the pages of both songs to the end of the set.
+      for (var i = 0; i < 10; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.pumpAndSettle();
+        if (find.byKey(const Key('live-end')).evaluate().isNotEmpty) break;
+      }
+      expect(find.byKey(const Key('live-end')), findsOneWidget);
+      await shot(tester, '${lang}_4m_live_set_end');
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('live-ended')), findsOneWidget);
+      await shot(tester, '${lang}_4n_live_resume');
       await app.dispose(tester);
     });
   }

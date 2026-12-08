@@ -88,7 +88,6 @@ class LiveControlBar extends ConsumerWidget {
     super.key,
     required this.item,
     required this.index,
-    required this.onExit,
     required this.onOverview,
     required this.onAdjust,
     this.onAdjustClick,
@@ -106,7 +105,6 @@ class LiveControlBar extends ConsumerWidget {
 
   final LiveItem item;
   final int index;
-  final VoidCallback onExit;
   final VoidCallback onOverview;
   final Future<void> Function(SongOverlay Function(SongOverlay))? onAdjust;
 
@@ -208,16 +206,8 @@ class LiveControlBar extends ConsumerWidget {
               ),
             ),
           );
+    // Leaving is in the bar at the top (LiveTopBar, #1657).
     List<Widget> leading() => [
-      labeled(
-        IconButton(
-          tooltip: l10n.liveExit,
-          icon: const Icon(Icons.close),
-          onPressed: onExit,
-        ),
-        l10n.liveLabelExit,
-        onTap: onExit,
-      ),
       labeled(
         IconButton(
           tooltip: l10n.liveSetOverview,

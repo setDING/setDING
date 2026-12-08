@@ -910,6 +910,30 @@ class AppLocalizationsPt extends AppLocalizations {
   String get liveExit => 'Sair do modo ao vivo';
 
   @override
+  String get liveBackAgain => 'Volta atrás outra vez para sair do modo ao vivo';
+
+  @override
+  String get liveLeaveProjectingTitle => 'Sair do modo ao vivo?';
+
+  @override
+  String get liveLeaveProjectingMessage =>
+      'A projeção das letras termina e o público deixa de ver as letras.';
+
+  @override
+  String liveEnded(String title) {
+    return 'Modo ao vivo fechado em $title';
+  }
+
+  @override
+  String get liveResume => 'Continuar';
+
+  @override
+  String get liveSetEnd => 'Fim do set';
+
+  @override
+  String get liveSongEnd => 'Fim da música';
+
+  @override
   String get liveLabelExit => 'Sair';
 
   @override
@@ -7765,7 +7789,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get introductionLiveHint =>
-      'Virar a página: toca no terço direito ou esquerdo, desliza ou usa um pedal. O centro mostra a barra de controlo, Esc sai do modo ao vivo.';
+      'Virar a página: toca no terço direito ou esquerdo, desliza ou usa um pedal. O centro mostra os controlos; ← em cima à esquerda (ou Esc) sai do modo ao vivo.';
 
   @override
   String get introductionEditorHint =>

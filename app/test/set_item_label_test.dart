@@ -133,8 +133,11 @@ void main() {
       expect(find.text(other), findsNothing);
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
-      // The marker page.
-      expect(find.text(label), findsOneWidget);
+      // The marker page (the bar at the top names it too, #1657).
+      expect(
+        find.descendant(of: find.byType(PageView), matching: find.text(label)),
+        findsOneWidget,
+      );
       expect(find.text(other), findsNothing);
       await app.dispose(tester);
     });

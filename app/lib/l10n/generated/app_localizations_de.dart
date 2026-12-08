@@ -911,6 +911,30 @@ class AppLocalizationsDe extends AppLocalizations {
   String get liveExit => 'Live-Modus beenden';
 
   @override
+  String get liveBackAgain => 'Nochmals zurück, um den Live-Modus zu beenden';
+
+  @override
+  String get liveLeaveProjectingTitle => 'Live-Modus beenden?';
+
+  @override
+  String get liveLeaveProjectingMessage =>
+      'Die Projektion der Liedtexte endet, das Publikum sieht dann keine Texte mehr.';
+
+  @override
+  String liveEnded(String title) {
+    return 'Live-Modus beendet bei $title';
+  }
+
+  @override
+  String get liveResume => 'Fortsetzen';
+
+  @override
+  String get liveSetEnd => 'Ende des Sets';
+
+  @override
+  String get liveSongEnd => 'Ende des Songs';
+
+  @override
   String get liveLabelExit => 'Beenden';
 
   @override
@@ -7792,7 +7816,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get introductionLiveHint =>
-      'Blättern: rechtes oder linkes Drittel antippen, wischen oder Fusspedal. Die Mitte zeigt die Steuerleiste, Esc beendet den Live-Modus.';
+      'Blättern: rechtes oder linkes Drittel antippen, wischen oder Fusspedal. Die Mitte zeigt die Steuerung, oben links ← (oder Esc) beendet den Live-Modus.';
 
   @override
   String get introductionEditorHint =>

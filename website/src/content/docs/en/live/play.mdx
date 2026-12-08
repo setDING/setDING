@@ -24,6 +24,9 @@ import scopeLiveKey from '../../../../../../docs/screenshots/scope_live_key.png'
 import temporaryKey from '../../../../../../docs/screenshots/live_temporary_key.png';
 import temporaryKeyMenu from '../../../../../../docs/screenshots/live_temporary_key_menu.png';
 import liveBattery from '../../../../../../docs/screenshots/live_battery.png';
+import liveBackAgain from '../../../../../../docs/screenshots/live_back_again.png';
+import liveSetEnd from '../../../../../../docs/screenshots/live_set_end.png';
+import liveResume from '../../../../../../docs/screenshots/live_resume.png';
 import sequenceHeader from '../../../../../../docs/screenshots/drums.png';
 
 Live mode shows a song in full screen, as large as possible, and turns pages with a
@@ -40,7 +43,7 @@ tap, a swipe or a foot pedal. The screen stays on while live mode is open.
 The coloured **Live** button is always at the far right of the title bar, set apart
 from the other buttons. On a phone it shows only the play icon.
 
-Leave it with **Exit live mode** in the control bar or the Escape key.
+To leave it, see [Leave live mode](#leave-live-mode).
 
 ## Turn pages
 
@@ -84,9 +87,10 @@ Ready to play shows when the page turner was last used.
 
 ## The control bar
 
-Tap the middle of the screen to show or hide the control bar:
+Tap the middle of the screen to show or hide the control bar. A bar at the top
+comes with it: **←** at the top left leaves live mode (see
+[Leave live mode](#leave-live-mode)), next to it the title of the song.
 
-- **Exit live mode**
 - **Set overview** – all items of the set; tap one to jump straight to it, e.g. when
   you change the order on the spot.
 - **Key** – in a set, the key of this set for the whole band (**Key in this set –
@@ -131,8 +135,8 @@ key is to apply to everyone, a leader or set planner sets it in the set.
 
 <Image src={temporaryKeyMenu} alt="The key choice of a member in live mode: the key of the set is named Set, the original key Original" />
 
-On a tablet in landscape each control has a short label below it (**Exit**,
-**Set**, **Draw**, **Key**, **Font**, …) and the chord view shows **Chords**,
+On a tablet in landscape each control has a short label below it (**Set**,
+**Draw**, **Key**, **Font**, …) and the chord view shows **Chords**,
 **Nashville** and **Numerals**, where the bar has room for them. On a phone the bar
 shows only the symbols, so it takes no more of the song.
 
@@ -154,11 +158,35 @@ without diagrams.
 
 <Image src={liveDiagrams} alt="Live mode with the chord diagrams of the song at the top and the open More menu with Hide chord diagrams, Project lyrics and Report a mistake" />
 
-<Image src={controls} alt="Live mode with the control bar on a tablet: each control with its label (Exit, Set, Verses, Draw, Key, Capo, Font, More) and the chord view Chords, Nashville, Numerals" />
+<Image src={controls} alt="Live mode with the control bar on a tablet: each control with its label (Set, Verses, Draw, Key, Capo, Font, More) and the chord view Chords, Nashville, Numerals" />
 
 <Image src={liveFont} alt="The Font menu in the control bar: Smaller text, Larger text and Fit to page" />
 
 <Image src={liveCapo} alt="The capo menu in the control bar: no capo and frets 1 to 9, each with the key of the shapes" />
+
+## Leave live mode
+
+- **←** at the top left, in the bar that shows with the controls (tap the middle
+  of the screen), or the **Escape** key leaves live mode at once.
+- A **back gesture or the back button** of the device, or the back button of the
+  browser, does not leave at once: on stage a swipe from the edge can be one by
+  accident. The first one only says **Go back again to leave live mode**; do it
+  again within three seconds to leave.
+
+  <Image src={liveBackAgain} alt="Live mode with the message Go back again to leave live mode at the bottom" />
+
+- While the lyrics are [projected](/en/live/projection/), setDING asks first
+  (**Leave live mode?**), since the audience then no longer sees any lyrics.
+- After the last page of the last song, turning forward says **End of the set**;
+  **Exit** leaves live mode from there.
+
+  <Image src={liveSetEnd} alt="The last song of the set with the message End of the set and the button Exit at the bottom" />
+
+- Left a set by mistake? The set then says where you were (**Live mode left at
+  …**). Tap **Resume**: live mode opens again at the same song and page, with the
+  same playing time and the keys you changed on stage.
+
+  <Image src={liveResume} alt="The set after leaving live mode, with the message Live mode left at Morning Light and the button Resume" />
 
 ## What else you see
 

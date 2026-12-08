@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:setding/data/marker_icons.dart';
@@ -377,6 +378,34 @@ void main() {
     );
     await startProjection(tester);
     expect(host.last['label'], 'Chorus');
+    await app.dispose(tester);
+  });
+
+  testWidgets('leaving while projecting asks first (#1657)', (tester) async {
+    await start(tester, sources: ['{title: One}\n[C]First song']);
+    await startProjection(tester);
+    await closeSheet(tester);
+    expect(find.byKey(const Key('projection-bar')), findsOneWidget);
+
+    // The back arrow of the bar at the top.
+    await tapAt(tester, 0.5);
+    await tester.tap(find.byKey(const Key('live-exit')));
+    await tester.pumpAndSettle();
+    expect(find.text('Leave live mode?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LiveScreen), findsOneWidget);
+
+    // Escape asks too.
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.text('Leave live mode?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LiveScreen), findsOneWidget);
+    // Still projecting: the bar shows once the controls are closed.
+    await tapAt(tester, 0.5);
+    expect(find.byKey(const Key('projection-bar')), findsOneWidget);
     await app.dispose(tester);
   });
 

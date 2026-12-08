@@ -12,12 +12,14 @@ void main() {
   late List<bool> slideTurns;
   late List<int> songPageChanges;
   var turnsSlides = false;
+  var ends = 0;
 
   Future<void> pumpStage(WidgetTester tester, int count) async {
     index = 0;
     slideTurns = [];
     songPageChanges = [];
     turnsSlides = false;
+    ends = 0;
     final items = [
       for (var i = 0; i < count; i++) LiveItem.marker(null, 'Item $i'),
     ];
@@ -33,6 +35,7 @@ void main() {
         return turnsSlides;
       },
       onSongPage: songPageChanges.add,
+      onEnd: () => ends++,
     );
     addTearDown(() {
       stage.dispose();
@@ -94,7 +97,37 @@ void main() {
     stage.next();
     await tester.pump();
     expect(index, 2, reason: 'the last item');
+    expect(ends, 1, reason: 'the end of the set is said (#1657)');
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('a turn past the last page says the end of the set (#1657)', (
+    tester,
+  ) async {
+    await pumpStage(tester, 2);
+    stage.next();
+    await tester.pumpAndSettle();
+    expect(index, 1);
+    expect(ends, 0, reason: 'not before the last item');
+    final pages = stage.songPageFor(1)..attach(2);
+    stage.next();
+    expect(pages.page, 1);
+    expect(ends, 0, reason: 'not before its last page');
+    stage.next();
+    await tester.pumpAndSettle();
+    expect(index, 1);
+    expect(ends, 1);
+    // Back never says it.
+    stage.previous();
+    expect(ends, 1);
+  });
+
+  test('a resumed song starts at its page, at most its last (#1657)', () {
+    final pages = SongPageController()..startAt(2);
+    expect(pages.page, 2);
+    pages.attach(2);
+    expect(pages.page, 1);
+    pages.dispose();
   });
 
   testWidgets('the progress follows the song pages after the frame', (

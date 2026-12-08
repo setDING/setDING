@@ -21,6 +21,9 @@ import wakeLock from '../../../../../docs/screenshots/live_wake_lock_de.png';
 import wakeLockIcon from '../../../../../docs/screenshots/live_wake_lock_icon_de.png';
 import liveClock from '../../../../../docs/screenshots/live_clock_de.png';
 import liveBattery from '../../../../../docs/screenshots/live_battery_de.png';
+import liveBackAgain from '../../../../../docs/screenshots/live_back_again_de.png';
+import liveSetEnd from '../../../../../docs/screenshots/live_set_end_de.png';
+import liveResume from '../../../../../docs/screenshots/live_resume_de.png';
 import scopeLiveKey from '../../../../../docs/screenshots/scope_live_key_de.png';
 import temporaryKey from '../../../../../docs/screenshots/live_temporary_key_de.png';
 import temporaryKeyMenu from '../../../../../docs/screenshots/live_temporary_key_menu_de.png';
@@ -41,8 +44,7 @@ solange der Live-Modus offen ist.
 Der farbige Knopf **Live** steht immer ganz rechts in der Titelleiste, abgetrennt
 von den anderen Knöpfen. Auf dem Handy zeigt er nur das Wiedergabe-Symbol.
 
-Mit **Live-Modus beenden** in der Steuerleiste oder der Taste Escape verlässt du ihn
-wieder.
+Wie du ihn wieder verlässt, steht unter [Live-Modus beenden](#live-modus-beenden).
 
 ## Umblättern
 
@@ -89,9 +91,10 @@ der Bühnencheck, wann der Seitenwender zuletzt benutzt wurde.
 
 ## Die Steuerleiste
 
-Tippe in die Mitte des Bildschirms, um die Steuerleiste ein- oder auszublenden:
+Tippe in die Mitte des Bildschirms, um die Steuerleiste ein- oder auszublenden. Mit
+ihr erscheint oben eine Leiste: **←** oben links beendet den Live-Modus (siehe
+[Live-Modus beenden](#live-modus-beenden)), daneben steht der Titel des Songs.
 
-- **Live-Modus beenden**
 - **Set-Übersicht** – alle Einträge des Sets; tippe auf einen, um direkt dorthin zu
   springen, z. B. wenn die Band die Reihenfolge spontan ändert.
 - **Tonart** – im Set die Tonart dieses Sets für die ganze Band (**Tonart in diesem
@@ -141,7 +144,7 @@ oder der Setplanung im Set.
 <Image src={temporaryKeyMenu} alt="Die Tonart-Auswahl eines Mitglieds im Live-Modus: die Tonart des Sets ist mit Set bezeichnet, die Original-Tonart mit Original" />
 
 Auf einem Tablet quer steht unter jedem Knopf eine kurze Beschriftung
-(**Beenden**, **Set**, **Zeichnen**, **Tonart**, **Schrift**, …), und die
+(**Set**, **Zeichnen**, **Tonart**, **Schrift**, …), und die
 Akkord-Ansicht zeigt **Akkorde**, **Nashville** und **Stufen**, wo die Leiste Platz
 dafür hat. Auf dem Handy zeigt die Leiste nur die Symbole, damit sie nicht mehr vom
 Song wegnimmt.
@@ -166,11 +169,37 @@ Eintrag.
 
 <Image src={liveDiagrams} alt="Der Live-Modus mit den Griffdiagrammen des Songs oben und dem offenen Menü Mehr mit Griffdiagramme ausblenden, Liedtext projizieren und Fehler melden" />
 
-<Image src={controls} alt="Der Live-Modus mit der Steuerleiste auf dem Tablet: jeder Knopf mit seiner Beschriftung (Beenden, Set, Verses, Zeichnen, Tonart, Kapo, Schrift, Mehr) und die Akkord-Ansicht Akkorde, Nashville, Stufen" />
+<Image src={controls} alt="Der Live-Modus mit der Steuerleiste auf dem Tablet: jeder Knopf mit seiner Beschriftung (Set, Verses, Zeichnen, Tonart, Kapo, Schrift, Mehr) und die Akkord-Ansicht Akkorde, Nashville, Stufen" />
 
 <Image src={liveFont} alt="Das Menü Schrift in der Steuerleiste: Schrift kleiner, Schrift grösser und An Seite anpassen" />
 
 <Image src={liveCapo} alt="Das Kapo-Menü in der Steuerleiste: ohne Kapo und die Bünde 1 bis 9, jeweils mit der Tonart der Griffe" />
+
+## Live-Modus beenden
+
+- **←** oben links, in der Leiste, die mit der Steuerung erscheint (Mitte des
+  Bildschirms antippen), oder die Taste **Escape** beendet den Live-Modus sofort.
+- Eine **Zurück-Geste oder die Zurück-Taste** des Geräts oder der Zurück-Knopf des
+  Browsers beendet ihn nicht sofort: Auf der Bühne kann ein Wischen vom Rand aus
+  aus Versehen eine sein. Die erste sagt nur **Nochmals zurück, um den Live-Modus
+  zu beenden**; wiederhole sie innert drei Sekunden, um ihn zu verlassen.
+
+  <Image src={liveBackAgain} alt="Der Live-Modus mit der Meldung Nochmals zurück, um den Live-Modus zu beenden unten" />
+
+- Während die Liedtexte [projiziert](/live/projection/) werden, fragt setDING
+  zuerst nach (**Live-Modus beenden?**), denn das Publikum sieht dann keine Texte
+  mehr.
+- Nach der letzten Seite des letzten Songs sagt Weiterblättern **Ende des Sets**;
+  mit **Beenden** verlässt du den Live-Modus von dort aus.
+
+  <Image src={liveSetEnd} alt="Der letzte Song des Sets mit der Meldung Ende des Sets und dem Knopf Beenden unten" />
+
+- Aus Versehen ein Set verlassen? Das Set sagt dann, wo du warst (**Live-Modus
+  beendet bei …**). Tippe auf **Fortsetzen**: Der Live-Modus öffnet sich wieder beim
+  selben Song und auf derselben Seite, mit derselben Spielzeit und den Tonarten, die
+  du auf der Bühne geändert hast.
+
+  <Image src={liveResume} alt="Das Set nach dem Beenden des Live-Modus, mit der Meldung Live-Modus beendet bei Morning Light und dem Knopf Fortsetzen" />
 
 ## Was du sonst noch siehst
 

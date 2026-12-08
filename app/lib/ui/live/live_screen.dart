@@ -36,6 +36,7 @@ import '../../platform/web_client.dart';
 import 'live_beat.dart';
 import 'page_turner.dart';
 import 'live_theme.dart';
+import 'live_top_bar.dart';
 import 'set_progress_bar.dart';
 import 'projection_bar.dart';
 import 'live_control_bar.dart';
@@ -59,10 +60,54 @@ export 'song_page_controller.dart' show SongPageController;
 /// by tap, swipe, page turner or keyboard. The items are loaded once when
 /// live mode starts, so incoming changes never alter what is on stage.
 class LiveScreen extends ConsumerStatefulWidget {
-  const LiveScreen({super.key, required this.items, this.initialIndex = 0});
+  const LiveScreen({
+    super.key,
+    required this.items,
+    this.initialIndex = 0,
+    this.initialSongPage = 0,
+    this.playingSince,
+    this.onResume,
+  });
 
   final List<LiveItem> items;
   final int initialIndex;
+
+  /// The page of the song at [initialIndex] to start at, when live mode is
+  /// resumed (#1657).
+  final int initialSongPage;
+
+  /// Since when the playing time counts; now when null (#1505), the time
+  /// of the live mode that was left when it is resumed (#1657).
+  final DateTime? playingSince;
+
+  /// Opens live mode again where it was left (#1657); the message after
+  /// leaving offers it. Null offers nothing (a single song).
+  final void Function(LiveResume resume)? onResume;
+
+  /// The live mode open now, asked by the browser's back button, which does
+  /// not ask its [PopScope] (ADR-0065).
+  static _LiveScreenState? _open;
+
+  /// Whether the open live mode may be left by a back of the system or the
+  /// browser (#1657): the first one only says how, a second one leaves.
+  static Future<bool> mayLeaveOpenLive() async =>
+      await _open?._mayLeaveByBack() ?? true;
+
+  /// Opens the live mode of the set [setId] again at [resume] (#1657): its
+  /// items as they were on stage, the same item and page, the playing time
+  /// going on.
+  static void resumeSet(GoRouter router, String setId, LiveResume resume) {
+    final location = AppPaths.setLive(setId, index: resume.index);
+    _loaded[location] = resume.items;
+    _resumed[location] = resume;
+    router.push<void>(location);
+  }
+
+  /// Where live mode was left, for [resumeSet]; taken once.
+  static final _resumed = <String, LiveResume>{};
+
+  /// The place to resume [location] at, if [resumeSet] opened it.
+  static LiveResume? takeResumed(String location) => _resumed.remove(location);
 
   /// Opens the set [setId] at its item [index], or with [firstSong] at its
   /// first song, skipping pauses and texts before it (the overview's *Start
@@ -129,6 +174,20 @@ class LiveScreen extends ConsumerStatefulWidget {
   ConsumerState<LiveScreen> createState() => _LiveScreenState();
 }
 
+/// Where live mode stood when it was left (#1657): its items as shown
+/// (keys changed on stage included), the item and the page of its song, and
+/// since when the playing time counts.
+typedef LiveResume = ({
+  List<LiveItem> items,
+  int index,
+  int songPage,
+  DateTime playingSince,
+});
+
+/// How soon a second back of the system must follow the first to leave
+/// live mode (#1657).
+const liveBackAgainWithin = Duration(seconds: 3);
+
 class _LiveScreenState extends ConsumerState<LiveScreen> {
   late int _index = widget.initialIndex;
 
@@ -141,6 +200,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     step: () => _step,
     turnSlide: _turnSlide,
     onSongPage: _followSongPage,
+    onEnd: _onEnd,
   );
 
   /// What the person sees, for the screenshot of a report (ADR-0060).
@@ -231,7 +291,8 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
 
   /// Since when the playing time counts (#1505): since live mode opened,
   /// or since the last tap on it.
-  late DateTime _playingSince = ref.read(liveNowProvider)();
+  late DateTime _playingSince =
+      widget.playingSince ?? ref.read(liveNowProvider)();
 
   /// Starts the playing time again at zero, with an undo: a tap on the
   /// info line can happen by accident on stage.
@@ -249,10 +310,122 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     );
   }
 
+  /// Set once live mode is being left on purpose, so the route's guards
+  /// let it go.
+  bool _leaving = false;
+
+  /// When the last back of the system came, which did not leave yet.
+  DateTime? _backAt;
+
+  /// The messenger and the item names of the screen below, for the message
+  /// after leaving (#1657).
+  ScaffoldMessengerState? _messenger;
+
+  /// A back of the system (gesture, back button, browser; #1657): on stage
+  /// a swipe from the edge can be one by accident, and leaving ends the
+  /// projection, the beat and the playing time. The first one only says
+  /// how to leave, a second one within [liveBackAgainWithin] leaves.
+  Future<bool> _mayLeaveByBack() async {
+    if (_leaving) return true;
+    final now = ref.read(liveNowProvider)();
+    final at = _backAt;
+    if (at == null || now.difference(at) > liveBackAgainWithin) {
+      _backAt = now;
+      showMessageOn(
+        _messenger,
+        AppLocalizations.of(context).liveBackAgain,
+        key: const Key('live-back-again'),
+        duration: liveBackAgainWithin,
+      );
+      return false;
+    }
+    _backAt = null;
+    return _mayLeave();
+  }
+
+  /// Every way out (#1657): asks first while the lyrics are projected,
+  /// since leaving ends the projection the audience sees (ADR-0051: ask
+  /// before something that affects others).
+  Future<bool> _mayLeave() async {
+    if (_leaving) return true;
+    if (_projection.running) {
+      final l10n = AppLocalizations.of(context);
+      final leave = await confirm(
+        context,
+        title: l10n.liveLeaveProjectingTitle,
+        message: l10n.liveLeaveProjectingMessage,
+        action: l10n.liveLabelExit,
+      );
+      if (!leave || !mounted) return false;
+    }
+    _leaving = true;
+    _offerResume();
+    return true;
+  }
+
+  /// Leaves live mode on purpose: the back arrow, Escape, *Leave* at the
+  /// end of the set.
+  Future<void> _leave() async {
+    if (await _mayLeave() && mounted) Navigator.pop(context);
+  }
+
+  /// After leaving, says where live mode stood and offers to resume it
+  /// there (#1657): leaving by accident costs one tap (ADR-0051: undo
+  /// rather than ask).
+  void _offerResume() {
+    final resume = widget.onResume;
+    if (resume == null) return;
+    final state = (
+      items: List<LiveItem>.of(_items),
+      index: _index,
+      songPage: _stage.songPage(_index)?.page ?? 0,
+      playingSince: _playingSince,
+    );
+    final l10n = AppLocalizations.of(context);
+    final messenger = _messenger;
+    final message = l10n.liveEnded(_items[_index].title(l10n));
+    // After the frame, once live mode's own messages are gone with it.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => showMessageOn(
+        // Gone with the app, e.g. when it closes.
+        messenger != null && messenger.mounted ? messenger : null,
+        message,
+        key: const Key('live-ended'),
+        action: (
+          label: l10n.liveResume,
+          onPressed: () => resume(state),
+          key: const Key('live-resume'),
+        ),
+      ),
+    );
+  }
+
+  /// A forward turn at the end of the last item (#1657): says so, with the
+  /// way out, instead of doing nothing; quiet, it goes away by itself.
+  void _onEnd() {
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    showMessageOn(
+      ScaffoldMessenger.of(context),
+      _items.length > 1 ? l10n.liveSetEnd : l10n.liveSongEnd,
+      key: const Key('live-end'),
+      action: (
+        label: l10n.liveLabelExit,
+        onPressed: _leave,
+        key: const Key('live-end-leave'),
+      ),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
+    LiveScreen._open = this;
     _playingSince;
+    // Resumed (#1657): the page of the song it was left at.
+    if (widget.initialSongPage > 0) {
+      _stage.songPageFor(_index).startAt(widget.initialSongPage);
+    }
     _wakeLock
       ..addListener(_onWakeLockChanged)
       ..acquire();
@@ -290,10 +463,12 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _route = ModalRoute.of(context);
+    _messenger = ScaffoldMessenger.maybeOf(context);
   }
 
   @override
   void dispose() {
+    if (LiveScreen._open == this) LiveScreen._open = null;
     FocusManager.instance.removeEarlyKeyEventHandler(_keys.handle);
     _keys.dispose();
     _sync.resume();
@@ -411,7 +586,9 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
       if (_annotations.active) {
         _annotations.active = false;
       } else {
-        Navigator.maybePop(context);
+        // Pressed on purpose: leaves at once, unlike a back of the
+        // system (#1657).
+        _leave();
       }
     },
   );
@@ -603,317 +780,345 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
         screen.shortestSide < _compactDrums &&
         screen.width > screen.height;
 
-    return Scaffold(
-      // The on-screen keyboard of a text annotation (#570) covers the page
-      // instead of shrinking it: a smaller page would lay the song out
-      // anew. The text field lifts itself above the keyboard.
-      resizeToAvoidBottomInset: false,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // The control bar overlays the page, so showing it does not
-            // change the page size (and does not fit the song again).
-            // Below the page the progress bar of the set: where the set
-            // stands, seen at a glance, and held to jump (#979); below the
-            // page, so it never covers text.
-            Expanded(
-              child: SetProgressScrubber(
-                showBar: showProgress,
-                // The control bar and the drawing tools cover the bottom of
-                // the page and have their own long presses.
-                enabled: !_controls && !_drawing,
-                markers: [for (final item in items) item.song == null],
-                progress: _stage.progress,
-                labelOf: (i) => _nextLabel(i, l10n),
-                onJump: _stage.jumpTo,
-                child: LayoutBuilder(
-                  builder: (context, outer) {
-                    // Phones (ADR-0026): every turn is a song.
-                    final phone =
-                        showSongMap &&
-                        math.min(outer.maxWidth, outer.maxHeight) <
-                            _compactDrums;
-                    // Wide song map (ADR-0026): the beat large and the set on
-                    // the left, the song on the right.
-                    final wide =
-                        showSongMap && !phone && outer.maxWidth >= _wideSongMap;
-                    // Below the wide song map (phones, tablets in portrait):
-                    // the drum panel fills the stage, the beat with the set
-                    // or the song map (#421, #952, #974).
-                    final compact = showSongMap && !wide;
-                    final panelWidth = (outer.maxWidth * 0.36).clamp(
-                      300.0,
-                      480.0,
-                    );
-                    _stageWidth = outer.maxWidth;
-                    // The drum panel shows the song map of the current song
-                    // instead of the set on demand (#952); the beat stays.
-                    final compactMap =
-                        compact && drumView == DrumPanelView.songMap;
-                    // On tablets the pedal scrolls the song map and turns at
-                    // its end (#974); on phones and beside the set it turns
-                    // songs.
-                    _stage.compact = phone || (compact && !compactMap);
-                    final compactLandscapeStage =
-                        outer.maxWidth > outer.maxHeight;
-                    // The divider after the panel is one pixel wide; on a
-                    // small screen in landscape the beat takes half of it.
-                    _pageLeft = wide
-                        ? panelWidth + 1
-                        : compactMap && compactLandscapeStage
-                        ? (outer.maxWidth + 1) / 2
-                        : 0;
-                    final largeBeat = wide || compact;
-                    if (_beat.largeBeat != largeBeat) {
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (mounted) _beat.largeBeat = largeBeat;
-                      });
-                    }
-                    // Keeps the pages (and their state) when the panel comes
-                    // or goes, e.g. when the tablet is turned.
-                    final page = KeyedSubtree(
-                      key: _pageAreaKey,
-                      child: LiveTurnArea(
-                        onTap: _onTap,
-                        onNext: _stage.next,
-                        onPrevious: _stage.previous,
-                        onWidth: (width) => _width = width,
-                        // A song laid out anew (e.g. larger text) may
-                        // scroll further or no longer scroll at all.
-                        child: NotificationListener<ScrollMetricsNotification>(
-                          onNotification: (_) {
-                            if (showProgress) _stage.scheduleProgress();
-                            return false;
-                          },
-                          child: RepaintBoundary(
-                            key: _view,
-                            child: PageView.builder(
-                              controller: _stage.pageView,
-                              physics: const NeverScrollableScrollPhysics(),
-                              // The direct neighbours are built ahead (one
-                              // page of cache on each side): the next song is
-                              // fitted and its PDF opened (landscape: its
-                              // pages rendered) before the turn, in idle
-                              // time after the previous turn (issue #296).
-                              // Items further away are not kept, so memory
-                              // stays bounded in long sets.
-                              allowImplicitScrolling: true,
-                              itemCount: items.length,
-                              onPageChanged: (i) => setState(() {
-                                // A song turned to from the front starts at
-                                // its first page.
-                                if (i > _index) {
-                                  _stage.songPageFor(i).first();
-                                }
-                                // Small screens turn songs only: the song
-                                // map of each starts at the top (#952).
-                                if (_stage.compact) {
-                                  final sc = _stage.scroll(i);
-                                  if (sc != null && sc.hasClients) {
-                                    sc.jumpTo(0);
+    // A back of the system leaves only when repeated (#1657).
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        if (await _mayLeaveByBack() && context.mounted) {
+          Navigator.pop(context);
+        }
+      },
+      child: Scaffold(
+        // The on-screen keyboard of a text annotation (#570) covers the page
+        // instead of shrinking it: a smaller page would lay the song out
+        // anew. The text field lifts itself above the keyboard.
+        resizeToAvoidBottomInset: false,
+        body: SafeArea(
+          child: Column(
+            children: [
+              // The control bar overlays the page, so showing it does not
+              // change the page size (and does not fit the song again).
+              // Below the page the progress bar of the set: where the set
+              // stands, seen at a glance, and held to jump (#979); below the
+              // page, so it never covers text.
+              Expanded(
+                child: SetProgressScrubber(
+                  showBar: showProgress,
+                  // The control bar and the drawing tools cover the bottom of
+                  // the page and have their own long presses.
+                  enabled: !_controls && !_drawing,
+                  markers: [for (final item in items) item.song == null],
+                  progress: _stage.progress,
+                  labelOf: (i) => _nextLabel(i, l10n),
+                  onJump: _stage.jumpTo,
+                  child: LayoutBuilder(
+                    builder: (context, outer) {
+                      // Phones (ADR-0026): every turn is a song.
+                      final phone =
+                          showSongMap &&
+                          math.min(outer.maxWidth, outer.maxHeight) <
+                              _compactDrums;
+                      // Wide song map (ADR-0026): the beat large and the set on
+                      // the left, the song on the right.
+                      final wide =
+                          showSongMap &&
+                          !phone &&
+                          outer.maxWidth >= _wideSongMap;
+                      // Below the wide song map (phones, tablets in portrait):
+                      // the drum panel fills the stage, the beat with the set
+                      // or the song map (#421, #952, #974).
+                      final compact = showSongMap && !wide;
+                      final panelWidth = (outer.maxWidth * 0.36).clamp(
+                        300.0,
+                        480.0,
+                      );
+                      _stageWidth = outer.maxWidth;
+                      // The drum panel shows the song map of the current song
+                      // instead of the set on demand (#952); the beat stays.
+                      final compactMap =
+                          compact && drumView == DrumPanelView.songMap;
+                      // On tablets the pedal scrolls the song map and turns at
+                      // its end (#974); on phones and beside the set it turns
+                      // songs.
+                      _stage.compact = phone || (compact && !compactMap);
+                      final compactLandscapeStage =
+                          outer.maxWidth > outer.maxHeight;
+                      // The divider after the panel is one pixel wide; on a
+                      // small screen in landscape the beat takes half of it.
+                      _pageLeft = wide
+                          ? panelWidth + 1
+                          : compactMap && compactLandscapeStage
+                          ? (outer.maxWidth + 1) / 2
+                          : 0;
+                      final largeBeat = wide || compact;
+                      if (_beat.largeBeat != largeBeat) {
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (mounted) _beat.largeBeat = largeBeat;
+                        });
+                      }
+                      // Keeps the pages (and their state) when the panel comes
+                      // or goes, e.g. when the tablet is turned.
+                      final page = KeyedSubtree(
+                        key: _pageAreaKey,
+                        child: LiveTurnArea(
+                          onTap: _onTap,
+                          onNext: _stage.next,
+                          onPrevious: _stage.previous,
+                          onWidth: (width) => _width = width,
+                          // A song laid out anew (e.g. larger text) may
+                          // scroll further or no longer scroll at all.
+                          child: NotificationListener<ScrollMetricsNotification>(
+                            onNotification: (_) {
+                              if (showProgress) _stage.scheduleProgress();
+                              return false;
+                            },
+                            child: RepaintBoundary(
+                              key: _view,
+                              child: PageView.builder(
+                                controller: _stage.pageView,
+                                physics: const NeverScrollableScrollPhysics(),
+                                // The direct neighbours are built ahead (one
+                                // page of cache on each side): the next song is
+                                // fitted and its PDF opened (landscape: its
+                                // pages rendered) before the turn, in idle
+                                // time after the previous turn (issue #296).
+                                // Items further away are not kept, so memory
+                                // stays bounded in long sets.
+                                allowImplicitScrolling: true,
+                                itemCount: items.length,
+                                onPageChanged: (i) => setState(() {
+                                  // A song turned to from the front starts at
+                                  // its first page.
+                                  if (i > _index) {
+                                    _stage.songPageFor(i).first();
                                   }
-                                }
-                                final back = i < _index;
-                                _index = i;
-                                _preparation.focus(i);
-                                // The projection follows (ADR-0068);
-                                // turning back into a song whose slides
-                                // the turns move ends at its last slide
-                                // (#1181).
-                                _projection.itemShown(i, back: back);
-                                // Only another set item sends its
-                                // keyboard program, never a page within a
-                                // song or a prepared neighbour (ADR-0039).
-                                _midi.show(i, items[i].song?.id);
-                                // Another item stops the beat (ADR-0026).
-                                _beat.onItemShown(i);
-                              }),
-                              itemBuilder: (context, i) =>
-                                  _pageWidgets.putIfAbsent(
-                                    i,
-                                    () => PreparedPage(
-                                      preparation: _preparation[i],
-                                      child: LiveItemPage(
-                                        item: items[i],
-                                        index: i,
-                                        scrollController: _stage.scrollFor(i),
-                                        pdfController: _stage.pdfFor(i),
-                                        spreadController: _stage.spreadFor(i),
-                                        fitController: _stage.fitFor(i),
-                                        songPageController: _stage.songPageFor(
-                                          i,
-                                        ),
+                                  // Small screens turn songs only: the song
+                                  // map of each starts at the top (#952).
+                                  if (_stage.compact) {
+                                    final sc = _stage.scroll(i);
+                                    if (sc != null && sc.hasClients) {
+                                      sc.jumpTo(0);
+                                    }
+                                  }
+                                  final back = i < _index;
+                                  _index = i;
+                                  _preparation.focus(i);
+                                  // The projection follows (ADR-0068);
+                                  // turning back into a song whose slides
+                                  // the turns move ends at its last slide
+                                  // (#1181).
+                                  _projection.itemShown(i, back: back);
+                                  // Only another set item sends its
+                                  // keyboard program, never a page within a
+                                  // song or a prepared neighbour (ADR-0039).
+                                  _midi.show(i, items[i].song?.id);
+                                  // Another item stops the beat (ADR-0026).
+                                  _beat.onItemShown(i);
+                                }),
+                                itemBuilder: (context, i) =>
+                                    _pageWidgets.putIfAbsent(
+                                      i,
+                                      () => PreparedPage(
                                         preparation: _preparation[i],
-                                        onTap: _onTap,
-                                        annotations: _annotations,
+                                        child: LiveItemPage(
+                                          item: items[i],
+                                          index: i,
+                                          scrollController: _stage.scrollFor(i),
+                                          pdfController: _stage.pdfFor(i),
+                                          spreadController: _stage.spreadFor(i),
+                                          fitController: _stage.fitFor(i),
+                                          songPageController: _stage
+                                              .songPageFor(i),
+                                          preparation: _preparation[i],
+                                          onTap: _onTap,
+                                          annotations: _annotations,
+                                        ),
                                       ),
                                     ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                      return Stack(
+                        children: [
+                          Positioned.fill(
+                            child: LiveStageLayout(
+                              page: page,
+                              items: items,
+                              current: _index,
+                              onSelect: _stage.jumpTo,
+                              onStageTap: _onStageTap,
+                              compact: compact,
+                              compactMap: compactMap,
+                              wide: wide,
+                              landscape: compactLandscapeStage,
+                              panelWidth: panelWidth,
+                              drumView: drumView,
+                              onView: (view) => ref
+                                  .read(settingsProvider.notifier)
+                                  .update(
+                                    (s) => s.copyWith(drumPanelView: view),
                                   ),
                             ),
                           ),
-                        ),
-                      ),
-                    );
-                    return Stack(
-                      children: [
-                        Positioned.fill(
-                          child: LiveStageLayout(
-                            page: page,
-                            items: items,
-                            current: _index,
-                            onSelect: _stage.jumpTo,
-                            onStageTap: _onStageTap,
-                            compact: compact,
-                            compactMap: compactMap,
-                            wide: wide,
-                            landscape: compactLandscapeStage,
-                            panelWidth: panelWidth,
-                            drumView: drumView,
-                            onView: (view) => ref
-                                .read(settingsProvider.notifier)
-                                .update((s) => s.copyWith(drumPanelView: view)),
-                          ),
-                        ),
-                        // Beat of the drummer mode (ADR-0026); take no taps.
-                        const Positioned.fill(child: EdgeFlash()),
-                        const Positioned.fill(child: CountInOverlay()),
-                        // The projection bar while projecting (ADR-0068), at
-                        // the bottom centre, clear of the song's header
-                        // (key, tempo, time); the controls take its place
-                        // while they are open.
-                        if (_projection.controller case final projection?
-                            when projection.running && !_controls && !_drawing)
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: 8,
-                            child: SafeArea(
-                              child: Center(
-                                child: ProjectionBar(
-                                  controller: projection,
-                                  onShowLinks: () =>
-                                      _showProjectionLinks(context),
+                          // Beat of the drummer mode (ADR-0026); take no taps.
+                          const Positioned.fill(child: EdgeFlash()),
+                          const Positioned.fill(child: CountInOverlay()),
+                          // The projection bar while projecting (ADR-0068), at
+                          // the bottom centre, clear of the song's header
+                          // (key, tempo, time); the controls take its place
+                          // while they are open.
+                          if (_projection.controller case final projection?
+                              when projection.running &&
+                                  !_controls &&
+                                  !_drawing)
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              bottom: 8,
+                              child: SafeArea(
+                                child: Center(
+                                  child: ProjectionBar(
+                                    controller: projection,
+                                    onShowLinks: () =>
+                                        _showProjectionLinks(context),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        // Drawing mode (ADR-0032): the tools instead of the
-                        // controls, until "Done".
-                        if (_drawing)
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: 0,
-                            child: AnnotationToolbar(
-                              editor: _annotations,
-                              onDone: () => _annotations.active = false,
-                              onDeleteAll: switch (items[_index].song) {
-                                final song? => () => _deleteAnnotations(
-                                  song.id,
-                                ),
-                                null => null,
-                              },
-                            ),
-                          )
-                        else if (_controls)
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: 0,
-                            child: LiveControlBar(
-                              item: items[_index],
-                              index: _index,
-                              onExit: () => Navigator.pop(context),
-                              onOverview: () => _showOverview(context),
-                              // Key, font and Nashville change the song,
-                              // which phones and the set do not show
-                              // (ADR-0026, #974).
-                              onAdjust:
-                                  items[_index].song == null ||
-                                      phone ||
-                                      (compact && !compactMap)
-                                  ? null
-                                  : _adjust,
-                              // The click also on small screens (#698).
-                              onAdjustClick: items[_index].song == null
-                                  ? null
-                                  : _adjust,
-                              onFit: _fitToPage,
-                              onSetKey: _setKey,
-                              canEditSet: ref.watch(
-                                currentBandProvider.select(
-                                  (b) => b.canManageSets,
-                                ),
+                          // Drawing mode (ADR-0032): the tools instead of the
+                          // controls, until "Done".
+                          if (_drawing)
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              bottom: 0,
+                              child: AnnotationToolbar(
+                                editor: _annotations,
+                                onDone: () => _annotations.active = false,
+                                onDeleteAll: switch (items[_index].song) {
+                                  final song? => () => _deleteAnnotations(
+                                    song.id,
+                                  ),
+                                  null => null,
+                                },
                               ),
-                              // Leaders and set planners (ADR-0023).
-                              onUseKeyForBand:
-                                  ref.watch(
-                                    currentBandProvider.select(
-                                      (b) => b.canManageSets,
+                            )
+                          else if (_controls) ...[
+                            // The way out at the top left, where every app
+                            // has it (#1657).
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              top: 0,
+                              child: LiveTopBar(
+                                item: items[_index],
+                                onExit: _leave,
+                              ),
+                            ),
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              bottom: 0,
+                              child: LiveControlBar(
+                                item: items[_index],
+                                index: _index,
+                                onOverview: () => _showOverview(context),
+                                // Key, font and Nashville change the song,
+                                // which phones and the set do not show
+                                // (ADR-0026, #974).
+                                onAdjust:
+                                    items[_index].song == null ||
+                                        phone ||
+                                        (compact && !compactMap)
+                                    ? null
+                                    : _adjust,
+                                // The click also on small screens (#698).
+                                onAdjustClick: items[_index].song == null
+                                    ? null
+                                    : _adjust,
+                                onFit: _fitToPage,
+                                onSetKey: _setKey,
+                                canEditSet: ref.watch(
+                                  currentBandProvider.select(
+                                    (b) => b.canManageSets,
+                                  ),
+                                ),
+                                // Leaders and set planners (ADR-0023).
+                                onUseKeyForBand:
+                                    ref.watch(
+                                      currentBandProvider.select(
+                                        (b) => b.canManageSets,
+                                      ),
+                                    )
+                                    ? _useKeyForBand
+                                    : null,
+                                onDraw:
+                                    items[_index].song == null || showSongMap
+                                    ? null
+                                    : () => _annotations.active = true,
+                                // Everyone may report a mistake (ADR-0060);
+                                // stored now, synced after the set.
+                                onReport: switch (items[_index].song) {
+                                  null => null,
+                                  final song => () => reportMistake(
+                                    context,
+                                    ref,
+                                    songId: song.id,
+                                    location: SongReportLocation(
+                                      page: _stage.songPageFor(_index).page + 1,
                                     ),
-                                  )
-                                  ? _useKeyForBand
-                                  : null,
-                              onDraw: items[_index].song == null || showSongMap
-                                  ? null
-                                  : () => _annotations.active = true,
-                              // Everyone may report a mistake (ADR-0060);
-                              // stored now, synced after the set.
-                              onReport: switch (items[_index].song) {
-                                null => null,
-                                final song => () => reportMistake(
-                                  context,
-                                  ref,
-                                  songId: song.id,
-                                  location: SongReportLocation(
-                                    page: _stage.songPageFor(_index).page + 1,
+                                    captureKey: _view,
                                   ),
-                                  captureKey: _view,
-                                ),
-                              },
-                              // Only while MIDI program changes are on
-                              // (ADR-0039).
-                              onSendProgram:
-                                  midi.enabled && items[_index].song != null
-                                  ? _midi.sendAgain
-                                  : null,
-                              onEditProgram:
-                                  midi.enabled && items[_index].song != null
-                                  ? () => _editProgram(context)
-                                  : null,
-                              // Native apps only (ADR-0068); while on, the
-                              // button shows the links.
-                              onProject: !ref.watch(projectionSupportedProvider)
-                                  ? null
-                                  : _projection.running
-                                  ? () => _showProjectionLinks(context)
-                                  : () => _startProjection(context),
-                              projecting: _projection.running,
+                                },
+                                // Only while MIDI program changes are on
+                                // (ADR-0039).
+                                onSendProgram:
+                                    midi.enabled && items[_index].song != null
+                                    ? _midi.sendAgain
+                                    : null,
+                                onEditProgram:
+                                    midi.enabled && items[_index].song != null
+                                    ? () => _editProgram(context)
+                                    : null,
+                                // Native apps only (ADR-0068); while on, the
+                                // button shows the links.
+                                onProject:
+                                    !ref.watch(projectionSupportedProvider)
+                                    ? null
+                                    : _projection.running
+                                    ? () => _showProjectionLinks(context)
+                                    : () => _startProjection(context),
+                                projecting: _projection.running,
+                              ),
                             ),
-                          ),
-                      ],
-                    );
-                  },
+                          ],
+                        ],
+                      );
+                    },
+                  ),
                 ),
               ),
-            ),
-            LiveInfoBar(
-              beat: _beat,
-              compactLandscape: compactLandscape,
-              web: web,
-              midi: midi,
-              wakeLockFailed: _wakeLock.failed,
-              nextLabel: next == null ? null : _nextLabel(_index + 1, l10n),
-              songPages: _stage.songPageFor(_index),
-              song: items[_index].song,
-              index: _index,
-              count: items.length,
-              clock: clock.$1 ? clock.$2 : null,
-              elapsedSince: clock.$3 ? _playingSince : null,
-              onRestartElapsed: _restartElapsed,
-              battery: clock.$4,
-            ),
-          ],
+              LiveInfoBar(
+                beat: _beat,
+                compactLandscape: compactLandscape,
+                web: web,
+                midi: midi,
+                wakeLockFailed: _wakeLock.failed,
+                nextLabel: next == null ? null : _nextLabel(_index + 1, l10n),
+                songPages: _stage.songPageFor(_index),
+                song: items[_index].song,
+                index: _index,
+                count: items.length,
+                clock: clock.$1 ? clock.$2 : null,
+                elapsedSince: clock.$3 ? _playingSince : null,
+                onRestartElapsed: _restartElapsed,
+                battery: clock.$4,
+              ),
+            ],
+          ),
         ),
       ),
     );

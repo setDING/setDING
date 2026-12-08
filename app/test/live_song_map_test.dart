@@ -267,10 +267,10 @@ void main() {
     // The middle of the screen shows the control bar.
     await tester.tapAt(screen.center);
     await tester.pump();
-    expect(find.byIcon(Icons.close), findsOneWidget);
+    expect(find.byKey(const Key('live-exit')), findsOneWidget);
     await tester.tapAt(screen.center);
     await tester.pump();
-    expect(find.byIcon(Icons.close), findsNothing);
+    expect(find.byKey(const Key('live-exit')), findsNothing);
 
     // The right third turns forward: the song map scrolls first if it
     // does not fit (as a song does, ADR-0007), then the next song.
@@ -345,7 +345,7 @@ void main() {
     // The middle of an empty area shows the control bar, to leave.
     await tester.tapAt(Offset(screen.center.dx, beat.top + 4));
     await tester.pump();
-    expect(find.byIcon(Icons.close), findsOneWidget);
+    expect(find.byKey(const Key('live-exit')), findsOneWidget);
     await app.dispose(tester);
   });
 
@@ -420,7 +420,7 @@ void main() {
     final screen = tester.getRect(find.byType(LiveScreen));
     await tester.tapAt(Offset(screen.center.dx, map.center.dy));
     await tester.pump();
-    expect(find.byIcon(Icons.close), findsOneWidget);
+    expect(find.byKey(const Key('live-exit')), findsOneWidget);
     await app.dispose(tester);
   });
 
@@ -474,7 +474,12 @@ void main() {
     // The left part of the song map is in the middle third: the controls.
     await tester.tapAt(Offset(map.left + 20, map.center.dy));
     await tester.pump();
-    expect(find.byIcon(Icons.close), findsOneWidget);
+    expect(find.byKey(const Key('live-exit')), findsOneWidget);
+    // The bar at the top covers the switch while the controls are open
+    // (#1657); a tap in the middle, above the control bar, closes them.
+    await tester.tapAt(map.topLeft + const Offset(20, 20));
+    await tester.pump();
+    expect(find.byKey(const Key('live-exit')), findsNothing);
     // Back to the set.
     await tester.tap(find.text('Set'));
     await tester.pump();

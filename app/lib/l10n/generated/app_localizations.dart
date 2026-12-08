@@ -1540,6 +1540,48 @@ abstract class AppLocalizations {
   /// **'Live-Modus beenden'**
   String get liveExit;
 
+  /// No description provided for @liveBackAgain.
+  ///
+  /// In de, this message translates to:
+  /// **'Nochmals zurück, um den Live-Modus zu beenden'**
+  String get liveBackAgain;
+
+  /// No description provided for @liveLeaveProjectingTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Live-Modus beenden?'**
+  String get liveLeaveProjectingTitle;
+
+  /// No description provided for @liveLeaveProjectingMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Projektion der Liedtexte endet, das Publikum sieht dann keine Texte mehr.'**
+  String get liveLeaveProjectingMessage;
+
+  /// No description provided for @liveEnded.
+  ///
+  /// In de, this message translates to:
+  /// **'Live-Modus beendet bei {title}'**
+  String liveEnded(String title);
+
+  /// No description provided for @liveResume.
+  ///
+  /// In de, this message translates to:
+  /// **'Fortsetzen'**
+  String get liveResume;
+
+  /// No description provided for @liveSetEnd.
+  ///
+  /// In de, this message translates to:
+  /// **'Ende des Sets'**
+  String get liveSetEnd;
+
+  /// No description provided for @liveSongEnd.
+  ///
+  /// In de, this message translates to:
+  /// **'Ende des Songs'**
+  String get liveSongEnd;
+
   /// No description provided for @liveLabelExit.
   ///
   /// In de, this message translates to:
@@ -11774,7 +11816,7 @@ abstract class AppLocalizations {
   /// One-time hint the first time live mode opens on this device.
   ///
   /// In de, this message translates to:
-  /// **'Blättern: rechtes oder linkes Drittel antippen, wischen oder Fusspedal. Die Mitte zeigt die Steuerleiste, Esc beendet den Live-Modus.'**
+  /// **'Blättern: rechtes oder linkes Drittel antippen, wischen oder Fusspedal. Die Mitte zeigt die Steuerung, oben links ← (oder Esc) beendet den Live-Modus.'**
   String get introductionLiveHint;
 
   /// One-time hint the first time the song editor opens on this device.
