@@ -468,7 +468,9 @@ jobs:
           rm "$RUNNER_TEMP/developer-id.p12"
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/DeveloperIDG2CA.cer" \
             https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer
-          security import "$RUNNER_TEMP/DeveloperIDG2CA.cer" -k "$keychain" >/dev/null
+          # Fails when the runner already has it ("already exists"); the check
+          # of the identity below tells whether the chain is complete.
+          security import "$RUNNER_TEMP/DeveloperIDG2CA.cer" -k "$keychain" >/dev/null 2>&1 || true
           security set-key-partition-list -S apple-tool:,apple: -s \
             -k "$keychain_password" "$keychain" >/dev/null
           # shellcheck disable=SC2046
