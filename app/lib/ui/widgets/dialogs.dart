@@ -193,8 +193,9 @@ void showMessage(BuildContext context, String message) =>
 /// The message replaces one still shown, unless [queue] is set (hints at
 /// app start that must not hide each other). A message with an [action]
 /// still goes away by itself, after [duration] or [messageActionDuration]:
-/// a hint, never a question.
-void showMessageOn(
+/// a hint, never a question. Returns its controller, whose `closed` tells
+/// when it is gone; null without a [messenger].
+ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? showMessageOn(
   ScaffoldMessengerState? messenger,
   String message, {
   Key? key,
@@ -202,9 +203,9 @@ void showMessageOn(
   Duration? duration,
   bool queue = false,
 }) {
-  if (messenger == null) return;
+  if (messenger == null) return null;
   if (!queue) messenger.hideCurrentSnackBar();
-  messenger.showSnackBar(_snackBar(message, key, action, duration));
+  return messenger.showSnackBar(_snackBar(message, key, action, duration));
 }
 
 SnackBar _snackBar(

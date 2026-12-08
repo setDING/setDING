@@ -267,6 +267,9 @@
   "liveEnd": "Fim do set",
   "liveSetOverview": "Vista geral do set",
   "liveExit": "Sair do modo ao vivo",
+  "liveZonePrevious": "Página anterior",
+  "liveZoneControls": "Controlos",
+  "liveZoneNext": "Página seguinte",
   "liveBackAgain": "Volta atrás outra vez para sair do modo ao vivo",
   "liveLeaveProjectingTitle": "Sair do modo ao vivo?",
   "liveLeaveProjectingMessage": "A projeção das letras termina e o público deixa de ver as letras.",
@@ -2004,6 +2007,6 @@
   "introductionDone": "Vamos lá",
   "introductionShow": "Mostrar a introdução",
   "introductionShowHint": "As páginas de boas-vindas e as dicas para o modo ao vivo e o editor",
-  "introductionLiveHint": "Virar a página: toca no terço direito ou esquerdo, desliza ou usa um pedal. O centro mostra os controlos; ← em cima à esquerda (ou Esc) sai do modo ao vivo.",
+  "introductionLiveHint": "Virar a página: toca no terço direito ou esquerdo, desliza ou usa um pedal. O centro mostra os controlos; a seta em cima à esquerda (ou Esc) sai do modo ao vivo.",
   "introductionEditorHint": "Os acordes vão entre parênteses retos diretamente na letra, p. ex. [G]Amazing. Os menus de inserção ajudam com secções e dados, a pré-visualização mostra a música."
 }

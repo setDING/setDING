@@ -9,6 +9,7 @@ import 'package:setding/data/database.dart';
 import 'package:setding/data/demo_song.dart';
 import 'package:setding/midi/midi_output.dart';
 import 'package:setding/platform/device_battery.dart';
+import 'package:setding/ui/introduction/introduction.dart';
 import 'package:setding/ui/live/live_clock.dart';
 import 'package:setding/ui/live/live_screen.dart';
 import 'package:setding/ui/settings_screen.dart';
@@ -753,6 +754,38 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('live-ended')), findsOneWidget);
       await shot(tester, '${lang}_4n_live_resume');
+      await app.dispose(tester);
+    });
+  }
+
+  // The tap zones drawn with the first-visit hint of live mode (#1662).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('live tap zones $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      await markIntroductionPending(app.prefs);
+      final items = (await tester.runAsync(() async {
+        final items = <LiveItem>[];
+        for (final source in [
+          demoSongSource,
+          '{title: Morning Light}\n[G]La',
+        ]) {
+          final id = await app.songs.createSong(source: source);
+          items.add(LiveItem.song((await app.songs.getSong(id))!));
+        }
+        return items;
+      }))!;
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: LiveScreen(items: items)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('live-tap-zone-controls')), findsOneWidget);
+      await shot(tester, '${lang}_4o_live_tap_zones');
       await app.dispose(tester);
     });
   }

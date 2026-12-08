@@ -910,6 +910,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get liveExit => 'Sair do modo ao vivo';
 
   @override
+  String get liveZonePrevious => 'Página anterior';
+
+  @override
+  String get liveZoneControls => 'Controlos';
+
+  @override
+  String get liveZoneNext => 'Página seguinte';
+
+  @override
   String get liveBackAgain => 'Volta atrás outra vez para sair do modo ao vivo';
 
   @override
@@ -7789,7 +7798,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get introductionLiveHint =>
-      'Virar a página: toca no terço direito ou esquerdo, desliza ou usa um pedal. O centro mostra os controlos; ← em cima à esquerda (ou Esc) sai do modo ao vivo.';
+      'Virar a página: toca no terço direito ou esquerdo, desliza ou usa um pedal. O centro mostra os controlos; a seta em cima à esquerda (ou Esc) sai do modo ao vivo.';
 
   @override
   String get introductionEditorHint =>

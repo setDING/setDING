@@ -907,6 +907,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveExit => 'Exit live mode';
 
   @override
+  String get liveZonePrevious => 'Previous page';
+
+  @override
+  String get liveZoneControls => 'Controls';
+
+  @override
+  String get liveZoneNext => 'Next page';
+
+  @override
   String get liveBackAgain => 'Go back again to leave live mode';
 
   @override
@@ -7758,7 +7767,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get introductionLiveHint =>
-      'Turn pages: tap the right or left third, swipe or use a foot pedal. The middle shows the controls; ← at the top left (or Esc) leaves live mode.';
+      'Turn pages: tap the right or left third, swipe or use a foot pedal. The middle shows the controls; the arrow at the top left (or Esc) leaves live mode.';
 
   @override
   String get introductionEditorHint =>

@@ -911,6 +911,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get liveExit => 'Live-Modus beenden';
 
   @override
+  String get liveZonePrevious => 'Zurückblättern';
+
+  @override
+  String get liveZoneControls => 'Steuerung';
+
+  @override
+  String get liveZoneNext => 'Weiterblättern';
+
+  @override
   String get liveBackAgain => 'Nochmals zurück, um den Live-Modus zu beenden';
 
   @override
@@ -7816,7 +7825,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get introductionLiveHint =>
-      'Blättern: rechtes oder linkes Drittel antippen, wischen oder Fusspedal. Die Mitte zeigt die Steuerung, oben links ← (oder Esc) beendet den Live-Modus.';
+      'Blättern: rechtes oder linkes Drittel antippen, wischen oder Fusspedal. Die Mitte zeigt die Steuerung, der Pfeil oben links (oder Esc) beendet den Live-Modus.';
 
   @override
   String get introductionEditorHint =>

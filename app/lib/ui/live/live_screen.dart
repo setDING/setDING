@@ -35,6 +35,7 @@ import '../../data/song_providers.dart';
 import '../../platform/web_client.dart';
 import 'live_beat.dart';
 import 'page_turner.dart';
+import 'live_tap_zones.dart';
 import 'live_theme.dart';
 import 'live_top_bar.dart';
 import 'set_progress_bar.dart';
@@ -210,7 +211,16 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
   /// A turn closes the controls (#1660): whoever turns is playing again,
   /// and the bars at the top and the bottom cover the page.
   void _closeControls() {
+    _hideZones();
     if (_controls) setState(() => _controls = false);
+  }
+
+  /// Whether the tap zones are drawn over the stage (#1662): with the
+  /// first-visit hint, until it goes or the first tap or turn.
+  bool _zonesShown = false;
+
+  void _hideZones() {
+    if (_zonesShown && mounted) setState(() => _zonesShown = false);
   }
 
   /// Turns forward: by tap, swipe, page turner or keyboard (ADR-0007).
@@ -471,8 +481,13 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _beat.onItemShown(_index);
-      // The first time on this device: how to turn pages (ADR-0076).
-      offerFirstVisitHint(context, ref, FirstVisitHint.live);
+      // The first time on this device: how to turn pages (ADR-0076),
+      // with the tap zones drawn while the hint shows (#1662).
+      final hint = offerFirstVisitHint(context, ref, FirstVisitHint.live);
+      if (hint != null) {
+        setState(() => _zonesShown = true);
+        hint.then((_) => _hideZones());
+      }
     });
   }
 
@@ -637,11 +652,12 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
   /// panel of the wide song map (ADR-0026, #363).
   void _onStageTap(double x) {
     final width = _stageWidth > 0 ? _stageWidth : _width;
-    if (x < width * 0.3) {
+    if (x < width * liveTapZoneEdge) {
       _previous();
-    } else if (x > width * 0.7) {
+    } else if (x > width * (1 - liveTapZoneEdge)) {
       _next();
     } else {
+      _hideZones();
       setState(() => _controls = !_controls);
     }
   }
@@ -990,6 +1006,10 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                           ),
                           // Beat of the drummer mode (ADR-0026); take no taps.
                           const Positioned.fill(child: EdgeFlash()),
+                          // The tap zones with the first-visit hint (#1662);
+                          // they take no taps.
+                          if (_zonesShown)
+                            const Positioned.fill(child: LiveTapZones()),
                           const Positioned.fill(child: CountInOverlay()),
                           // The projection bar while projecting (ADR-0068), at
                           // the bottom centre, clear of the song's header

@@ -375,6 +375,10 @@
   "liveEnd": "End of set",
   "liveSetOverview": "Set overview",
   "liveExit": "Exit live mode",
+  "liveZonePrevious": "Previous page",
+  "@liveZonePrevious": {"description": "Names of the three tap zones of live mode, drawn over the stage with the first-visit hint (#1662): liveZone*. Short, two words at most."},
+  "liveZoneControls": "Controls",
+  "liveZoneNext": "Next page",
   "liveBackAgain": "Go back again to leave live mode",
   "@liveBackAgain": {"description": "After the first system back (gesture, back button, browser) in live mode (#1657): a second one within a few seconds leaves."},
   "liveLeaveProjectingTitle": "Leave live mode?",
@@ -4226,6 +4230,6 @@
   "introductionDone": "Let's go",
   "introductionShow": "Show introduction",
   "introductionShowHint": "The welcome pages and the hints for live mode and the editor",
-  "introductionLiveHint": "Turn pages: tap the right or left third, swipe or use a foot pedal. The middle shows the controls; ← at the top left (or Esc) leaves live mode.",
+  "introductionLiveHint": "Turn pages: tap the right or left third, swipe or use a foot pedal. The middle shows the controls; the arrow at the top left (or Esc) leaves live mode.",
   "introductionEditorHint": "Chords go in square brackets right in the lyrics, e.g. [G]Amazing. The insert menus help with sections and details, the preview shows the song."
 }

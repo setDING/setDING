@@ -316,6 +316,99 @@ void main() {
       await app.dispose(tester);
     });
 
+    group('the tap zones of live mode (#1662)', () {
+      Future<TestApp> openLive(WidgetTester tester) async {
+        useTabletSize(tester);
+        final app = await TestApp.create(prefs: {'language': 'en'});
+        await markIntroductionPending(app.prefs);
+        final items = (await tester.runAsync(() async {
+          final items = <LiveItem>[];
+          for (final title in ['One', 'Two']) {
+            final id = await app.songs.createSong(
+              source: '{title: $title}\n[C]la',
+            );
+            items.add(LiveItem.song((await app.songs.getSong(id))!));
+          }
+          return items;
+        }))!;
+        await tester.pumpWidget(app.build(home: LiveScreen(items: items)));
+        await tester.pump();
+        await tester.pump();
+        return app;
+      }
+
+      const previous = Key('live-tap-zone-previous');
+      const controls = Key('live-tap-zone-controls');
+      const next = Key('live-tap-zone-next');
+
+      testWidgets('show with the hint, in their real widths', (tester) async {
+        final app = await openLive(tester);
+        expect(find.byKey(const Key('first-visit-hint-live')), findsOneWidget);
+        expect(find.text('Previous page'), findsOneWidget);
+        expect(find.text('Controls'), findsOneWidget);
+        expect(find.text('Next page'), findsOneWidget);
+        final stage = tester.getRect(find.byType(PageView));
+        final left = tester.getRect(find.byKey(previous));
+        final middle = tester.getRect(find.byKey(controls));
+        final right = tester.getRect(find.byKey(next));
+        // 30 / 40 / 30 % of the stage, with a small margin around each.
+        expect(left.right, closeTo(stage.width * 0.3, 6));
+        expect(middle.left, closeTo(stage.width * 0.3, 6));
+        expect(middle.right, closeTo(stage.width * 0.7, 6));
+        expect(right.left, closeTo(stage.width * 0.7, 6));
+
+        // They go with the hint.
+        await tester.pumpAndSettle();
+        expect(find.byKey(controls), findsOneWidget);
+        await tester.tap(find.byKey(const Key('first-visit-hint-live-ok')));
+        await tester.pumpAndSettle();
+        // The hint tells it is gone after its last frame.
+        await tester.pump();
+        expect(find.byKey(controls), findsNothing);
+        await app.dispose(tester);
+      });
+
+      testWidgets('take no taps and go at the first turn', (tester) async {
+        final app = await openLive(tester);
+        expect(find.byKey(next), findsOneWidget);
+        final stage = tester.getRect(find.byType(PageView));
+        await tester.tapAt(Offset(stage.width * 0.9, stage.center.dy));
+        await tester.pumpAndSettle();
+        expect(find.text('2 / 2'), findsOneWidget);
+        expect(find.byKey(next), findsNothing);
+        await app.dispose(tester);
+      });
+
+      testWidgets('go when the hint times out', (tester) async {
+        final app = await openLive(tester);
+        expect(find.byKey(controls), findsOneWidget);
+        // The time of the hint counts once it is in.
+        await tester.pumpAndSettle();
+        await tester.pump(firstVisitHintDuration);
+        await tester.pumpAndSettle();
+        await tester.pump();
+        expect(find.byKey(const Key('first-visit-hint-live')), findsNothing);
+        expect(find.byKey(controls), findsNothing);
+        await app.dispose(tester);
+      });
+
+      testWidgets('not without the hint', (tester) async {
+        useTabletSize(tester);
+        final app = await TestApp.create(prefs: {'language': 'en'});
+        final song = (await tester.runAsync(() async {
+          final id = await app.songs.createSong(source: '{title: One}\n[C]la');
+          return app.songs.getSong(id);
+        }))!;
+        await tester.pumpWidget(
+          app.build(home: LiveScreen(items: [LiveItem.song(song)])),
+        );
+        await tester.pump();
+        await tester.pump();
+        expect(find.byKey(controls), findsNothing);
+        await app.dispose(tester);
+      });
+    });
+
     testWidgets('the editor explains ChordPro once', (tester) async {
       final app = await TestApp.create(prefs: {'language': 'en'});
       await markIntroductionPending(app.prefs);

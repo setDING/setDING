@@ -1540,6 +1540,24 @@ abstract class AppLocalizations {
   /// **'Live-Modus beenden'**
   String get liveExit;
 
+  /// No description provided for @liveZonePrevious.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurückblättern'**
+  String get liveZonePrevious;
+
+  /// No description provided for @liveZoneControls.
+  ///
+  /// In de, this message translates to:
+  /// **'Steuerung'**
+  String get liveZoneControls;
+
+  /// No description provided for @liveZoneNext.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiterblättern'**
+  String get liveZoneNext;
+
   /// No description provided for @liveBackAgain.
   ///
   /// In de, this message translates to:
@@ -11816,7 +11834,7 @@ abstract class AppLocalizations {
   /// One-time hint the first time live mode opens on this device.
   ///
   /// In de, this message translates to:
-  /// **'Blättern: rechtes oder linkes Drittel antippen, wischen oder Fusspedal. Die Mitte zeigt die Steuerung, oben links ← (oder Esc) beendet den Live-Modus.'**
+  /// **'Blättern: rechtes oder linkes Drittel antippen, wischen oder Fusspedal. Die Mitte zeigt die Steuerung, der Pfeil oben links (oder Esc) beendet den Live-Modus.'**
   String get introductionLiveHint;
 
   /// One-time hint the first time the song editor opens on this device.

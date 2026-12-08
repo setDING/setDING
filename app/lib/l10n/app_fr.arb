@@ -267,6 +267,9 @@
   "liveEnd": "Fin du set",
   "liveSetOverview": "Vue d'ensemble du set",
   "liveExit": "Quitter le mode live",
+  "liveZonePrevious": "Page précédente",
+  "liveZoneControls": "Commandes",
+  "liveZoneNext": "Page suivante",
   "liveBackAgain": "Reviens encore une fois en arrière pour quitter le mode live",
   "liveLeaveProjectingTitle": "Quitter le mode live ?",
   "liveLeaveProjectingMessage": "La projection des paroles s’arrête et le public ne voit plus aucune parole.",
@@ -2004,6 +2007,6 @@
   "introductionDone": "C'est parti",
   "introductionShow": "Afficher l'introduction",
   "introductionShowHint": "Les pages d'accueil et les astuces pour le mode live et l'éditeur",
-  "introductionLiveHint": "Tourner les pages : touche le tiers droit ou gauche, balaie ou utilise une pédale. Le milieu affiche les commandes ; ← en haut à gauche (ou Échap) quitte le mode live.",
+  "introductionLiveHint": "Tourner les pages : touche le tiers droit ou gauche, balaie ou utilise une pédale. Le milieu affiche les commandes ; la flèche en haut à gauche (ou Échap) quitte le mode live.",
   "introductionEditorHint": "Les accords vont entre crochets directement dans les paroles, p. ex. [G]Amazing. Les menus d'insertion aident pour les parties et les détails, l'aperçu montre le chant."
 }

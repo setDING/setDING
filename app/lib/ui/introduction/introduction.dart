@@ -61,15 +61,19 @@ bool takeFirstVisitHint(SharedPreferences prefs, FirstVisitHint hint) {
 /// How long a first-visit hint stays: it is longer than a usual message.
 const firstVisitHintDuration = Duration(seconds: 12);
 
-/// Shows [hint] at the bottom of the screen if it is due (ADR-0076).
-void offerFirstVisitHint(
+/// Shows [hint] at the bottom of the screen if it is due (ADR-0076). Returns
+/// a future that completes when the hint is gone, or null when it was not
+/// due.
+Future<void>? offerFirstVisitHint(
   BuildContext context,
   WidgetRef ref,
   FirstVisitHint hint,
 ) {
-  if (!takeFirstVisitHint(ref.read(sharedPreferencesProvider), hint)) return;
+  if (!takeFirstVisitHint(ref.read(sharedPreferencesProvider), hint)) {
+    return null;
+  }
   final l10n = AppLocalizations.of(context);
-  showMessageOn(
+  return showMessageOn(
     ScaffoldMessenger.maybeOf(context),
     switch (hint) {
       FirstVisitHint.live => l10n.introductionLiveHint,
@@ -82,5 +86,5 @@ void offerFirstVisitHint(
       label: l10n.ok,
       onPressed: () {},
     ),
-  );
+  )?.closed;
 }
