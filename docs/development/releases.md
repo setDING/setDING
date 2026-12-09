@@ -72,9 +72,9 @@ same time never read a half-written worker. The builds also never write the comm
    | `SHA256SUMS` | Checksums of the files above |
 
    The AAB and the IPA are never among them (Google Play, TestFlight). The text
-   of the release starts with a **download table**: the file for each platform
-   with a direct link, then the other files in one line, so nobody has to read
-   the list of assets ([Changelog](#changelog)).
+   of the release ends with a **download table**: the file for each platform
+   with a direct link, then the other files in one line, right above the list
+   of assets, so nobody has to read that list ([Changelog](#changelog)).
 
    After the GitHub Release, the job `play` uploads the same build as an AAB to
    the **internal track** of Google Play ([Google Play](#google-play), ADR-0067);
@@ -204,7 +204,7 @@ unused caches after seven days).
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), newest version first.
 **The section of a version is the text of its GitHub Release:** the `publish` job of
 `release.yml` publishes it with `tool/release/changelog.py notes --downloads X.Y.Z`
-(the download table first, the compare link last) instead of GitHub's generated
+(the changes, the compare link, then the download table) instead of GitHub's generated
 notes, so the two never differ. The table is written by the tool
 (`APP_DOWNLOADS`, `OTHER_DOWNLOADS`), not kept in `CHANGELOG.md`; a new or
 renamed release file changes it there (`tool/test_release_assets.py` compares it

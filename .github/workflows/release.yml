@@ -11,7 +11,7 @@
 # Every asset gets a CycloneDX SBOM (<asset>.cdx.json, ADR-0037), generated
 # and checked in its build job and validated in the sbom job; the GitHub
 # Release carries them as one archive (setding-X.Y.Z-sbom.zip), and its text
-# starts with a download table (#1688). The server image gets its SBOM as an
+# ends with a download table (#1688). The server image gets its SBOM as an
 # attestation on ghcr.io.
 # The server (ADR-0063) is released as a bundle per architecture (an asset of
 # the GitHub Release) and as a multi-platform image on ghcr.io; both are tested
