@@ -601,6 +601,14 @@ jobs:
           spctl --assess --type execute --verbose=2 "$MAC_APP"
           codesign --verify --deep --strict "$MAC_APP"
 
+      # The self update's check with the real codesign (#1655): the signed app
+      # names its team, satisfies that team's requirement and refuses another
+      # team's and an ad-hoc signed update.
+      - name: Self-update test with the signed app
+        if: steps.signing.outputs.mode == 'developer-id'
+        working-directory: app
+        run: SETDING_SIGNED_MAC_APP="$MAC_APP" flutter test test/macos_self_update_test.dart
+
       - name: Remove the API key and the keychain
         if: always()
         run: |

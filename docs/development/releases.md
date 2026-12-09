@@ -541,6 +541,18 @@ the release, checks it against `SHA256SUMS` and swaps the contents of its
 bundle, so every release must contain the zip under this name. An app that may
 not write to its bundle links to the release page instead.
 
+**Who signed the update (ADR-0080, #1655).** Before the swap the app checks the
+unpacked update with `codesign --verify --deep --strict`. An app signed with
+Developer ID reads its own team from its signature (`codesign -dvv`) and adds
+the requirement that the update is signed with a Developer ID certificate of
+the same team (`-R`), so it takes no update that is signed ad hoc or by anybody
+else, even with matching checksums. The team is not written into the code: a
+fork signed by another team requires that team. An app signed ad hoc (releases
+up to 0.27.1, test builds) checks only that the signature is intact, which
+lets it update to the first signed release. The `macos` job runs this check
+with the real tools on the signed app
+(`app/test/macos_self_update_test.dart`).
+
 To try it before a release, start a test build
 (`gh workflow run release.yml --ref <branch>`; `-f macos_only=true` skips the
 other platforms and the SBOM check) and download the `macos` artifact,

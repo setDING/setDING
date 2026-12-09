@@ -280,6 +280,87 @@ void main() {
     expect(target.statSync().mode & 0x1ff, 0x1ed); // 0755
   }, skip: Platform.isWindows);
 
+  group('macOS team signature (ADR-0080, #1655)', () {
+    // What `codesign -dvv` prints for the release and for an ad-hoc build.
+    const developerId = '''
+Executable=/Applications/setDING.app/Contents/MacOS/setDING
+Identifier=app.setding
+Format=app bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=1234 flags=0x10000(runtime) hashes=28+7 location=embedded
+Signature size=9044
+Authority=Developer ID Application: Jane Doe (AB12CD34EF)
+Authority=Developer ID Certification Authority
+Authority=Apple Root CA
+Timestamp=Dec 8, 2026 at 5:40:17 PM
+TeamIdentifier=AB12CD34EF
+''';
+    const adHoc = '''
+Executable=/Applications/setDING.app/Contents/MacOS/setDING
+Identifier=app.setding
+CodeDirectory v=20400 size=1234 flags=0x2(adhoc) hashes=28+7 location=embedded
+Signature=adhoc
+TeamIdentifier=not set
+''';
+
+    test('a Developer ID signature names its team', () {
+      expect(developerIdTeam(developerId), 'AB12CD34EF');
+      expect(
+        developerIdTeam(developerId.replaceAll('\n', '\r\n')),
+        'AB12CD34EF',
+      );
+    });
+
+    test('an ad-hoc signature has no team', () {
+      expect(developerIdTeam(adHoc), isNull);
+      expect(developerIdTeam(''), isNull);
+    });
+
+    test('other certificates of a team do not count', () {
+      for (final authority in [
+        'Apple Development: Jane Doe (XY98ZW76VU)',
+        'Apple Distribution: Jane Doe (AB12CD34EF)',
+        '3rd Party Mac Developer Application: Jane Doe (AB12CD34EF)',
+      ]) {
+        final info = developerId.replaceFirst(
+          'Developer ID Application: Jane Doe (AB12CD34EF)',
+          authority,
+        );
+        expect(developerIdTeam(info), isNull, reason: authority);
+      }
+    });
+
+    test('nothing but a team ID becomes a team', () {
+      for (final team in [
+        '',
+        'not set',
+        'AB12CD34E',
+        'ab12cd34ef',
+        'AB12CD34EF" or "x',
+      ]) {
+        final info = developerId.replaceFirst(
+          'TeamIdentifier=AB12CD34EF',
+          'TeamIdentifier=$team',
+        );
+        expect(developerIdTeam(info), isNull, reason: team);
+      }
+      final missing = developerId.replaceFirst(
+        'TeamIdentifier=AB12CD34EF\n',
+        '',
+      );
+      expect(developerIdTeam(missing), isNull);
+    });
+
+    test('the requirement asks for the Developer ID of the team', () {
+      expect(
+        macTeamRequirement('AB12CD34EF'),
+        'anchor apple generic '
+        'and certificate 1[field.1.2.840.113635.100.6.2.6] exists '
+        'and certificate leaf[field.1.2.840.113635.100.6.1.13] exists '
+        'and certificate leaf[subject.OU] = "AB12CD34EF"',
+      );
+    });
+  });
+
   group('installableUpdateProvider', () {
     ProviderContainer container({
       required bool supported,
