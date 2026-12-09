@@ -8,9 +8,11 @@
 # workflow, section 10): releases and test builds share one counter, so the Android
 # versionCode grows with every build and identifies it. pubspec.yaml carries no
 # build number. Test build files are named with it (setding-0.8.0-build42-…).
-# Every asset gets a CycloneDX SBOM next to it (<asset>.cdx.json, ADR-0037),
-# generated and checked in its build job and validated in the sbom job; the
-# server image gets one as an attestation on ghcr.io.
+# Every asset gets a CycloneDX SBOM (<asset>.cdx.json, ADR-0037), generated
+# and checked in its build job and validated in the sbom job; the GitHub
+# Release carries them as one archive (setding-X.Y.Z-sbom.zip), and its text
+# starts with a download table (#1688). The server image gets its SBOM as an
+# attestation on ghcr.io.
 # The server (ADR-0063) is released as a bundle per architecture (an asset of
 # the GitHub Release) and as a multi-platform image on ghcr.io; both are tested
 # (also the update from the previous release) before anything is published,
@@ -855,13 +857,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.version.outputs.version }}
         run: |
-          tool/release/changelog.py notes "$VERSION" > release-notes.md
+          tool/release/changelog.py notes --downloads "$VERSION" > release-notes.md
           # The AAB goes to Google Play only (play job), the IPA to TestFlight
           # only (testflight job): signed for the App Store, it cannot be
           # installed from a download. The ios job may or may not be done by
           # now, so its artifact is not always here.
           rm -f dist/*.aab dist/*.ipa
           cd dist
+          # One archive of all SBOMs instead of a file per asset (ADR-0037):
+          # the list of assets stays short for people who only want the app.
+          zip -q -X "setding-$VERSION-sbom.zip" -- *.cdx.json
+          rm -f -- *.cdx.json
           sha256sum -- * > SHA256SUMS
           prerelease=()
           [[ "$GITHUB_REF_NAME" == *-* ]] && prerelease=(--prerelease)

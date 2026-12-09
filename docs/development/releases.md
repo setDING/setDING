@@ -68,8 +68,13 @@ same time never read a half-written worker. The builds also never write the comm
    | `setding-X.Y.Z-windows-x64.zip` | Windows build with the Visual C++ runtime |
    | `setding-X.Y.Z-macos.zip` | macOS app (`setDING.app`, universal, signed with Developer ID and notarised; ADR-0072, ADR-0080) |
    | `setding-server-X.Y.Z-linux-amd64.tar.gz`, `…-arm64.tar.gz` | Server bundles ([Server bundle](#server-bundle), ADR-0063) |
-   | `<file>.cdx.json` | CycloneDX SBOM of each file above ([SBOM](#sbom), ADR-0037) |
+   | `setding-X.Y.Z-sbom.zip` | The CycloneDX SBOM of each file above (`<file>.cdx.json`; [SBOM](#sbom), ADR-0037) |
    | `SHA256SUMS` | Checksums of the files above |
+
+   The AAB and the IPA are never among them (Google Play, TestFlight). The text
+   of the release starts with a **download table**: the file for each platform
+   with a direct link, then the other files in one line, so nobody has to read
+   the list of assets ([Changelog](#changelog)).
 
    After the GitHub Release, the job `play` uploads the same build as an AAB to
    the **internal track** of Google Play ([Google Play](#google-play), ADR-0067);
@@ -198,13 +203,20 @@ unused caches after seven days).
 [`CHANGELOG.md`](../../CHANGELOG.md) follows
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), newest version first.
 **The section of a version is the text of its GitHub Release:** the `publish` job of
-`release.yml` publishes it with `tool/release/changelog.py notes X.Y.Z` (plus the
-compare link) instead of GitHub's generated notes, so the two never differ. A fix to
-the text of a published release is made in `CHANGELOG.md` and copied to the release:
+`release.yml` publishes it with `tool/release/changelog.py notes --downloads X.Y.Z`
+(the download table first, the compare link last) instead of GitHub's generated
+notes, so the two never differ. The table is written by the tool
+(`APP_DOWNLOADS`, `OTHER_DOWNLOADS`), not kept in `CHANGELOG.md`; a new or
+renamed release file changes it there (`tool/test_release_assets.py` compares it
+with the workflow). A fix to the text of a published release is made in
+`CHANGELOG.md` and copied to the release:
 
 ```bash
-tool/release/changelog.py notes X.Y.Z | gh release edit vX.Y.Z --notes-file -
+tool/release/changelog.py notes --downloads X.Y.Z | gh release edit vX.Y.Z --notes-file -
 ```
+
+For a release up to v0.28.0-beta.1, leave out `--downloads` or check the links:
+its SBOMs are single files, it has no `…-sbom.zip`.
 
 The release PR writes the section; feature PRs do not touch the changelog (parallel
 PRs would conflict in it):
@@ -651,8 +663,9 @@ update the app.
 
 ## SBOM
 
-Every release file gets a CycloneDX SBOM next to it (`<file>.cdx.json`,
-ADR-0037). It names `setDING`, the release version and the SHA-256 of exactly
+Every release file gets a CycloneDX SBOM (`<file>.cdx.json`, ADR-0037); the
+GitHub Release carries all of them as one archive, `setding-X.Y.Z-sbom.zip`
+(the workflow artifacts keep the single files). It names `setDING`, the release version and the SHA-256 of exactly
 that file, and lists only what the file ships: the Dart packages compiled into
 the app, packages with bundled assets, the platform's plugins, native libraries
 of build hooks (SQLite, PDFium, …), the Flutter version, on Android the Gradle

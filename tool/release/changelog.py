@@ -3,8 +3,9 @@
 
   changelog.py check [--version X.Y.Z]   validate the format (make check); with
                                          --version, that version needs a section
-  changelog.py notes X.Y.Z               print the release notes of a version
-                                         (release.yml publishes them)
+  changelog.py notes [--downloads] X.Y.Z print the release notes of a version
+                                         (release.yml publishes them, with the
+                                         download table of the release's files)
   changelog.py draft [--since vX.Y.Z]    group the commits since the last tag by
                                          Keep a Changelog category, as a starting
                                          point for the section in a release PR
@@ -25,6 +26,25 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_FILE = ROOT / "CHANGELOG.md"
 REPO_URL = "https://github.com/setDING/setDING"
+INSTALL_URL = "https://setding.app/en/start/install/"
+
+# The download table of a GitHub Release (#1688): the file a user of each
+# platform takes, by the suffix release.yml gives it after `setding-X.Y.Z`.
+APP_DOWNLOADS = (
+    ("Android", "-android.apk"),
+    ("Windows", "-windows-x64-setup.exe"),
+    ("macOS", "-macos.zip"),
+    ("Linux", "-linux-x64.AppImage"),
+)
+# What the line below the table names, for people who know what they look for.
+OTHER_DOWNLOADS = (
+    ("Windows without setup", "setding-{v}-windows-x64.zip"),
+    ("Linux bundle", "setding-{v}-linux-x64.tar.gz"),
+    ("server for amd64", "setding-server-{v}-linux-amd64.tar.gz"),
+    ("server for arm64", "setding-server-{v}-linux-arm64.tar.gz"),
+    ("checksums", "SHA256SUMS"),
+    ("SBOMs", "setding-{v}-sbom.zip"),
+)
 
 # "Update required" comes first when devices must be updated (releases.md);
 # the others are the Keep a Changelog categories in their recommended order.
@@ -162,15 +182,37 @@ def _check_order(sections: list[Section]) -> None:
             raise ChangelogError(f"line {older.line}: [{older.name}] is dated after [{newer.name}]")
 
 
-def release_notes(changelog: Changelog, version: str) -> str:
-    """The section of a version as GitHub Release notes, with the compare link."""
+def downloads(version: str) -> str:
+    """The download table of a release: one file per platform with a direct
+    link, so nobody has to read the list of assets (#1688)."""
+    base = f"{REPO_URL}/releases/download/v{version}"
+    rows = [
+        f"| {platform} | [setding-{version}{suffix}]({base}/setding-{version}{suffix}) |"
+        for platform, suffix in APP_DOWNLOADS
+    ]
+    rows.append(f"| iPhone, iPad | TestFlight or the App Store, see [Installation]({INSTALL_URL}#ios) |")
+    others = ", ".join(
+        f"[{label}]({base}/{name.format(v=version)})" for label, name in OTHER_DOWNLOADS
+    )
+    return (
+        "### Downloads\n\n"
+        "| Device | File |\n|---|---|\n" + "\n".join(rows) + "\n\n"
+        f"How to install and update: [Installation]({INSTALL_URL}).\n\n"
+        f"Other files: {others}.\n"
+    )
+
+
+def release_notes(changelog: Changelog, version: str, *, with_downloads: bool = False) -> str:
+    """The section of a version as GitHub Release notes, with the compare link
+    and, for a published release, the download table first."""
     section = changelog.section(version)
     if section is None:
         raise ChangelogError(f"CHANGELOG.md has no section [{version}]")
     body = "\n".join(section.body).strip()
     link = changelog.links[version]
     label = "Full Changelog" if "/compare/" in link else "Source"
-    return f"{body}\n\n**{label}**: {link}\n"
+    head = downloads(version) + "\n" if with_downloads else ""
+    return f"{head}{body}\n\n**{label}**: {link}\n"
 
 
 def pubspec_version(root: Path = ROOT) -> str:
@@ -245,6 +287,7 @@ def main(argv: list[str] | None = None) -> int:
     check.add_argument("--version", help="require a section for this version ('pubspec': app/pubspec.yaml)")
     notes = commands.add_parser("notes", help="print the release notes of a version")
     notes.add_argument("version")
+    notes.add_argument("--downloads", action="store_true", help="start with the download table of the release")
     draft_cmd = commands.add_parser("draft", help="draft a section from the commits since the last tag")
     draft_cmd.add_argument("--since", help="tag to start from (default: the newest tag)")
     args = parser.parse_args(argv)
@@ -269,7 +312,10 @@ def main(argv: list[str] | None = None) -> int:
                 )
             print(f"changelog: OK ({len(changelog.sections)} sections)")
         else:
-            print(release_notes(changelog, args.version.removeprefix("v")), end="")
+            notes_text = release_notes(
+                changelog, args.version.removeprefix("v"), with_downloads=args.downloads
+            )
+            print(notes_text, end="")
         return 0
     except ChangelogError as error:
         print(f"{args.file.name}: {error}", file=sys.stderr)
