@@ -110,6 +110,9 @@ runners cost nothing.
 - 2026-12-09: The release build is signed with Developer ID and notarised
   (ADR-0080, #1654); the builds of `ios.yml` stay signed ad hoc as decided
   here.
+- 2026-12-09: A release signed with Developer ID takes self updates only from
+  the same team (ADR-0080, #1655); an ad-hoc signed app checks the integrity
+  of the signature as before.
 
 ## Open points
 

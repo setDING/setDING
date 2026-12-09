@@ -66,7 +66,8 @@ Constraints:
    team's Developer ID (`codesign --verify -R` with the team ID as the
    designated requirement). An installed ad-hoc copy still checks only that
    the signature is intact, so it can update to the first signed release; from
-   then on the requirement applies.
+   then on the requirement applies. The team is read from the signature of
+   the running app, not written into the code.
 8. **The session stays in the login keychain.** The data protection keychain
    would need a keychain access group and with it a provisioning profile in
    the bundle; nothing is gained for a desktop app that already works.
@@ -126,6 +127,12 @@ Constraints:
   first two submissions of the team stayed *In Progress* for hours, the third
   was accepted within minutes; the job waits 30 minutes and tells a timeout
   from a rejection. A manual run with `macos_only` builds only this job.
+- 2026-12-09: **Decision 7 is implemented** (#1655): before the swap the self
+  update reads the team of the running app's Developer ID signature
+  (`codesign -dvv`) and verifies the update against the requirement "Developer
+  ID certificate of this team" (`codesign --verify -R`); an ad-hoc signed app
+  checks the integrity only. Tested with the real tools on the signed app in
+  the `macos` job of `release.yml`.
 
 ## Open points
 

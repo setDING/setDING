@@ -5,11 +5,15 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:setding/platform/self_update_io.dart';
+import 'package:setding/update/app_update.dart';
 
 /// The steps of the macOS self-update with the real tools (ADR-0072, #1349):
 /// a release zip made by `ditto` like the release workflow's, unpacked with
 /// its framework links, its ad-hoc signature checked, its Contents swapped
-/// in. Runs on macOS only (the macos job of .github/workflows/ios.yml).
+/// in. Runs on macOS only (the macos job of .github/workflows/ios.yml). The
+/// macos job of .github/workflows/release.yml runs it with the signed and
+/// notarised app in SETDING_SIGNED_MAC_APP, for the team's signature
+/// (ADR-0080, #1655).
 void main() {
   late Directory dir;
 
@@ -82,6 +86,48 @@ void main() {
     Directory('$installed/$macOldContents').deleteSync(recursive: true);
     await verifyMacApp(installed);
   });
+
+  test(
+    'an ad-hoc signed app has no team and takes any intact update',
+    () async {
+      final app = await makeApp(dir.path, '2.0.0');
+      expect(await macSigningTeam(app), isNull);
+      await verifyMacApp(app, team: await macSigningTeam(app));
+    },
+  );
+
+  test('an update that is not signed by the team is refused', () async {
+    final app = await makeApp(dir.path, '2.0.0');
+    await expectLater(
+      verifyMacApp(app, team: 'AB12CD34EF'),
+      throwsA(isA<UpdateException>()),
+    );
+  });
+
+  test('a folder without a signature has no team', () async {
+    expect(await macSigningTeam(dir.path), isNull);
+  });
+
+  // The release as the workflow exported it: signed with the team's
+  // Developer ID, so it names its team, satisfies that team's requirement
+  // and not another team's.
+  final signed = Platform.environment['SETDING_SIGNED_MAC_APP'];
+  test('the signed release takes updates of its own team only', () async {
+    final team = await macSigningTeam(signed!);
+    expect(team, isNotNull);
+    await verifyMacApp(signed, team: team);
+    final other = team == 'AB12CD34EF' ? 'ZZ99ZZ99ZZ' : 'AB12CD34EF';
+    await expectLater(
+      verifyMacApp(signed, team: other),
+      throwsA(isA<UpdateException>()),
+    );
+    // An ad-hoc signed update is refused by the signed app.
+    final adHoc = await makeApp(dir.path, '2.0.0');
+    await expectLater(
+      verifyMacApp(adHoc, team: team),
+      throwsA(isA<UpdateException>()),
+    );
+  }, skip: signed == null ? 'needs SETDING_SIGNED_MAC_APP' : false);
 
   test('a damaged app is refused', () async {
     final app = await makeApp(dir.path, '2.0.0');
