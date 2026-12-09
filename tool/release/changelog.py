@@ -204,15 +204,16 @@ def downloads(version: str) -> str:
 
 def release_notes(changelog: Changelog, version: str, *, with_downloads: bool = False) -> str:
     """The section of a version as GitHub Release notes, with the compare link
-    and, for a published release, the download table first."""
+    and, for a published release, the download table last: the text starts
+    with what is new (#1690)."""
     section = changelog.section(version)
     if section is None:
         raise ChangelogError(f"CHANGELOG.md has no section [{version}]")
     body = "\n".join(section.body).strip()
     link = changelog.links[version]
     label = "Full Changelog" if "/compare/" in link else "Source"
-    head = downloads(version) + "\n" if with_downloads else ""
-    return f"{head}{body}\n\n**{label}**: {link}\n"
+    tail = "\n" + downloads(version) if with_downloads else ""
+    return f"{body}\n\n**{label}**: {link}\n{tail}"
 
 
 def pubspec_version(root: Path = ROOT) -> str:
@@ -287,7 +288,7 @@ def main(argv: list[str] | None = None) -> int:
     check.add_argument("--version", help="require a section for this version ('pubspec': app/pubspec.yaml)")
     notes = commands.add_parser("notes", help="print the release notes of a version")
     notes.add_argument("version")
-    notes.add_argument("--downloads", action="store_true", help="start with the download table of the release")
+    notes.add_argument("--downloads", action="store_true", help="end with the download table of the release")
     draft_cmd = commands.add_parser("draft", help="draft a section from the commits since the last tag")
     draft_cmd.add_argument("--since", help="tag to start from (default: the newest tag)")
     args = parser.parse_args(argv)

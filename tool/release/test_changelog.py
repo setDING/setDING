@@ -136,11 +136,14 @@ class NotesTest(unittest.TestCase):
         with self.assertRaises(ChangelogError):
             release_notes(parse(VALID), "0.3.0")
 
-    def test_downloads_come_first(self):
+    def test_downloads_come_last(self):
         notes = release_notes(parse(VALID), "0.2.0", with_downloads=True)
-        self.assertTrue(notes.startswith("### Downloads\n\n| Device | File |"))
-        self.assertIn("\n\n### Update required\n\n- Every device", notes)
-        self.assertTrue(notes.endswith(f"{URL}/compare/v0.1.0...v0.2.0\n"))
+        self.assertTrue(notes.startswith("### Update required\n\n- Every device"))
+        self.assertIn(
+            f"{URL}/compare/v0.1.0...v0.2.0\n\n### Downloads\n\n| Device | File |", notes)
+        self.assertTrue(notes.endswith(downloads("0.2.0")))
+        self.assertEqual(
+            notes, release_notes(parse(VALID), "0.2.0") + "\n" + downloads("0.2.0"))
 
     def test_downloads_link_the_files_of_the_release(self):
         table = downloads("1.2.0-beta.1")
@@ -169,7 +172,8 @@ class NotesTest(unittest.TestCase):
             path.write_text(VALID, encoding="utf-8")
             with redirect_stdout(StringIO()) as out:
                 self.assertEqual(changelog.main(["--file", str(path), "notes", "--downloads", "v0.2.0"]), 0)
-            self.assertTrue(out.getvalue().startswith("### Downloads"))
+            self.assertTrue(out.getvalue().startswith("### Update required"))
+            self.assertIn("\n### Downloads\n", out.getvalue())
             self.assertIn("setding-0.2.0-android.apk", out.getvalue())
 
     def test_cli_notes_accepts_tag(self):
