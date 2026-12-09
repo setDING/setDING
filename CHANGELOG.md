@@ -8,6 +8,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.28.0-beta.1] - 2026-12-09
+
+Pre-release of 0.28.0 for testing (installed with Obtainium with *Include prereleases*; not on Google Play). Live mode is easier to leave on purpose and harder to leave by accident, the set list prints in one column, each song can have its own accent on the 1, and the macOS app starts without *Open Anyway*.
+
+### Added
+
+- **Leaving live mode:** a bar at the top shows with the live controls, with a back arrow at the top left and the title; the ✕ closes the controls. The back button or gesture of the device leaves live mode only when repeated within 3 seconds, every way out asks first while the lyrics are projected, **Resume** after leaving a set continues at the same item, page and playing time, and a turn past the end of the set says so ([#1659](https://github.com/setDING/setDING/pull/1659))
+- **Controls close when you turn:** every turn in live mode (tap zone, swipe, page turner or key, jump to another item) closes the controls and the bar at the top; no timer closes them ([#1661](https://github.com/setDING/setDING/pull/1661))
+- **Tap zones in the first-visit hint:** while the hint of live mode shows the first time, the three tap zones are drawn over the stage in their real widths with what a tap does there ([#1663](https://github.com/setDING/setDING/pull/1663))
+- **Accent on the 1 per song:** the accent of the click can be set for each song, in the tempo row of live mode and in the personal adjustments of a song, like subdivisions and grouping; a running beat changes at the next bar line. It is a personal adjustment and overrides the setting for that song only ([#1667](https://github.com/setDING/setDING/pull/1667))
+- **macOS, signed and notarised:** the macOS app is signed with a Developer ID certificate and checked by Apple (notarised), so a downloaded app opens with a double click instead of *System Settings → Privacy & Security → Open Anyway*. A signed app installs only updates signed by the same developer. An installed copy of 0.27.1 or older updates itself as usual; macOS may ask once for the login password of the keychain, or the app asks you to sign in again ([ADR-0080](docs/architecture/adr/0080-macos-developer-id-notarisation.md), [#1658](https://github.com/setDING/setDING/pull/1658), [#1670](https://github.com/setDING/setDING/pull/1670), [#1671](https://github.com/setDING/setDING/pull/1671))
+
+### Changed
+
+- **Set list PDF in one column:** the set list stands in one column in every orientation, so the sequence of a song stays on one line; the title column is as wide as the longest title, and the font is the largest at which the set fits on one page (a long set takes a second page instead of a font below 12 pt). Landscape stays the default, portrait can be chosen, and a page setup remembered on a device is kept ([ADR-0074](docs/architecture/adr/0074-songs-as-pdf.md), [#1649](https://github.com/setDING/setDING/pull/1649), [#1651](https://github.com/setDING/setDING/pull/1651))
+- External libraries are raised to their newest versions within their constraints (PDF library `pdfrx` 3.6.0) ([#1669](https://github.com/setDING/setDING/pull/1669))
+
+### Fixed
+
+- Long band names stay readable in the band switcher: the role is the subtitle of each row and the name takes at most two lines ([#1665](https://github.com/setDING/setDING/pull/1665))
+- **Server operators:** `install.sh` waits up to five minutes when another `apt-get` holds the package lock, and does all package work before it switches to the new bundle, so an update no longer stops halfway ([#1644](https://github.com/setDING/setDING/pull/1644))
+
 ## [0.27.1] - 2026-12-07
 
 ### Changed
@@ -897,6 +919,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.28.0-beta.1]: https://github.com/setDING/setDING/compare/v0.27.1...v0.28.0-beta.1
 [0.27.1]: https://github.com/setDING/setDING/compare/v0.27.0...v0.27.1
 [0.27.0]: https://github.com/setDING/setDING/compare/v0.26.0...v0.27.0
 [0.27.0-beta.1]: https://github.com/setDING/setDING/compare/v0.26.0...v0.27.0-beta.1

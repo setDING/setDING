@@ -1,4 +1,22 @@
 {
+  "0.28.0-beta.1": {
+    "de": [
+      "Vorabversion von 0.28.0 zum Testen.",
+      "Live-Modus: Oben erscheint mit den Bedienelementen eine Leiste mit Zurück-Pfeil. Die Zurück-Taste des Geräts verlässt den Live-Modus erst beim zweiten Mal innert 3 Sekunden, und «Fortsetzen» macht an derselben Stelle weiter.",
+      "Beim Blättern schliessen sich die Bedienelemente von selbst, und beim ersten Besuch zeigt der Live-Modus die drei Tippzonen.",
+      "Der Akzent auf der 1 des Klicks lässt sich pro Song einstellen, in der Tempozeile des Live-Modus oder in den persönlichen Anpassungen.",
+      "Die Setliste wird als PDF in einer Spalte gedruckt, damit der Ablauf eines Songs auf einer Zeile bleibt.",
+      "macOS: Die App ist signiert und von Apple geprüft und öffnet sich nach dem Download mit einem Doppelklick."
+    ],
+    "en": [
+      "Pre-release of 0.28.0 for testing.",
+      "Live mode: a bar with a back arrow shows at the top with the controls. The back button of the device leaves live mode only when pressed twice within 3 seconds, and “Resume” continues at the same place.",
+      "The controls close by themselves when you turn, and on the first visit live mode shows the three tap zones.",
+      "The accent on the 1 of the click can be set for each song, in the tempo row of live mode or in the personal adjustments.",
+      "The set list prints as a PDF in one column, so the sequence of a song stays on one line.",
+      "macOS: the app is signed and checked by Apple and opens with a double click after the download."
+    ]
+  },
   "0.27.1": {
     "de": [
       "iPhone und iPad: Die App aus dem App Store verbindet sich standardmässig mit dem setDING-Server und nicht mehr mit dem Testserver. Auf den anderen Geräten ändert sich nichts."
