@@ -21,11 +21,18 @@ import '../routes.dart';
 /// with the link (needed on invite-only servers, ADR-0024) and joins. A
 /// founder invitation founds the organization instead. Joining needs a
 /// connection once.
+///
+/// Opened from *Add account* ([addAccount], ADR-0078) the link is for a
+/// further account: the screen ignores the account signed in when it
+/// opened and offers to create or sign in another one (#1692).
 class JoinScreen extends ConsumerStatefulWidget {
-  const JoinScreen({super.key, this.initialLink});
+  const JoinScreen({super.key, this.initialLink, this.addAccount = false});
 
   /// Link or token from a deep link.
   final String? initialLink;
+
+  /// Opened from *Add account*: the account signed in now does not join.
+  final bool addAccount;
 
   @override
   ConsumerState<JoinScreen> createState() => _JoinScreenState();
@@ -37,6 +44,9 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
   InvitePreview? _preview;
   String? _error;
   bool _busy = false;
+
+  /// The account signed in when the screen opened.
+  late final String? _accountBefore = ref.read(authProvider)?.id;
 
   @override
   void initState() {
@@ -112,14 +122,18 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final signedIn = ref.watch(authProvider) != null;
+    final account = ref.watch(authProvider)?.id;
+    // Adding an account: the one signed in before neither joins nor counts
+    // as a member until another account signs in (ADR-0078).
+    final signedIn =
+        account != null && !(widget.addAccount && account == _accountBefore);
     final preview = _preview;
     final theme = Theme.of(context);
     final format = ref.watch(nameFormatProvider);
 
-    // Continue automatically after signing in.
+    // Continue automatically after signing in (also into a further account).
     ref.listen(authProvider, (previous, next) {
-      if (previous == null && next != null && _token != null) _check();
+      if (next != null && previous?.id != next.id && _token != null) _check();
     });
 
     return Scaffold(
@@ -159,7 +173,7 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
               Text(
                 preview.founder
                     ? l10n.joinFoundQuestion(preview.organizationName)
-                    : preview.alreadyMember && !preview.personal
+                    : signedIn && preview.alreadyMember && !preview.personal
                     ? l10n.joinAlreadyMember(preview.organizationName)
                     : preview.bandName != null
                     ? l10n.joinQuestionBand(

@@ -429,7 +429,15 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     icon: const Icon(Icons.link),
                     onPressed: _busy
                         ? null
-                        : () => context.push<bool>(AppPaths.join),
+                        : () => context.push<bool>(
+                            AppPaths.join,
+                            // Adding an account: the link is for a further
+                            // one, not for who is signed in (#1692).
+                            extra: {
+                              if (!widget.gate && signedIn != null)
+                                'addAccount': true,
+                            },
+                          ),
                     label: Text(l10n.accountJoin),
                   ),
                 // Without an invitation: whom to ask for an organization of
