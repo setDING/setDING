@@ -125,6 +125,7 @@ for creating an account, like every invitation.
 | Band settings, band members, band roles | ✓ all bands | – | ✓ | – | – |
 | When songs count as not played for a while (ADR-0046) | ✓ all bands | – | ✓ | ✓ | – |
 | See how the other bands of the organization played a song (ADR-0046) | ✓ | ✓ | ✓ | ✓ | ✓ |
+| See the sets of the other bands of the organization, read-only, past 12 months and upcoming, without notes of song items and lineup (ADR-0081, route `GET /api/setding/org-sets`) | ✓ all sets already | – | ✓ | ✓ | – |
 | Library usage: songs no band played (ADR-0046) | ✓ | ✓ | – | – | – |
 | Invite into the organization | ✓ | – | ✓ (into own band) | – | – |
 | Create bands, organization roles | ✓ | – | – | – | – |
@@ -245,6 +246,7 @@ sets of that band like any member; librarian rights concern the library only.
 - 2026-11-28: **ADR-0070** (#1226): the storage usage route `GET /api/setding/organizations/{id}/storage` answers those who may upload PDFs (organization admins, librarians, leaders of one of its bands; everyone else gets 404); a single deleted attachment is purged by those who may delete it (organization admins and librarians); the update rule of attachments refuses a change of `purged` to band leaders.
 - 2026-12-05: Version label (ADR-0077, #1509): `songs.version_label` follows the right to edit the song like the link fields of ADR-0053 and keeps the last editor; the matrix row names it.
 - 2026-12-05: Names of the organization's people (ADR-0062, #1575, owner decision): organization admins correct first name, last name and nickname of the people of their organization through the route `POST /api/setding/organizations/{id}/people/{user}/name`; the names are those of the account, so the change shows in every organization of the person. Mail address and password stay with the person. Everyone else gets 404; server tests in `user_names_test.dart` and the permission matrix.
+- 2026-12-09: Sets of other bands (ADR-0081, #1677): band leaders and set planners read the sets of the organization's other bands through the route `GET /api/setding/org-sets`, with allowlisted fields only; the `setlists` rules stay per band; the matrix row names it.
 
 ## Open points
 
