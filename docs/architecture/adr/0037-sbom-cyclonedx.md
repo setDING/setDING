@@ -46,8 +46,10 @@ files of the build, in the build job of each artifact.
   `setding-<version>-linux-x64.tar.gz.cdx.json`,
   `setding-<version>-windows-x64.zip.cdx.json`,
   `setding-<version>-windows-x64-setup.exe.cdx.json`.
-- The SBOMs are published as assets of the same GitHub Release and are thereby
-  covered by `SHA256SUMS`.
+- The SBOMs are published with the same GitHub Release as **one archive**,
+  `setding-<version>-sbom.zip`, which holds the SBOM of every asset under the
+  names above and is covered by `SHA256SUMS`. A file per asset doubled the
+  list of assets, which people who only want the app have to read (#1688).
 
 ### Identification of the application (`metadata`)
 
@@ -219,6 +221,7 @@ GitHub on the same data, from the repository:
 - 2026-11-27: The server image's SBOM is attested with `actions/attest` (`sbom-path`) instead of the deprecated `actions/attest-sbom` (#1145); the job has `artifact-metadata: write`, so the attestation also creates the image's storage record (the organization's Linked Artifacts).
 - 2026-11-29: No storage record for the server image any more (#1345): `actions/attest@v4` could not create it ("no artifacts found"), and the organization does not use Linked Artifacts. The attestation sets `create-storage-record: false`, and the job no longer has `artifact-metadata: write`; the SBOM is still attested to the image.
 - 2026-11-29: The macOS app is a release asset with its own SBOM (`setding-<version>-macos.zip.cdx.json`, platform `macos`, the frameworks of the build hooks; ADR-0072, #1334).
+- 2026-12-09: The SBOMs of a release are one asset, `setding-<version>-sbom.zip`, instead of one `<asset>.cdx.json` file next to each asset (#1688, owner decision): 8 of the 17 assets of a release were SBOMs, which confused users looking for the app. Each SBOM is still generated and checked per asset in its build job and validated in the `sbom` job; the releases up to v0.28.0-beta.1 keep their single files. The release text starts with a download table.
 
 ## Open points
 

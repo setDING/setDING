@@ -7,7 +7,7 @@ from io import StringIO
 from pathlib import Path
 
 import changelog
-from changelog import ChangelogError, draft, parse, release_notes
+from changelog import ChangelogError, downloads, draft, parse, release_notes
 
 URL = "https://github.com/setDING/setDING"
 
@@ -135,6 +135,42 @@ class NotesTest(unittest.TestCase):
     def test_missing_version(self):
         with self.assertRaises(ChangelogError):
             release_notes(parse(VALID), "0.3.0")
+
+    def test_downloads_come_first(self):
+        notes = release_notes(parse(VALID), "0.2.0", with_downloads=True)
+        self.assertTrue(notes.startswith("### Downloads\n\n| Device | File |"))
+        self.assertIn("\n\n### Update required\n\n- Every device", notes)
+        self.assertTrue(notes.endswith(f"{URL}/compare/v0.1.0...v0.2.0\n"))
+
+    def test_downloads_link_the_files_of_the_release(self):
+        table = downloads("1.2.0-beta.1")
+        base = f"{URL}/releases/download/v1.2.0-beta.1"
+        for platform, name in (
+            ("Android", "setding-1.2.0-beta.1-android.apk"),
+            ("Windows", "setding-1.2.0-beta.1-windows-x64-setup.exe"),
+            ("macOS", "setding-1.2.0-beta.1-macos.zip"),
+            ("Linux", "setding-1.2.0-beta.1-linux-x64.AppImage"),
+        ):
+            self.assertIn(f"| {platform} | [{name}]({base}/{name}) |", table)
+        self.assertIn("| iPhone, iPad | TestFlight or the App Store", table)
+        for name in (
+            "setding-server-1.2.0-beta.1-linux-amd64.tar.gz",
+            "setding-server-1.2.0-beta.1-linux-arm64.tar.gz",
+            "setding-1.2.0-beta.1-sbom.zip",
+            "SHA256SUMS",
+        ):
+            self.assertIn(f"]({base}/{name})", table)
+        self.assertNotIn(".cdx.json", table)
+        self.assertNotIn(".ipa", table)
+
+    def test_cli_notes_with_downloads(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "CHANGELOG.md"
+            path.write_text(VALID, encoding="utf-8")
+            with redirect_stdout(StringIO()) as out:
+                self.assertEqual(changelog.main(["--file", str(path), "notes", "--downloads", "v0.2.0"]), 0)
+            self.assertTrue(out.getvalue().startswith("### Downloads"))
+            self.assertIn("setding-0.2.0-android.apk", out.getvalue())
 
     def test_cli_notes_accepts_tag(self):
         with tempfile.TemporaryDirectory() as tmp:
