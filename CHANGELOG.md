@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.28.0-beta.2] - 2026-12-09
+
+Second pre-release of 0.28.0 for testing (installed with Obtainium with *Include prereleases*; not on Google Play). Adding a further account on a shared device with an invitation link works also when the account signed in is already in that organization, and the GitHub Release lists its downloads in a table.
+
+### Changed
+
+- **Downloads of a release:** the GitHub Release ends with a table that says which file is for which device, and the software bills of materials (SBOMs) come as one archive `…-sbom.zip` instead of single files; the iOS app is no longer attached, it comes through TestFlight and the App Store ([#1687](https://github.com/setDING/setDING/pull/1687), [#1689](https://github.com/setDING/setDING/pull/1689), [#1691](https://github.com/setDING/setDING/pull/1691))
+
+### Fixed
+
+- **Add account with an invitation link:** *Add account* → *Join with invitation* now offers to create or sign in a further account with the link. Before, it said "already a member" when the account signed in was in that organization, or it added the account signed in instead of a new one ([ADR-0078](docs/architecture/adr/0078-several-accounts-on-one-device.md), [#1693](https://github.com/setDING/setDING/pull/1693))
+
 ## [0.28.0-beta.1] - 2026-12-09
 
 Pre-release of 0.28.0 for testing (installed with Obtainium with *Include prereleases*; not on Google Play). Band leaders and set planners see the sets of the organization's other bands, live mode is easier to leave on purpose and harder to leave by accident, the set list prints in one column, each song can have its own accent on the 1, and the macOS app starts without *Open Anyway*.
@@ -921,6 +933,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.28.0-beta.2]: https://github.com/setDING/setDING/compare/v0.28.0-beta.1...v0.28.0-beta.2
 [0.28.0-beta.1]: https://github.com/setDING/setDING/compare/v0.27.1...v0.28.0-beta.1
 [0.27.1]: https://github.com/setDING/setDING/compare/v0.27.0...v0.27.1
 [0.27.0]: https://github.com/setDING/setDING/compare/v0.26.0...v0.27.0
