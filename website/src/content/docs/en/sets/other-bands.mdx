@@ -1,0 +1,50 @@
+---
+title: Sets of other bands
+description: As a band leader or set planner, look at the sets of the other bands of the organization, for example to plan a church service.
+sidebar:
+  order: 5
+---
+
+import { Image } from 'astro:assets';
+import otherBandSets from '../../../../../../docs/screenshots/other_band_sets.png';
+import otherBandSet from '../../../../../../docs/screenshots/other_band_set.png';
+
+When several bands play in the same organization, for example several worship
+teams of a church, a look at the other bands helps with planning: what did they
+play in the past weeks, in which key and in which order? And what do they plan
+for the coming Sundays, so the same songs do not come up twice in a row?
+
+## Who sees the sets
+
+**Band leaders** and **set planners** of a band see the sets of the **other bands
+of their organization**, read-only:
+
+- the sets with a date in the **past 12 months** and all **upcoming** ones;
+- not drafts without a date.
+
+The **notes** on the songs and the **lineup** of the other bands are not shown.
+Organization admins see every band anyway and switch the band for it.
+
+## Open the sets of other bands
+
+In the **Sets** tab, the icon **Sets of other bands** (two people) next to
+**Repertoire** opens the list: the upcoming sets at the top, the past ones below,
+each with band, date and venue. The buttons at the top choose a band. **As of**
+shows when the sets were last synced; the list is there offline too.
+
+<Image src={otherBandSets} alt="The list Sets of other bands with the bands Jugendband and Lobpreis, two upcoming and two past services" />
+
+## View a set
+
+Tap a set to see its flow: the markers (for example welcome, reading, blessing)
+and the songs with **key**, **tempo** and **sequence**. Tap a song to open it as
+usual.
+
+- For past sets, the values are those the song was played with on that day.
+- For upcoming sets, they come from today's song and the band's key, marked
+  with **≈**.
+
+<Image src={otherBandSet} alt="A service of another band, read-only, with welcome, three songs with key and tempo, reading and sermon, and blessing" />
+
+A set of another band cannot be edited or opened in live mode: it is not your
+gig.

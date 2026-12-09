@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import 'attachment_storage.dart';
 import 'database.dart';
 import 'organization_cleanup.dart';
+import 'other_band_sets_providers.dart' show forgetOtherBandSets;
 import 'outbox.dart';
 import 'substitute_bands.dart';
 
@@ -20,6 +21,7 @@ Future<void> removeAccountData(
   }
   await removePersonalData(db, userId);
   await forgetSubstituteBands(db, userId);
+  await forgetOtherBandSets(db, userId);
 }
 
 /// Removes what belongs to the person [userId] alone from this device: the

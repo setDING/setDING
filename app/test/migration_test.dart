@@ -137,7 +137,14 @@ void downgradeToSchema46(Database raw) {
 
 /// Turns a current database back into schema 53: overlays without the
 /// accent on the 1 of the click (#1666).
+/// Turns a current database back into schema 54: no sets of other bands
+/// (ADR-0081, #1678).
+void downgradeToSchema54(Database raw) {
+  raw.execute('DROP TABLE other_band_sets_cache');
+}
+
 void downgradeToSchema53(Database raw) {
+  downgradeToSchema54(raw);
   raw.execute('ALTER TABLE personal_overlays DROP COLUMN click_accent');
 }
 
@@ -1943,6 +1950,39 @@ void main() {
     await songs.saveOverlay(overlay.copyWith(cropPdf: const Value(false)));
     overlay = await songs.getOverlay(song);
     expect(overlay.cropPdf, isFalse);
+    await upgraded.close();
+  });
+
+  test('upgrades a schema 54 database: no sets of other bands until the '
+      'next sync (#1678)', () async {
+    final current = AppDatabase(NativeDatabase(file));
+    final storage = FileAttachmentStorage(dir);
+    final song = await SongRepository(
+      current,
+      storage,
+    ).createSong(source: '{title: Kept}');
+    await current.close();
+
+    final raw = sqlite3.open(file.path);
+    downgradeToSchema54(raw);
+    raw.execute('PRAGMA user_version = 54');
+    raw.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    expect(await upgraded.select(upgraded.otherBandSetsCache).get(), isEmpty);
+    expect(
+      (await SongRepository(upgraded, storage).getSong(song))?.title,
+      'Kept',
+    );
+    await upgraded
+        .into(upgraded.otherBandSetsCache)
+        .insert(
+          OtherBandSetsCacheCompanion.insert(
+            userId: 'u',
+            data: '{}',
+            fetchedAt: DateTime(2026),
+          ),
+        );
     await upgraded.close();
   });
 

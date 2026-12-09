@@ -19,6 +19,7 @@ import 'linked_record.dart';
 import 'live/live_screen.dart';
 import 'overview/overview_screen.dart';
 import 'overview/recent_changes.dart' show RecentChangesScreen;
+import 'sets/other_band_sets_screen.dart';
 import 'sets/repertoire_screen.dart';
 import 'sets/set_screen.dart';
 import 'sets/sets_screen.dart';
@@ -80,6 +81,7 @@ abstract final class AppPaths {
   static const closedOrganizations = '/bands/closed';
   static String band(String bandId) => '/bands/$bandId';
   static String repertoire(String bandId) => '/bands/$bandId/repertoire';
+  static String otherBandSets(String bandId) => '/bands/$bandId/other-sets';
   static String setsTrash(String bandId) => '/bands/$bandId/trash';
   static String organization(String organizationId) =>
       '/organizations/$organizationId';
@@ -321,6 +323,26 @@ class _Routes {
                 bandId: s.pathParameters['bandId']!,
                 builder: (band) => RepertoireScreen(band: band),
               ),
+            ),
+            // The sets of the other bands of the organization (ADR-0081).
+            _page(
+              'other-sets',
+              (_, s) => _BandRoute(
+                bandId: s.pathParameters['bandId']!,
+                builder: (band) => OtherBandSetsScreen(band: band),
+              ),
+              routes: [
+                _page(
+                  ':setId',
+                  (_, s) => _BandRoute(
+                    bandId: s.pathParameters['bandId']!,
+                    builder: (band) => OtherBandSetScreen(
+                      band: band,
+                      setId: s.pathParameters['setId']!,
+                    ),
+                  ),
+                ),
+              ],
             ),
             _page(
               'trash',

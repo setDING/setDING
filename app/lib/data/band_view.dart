@@ -90,6 +90,15 @@ class BandView {
   /// the local library keeps the default.
   bool get canSetStaleAfter => !isLocal && canManageSets;
 
+  /// Sees the sets of the other bands of the organization, read-only
+  /// (ADR-0081): band leaders and set planners. Organization admins see
+  /// every band's sets already; a substitute band is no band of theirs.
+  bool get canSeeOtherBandSets =>
+      !isLocal &&
+      !substitute &&
+      !isOrgAdmin &&
+      (isBandAdmin || role == BandRole.planner);
+
   /// Band settings, members and their roles, invitations into the band
   /// (never for the local library).
   bool get canManageBand => !isLocal && (isBandAdmin || isOrgAdmin);

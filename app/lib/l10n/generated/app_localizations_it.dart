@@ -5618,6 +5618,24 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get otherBandSets => 'Set di altre band';
+
+  @override
+  String get otherBandSetsEmpty =>
+      'Le altre band dell\'organizzazione non hanno set degli ultimi 12 mesi né set in programma.';
+
+  @override
+  String get otherBandSetsAllBands => 'Tutte le band';
+
+  @override
+  String otherBandSetReadOnly(String band) {
+    return 'Solo lettura: un set di $band';
+  }
+
+  @override
+  String get otherBandSetGone => 'Questo set non è più disponibile.';
+
+  @override
   String get repertoire => 'Repertorio';
 
   @override

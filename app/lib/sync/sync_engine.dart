@@ -318,6 +318,9 @@ class SyncEngine {
       for (final org in orgIds) {
         await _pullOrgPlays(org);
       }
+      // The sets of the other bands of the organization (ADR-0081),
+      // replaced as a whole, like the substitute sets.
+      if (refreshBands) await _pullOtherBandSets(user.id);
       if (preloadAttachments) {
         downloaded += await _attachments.downloadMissing();
       }
@@ -622,6 +625,29 @@ class SyncEngine {
         DateTime.now().millisecondsSinceEpoch ~/ 1000,
       );
     });
+  }
+
+  /// Stores the sets of the other bands of the organizations [userId]
+  /// leads a band or plans sets in (ADR-0081), replacing what the last sync
+  /// stored for the account. Without an answer (offline, a server older
+  /// than the route) the stored ones stay.
+  Future<void> _pullOtherBandSets(String userId) async {
+    final OtherBandSets result;
+    try {
+      result = await backend.fetchOtherBandSets();
+    } on BackendException catch (e) {
+      _log.info('Sets of other bands not fetched: ${e.kind.name}');
+      return;
+    }
+    await db
+        .into(db.otherBandSetsCache)
+        .insertOnConflictUpdate(
+          OtherBandSetsCacheCompanion.insert(
+            userId: userId,
+            data: result.encode(),
+            fetchedAt: DateTime.now(),
+          ),
+        );
   }
 
   /// Keeps the local version: it is pushed on top of the server version.

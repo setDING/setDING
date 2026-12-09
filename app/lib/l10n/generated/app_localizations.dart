@@ -8811,6 +8811,36 @@ abstract class AppLocalizations {
   /// **'von {name}'**
   String changeBy(String name);
 
+  /// Sets tab button and title: the sets of the other bands of the organization, read-only (ADR-0081)
+  ///
+  /// In de, this message translates to:
+  /// **'Sets anderer Bands'**
+  String get otherBandSets;
+
+  /// No description provided for @otherBandSetsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Die anderen Bands der Organisation haben keine Sets aus den letzten 12 Monaten und keine geplanten.'**
+  String get otherBandSetsEmpty;
+
+  /// No description provided for @otherBandSetsAllBands.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Bands'**
+  String get otherBandSetsAllBands;
+
+  /// No description provided for @otherBandSetReadOnly.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur ansehen: ein Set von {band}'**
+  String otherBandSetReadOnly(String band);
+
+  /// No description provided for @otherBandSetGone.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Set ist nicht mehr verfügbar.'**
+  String get otherBandSetGone;
+
   /// No description provided for @repertoire.
   ///
   /// In de, this message translates to:

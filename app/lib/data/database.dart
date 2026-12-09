@@ -47,6 +47,7 @@ const localOwnerId = 'local';
     SongReports,
     Contacts,
     SubstituteBands,
+    OtherBandSetsCache,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -58,7 +59,7 @@ class AppDatabase extends _$AppDatabase {
   String outboxUser = '';
 
   @override
-  int get schemaVersion => 54;
+  int get schemaVersion => 55;
 
   /// Creates the full-text index of the songs and its triggers (again) and
   /// fills it. Needed after a migration that rebuilds the `songs` table
@@ -528,6 +529,10 @@ class AppDatabase extends _$AppDatabase {
         // Accent on the 1 of the click per song (#1666); before schema 47
         // the rebuilt overlay table adds the column.
         await m.addColumn(personalOverlays, personalOverlays.clickAccent);
+      }
+      if (from < 55) {
+        // Sets of the other bands of the organization (ADR-0081, #1678).
+        await m.createTable(otherBandSetsCache);
       }
     },
     beforeOpen: (details) async {

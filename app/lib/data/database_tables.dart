@@ -95,6 +95,20 @@ class SubstituteBands extends Table {
   Set<Column> get primaryKey => {userId, bandId};
 }
 
+/// The sets of the other bands of the organization an account sees as a
+/// band leader or set planner (ADR-0081, schema 55): what the route
+/// returned at the last sync, as JSON ([OtherBandSets]), replaced as a
+/// whole. Per account, since several people can use one device (ADR-0078).
+@DataClassName('OtherBandSetsEntry')
+class OtherBandSetsCache extends Table {
+  TextColumn get userId => text()();
+  TextColumn get data => text()();
+  DateTimeColumn get fetchedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {userId};
+}
+
 /// Membership of a user in a band, cached from the server so that roles
 /// and member names are available offline (schema 4).
 @TableIndex(name: 'memberships_band', columns: {#bandId})
