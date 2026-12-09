@@ -107,6 +107,9 @@ runners cost nothing.
   taken up by ADR-0080 (accepted, #1652): Developer ID signing and
   notarisation of the macOS release. Until it is implemented,
   the release stays signed ad hoc as decided here.
+- 2026-12-09: The release build is signed with Developer ID and notarised
+  (ADR-0080, #1654); the builds of `ios.yml` stay signed ad hoc as decided
+  here.
 
 ## Open points
 

@@ -117,8 +117,15 @@ Constraints:
   `xcodebuild -exportArchive` with automatic signing and the API key of
   ADR-0073 (role *Admin*) failed: "Cloud signing permission error: You haven't
   been given access to cloud-managed distribution certificates". Decision 5
-  named this fallback; it is now the decision. The `macos` job of
-  `release.yml` implements decisions 2 to 6.
+  named this fallback; it is now the decision.
+- 2026-12-09: **Decisions 2 to 6 are implemented** in the `macos` job of
+  `release.yml` (#1654). A test build was signed, accepted by the notary
+  service, stapled and assessed by Gatekeeper as *Notarized Developer ID*.
+  The hardened runtime is required on the app only: the frameworks of the
+  build hooks are signed without it, and the notary service accepts that. The
+  first two submissions of the team stayed *In Progress* for hours, the third
+  was accepted within minutes; the job waits 30 minutes and tells a timeout
+  from a rejection. A manual run with `macos_only` builds only this job.
 
 ## Open points
 
