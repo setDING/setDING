@@ -358,6 +358,73 @@ void main() {
       await app.dispose(tester);
     });
 
+    // #1692: Add account → join with a link adds a further account; the one
+    // signed in neither counts as a member nor joins (ADR-0078).
+    Future<void> addAccountWithLink(WidgetTester tester, TestApp app) async {
+      app.backend.config = const ServerConfig(
+        registration: RegistrationMode.inviteOnly,
+      );
+      final link = (await _invite(app)).url;
+      await openSettingsCategory(tester, SettingsCategory.account);
+      await tester.tap(find.byKey(const Key('account-add')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('account-open-join')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('join-link')), link);
+      await tester.tap(find.byKey(const Key('join-continue')));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> signUpBob(WidgetTester tester) async {
+      await tester.tap(find.byKey(const Key('join-sign-up')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('account-add-notice')), findsOneWidget);
+      for (final (key, value) in [
+        ('account-first-name', 'Bob'),
+        ('account-last-name', 'Test'),
+        ('account-nickname', 'Bob'),
+        ('account-email', 'bob@example.test'),
+        ('account-password', 'long-enough'),
+        ('account-password-confirm', 'long-enough'),
+      ]) {
+        await tester.enterText(find.byKey(Key(key)), value);
+      }
+      await tester.tap(find.byKey(const Key('account-submit')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('add account: a member of the organization can create a '
+        'further account with a link (#1692)', (tester) async {
+      final app = await pump(tester, _ann, const SettingsScreen());
+      await addAccountWithLink(tester, app);
+
+      expect(find.textContaining('already a member'), findsNothing);
+      expect(find.byKey(const Key('join-button')), findsNothing);
+      expect(find.byKey(const Key('join-sign-in')), findsOneWidget);
+      await signUpBob(tester);
+
+      expect(find.text('Join School?'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('join-button')));
+      await tester.pumpAndSettle();
+      expect(
+        app.backend.orgMembers.where((m) => m.user.email == 'bob@example.test'),
+        hasLength(1),
+      );
+      await app.dispose(tester);
+    });
+
+    testWidgets('add account: the account signed in does not join with the '
+        'link (#1692)', (tester) async {
+      final app = await pump(tester, _bob, const SettingsScreen());
+      await addAccountWithLink(tester, app);
+
+      expect(find.text('Join School?'), findsOneWidget);
+      expect(find.byKey(const Key('join-button')), findsNothing);
+      expect(find.byKey(const Key('join-sign-up')), findsOneWidget);
+      expect(app.backend.orgMembers.where((m) => m.user.id == 'bob'), isEmpty);
+      await app.dispose(tester);
+    });
+
     testWidgets('a founder invitation founds the organization', (tester) async {
       useTabletSize(tester);
       final app = await TestApp.create(prefs: {'language': 'en'}, user: _bob);

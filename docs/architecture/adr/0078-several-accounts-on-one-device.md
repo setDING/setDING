@@ -238,6 +238,14 @@ already today; a quick switch makes them common instead of rare.
   of the device still sees. Removing an account from the device forgets
   its substitute bands. Details in the decision log of ADR-0061. With this,
   decision 6 holds for substitutes too.
+- 2026-12-09: Fix of decision 3 (#1692): *Add account* → *Join with
+  invitation* opened the join screen for the account signed in, which then
+  said "already a member" or joined that account instead of a new one. The
+  join screen opened from *Add account* now ignores the account signed in
+  when it opened: it offers *Create account* and *I already have an
+  account* with the invitation, and only the further account that signs in
+  there joins. An invitation link opened while signed in elsewhere (deep
+  link, settings) still joins the account signed in.
 
 ## Open points
 

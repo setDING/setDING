@@ -376,7 +376,10 @@ class _Routes {
     ),
     _page('recent-changes', (_, _) => const RecentChangesScreen()),
     _page('introduction', (_, _) => const IntroductionScreen()),
-    _page('join', (_, _) => const JoinScreen()),
+    _page(
+      'join',
+      (_, s) => JoinScreen(addAccount: _extra(s)['addAccount'] == true),
+    ),
     _page(
       'invite/:token',
       (_, s) => JoinScreen(initialLink: s.pathParameters['token']),
