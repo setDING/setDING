@@ -2,6 +2,7 @@
   "0.28.0-beta.1": {
     "de": [
       "Vorabversion von 0.28.0 zum Testen.",
+      "Wer eine Band leitet oder ihre Sets plant, sieht die Sets der anderen Bands ihrer Organisation, ohne sie ändern zu können: über die Schaltfläche neben «Repertoire» bei den Sets. Ein Set lässt sich als neues Set der eigenen Band kopieren, und die Songliste zeigt, wenn eine andere Band einen Song innert vier Wochen spielt.",
       "Live-Modus: Oben erscheint mit den Bedienelementen eine Leiste mit Zurück-Pfeil. Die Zurück-Taste des Geräts verlässt den Live-Modus erst beim zweiten Mal innert 3 Sekunden, und «Fortsetzen» macht an derselben Stelle weiter.",
       "Beim Blättern schliessen sich die Bedienelemente von selbst, und beim ersten Besuch zeigt der Live-Modus die drei Tippzonen.",
       "Der Akzent auf der 1 des Klicks lässt sich pro Song einstellen, in der Tempozeile des Live-Modus oder in den persönlichen Anpassungen.",
@@ -10,6 +11,7 @@
     ],
     "en": [
       "Pre-release of 0.28.0 for testing.",
+      "Band leaders and set planners see the sets of the other bands of their organization, read-only: from the button next to “Repertoire” in the sets. A set can be copied as a new set of your own band, and the song list shows when another band plays a song within four weeks.",
       "Live mode: a bar with a back arrow shows at the top with the controls. The back button of the device leaves live mode only when pressed twice within 3 seconds, and “Resume” continues at the same place.",
       "The controls close by themselves when you turn, and on the first visit live mode shows the three tap zones.",
       "The accent on the 1 of the click can be set for each song, in the tempo row of live mode or in the personal adjustments.",
