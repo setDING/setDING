@@ -3307,6 +3307,21 @@
       }
     }
   },
+  "otherBandGigTooltip": "{band}: {set} am {date}",
+  "@otherBandGigTooltip": {
+    "description": "Tooltip of the song tile hint: a set of another band of the organization with the song (ADR-0081)",
+    "placeholders": {
+      "band": {
+        "type": "String"
+      },
+      "set": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "otherBandSets": "Sets anderer Bands",
   "@otherBandSets": {
     "description": "Sets tab button and title: the sets of the other bands of the organization, read-only (ADR-0081)"

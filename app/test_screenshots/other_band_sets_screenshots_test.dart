@@ -8,6 +8,7 @@ import 'package:setding/sync/band_service.dart';
 import 'package:setding/sync/sync_backend.dart';
 import 'package:setding/sync/sync_engine.dart';
 import 'package:setding/ui/sets/sets_screen.dart';
+import 'package:setding/ui/songs/songs_screen.dart';
 
 import '../test/test_app.dart';
 
@@ -28,7 +29,12 @@ void main() {
 
   /// A church with three worship bands: Anna plans the sets of "Abendrot";
   /// Beat leads "Lobpreis" and "Jugendband", whose services Anna sees.
-  Future<TestApp> setup(WidgetTester tester, String lang, bool dark) async {
+  Future<TestApp> setup(
+    WidgetTester tester,
+    String lang,
+    bool dark, {
+    bool songList = false,
+  }) async {
     useTabletSize(tester);
     final de = lang == 'de';
     final app = await TestApp.create(
@@ -159,10 +165,13 @@ void main() {
     await tester.pumpWidget(
       RepaintBoundary(
         key: UniqueKey(),
-        child: app.build(home: const SetsScreen()),
+        child: app.build(
+          home: songList ? const SongsScreen() : const SetsScreen(),
+        ),
       ),
     );
     await tester.pumpAndSettle();
+    if (songList) return app;
     await tester.tap(find.byKey(const Key('sets-other-bands')));
     await tester.pumpAndSettle();
     return app;
@@ -200,6 +209,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('copy-to-choir')), findsOneWidget);
       await shot(tester, '${lang}_71c_other_band_set_copy');
+      await app.dispose(tester);
+    });
+  }
+
+  // The song list names the nearest set of another band with a song
+  // (#1680).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('other band gig hint $lang', (tester) async {
+      final app = await setup(tester, lang, dark, songList: true);
+      expect(find.byKey(const ValueKey('song-other-band-gig')), findsWidgets);
+      await shot(tester, '${lang}_71d_other_band_gig');
       await app.dispose(tester);
     });
   }

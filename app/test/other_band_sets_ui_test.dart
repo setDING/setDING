@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:setding/data/database.dart';
 import 'package:setding/sync/sync_backend.dart';
 import 'package:setding/ui/sets/other_band_sets_screen.dart';
 import 'package:setding/ui/sets/sets_screen.dart';
+import 'package:setding/ui/songs/songs_screen.dart';
 
 import 'test_app.dart';
 
@@ -220,6 +222,33 @@ void main() {
     expect(copies!.single.bandId, 'b4');
     expect(app.prefs.getString('currentBandId'), 'b4');
     await app.dispose(tester);
+  });
+
+  testWidgets('the song list names the nearest set of another band with the '
+      'song within four weeks, for set planners only (#1680)', (tester) async {
+    for (final (role, shown) in [
+      (BandRole.planner, true),
+      (BandRole.member, false),
+    ]) {
+      final app = await start(tester, role);
+      await tester.pumpWidget(app.build(home: const SongsScreen()));
+      await tester.pumpAndSettle();
+      final hint = find.byKey(const ValueKey('song-other-band-gig'));
+      if (!shown) {
+        expect(find.text('Amazing'), findsOneWidget);
+        expect(hint, findsNothing);
+        await app.dispose(tester);
+        continue;
+      }
+      // Sunday service in four days and Advent ten days ago, both Worship.
+      final date = DateFormat.yMMMd('en')
+          .format(today.add(const Duration(days: 4)));
+      expect(
+        find.descendant(of: hint, matching: find.text('Worship · $date · +1')),
+        findsOneWidget,
+      );
+      await app.dispose(tester);
+    }
   });
 
   testWidgets('band members do not get the button', (tester) async {

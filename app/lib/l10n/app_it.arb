@@ -1478,6 +1478,7 @@
   "changeSetSequence": "sequenza di {songs} modificata",
   "changeQuoted": "\"{title}\"",
   "changeBy": "da {name}",
+  "otherBandGigTooltip": "{band}: {set} il {date}",
   "otherBandSets": "Set di altre band",
   "otherBandSetsEmpty": "Le altre band dell'organizzazione non hanno set degli ultimi 12 mesi né set in programma.",
   "otherBandSetsAllBands": "Tutte le band",

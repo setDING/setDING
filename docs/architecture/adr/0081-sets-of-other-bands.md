@@ -235,6 +235,11 @@ do not have the data.
   chosen band and opens the copy. The venue stays empty like the gig date,
   since it belongs to the other gig. A song not on the device keeps its ID as a
   missing song (#1267).
+- 2026-12-09: Hint in the song tile implemented (#1680): a line with the
+  nearest set of another band within 4 weeks ("Band · date", "+n" for more,
+  all of them in the tooltip; of two equally near ones the upcoming one). The
+  tile reads it itself, so the song list and the song picker show it alike.
+  ADR-0081 is implemented completely.
 
 ## Open points
 

@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/database.dart';
+import '../../data/other_band_sets.dart' show OtherBandGig;
+import '../../data/other_band_sets_providers.dart';
 import '../../data/song_repository.dart';
 import '../../data/set_repository.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -202,6 +204,11 @@ class SongTile extends ConsumerWidget {
         : cp.Key.tryParse(song.songKey!);
     final key = parsedKey?.format(notation) ?? song.songKey;
     final band = arrangement;
+    // Sets of other bands with the song within four weeks, for who plans
+    // sets (ADR-0081 §7); read here, so the song list and the song picker
+    // show it alike.
+    final otherGigs =
+        ref.watch(otherBandGigsProvider)[song.id] ?? const <OtherBandGig>[];
     return ListTile(
       leading: Row(
         mainAxisSize: MainAxisSize.min,
@@ -244,7 +251,8 @@ class SongTile extends ConsumerWidget {
               band == null &&
               lyrics == null &&
               playedNote == null &&
-              nextGig == null
+              nextGig == null &&
+              otherGigs.isEmpty
           ? null
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -305,6 +313,46 @@ class SongTile extends ConsumerWidget {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: theme.colorScheme.primary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                if (otherGigs.firstOrNull case final gig?)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Tooltip(
+                      message: [
+                        for (final g in otherGigs)
+                          l10n.otherBandGigTooltip(
+                            g.bandName,
+                            g.setName,
+                            formatGigDate(context, g.date),
+                          ),
+                      ].join('\n'),
+                      child: Row(
+                        key: const ValueKey('song-other-band-gig'),
+                        children: [
+                          Icon(
+                            Icons.groups_outlined,
+                            size: 16,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              [
+                                gig.bandName,
+                                formatGigDate(context, gig.date),
+                                if (otherGigs.length > 1)
+                                  '+${otherGigs.length - 1}',
+                              ].join(' · '),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: theme.colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ),

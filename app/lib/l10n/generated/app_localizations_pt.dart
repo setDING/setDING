@@ -5603,6 +5603,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String otherBandGigTooltip(String band, String set, String date) {
+    return '$band: $set a $date';
+  }
+
+  @override
   String get otherBandSets => 'Sets de outras bandas';
 
   @override

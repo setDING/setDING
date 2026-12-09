@@ -9,6 +9,7 @@ import { Image } from 'astro:assets';
 import otherBandSets from '../../../../../../docs/screenshots/other_band_sets.png';
 import otherBandSet from '../../../../../../docs/screenshots/other_band_set.png';
 import otherBandSetCopy from '../../../../../../docs/screenshots/other_band_set_copy.png';
+import otherBandGig from '../../../../../../docs/screenshots/other_band_gig.png';
 
 When several bands play in the same organization, for example several worship
 teams of a church, a look at the other bands helps with planning: what did they
@@ -34,6 +35,16 @@ each with band, date and venue. The buttons at the top choose a band. **As of**
 shows when the sets were last synced; the list is there offline too.
 
 <Image src={otherBandSets} alt="The list Sets of other bands with the bands Jugendband and Lobpreis, two upcoming and two past services" />
+
+## In the song list
+
+The song list and the song picker of a set show for each song whether another
+band has it in a set **within four weeks before or after today**: for example
+**Lobpreis · Dec 13, 2026**, the nearest first, and **+1** when there are more.
+Hover over it (or long-press) to see them all. So you notice while planning when
+a song was just played or is coming soon from another band.
+
+<Image src={otherBandGig} alt="The song list with the hint on sets of other bands under each song, for example Lobpreis, Dec 13, 2026, plus one" />
 
 ## View a set
 
