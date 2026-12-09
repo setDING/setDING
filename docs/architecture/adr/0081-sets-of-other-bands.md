@@ -217,6 +217,9 @@ do not have the data.
 - 2026-12-09: Accepted by the owner (#1674). Implementation: server route and
   API tests #1677, client storage, list and read-only view #1678, copy as a
   template #1679, hint in the song tile #1680.
+- 2026-12-09: Server route `GET /api/setding/org-sets` with API tests and
+  ADR-0023's matrix row implemented (#1677). Organization admins get empty
+  lists from it, as they read every set through the records API.
 
 ## Open points
 

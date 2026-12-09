@@ -1309,6 +1309,48 @@ void main() {
       (await planner.post('setlists', newSet(h.id))).expectStatus(200);
     });
 
+    test('set planners see the sets of the other bands of the organization '
+        'read-only; members, librarians and other organizations do not '
+        '(ADR-0081)', () async {
+      final planner = await h.addPlanner();
+      final second = await h.admin.post('bands', {
+        'name': 'Second',
+        'organization': h.orgId,
+      });
+      second.expectStatus(200);
+      final set = await h.admin.post('setlists', {
+        ...newSet(second.json['id'] as String),
+        'gig_date': DateTime.now().toUtc().toIso8601String().replaceFirst(
+          'T',
+          ' ',
+        ),
+      });
+      set.expectStatus(200);
+      Future<List<Object?>> ids(Client user) async {
+        final r = await user.send('GET', '/api/setding/org-sets');
+        r.expectStatus(200);
+        return [for (final s in r.json['sets'] as List) (s as Map)['id']];
+      }
+
+      expect(await ids(planner), [set.json['id']]);
+      final librarian = await pb.signUp('Librarian');
+      await BandFixture.addOrgMember(pb, h.orgId, librarian, role: 'librarian');
+      for (final user in [h.member, librarian, g.admin]) {
+        expect(await ids(user), isEmpty);
+      }
+      // Read-only: the records API still refuses the planner.
+      (await planner.patch('setlists', set.json['id'] as String, {
+        'name': 'x',
+      })).expectStatus(404);
+      expect(
+        (await pb.superuser.view(
+          'setlists',
+          set.json['id'] as String,
+        )).json['name'],
+        'S',
+      );
+    });
+
     test('set planners choose a lineup with a substitute, who gets the set '
         'and the planner the mail addresses (ADR-0061)', () async {
       final planner = await h.addPlanner();
