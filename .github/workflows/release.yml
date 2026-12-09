@@ -856,8 +856,11 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           tool/release/changelog.py notes "$VERSION" > release-notes.md
-          # The AAB goes to Google Play only (play job).
-          rm -f dist/*.aab
+          # The AAB goes to Google Play only (play job), the IPA to TestFlight
+          # only (testflight job): signed for the App Store, it cannot be
+          # installed from a download. The ios job may or may not be done by
+          # now, so its artifact is not always here.
+          rm -f dist/*.aab dist/*.ipa
           cd dist
           sha256sum -- * > SHA256SUMS
           prerelease=()
