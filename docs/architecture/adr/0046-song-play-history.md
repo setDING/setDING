@@ -157,6 +157,9 @@ the item JSON of `setlists.items` (ADR-0015) and in local columns:
   of its ⋮ menu (#853), as it is used rarely; every role sees the menu, import and
   trash stay with those who may manage sets.
 - 2026-12-04: Next to *last played*, a song tile shows the song's next gig as a line of text (set name and date) under the song, in the song list and in the song picker of a set alike, instead of a calendar icon whose tooltip a touch screen hardly shows (#1467).
+- 2026-12-09: ADR-0081 (accepted, #1674) lets band leaders and set planners see
+  the sets of the other bands of their organization read-only, through a route
+  of its own. The plays route of v3 keeps returning no set names or contents.
 
 ## Open points
 

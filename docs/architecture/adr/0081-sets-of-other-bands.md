@@ -1,6 +1,6 @@
 # ADR-0081: Set planners see the sets of the other bands of their organization
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-09
 
 ## Context
@@ -214,6 +214,9 @@ do not have the data.
     after today: yes (section 7).
   - **No live mode** for sets of other bands, only the set view.
   - **Window fixed at 12 months** back, not tied to `stale_after_months`.
+- 2026-12-09: Accepted by the owner (#1674). Implementation: server route and
+  API tests #1677, client storage, list and read-only view #1678, copy as a
+  template #1679, hint in the song tile #1680.
 
 ## Open points
 
