@@ -7,7 +7,6 @@
 // his device does not sync (ADR-0007). Once he leaves live mode, the
 // changes arrive with one hint that sums them up (#691); the deleted song
 // is gone from the set and from the recent changes (#701).
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -109,7 +108,7 @@ void main() {
     // what changed (#691), and the set has Anna's order without the
     // deleted song.
     // Leaves live mode the way a person does (#1657).
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await pressKey(tester, 'Escape');
     await pumpUntil(tester, find.byType(HomeScreen));
     await pumpUntil(
       tester,
@@ -157,7 +156,7 @@ void main() {
     expect(onStage(liveTwo), findsNothing);
     expect(tester.takeException(), isNull);
     // Leaves live mode the way a person does (#1657).
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await pressKey(tester, 'Escape');
     await pumpUntil(tester, find.byType(HomeScreen));
     await signal(tester, 'b-done');
   });
