@@ -18,7 +18,11 @@ void main() {
 
   /// Ann is [role] of Rock; Bob leads Rock and Worship, whose sets Ann may
   /// see as a band leader or set planner.
-  Future<TestApp> start(WidgetTester tester, BandRole role) async {
+  Future<TestApp> start(
+    WidgetTester tester,
+    BandRole role, {
+    bool plansChoir = false,
+  }) async {
     useTabletSize(tester);
     final app = await TestApp.create(
       prefs: {'language': 'en', 'currentBandId': 'b1'},
@@ -29,6 +33,10 @@ void main() {
     server.addBand('b2', 'Worship', admin: _bob, organizationId: 'o1');
     server.addBand('b3', 'Youth', admin: _bob, organizationId: 'o1');
     server.addMember('b1', _ann, role);
+    if (plansChoir) {
+      server.addBand('b4', 'Choir', admin: _bob, organizationId: 'o1');
+      server.addMember('b4', _ann, BandRole.planner);
+    }
     // The song as the sync stores it on the device.
     final song = await tester.runAsync(
       () => TestApp.songsIn(
@@ -158,6 +166,59 @@ void main() {
     await tester.tap(find.text('Advent'));
     await tester.pumpAndSettle();
     expect(find.text('D · 80 BPM'), findsOneWidget);
+    await app.dispose(tester);
+  });
+
+  testWidgets('a set planner copies a set of another band as a new set of '
+      'their band and sees it there (#1679)', (tester) async {
+    final app = await start(tester, BandRole.planner);
+    await tester.tap(find.byKey(const Key('sets-other-bands')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sunday service'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('other-set-copy')));
+    await tester.pumpAndSettle();
+
+    final copies = await tester.runAsync(
+      () => (app.db.select(
+        app.db.setlists,
+      )..where((s) => s.bandId.equals('b1'))).get(),
+    );
+    expect(copies!.single.name, 'Sunday service');
+    expect(copies.single.origin, 'sunday');
+    expect(copies.single.gigDate, isNull);
+    expect(
+      find.text('Copied as a new set to Rock. Set its date and lineup.'),
+      findsOneWidget,
+    );
+    // The copy is open in the own band: an ordinary, editable set.
+    expect(find.text('Sunday service'), findsWidgets);
+    expect(find.text('Welcome'), findsOneWidget);
+    await app.dispose(tester);
+  });
+
+  testWidgets('who plans sets in several bands chooses where the copy goes', (
+    tester,
+  ) async {
+    final app = await start(tester, BandRole.planner, plansChoir: true);
+    await tester.tap(find.byKey(const Key('sets-other-bands')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sunday service'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('other-set-copy')));
+    await tester.pumpAndSettle();
+    expect(find.text('Copy to'), findsOneWidget);
+    expect(find.byKey(const ValueKey('copy-to-b1')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('copy-to-b4')));
+    await tester.pumpAndSettle();
+
+    final copies = await tester.runAsync(
+      () => (app.db.select(
+        app.db.setlists,
+      )..where((s) => s.origin.equals('sunday'))).get(),
+    );
+    expect(copies!.single.bandId, 'b4');
+    expect(app.prefs.getString('currentBandId'), 'b4');
     await app.dispose(tester);
   });
 

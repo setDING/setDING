@@ -3,12 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/band_providers.dart';
 import '../../data/band_view.dart';
 import '../../data/other_band_sets.dart';
 import '../../data/other_band_sets_providers.dart';
+import '../../data/set_repository.dart';
+import '../../data/storage_providers.dart';
 import '../../data/song_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../settings/settings.dart';
+import '../../sync/auth_providers.dart';
 import '../render/song_header.dart' show SongSequenceView;
 import '../routes.dart';
 import '../widgets/dialogs.dart';
@@ -167,7 +171,18 @@ class OtherBandSetScreen extends ConsumerWidget {
     final value = ref.watch(otherBandSetsProvider(band.organizationId ?? ''));
     final set = value.value?.set(setId);
     return Scaffold(
-      appBar: AppBar(title: Text(set?.name ?? l10n.otherBandSets)),
+      appBar: AppBar(
+        title: Text(set?.name ?? l10n.otherBandSets),
+        actions: [
+          if (set != null)
+            IconButton(
+              key: const Key('other-set-copy'),
+              tooltip: l10n.otherBandSetCopy,
+              icon: const Icon(Icons.copy_all_outlined),
+              onPressed: () => copyOtherBandSet(context, ref, band, set),
+            ),
+        ],
+      ),
       body: AsyncBody(
         value: value,
         data: (data) {
@@ -310,4 +325,62 @@ class _SongRow extends ConsumerWidget {
           : () => context.push<void>(AppPaths.song(song.id)),
     );
   }
+}
+
+/// The bands of [band]'s organization the person may plan sets in, where a
+/// copy of a set of another band can go (ADR-0081 §6); [band] first.
+List<BandView> copyTargets(List<BandView> bands, BandView band) => [
+  band,
+  for (final b in bands)
+    if (b.id != band.id &&
+        !b.isLocal &&
+        !b.substitute &&
+        b.organizationId == band.organizationId &&
+        b.canManageSets)
+      b,
+];
+
+/// Copies [set] of another band as a new set (ADR-0081 §6) into [band] or,
+/// when the person plans sets in several bands of the organization, into
+/// the band they choose; then opens the copy in that band.
+Future<void> copyOtherBandSet(
+  BuildContext context,
+  WidgetRef ref,
+  BandView band,
+  OtherBandSet set,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final targets = copyTargets(
+    ref.read(bandsProvider).value ?? const <BandView>[],
+    band,
+  );
+  final target = targets.length == 1
+      ? targets.single
+      : await showDialog<BandView>(
+          context: context,
+          builder: (context) => SimpleDialog(
+            title: Text(l10n.otherBandSetCopyTo),
+            children: [
+              for (final b in targets)
+                SimpleDialogOption(
+                  key: ValueKey('copy-to-${b.id}'),
+                  onPressed: () => Navigator.pop(context, b),
+                  child: Text(b.name),
+                ),
+            ],
+          ),
+        );
+  if (target == null || !context.mounted) return;
+  final id = await SetRepository(
+    ref.read(databaseProvider),
+    ref.read(attachmentStorageProvider),
+    bandId: target.id,
+    userId: ref.read(authProvider)?.id,
+  ).copyFromOtherBand(set);
+  if (target.id != ref.read(currentBandIdProvider)) {
+    await ref.read(selectedBandIdProvider.notifier).select(target.id);
+  }
+  if (!context.mounted) return;
+  showMessage(context, l10n.otherBandSetCopied(target.name));
+  context.go(AppPaths.set(id));
 }

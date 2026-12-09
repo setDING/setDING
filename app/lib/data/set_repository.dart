@@ -7,6 +7,7 @@ import 'arrangement_repository.dart';
 import 'database.dart';
 import 'substitute_bands.dart';
 import 'deletions.dart';
+import 'other_band_sets.dart';
 import 'outbox.dart';
 import 'play_history.dart';
 import 'text.dart';
@@ -312,6 +313,62 @@ class SetRepository {
               updatedBy: Value(_editorIn(bandId)),
             ),
           );
+      await markDirty(db, SyncCollection.setlists, newId, scope: bandId);
+    });
+    return newId;
+  }
+
+  /// Copies [source], a set of another band of the organization, as a new
+  /// set of this band (ADR-0081 §6): the name, the songs and markers in
+  /// order and the set-specific sequences. The gig date stays empty and the
+  /// lineup is the whole band; the transposition is dropped, since it is
+  /// relative to the other band's key, and so are the frozen values.
+  /// [SetlistEntry.origin] keeps the copied set. Returns the new set's ID.
+  Future<String> copyFromOtherBand(OtherBandSet source) async {
+    final newId = _uuid.v4();
+    await db.transaction(() async {
+      await db
+          .into(db.setlists)
+          .insert(
+            SetlistsCompanion.insert(
+              id: newId,
+              bandId: bandId,
+              name: source.name.trim(),
+              origin: Value(source.id),
+              updatedAt: DateTime.now(),
+              updatedBy: Value(_editorIn(bandId)),
+            ),
+          );
+      final songIds = {for (final i in source.items) ?i.songId};
+      final here = {
+        for (final s in await (db.select(
+          db.songs,
+        )..where((s) => s.id.isIn(songIds))).get())
+          s.id,
+      };
+      for (final (position, item) in source.items.indexed) {
+        final song = item.songId;
+        await db
+            .into(db.setItems)
+            .insert(
+              SetItemsCompanion.insert(
+                id: _uuid.v4(),
+                setId: newId,
+                position: position,
+                type: item.type,
+                // A song not on this device (yet) keeps its ID (#1267).
+                songId: Value(
+                  song != null && here.contains(song) ? song : null,
+                ),
+                missingSongId: Value(
+                  song != null && !here.contains(song) ? song : null,
+                ),
+                sequence: Value(item.isSong ? item.sequence : null),
+                icon: Value(item.isSong ? null : item.icon),
+                note: Value(item.isSong ? null : item.note),
+              ),
+            );
+      }
       await markDirty(db, SyncCollection.setlists, newId, scope: bandId);
     });
     return newId;
