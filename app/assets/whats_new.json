@@ -1,4 +1,14 @@
 {
+  "0.28.0-beta.2": {
+    "de": [
+      "Zweite Vorabversion von 0.28.0 zum Testen.",
+      "Konto hinzufügen mit einem Einladungslink legt jetzt ein weiteres Konto an, auch wenn das angemeldete Konto schon in dieser Organisation ist."
+    ],
+    "en": [
+      "Second pre-release of 0.28.0 for testing.",
+      "Add account with an invitation link now creates a further account, also when the account signed in is already in that organization."
+    ]
+  },
   "0.28.0-beta.1": {
     "de": [
       "Vorabversion von 0.28.0 zum Testen.",
