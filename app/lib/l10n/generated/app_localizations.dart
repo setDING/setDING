@@ -8811,6 +8811,12 @@ abstract class AppLocalizations {
   /// **'von {name}'**
   String changeBy(String name);
 
+  /// Tooltip of the song tile hint: a set of another band of the organization with the song (ADR-0081)
+  ///
+  /// In de, this message translates to:
+  /// **'{band}: {set} am {date}'**
+  String otherBandGigTooltip(String band, String set, String date);
+
   /// Sets tab button and title: the sets of the other bands of the organization, read-only (ADR-0081)
   ///
   /// In de, this message translates to:

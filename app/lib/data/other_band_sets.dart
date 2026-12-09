@@ -119,6 +119,13 @@ class OtherBandSet {
   };
 }
 
+/// A set of another band a song is in (ADR-0081 §7).
+typedef OtherBandGig = ({String bandName, String setName, DateTime date});
+
+/// How far before and after today a song tile names the sets of other bands
+/// (ADR-0081 §7).
+const otherBandGigWindow = Duration(days: 28);
+
 /// A band whose sets are shown: its name only.
 typedef OtherBand = ({String id, String name, String organizationId});
 
@@ -246,6 +253,40 @@ class OtherBandSets {
   }
 
   OtherBand? band(String id) => bands.where((b) => b.id == id).firstOrNull;
+
+  /// Per song, the sets of other bands it is in whose gig date lies within
+  /// [otherBandGigWindow] before or after [today], the nearest first (and of
+  /// two equally near ones the upcoming one). A song in one set twice counts
+  /// once.
+  Map<String, List<OtherBandGig>> gigsAround(DateTime today) {
+    final day = DateTime(today.year, today.month, today.day);
+    final result = <String, List<OtherBandGig>>{};
+    for (final set in sets) {
+      final date = DateTime(
+        set.gigDate.year,
+        set.gigDate.month,
+        set.gigDate.day,
+      );
+      if (date.difference(day).abs() > otherBandGigWindow) continue;
+      final name = band(set.bandId)?.name ?? '';
+      final songs = {for (final i in set.items) ?i.songId};
+      for (final song in songs) {
+        result.putIfAbsent(song, () => []).add((
+          bandName: name,
+          setName: set.name,
+          date: date,
+        ));
+      }
+    }
+    int distance(OtherBandGig g) => g.date.difference(day).inDays.abs();
+    for (final gigs in result.values) {
+      gigs.sort((a, b) {
+        final d = distance(a).compareTo(distance(b));
+        return d != 0 ? d : b.date.compareTo(a.date);
+      });
+    }
+    return result;
+  }
 
   OtherBandSet? set(String id) => sets.where((s) => s.id == id).firstOrNull;
 

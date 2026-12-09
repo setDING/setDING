@@ -7,6 +7,7 @@ import 'package:setding/data/account_cleanup.dart';
 import 'package:setding/data/attachment_storage_io.dart';
 import 'package:setding/data/band_copy.dart';
 import 'package:setding/data/database.dart';
+import 'package:setding/data/other_band_sets.dart';
 import 'package:setding/data/other_band_sets_providers.dart';
 import 'package:setding/sync/band_service.dart';
 import 'package:setding/sync/sync_backend.dart';
@@ -199,6 +200,39 @@ void main() {
       expect(await db.select(db.otherBandSetsCache).get(), isEmpty);
     },
   );
+
+  test('a song names the sets of other bands within four weeks, the '
+      'nearest first (#1680)', () {
+    OtherBandSet at(String id, String band, int days, List<String> songs) =>
+        OtherBandSet(
+          id: id,
+          bandId: band,
+          name: id,
+          gigDate: today.add(Duration(days: days)),
+          items: [
+            for (final (i, s) in songs.indexed)
+              OtherBandSetItem(id: '$id$i', type: SetItemType.song, songId: s),
+          ],
+        );
+    final data = OtherBandSets(
+      bands: const [
+        (id: 'b2', name: 'Worship', organizationId: 'o1'),
+        (id: 'b3', name: 'Youth', organizationId: 'o1'),
+      ],
+      sets: [
+        at('far', 'b2', 29, ['s1']),
+        at('past', 'b2', -10, ['s1']),
+        at('soon', 'b3', 10, ['s1', 's1', 's2']),
+        at('edge', 'b3', -28, ['s2']),
+      ],
+    );
+    final gigs = data.gigsAround(today);
+    // Ten days back and ahead are equally near: the upcoming one first.
+    expect([for (final g in gigs['s1']!) g.setName], ['soon', 'past']);
+    expect(gigs['s1']!.first.bandName, 'Youth');
+    expect([for (final g in gigs['s2']!) g.setName], ['soon', 'edge']);
+    expect(gigs.containsKey('s3'), isFalse);
+  });
 
   test('a stored value that cannot be read is empty', () {
     expect(OtherBandSets.decode('not json').sets, isEmpty);

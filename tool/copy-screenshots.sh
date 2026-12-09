@@ -216,6 +216,7 @@ map=(
   other_band_sets 71_other_band_sets
   other_band_set 71b_other_band_set
   other_band_set_copy 71c_other_band_set_copy
+  other_band_gig 71d_other_band_gig
   scope_live_key 68c_scope_live_key
   band_key_menu 69_band_key_menu
   band_key_confirm 69b_band_key_confirm

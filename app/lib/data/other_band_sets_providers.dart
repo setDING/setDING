@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../sync/auth_providers.dart';
+import 'band_providers.dart';
 import 'database.dart';
 import 'other_band_sets.dart';
 import 'storage_providers.dart';
@@ -33,4 +34,18 @@ final otherBandSetsProvider = StreamProvider.autoDispose
         ref.watch(databaseProvider),
         userId,
       ).map((all) => all.ofOrganization(organizationId));
+    });
+
+/// Per song of the current band's library, the sets of the organization's
+/// other bands within four weeks before or after today (ADR-0081 §7); empty
+/// for who does not plan the current band's sets.
+final otherBandGigsProvider =
+    Provider.autoDispose<Map<String, List<OtherBandGig>>>((ref) {
+      final band = ref.watch(currentBandProvider);
+      if (!band.canSeeOtherBandSets) return const {};
+      final data = ref
+          .watch(otherBandSetsProvider(band.organizationId ?? ''))
+          .value;
+      if (data == null) return const {};
+      return data.gigsAround(DateTime.now());
     });
