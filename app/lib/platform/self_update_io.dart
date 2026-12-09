@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
@@ -179,7 +180,7 @@ Future<void> installUpdateAndExit(
         );
         final app = await unpackMacApp(zip, staging.path);
         await File(zip).delete();
-        await verifyMacApp(app);
+        await verifyMacApp(app, team: await macSigningTeam(bundle));
         await replaceMacAppContents(app, bundle);
       } catch (_) {
         if (await staging.exists()) await staging.delete(recursive: true);
@@ -217,13 +218,54 @@ Future<String> unpackMacApp(String zip, String folder) async {
   return apps.single.path;
 }
 
-/// Fails unless the code signature of [app] is intact (signed ad hoc,
-/// ADR-0072): a damaged unpack never replaces the installed app.
-Future<void> verifyMacApp(String app) async {
+/// The Apple team whose Developer ID certificate signed the app that
+/// `codesign -dvv` printed [info] about, or null: for an ad-hoc signature
+/// (the builds before ADR-0080, test builds, forks) and for every other kind
+/// of certificate.
+String? developerIdTeam(String info) {
+  final lines = const LineSplitter().convert(info);
+  if (!lines.any((l) => l.startsWith('Authority=Developer ID Application: '))) {
+    return null;
+  }
+  for (final line in lines) {
+    if (!line.startsWith('TeamIdentifier=')) continue;
+    final team = line.substring('TeamIdentifier='.length).trim();
+    // Goes into a code requirement: nothing but a team ID may get there.
+    return RegExp(r'^[A-Z0-9]{10}$').hasMatch(team) ? team : null;
+  }
+  return null;
+}
+
+/// The code requirement "signed with a Developer ID certificate of [team]",
+/// as Gatekeeper states it: Apple's root, the Developer ID intermediate and
+/// leaf certificate, and the team in the leaf.
+String macTeamRequirement(String team) =>
+    'anchor apple generic '
+    'and certificate 1[field.1.2.840.113635.100.6.2.6] exists '
+    'and certificate leaf[field.1.2.840.113635.100.6.1.13] exists '
+    'and certificate leaf[subject.OU] = "$team"';
+
+/// The team that signed the app bundle [app] with Developer ID
+/// ([developerIdTeam]); null also when its signature cannot be read.
+Future<String?> macSigningTeam(String app) async {
+  final result = await Process.run('/usr/bin/codesign', ['-dvv', app]);
+  if (result.exitCode != 0) return null;
+  // codesign prints the description on stderr.
+  return developerIdTeam('${result.stderr}\n${result.stdout}');
+}
+
+/// Fails unless the code signature of [app] is intact, so a damaged unpack
+/// never replaces the installed app, and, with [team], unless it is the
+/// Developer ID signature of that team (ADR-0080): an app signed by the
+/// owner's team takes updates only from the same team. Without [team] (the
+/// installed app is signed ad hoc, ADR-0072) every intact signature passes,
+/// which lets an ad-hoc copy update to the first signed release.
+Future<void> verifyMacApp(String app, {String? team}) async {
   final result = await Process.run('/usr/bin/codesign', [
     '--verify',
     '--deep',
     '--strict',
+    if (team != null) '-R=${macTeamRequirement(team)}',
     app,
   ]);
   if (result.exitCode != 0) {
