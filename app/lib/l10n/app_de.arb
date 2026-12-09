@@ -3321,6 +3321,16 @@
       }
     }
   },
+  "otherBandSetCopy": "Als neues Set kopieren",
+  "otherBandSetCopyTo": "Kopieren in",
+  "otherBandSetCopied": "Als neues Set in {band} kopiert. Lege Datum und Besetzung fest.",
+  "@otherBandSetCopied": {
+    "placeholders": {
+      "band": {
+        "type": "String"
+      }
+    }
+  },
   "otherBandSetGone": "Dieses Set ist nicht mehr verfügbar.",
   "repertoire": "Repertoire",
   "repertoireOf": "Repertoire von {band}",

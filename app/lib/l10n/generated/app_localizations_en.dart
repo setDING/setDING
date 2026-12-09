@@ -5597,6 +5597,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get otherBandSetCopy => 'Copy as new set';
+
+  @override
+  String get otherBandSetCopyTo => 'Copy to';
+
+  @override
+  String otherBandSetCopied(String band) {
+    return 'Copied as a new set to $band. Set its date and lineup.';
+  }
+
+  @override
   String get otherBandSetGone => 'This set is no longer available.';
 
   @override

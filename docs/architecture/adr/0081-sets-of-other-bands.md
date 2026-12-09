@@ -228,6 +228,13 @@ do not have the data.
   `other_band_sets_cache` (schema 55), forgets it when the account leaves the
   device (ADR-0078) and keeps it when a fetch fails. Songs of a set are
   numbered without its markers.
+- 2026-12-09: *Copy as new set* implemented (#1679): an icon button in the
+  read-only set view; the bands the copy can go to are the band whose sets tab
+  opened the view and the other bands of the organization in which the person
+  manages sets; with more than one, a dialog chooses. The app switches to the
+  chosen band and opens the copy. The venue stays empty like the gig date,
+  since it belongs to the other gig. A song not on the device keeps its ID as a
+  missing song (#1267).
 
 ## Open points
 

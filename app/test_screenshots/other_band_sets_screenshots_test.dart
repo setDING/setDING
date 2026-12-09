@@ -43,6 +43,14 @@ void main() {
     final server = app.backend;
     server.addBand('abendrot', 'Abendrot', admin: _beat, organizationId: 'o1');
     server.addMember('abendrot', _anna, BandRole.planner);
+    // Anna also plans the choir's sets: a copy can go to either band.
+    server.addBand(
+      'choir',
+      de ? 'Chor' : 'Choir',
+      admin: _beat,
+      organizationId: 'o1',
+    );
+    server.addMember('choir', _anna, BandRole.planner);
     server.addBand('praise', 'Lobpreis', admin: _beat, organizationId: 'o1');
     server.addBand('youth', 'Jugendband', admin: _beat, organizationId: 'o1');
     for (final (id, title, key) in songs) {
@@ -178,6 +186,20 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('other-item-m2')), findsOneWidget);
       await shot(tester, '${lang}_71b_other_band_set');
+      await app.dispose(tester);
+    });
+  }
+
+  // Copying a service as a template: the choice of the own band (#1679).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('other band set copy $lang', (tester) async {
+      final app = await setup(tester, lang, dark);
+      await tester.tap(find.byKey(const ValueKey('other-set-advent3')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('other-set-copy')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('copy-to-choir')), findsOneWidget);
+      await shot(tester, '${lang}_71c_other_band_set_copy');
       await app.dispose(tester);
     });
   }

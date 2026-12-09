@@ -8835,6 +8835,24 @@ abstract class AppLocalizations {
   /// **'Nur ansehen: ein Set von {band}'**
   String otherBandSetReadOnly(String band);
 
+  /// No description provided for @otherBandSetCopy.
+  ///
+  /// In de, this message translates to:
+  /// **'Als neues Set kopieren'**
+  String get otherBandSetCopy;
+
+  /// No description provided for @otherBandSetCopyTo.
+  ///
+  /// In de, this message translates to:
+  /// **'Kopieren in'**
+  String get otherBandSetCopyTo;
+
+  /// No description provided for @otherBandSetCopied.
+  ///
+  /// In de, this message translates to:
+  /// **'Als neues Set in {band} kopiert. Lege Datum und Besetzung fest.'**
+  String otherBandSetCopied(String band);
+
   /// No description provided for @otherBandSetGone.
   ///
   /// In de, this message translates to:

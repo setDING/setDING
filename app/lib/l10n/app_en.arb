@@ -2877,6 +2877,16 @@
       }
     }
   },
+  "otherBandSetCopy": "Copy as new set",
+  "otherBandSetCopyTo": "Copy to",
+  "otherBandSetCopied": "Copied as a new set to {band}. Set its date and lineup.",
+  "@otherBandSetCopied": {
+    "placeholders": {
+      "band": {
+        "type": "String"
+      }
+    }
+  },
   "otherBandSetGone": "This set is no longer available.",
   "repertoire": "Repertoire",
   "repertoireOf": "Repertoire of {band}",
