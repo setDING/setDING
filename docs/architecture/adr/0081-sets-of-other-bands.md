@@ -131,8 +131,9 @@ a member of the organization (ADR-0017).
 ### 5. Where the client shows it
 
 - The **Sets tab** of a band in which the person plans sets gets *Sets of other
-  bands* (*Sets anderer Bands*) in its ⋮ menu, next to *Repertoire*. It opens a
-  read-only list: upcoming sets first, then the past ones, newest first; each
+  bands* (*Sets anderer Bands*), an icon button in its app bar next to
+  *Repertoire* (the tab has no ⋮ menu since #882). It opens a read-only list:
+  upcoming sets first, in date order, then the past ones, newest first; each
   entry shows the band, the date, the name and the venue. A filter chooses the
   band.
 - A tap opens the set **read-only**, like a substitute's set (ADR-0061): the
@@ -220,6 +221,13 @@ do not have the data.
 - 2026-12-09: Server route `GET /api/setding/org-sets` with API tests and
   ADR-0023's matrix row implemented (#1677). Organization admins get empty
   lists from it, as they read every set through the records API.
+- 2026-12-09: Client implemented (#1678). Owner decision: *Sets of other
+  bands* is a second icon button next to *Repertoire* in the sets tab's app
+  bar, since the tab has had no ⋮ menu since #882 (§5 changed). The device
+  stores the route's answer per account as JSON in the local table
+  `other_band_sets_cache` (schema 55), forgets it when the account leaves the
+  device (ADR-0078) and keeps it when a fetch fails. Songs of a set are
+  numbered without its markers.
 
 ## Open points
 

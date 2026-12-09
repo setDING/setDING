@@ -2863,6 +2863,21 @@
   "changeSetSequence": "sequence of {songs} changed",
   "changeQuoted": "\"{title}\"",
   "changeBy": "by {name}",
+  "otherBandSets": "Sets of other bands",
+  "@otherBandSets": {
+    "description": "Sets tab button and title: the sets of the other bands of the organization, read-only (ADR-0081)"
+  },
+  "otherBandSetsEmpty": "The other bands of the organization have no sets from the past 12 months and none planned.",
+  "otherBandSetsAllBands": "All bands",
+  "otherBandSetReadOnly": "Read-only: a set of {band}",
+  "@otherBandSetReadOnly": {
+    "placeholders": {
+      "band": {
+        "type": "String"
+      }
+    }
+  },
+  "otherBandSetGone": "This set is no longer available.",
   "repertoire": "Repertoire",
   "repertoireOf": "Repertoire of {band}",
   "@repertoireOf": {

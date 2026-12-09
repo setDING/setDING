@@ -1660,6 +1660,90 @@ class FakeSyncBackend implements SyncBackend {
     ];
   }
 
+  /// Number of [fetchOtherBandSets] calls; set [otherBandSetsFail] to
+  /// answer them like a server without the route.
+  int fetchOtherBandSetsCalls = 0;
+  bool otherBandSetsFail = false;
+
+  /// Like the server (ADR-0081): for the organizations in which the user
+  /// leads a band or plans its sets and is no organization admin, the sets
+  /// of the other bands with a gig date in the past 12 months or later,
+  /// without notes of song items and lineup.
+  @override
+  Future<OtherBandSets> fetchOtherBandSets() async {
+    _requireUser();
+    fetchOtherBandSetsCalls++;
+    if (otherBandSetsFail) {
+      throw const BackendException(BackendErrorKind.server);
+    }
+    final me = user!.id;
+    final own = {
+      for (final m in members)
+        if (m.user.id == me) m.scopeId,
+    };
+    final orgs = <String>{
+      for (final m in members)
+        if (m.user.id == me &&
+            (m.role == BandRole.admin || m.role == BandRole.planner))
+          if (bands[m.scopeId] case final b? when b.deletedAt == null)
+            b.organizationId,
+    }..removeWhere(_isOrgAdmin);
+    final now = DateTime.now();
+    final from = DateTime(now.year, now.month - 12, now.day);
+    final result = <Map<String, dynamic>>[];
+    final bandIds = <String>{};
+    for (final s in sets.values) {
+      final band = bands[s.bandId];
+      if (s.deleted || band == null || band.deletedAt != null) continue;
+      if (!orgs.contains(band.organizationId) || own.contains(s.bandId)) {
+        continue;
+      }
+      final date = s.gigDate;
+      if (date == null || date.isBefore(from)) continue;
+      bandIds.add(s.bandId);
+      result.add({
+        'id': s.id,
+        'band': s.bandId,
+        'name': s.name,
+        'gig_date': date.toUtc().toIso8601String(),
+        'venue': s.venue ?? '',
+        'items': [
+          for (final i in s.items)
+            {...i.toJson(), if (i.type == SetItemType.song) 'note': null}
+              ..removeWhere((k, v) => v == null),
+        ],
+      });
+    }
+    final songs = {
+      for (final s in result)
+        for (final i in s['items'] as List) ?(i as Map)['song'] as String?,
+    };
+    return OtherBandSets.fromJson({
+      'sets': result,
+      'bands': [
+        for (final id in bandIds)
+          {
+            'id': id,
+            'name': bands[id]!.name,
+            'organization': bands[id]!.organizationId,
+          },
+      ],
+      'arrangements': [
+        for (final a in arrangements.values)
+          if (bandIds.contains(a.bandId) &&
+              !a.deleted &&
+              songs.contains(a.songId))
+            {
+              'band': a.bandId,
+              'song': a.songId,
+              'transpose': a.transpose,
+              'sequence': a.sequence ?? '',
+              'tempo': a.tempo ?? 0,
+            },
+      ],
+    });
+  }
+
   /// Number of [fetchLineup] calls; set [lineupFail] to answer them like a
   /// server without the route.
   int fetchLineupCalls = 0;

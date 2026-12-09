@@ -3307,6 +3307,21 @@
       }
     }
   },
+  "otherBandSets": "Sets anderer Bands",
+  "@otherBandSets": {
+    "description": "Sets tab button and title: the sets of the other bands of the organization, read-only (ADR-0081)"
+  },
+  "otherBandSetsEmpty": "Die anderen Bands der Organisation haben keine Sets aus den letzten 12 Monaten und keine geplanten.",
+  "otherBandSetsAllBands": "Alle Bands",
+  "otherBandSetReadOnly": "Nur ansehen: ein Set von {band}",
+  "@otherBandSetReadOnly": {
+    "placeholders": {
+      "band": {
+        "type": "String"
+      }
+    }
+  },
+  "otherBandSetGone": "Dieses Set ist nicht mehr verfügbar.",
   "repertoire": "Repertoire",
   "repertoireOf": "Repertoire von {band}",
   "@repertoireOf": {

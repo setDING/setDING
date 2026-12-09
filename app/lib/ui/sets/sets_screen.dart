@@ -143,6 +143,16 @@ class _SetsPane extends ConsumerWidget {
               icon: const Icon(Icons.leaderboard_outlined),
               onPressed: () => context.push<void>(AppPaths.repertoire(band.id)),
             ),
+          // The sets of the other bands of the organization, read-only, for
+          // band leaders and set planners (ADR-0081).
+          if (band.canSeeOtherBandSets)
+            IconButton(
+              key: const Key('sets-other-bands'),
+              tooltip: l10n.otherBandSets,
+              icon: const Icon(Icons.groups_outlined),
+              onPressed: () =>
+                  context.push<void>(AppPaths.otherBandSets(band.id)),
+            ),
           const BandSwitcher(),
         ],
       ),

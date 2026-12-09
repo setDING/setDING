@@ -211,6 +211,12 @@ mixin PocketBaseOrganizations on PocketBaseSession {
   );
 
   @override
+  Future<OtherBandSets> fetchOtherBandSets() => signedIn(() async {
+    final result = await pb.send<dynamic>('/api/setding/org-sets');
+    return OtherBandSets.fromJson((result as Map).cast<String, dynamic>());
+  });
+
+  @override
   Future<List<RemoteOrgPlay>> fetchOrgPlays(String organizationId) =>
       signedIn(() async {
         final result = await pb.send<dynamic>(

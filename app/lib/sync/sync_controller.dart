@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/band_providers.dart';
 import '../data/database.dart';
 import '../data/account_cleanup.dart' show removePersonalData;
+import '../data/other_band_sets_providers.dart' show forgetOtherBandSets;
 import '../data/substitute_bands.dart' show forgetSubstituteBands;
 import '../data/outbox.dart'
     show hasPendingChanges, outboxOf, watchPendingChanges;
@@ -270,6 +271,7 @@ class SyncController extends Notifier<SyncStatus> {
       await backend.switchAccount(active);
     }
     await forgetSubstituteBands(db, userId);
+    await forgetOtherBandSets(db, userId);
     if (deletePersonalData) {
       await removePersonalData(db, userId);
       await settings.reload();

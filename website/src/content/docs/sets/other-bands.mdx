@@ -1,0 +1,54 @@
+---
+title: Sets anderer Bands
+description: Als Bandleitung oder Setplanung die Sets der anderen Bands der Organisation ansehen, zum Beispiel für die Planung eines Gottesdienstes.
+sidebar:
+  order: 5
+---
+
+import { Image } from 'astro:assets';
+import otherBandSets from '../../../../../docs/screenshots/other_band_sets_de.png';
+import otherBandSet from '../../../../../docs/screenshots/other_band_set_de.png';
+
+Spielen mehrere Bands in derselben Organisation, zum Beispiel mehrere
+Lobpreisteams einer Kirche, hilft beim Planen ein Blick auf die anderen Bands:
+Was haben sie in den letzten Wochen gespielt, in welcher Tonart und in welchem
+Ablauf? Und was planen sie für die nächsten Sonntage, damit nicht zweimal
+hintereinander dieselben Lieder kommen?
+
+## Wer die Sets sieht
+
+**Bandleitung** und **Setplanung** einer Band sehen die Sets der **anderen Bands
+ihrer Organisation**, nur zum Ansehen:
+
+- die Sets mit einem Datum in den **letzten 12 Monaten** und alle **geplanten**;
+- Entwürfe ohne Datum nicht.
+
+Die **Notizen** zu den Songs und die **Besetzung** der anderen Bands sind nicht
+zu sehen. Admins der Organisation sehen ohnehin alle Bands und wechseln dafür
+die Band.
+
+## Sets der anderen Bands öffnen
+
+Im Tab **Sets** öffnet das Symbol **Sets anderer Bands** (zwei Personen) neben
+**Repertoire** die Liste: oben die geplanten Sets, darunter die vergangenen,
+jeweils mit Band, Datum und Ort. Mit den Schaltflächen oben wählst du eine Band.
+**Stand** zeigt, wann die Sets zuletzt synchronisiert wurden; die Liste ist auch
+offline da.
+
+<Image src={otherBandSets} alt="Die Liste Sets anderer Bands mit den Bands Jugendband und Lobpreis, zwei bevorstehenden und zwei vergangenen Gottesdiensten" />
+
+## Ein Set ansehen
+
+Ein Tipp auf ein Set zeigt seinen Ablauf: die Hinweise (zum Beispiel Begrüssung,
+Lesung, Segen) und die Songs mit **Tonart**, **Tempo** und **Ablauf**. Ein Tipp
+auf einen Song öffnet ihn wie gewohnt.
+
+- Bei vergangenen Sets stehen die Werte, mit denen der Song an diesem Tag
+  gespielt wurde.
+- Bei geplanten Sets kommen sie aus dem heutigen Song und der Tonart der Band;
+  sie sind mit **≈** markiert.
+
+<Image src={otherBandSet} alt="Ein Gottesdienst einer anderen Band, nur zum Ansehen, mit Begrüssung, drei Songs mit Tonart und Tempo, Lesung und Predigt und Segen" />
+
+Ein Set einer anderen Band lässt sich nicht bearbeiten und nicht im Live-Modus
+öffnen: Es ist nicht dein Auftritt.

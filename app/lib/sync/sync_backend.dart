@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/band_role.dart';
 import '../data/outbox.dart' show SongLinkField;
+import '../data/other_band_sets.dart';
 import '../data/person_name.dart';
 import 'backend_errors.dart';
 import 'remote_organizations.dart';
@@ -14,6 +15,7 @@ import 'server_invites.dart';
 
 export '../data/band_role.dart';
 export '../data/outbox.dart' show SongLinkField;
+export '../data/other_band_sets.dart' show OtherBandSets;
 export '../data/person_name.dart' show NameFormat, PersonName;
 export 'backend_errors.dart';
 export 'remote_organizations.dart';
@@ -217,6 +219,12 @@ abstract class SyncBackend {
   /// Deleted bands of [organizationId] that can still be restored, most
   /// recently deleted first (organization admins, ADR-0044).
   Future<List<DeletedBand>> fetchDeletedBands(String organizationId);
+
+  /// The sets of the other bands of the organizations in which the
+  /// signed-in user leads a band or plans its sets, past 12 months and
+  /// upcoming, without notes of song items and lineup (ADR-0081). Throws a
+  /// [BackendException].
+  Future<OtherBandSets> fetchOtherBandSets();
 
   /// How often each band of [organizationId] played each song of its
   /// library (ADR-0046); members of the organization only.
