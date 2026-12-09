@@ -8,6 +8,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.28.0] - 2026-12-09
+
+Everything since 0.27.1, including what the pre-releases 0.28.0-beta.1 and 0.28.0-beta.2 tried. Band leaders and set planners see the sets of the organization's other bands, live mode is easier to leave on purpose and harder to leave by accident, the set list prints in one column, each song can have its own accent on the 1, the macOS app starts without *Open Anyway*, and adding a further account with an invitation link works.
+
+### Added
+
+- **Sets of the other bands:** band leaders and set planners see the sets of the other bands of their organization read-only (the past 12 months and the upcoming ones), from the button next to **Repertoire** in the sets tab, also offline. They show name, date, venue, songs with key and sequence and the markers, but no notes and no lineup. A set can be copied as a new set of the own band, without date, venue and transposition, and a song in the song list and in the song picker of a set names the nearest set of another band that has it within four weeks before or after today ([ADR-0081](docs/architecture/adr/0081-sets-of-other-bands.md), [#1683](https://github.com/setDING/setDING/pull/1683), [#1684](https://github.com/setDING/setDING/pull/1684), [#1685](https://github.com/setDING/setDING/pull/1685))
+- **Server operators:** the sets of the other bands come from the new route `GET /api/setding/org-sets`, which returns only these fields and only to band leaders and set planners; the access rules of the sets stay per band. Apps show them once the server runs this version ([#1682](https://github.com/setDING/setDING/pull/1682))
+- **Leaving live mode:** a bar at the top shows with the live controls, with a back arrow at the top left and the title; the ✕ closes the controls. The back button or gesture of the device leaves live mode only when repeated within 3 seconds, every way out asks first while the lyrics are projected, **Resume** after leaving a set continues at the same item, page and playing time, and a turn past the end of the set says so ([#1659](https://github.com/setDING/setDING/pull/1659))
+- **Controls close when you turn:** every turn in live mode (tap zone, swipe, page turner or key, jump to another item) closes the controls and the bar at the top; no timer closes them ([#1661](https://github.com/setDING/setDING/pull/1661))
+- **Tap zones in the first-visit hint:** while the hint of live mode shows the first time, the three tap zones are drawn over the stage in their real widths with what a tap does there ([#1663](https://github.com/setDING/setDING/pull/1663))
+- **Accent on the 1 per song:** the accent of the click can be set for each song, in the tempo row of live mode and in the personal adjustments of a song, like subdivisions and grouping; a running beat changes at the next bar line. It is a personal adjustment and overrides the setting for that song only ([#1667](https://github.com/setDING/setDING/pull/1667))
+- **macOS, signed and notarised:** the macOS app is signed with a Developer ID certificate and checked by Apple (notarised), so a downloaded app opens with a double click instead of *System Settings → Privacy & Security → Open Anyway*. A signed app installs only updates signed by the same developer. An installed copy of 0.27.1 or older updates itself as usual; macOS may ask once for the login password of the keychain, or the app asks you to sign in again ([ADR-0080](docs/architecture/adr/0080-macos-developer-id-notarisation.md), [#1658](https://github.com/setDING/setDING/pull/1658), [#1670](https://github.com/setDING/setDING/pull/1670), [#1671](https://github.com/setDING/setDING/pull/1671))
+
+### Changed
+
+- **Set list PDF in one column:** the set list stands in one column in every orientation, so the sequence of a song stays on one line; the title column is as wide as the longest title, and the font is the largest at which the set fits on one page (a long set takes a second page instead of a font below 12 pt). Landscape stays the default, portrait can be chosen, and a page setup remembered on a device is kept ([ADR-0074](docs/architecture/adr/0074-songs-as-pdf.md), [#1649](https://github.com/setDING/setDING/pull/1649), [#1651](https://github.com/setDING/setDING/pull/1651))
+- **Downloads of a release:** the GitHub Release ends with a table that says which file is for which device, and the software bills of materials (SBOMs) come as one archive `…-sbom.zip` instead of single files; the iOS app is no longer attached, it comes through TestFlight and the App Store ([#1687](https://github.com/setDING/setDING/pull/1687), [#1689](https://github.com/setDING/setDING/pull/1689), [#1691](https://github.com/setDING/setDING/pull/1691))
+- External libraries are raised to their newest versions within their constraints (PDF library `pdfrx` 3.6.0, `uuid` 4.7.0) ([#1669](https://github.com/setDING/setDING/pull/1669), [#1697](https://github.com/setDING/setDING/pull/1697))
+
+### Fixed
+
+- **Add account with an invitation link:** *Add account* → *Join with invitation* now offers to create or sign in a further account with the link. Before, it said "already a member" when the account signed in was in that organization, or it added the account signed in instead of a new one ([ADR-0078](docs/architecture/adr/0078-several-accounts-on-one-device.md), [#1693](https://github.com/setDING/setDING/pull/1693))
+- Long band names stay readable in the band switcher: the role is the subtitle of each row and the name takes at most two lines ([#1665](https://github.com/setDING/setDING/pull/1665))
+- **Server operators:** `install.sh` waits up to five minutes when another `apt-get` holds the package lock, and does all package work before it switches to the new bundle, so an update no longer stops halfway ([#1644](https://github.com/setDING/setDING/pull/1644))
+
 ## [0.28.0-beta.2] - 2026-12-09
 
 Second pre-release of 0.28.0 for testing (installed with Obtainium with *Include prereleases*; not on Google Play). Adding a further account on a shared device with an invitation link works also when the account signed in is already in that organization, and the GitHub Release lists its downloads in a table.
@@ -933,6 +959,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.28.0]: https://github.com/setDING/setDING/compare/v0.27.1...v0.28.0
 [0.28.0-beta.2]: https://github.com/setDING/setDING/compare/v0.28.0-beta.1...v0.28.0-beta.2
 [0.28.0-beta.1]: https://github.com/setDING/setDING/compare/v0.27.1...v0.28.0-beta.1
 [0.27.1]: https://github.com/setDING/setDING/compare/v0.27.0...v0.27.1
