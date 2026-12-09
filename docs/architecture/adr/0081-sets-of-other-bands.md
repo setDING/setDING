@@ -139,9 +139,38 @@ a member of the organization (ADR-0017).
   items with markers, and per song the sounding key, tempo and sequence. The key
   comes from `played` for a past set, from the band arrangement otherwise; a
   derived key is marked approximate. Songs open in the song view as usual.
+  The set does **not** open in live mode: it is not the viewer's gig.
 - New UI texts go into all ARB files (ADR-0008). The website page about sets
   shows the list and the read-only set in a screenshot, in both languages
   (AGENTS.md).
+
+### 6. Copy as a template
+
+The read-only set view has *Copy as new set* (*Als neues Set kopieren*). It
+creates a new set in a band of the same organization in which the person plans
+sets (chosen when there are several):
+
+- the name is taken over; the gig date stays empty and the lineup is the whole
+  band (ADR-0061), so the planner sets both;
+- song items and markers are copied in order, with the set-specific sequence;
+- the set-specific **transposition is dropped**, because it is relative to the
+  other band's key (ADR-0025): the copy plays in the own band's keys;
+- `played` values are not copied (ADR-0046); song item notes are not on the
+  device and so not copied either;
+- `origin` keeps the ID of the copied set, as the set import of ADR-0043 does.
+
+The copy is an ordinary set of the own band and is created through the normal
+set rules; no new server permission is needed.
+
+### 7. Hint in the song list and the set editor
+
+For a person who plans sets, a song's tile shows when another band of the
+organization has it in a set within **4 weeks before or after today**, for
+example "Band B · Sun 14.12.", the nearest one first. It is computed on the
+device from the stored sets of other bands, so it works offline. The tile is
+shared by the song list and the song picker of the set editor
+(`song_list.dart`, AGENTS.md), so both show it. Others see no hint, since they
+do not have the data.
 
 ## Alternatives considered
 
@@ -149,7 +178,7 @@ a member of the organization (ADR-0017).
 |---|---|---|
 | Widen the `setlists` and `arrangements` list rules to the organization's band leaders and set planners | Normal delta sync, little server code | Rules are per record: lineup names and item notes go out with every set, and the 12-month window becomes a complex rule; contradicts ADR-0061's "rules stay per band" |
 | **Server route, stored on the device** (chosen) | Only allowlisted fields leave the server; the window is computed on the server; offline; same pattern as ADR-0061 | One more route and local table; the whole result is fetched at every sync |
-| Opt-in per band (*Sets visible to the organization*) | Each band decides | A new band field and setting; the owner wants it for every band; can be added later (open point) |
+| Opt-in per band (*Sets visible to the organization*) | Each band decides | A new band field and setting; the owner wants it for every band (decision 2026-12-09); can be added later |
 | Server route, online only | No local storage | No planning without a network (ADR-0001) |
 | Extend the organization play history (ADR-0046 v3) with tempo and sequence | Small change, no new right | Song by song only; the order of a service and its markers stay invisible |
 | Make planners set planners or organization admins of the other bands | No code | Grants write access or the whole organization, not read-only |
@@ -168,28 +197,24 @@ a member of the organization (ADR-0017).
   set names and contents stay inside the band is narrowed to the play history
   route.
 - The implementation follows in its own issues (server route and tests, client
-  storage and sync, list and read-only view with screenshot and website page).
+  storage and sync, list and read-only view, copy as a template, hint in the
+  song tile; each with screenshots and the website page).
 
 ## Decision log
 
 - 2026-12-09: Proposed (#1674). Owner decisions: band leaders and set planners
   see the other bands' sets read-only and offline; past 12 months and upcoming
   sets; notes and lineup are not shown.
+- 2026-12-09: Open points decided by the owner (#1674):
+  - **No opt-out per band**: every band's sets are visible to the leaders and
+    planners of the other bands; an opt-out can be added later.
+  - **Song item notes stay hidden**, with no separate public note.
+  - **Copy as a template**: yes (section 6).
+  - **Hint in the song tile** for sets of other bands within 4 weeks before or
+    after today: yes (section 7).
+  - **No live mode** for sets of other bands, only the set view.
+  - **Window fixed at 12 months** back, not tied to `stale_after_months`.
 
 ## Open points
 
-- **Opt-out per band:** should a band be able to hide its sets from the other
-  bands (a band setting for leaders), for example a youth band or a private
-  project?
-- **Item notes:** song items carry notes such as "start a cappella". They are
-  left out here as decided. Should notes that describe the music be shown after
-  all, perhaps through a separate public note?
-- **Copy as a template:** should a viewer be able to copy a set of another band
-  into their own band as a new set (like the set import of ADR-0043, with
-  `origin`)?
-- **Set editor hints:** should the song picker of the set editor say that
-  another band plays a song in an upcoming set ("Band B, Sun 14.12.")?
-- **Live mode:** should a read-only set of another band open in live mode, or
-  only in the set view?
-- **Window:** is 12 months back the right length, or should it follow the band's
-  `stale_after_months` (ADR-0046)?
+- None.
