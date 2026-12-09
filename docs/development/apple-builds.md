@@ -37,8 +37,10 @@ bottom of the run's page.
 
 ## Testing on a Mac
 
-**macOS app.** Unpack the zip and move `setDING.app` to *Applications*. The app is
-not notarised, so macOS refuses the first start of a downloaded copy: open it
+**macOS app.** Unpack the zip and move `setDING.app` to *Applications*. A build
+of `ios.yml` is signed ad hoc and not notarised (only the Release workflow
+signs with Developer ID, [releases.md](releases.md#macos)), so macOS refuses
+the first start of a downloaded copy: open it
 once, then *System Settings → Privacy & Security → Open Anyway*, or remove the
 quarantine in the terminal:
 
@@ -70,10 +72,12 @@ stays unsigned and needs no secrets.
 
 ## macOS specifics
 
-- No App Sandbox, signed ad hoc (`CODE_SIGN_IDENTITY = "-"`); not for the Mac App
-  Store as it is.
+- No App Sandbox, signed ad hoc in the project (`CODE_SIGN_IDENTITY = "-"`); the
+  Release workflow signs the release with Developer ID and has it notarised
+  (ADR-0080). Not for the Mac App Store as it is.
 - The session uses the login keychain instead of the data protection keychain
-  (`SecureSessionStore.defaultStorage`), which an ad-hoc signed app cannot use.
+  (`SecureSessionStore.defaultStorage`), which an ad-hoc signed app cannot use
+  (kept for the signed release too, ADR-0080).
 - Desktop behaviour like Windows and Linux: the automatic backup goes into a plain
   folder, no QR scanner, no page turner device list (ADR-0057); the self update swaps the bundle's
   `Contents` (#1349).

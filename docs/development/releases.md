@@ -66,7 +66,7 @@ same time never read a half-written worker. The builds also never write the comm
    | `setding-X.Y.Z-linux-x64.AppImage` | The same bundle as an AppImage, which updates itself (ADR-0038) |
    | `setding-X.Y.Z-windows-x64-setup.exe` | Windows installer, from which the installed app updates itself (ADR-0035) |
    | `setding-X.Y.Z-windows-x64.zip` | Windows build with the Visual C++ runtime |
-   | `setding-X.Y.Z-macos.zip` | macOS app (`setDING.app`, universal, signed ad hoc, not notarised; ADR-0072) |
+   | `setding-X.Y.Z-macos.zip` | macOS app (`setDING.app`, universal, signed with Developer ID and notarised; ADR-0072, ADR-0080) |
    | `setding-server-X.Y.Z-linux-amd64.tar.gz`, `…-arm64.tar.gz` | Server bundles ([Server bundle](#server-bundle), ADR-0063) |
    | `<file>.cdx.json` | CycloneDX SBOM of each file above ([SBOM](#sbom), ADR-0037) |
    | `SHA256SUMS` | Checksums of the files above |
@@ -472,17 +472,78 @@ installation that updates replace.
 ## macOS
 
 The release contains `setding-X.Y.Z-macos.zip` with `setDING.app`, a universal
-build (arm64 and x86_64) of the `macos` job on the image `xcode-27` (ADR-0072). It is
-signed ad hoc and not notarised, so Gatekeeper refuses the first start of the
-downloaded app until the user clicks *Open Anyway* in *System Settings → Privacy
-& Security* (handbook: installation). After that the app updates itself from
+build (arm64 and x86_64) of the `macos` job on the image `xcode-27` (ADR-0072).
+
+**Signing and notarisation (ADR-0080, #1654).** The job archives the app
+signed ad hoc with the hardened runtime (`ENABLE_HARDENED_RUNTIME=YES` on the
+command line, not in the project, so the ad-hoc builds stay as they are), then
+`xcodebuild -exportArchive` signs it with the team's **Developer ID
+Application** certificate (`app/macos/ExportOptions.plist`, method
+`developer-id`). The certificate and its key come from the secrets as a
+`.p12` and live in a keychain of their own for the length of the job. The job
+checks the team's signature and the timestamp on the app and every framework
+and the hardened runtime on the app (it applies to the process; the
+frameworks of the build hooks are signed without it), sends a zip to Apple's notary service (`notarytool
+submit --wait` with the App Store Connect API key; the notary log is printed
+when the app is not accepted), **staples** the ticket to the bundle and asks
+Gatekeeper (`spctl --assess`). Only then are the published zip, its SBOM and
+`SHA256SUMS` made, so a downloaded app starts with a double click, also
+offline. Releases up to 0.27.1 were signed ad hoc: there Gatekeeper refuses
+the first start until the user clicks *Open Anyway* in *System Settings →
+Privacy & Security*.
+
+The job waits 30 minutes for the notary service. Apple looks longer at the
+first submissions of a team (hours, seen in the test runs of #1654); the job
+then fails with the submission's ID, and a later run takes minutes. On a Mac,
+`xcrun notarytool info <id>` and `xcrun notarytool history` (with `--key`,
+`--key-id`, `--issuer` of the API key) show what became of a submission.
+
+Without the certificate in the secrets (a fork) the job builds as before,
+signed ad hoc and not notarised, and says so in a warning; with the
+certificate but without one of the other secrets it fails. The nightly and
+branch builds of `ios.yml` are always ad hoc.
+
+**Setting up (once, owner).** A cloud-managed certificate like on iOS is not
+possible: the API key is refused for Developer ID certificates (test run of
+#1654), and only the **account holder** can create one.
+
+1. Create a key and a certificate signing request on your own machine (the
+   key never leaves it except inside the `.p12`):
+   `openssl genrsa -out developer-id.key 2048` and
+   `openssl req -new -key developer-id.key -out developer-id.csr -subj "/CN=setDING Developer ID"`.
+2. [developer.apple.com → Certificates](https://developer.apple.com/account/resources/certificates/add)
+   → *Developer ID Application*, profile type *G2 Sub-CA*, upload
+   `developer-id.csr`, download `developerID_application.cer`.
+3. Pack both into a `.p12` with a new password:
+   `openssl x509 -inform DER -in developerID_application.cer -out developer-id.pem` and
+   `openssl pkcs12 -export -legacy -inkey developer-id.key -in developer-id.pem -out developer-id.p12`
+   (`-legacy`: the keychain of macOS does not read the newer encryption of
+   OpenSSL 3).
+4. Store the repository secrets, then keep the `.p12` and its password in the
+   password manager and delete the other files:
+
+   | Secret | Content |
+   |---|---|
+   | `MACOS_DEVELOPER_ID_P12_BASE64` | `base64 -w0 developer-id.p12` |
+   | `MACOS_DEVELOPER_ID_P12_PASSWORD` | The password of the `.p12` |
+
+   The job also uses the App Store Connect secrets of
+   [iOS](#setting-up-once-owner-1) (API key for the notary service, team ID).
+
+The certificate is valid for five years; apps signed before it expires keep
+running, since the signature carries a timestamp. Renew it the same way before
+then. A leaked key is revoked in the developer portal (this also blocks the
+apps signed with it, so ask Apple first).
+
+After the first start the app updates itself from
 the update hint (*Install*, #1349): it downloads `setding-X.Y.Z-macos.zip` of
 the release, checks it against `SHA256SUMS` and swaps the contents of its
 bundle, so every release must contain the zip under this name. An app that may
 not write to its bundle links to the release page instead.
 
 To try it before a release, start a test build
-(`gh workflow run release.yml --ref <branch>`) and download the `macos` artifact,
+(`gh workflow run release.yml --ref <branch>`; `-f macos_only=true` skips the
+other platforms and the SBOM check) and download the `macos` artifact,
 or the nightly build of `ios.yml` ([apple-builds.md](apple-builds.md)).
 
 ## iOS and TestFlight
