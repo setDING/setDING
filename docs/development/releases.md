@@ -620,8 +620,10 @@ gh workflow run appstore.yml -f version=X.Y.Z
 The workflow [`appstore.yml`](../../.github/workflows/appstore.yml) takes the
 build number from the Release workflow run of the tag `vX.Y.Z`, creates the
 App Store version `X.Y.Z` if it does not exist, attaches that build and fills
-empty "What's New" texts (German, English) from `app/assets/whats_new.json`
-([`appstore_version.py`](../../tool/release/appstore_version.py)). It refuses
+the "What's New" texts (German, English) from `app/assets/whats_new.json`
+([`appstore_version.py`](../../tool/release/appstore_version.py)) that are empty
+or still the text App Store Connect copied from the previous version (#1700); a
+text written by hand stays. It refuses
 a version with a suffix, a build that is still processing or expired, and a
 version whose build can no longer be changed. **It does not submit:** the owner
 checks the version in App Store Connect and submits it for review there.
