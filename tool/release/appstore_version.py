@@ -11,8 +11,10 @@ the run number of the final tag's Release workflow run, so nobody picks one.
     appstore_version.py check   <X.Y.Z> <build number>
 
 prepare  creates the App Store version if it does not exist, attaches the
-         build and fills empty "What's New" texts from app/assets/whats_new.json
-         (de, en). It never submits for review: that stays the owner's click.
+         build and fills the "What's New" texts (de, en) from
+         app/assets/whats_new.json that are empty or still the text App Store
+         Connect copied from the previous version (#1700); a text written by
+         hand stays. It never submits for review: that stays the owner's click.
 check    prints the build the App Store version has and fails unless it is
          the given one.
 
@@ -153,6 +155,29 @@ def state_of(version: dict) -> str:
     return attributes.get("appVersionState") or attributes.get("appStoreState") or "unknown"
 
 
+def version_key(version: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in re.findall(r"\d+", version))
+
+
+def localizations_of(request, version_id: str) -> list[dict]:
+    return request("GET", f"/v1/appStoreVersions/{version_id}/appStoreVersionLocalizations")["data"]
+
+
+def previous_texts(request, app: str, version: str) -> dict[str, str]:
+    """The "What's New" texts of the iOS App Store version before `version`, by
+    locale. App Store Connect copies them into a new version (#1700), so such a
+    text is not one the owner wrote for this version."""
+    versions = request("GET", query(
+        f"/v1/apps/{app}/appStoreVersions", **{"filter[platform]": "IOS"}))["data"]
+    older = [v for v in versions
+             if version_key(v["attributes"].get("versionString", "")) < version_key(version)]
+    if not older:
+        return {}
+    previous = max(older, key=lambda v: version_key(v["attributes"]["versionString"]))
+    return {loc["attributes"].get("locale", ""): (loc["attributes"].get("whatsNew") or "").strip()
+            for loc in localizations_of(request, previous["id"])}
+
+
 def attached_build(request, version_id: str) -> dict | None:
     return request("GET", f"/v1/appStoreVersions/{version_id}/build").get("data")
 
@@ -207,12 +232,15 @@ def prepare(request, version: str, number: str, whats_new: dict) -> list[str]:
             request("PATCH", f"/v1/appStoreVersions/{store['id']}/relationships/build", link)
             log.append(f"attached build {number} to version {version} (was: {found or 'none'})")
     if state_of(store) in EDITABLE:
-        localizations = request(
-            "GET", f"/v1/appStoreVersions/{store['id']}/appStoreVersionLocalizations")["data"]
-        for localization in localizations:
+        copied = previous_texts(request, app, version)
+        for localization in localizations_of(request, store["id"]):
             locale = localization["attributes"].get("locale", "")
             language = locale.split("-")[0]
-            if language not in FALLBACK or localization["attributes"].get("whatsNew"):
+            text = (localization["attributes"].get("whatsNew") or "").strip()
+            if language not in FALLBACK:
+                continue
+            if text and text != copied.get(locale):
+                log.append(f"What's New kept for {locale}: written by hand")
                 continue
             request("PATCH", f"/v1/appStoreVersionLocalizations/{localization['id']}", {"data": {
                 "type": "appStoreVersionLocalizations", "id": localization["id"],

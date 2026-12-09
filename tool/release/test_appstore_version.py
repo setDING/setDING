@@ -31,12 +31,14 @@ class FakeAppStore:
         self.versions = {}  # id → {versionString, state, build, localizations}
         self.calls = []
 
-    def add_version(self, version, state="PREPARE_FOR_SUBMISSION", build=None, whats_new=""):
-        self.versions["v1"] = {
+    def add_version(self, version, state="PREPARE_FOR_SUBMISSION", build=None, whats_new="",
+                    version_id="v1"):
+        prefix = "" if version_id == "v1" else f"{version_id}-"
+        self.versions[version_id] = {
             "versionString": version, "state": state, "build": build,
-            "localizations": {"l-de": {"locale": "de-DE", "whatsNew": whats_new},
-                              "l-en": {"locale": "en-US", "whatsNew": whats_new},
-                              "l-fr": {"locale": "fr-FR", "whatsNew": ""}}}
+            "localizations": {f"{prefix}l-de": {"locale": "de-DE", "whatsNew": whats_new},
+                              f"{prefix}l-en": {"locale": "en-US", "whatsNew": whats_new},
+                              f"{prefix}l-fr": {"locale": "fr-FR", "whatsNew": ""}}}
 
     def _build(self, build_id):
         b = self.builds[build_id]
@@ -62,12 +64,21 @@ class FakeAppStore:
                              if b["version"] == params["filter%5Bversion%5D"]
                              and b["pre"] == params["filter%5BpreReleaseVersion.version%5D"]]}
         if (method, route) == ("GET", "/v1/apps/app1/appStoreVersions"):
+            wanted = params.get("filter%5BversionString%5D")
             return {"data": [self._version(i) for i, v in self.versions.items()
-                             if v["versionString"] == params["filter%5BversionString%5D"]]}
+                             if wanted is None or v["versionString"] == wanted]}
         if (method, route) == ("POST", "/v1/appStoreVersions"):
+            # Like App Store Connect, a new version starts with the What's New
+            # texts of the version before it (#1700).
+            copied = {}
+            if self.versions:
+                newest = max(self.versions.values(), key=lambda v: v["versionString"])
+                copied = {loc["locale"]: loc["whatsNew"] for loc in newest["localizations"].values()}
             data = body["data"]
             self.add_version(data["attributes"]["versionString"],
                              build=data["relationships"]["build"]["data"]["id"])
+            for loc in self.versions["v1"]["localizations"].values():
+                loc["whatsNew"] = copied.get(loc["locale"], "")
             return {"data": self._version("v1")}
         parts = route.strip("/").split("/")
         if parts[:2] == ["v1", "appStoreVersions"] and parts[3:] == ["build"]:
@@ -155,9 +166,30 @@ class PrepareTest(unittest.TestCase):
         self.assertEqual(texts["l-fr"]["whatsNew"], "")
 
     def test_keeps_a_whats_new_text_the_owner_wrote(self):
+        self.store.add_version("0.26.0", state="READY_FOR_SALE", whats_new="Old.", version_id="v0")
         self.store.add_version("0.27.0", whats_new="By hand.")
-        prepare(self.store, "0.27.0", "67", WHATS_NEW)
+        log = prepare(self.store, "0.27.0", "67", WHATS_NEW)
         self.assertEqual(self.store.versions["v1"]["localizations"]["l-de"]["whatsNew"], "By hand.")
+        self.assertIn("What's New kept for de-DE: written by hand", log)
+
+    def test_replaces_the_whats_new_text_copied_from_the_previous_version(self):
+        # #1700: App Store Connect copies the text of 0.27.1 into a new 0.28.0;
+        # the script took it for one the owner wrote and kept it.
+        self.store.add_version("0.26.0", state="READY_FOR_SALE", whats_new="Old.", version_id="v0")
+        log = prepare(self.store, "0.27.0", "67", WHATS_NEW)
+        texts = self.store.versions["v1"]["localizations"]
+        self.assertEqual(texts["l-de"]["whatsNew"], "• Neu eins.\n• Neu zwei.")
+        self.assertEqual(texts["l-en"]["whatsNew"], "• New one.\n• New two.")
+        self.assertEqual(texts["l-fr"]["whatsNew"], "")
+        self.assertIn("What's New set for de-DE", log)
+        self.assertEqual(self.store.versions["v0"]["localizations"]["v0-l-de"]["whatsNew"], "Old.")
+
+    def test_a_second_run_replaces_the_copied_text_too(self):
+        self.store.add_version("0.26.0", state="READY_FOR_SALE", whats_new="Old.", version_id="v0")
+        self.store.add_version("0.27.0", build="b67", whats_new="Old.")
+        prepare(self.store, "0.27.0", "67", WHATS_NEW)
+        self.assertEqual(self.store.versions["v1"]["localizations"]["l-en"]["whatsNew"],
+                         "• New one.\n• New two.")
 
 
 class CheckTest(unittest.TestCase):
