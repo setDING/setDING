@@ -2,7 +2,6 @@ import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:setding/data/database.dart';
 import 'package:setding/data/set_repository.dart';
 import 'package:setding/sync/sync_backend.dart';
 import 'package:setding/ui/live/live_info_bar.dart';
