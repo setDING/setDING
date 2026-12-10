@@ -32,6 +32,8 @@ APP = ['app-static', 'app-tests', 'app-web']
 FULL = (
     'Makefile',
     'tool/check.sh',
+    'tool/check-lock.sh',
+    'tool/test_check_lock.py',
     'tool/check_select.py',
     'tool/test_check_select.py',
     'tool/check-deps.sh',

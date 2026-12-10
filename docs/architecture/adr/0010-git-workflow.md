@@ -84,6 +84,7 @@ described in detail in [`docs/development/git-workflow.md`](../../development/gi
 
 - 2026-11-28: `tool/ci/Dockerfile`, the former CI image, is removed; its Flutter setup is part of the Linux release image (`tool/release/linux.Dockerfile`, ADR-0019, #1300). CI keeps using `subosito/flutter-action`.
 - 2026-12-05: Patch releases from a maintenance branch (#1530, #1532; owner decision): when `main` is ahead of the last final release, a fix can be released as `vX.Y.(Z+1)` from `release/X.Y.x` (the tag of the last release plus the cherry-picked fix) instead of from `main`. First used for 0.25.1 (account deletion, #1525).
+- 2026-12-10: **One test gate at a time per machine** (#1763, owner request): `make check` and `make release-gate` take a lock (`tool/check-lock.sh`), so the gate of one session waits for the gate of another instead of competing with it for the CPU, which made each slower and timing-sensitive tests fail like flaky tests. `CHECK_LOCK=0` does not wait.
 
 ## Open points
 

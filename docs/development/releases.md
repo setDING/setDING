@@ -37,7 +37,9 @@ and duration (and of each of its steps), the last 200 lines of every failed
 strand's log, and fails. Ctrl-C stops every strand, and each test script
 cleans up after itself (servers, emulator). `RELEASE_GATE_PARALLEL=0 make
 release-gate` runs every step one after another with the output on the terminal
-and stops at the first failure. `tool/build-web.sh` moves the compiled
+and stops at the first failure. The gate holds the machine's test gate lock
+from start to end (`tool/check-lock.sh`, #1763): it waits for a `make check`
+of another session, and theirs wait for it. `tool/build-web.sh` moves the compiled
 `drift_worker.js` into `app/web/` with one rename, so web builds that run at the
 same time never read a half-written worker. The builds also never write the committed translations in
 `app/lib/l10n/generated/`: they are generated only by `make l10n` (#1329, ADR-0008).

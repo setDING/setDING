@@ -126,6 +126,14 @@ An agent runs all of the following and only continues when everything passes:
    branch's own worktree, never in the shared project folder, which other
    sessions fast-forward: `flutter test` would then compile new test files
    against the app it had already compiled, and fail like a flaky test.
+   **Only one gate runs at a time on a machine** (#1763): `make check` and
+   `make release-gate` take a lock (`tool/check-lock.sh`), and a gate started
+   while another session's gate runs prints what it waits for and starts when
+   that one has ended. Gates at the same time would compete for the CPU, take
+   longer each and make timing-sensitive tests fail like flaky tests. So a gate
+   may sit for a few minutes before its first job: start it in the background
+   rather than with a short timeout, and do not stop it for being slow.
+   `CHECK_LOCK=0 make check` does not wait (e.g. to run a single cheap job).
    **Only the affected jobs run** (#684): `tool/check_select.py` maps the files the
    branch changes against `origin/main` (committed, uncommitted, untracked) to
    jobs, e.g. `app/lib/` → app analysis, tests and web build, `packages/chordpro/`

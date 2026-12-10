@@ -12,9 +12,17 @@
 # the independent parts run in parallel: each job writes its output to its own
 # log, which is printed when the job fails. CHECK_PARALLEL=0 runs the jobs one
 # after another and streams their output (e.g. on a small machine).
+#
+# Only one gate runs at a time on a machine: a second one waits for the first
+# (tool/check-lock.sh, #1763). CHECK_LOCK=0 does not wait.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# One gate at a time per machine: waits for a gate of another session (#1763).
+# shellcheck source=tool/check-lock.sh
+. "$ROOT/tool/check-lock.sh"
+check_lock "$@"
 
 if ! command -v flutter >/dev/null 2>&1 && [ -x "$HOME/development/flutter/bin/flutter" ]; then
   export PATH="$HOME/development/flutter/bin:$PATH"
@@ -70,6 +78,8 @@ job_tools() {
   python3 -m unittest -q test_server_install
   # The systemd check of check-ops.sh ignores other units' problems (#1254).
   python3 -m unittest -q test_systemd_verify_filter
+  # One gate at a time per machine (#1763).
+  python3 -m unittest -q test_check_lock
   # The runner of make release-gate: strands, failures, order (#1312).
   python3 -m unittest -q test_release_gate
   # Every action of the workflows resolves (#1311).

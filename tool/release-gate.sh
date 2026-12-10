@@ -23,6 +23,12 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# One gate at a time per machine, held for the whole release gate; its check
+# step does not take the lock again (tool/check-lock.sh, #1763).
+# shellcheck source=tool/check-lock.sh
+. "$ROOT/tool/check-lock.sh"
+check_lock "$@"
 MAKE="${MAKE:-make}"
 parallel="${RELEASE_GATE_PARALLEL:-1}"
 logs="${RELEASE_GATE_LOGS:-$ROOT/build/release-gate}"

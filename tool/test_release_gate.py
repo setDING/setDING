@@ -60,6 +60,9 @@ class ReleaseGateTest(unittest.TestCase):
     def run_gate(self, parallel=True, fail=''):
         env = dict(os.environ,
                    RELEASE_GATE_STUBS=self.stubs,
+                   # The runner is tested, not the lock (test_check_lock.py):
+                   # no waiting for a real gate on this machine.
+                   CHECK_LOCK='0',
                    RELEASE_GATE_LOGS=os.path.join(self.dir.name, 'logs'),
                    RELEASE_GATE_PARALLEL='1' if parallel else '0',
                    WAIT_TOGETHER='1' if parallel else '0',

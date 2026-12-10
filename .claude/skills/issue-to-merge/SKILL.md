@@ -66,6 +66,8 @@ make check          # make check-full for larger changes (several areas, upgrade
 ```
 
 - Run it in the worktree, never in the shared project folder.
+- One gate runs at a time per machine: when another session's gate is running,
+  yours waits and says so. Run it in the background and let it wait.
 - Never skip, delete or weaken tests; flaky tests are fixed, not re-run.
 - Self-review the full diff (e.g. `/code-review`) and fix the findings.
 
