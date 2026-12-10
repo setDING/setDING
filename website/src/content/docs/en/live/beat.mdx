@@ -13,6 +13,7 @@ import click from '../../../../../../docs/screenshots/live_click.png';
 import spaceBeat from '../../../../../../docs/screenshots/settings_space_beat.png';
 import subdivisions from '../../../../../../docs/screenshots/drums_subdivisions.png';
 import subdivisionSetting from '../../../../../../docs/screenshots/settings_beat_subdivision.png';
+import subdivisionRings from '../../../../../../docs/screenshots/drums_subdivision_rings.png';
 
 If a song has a tempo, setDING shows the beat in live mode, counts in and, if you
 like, plays a click – into the in-ear mix, for example. The tempo comes from the band
@@ -84,6 +85,14 @@ subdivisions**:
   hear only the beats.
 
 <Image src={subdivisionSetting} alt="The setting Show subdivisions set to As the click, below the beat display in the beat and click settings" />
+
+**Subdivision style** shows them another way: **Dots** (default) as above, or
+**Rings** around the dots of the beats. The number of dots stays one per beat. With
+eighths or triplets one ring lights on each subdivision; with sixteenths there are
+two rings, the inner one lights on the "and" (the eighths), the outer one on "e" and
+"a".
+
+<Image src={subdivisionRings} alt="The large beat display of a drummer with sixteenths as rings: two rings around each of the four dots, the inner ring of the 2 lit" />
 
 Where the beats already are the subdivision, there are no small dots, e.g. eighths
 in 7/8. The dots next to the tempo in the header of a song keep showing the beats
