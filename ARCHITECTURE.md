@@ -145,9 +145,11 @@ listings).
 
 `Makefile` (all commands, `make help`), `AGENTS.md` (rules for agents), `README.md`,
 `CHANGELOG.md` (one section per release, also the GitHub Release text),
-`SECURITY.md`, `LICENSE`, `renovate.json` (dependency updates) and `.github/`
+`SECURITY.md`, `LICENSE`, `renovate.json` (dependency updates), `.github/`
 (workflows: release builds, App Store, Apple builds, the nightly check and the
-manual CI of PRs).
+manual CI of PRs) and `.claude/` (agent skills for the recurring workflows in
+`.claude/skills/`; they point to the documents in `docs/development/`, which stay
+binding).
 
 ## Invariants
 

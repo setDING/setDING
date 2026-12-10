@@ -126,6 +126,14 @@ or the state of `main`. The flow is in
 [`git-workflow.md`](docs/development/git-workflow.md) section 10 and
 [`releases.md`](docs/development/releases.md).
 
+## Agent skills
+
+`.claude/skills/` holds skills for the recurring workflows (`issue-to-merge`,
+`feature-checklist`, `release`, `server-permission`, `adr`, `chordpro-feature`,
+`dependency-upgrade`). They are checklists that point to the documents above;
+the documents stay binding. A change to a workflow document updates the skill
+that follows it in the same PR.
+
 ## Local commands
 
 `make help` lists all targets. `make check` is the test gate; `make dev` / `make start`
