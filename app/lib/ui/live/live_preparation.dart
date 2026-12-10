@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../render/song_view.dart';
+import 'live_reorder.dart';
 
 /// How far a page of live mode is built (issue #296, ADR-0007).
 ///
@@ -108,6 +109,14 @@ class LivePreparation {
     page.body.value = _all;
     page._changed();
     _schedule();
+  }
+
+  /// An item moved (#1732): its preparation moves with it; [current] is
+  /// the page on stage afterwards. New neighbours are prepared, pages no
+  /// longer next to it taken down, in idle time.
+  void move(LiveMove move, int current) {
+    moveInMap(_pages, move);
+    focus(current);
   }
 
   /// Whether [index] should be built: the page on stage and its neighbours.

@@ -25,7 +25,7 @@ Future<({List<LiveItem> items, int start})> loadLiveSet(
   final items = [
     for (final v in views)
       if (v.item.type != SetItemType.song)
-        LiveItem.marker(v.item.icon, v.item.note)
+        LiveItem.marker(v.item.icon, v.item.note, markerItemId: v.item.id)
       else if (v.song != null)
         LiveItem.song(
           v.song!,
@@ -35,6 +35,10 @@ Future<({List<LiveItem> items, int start})> loadLiveSet(
           setItemId: v.item.id,
         ),
   ];
+  // The set's order as loaded, for an order changed for now (#1732).
+  for (var i = 0; i < items.length; i++) {
+    items[i] = items[i].withSetPosition(i);
+  }
   if (items.isEmpty) return (items: items, start: 0);
   final start = firstSong
       ? items.indexWhere((i) => i.song != null).clamp(0, items.length - 1)

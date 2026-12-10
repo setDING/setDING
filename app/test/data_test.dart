@@ -995,6 +995,21 @@ void main() {
       expect(summary.itemCount, 2);
     });
 
+    test('a live move keeps the items live mode leaves out (#1732)', () async {
+      final a = await songs.createSong(source: '{title: A}');
+      final b = await songs.createSong(source: '{title: B}');
+      final c = await songs.createSong(source: '{title: C}');
+      final setId = await sets.createSet(name: 'Gig');
+      await sets.addSongs(setId, [a, b, c]);
+      final ids = [for (final v in await sets.getItems(setId)) v.item.id];
+      // B is not in live mode (its song was deleted meanwhile): C and A
+      // swap their places around it.
+      await sets.reorderSome([ids[2], ids[0]]);
+      final items = await sets.getItems(setId);
+      expect([for (final v in items) v.item.id], [ids[2], ids[1], ids[0]]);
+      expect([for (final v in items) v.item.position], [0, 1, 2]);
+    });
+
     test('deleting a song removes it from sets', () async {
       final a = await songs.createSong(source: '{title: A}');
       final setId = await sets.createSet(name: 'Gig');

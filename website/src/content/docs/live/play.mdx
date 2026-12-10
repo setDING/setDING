@@ -28,6 +28,7 @@ import liveResume from '../../../../../docs/screenshots/live_resume_de.png';
 import scopeLiveKey from '../../../../../docs/screenshots/scope_live_key_de.png';
 import temporaryKey from '../../../../../docs/screenshots/live_temporary_key_de.png';
 import temporaryKeyMenu from '../../../../../docs/screenshots/live_temporary_key_menu_de.png';
+import temporaryOrder from '../../../../../docs/screenshots/live_temporary_order_de.png';
 import sequenceHeader from '../../../../../docs/screenshots/drums_de.png';
 
 Der Live-Modus zeigt einen Song im Vollbild, so gross wie möglich, und blättert mit
@@ -154,6 +155,25 @@ dich zurück. Soll die neue Tonart für alle gelten, setzt sie jemand aus der Le
 oder der Setplanung im Set.
 
 <Image src={temporaryKeyMenu} alt="Die Tonart-Auswahl eines Mitglieds im Live-Modus: die Tonart des Sets ist mit Set bezeichnet, die Original-Tonart mit Original" />
+
+### Die Reihenfolge eines Sets ändern
+
+**Set** in der Steuerleiste öffnet die Set-Übersicht; ein Tipp auf einen Song
+blättert zu ihm. In einem Set kannst du die Songs dort auch an ihrem Griff (☰)
+verschieben, etwa wenn die Band mitten in der Probe die Reihenfolge ändert. Der Song
+auf der Bühne bleibt, wo er ist, und das Blättern folgt der neuen Reihenfolge.
+
+- **Leitung und Setplanung** ändern die Reihenfolge des Sets selbst, für die ganze
+  Band (**Songs verschieben ändert die Reihenfolge dieses Sets – für die ganze
+  Band.**). Sie erreicht die anderen mit der nächsten Synchronisation nach dem
+  Live-Modus: Wer gerade im Live-Modus ist, sieht sie beim nächsten Start.
+- **Alle anderen** ändern die Reihenfolge **nur für jetzt** (**Verschieben ändert
+  die Reihenfolge nur für jetzt – nur auf diesem Gerät, bis du den Live-Modus
+  verlässt.**): Am Set ändert sich nichts, und es wird nichts synchronisiert. Die
+  Übersicht zeigt dann **Temporäre Reihenfolge**, und **Zurück zur
+  Set-Reihenfolge** stellt sie wieder her.
+
+<Image src={temporaryOrder} alt="Die Set-Übersicht eines Mitglieds im Live-Modus: Last Call ist an die zweite Stelle verschoben, Temporäre Reihenfolge mit dem Knopf Zurück zur Set-Reihenfolge, an jedem Song ein Griff" />
 
 Auf einem Tablet quer steht unter jedem Knopf eine kurze Beschriftung
 (**Set**, **Zeichnen**, **Tonart**, **Schrift**, …), und die

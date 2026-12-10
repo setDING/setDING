@@ -1534,6 +1534,36 @@ abstract class AppLocalizations {
   /// **'Set-Übersicht'**
   String get liveSetOverview;
 
+  /// No description provided for @liveOrderForSet.
+  ///
+  /// In de, this message translates to:
+  /// **'Songs verschieben ändert die Reihenfolge dieses Sets – für die ganze Band.'**
+  String get liveOrderForSet;
+
+  /// No description provided for @liveOrderForNow.
+  ///
+  /// In de, this message translates to:
+  /// **'Verschieben ändert die Reihenfolge nur für jetzt – nur auf diesem Gerät, bis du den Live-Modus verlässt.'**
+  String get liveOrderForNow;
+
+  /// No description provided for @liveOrderTemporary.
+  ///
+  /// In de, this message translates to:
+  /// **'Temporäre Reihenfolge'**
+  String get liveOrderTemporary;
+
+  /// No description provided for @liveOrderReset.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück zur Set-Reihenfolge'**
+  String get liveOrderReset;
+
+  /// No description provided for @liveOrderMove.
+  ///
+  /// In de, this message translates to:
+  /// **'Verschieben'**
+  String get liveOrderMove;
+
   /// No description provided for @liveExit.
   ///
   /// In de, this message translates to:

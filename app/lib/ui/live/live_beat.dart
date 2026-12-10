@@ -15,6 +15,7 @@ import '../render/render_cache.dart';
 import '../render/song_header.dart' show StageChip;
 import '../render/song_style.dart' show StageColors;
 import 'live_item.dart';
+import 'live_reorder.dart';
 
 /// The beat of live mode (ADR-0026): which item's beat runs, the tempo on
 /// stage (only until live mode is left) and the start and stop rules.
@@ -72,6 +73,15 @@ class LiveBeat extends ChangeNotifier {
 
   /// Tempo changed on stage per item; forgotten when live mode is left.
   final _stageTempo = <int, int>{};
+
+  /// An item moved (#1732): its tempo for tonight and a running beat move
+  /// with it.
+  void move(LiveMove move) {
+    moveInMap(_stageTempo, move);
+    if (_active case final active?) _active = movedIndex(active, move);
+    notifyListeners();
+  }
+
   final _tapTempo = TapTempo();
   int? _active;
   bool _largeBeat = false;

@@ -55,6 +55,11 @@ class LiveMidiSender {
     _timer = songId == null ? null : Timer(delay, _sendCurrent);
   }
 
+  /// The current item moved to [index] (#1732): nothing is sent again.
+  void moved(int index) {
+    if (_index != null) _index = index;
+  }
+
   /// Sends the program of the current song now, e.g. after the keyboard
   /// was restarted. Returns whether something was sent.
   Future<bool> sendAgain() {

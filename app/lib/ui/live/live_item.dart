@@ -16,19 +16,25 @@ class LiveItem {
     this.setItemId,
     this.attachmentId,
     this.temporaryTranspose,
+    this.setPosition,
   }) : type = SetItemType.song,
        icon = null,
-       label = null;
+       label = null,
+       markerItemId = null;
 
-  const LiveItem.marker(this.icon, this.label)
-    : type = SetItemType.marker,
-      song = null,
-      arrangement = null,
-      setTranspose = 0,
-      setSequence = null,
-      setItemId = null,
-      attachmentId = null,
-      temporaryTranspose = null;
+  const LiveItem.marker(
+    this.icon,
+    this.label, {
+    this.markerItemId,
+    this.setPosition,
+  }) : type = SetItemType.marker,
+       song = null,
+       arrangement = null,
+       setTranspose = 0,
+       setSequence = null,
+       setItemId = null,
+       attachmentId = null,
+       temporaryTranspose = null;
 
   final SetItemType type;
   final SongEntry? song;
@@ -80,7 +86,21 @@ class LiveItem {
   final String? setSequence;
 
   /// The set item this entry comes from; null when a single song is played.
+  /// Songs only: a marker's is [markerItemId], so that a set item here
+  /// always means a song of a set.
   final String? setItemId;
+
+  /// The set item of a marker, for storing the set's order (#1732).
+  final String? markerItemId;
+
+  /// The set item of a song or a marker, whichever this is.
+  String? get itemId => setItemId ?? markerItemId;
+
+  /// Where the item stands in the set's order as loaded (#1732): an order
+  /// changed for now in live mode by someone who may not edit the set
+  /// differs from it, and [inSetOrder] puts it back. Null for a single
+  /// song.
+  final int? setPosition;
 
   /// A PDF attachment to show instead of the personal live view choice,
   /// when an attachment is opened from the song screen (#507). The choice
@@ -91,40 +111,46 @@ class LiveItem {
   /// Key of a marker's icon (ADR-0047).
   final String? icon;
 
-  LiveItem withSetTranspose(int value) => LiveItem.song(
-    song!,
-    arrangement: arrangement,
-    setTranspose: value,
-    setSequence: setSequence,
-    setItemId: setItemId,
-    attachmentId: attachmentId,
-    temporaryTranspose: temporaryTranspose,
-  );
+  LiveItem withSetTranspose(int value) => _song(setTranspose: value);
 
   /// The item with the key [value] for now (#1602), or with null with the
   /// set's key again.
-  LiveItem withTemporaryKey(int? value) => LiveItem.song(
-    song!,
-    arrangement: arrangement,
-    setTranspose: setTranspose,
-    setSequence: setSequence,
-    setItemId: setItemId,
-    attachmentId: attachmentId,
-    temporaryTranspose: value,
-  );
+  LiveItem withTemporaryKey(int? value) =>
+      _song(temporaryTranspose: () => value);
 
   /// The item after the band's key changed (#1592): with the band's
   /// [arrangement] now and the set's transposition [setTranspose].
   LiveItem withBandKey(BandArrangement? arrangement, {int? setTranspose}) =>
-      LiveItem.song(
-        song!,
-        arrangement: arrangement,
-        setTranspose: setTranspose ?? this.setTranspose,
-        setSequence: setSequence,
-        setItemId: setItemId,
-        attachmentId: attachmentId,
-        temporaryTranspose: temporaryTranspose,
-      );
+      _song(arrangement: () => arrangement, setTranspose: setTranspose);
+
+  /// The item at [position] of the set's order (#1732), after someone who
+  /// may edit the set moved it.
+  LiveItem withSetPosition(int position) => song == null
+      ? LiveItem.marker(
+          icon,
+          label,
+          markerItemId: markerItemId,
+          setPosition: position,
+        )
+      : _song(setPosition: position);
+
+  LiveItem _song({
+    BandArrangement? Function()? arrangement,
+    int? setTranspose,
+    int? Function()? temporaryTranspose,
+    int? setPosition,
+  }) => LiveItem.song(
+    song!,
+    arrangement: arrangement == null ? this.arrangement : arrangement(),
+    setTranspose: setTranspose ?? this.setTranspose,
+    setSequence: setSequence,
+    setItemId: setItemId,
+    attachmentId: attachmentId,
+    temporaryTranspose: temporaryTranspose == null
+        ? this.temporaryTranspose
+        : temporaryTranspose(),
+    setPosition: setPosition ?? this.setPosition,
+  );
 
   /// The song title, or the name of a marker: its own text, otherwise its
   /// icon's name in the current language (#289, ADR-0047).
