@@ -1,6 +1,6 @@
 # ADR-0084: Atomic and repeatable upgrades of the local database
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-10
 
 ## Context
@@ -57,6 +57,7 @@ state cannot be repaired by the user.
 ## Decision log
 
 - 2026-12-10: Proposed after #1735 (macOS app did not start after an interrupted upgrade).
+- 2026-12-10: Accepted by the owner; implemented with #1739.
 
 ## Open points
 
