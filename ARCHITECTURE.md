@@ -179,6 +179,9 @@ manual CI of PRs).
   imports (ADR-0018).
 - **The `chordpro` package knows nothing of Flutter, the database or the server.**
   It has no runtime dependencies at all.
+- **An upgrade of the local database is atomic and repeatable.** All steps, the
+  metadata refresh and the new schema version are one transaction, and every
+  step can run again on a database that has it already (ADR-0084).
 - **Old clients keep working until the server says otherwise.** Clients send their
   version; the server refuses versions below its minimum with HTTP 426 (ADR-0029).
   A schema change stays readable for the clients still allowed.

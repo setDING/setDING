@@ -536,6 +536,159 @@ void main() {
 
   tearDown(() => dir.deleteSync(recursive: true));
 
+  test('a database that an interrupted upgrade left half upgraded starts '
+      '(#1735)', () async {
+    // The crash of #1735: schema 50 with the column of schema 51 already
+    // added, because the first start after the update was interrupted.
+    final current = AppDatabase(NativeDatabase(file));
+    final storage = FileAttachmentStorage(dir);
+    final repo = SongRepository(current, storage);
+    final song = await repo.createSong(source: '{title: Old}');
+    await repo.saveOverlay(
+      (await repo.getOverlay(song)).copyWith(transpose: 2),
+    );
+    await current.close();
+
+    final raw = sqlite3.open(file.path);
+    downgradeToSchema51(raw);
+    raw.execute('PRAGMA user_version = 50');
+    raw.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    final songs = SongRepository(upgraded, storage);
+    expect((await songs.getOverlay(song)).transpose, 2);
+    await upgraded.close();
+    final check = sqlite3.open(file.path);
+    expect(
+      check.select('PRAGMA user_version').single.values.single,
+      upgraded.schemaVersion,
+    );
+    check.close();
+  });
+
+  test('an upgrade whose metadata refresh fails leaves the database as it '
+      'was, and the next start upgrades it (#1735)', () async {
+    final current = AppDatabase(NativeDatabase(file));
+    final storage = FileAttachmentStorage(dir);
+    final song = await SongRepository(
+      current,
+      storage,
+    ).createSong(source: '{title: Kept}');
+    await current.close();
+
+    var raw = sqlite3.open(file.path);
+    downgradeToSchema46(raw);
+    raw.execute('PRAGMA user_version = 46');
+    final before = indexNames(raw);
+    final columns = raw
+        .select('PRAGMA table_info(personal_overlays)')
+        .map((r) => r['name'])
+        .toList();
+    raw.close();
+
+    final failing = AppDatabase(NativeDatabase(file))
+      ..afterUpgrade = (_) => throw StateError('interrupted');
+    await expectLater(failing.select(failing.songs).get(), throwsStateError);
+    await failing.close();
+
+    raw = sqlite3.open(file.path);
+    expect(raw.select('PRAGMA user_version').single.values.single, 46);
+    expect(indexNames(raw), before);
+    expect(
+      raw
+          .select('PRAGMA table_info(personal_overlays)')
+          .map((r) => r['name'])
+          .toList(),
+      columns,
+    );
+    raw.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file))
+      ..afterUpgrade = (db) => SongRepository(db, storage).refreshAllMetadata();
+    expect(
+      (await SongRepository(upgraded, storage).getSong(song))?.title,
+      'Kept',
+    );
+    await upgraded.close();
+  });
+
+  test('the upgrade steps use the repeatable helpers (ADR-0084, #1735)', () {
+    final source = File('lib/data/database.dart').readAsStringSync();
+    final start = source.indexOf('Future<void> _upgrade(');
+    final end = source.indexOf('Future<Set<String>> _columnsOf(');
+    expect(start, isNonNegative);
+    expect(end, greaterThan(start));
+    final steps = source.substring(start, end);
+    for (final call in ['m.addColumn(', 'm.createIndex(', 'm.alterTable(']) {
+      expect(steps, isNot(contains(call)), reason: 'use the helper for $call');
+    }
+    expect(
+      RegExp(r'INSERT\s+INTO', caseSensitive: false).hasMatch(steps),
+      isFalse,
+      reason: 'use INSERT OR IGNORE',
+    );
+  });
+
+  // Every step of the upgrade can run again on a database that has it
+  // already (#1735): an older build stored the new schema version only
+  // after the whole upgrade, so an interrupted upgrade left the steps it
+  // had done behind. Running every upgrade path on a current database is
+  // the strongest form of that state. A new step that is not safe to
+  // repeat fails here.
+  for (var from = 1; from < AppDatabase.currentSchemaVersion; from++) {
+    test('the upgrade from schema $from runs again on a database that has '
+        'it already, and keeps the data (#1735)', () async {
+      final current = AppDatabase(NativeDatabase(file));
+      final storage = FileAttachmentStorage(dir);
+      final repo = SongRepository(current, storage);
+      final song = await repo.createSong(source: '{title: Kept}\n[C]x');
+      await repo.saveOverlay(
+        (await repo.getOverlay(song)).copyWith(
+          transpose: 2,
+          cropPdf: const Value(false),
+          noteSpace: const Value(NoteSpace.large),
+        ),
+      );
+      await current.close();
+
+      final raw = sqlite3.open(file.path);
+      final schema = raw
+          .select(
+            "SELECT type, name, sql FROM sqlite_master "
+            "WHERE name NOT LIKE 'sqlite_%' ORDER BY type, name",
+          )
+          .map((r) => r.values)
+          .toList();
+      raw.execute('PRAGMA user_version = $from');
+      raw.close();
+
+      final upgraded = AppDatabase(NativeDatabase(file))
+        ..afterUpgrade = (db) =>
+            SongRepository(db, storage).refreshAllMetadata();
+      final songs = SongRepository(upgraded, storage);
+      expect((await songs.getSong(song))?.title, 'Kept');
+      final overlay = await songs.getOverlay(song);
+      expect(
+        (overlay.transpose, overlay.cropPdf, overlay.noteSpace),
+        (2, false, NoteSpace.large),
+      );
+      await upgraded.close();
+
+      final check = sqlite3.open(file.path);
+      expect(
+        check
+            .select(
+              "SELECT type, name, sql FROM sqlite_master "
+              "WHERE name NOT LIKE 'sqlite_%' ORDER BY type, name",
+            )
+            .map((r) => r.values)
+            .toList(),
+        schema,
+      );
+      check.close();
+    });
+  }
+
   test('upgrades a schema 1 database to the current schema', () async {
     // Create the current schema, then turn it back into schema 1.
     final current = AppDatabase(NativeDatabase(file));
