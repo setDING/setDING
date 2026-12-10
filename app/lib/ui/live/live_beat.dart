@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:chordpro/chordpro.dart' hide Key;
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/scheduler.dart';
@@ -397,9 +399,19 @@ class BeatDots extends StatefulWidget {
   /// Diameter of a dot; accented dots are larger.
   final double size;
 
-  /// Shown in the beat panel of the wide song map; otherwise in the header,
-  /// where the dots are hidden while the panel shows them.
+  /// Shown in the large beat of the drum panel or band; otherwise in the
+  /// header, where the dots are hidden while the large beat shows them.
   final bool panel;
+
+  /// The width of the dots of [meter] in units of [size]: a dot with its
+  /// margins, an accented one larger, and the gaps between the groups.
+  static double widthFactor(Meter meter) {
+    var units = 0.6 * (meter.groups.length - 1);
+    for (final accent in meter.accents) {
+      units += accent == BeatAccent.none ? 1.4 : 1.7;
+    }
+    return units;
+  }
 
   @override
   State<BeatDots> createState() => _BeatDotsState();
@@ -670,11 +682,12 @@ class StageTempoControls extends StatelessWidget {
   }
 }
 
-/// Left of the song map on wide screens (ADR-0026): above, the beat of the
-/// current song large; below, the set with tempo and time signature of each
-/// song. A tap on an item of the set turns to it. On small screens it is the
-/// whole stage: in landscape ([Axis.horizontal]) the beat on the left and
-/// the set on the right. With a [songMap] and [onView] (small screens,
+/// The stage of the drummer below the wide layout (ADR-0026; phones and
+/// tablets in portrait): above, the beat of the current song large; below,
+/// the set with tempo and time signature of each song. A tap on an item of
+/// the set turns to it. In landscape ([Axis.horizontal]) the beat on the
+/// left and the set on the right. Wide stages show the beat as a band
+/// instead (`LiveStageLayout`, #1719). With a [songMap] and [onView] (small screens,
 /// #952), a segmented button switches the set for the song map of the
 /// current song; the beat stays.
 class DrumPanel extends StatelessWidget {
@@ -708,7 +721,7 @@ class DrumPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final set = _SetList(items: items, current: current, onSelect: onSelect);
+    final set = DrumSetList(items: items, current: current, onSelect: onSelect);
     final onView = this.onView;
     final songMap = this.songMap;
     // Above each other (phones in portrait, the panel of tablets) the beat
@@ -720,7 +733,7 @@ class DrumPanel extends StatelessWidget {
       direction: direction,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(flex: 1, child: _LargeBeat(index: current)),
+        Expanded(flex: 1, child: LargeBeat(index: current)),
         if (direction == Axis.vertical)
           const Divider(height: 1)
         else
@@ -766,10 +779,18 @@ class DrumPanel extends StatelessWidget {
   }
 }
 
-class _LargeBeat extends StatelessWidget {
-  const _LargeBeat({required this.index});
+/// The beat of the current song, large (ADR-0026): tempo, time signature
+/// and grouping, the dots and start/stop. One above the other in the drum
+/// panel; side by side as the [band] across the top of the wide stage
+/// (#1719). The dots are as large as the room allows, in width and height,
+/// so they can be read from the drum kit.
+class LargeBeat extends StatelessWidget {
+  const LargeBeat({super.key, required this.index, this.band = false});
 
   final int index;
+
+  /// Side by side: tempo, dots and start in one row.
+  final bool band;
 
   @override
   Widget build(BuildContext context) {
@@ -784,13 +805,79 @@ class _LargeBeat extends StatelessWidget {
     }
     final meter = beat.meterOf(index);
     final running = beat.isRunning(index);
+    final tempoText = Text(
+      beat.tempoChanged(index) ? '${l10n.bpm(tempo)} *' : l10n.bpm(tempo),
+      style:
+          (band ? theme.textTheme.displayMedium : theme.textTheme.displaySmall)
+              ?.copyWith(fontWeight: FontWeight.w800),
+    );
+    final meterText = Text(
+      [meter.toString(), ?meter.groupingLabel].join('  ·  '),
+      style: band
+          ? theme.textTheme.headlineMedium
+          : theme.textTheme.headlineSmall,
+    );
+    final toggle = beat.canBeat(index)
+        ? FilledButton.tonalIcon(
+            key: const Key('large-beat-toggle'),
+            onPressed: () => beat.toggle(index),
+            style: band
+                ? FilledButton.styleFrom(
+                    minimumSize: const Size(0, 64),
+                    textStyle: theme.textTheme.titleLarge,
+                  )
+                : null,
+            icon: Icon(running ? Icons.stop : Icons.play_arrow),
+            label: Text(running ? l10n.beatStop : l10n.beatStart),
+          )
+        : null;
+    final units = BeatDots.widthFactor(meter);
     return LayoutBuilder(
       builder: (context, constraints) {
-        // As large as the width allows for the beats of the bar.
-        final count = meter.beatsPerBar + meter.groups.length;
-        final size = (constraints.maxWidth / (count * 1.8)).clamp(16.0, 72.0);
-        // Scaled down where the height is short, e.g. a third of a small
-        // phone beside the song map (#961).
+        if (band) {
+          // The dots take the middle of the band: as wide as half the
+          // stage allows, as high as most of the band.
+          final size = math
+              .min(
+                constraints.maxWidth * 0.5 / units,
+                constraints.maxHeight * 0.55,
+              )
+              .clamp(16.0, 200.0);
+          return Padding(
+            key: const Key('large-beat'),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+            child: Row(
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [tempoText, meterText],
+                  ),
+                ),
+                Expanded(
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: BeatDots(index: index, size: size, panel: true),
+                    ),
+                  ),
+                ),
+                ?toggle,
+              ],
+            ),
+          );
+        }
+        // As large as the width allows for the dots of the bar, and as a
+        // part of the height; scaled down where the height is short, e.g.
+        // a third of a small phone beside the song map (#961).
+        final size = math
+            .min(
+              (constraints.maxWidth - 32) / units,
+              constraints.maxHeight * 0.35,
+            )
+            .clamp(16.0, 160.0);
         return Center(
           child: FittedBox(
             fit: BoxFit.scaleDown,
@@ -800,30 +887,12 @@ class _LargeBeat extends StatelessWidget {
                 key: const Key('large-beat'),
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    beat.tempoChanged(index)
-                        ? '${l10n.bpm(tempo)} *'
-                        : l10n.bpm(tempo),
-                    style: theme.textTheme.displaySmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  Text(
-                    [meter.toString(), ?meter.groupingLabel].join('  ·  '),
-                    style: theme.textTheme.headlineSmall,
-                  ),
+                  tempoText,
+                  meterText,
                   const SizedBox(height: 16),
-                  FittedBox(
-                    child: BeatDots(index: index, size: size, panel: true),
-                  ),
+                  BeatDots(index: index, size: size, panel: true),
                   const SizedBox(height: 16),
-                  if (beat.canBeat(index))
-                    FilledButton.tonalIcon(
-                      key: const Key('large-beat-toggle'),
-                      onPressed: () => beat.toggle(index),
-                      icon: Icon(running ? Icons.stop : Icons.play_arrow),
-                      label: Text(running ? l10n.beatStop : l10n.beatStart),
-                    ),
+                  ?toggle,
                 ],
               ),
             ),
@@ -834,8 +903,12 @@ class _LargeBeat extends StatelessWidget {
   }
 }
 
-class _SetList extends StatelessWidget {
-  const _SetList({
+/// The set of the drummer (ADR-0026): title, tempo and time signature per
+/// item, large enough to be read from the drum kit (#1719); the current
+/// item highlighted. A tap turns to an item.
+class DrumSetList extends StatelessWidget {
+  const DrumSetList({
+    super.key,
     required this.items,
     required this.current,
     required this.onSelect,
@@ -850,37 +923,61 @@ class _SetList extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final beat = LiveBeatScope.of(context);
-    return ListView.builder(
-      key: const Key('drum-set-list'),
-      itemCount: items.length,
-      itemBuilder: (context, i) {
-        final item = items[i];
-        final tempo = item.song == null ? null : beat?.tempoOf(i);
-        final details = [
-          if (tempo != null) l10n.bpm(tempo),
-          if (item.song != null && beat != null) '${beat.meterOf(i)}',
-        ].join(' · ');
-        return ListTile(
-          key: Key('drum-set-$i'),
-          selected: i == current,
-          selectedTileColor: theme.colorScheme.secondaryContainer,
-          leading: Text('${i + 1}', style: theme.textTheme.titleMedium),
-          title: Text(
-            item.title(l10n),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: item.song == null
-                ? theme.textTheme.titleMedium?.copyWith(
-                    fontStyle: FontStyle.italic,
-                  )
-                : theme.textTheme.titleMedium,
-          ),
-          trailing: details.isEmpty
-              ? null
-              : Text(details, style: theme.textTheme.titleMedium),
-          onTap: () => onSelect(i),
+    final large = theme.textTheme.headlineSmall;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Narrow lists (phones in portrait) put tempo and time signature
+        // below the title, so the title keeps its room.
+        final beside = constraints.maxWidth >= _detailsBeside;
+        return ListView.builder(
+          key: const Key('drum-set-list'),
+          itemCount: items.length,
+          itemBuilder: (context, i) {
+            final item = items[i];
+            final selected = i == current;
+            final tempo = item.song == null ? null : beat?.tempoOf(i);
+            final details = [
+              if (tempo != null) l10n.bpm(tempo),
+              if (item.song != null && beat != null) '${beat.meterOf(i)}',
+            ].join(' · ');
+            final weight = selected ? FontWeight.w800 : FontWeight.w500;
+            final detailsText = details.isEmpty
+                ? null
+                : Text(
+                    details,
+                    style: (beside ? large : theme.textTheme.titleLarge)
+                        ?.copyWith(fontWeight: weight),
+                  );
+            return ListTile(
+              key: Key('drum-set-$i'),
+              selected: selected,
+              selectedTileColor: theme.colorScheme.secondaryContainer,
+              selectedColor: theme.colorScheme.onSecondaryContainer,
+              minVerticalPadding: 12,
+              leading: Text(
+                '${i + 1}',
+                style: large?.copyWith(fontWeight: weight),
+              ),
+              title: Text(
+                item.title(l10n),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: large?.copyWith(
+                  fontWeight: weight,
+                  fontStyle: item.song == null ? FontStyle.italic : null,
+                ),
+              ),
+              subtitle: beside ? null : detailsText,
+              trailing: beside ? detailsText : null,
+              onTap: () => onSelect(i),
+            );
+          },
         );
       },
     );
   }
 }
+
+/// Minimum width of the drum set list for tempo and time signature beside
+/// the title.
+const _detailsBeside = 480.0;

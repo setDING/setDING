@@ -21,6 +21,8 @@ class SongHeader extends StatelessWidget {
     this.stageTempo,
     this.stageBeat,
     this.stageKeyNote,
+    this.showBeat = true,
+    this.showSequence = true,
   });
 
   final String title;
@@ -61,6 +63,13 @@ class SongHeader extends StatelessWidget {
   /// set, e.g. "temporary (set: D)" (#1602).
   final String? stageKeyNote;
 
+  /// On stage: shows tempo, time signature and [stageBeat]; off where the
+  /// drum panel shows them large (song map, ADR-0026, #1719).
+  final bool showBeat;
+
+  /// Shows the sequence; off where the parts are shown anyway (song map).
+  final bool showSequence;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -79,13 +88,15 @@ class SongHeader extends StatelessWidget {
         if (stageKeyNote case final note?)
           StageChip(note, key: const Key('stage-key-note')),
         if (capo != null) StageChip(capo, key: const Key('stage-capo')),
-        if (stageTempo != null)
-          KeyedSubtree(key: const Key('stage-tempo'), child: stageTempo!)
-        else if (tempo != null)
-          StageChip(l10n.bpm(tempo), key: const Key('stage-tempo')),
-        if (song.time case final time?)
-          StageChip(time, key: const Key('stage-time')),
-        ?stageBeat,
+        if (showBeat) ...[
+          if (stageTempo != null)
+            KeyedSubtree(key: const Key('stage-tempo'), child: stageTempo!)
+          else if (tempo != null)
+            StageChip(l10n.bpm(tempo), key: const Key('stage-tempo')),
+          if (song.time case final time?)
+            StageChip(time, key: const Key('stage-time')),
+          ?stageBeat,
+        ],
       ]);
     } else {
       final keyAndCapo = keyAndCapoText(l10n, formatter);
@@ -126,7 +137,7 @@ class SongHeader extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-        if (sequence.isNotEmpty)
+        if (showSequence && sequence.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: SongSequenceView(

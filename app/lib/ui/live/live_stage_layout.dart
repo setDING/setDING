@@ -4,10 +4,10 @@ import '../../settings/settings.dart';
 import 'live_beat.dart';
 import 'live_item.dart';
 
-/// The pages of live mode with the drum panel (ADR-0026): beside it on wide
-/// stages ([wide]), in it on small ones ([compact], with the song map when
-/// [compactMap]), or alone. Empty areas of the panel are tap zones
-/// ([onStageTap]).
+/// The pages of live mode with the drum panel (ADR-0026): on wide stages
+/// ([wide]) below the beat band and beside the set, in the panel on small
+/// ones ([compact], with the song map when [compactMap]), or alone. Empty
+/// areas of the panel are tap zones ([onStageTap]).
 class LiveStageLayout extends StatelessWidget {
   const LiveStageLayout({
     super.key,
@@ -39,9 +39,16 @@ class LiveStageLayout extends StatelessWidget {
 
   /// The small stage is in landscape: beat and set side by side.
   final bool landscape;
+
+  /// The width of the set on wide stages.
   final double panelWidth;
   final DrumPanelView drumView;
   final ValueChanged<DrumPanelView> onView;
+
+  /// The height of the beat band of a wide stage [height] high: a quarter,
+  /// at least room for the tempo and the dots.
+  static double beatBandHeight(double height) =>
+      (height * 0.25).clamp(140.0, 280.0);
 
   @override
   Widget build(BuildContext context) {
@@ -73,26 +80,44 @@ class LiveStageLayout extends StatelessWidget {
           )
         : !wide
         ? page
-        : Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                width: panelWidth,
-                // Empty areas of the panel are part of the tap zones;
-                // the set list and the buttons keep their taps.
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTapUp: (d) => onStageTap(d.localPosition.dx),
-                  child: DrumPanel(
-                    items: items,
-                    current: current,
-                    onSelect: onSelect,
+        // Wide stages (#1719): the beat as a band across the top, below
+        // it the set and the song map half and half.
+        : LayoutBuilder(
+            // Empty areas of the band and the set, and the dividers, are
+            // part of the tap zones; the set list, the buttons and the song
+            // map (below this detector) keep their taps.
+            builder: (context, constraints) => GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapUp: (d) => onStageTap(d.localPosition.dx),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    key: const Key('drum-band'),
+                    height: beatBandHeight(constraints.maxHeight),
+                    child: LargeBeat(index: current, band: true),
                   ),
-                ),
+                  const Divider(height: 1),
+                  Expanded(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SizedBox(
+                          width: panelWidth,
+                          child: DrumSetList(
+                            items: items,
+                            current: current,
+                            onSelect: onSelect,
+                          ),
+                        ),
+                        const VerticalDivider(width: 1),
+                        Expanded(child: page),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              const VerticalDivider(width: 1),
-              Expanded(child: page),
-            ],
+            ),
           );
   }
 }

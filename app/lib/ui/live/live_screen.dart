@@ -860,8 +860,8 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                           showSongMap &&
                           math.min(outer.maxWidth, outer.maxHeight) <
                               _compactDrums;
-                      // Wide song map (ADR-0026): the beat large and the set on
-                      // the left, the song on the right.
+                      // Wide song map (ADR-0026): the beat as a band on top,
+                      // the set on the left, the song map on the right.
                       final wide =
                           showSongMap &&
                           !phone &&
@@ -870,10 +870,9 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                       // the drum panel fills the stage, the beat with the set
                       // or the song map (#421, #952, #974).
                       final compact = showSongMap && !wide;
-                      final panelWidth = (outer.maxWidth * 0.36).clamp(
-                        300.0,
-                        480.0,
-                      );
+                      // Wide stages: the set and the song map half and half
+                      // below the beat band (#1719).
+                      final panelWidth = (outer.maxWidth - 1) / 2;
                       _stageWidth = outer.maxWidth;
                       // The drum panel shows the song map of the current song
                       // instead of the set on demand (#952); the beat stays.

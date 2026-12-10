@@ -82,33 +82,59 @@ class _SongMapBlock extends StatelessWidget {
         ),
       ),
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
+      // Wide enough: the part name in a column of its own, cue and notes
+      // beside it, so a block takes one or two lines (#1719).
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final name = Text(
             SongSequenceView.partName(l10n, entry.part),
             style: scaled(text.headlineSmall)
                 ?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          if (entry.cue case final cue?)
-            Text(
-              '„$cue“',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: scaled(text.titleMedium)
-                  ?.copyWith(color: scheme.onSurfaceVariant),
-            ),
-          for (final note in entry.notes)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(
-                note,
-                style: scaled(text.titleLarge)
-                    ?.copyWith(color: notes, fontWeight: FontWeight.w600),
+          );
+          final details = [
+            if (entry.cue case final cue?)
+              Text(
+                '„$cue“',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: scaled(text.titleMedium)
+                    ?.copyWith(color: scheme.onSurfaceVariant),
               ),
-            ),
-        ],
+            for (final note in entry.notes)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  note,
+                  style: scaled(text.titleLarge)
+                      ?.copyWith(color: notes, fontWeight: FontWeight.w600),
+                ),
+              ),
+          ];
+          if (constraints.maxWidth < _nameBeside) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [name, ...details],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(width: constraints.maxWidth * 0.3, child: name),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: details,
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 }
+
+/// Minimum width of a song map block for the part name beside its cue and
+/// notes.
+const _nameBeside = 400.0;

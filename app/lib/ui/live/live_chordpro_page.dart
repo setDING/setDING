@@ -155,6 +155,10 @@ class LiveChordProPage extends ConsumerWidget {
                   ? null
                   : StageTempoChip(index: index),
               stageBeat: BeatDots(index: index),
+              // The song map is shown with the drum panel, which shows the
+              // beat large; its blocks are the sequence (#1719).
+              showBeat: songMap == null,
+              showSequence: songMap == null,
             ),
           ),
           Expanded(

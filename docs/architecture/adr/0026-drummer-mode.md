@@ -147,9 +147,10 @@ with the idle-time preparation of the next song (#296).
   sequence (set item, band arrangement or `{x_sequence}`) as blocks with the first lyric
   line as a cue and the drum notes from `-drums` sections and comments; the current
   tempo and meter large at the top; the footer shows the next song with tempo and time
-  signature. No bar counts for now. On wide screens a panel left of the map
-  shows the beat large and the set (tempo and time signature per song; a tap
-  turns to it). Below that width (phones, tablets in portrait) this panel
+  signature. No bar counts for now. On wide screens a band across the top
+  shows the beat large (tempo, time signature, dots, start/stop); below it the
+  set (tempo and time signature per song; a tap turns to it) and the song map
+  take half the width each (#1719). Below that width (phones, tablets in portrait) this panel
   is the whole stage: beat above the set in portrait, beside it in
   landscape; a segmented button switches the set for the song map of the
   current song (#952, #974).
@@ -220,6 +221,7 @@ with the idle-time preparation of the next song (#296).
 - 2026-11-23: Owner request (#969): a device setting *Space starts the beat* (`spaceStartsBeat`, off by default, in *Screen & live mode* → *Controls*, offered while the beat is on). When on, Space starts and stops the beat like Enter and no longer turns forward or counts as a page-turn key; the other forward keys and the long press are unchanged. Off by default because page turners send Space for turning.
 - 2026-11-23: Owner request (#974): screens between phones and the wide song map (shortest side from 600 px, width below 900 px, e.g. tablets in portrait) showed only the song map with the dots beside the title, without the large beat and the set. They now get the drum panel of the phones (beat a third, set or song map two thirds, the switch). Owner choice for the pedal there: it scrolls the song map and turns to the next song at its end, as on tablets before; beside the set it turns from song to song. Phones keep turning songs only. Key, font and Nashville stay in the control bar while the song map is shown on these screens. This replaces "Tablets in portrait keep the song map" of #421.
 - 2026-12-08: Accent on the 1 per song (#1666, owner request after drummer feedback): a nullable personal overlay field like the subdivisions; local column `personal_overlays.click_accent` (schema 54), `click_accent` in the server overlay's `data` (no server migration), part of the backup archive and of the musical adjustments copied between language versions (ADR-0053). `Metronome.changeBar` also swaps the accent of a running beat at the next bar line; `ClickConfig.withSubdivision` became `copyWith`. Live mode: an accent button in the tempo row (with the click on, or while set); song screen: a chip in the personal panel; it counts as an adjustment (dot, reset). The settings tile says that each song can have its own accent.
+- 2026-12-10: Owner request (#1719): in landscape on wide screens the song map took too much room, while the set was too small to read from the kit and the beat dots were small. The beat becomes a **band across the full width** at the top (a quarter of the height, 140–280 px: tempo and time signature, the dots, start/stop side by side); below it the set and the song map take **half the width each**. The song map's header leaves out tempo, time signature, dots and sequence, which the band and the blocks show; its blocks put the part name in a column of its own beside cue and notes where they are at least 400 px wide. In every drum panel the set uses large type (24 sp, tempo and time signature below the title where the list is narrower than 480 px) and the dots are sized by the width *and* the height of the beat's room, without the former 72 px limit. Empty areas of the band and the set and the dividers stay tap zones (thirds of the whole stage, #363). Phones and tablets in portrait keep their arrangement (#421, #952, #974). This replaces the panel left of the song map of #357 and #968.
 
 ## Open points
 
