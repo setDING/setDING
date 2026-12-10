@@ -74,6 +74,9 @@ class SelectTest(unittest.TestCase):
         self.assertEqual(jobs('docs/architecture/adr/0010-git-workflow.md',
                               'AGENTS.md', 'README.md'), [])
 
+    def test_architecture_md_runs_its_codemap_test(self):
+        self.assertEqual(jobs('ARCHITECTURE.md'), ['app-tests'])
+
     def test_shell_scripts_run_shellcheck(self):
         self.assertEqual(jobs('tool/android-test.sh'), ['ops'])
         self.assertEqual(jobs('tool/site/Caddyfile'), ['server', 'ops'])

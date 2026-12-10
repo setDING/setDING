@@ -1,6 +1,7 @@
 # setDING app
 
-Flutter client for Android, iOS and Windows (ADR-0002). See the
+Flutter client for Android, iOS and Windows (ADR-0002). See
+[`ARCHITECTURE.md`](../ARCHITECTURE.md) for the map of the code and the
 [architecture docs](../docs/architecture/README.md) for decisions and scope.
 
 ## Development

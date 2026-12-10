@@ -113,6 +113,8 @@ RULES = [
     ('app/analysis_options.yaml', APP),
     ('app/build.yaml', APP),
     ('app/', ['app-static', 'app-tests']),
+    # The codemap of ARCHITECTURE.md is checked by app/test/architecture_test.dart.
+    ('ARCHITECTURE.md', ['app-tests']),
     # Documentation that no job builds or tests.
     ('docs/', []),
     ('.claude/', []),
