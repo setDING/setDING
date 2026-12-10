@@ -134,7 +134,7 @@ void main() {
         matching: find.text('One'),
       ),
     );
-    expect(title.style!.fontSize, greaterThanOrEqualTo(24));
+    expect(title.style!.fontSize, greaterThanOrEqualTo(28));
     // The blocks of the song map: the part name beside its drum notes.
     final part = tester.getRect(find.text('Intro'));
     final note = tester.getRect(find.text('Toms, four bars'));
