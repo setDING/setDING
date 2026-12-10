@@ -24,6 +24,7 @@ import '../widgets/dialogs.dart';
 import '../widgets/key_picker.dart';
 import '../widgets/menu_action.dart';
 import '../widgets/menu_padding.dart';
+import '../widgets/note_space_picker.dart';
 import '../widgets/scope_info.dart';
 import '../widgets/verse_chords_picker.dart';
 import 'live_beat.dart';
@@ -411,6 +412,11 @@ class LiveControlBar extends ConsumerWidget {
         ),
       ),
     );
+    // The space for notes below the sequence (ADR-0082): the setting is
+    // no choice of the song, as for the verse chords.
+    final noteSpaceSetting = ref.watch(
+      settingsProvider.select((s) => s.noteSpace),
+    );
     // One menu for the font size (#1491): it stays open for Smaller and
     // Larger, so the size changes in several steps.
     Widget fontMenu(
@@ -422,6 +428,12 @@ class LiveControlBar extends ConsumerWidget {
         onLarger: () => scaleFont(adjust, 0.1),
         // With fitting on, 100 % is the fitted size (ADR-0007).
         onFit: fitDisabled ? null : onFit,
+        noteSpace: overlay?.noteSpace ?? noteSpaceSetting,
+        onNoteSpace: (space) => adjust(
+          (o) => o.copyWith(
+            noteSpace: Value(space == noteSpaceSetting ? null : space),
+          ),
+        ),
         wrap: (button, open) =>
             labeled(button, l10n.liveLabelFont, onTap: open, shown: shown),
       );
@@ -638,6 +650,8 @@ class _FontMenu extends StatefulWidget {
     required this.onSmaller,
     required this.onLarger,
     required this.onFit,
+    required this.noteSpace,
+    required this.onNoteSpace,
     required this.wrap,
   });
 
@@ -646,6 +660,10 @@ class _FontMenu extends StatefulWidget {
 
   /// Null when the song is already fitted.
   final VoidCallback? onFit;
+
+  /// The space for notes the song is shown with (ADR-0082).
+  final NoteSpace noteSpace;
+  final ValueChanged<NoteSpace> onNoteSpace;
 
   /// Adds the label, whose tap opens the menu as well (#1463).
   final Widget Function(Widget button, VoidCallback open) wrap;
@@ -692,6 +710,16 @@ class _FontMenuState extends State<_FontMenu> {
             leadingIcon: const Icon(Icons.fit_screen),
             onPressed: widget.onFit,
             child: Text(l10n.fitToPage),
+          ),
+          SubmenuButton(
+            key: const Key('live-note-space'),
+            leadingIcon: const Icon(noteSpaceIcon),
+            menuChildren: noteSpaceMenuItems(
+              l10n,
+              widget.noteSpace,
+              widget.onNoteSpace,
+            ),
+            child: Text(l10n.noteSpace),
           ),
         ],
       ),

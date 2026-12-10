@@ -7883,4 +7883,25 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get introductionEditorHint =>
       'Akkorde stehen in eckigen Klammern direkt im Text, z. B. [G]Amazing. Die Einfügemenüs helfen bei Teilen und Angaben, die Vorschau zeigt den Song.';
+
+  @override
+  String get noteSpace => 'Platz für Notizen';
+
+  @override
+  String get noteSpaceNone => 'Keiner';
+
+  @override
+  String get noteSpaceSmall => 'Klein';
+
+  @override
+  String get noteSpaceLarge => 'Gross';
+
+  @override
+  String noteSpaceAsInSettings(String value) {
+    return 'Wie in den Einstellungen ($value)';
+  }
+
+  @override
+  String get settingsNoteSpaceHint =>
+      'Freier Platz unter dem Ablauf für Freihand-Notizen in der Live-Ansicht, für Songs ohne eigene Wahl. Die Schrift wird dafür kleiner, wenn nötig.';
 }

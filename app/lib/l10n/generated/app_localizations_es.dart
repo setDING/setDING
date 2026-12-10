@@ -7872,4 +7872,25 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get introductionEditorHint =>
       'Los acordes van entre corchetes directamente en la letra, p. ej. [G]Amazing. Los menús de inserción ayudan con secciones y datos, la vista previa muestra la canción.';
+
+  @override
+  String get noteSpace => 'Espacio para notas';
+
+  @override
+  String get noteSpaceNone => 'Ninguno';
+
+  @override
+  String get noteSpaceSmall => 'Pequeño';
+
+  @override
+  String get noteSpaceLarge => 'Grande';
+
+  @override
+  String noteSpaceAsInSettings(String value) {
+    return 'Como en los ajustes ($value)';
+  }
+
+  @override
+  String get settingsNoteSpaceHint =>
+      'Espacio libre bajo la secuencia de la canción para notas a mano alzada en el modo en vivo, para canciones sin elección propia. El texto se reduce si es necesario.';
 }

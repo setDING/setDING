@@ -2022,5 +2022,11 @@
   "introductionShow": "Mostrar a introdução",
   "introductionShowHint": "As páginas de boas-vindas e as dicas para o modo ao vivo e o editor",
   "introductionLiveHint": "Virar a página: toca no terço direito ou esquerdo, desliza ou usa um pedal. O centro mostra os controlos; a seta em cima à esquerda (ou Esc) sai do modo ao vivo.",
-  "introductionEditorHint": "Os acordes vão entre parênteses retos diretamente na letra, p. ex. [G]Amazing. Os menus de inserção ajudam com secções e dados, a pré-visualização mostra a música."
+  "introductionEditorHint": "Os acordes vão entre parênteses retos diretamente na letra, p. ex. [G]Amazing. Os menus de inserção ajudam com secções e dados, a pré-visualização mostra a música.",
+  "noteSpace": "Espaço para notas",
+  "noteSpaceNone": "Nenhum",
+  "noteSpaceSmall": "Pequeno",
+  "noteSpaceLarge": "Grande",
+  "noteSpaceAsInSettings": "Como nas definições ({value})",
+  "settingsNoteSpaceHint": "Espaço livre abaixo da sequência da música para notas à mão livre no modo ao vivo, para músicas sem escolha própria. O texto fica mais pequeno se necessário."
 }

@@ -5137,5 +5137,18 @@
   "introductionEditorHint": "Akkorde stehen in eckigen Klammern direkt im Text, z. B. [G]Amazing. Die Einfügemenüs helfen bei Teilen und Angaben, die Vorschau zeigt den Song.",
   "@introductionEditorHint": {
     "description": "One-time hint the first time the song editor opens on this device."
-  }
+  },
+  "noteSpace": "Platz für Notizen",
+  "noteSpaceNone": "Keiner",
+  "noteSpaceSmall": "Klein",
+  "noteSpaceLarge": "Gross",
+  "noteSpaceAsInSettings": "Wie in den Einstellungen ({value})",
+  "@noteSpaceAsInSettings": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsNoteSpaceHint": "Freier Platz unter dem Ablauf für Freihand-Notizen in der Live-Ansicht, für Songs ohne eigene Wahl. Die Schrift wird dafür kleiner, wenn nötig."
 }

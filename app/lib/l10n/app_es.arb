@@ -2022,5 +2022,11 @@
   "introductionShow": "Mostrar la introducción",
   "introductionShowHint": "Las páginas de bienvenida y las pistas para el modo en vivo y el editor",
   "introductionLiveHint": "Pasar página: toca el tercio derecho o izquierdo, desliza o usa un pedal. El centro muestra los controles; la flecha arriba a la izquierda (o Esc) sale del modo en vivo.",
-  "introductionEditorHint": "Los acordes van entre corchetes directamente en la letra, p. ej. [G]Amazing. Los menús de inserción ayudan con secciones y datos, la vista previa muestra la canción."
+  "introductionEditorHint": "Los acordes van entre corchetes directamente en la letra, p. ej. [G]Amazing. Los menús de inserción ayudan con secciones y datos, la vista previa muestra la canción.",
+  "noteSpace": "Espacio para notas",
+  "noteSpaceNone": "Ninguno",
+  "noteSpaceSmall": "Pequeño",
+  "noteSpaceLarge": "Grande",
+  "noteSpaceAsInSettings": "Como en los ajustes ({value})",
+  "settingsNoteSpaceHint": "Espacio libre bajo la secuencia de la canción para notas a mano alzada en el modo en vivo, para canciones sin elección propia. El texto se reduce si es necesario."
 }

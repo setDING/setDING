@@ -11926,6 +11926,42 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Akkorde stehen in eckigen Klammern direkt im Text, z. B. [G]Amazing. Die Einfügemenüs helfen bei Teilen und Angaben, die Vorschau zeigt den Song.'**
   String get introductionEditorHint;
+
+  /// No description provided for @noteSpace.
+  ///
+  /// In de, this message translates to:
+  /// **'Platz für Notizen'**
+  String get noteSpace;
+
+  /// No description provided for @noteSpaceNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Keiner'**
+  String get noteSpaceNone;
+
+  /// No description provided for @noteSpaceSmall.
+  ///
+  /// In de, this message translates to:
+  /// **'Klein'**
+  String get noteSpaceSmall;
+
+  /// No description provided for @noteSpaceLarge.
+  ///
+  /// In de, this message translates to:
+  /// **'Gross'**
+  String get noteSpaceLarge;
+
+  /// No description provided for @noteSpaceAsInSettings.
+  ///
+  /// In de, this message translates to:
+  /// **'Wie in den Einstellungen ({value})'**
+  String noteSpaceAsInSettings(String value);
+
+  /// No description provided for @settingsNoteSpaceHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Freier Platz unter dem Ablauf für Freihand-Notizen in der Live-Ansicht, für Songs ohne eigene Wahl. Die Schrift wird dafür kleiner, wenn nötig.'**
+  String get settingsNoteSpaceHint;
 }
 
 class _AppLocalizationsDelegate

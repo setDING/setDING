@@ -7870,4 +7870,25 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get introductionEditorHint =>
       'Gli accordi vanno tra parentesi quadre direttamente nel testo, ad es. [G]Amazing. I menu di inserimento aiutano con sezioni e dettagli, l\'anteprima mostra il brano.';
+
+  @override
+  String get noteSpace => 'Spazio per le note';
+
+  @override
+  String get noteSpaceNone => 'Nessuno';
+
+  @override
+  String get noteSpaceSmall => 'Piccolo';
+
+  @override
+  String get noteSpaceLarge => 'Grande';
+
+  @override
+  String noteSpaceAsInSettings(String value) {
+    return 'Come nelle impostazioni ($value)';
+  }
+
+  @override
+  String get settingsNoteSpaceHint =>
+      'Spazio libero sotto la sequenza del brano per le note a mano libera in modalità live, per i brani senza una scelta propria. Il testo diventa più piccolo se necessario.';
 }

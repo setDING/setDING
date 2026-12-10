@@ -2022,5 +2022,11 @@
   "introductionShow": "Mostra l'introduzione",
   "introductionShowHint": "Le pagine di benvenuto e i suggerimenti per la modalità live e l'editor",
   "introductionLiveHint": "Girare pagina: tocca il terzo destro o sinistro, scorri o usa un pedale. Il centro mostra i comandi; la freccia in alto a sinistra (o Esc) esce dalla modalità live.",
-  "introductionEditorHint": "Gli accordi vanno tra parentesi quadre direttamente nel testo, ad es. [G]Amazing. I menu di inserimento aiutano con sezioni e dettagli, l'anteprima mostra il brano."
+  "introductionEditorHint": "Gli accordi vanno tra parentesi quadre direttamente nel testo, ad es. [G]Amazing. I menu di inserimento aiutano con sezioni e dettagli, l'anteprima mostra il brano.",
+  "noteSpace": "Spazio per le note",
+  "noteSpaceNone": "Nessuno",
+  "noteSpaceSmall": "Piccolo",
+  "noteSpaceLarge": "Grande",
+  "noteSpaceAsInSettings": "Come nelle impostazioni ({value})",
+  "settingsNoteSpaceHint": "Spazio libero sotto la sequenza del brano per le note a mano libera in modalità live, per i brani senza una scelta propria. Il testo diventa più piccolo se necessario."
 }
