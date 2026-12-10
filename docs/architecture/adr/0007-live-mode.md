@@ -246,6 +246,7 @@ between devices – neither over the local network nor via the backend.
   the control bar and the bar at the top; a long press that starts the beat does not. No timer closes them.
 - 2026-12-08: The tap zones (30 / 40 / 30 %) are drawn over the stage with the first-visit hint of live mode
   (#1662, ADR-0076); their widths stay as they are.
+- 2026-12-10: Space for notes below the sequence of the header (ADR-0082, #1715): fit to page and the page split count in a personal gap of 0, 2 or 4 line heights; with a gap, leftover space of a page goes into it and the song stands at the bottom.
 
 ## Open points
 
@@ -255,4 +256,3 @@ between devices – neither over the local network nor via the backend.
 - Which page turner model (for testing on real hardware)? Configurable key mapping needed for pedals sending other keys?
 - MIDI control: program changes sent to a keyboard are decided in ADR-0039; page turning by MIDI from a keyboard or
   pedalboard is still open.
-- Note space for freehand notes below the sequence of the header (ADR-0082, accepted, #1710): fit to page and the page split count in a personal gap; to be implemented in #1715.

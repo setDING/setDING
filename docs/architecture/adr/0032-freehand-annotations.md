@@ -255,6 +255,7 @@ release (ADR-0028); no minimum client version change (ADR-0029).
 ## Decision log
 
 - 2026-11-18: Proposed.
+- 2026-12-10: The layout fingerprint gets the space for notes below the sequence (ADR-0082, #1715): `noteSpace` (`notes` in the JSON, absent for none). Strokes from before count as none and keep their place.
 
 ## Open points
 
@@ -350,4 +351,3 @@ release (ADR-0028); no minimum client version change (ADR-0029).
   test with real annotations.
 - Check on real hardware: stylus palm rejection, pressure, and drawing in
   the PDF viewer while it can be zoomed.
-- A personal note space below the sequence in live mode (ADR-0082, accepted, #1710) adds the gap used on a page to the layout fingerprint; to be implemented in #1715.

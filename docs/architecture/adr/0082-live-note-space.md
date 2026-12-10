@@ -99,8 +99,9 @@ band and set layers do not get it: the space is for one's own notes.
 
 ### 7. Freehand annotations stay in place
 
-The layout fingerprint of ADR-0032 gets the **note space** (the gap actually
-used on the page, rounded, leftover included). Changing the size, or a change
+The layout fingerprint of ADR-0032 gets the **note space** (its size: none,
+small or large; with the other fields of the fingerprint it also decides the
+leftover space added to the gap). Changing the size, or a change
 that moves the body (another font size), makes the fingerprint differ, and
 strokes fall back to their **line anchor**: marks on the text move with it,
 notes in the gap stay near the first line below them. Strokes drawn before
@@ -148,6 +149,7 @@ get the gap.
   with a default in the settings; ChordPro only.
 - 2026-12-10: Accepted by the owner (#1710). Implementation: overlay field and default #1714, live layout #1715, controls #1716, website page #1717.
 - 2026-12-10: Data part implemented (#1714): `personal_overlays.note_space` (schema 56), synced as `note_space` in the server overlay's `data` like the other personal adjustments, so the server needs no migration (the issue assumed one); an unknown value counts as the personal setting. The default `noteSpace` is a personal (synced) setting, default *None*.
+- 2026-12-10: Layout implemented (#1715): `fitSong` keeps `noteLines` line heights free above the song (the gap grows with the font while fitting), the page split leaves the gap free on every page, the body stands at the bottom of the page area below the gap when a space is chosen, a scrolling song gets the gap once at the top. The fingerprint stores the size (`notes` in its JSON), not the measured gap: the rest of the fingerprint already fixes where the leftover space goes.
 
 ## Open points
 

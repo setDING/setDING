@@ -90,6 +90,7 @@ void main() {
       int maxColumns = 4,
       ChorusRepeat chorus = ChorusRepeat.auto,
       int maxPages = 1,
+      int noteLines = 0,
     }) => fitSong(
       song,
       formatter: formatter,
@@ -103,7 +104,36 @@ void main() {
       maxColumns: maxColumns,
       chorusRepeat: chorus,
       maxPages: maxPages,
+      noteLines: noteLines,
     );
+
+    test('keeps the space for notes free above the song (ADR-0082)', () {
+      // Low enough that the height, not the width, limits the font.
+      const size = Size(1240, 420);
+      final plain = fit(size);
+      for (final lines in [2, 4]) {
+        final result = fit(size, noteLines: lines);
+        expect(result.fits, isTrue);
+        expect(result.fontSize, lessThan(plain.fontSize), reason: '$lines');
+        final width = columnWidth(size.width, result.columns, result.fontSize);
+        final heights = [
+          for (final m in result.layout!.metrics)
+            m.height(result.fontSize, width),
+        ];
+        final gap = noteSpaceHeight(
+          lines,
+          result.fontSize,
+          TextScaler.noScaling,
+        );
+        expect(gap, lines * 1.25 * result.fontSize);
+        expect(
+          partitionHeight(heights, result.columns) + gap,
+          lessThanOrEqualTo(size.height),
+          reason: '$lines',
+        );
+      }
+      expect(noteSpaceHeight(0, 20, TextScaler.noScaling), 0);
+    });
 
     test('fits a long song on a landscape tablet using columns', () {
       final result = fit(const Size(1240, 680));

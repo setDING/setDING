@@ -30,6 +30,13 @@ const _referenceFontSize = 20.0;
 /// pixels (about 1 %).
 const fitSafety = 0.98;
 
+/// Height of the space for notes below the sequence in live mode
+/// (ADR-0082): [lines] lyrics line heights at [fontSize].
+double noteSpaceHeight(int lines, double fontSize, TextScaler textScaler) =>
+    lines <= 0
+    ? 0
+    : lines * SongTextStyles.lineHeightFactor * textScaler.scale(fontSize);
+
 /// Size information of a [SongBlock], independent of the font size.
 class BlockMetrics {
   const BlockMetrics({
@@ -767,6 +774,9 @@ int scrollColumns(
 /// clearly larger font than fewer pages; a font above [baseFontSize] is no
 /// reason for another page. If nothing fits at [minFontSize], one
 /// scrollable column is returned.
+///
+/// [noteLines] lyrics line heights at the chosen font are kept free above
+/// the song on every page (the space for notes, ADR-0082).
 SongFit fitSong(
   Song song, {
   required ChordFormatter formatter,
@@ -788,6 +798,7 @@ SongFit fitSong(
   DiagramsPosition diagramsPosition = DiagramsPosition.off,
   int maxPages = 1,
   SongDisplay? display,
+  int noteLines = 0,
 }) {
   // Timeline marker for profiling on devices (docs/development/performance.md).
   Timeline.startSync('fitSong');
@@ -862,11 +873,14 @@ SongFit fitSong(
               heights,
               columnBreaks(blocks, heights, p * k),
             );
-            if (tallest <= size.height) {
+            // The space for notes grows with the font, too (ADR-0082).
+            final needed =
+                tallest + noteSpaceHeight(noteLines, font, textScaler);
+            if (needed <= size.height) {
               fits = true;
               break;
             }
-            font *= size.height / tallest * 0.99;
+            font *= size.height / needed * 0.99;
           }
           if (!fits) continue;
           font *= fitSafety;
