@@ -923,7 +923,7 @@ class DrumSetList extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final beat = LiveBeatScope.of(context);
-    final large = theme.textTheme.headlineSmall;
+    final large = theme.textTheme.headlineMedium;
     return LayoutBuilder(
       builder: (context, constraints) {
         // Narrow lists (phones in portrait) put tempo and time signature
@@ -945,7 +945,7 @@ class DrumSetList extends StatelessWidget {
                 ? null
                 : Text(
                     details,
-                    style: (beside ? large : theme.textTheme.titleLarge)
+                    style: (beside ? large : theme.textTheme.headlineSmall)
                         ?.copyWith(fontWeight: weight),
                   );
             return ListTile(
