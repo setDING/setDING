@@ -148,6 +148,7 @@ class LayoutFingerprint {
     this.chorusOnce = false,
     required this.content,
     this.sequence = '',
+    this.noteSpace = 'none',
   });
 
   /// `page` (live mode split into pages), `scroll` (live mode scrolling) or
@@ -180,6 +181,11 @@ class LayoutFingerprint {
   /// Sequence shown (set, band arrangement or song), empty for all parts.
   final String sequence;
 
+  /// Space for notes below the sequence (`NoteSpace` name, ADR-0082): it
+  /// moves the song body down; with the other fields it also decides the
+  /// leftover space added to it.
+  final String noteSpace;
+
   /// Relative difference of size and font size still taken as the same
   /// layout, e.g. when a system bar comes or goes.
   static const tolerance = 0.05;
@@ -198,6 +204,7 @@ class LayoutFingerprint {
         chorusOnce == other.chorusOnce &&
         content == other.content &&
         sequence == other.sequence &&
+        noteSpace == other.noteSpace &&
         near(width, other.width) &&
         (mode == 'scroll' || near(height, other.height)) &&
         near(font, other.font);
@@ -219,6 +226,7 @@ class LayoutFingerprint {
     if (chorusOnce) 'chorus1': true,
     'content': content,
     if (sequence.isNotEmpty) 'seq': sequence,
+    if (noteSpace != 'none') 'notes': noteSpace,
   };
 
   static LayoutFingerprint? fromJson(Object? json) {
@@ -243,6 +251,8 @@ class LayoutFingerprint {
       chorusOnce: json['chorus1'] == true,
       content: content.toInt(),
       sequence: json['seq'] as String? ?? '',
+      // Strokes drawn before ADR-0082 had no space for notes.
+      noteSpace: json['notes'] as String? ?? 'none',
     );
   }
 
@@ -260,7 +270,8 @@ class LayoutFingerprint {
       other.stackedChoruses == stackedChoruses &&
       other.chorusOnce == chorusOnce &&
       other.content == content &&
-      other.sequence == sequence;
+      other.sequence == sequence &&
+      other.noteSpace == noteSpace;
 
   @override
   int get hashCode => Object.hash(
@@ -276,6 +287,7 @@ class LayoutFingerprint {
     chorusOnce,
     content,
     sequence,
+    noteSpace,
   );
 }
 

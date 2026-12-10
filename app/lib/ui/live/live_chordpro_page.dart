@@ -174,6 +174,10 @@ class LiveChordProPage extends ConsumerWidget {
                   );
                   final scale = overlay.fontScale;
                   final textScaler = MediaQuery.textScalerOf(context);
+                  // Space for notes below the sequence (ADR-0082).
+                  final noteSpace = overlay.noteSpaceOn(settings);
+                  double gapAt(double font) =>
+                      noteSpaceHeight(noteSpace.lines, font, textScaler);
                   final baseStyle = DefaultTextStyle.of(context).style;
                   // By content: the list is loaded anew after the page was
                   // disposed.
@@ -230,6 +234,7 @@ class LiveChordProPage extends ConsumerWidget {
                         diagramsPosition: diagrams,
                         imageLookup: imageLookup,
                         display: settings.songDisplay,
+                        noteLines: noteSpace.lines,
                       );
                       return fit.fits
                           // A small margin for measurement differences, which
@@ -285,6 +290,8 @@ class LiveChordProPage extends ConsumerWidget {
                     }
                     return _scrolling(
                       size,
+                      noteSpace,
+                      gapAt(settings.fontSize * scale),
                       _options(
                         formatter,
                         lyricsOnly,
@@ -330,6 +337,7 @@ class LiveChordProPage extends ConsumerWidget {
                     attachmentsKey,
                     locale,
                     settings.songDisplay,
+                    noteSpace,
                   );
                   SongFit fitNow() => fitSong(
                     parsed,
@@ -352,6 +360,7 @@ class LiveChordProPage extends ConsumerWidget {
                     imageLookup: imageLookup,
                     maxPages: _maxSongPages,
                     display: settings.songDisplay,
+                    noteLines: noteSpace.lines,
                   );
                   // A page that is prepared ahead fits the song outside of
                   // frames (issue #296); the page on stage at once.
@@ -365,6 +374,8 @@ class LiveChordProPage extends ConsumerWidget {
                     songPageController.attach(1);
                     return _scrolling(
                       size,
+                      noteSpace,
+                      gapAt(fit.fontSize * scale),
                       _options(
                         formatter,
                         lyricsOnly,
@@ -378,7 +389,8 @@ class LiveChordProPage extends ConsumerWidget {
                       settings,
                     );
                   }
-                  final pages = _songPages(fit, scale, size);
+                  final gap = gapAt(fit.fontSize * scale);
+                  final pages = _songPages(fit, scale, size, gap);
                   // Measured at the reference size: valid for any scale.
                   SongRenderOptions options(SongLayout? layout) => _options(
                     formatter,
@@ -395,7 +407,13 @@ class LiveChordProPage extends ConsumerWidget {
                   // page at a large personal font scale): scrolling.
                   if (pages == null) {
                     songPageController.attach(1);
-                    return _scrolling(size, options(fit.layout), settings);
+                    return _scrolling(
+                      size,
+                      noteSpace,
+                      gap,
+                      options(fit.layout),
+                      settings,
+                    );
                   }
                   songPageController.attach(
                     pages.ends.length,
@@ -439,22 +457,34 @@ class LiveChordProPage extends ConsumerWidget {
                           chorusOnce: chorusOnce,
                           content: content,
                           sequence: shownSequence,
+                          noteSpace: noteSpace.name,
                         ),
                         font: font,
                         songLines: songLines,
                         editor: annotations,
                         hidden: overlay.hideAnnotations,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.topLeft,
-                          child: SizedBox(
-                            width: size.width,
-                            child: SongBody(
-                              key: ValueKey(('song-page', page)),
-                              song: parsed,
-                              options: options(pageLayout),
-                              progress: preparation.body,
-                              firstLine: firstLine,
+                        // The space for notes stays free above the song,
+                        // and the song stands at the bottom of the page, so
+                        // leftover space adds to it (ADR-0082).
+                        child: Padding(
+                          padding: EdgeInsets.only(top: gap),
+                          child: Align(
+                            alignment: noteSpace == NoteSpace.none
+                                ? Alignment.topLeft
+                                : Alignment.bottomLeft,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.topLeft,
+                              child: SizedBox(
+                                width: size.width,
+                                child: SongBody(
+                                  key: ValueKey(('song-page', page)),
+                                  song: parsed,
+                                  options: options(pageLayout),
+                                  progress: preparation.body,
+                                  firstLine: firstLine,
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -521,12 +551,14 @@ class LiveChordProPage extends ConsumerWidget {
     dimSection: dimSection,
   );
 
-  /// Columns and pages of a fitted song at the personal font [scale]; null
-  /// when it does not fit on pages and must scroll.
+  /// Columns and pages of a fitted song at the personal font [scale] below
+  /// the space for notes of height [gap]; null when it does not fit on
+  /// pages and must scroll.
   ({int columns, List<int> ends})? _songPages(
     SongFit fit,
     double scale,
     Size size,
+    double gap,
   ) {
     final layout = fit.layout;
     if (layout == null || layout.blocks.isEmpty) {
@@ -553,13 +585,18 @@ class LiveChordProPage extends ConsumerWidget {
     final ends = songPages(
       [for (final m in layout.metrics) m.height(font, width)],
       columns,
-      size.height,
+      // The space for notes is kept free on every page (ADR-0082).
+      size.height - gap,
     );
     return ends == null ? null : (columns: columns, ends: ends);
   }
 
+  /// A song that scrolls, with the space for notes of height [gap] once
+  /// above it (ADR-0082).
   Widget _scrolling(
     Size size,
+    NoteSpace noteSpace,
+    double gap,
     SongRenderOptions options,
     AppSettings settings,
   ) => SingleChildScrollView(
@@ -581,15 +618,19 @@ class LiveChordProPage extends ConsumerWidget {
         chorusOnce: chorusOnce,
         content: textHash(song.chordproSource),
         sequence: shownSequence,
+        noteSpace: noteSpace.name,
       ),
       font: options.fontSize,
       songLines: songLineMarks(parsed),
       editor: annotations,
       hidden: overlay.hideAnnotations,
-      child: SongBody(
-        song: parsed,
-        options: options,
-        progress: preparation.body,
+      child: Padding(
+        padding: EdgeInsets.only(top: gap),
+        child: SongBody(
+          song: parsed,
+          options: options,
+          progress: preparation.body,
+        ),
       ),
     ),
   );

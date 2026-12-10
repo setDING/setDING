@@ -170,6 +170,29 @@ void main() {
       expect(LayoutFingerprint.fromJson(old), verse1);
     });
 
+    test('the space for notes is another layout and round-trips; strokes '
+        'from before it had none (ADR-0082)', () {
+      LayoutFingerprint withNotes(String size) => LayoutFingerprint(
+        mode: 'page',
+        pages: 2,
+        width: 1000,
+        height: 700,
+        font: 24,
+        columns: 2,
+        content: 42,
+        sequence: 'V1 C',
+        noteSpace: size,
+      );
+      final small = withNotes('small'), large = withNotes('large');
+      expect(withNotes('none'), layout);
+      expect(small.matches(layout), isFalse);
+      expect(large.matches(small), isFalse);
+      expect(LayoutFingerprint.fromJson(small.toJson()), small);
+      expect(LayoutFingerprint.fromJson(large.toJson()), large);
+      expect(layout.toJson().containsKey('notes'), isFalse);
+      expect(LayoutFingerprint.fromJson(layout.toJson()), layout);
+    });
+
     test('stacked choruses are another layout and round-trip (#953)', () {
       final choruses = LayoutFingerprint(
         mode: 'page',
