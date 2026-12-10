@@ -11,7 +11,8 @@ import 'package:setding/midi/midi_output.dart';
 import 'package:setding/platform/device_battery.dart';
 import 'package:setding/ui/introduction/introduction.dart';
 import 'package:setding/ui/live/live_clock.dart';
-import 'package:setding/ui/live/live_beat.dart' show BeatPiePainter;
+import 'package:setding/ui/live/live_beat.dart'
+    show BeatBallPainter, BeatPiePainter;
 import 'package:setding/ui/live/live_screen.dart';
 import 'package:setding/ui/render/song_header.dart';
 import 'package:setding/ui/settings_screen.dart';
@@ -209,6 +210,63 @@ void main() {
       await shot(
         tester,
         '${lang}_11e_live_drums_subdivision_pie',
+        settle: false,
+      );
+      await app.dispose(tester);
+    });
+  }
+
+  // The subdivisions as a bouncing ball (#1746): sixteenths, the ball on
+  // its way from the 2 to the 3, past the "and".
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('drummer subdivision ball $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {
+          'language': lang,
+          'themeMode': dark ? 'dark' : 'light',
+          'instrument': 'drums',
+          'countInBars': 0,
+          'beatSubdivision': 'sixteenths',
+          'beatSubdivisionStyle': 'ball',
+        },
+      );
+      final items = await tester.runAsync(() async {
+        final items = <LiveItem>[];
+        for (final source in [
+          lang == 'de' ? _drumsDe : _drums,
+          _drumsNext,
+          demoSongSource,
+        ]) {
+          final id = await app.songs.createSong(source: source);
+          items.add(LiveItem.song((await app.songs.getSong(id))!));
+        }
+        return items;
+      });
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: LiveScreen(items: items!)),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      // 118 BPM: the 2 at 508 ms, its "and" 254 ms later; the ball a bit
+      // past it.
+      final out = app.clickOutput;
+      out.time = out.plays.last.at + const Duration(milliseconds: 860);
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(
+        (tester
+                    .widget<CustomPaint>(find.byKey(const Key('beat-ball')))
+                    .foregroundPainter!
+                as BeatBallPainter)
+            .litMarks,
+        2,
+      );
+      await shot(
+        tester,
+        '${lang}_11f_live_drums_subdivision_ball',
         settle: false,
       );
       await app.dispose(tester);

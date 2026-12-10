@@ -451,10 +451,10 @@ class BeatDots extends StatefulWidget {
 
   /// The room above the dots that the ball's arc takes, in units of the
   /// size.
-  static const ballArcUnits = 1.4;
+  static const ballArcUnits = 1.1;
 
   /// The smallest dot that still gets the ball; smaller ones show dots.
-  static const minBallSize = 48.0;
+  static const minBallSize = 56.0;
 
   /// Diameter of a dot; accented dots are larger.
   final double size;
@@ -710,7 +710,7 @@ class _BeatDotsState extends _BeatState<BeatDots> {
             diameters: diameters,
             top: arc,
             rowHeight: rowHeight,
-            ballRadius: size * 0.18,
+            ballRadius: size * 0.22,
             beat: p?.beat,
             phase: p?.phase ?? 0,
             steps: steps,
@@ -795,7 +795,7 @@ class BeatBallPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final n = centres.length;
-    final markRadius = ballRadius * 0.4;
+    final markRadius = ballRadius * 0.45;
     for (var from = 0; from < n; from++) {
       // The long jump back to the first beat only while it is flown.
       if (from == n - 1 && n > 1 && from != beat) continue;
