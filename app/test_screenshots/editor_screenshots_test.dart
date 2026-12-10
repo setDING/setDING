@@ -125,6 +125,39 @@ void main() {
     });
   }
 
+  // A chord setDING does not understand in the save warning (#1748).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('unknown chord $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      const source =
+          '{title: Amazing Grace}\n{key: Ab}\n\n'
+          'A[Ab]mazing [AB]grace, how [Db]sweet the [Ab]sound\n'
+          'That [Ab]saved a [Fm]wretch like [Eb]me';
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: SongEditorScreen(initialSource: source)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(lang == 'de' ? 'Speichern' : 'Save'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOne);
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.textContaining('[AB]'),
+        ),
+        findsOne,
+      );
+      await shot(tester, '${lang}_48c_editor_unknown_chord');
+      await app.dispose(tester);
+    });
+  }
+
   // The preview shown in another key than the source (#1402).
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('editor preview key $lang', (tester) async {

@@ -59,7 +59,7 @@ class AppDatabase extends _$AppDatabase {
   String outboxUser = '';
 
   /// The schema version of this build.
-  static const currentSchemaVersion = 57;
+  static const currentSchemaVersion = 58;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -588,6 +588,9 @@ class AppDatabase extends _$AppDatabase {
       // Personal PDFs that only their owner sees (ADR-0083, #1721).
       await _addColumn(m, attachments, attachments.ownerId);
     }
+    // Schema 58: a chord the app does not understand, such as [AB], is a
+    // ChordPro problem (#1748). No new column: afterUpgrade
+    // (refreshAllMetadata) counts the problems of every song again.
   }
 
   /// The names of the columns [table] has in the database.

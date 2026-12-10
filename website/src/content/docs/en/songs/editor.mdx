@@ -24,6 +24,7 @@ import songDetailsSequence from '../../../../../../docs/screenshots/song_details
 import songDetailsTags from '../../../../../../docs/screenshots/song_details_tags.png';
 import sequenceDialogSuggestion from '../../../../../../docs/screenshots/sequence_dialog_suggestion.png';
 import editorInvalidKey from '../../../../../../docs/screenshots/editor_invalid_key.png';
+import editorUnknownChord from '../../../../../../docs/screenshots/editor_unknown_chord.png';
 import editorPreviewKey from '../../../../../../docs/screenshots/editor_preview_key.png';
 import editorPhone from '../../../../../../docs/screenshots/editor_phone.png';
 
@@ -312,6 +313,14 @@ the song then has no key for transposing and the chord views. A song without
 `{key}` is fine; **Song details** suggests a key for it.
 
 <Image src={editorInvalidKey} alt="Check the ChordPro? with line 2: the key directive names no key" />
+
+So is a chord setDING does not understand, such as `[AB]` written instead of `[Ab]`:
+transposing and the chord views would show it unchanged. The editor underlines it
+with a wavy line, and the song carries the warning badge in the song list. Special
+chords such as `[N.C.]`, annotations such as `[*Riff]` and chords you name yourself
+with `{define}` are fine.
+
+<Image src={editorUnknownChord} alt="Check the ChordPro? with line 4: setDING does not understand the chord [AB]" />
 
 **Esc** closes the editor like the arrow at the top left. If you changed something,
 setDING first asks whether to discard the changes. With the search or a list of

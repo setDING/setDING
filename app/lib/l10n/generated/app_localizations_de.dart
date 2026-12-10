@@ -3359,6 +3359,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String problemUnknownChord(int line, String chord) {
+    return 'Zeile $line: Den Akkord $chord versteht setDING nicht; Transponieren und die Akkord-Ansichten zeigen ihn unverändert. Ist er falsch geschrieben?';
+  }
+
+  @override
   String chordProProblemsTooltip(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

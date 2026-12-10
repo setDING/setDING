@@ -4,6 +4,7 @@
 library;
 
 import 'chord.dart';
+import 'diagrams.dart';
 import 'directive.dart';
 import 'directive_names.dart';
 import 'grid.dart';
@@ -20,7 +21,8 @@ enum SourceTokenKind {
   /// `[*Riff]`.
   annotation,
 
-  /// `[Xyz]`: brackets with something that is not a chord.
+  /// `[Xyz]`, `[AB]`: brackets with something that is not a chord, or a
+  /// chord whose suffix is not understood (ADR-0022, #1748).
   unknownChord,
 
   /// Name of a section directive: `{start_of_chorus}`, `{soc}`, `{chorus}`.
@@ -114,17 +116,34 @@ SourceTokenKind directiveKind(String name) {
 }
 
 /// The kind of the chord written as [raw] between brackets.
-SourceTokenKind chordKind(String raw) {
+///
+/// A chord whose root is understood but whose suffix is not, such as
+/// `[AB]` (a typo for `[Ab]`), is an [SourceTokenKind.unknownChord]
+/// (#1748): transposing and the chord views would show it unchanged.
+/// Names in [defined] (from `{define}` and `{chord}`) are chords.
+SourceTokenKind chordKind(String raw, {Set<String> defined = const {}}) {
   final text = stripMarkup(raw).trim();
   if (text.startsWith('*')) return SourceTokenKind.annotation;
   final optional = RegExp(r'^\((.+)\)$').firstMatch(text);
   final chord = optional?.group(1) ?? text;
-  if (Chord.tryParse(chord) != null ||
-      _specialChords.contains(chord.toLowerCase())) {
+  if (_specialChords.contains(chord.toLowerCase()) || defined.contains(chord)) {
+    return SourceTokenKind.chord;
+  }
+  final parsed = Chord.tryParse(chord);
+  if (parsed != null && parsed.parsedSuffix != null) {
     return SourceTokenKind.chord;
   }
   return SourceTokenKind.unknownChord;
 }
+
+/// The chord names that `{define}` and `{chord}` in [source] define.
+Set<String> definedChordNames(String source) => {
+  for (final line in source.split('\n'))
+    if (line.trimLeft().startsWith('{'))
+      if (parseDirective(line.trim()) case final d?
+          when d.name == 'define' || d.name == 'chord')
+        if (ChordDefinition.tryParse(d.argument) case final c?) c.name,
+};
 
 /// Splits ChordPro [source] into tokens for syntax highlighting.
 ///
@@ -133,6 +152,7 @@ SourceTokenKind chordKind(String raw) {
 /// is an [SourceTokenKind.error] up to the end of the line).
 List<SourceToken> highlightChordPro(String source) {
   final out = _TokenWriter(source.length);
+  final defined = definedChordNames(source);
   String? delegate;
   String? section;
   var lineStart = 0;
@@ -221,7 +241,7 @@ List<SourceToken> highlightChordPro(String source) {
     } else if (section == 'grid') {
       _gridLine(out, lineStart, content);
     } else {
-      _lyricLine(out, lineStart, content);
+      _lyricLine(out, lineStart, content, defined);
     }
     lineStart = lineEnd + 1;
   }
@@ -318,7 +338,7 @@ void _gridLine(_TokenWriter out, int base, String line) {
 
 final _markupTag = RegExp(r'</?[a-zA-Z][^<>\n]*>');
 
-void _lyricLine(_TokenWriter out, int base, String line) {
+void _lyricLine(_TokenWriter out, int base, String line, Set<String> defined) {
   var i = 0;
   while (i < line.length) {
     final c = line[i];
@@ -332,7 +352,11 @@ void _lyricLine(_TokenWriter out, int base, String line) {
         out.add(base + i, base + line.length, SourceTokenKind.error);
         return;
       }
-      out.add(base + i, base + end + 1, chordKind(line.substring(i + 1, end)));
+      out.add(
+        base + i,
+        base + end + 1,
+        chordKind(line.substring(i + 1, end), defined: defined),
+      );
       i = end + 1;
       continue;
     }

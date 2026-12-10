@@ -28,6 +28,13 @@ enum ChordProProblemKind {
   /// transposing, the chord views and the capo labels. The range is the
   /// directive. A song without `{key}` is valid (the key is optional).
   invalidKey,
+
+  /// A chord the app does not understand, such as `[AB]` in a song in Ab
+  /// or `[Xyz]` (#1748): transposing, the chord views and the diagrams
+  /// show it unchanged. The range is the chord with its brackets. Special
+  /// chords (`[N.C.]`), annotations (`[*Riff]`) and names from `{define}`
+  /// are no problem.
+  unknownChord,
 }
 
 /// A problem that changes how the source is parsed.
@@ -88,6 +95,13 @@ List<ChordProProblem> validateChordPro(
       if (t.kind == SourceTokenKind.error)
         ChordProProblem(
           kindOf(t),
+          start: t.start,
+          end: t.end,
+          line: lineOf(t.start),
+        )
+      else if (t.kind == SourceTokenKind.unknownChord)
+        ChordProProblem(
+          ChordProProblemKind.unknownChord,
           start: t.start,
           end: t.end,
           line: lineOf(t.start),

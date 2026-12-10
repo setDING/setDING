@@ -258,6 +258,10 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
         p.line,
       ),
       ChordProProblemKind.invalidKey => l10n.problemInvalidKey(p.line),
+      ChordProProblemKind.unknownChord => l10n.problemUnknownChord(
+        p.line,
+        _controller.text.substring(p.start, p.end),
+      ),
     };
     final fixable = problems.any(canFixChordProProblem);
     final action = await showDialog<_ProblemAction>(
