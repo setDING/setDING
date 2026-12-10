@@ -946,6 +946,7 @@
   "problemUnclosedEnvironment": "Riga {line}: il blocco non viene mai chiuso e contiene tutto il resto del brano.",
   "problemTextAfterDirective": "Riga {line}: testo dopo una direttiva; l'intera riga viene mostrata come testo.",
   "problemInvalidKey": "Riga {line}: la direttiva key non indica nessuna tonalità; il brano non ha una tonalità per la trasposizione e le viste degli accordi.",
+  "problemUnknownChord": "Riga {line}: setDING non capisce l'accordo {chord}; la trasposizione e le viste degli accordi lo mostrano invariato. È scritto male?",
   "chordProProblemsTooltip": "{count, plural, =1{1 punto nel ChordPro probabilmente non verrà mostrato come previsto} other{{count} punti nel ChordPro probabilmente non verranno mostrati come previsto}}",
   "chordProProblemsShow": "{count, plural, =1{Mostra il problema ChordPro} other{Mostra i {count} problemi ChordPro}}",
   "setChordProProblemsTooltip": "{count, plural, =1{1 brano con problemi ChordPro} other{{count} brani con problemi ChordPro}}",

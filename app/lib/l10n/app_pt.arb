@@ -946,6 +946,7 @@
   "problemUnclosedEnvironment": "Linha {line}: o bloco nunca é terminado e contém todo o resto da música.",
   "problemTextAfterDirective": "Linha {line}: texto depois de uma diretiva; a linha inteira é mostrada como letra.",
   "problemInvalidKey": "Linha {line}: a diretiva key não indica nenhum tom; a música não tem tom para transpor nem para as vistas de acordes.",
+  "problemUnknownChord": "Linha {line}: o setDING não entende o acorde {chord}; a transposição e as vistas de acordes mostram-no sem alterações. Está mal escrito?",
   "chordProProblemsTooltip": "{count, plural, =1{1 parte do ChordPro provavelmente não será mostrada como pretendido} other{{count} partes do ChordPro provavelmente não serão mostradas como pretendido}}",
   "chordProProblemsShow": "{count, plural, =1{Mostrar o problema de ChordPro} other{Mostrar os {count} problemas de ChordPro}}",
   "setChordProProblemsTooltip": "{count, plural, =1{1 música com problemas de ChordPro} other{{count} músicas com problemas de ChordPro}}",

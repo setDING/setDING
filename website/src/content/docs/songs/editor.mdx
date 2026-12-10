@@ -24,6 +24,7 @@ import songDetailsSequence from '../../../../../docs/screenshots/song_details_se
 import songDetailsTags from '../../../../../docs/screenshots/song_details_tags_de.png';
 import sequenceDialogSuggestion from '../../../../../docs/screenshots/sequence_dialog_suggestion_de.png';
 import editorInvalidKey from '../../../../../docs/screenshots/editor_invalid_key_de.png';
+import editorUnknownChord from '../../../../../docs/screenshots/editor_unknown_chord_de.png';
 import editorPreviewKey from '../../../../../docs/screenshots/editor_preview_key_de.png';
 import editorPhone from '../../../../../docs/screenshots/editor_phone_de.png';
 
@@ -329,6 +330,14 @@ Akkord-Ansichten. Ein Song ganz ohne `{key}` ist in Ordnung; die **Songdetails**
 schlagen ihm eine Tonart vor.
 
 <Image src={editorInvalidKey} alt="ChordPro prüfen? mit Zeile 2: Die Direktive key nennt keine Tonart" />
+
+Ebenso ein Akkord, den setDING nicht versteht, etwa `[AB]` statt `[Ab]`: Transponieren
+und die Akkord-Ansichten würden ihn unverändert zeigen. Der Editor unterstreicht ihn
+mit einer Wellenlinie, und in der Songliste trägt der Song das Warnzeichen.
+Sonderakkorde wie `[N.C.]`, Anmerkungen wie `[*Riff]` und Akkorde, die du mit
+`{define}` selbst benennst, sind in Ordnung.
+
+<Image src={editorUnknownChord} alt="ChordPro prüfen? mit Zeile 4: Den Akkord [AB] versteht setDING nicht" />
 
 **Esc** schliesst den Editor wie der Pfeil oben links. Hast du etwas geändert, fragt
 setDING zuerst, ob die Änderungen verworfen werden sollen. Ist die Suche oder eine

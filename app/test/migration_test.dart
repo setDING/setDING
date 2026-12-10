@@ -135,9 +135,16 @@ void downgradeToSchema46(Database raw) {
   raw.execute('DROP TABLE overlays_new');
 }
 
+/// Turns a current database back into schema 57: the same tables, but
+/// the problem counts of before #1748 (unknown chords not counted).
+void downgradeToSchema57(Database raw) {
+  raw.execute('UPDATE songs SET chordpro_problems = 0');
+}
+
 /// Turns a current database back into schema 56: attachments without an
 /// owner, before personal PDFs (ADR-0083, #1721).
 void downgradeToSchema56(Database raw) {
+  downgradeToSchema57(raw);
   raw.execute('ALTER TABLE attachments DROP COLUMN owner_id');
 }
 
@@ -1660,6 +1667,28 @@ void main() {
     final raw = sqlite3.open(file.path);
     downgradeToSchema34(raw);
     raw.execute('PRAGMA user_version = 34');
+    raw.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    final repo = SongRepository(upgraded, storage);
+    upgraded.afterUpgrade = (db) => repo.refreshAllMetadata();
+    expect((await repo.watchSongList().first).single.problems, 1);
+    await upgraded.close();
+  });
+
+  test('upgrades a schema 57 database: an unknown chord such as [AB] is '
+      'counted as a problem (#1748)', () async {
+    final current = AppDatabase(NativeDatabase(file));
+    final storage = FileAttachmentStorage(dir);
+    await SongRepository(
+      current,
+      storage,
+    ).createSong(source: '{title: Old}\n{key: Ab}\n[Ab]La [AB]li');
+    await current.close();
+
+    final raw = sqlite3.open(file.path);
+    downgradeToSchema57(raw);
+    raw.execute('PRAGMA user_version = 57');
     raw.close();
 
     final upgraded = AppDatabase(NativeDatabase(file));

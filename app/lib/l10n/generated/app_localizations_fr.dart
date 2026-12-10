@@ -3371,6 +3371,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String problemUnknownChord(int line, String chord) {
+    return 'Ligne $line : setDING ne comprend pas l\'accord $chord ; la transposition et les vues d\'accords l\'affichent tel quel. Est-il mal écrit ?';
+  }
+
+  @override
   String chordProProblemsTooltip(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

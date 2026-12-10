@@ -1494,6 +1494,17 @@
       }
     }
   },
+  "problemUnknownChord": "Line {line}: setDING does not understand the chord {chord}; transposing and the chord views show it unchanged. Is it misspelled?",
+  "@problemUnknownChord": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "chord": {
+        "type": "String"
+      }
+    }
+  },
   "chordProProblemsTooltip": "{count, plural, =1{1 place in the ChordPro will probably not be shown as intended} other{{count} places in the ChordPro will probably not be shown as intended}}",
   "@chordProProblemsTooltip": {
     "placeholders": {

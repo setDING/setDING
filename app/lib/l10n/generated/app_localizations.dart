@@ -5614,6 +5614,12 @@ abstract class AppLocalizations {
   /// **'Zeile {line}: Die Direktive key nennt keine Tonart; der Song hat keine Tonart zum Transponieren und für die Akkord-Ansichten.'**
   String problemInvalidKey(int line);
 
+  /// No description provided for @problemUnknownChord.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeile {line}: Den Akkord {chord} versteht setDING nicht; Transponieren und die Akkord-Ansichten zeigen ihn unverändert. Ist er falsch geschrieben?'**
+  String problemUnknownChord(int line, String chord);
+
   /// No description provided for @chordProProblemsTooltip.
   ///
   /// In de, this message translates to:

@@ -1736,6 +1736,17 @@
       }
     }
   },
+  "problemUnknownChord": "Zeile {line}: Den Akkord {chord} versteht setDING nicht; Transponieren und die Akkord-Ansichten zeigen ihn unverändert. Ist er falsch geschrieben?",
+  "@problemUnknownChord": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "chord": {
+        "type": "String"
+      }
+    }
+  },
   "chordProProblemsTooltip": "{count, plural, =1{1 Stelle im ChordPro wird wahrscheinlich nicht wie gewünscht angezeigt} other{{count} Stellen im ChordPro werden wahrscheinlich nicht wie gewünscht angezeigt}}",
   "@chordProProblemsTooltip": {
     "placeholders": {

@@ -33,6 +33,11 @@ void main() {
       ('[Hm]', K.chord),
       ('[x]', K.chord),
     ]);
+    // A known root with a suffix that is not understood (#1748).
+    expect(marked('[AB]la [Ab]li'), [
+      ('[AB]', K.unknownChord),
+      ('[Ab]', K.chord),
+    ]);
     expect(marked('[<b>Am</b>] [*<i>Rit.</i>]'), [
       ('[<b>Am</b>]', K.chord),
       ('[*<i>Rit.</i>]', K.annotation),

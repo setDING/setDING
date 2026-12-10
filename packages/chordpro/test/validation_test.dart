@@ -19,6 +19,42 @@ void main() {
     expect(problems(''), isEmpty);
   });
 
+  test('a chord the app does not understand (#1748)', () {
+    // The song of the report: in Ab, [AB] instead of [Ab]. The parser
+    // read it as A with the suffix "B", so the song showed no problem.
+    expect(problems('{title: T}\n{key: Ab}\n[Ab]la [AB]li\n[Xyz]lo'), [
+      (P.unknownChord, 3, '[AB]'),
+      (P.unknownChord, 4, '[Xyz]'),
+    ]);
+    // Chords with suffixes, special chords, annotations, markup and
+    // optional chords are no problem.
+    expect(
+      problems(
+        '[Ab]a [Bbmaj7]b [C#m7b5]c [G7(b9)]d [Dsus4]e [Cadd9]f [F/A]g '
+        '[Hm]h [E°]i [N.C.]j [x]k [%]l [*Riff]m [<b>Am</b>]n [(D/F#)]o',
+      ),
+      isEmpty,
+    );
+    // Names from {define} and {chord} are chords, also before their
+    // definition and with a selector.
+    expect(
+      problems(
+        '[Am-alt]la [Gx]li\n{define: Am-alt base-fret 1 frets x 0 2 2 1 0}\n'
+        '{chord-guitar: Gx}',
+      ),
+      isEmpty,
+    );
+    // Not chords: escaped brackets, delegated environments.
+    expect(
+      problems(
+        r'\[AB\] la'
+        '\n{start_of_ly}\nc4 [ fis]\n{end_of_ly}',
+      ),
+      isEmpty,
+    );
+    expect(canFixChordProProblem(validateChordPro('[AB]').single), isFalse);
+  });
+
   test('an empty or invalid {key} (#933)', () {
     expect(problems('{title: T}\n{key}\n[G]la\n  {key: }  \n{key: Xyz}'), [
       (P.invalidKey, 2, '{key}'),

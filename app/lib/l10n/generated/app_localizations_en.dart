@@ -3335,6 +3335,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String problemUnknownChord(int line, String chord) {
+    return 'Line $line: setDING does not understand the chord $chord; transposing and the chord views show it unchanged. Is it misspelled?';
+  }
+
+  @override
   String chordProProblemsTooltip(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

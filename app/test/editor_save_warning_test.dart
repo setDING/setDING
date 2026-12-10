@@ -142,6 +142,30 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('an unknown chord such as [AB] asks before saving (#1748)', (
+    tester,
+  ) async {
+    const source = '{title: T}\n{key: Ab}\n[Ab]la [AB]li [Db]lo';
+    final (app, id, controller) = await pumpEditor(tester, source);
+
+    await tester.tap(find.byTooltip('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Check the ChordPro?'), findsOneWidget);
+    expect(
+      find.text(
+        '• Line 3: setDING does not understand the chord [AB]; transposing '
+        'and the chord views show it unchanged. Is it misspelled?',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Fix automatically'), findsNothing);
+
+    await tester.tap(find.text('Keep editing'));
+    await tester.pumpAndSettle();
+    expect(controller.selection.textInside(controller.text), '[AB]');
+    await app.dispose(tester);
+  });
+
   testWidgets('a valid song is saved without asking', (tester) async {
     const source = '{title: T}\n[G]la [Am]li\n';
     final (app, id, _) = await pumpEditor(tester, source);
