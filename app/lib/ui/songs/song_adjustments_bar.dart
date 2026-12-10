@@ -11,6 +11,7 @@ import '../widgets/capo_picker.dart';
 import '../widgets/key_picker.dart';
 import '../widgets/chord_view_picker.dart';
 import '../widgets/click_pickers.dart';
+import '../widgets/note_space_picker.dart';
 import '../widgets/verse_chords_picker.dart';
 
 /// Transposition, capo, font size, chord view and notes (layer 3, ADR-0006).
@@ -33,6 +34,7 @@ class SongAdjustmentsBar extends StatelessWidget {
     this.playClick = false,
     this.subdivisionSetting = Subdivision.off,
     this.accentSetting = true,
+    this.noteSpaceSetting = NoteSpace.none,
     required this.onChanged,
   });
 
@@ -56,6 +58,10 @@ class SongAdjustmentsBar extends StatelessWidget {
   /// of the person, and whether the song has any to show (#1501).
   final DiagramsPosition diagramsWritten;
   final bool diagramsOffered;
+
+  /// The personal setting a song without an own space for notes in live
+  /// mode follows (ADR-0082).
+  final NoteSpace noteSpaceSetting;
   final bool hasKey;
 
   /// The parsed song, for the choices of how verses show their chords.
@@ -178,6 +184,13 @@ class SongAdjustmentsBar extends StatelessWidget {
             onChanged: (accent) =>
                 onChanged((o) => o.copyWith(clickAccent: Value(accent))),
           ),
+        // Space for notes below the sequence in live mode (ADR-0082).
+        NoteSpacePicker(
+          space: overlay.noteSpace,
+          setting: noteSpaceSetting,
+          onChanged: (space) =>
+              onChanged((o) => o.copyWith(noteSpace: Value(space))),
+        ),
         ActionChip(
           avatar: const Icon(Icons.sticky_note_2_outlined, size: 18),
           label: Text(l10n.notes),
@@ -213,6 +226,7 @@ class SongAdjustmentsBar extends StatelessWidget {
                 clickGrouping: const Value(null),
                 clickSubdivision: const Value(null),
                 clickAccent: const Value(null),
+                noteSpace: const Value(null),
               ),
             ),
           ),
@@ -284,5 +298,6 @@ extension SongOverlayAdjustments on SongOverlay {
       diagrams != null ||
       clickGrouping != null ||
       clickSubdivision != null ||
-      clickAccent != null;
+      clickAccent != null ||
+      noteSpace != null;
 }

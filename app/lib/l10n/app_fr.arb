@@ -2022,5 +2022,11 @@
   "introductionShow": "Afficher l'introduction",
   "introductionShowHint": "Les pages d'accueil et les astuces pour le mode live et l'éditeur",
   "introductionLiveHint": "Tourner les pages : touche le tiers droit ou gauche, balaie ou utilise une pédale. Le milieu affiche les commandes ; la flèche en haut à gauche (ou Échap) quitte le mode live.",
-  "introductionEditorHint": "Les accords vont entre crochets directement dans les paroles, p. ex. [G]Amazing. Les menus d'insertion aident pour les parties et les détails, l'aperçu montre le chant."
+  "introductionEditorHint": "Les accords vont entre crochets directement dans les paroles, p. ex. [G]Amazing. Les menus d'insertion aident pour les parties et les détails, l'aperçu montre le chant.",
+  "noteSpace": "Espace pour les notes",
+  "noteSpaceNone": "Aucun",
+  "noteSpaceSmall": "Petit",
+  "noteSpaceLarge": "Grand",
+  "noteSpaceAsInSettings": "Comme dans les réglages ({value})",
+  "settingsNoteSpaceHint": "Espace libre sous l'ordre du morceau pour les notes à main levée en mode live, pour les morceaux sans choix propre. Le texte devient plus petit si nécessaire."
 }

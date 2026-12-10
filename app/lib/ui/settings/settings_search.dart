@@ -75,6 +75,7 @@ List<SettingsSearchEntry> settingsSearchEntries(AppLocalizations l10n) {
     e(live, l10n.chorusesStacked),
     e(live, l10n.settingsFontSize),
     e(live, l10n.settingsAutoFit),
+    e(live, l10n.noteSpace),
     e(live, l10n.settingsColumns),
     e(live, l10n.settingsLiveAppearance),
     e(live, l10n.settingsLiveClock),

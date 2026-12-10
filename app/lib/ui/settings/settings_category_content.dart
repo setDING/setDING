@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../l10n/generated/app_localizations.dart';
-import '../../data/database.dart' show VerseChords;
+import '../../data/database.dart' show NoteSpace, VerseChords;
 import '../../settings/settings.dart';
 import '../../projection/projection_controller.dart'
     show projectionSupportedProvider;
@@ -26,6 +26,7 @@ import '../render/chord_diagram.dart'
 import '../widgets/chord_view_picker.dart' show chordViewLabel;
 import '../widgets/verse_chords_picker.dart' show verseChordsLabel;
 import '../widgets/click_pickers.dart' show subdivisionLabel;
+import '../widgets/note_space_picker.dart' show noteSpaceIcon, noteSpaceLabel;
 import '../widgets/docs_link.dart';
 import '../routes.dart';
 import 'settings_category.dart';
@@ -409,6 +410,21 @@ class SettingsCategoryContent extends ConsumerWidget {
                 value: s.autoFit,
                 onChanged: (v) =>
                     notifier.update((s) => s.copyWith(autoFit: v)),
+              ),
+              // Space for notes below the sequence of songs without an own
+              // choice (ADR-0082); synced with the account.
+              SettingsChoice(
+                tileKey: const Key('settings-note-space'),
+                icon: noteSpaceIcon,
+                title: l10n.noteSpace,
+                hint: l10n.settingsNoteSpaceHint,
+                value: s.noteSpace,
+                options: {
+                  for (final space in NoteSpace.values)
+                    space: noteSpaceLabel(l10n, space),
+                },
+                onChanged: (v) =>
+                    notifier.update((s) => s.copyWith(noteSpace: v)),
               ),
               SettingsChoice(
                 icon: Icons.view_column_outlined,

@@ -4279,5 +4279,11 @@
   "introductionShow": "Show introduction",
   "introductionShowHint": "The welcome pages and the hints for live mode and the editor",
   "introductionLiveHint": "Turn pages: tap the right or left third, swipe or use a foot pedal. The middle shows the controls; the arrow at the top left (or Esc) leaves live mode.",
-  "introductionEditorHint": "Chords go in square brackets right in the lyrics, e.g. [G]Amazing. The insert menus help with sections and details, the preview shows the song."
+  "introductionEditorHint": "Chords go in square brackets right in the lyrics, e.g. [G]Amazing. The insert menus help with sections and details, the preview shows the song.",
+  "noteSpace": "Space for notes",
+  "noteSpaceNone": "None",
+  "noteSpaceSmall": "Small",
+  "noteSpaceLarge": "Large",
+  "noteSpaceAsInSettings": "As in the settings ({value})",
+  "settingsNoteSpaceHint": "Free space below the sequence for freehand notes in live mode, for songs without their own choice. The text gets smaller for it if needed."
 }

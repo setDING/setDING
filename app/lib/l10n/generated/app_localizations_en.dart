@@ -7825,4 +7825,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get introductionEditorHint =>
       'Chords go in square brackets right in the lyrics, e.g. [G]Amazing. The insert menus help with sections and details, the preview shows the song.';
+
+  @override
+  String get noteSpace => 'Space for notes';
+
+  @override
+  String get noteSpaceNone => 'None';
+
+  @override
+  String get noteSpaceSmall => 'Small';
+
+  @override
+  String get noteSpaceLarge => 'Large';
+
+  @override
+  String noteSpaceAsInSettings(String value) {
+    return 'As in the settings ($value)';
+  }
+
+  @override
+  String get settingsNoteSpaceHint =>
+      'Free space below the sequence for freehand notes in live mode, for songs without their own choice. The text gets smaller for it if needed.';
 }

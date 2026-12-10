@@ -7856,4 +7856,25 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get introductionEditorHint =>
       'Os acordes vão entre parênteses retos diretamente na letra, p. ex. [G]Amazing. Os menus de inserção ajudam com secções e dados, a pré-visualização mostra a música.';
+
+  @override
+  String get noteSpace => 'Espaço para notas';
+
+  @override
+  String get noteSpaceNone => 'Nenhum';
+
+  @override
+  String get noteSpaceSmall => 'Pequeno';
+
+  @override
+  String get noteSpaceLarge => 'Grande';
+
+  @override
+  String noteSpaceAsInSettings(String value) {
+    return 'Como nas definições ($value)';
+  }
+
+  @override
+  String get settingsNoteSpaceHint =>
+      'Espaço livre abaixo da sequência da música para notas à mão livre no modo ao vivo, para músicas sem escolha própria. O texto fica mais pequeno se necessário.';
 }
