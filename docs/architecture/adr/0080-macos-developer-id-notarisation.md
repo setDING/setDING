@@ -30,8 +30,10 @@ Constraints:
 
 ## Decision
 
-1. **Distribution stays outside the Mac App Store**, as the zip of the GitHub
-   Release. The App Sandbox stays off; nothing changes in what the app may do.
+1. **Distribution stays outside the Mac App Store**, as files of the GitHub
+   Release: a disk image to install from (`setding-X.Y.Z-macos.dmg`, decision
+   log 2026-12-10) and the zip the self update downloads. The App Sandbox
+   stays off; nothing changes in what the app may do.
 2. **The `macos` job of `release.yml` signs the app with a *Developer ID
    Application* certificate** of the owner's team and a secure timestamp, for
    the app, its frameworks and the libraries of the build hooks alike, and
@@ -43,7 +45,8 @@ Constraints:
    App Store Connect API key already used for iOS) and **staples the ticket**
    to the bundle (`xcrun stapler staple`). Only then are the final zip, its
    SBOM and `SHA256SUMS` made, so the published zip contains the stapled app
-   and a first start works offline.
+   and a first start works offline. The disk image is made from the stapled
+   app, signed with the same certificate, notarised and stapled itself.
 4. **The job fails unless the result is accepted**: `codesign --verify --deep
    --strict`, the team ID in the signature, `spctl --assess --type execute`
    and `stapler validate`, next to the existing check of the architectures.
@@ -81,11 +84,12 @@ Constraints:
 | Mac App Store | Installation and updates by the store, found next to the iOS app | App Sandbox with security-scoped bookmarks for the backup folder, entitlements for client and server sockets, no self update, App Review for every release, a second distribution channel to keep; rejected in ADR-0072 for these reasons |
 | iOS app on Apple silicon Macs (*Designed for iPad*) | No work: a setting of the iOS app in App Store Connect | Apple silicon only; an iPad app in a window (no desktop behaviour: backup folder, menus, window size); can exist next to the chosen option |
 | Cloud-managed Developer ID certificate (automatic signing with the API key, as on iOS) | No certificate and no private key stored anywhere, renewed by Apple | Not possible: `exportArchive` fails with "Cloud signing permission error" for the API key (role *Admin*); the access can only be given to people, not to keys |
-| A `.dmg` or `.pkg` instead of the zip | Familiar *drag to Applications* window | The self update and `SHA256SUMS` are built on the zip; a second asset to sign, notarise and document |
+| A `.dmg` or `.pkg` instead of the zip | Familiar *drag to Applications* window | The self update is built on the zip, and every installed copy looks for it; chosen in addition to the zip instead (decision log, 2026-12-10) |
 
 ## Consequences
 
-- Installation on macOS becomes: unpack, move to *Applications*, open. The
+- Installation on macOS becomes: open the disk image, drag setDING to
+  *Applications*, open (first unpack and move, until 2026-12-10). The
   handbook's installation page (de and en) loses the *Open Anyway* steps for
   new releases and keeps a short note for older ones.
 - Releases depend on Apple's notary service: when it is down or rejects the
@@ -133,6 +137,17 @@ Constraints:
   ID certificate of this team" (`codesign --verify -R`); an ad-hoc signed app
   checks the integrity only. Tested with the real tools on the signed app in
   the `macos` job of `release.yml`.
+
+- 2026-12-10: **A disk image next to the zip** (#1705, owner decision): the
+  release gets `setding-X.Y.Z-macos.dmg` with `setDING.app` and a link to
+  `/Applications`, the familiar *drag to Applications* window, and the
+  handbook and the download table of the release text point to it. The zip
+  stays a release asset under its name, because the self update downloads it
+  and every installed copy looks for it; replacing it would strand them. The
+  image is made from the stapled app, signed with the Developer ID
+  certificate (`codesign --timestamp`), notarised and stapled, and gets an
+  SBOM of its own (ADR-0037). `tool/release/macos-notarise.sh` submits both
+  files. The test builds of `ios.yml` get an unsigned disk image too.
 
 ## Open points
 

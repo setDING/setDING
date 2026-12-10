@@ -7,7 +7,7 @@
 # - iOS: a release build without signing (the compile check of the device
 #   build) and a simulator build, an artifact to install with
 #   `xcrun simctl install booted Runner.app`;
-# - macOS: the release app, signed ad hoc, as a zip artifact.
+# - macOS: the release app, signed ad hoc, as a zip and a disk image.
 # It runs by hand (`gh workflow run ios.yml`, any branch) and every night on
 # main. macOS runners are free for public repositories. The jobs run on the
 # image `xcode-27` (macOS 27, Xcode 27) instead of `macos-latest`: App Store
@@ -143,10 +143,28 @@ jobs:
             app/build/macos/Build/Products/Release/setDING.app \
             "${{ needs.version.outputs.name }}-macos.zip"
 
+      # The disk image as in a release (#1705), not signed: the app and a
+      # link to /Applications.
+      - name: Disk image
+        run: |
+          stage="$RUNNER_TEMP/dmg"
+          mkdir "$stage"
+          ditto app/build/macos/Build/Products/Release/setDING.app "$stage/setDING.app"
+          ln -s /Applications "$stage/Applications"
+          for attempt in 1 2 3; do
+            hdiutil create -volname setDING -srcfolder "$stage" -fs HFS+ \
+              -format UDZO -ov "${{ needs.version.outputs.name }}-macos.dmg" && break
+            [ "$attempt" -lt 3 ] || exit 1
+            sleep 10
+          done
+          hdiutil verify "${{ needs.version.outputs.name }}-macos.dmg"
+
       - name: Upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: macos
-          path: ${{ needs.version.outputs.name }}-macos.zip
+          path: |
+            ${{ needs.version.outputs.name }}-macos.zip
+            ${{ needs.version.outputs.name }}-macos.dmg
           if-no-files-found: error
           retention-days: 14

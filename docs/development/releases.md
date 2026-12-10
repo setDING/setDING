@@ -66,7 +66,8 @@ same time never read a half-written worker. The builds also never write the comm
    | `setding-X.Y.Z-linux-x64.AppImage` | The same bundle as an AppImage, which updates itself (ADR-0038) |
    | `setding-X.Y.Z-windows-x64-setup.exe` | Windows installer, from which the installed app updates itself (ADR-0035) |
    | `setding-X.Y.Z-windows-x64.zip` | Windows build with the Visual C++ runtime |
-   | `setding-X.Y.Z-macos.zip` | macOS app (`setDING.app`, universal, signed with Developer ID and notarised; ADR-0072, ADR-0080) |
+   | `setding-X.Y.Z-macos.dmg` | macOS disk image to install from: `setDING.app` and a link to *Applications*, the image signed, notarised and stapled itself (#1705, ADR-0080) |
+   | `setding-X.Y.Z-macos.zip` | macOS app (`setDING.app`, universal, signed with Developer ID and notarised; ADR-0072, ADR-0080), which the installed app's self update downloads |
    | `setding-server-X.Y.Z-linux-amd64.tar.gz`, `…-arm64.tar.gz` | Server bundles ([Server bundle](#server-bundle), ADR-0063) |
    | `setding-X.Y.Z-sbom.zip` | The CycloneDX SBOM of each file above (`<file>.cdx.json`; [SBOM](#sbom), ADR-0037) |
    | `SHA256SUMS` | Checksums of the files above |
@@ -484,7 +485,11 @@ installation that updates replace.
 ## macOS
 
 The release contains `setding-X.Y.Z-macos.zip` with `setDING.app`, a universal
-build (arm64 and x86_64) of the `macos` job on the image `xcode-27` (ADR-0072).
+build (arm64 and x86_64) of the `macos` job on the image `xcode-27` (ADR-0072),
+and the disk image `setding-X.Y.Z-macos.dmg` with the same app and a link to
+`/Applications`, which people install from (#1705). The installation page and
+the download table of the release text name the disk image; the zip is for
+the self update (below) and must keep its name.
 
 **Signing and notarisation (ADR-0080, #1654).** The job archives the app
 signed ad hoc with the hardened runtime (`ENABLE_HARDENED_RUNTIME=YES` on the
@@ -503,6 +508,16 @@ Gatekeeper (`spctl --assess`). Only then are the published zip, its SBOM and
 offline. Releases up to 0.27.1 were signed ad hoc: there Gatekeeper refuses
 the first start until the user clicks *Open Anyway* in *System Settings →
 Privacy & Security*.
+
+**The disk image (#1705).** From the stapled app the job makes the disk image
+(`hdiutil create`, HFS+, compressed): `setDING.app` and a link to
+`/Applications`, so Finder shows the familiar window to drag the app into.
+It signs the image with the same certificate (`codesign --timestamp`), sends it
+to the notary service as well, staples the ticket to it and asks Gatekeeper
+(`spctl --assess --type open`). It then mounts the image and checks the link,
+the app's signature and its ticket. `tool/release/macos-notarise.sh` submits
+both the zip and the image. Without the certificate the image is not signed.
+The image has an SBOM of its own, made from the zip's contents (`--contents`).
 
 The job waits 30 minutes for the notary service. Apple looks longer at the
 first submissions of a team (hours, seen in the test runs of #1654); the job

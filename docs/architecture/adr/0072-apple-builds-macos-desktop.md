@@ -44,7 +44,8 @@ runners cost nothing.
     simulator) as the artifact `…-ios-simulator.zip`, installed with
     `xcrun simctl install booted Runner.app`;
   - **macOS release build** as the artifact `…-macos.zip`, after checking the
-    signature (`codesign --verify`) and the architectures.
+    signature (`codesign --verify`) and the architectures, with a disk image
+    `…-macos.dmg` of it (since 2026-12-10, ADR-0080).
   - Artifacts are named like the release workflow's test builds
     (`setding-<version>-build<run>-…`) and kept 14 days.
 
@@ -69,7 +70,8 @@ runners cost nothing.
 - The app's platform branches must think of macOS: `defaultTargetPlatform ==
   TargetPlatform.macOS` and `Platform.isMacOS` take the desktop path.
 - Every release ships the macOS app (`setding-<version>-macos.zip`, with its
-  SBOM and in `SHA256SUMS`), built by `release.yml` like the test build of
+  SBOM and in `SHA256SUMS`; since 2026-12-10 also as the disk image
+  `setding-<version>-macos.dmg` to install from, ADR-0080), built by `release.yml` like the test build of
   `ios.yml`; the handbook's installation page explains Gatekeeper's *Open
   Anyway*. The app updates itself (below) when it may write to its bundle;
   otherwise the update hint links to the release page.
@@ -113,6 +115,9 @@ runners cost nothing.
 - 2026-12-09: A release signed with Developer ID takes self updates only from
   the same team (ADR-0080, #1655); an ad-hoc signed app checks the integrity
   of the signature as before.
+- 2026-12-10: Releases and the test builds of `ios.yml` also ship the app as
+  a disk image (`…-macos.dmg`, the app and a link to `/Applications`; #1705,
+  ADR-0080). The self update keeps downloading the zip.
 
 ## Open points
 

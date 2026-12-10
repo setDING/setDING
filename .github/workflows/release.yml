@@ -413,7 +413,9 @@ jobs:
   # API key may not use a cloud-managed Developer ID certificate), and
   # notarised with the API key. Without the certificate (a fork) it is signed
   # ad hoc as before, and Gatekeeper asks once. The zip holds setDING.app;
-  # ditto keeps the frameworks' symbolic links.
+  # ditto keeps the frameworks' symbolic links. The in-app update downloads
+  # the zip (#1349). People install from the disk image (#1705): setDING.app
+  # next to a link to /Applications, signed, notarised and stapled itself.
   macos:
     if: ${{ !inputs.ios_only }}
     needs: version
@@ -485,6 +487,10 @@ jobs:
             echo "::error::The certificate in MACOS_DEVELOPER_ID_P12_BASE64 is not a valid Developer ID Application certificate with its key"
             exit 1
           fi
+          # The disk image is signed with codesign directly (#1705).
+          identity="$(security find-identity -v -p codesigning "$keychain" \
+            | sed -n 's/^ *[0-9]*) \([0-9A-F]\{40\}\) "Developer ID Application: .*/\1/p' | head -n 1)"
+          echo "MAC_SIGN_IDENTITY=$identity" >> "$GITHUB_ENV"
           echo "mode=developer-id" >> "$GITHUB_OUTPUT"
 
       # What became of the earlier submissions to the notary service: the
@@ -577,27 +583,7 @@ jobs:
         if: steps.signing.outputs.mode == 'developer-id'
         run: |
           ditto -c -k --sequesterRsrc --keepParent "$MAC_APP" "$RUNNER_TEMP/notarise.zip"
-          xcrun notarytool submit "$RUNNER_TEMP/notarise.zip" \
-            --key "$ASC_KEY_PATH" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID" \
-            --wait --timeout 30m --output-format json > "$RUNNER_TEMP/notary.json" 2>&1 || true
-          cat "$RUNNER_TEMP/notary.json"
-          status="$(sed -n 's/.*"status":"\([^"]*\)".*/\1/p' "$RUNNER_TEMP/notary.json" | tail -1)"
-          id="$(sed -n 's/.*"id":"\([^"]*\)".*/\1/p' "$RUNNER_TEMP/notary.json" | tail -1)"
-          echo "Notarisation: ${status:-no answer} (submission ${id:-unknown})"
-          if [ -z "$status" ] && grep -q 'Timeout' "$RUNNER_TEMP/notary.json"; then
-            # Apple looks longer at the first submissions of a team (hours);
-            # the submission goes on and later ones take minutes.
-            echo "::error::Apple's notary service has not finished submission $id within 30 minutes; run the workflow again later (docs/development/releases.md#macos)"
-            exit 1
-          fi
-          if [ "$status" != Accepted ]; then
-            if [ -n "$id" ]; then
-              xcrun notarytool log "$id" \
-                --key "$ASC_KEY_PATH" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID" || true
-            fi
-            echo "::error::Apple's notary service did not accept the macOS app"
-            exit 1
-          fi
+          tool/release/macos-notarise.sh "$RUNNER_TEMP/notarise.zip" 'the macOS app'
           xcrun stapler staple "$MAC_APP"
           xcrun stapler validate "$MAC_APP"
           spctl --assess --type execute --verbose=2 "$MAC_APP"
@@ -610,6 +596,55 @@ jobs:
         if: steps.signing.outputs.mode == 'developer-id'
         working-directory: app
         run: SETDING_SIGNED_MAC_APP="$MAC_APP" flutter test test/macos_self_update_test.dart
+
+      # The disk image people install from (#1705): the stapled app and a
+      # link to /Applications to drag it onto. Finder opens its window when
+      # it is mounted. Compressed (UDZO), HFS+ so that every supported macOS
+      # mounts it.
+      - name: Disk image
+        run: |
+          dmg="${{ needs.version.outputs.name }}-macos.dmg"
+          stage="$RUNNER_TEMP/dmg"
+          rm -rf "$stage"
+          mkdir "$stage"
+          ditto "$MAC_APP" "$stage/setDING.app"
+          ln -s /Applications "$stage/Applications"
+          # hdiutil fails now and then with "Resource busy" on the runners.
+          for attempt in 1 2 3; do
+            hdiutil create -volname setDING -srcfolder "$stage" -fs HFS+ \
+              -format UDZO -ov "$dmg" && break
+            [ "$attempt" -lt 3 ] || exit 1
+            sleep 10
+          done
+          hdiutil verify "$dmg"
+          echo "MAC_DMG=$PWD/$dmg" >> "$GITHUB_ENV"
+
+      # Signed and notarised as a file of its own, the ticket stapled to it:
+      # Gatekeeper checks the image when it is opened, and the app inside
+      # carries its own ticket.
+      - name: Sign, notarise and staple the disk image
+        if: steps.signing.outputs.mode == 'developer-id'
+        run: |
+          codesign --sign "$MAC_SIGN_IDENTITY" --timestamp "$MAC_DMG"
+          codesign --verify --strict --verbose=2 "$MAC_DMG"
+          tool/release/macos-notarise.sh "$MAC_DMG" 'the macOS disk image'
+          xcrun stapler staple "$MAC_DMG"
+          xcrun stapler validate "$MAC_DMG"
+          spctl --assess --type open --context context:primary-signature --verbose=2 "$MAC_DMG"
+
+      # What a user gets: the mounted image holds the app with a valid
+      # signature (stapled with Developer ID) and the link to /Applications.
+      - name: Check disk image
+        run: |
+          mount="$(mktemp -d)"
+          hdiutil attach "$MAC_DMG" -readonly -nobrowse -mountpoint "$mount"
+          trap 'hdiutil detach "$mount" -quiet || true' EXIT
+          test "$(readlink "$mount/Applications")" = /Applications
+          codesign --verify --deep --strict --verbose=2 "$mount/setDING.app"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$mount/setDING.app/Contents/Info.plist")" = "$GITHUB_RUN_NUMBER"
+          if [ "${{ steps.signing.outputs.mode }}" = developer-id ]; then
+            xcrun stapler validate "$mount/setDING.app"
+          fi
 
       - name: Remove the API key and the keychain
         if: always()
@@ -632,6 +667,13 @@ jobs:
             --build "$GITHUB_RUN_NUMBER" --commit "$GITHUB_SHA"
           tool/sbom.sh check --sbom "$file.cdx.json" --artifact "$file" \
             --version "${{ needs.version.outputs.version }}"
+          # The disk image ships the same app as the zip.
+          dmg="${{ needs.version.outputs.name }}-macos.dmg"
+          tool/sbom.sh generate --platform macos --app app --artifact "$dmg" --contents "$file" \
+            --instruction-sizes app/build/instruction-sizes.json \
+            --build "$GITHUB_RUN_NUMBER" --commit "$GITHUB_SHA"
+          tool/sbom.sh check --sbom "$dmg.cdx.json" --artifact "$dmg" \
+            --version "${{ needs.version.outputs.version }}"
 
       - name: Upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -640,6 +682,8 @@ jobs:
           path: |
             ${{ needs.version.outputs.name }}-macos.zip
             ${{ needs.version.outputs.name }}-macos.zip.cdx.json
+            ${{ needs.version.outputs.name }}-macos.dmg
+            ${{ needs.version.outputs.name }}-macos.dmg.cdx.json
           if-no-files-found: error
 
   # iOS (ADR-0073): a signed IPA for TestFlight. Archived without signing,

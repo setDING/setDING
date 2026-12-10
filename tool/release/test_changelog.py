@@ -151,12 +151,13 @@ class NotesTest(unittest.TestCase):
         for platform, name in (
             ("Android", "setding-1.2.0-beta.1-android.apk"),
             ("Windows", "setding-1.2.0-beta.1-windows-x64-setup.exe"),
-            ("macOS", "setding-1.2.0-beta.1-macos.zip"),
+            ("macOS", "setding-1.2.0-beta.1-macos.dmg"),
             ("Linux", "setding-1.2.0-beta.1-linux-x64.AppImage"),
         ):
             self.assertIn(f"| {platform} | [{name}]({base}/{name}) |", table)
         self.assertIn("| iPhone, iPad | TestFlight or the App Store", table)
         for name in (
+            "setding-1.2.0-beta.1-macos.zip",
             "setding-server-1.2.0-beta.1-linux-amd64.tar.gz",
             "setding-server-1.2.0-beta.1-linux-arm64.tar.gz",
             "setding-1.2.0-beta.1-sbom.zip",

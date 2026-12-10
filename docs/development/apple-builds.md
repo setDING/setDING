@@ -21,7 +21,7 @@ that has it (or back to `macos-latest` once that image does).
 | Job | Builds | Artifact (14 days) |
 |---|---|---|
 | `ios` | `flutter build ios --release --no-codesign` (the compile check of the device build) and `flutter build ios --simulator --debug` | `ios-simulator`: `setding-<version>-build<run>-ios-simulator.zip` with `Runner.app` |
-| `macos` | `flutter build macos --release`, universal (arm64, x86_64), signed ad hoc, signature checked | `macos`: `setding-<version>-build<run>-macos.zip` with `setDING.app` |
+| `macos` | `flutter build macos --release`, universal (arm64, x86_64), signed ad hoc, signature checked | `macos`: `setding-<version>-build<run>-macos.zip` with `setDING.app` and the disk image `…-macos.dmg` (the app and a link to *Applications*, not signed) |
 
 ## Running it
 
@@ -37,7 +37,8 @@ bottom of the run's page.
 
 ## Testing on a Mac
 
-**macOS app.** Unpack the zip and move `setDING.app` to *Applications*. A build
+**macOS app.** Open the disk image and drag `setDING.app` onto *Applications*
+(or unpack the zip and move it there). A build
 of `ios.yml` is signed ad hoc and not notarised (only the Release workflow
 signs with Developer ID, [releases.md](releases.md#macos)), so macOS refuses
 the first start of a downloaded copy: open it

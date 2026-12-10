@@ -16,7 +16,8 @@ import unittest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'release'))
 import changelog  # noqa: E402
 
-WORKFLOW = pathlib.Path(__file__).resolve().parent.parent / '.github/workflows/release.yml'
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+WORKFLOW = ROOT / '.github/workflows/release.yml'
 
 
 def publish_script(text):
@@ -78,6 +79,58 @@ class ReleaseAssetsTest(unittest.TestCase):
                 with self.subTest(suffix=suffix):
                     self.assertRegex(
                         text, re.escape('${{ needs.version.outputs.name }}' + suffix) + r'\s')
+
+
+
+def job(text, name):
+    """The lines of job [name], up to the next job."""
+    lines = text.splitlines()
+    start = lines.index(f'  {name}:')
+    end = next(
+        (i for i in range(start + 1, len(lines)) if re.match(r'  [a-z-]+:$', lines[i])),
+        len(lines),
+    )
+    return '\n'.join(lines[start:end])
+
+
+class MacosAssetsTest(unittest.TestCase):
+    """The macOS release has a disk image to install from (#1705) and keeps
+    the zip, which the in-app update downloads (#1349)."""
+
+    def setUp(self):
+        self.job = job(WORKFLOW.read_text(), 'macos')
+
+    def test_uploads_the_zip_the_self_update_downloads(self):
+        source = (ROOT / 'app/lib/update/app_update.dart').read_text()
+        suffix = re.search(r"macos\('([^']+)'\)", source).group(1)
+        self.assertEqual(suffix, '-macos.zip')
+        for name in (suffix, suffix + '.cdx.json'):
+            with self.subTest(name=name):
+                self.assertIn('${{ needs.version.outputs.name }}' + name + '\n', self.job)
+
+    def test_uploads_the_disk_image_with_its_sbom(self):
+        upload = self.job[self.job.index('- name: Upload'):]
+        for name in ('-macos.dmg', '-macos.dmg.cdx.json'):
+            with self.subTest(name=name):
+                self.assertIn('${{ needs.version.outputs.name }}' + name + '\n', upload)
+
+    def test_disk_image_holds_the_app_and_a_link_to_applications(self):
+        self.assertIn('ln -s /Applications "$stage/Applications"', self.job)
+        self.assertIn('hdiutil create -volname setDING -srcfolder "$stage"', self.job)
+
+    def test_disk_image_is_built_from_the_stapled_app_and_signed_before_cleanup(self):
+        def at(marker):
+            return self.job.index(marker)
+        self.assertLess(at('xcrun stapler staple "$MAC_APP"'), at('- name: Disk image'))
+        self.assertLess(at('codesign --sign "$MAC_SIGN_IDENTITY" --timestamp "$MAC_DMG"'),
+                        at('macos-notarise.sh "$MAC_DMG"'))
+        self.assertLess(at('macos-notarise.sh "$MAC_DMG"'), at('xcrun stapler staple "$MAC_DMG"'))
+        self.assertLess(at('xcrun stapler staple "$MAC_DMG"'),
+                        at('- name: Remove the API key and the keychain'))
+
+    def test_download_table_offers_the_disk_image(self):
+        self.assertIn(('macOS', '-macos.dmg'), changelog.APP_DOWNLOADS)
+        self.assertIn(('macOS as zip', 'setding-{v}-macos.zip'), changelog.OTHER_DOWNLOADS)
 
 
 if __name__ == '__main__':
