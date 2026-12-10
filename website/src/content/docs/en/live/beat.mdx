@@ -14,6 +14,7 @@ import spaceBeat from '../../../../../../docs/screenshots/settings_space_beat.pn
 import subdivisions from '../../../../../../docs/screenshots/drums_subdivisions.png';
 import subdivisionSetting from '../../../../../../docs/screenshots/settings_beat_subdivision.png';
 import subdivisionRings from '../../../../../../docs/screenshots/drums_subdivision_rings.png';
+import subdivisionPie from '../../../../../../docs/screenshots/drums_subdivision_pie.png';
 
 If a song has a tempo, setDING shows the beat in live mode, counts in and, if you
 like, plays a click – into the in-ear mix, for example. The tempo comes from the band
@@ -93,6 +94,14 @@ two rings, the inner one lights on the "and" (the eighths), the outer one on "e"
 "a".
 
 <Image src={subdivisionRings} alt="The large beat display of a drummer with sixteenths as rings: two rings around each of the four dots, the inner ring of the 2 lit" />
+
+With **Pie** each dot is split into pieces, two for eighths, three for triplets,
+four for sixteenths, with the number of the beat in the middle. The pieces fill
+clockwise from the top: the first on the beat, the next on each subdivision; the
+pie empties when the next beat starts. **Fill the pie smoothly** fills it
+continuously like a clock hand instead, so you see the next beat coming.
+
+<Image src={subdivisionPie} alt="The large beat display of a drummer with sixteenths as pies: four circles with the numbers 1 to 4, the pie of the 2 filled up to its third piece" />
 
 Where the beats already are the subdivision, there are no small dots, e.g. eighths
 in 7/8. The dots next to the tempo in the header of a song keep showing the beats

@@ -14,6 +14,7 @@ import spaceBeat from '../../../../../docs/screenshots/settings_space_beat_de.pn
 import subdivisions from '../../../../../docs/screenshots/drums_subdivisions_de.png';
 import subdivisionSetting from '../../../../../docs/screenshots/settings_beat_subdivision_de.png';
 import subdivisionRings from '../../../../../docs/screenshots/drums_subdivision_rings_de.png';
+import subdivisionPie from '../../../../../docs/screenshots/drums_subdivision_pie_de.png';
 
 Hat ein Song ein Tempo, zeigt setDING im Live-Modus den Takt an, zählt ein und
 spielt auf Wunsch einen Klick – zum Beispiel in den In-Ear-Mix. Das Tempo kommt aus
@@ -94,6 +95,15 @@ oder Triolen leuchtet ein Ring auf jeder Unterteilung; bei Sechzehnteln gibt es 
 Ringe, der innere leuchtet auf dem «und» (die Achtel), der äussere auf «e» und «a».
 
 <Image src={subdivisionRings} alt="Die grosse Taktanzeige für Schlagzeug mit Sechzehnteln als Ringe: zwei Ringe um jeden der vier Punkte, der innere Ring der 2 leuchtet" />
+
+Mit **Torte** ist jeder Punkt in Stücke geteilt, zwei bei Achteln, drei bei
+Triolen, vier bei Sechzehnteln, mit der Zahl des Schlags in der Mitte. Die Stücke
+füllen sich von oben im Uhrzeigersinn: das erste auf dem Schlag, das nächste auf
+jeder Unterteilung; mit dem nächsten Schlag wird die Torte wieder leer. **Torte
+fliessend füllen** füllt sie stattdessen stetig wie ein Uhrzeiger; so siehst du den
+nächsten Schlag kommen.
+
+<Image src={subdivisionPie} alt="Die grosse Taktanzeige für Schlagzeug mit Sechzehnteln als Torte: vier Kreise mit den Zahlen 1 bis 4, die Torte der 2 bis zum dritten Stück gefüllt" />
 
 Wo die Schläge schon die Unterteilung sind, gibt es keine kleinen Punkte, z. B.
 Achtel im 7/8. Die Punkte neben dem Tempo im Kopf eines Songs zeigen weiter

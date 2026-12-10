@@ -89,9 +89,10 @@ enum BeatSubdivision {
   };
 }
 
-/// How the large beat display shows the subdivisions (#1744): small dots
-/// between the beats, or rings around the beat dots.
-enum BeatSubdivisionStyle { dots, rings }
+/// How the large beat display shows the subdivisions: small dots between
+/// the beats, rings around the beat dots (#1744) or each beat as a pie
+/// whose pieces fill clockwise (#1745).
+enum BeatSubdivisionStyle { dots, rings, pie }
 
 /// Sound of the click (ADR-0026), synthesised by the click engine.
 enum ClickSound { click, woodblock, beep }

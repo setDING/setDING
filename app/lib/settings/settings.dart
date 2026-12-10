@@ -68,6 +68,7 @@ class AppSettings {
     this.clickSubdivision = Subdivision.off,
     this.beatSubdivision = BeatSubdivision.off,
     this.beatSubdivisionStyle = BeatSubdivisionStyle.dots,
+    this.beatPieFlowing = false,
     this.audioLatencyMs = 0,
     this.songMap,
     this.showAnnotations = true,
@@ -223,6 +224,10 @@ class AppSettings {
 
   /// Small dots between the beats or rings around them (#1744).
   final BeatSubdivisionStyle beatSubdivisionStyle;
+
+  /// The pie fills continuously like a clock hand instead of piece by
+  /// piece (#1745).
+  final bool beatPieFlowing;
 
   /// Delay of the audio output (e.g. Bluetooth headphones); the display is
   /// shifted by it so that it matches what is heard.
@@ -476,6 +481,7 @@ class AppSettings {
     Subdivision? clickSubdivision,
     BeatSubdivision? beatSubdivision,
     BeatSubdivisionStyle? beatSubdivisionStyle,
+    bool? beatPieFlowing,
     int? audioLatencyMs,
     bool? songMap,
     bool? showAnnotations,
@@ -551,6 +557,7 @@ class AppSettings {
     clickSubdivision: clickSubdivision ?? this.clickSubdivision,
     beatSubdivision: beatSubdivision ?? this.beatSubdivision,
     beatSubdivisionStyle: beatSubdivisionStyle ?? this.beatSubdivisionStyle,
+    beatPieFlowing: beatPieFlowing ?? this.beatPieFlowing,
     audioLatencyMs: audioLatencyMs ?? this.audioLatencyMs,
     songMap: songMap ?? this.songMap,
     showAnnotations: showAnnotations ?? this.showAnnotations,

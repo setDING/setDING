@@ -160,6 +160,17 @@ void main() {
     );
   });
 
+  test('the pie: a style, filled in steps by default (#1745)', () {
+    const s = AppSettings(beatSubdivisionStyle: BeatSubdivisionStyle.pie);
+    expect(s.beatPieFlowing, isFalse);
+    final flowing = AppSettings.fromJson(
+      s.copyWith(beatPieFlowing: true).toJson(),
+    );
+    expect(flowing.beatSubdivisionStyle, BeatSubdivisionStyle.pie);
+    expect(flowing.beatPieFlowing, isTrue);
+    expect(AppSettings.scopes['beatPieFlowing'], SettingSyncScope.personal);
+  });
+
   test('personal, except volume and audio delay (ADR-0027)', () {
     expect(AppSettings.scopes['click'], SettingSyncScope.personal);
     expect(AppSettings.scopes['clickStart'], SettingSyncScope.personal);

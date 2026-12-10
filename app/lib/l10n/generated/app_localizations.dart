@@ -2827,7 +2827,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsBeatSubdivisionStyleHint.
   ///
   /// In de, this message translates to:
-  /// **'Punkte: kleine Punkte zwischen den Schlägen. Ringe: Ringe um die Punkte der Schläge, bei Sechzehnteln zwei (innen die Achtel, aussen die Sechzehntel).'**
+  /// **'Punkte: kleine Punkte zwischen den Schlägen. Ringe: Ringe um die Punkte der Schläge, bei Sechzehnteln zwei (innen die Achtel, aussen die Sechzehntel). Torte: jeder Punkt in Stücke geteilt, die sich im Uhrzeigersinn füllen.'**
   String get settingsBeatSubdivisionStyleHint;
 
   /// No description provided for @beatSubdivisionStyleDots.
@@ -2841,6 +2841,24 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Ringe'**
   String get beatSubdivisionStyleRings;
+
+  /// No description provided for @beatSubdivisionStylePie.
+  ///
+  /// In de, this message translates to:
+  /// **'Torte'**
+  String get beatSubdivisionStylePie;
+
+  /// No description provided for @settingsBeatPieFlowing.
+  ///
+  /// In de, this message translates to:
+  /// **'Torte fliessend füllen'**
+  String get settingsBeatPieFlowing;
+
+  /// No description provided for @settingsBeatPieFlowingHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Torte füllt sich stetig wie ein Uhrzeiger statt Stück für Stück; so sieht man den nächsten Schlag kommen.'**
+  String get settingsBeatPieFlowingHint;
 
   /// No description provided for @subdivisionOff.
   ///
