@@ -1,6 +1,8 @@
 /// The kinds of the app's settings ([AppSettings]).
 library;
 
+import 'package:chordpro/chordpro.dart' show Subdivision;
+
 /// UI language setting (ADR-0008).
 enum LanguageMode { system, de, en, it, fr, es, pt }
 
@@ -65,6 +67,26 @@ enum ClickInBackground {
 
   /// They keep playing (e.g. to look at another app during a song).
   keepPlaying,
+}
+
+/// Which subdivisions the large beat display shows between the beats
+/// (ADR-0026, #1743): none, those of the click (the song's personal choice,
+/// else the setting) or a fixed one, also without the click.
+enum BeatSubdivision {
+  off,
+  asClick,
+  eighths,
+  sixteenths,
+  triplets;
+
+  /// The subdivision shown, given the click's subdivision of the song.
+  Subdivision resolve(Subdivision click) => switch (this) {
+    off => Subdivision.off,
+    asClick => click,
+    eighths => Subdivision.eighths,
+    sixteenths => Subdivision.sixteenths,
+    triplets => Subdivision.triplets,
+  };
 }
 
 /// Sound of the click (ADR-0026), synthesised by the click engine.

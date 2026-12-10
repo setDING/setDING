@@ -103,6 +103,88 @@ void main() {
     await app.dispose(tester);
   });
 
+  group('subdivisions in the large beat (#1743)', () {
+    /// Starts the beat of a drummer with [prefs]; after the count-in of two
+    /// bars of 4/4 at 120 BPM the song's first beat is at 4000 ms.
+    Future<(TestApp, FakeClickOutput)> start(
+      WidgetTester tester,
+      Map<String, Object> prefs,
+    ) async {
+      final (app, _) = await open(
+        tester,
+        prefs: {'instrument': 'drums', ...prefs},
+      );
+      final out = app.clickOutput;
+      await at(tester, out, 4000);
+      await tester.pump(const Duration(milliseconds: 300));
+      return (app, out);
+    }
+
+    Finder stepLit() => find.byKey(const Key('beat-step-lit'));
+
+    testWidgets('eighths: a small dot lights on each "and"', (tester) async {
+      final (app, out) = await start(tester, {'beatSubdivision': 'eighths'});
+      expect(find.byKey(const Key('large-beat')), findsOneWidget);
+      await at(tester, out, 4100);
+      expect(find.byKey(const Key('beat-dot-lit')), findsOneWidget);
+      expect(stepLit(), findsNothing);
+      // The "and" of a beat of 500 ms is at 250 ms; lit for half a step.
+      await at(tester, out, 4260);
+      expect(stepLit(), findsOneWidget);
+      expect(find.byKey(const Key('beat-dot-lit')), findsNothing);
+      await at(tester, out, 4450);
+      expect(stepLit(), findsNothing);
+      await at(tester, out, 5760);
+      expect(stepLit(), findsOneWidget);
+      await app.dispose(tester);
+    });
+
+    testWidgets('off: the beats only', (tester) async {
+      final (app, out) = await start(tester, {'clickSubdivision': 'eighths'});
+      await at(tester, out, 4260);
+      expect(stepLit(), findsNothing);
+      await app.dispose(tester);
+    });
+
+    testWidgets('as the click: the click\'s subdivision', (tester) async {
+      // Without the click the beat runs on the wall clock, which a widget
+      // test does not drive; `usesClickSubdivision` covers that case.
+      final (app, out) = await start(tester, {
+        'beatSubdivision': 'asClick',
+        'clickSubdivision': 'sixteenths',
+      });
+      // Sixteenths: steps at 125, 250 and 375 ms of the beat.
+      for (final ms in [4130, 4260, 4380]) {
+        await at(tester, out, ms);
+        expect(stepLit(), findsOneWidget, reason: '$ms ms');
+      }
+      await app.dispose(tester);
+    });
+
+    testWidgets('the dots in the header keep the beats', (tester) async {
+      final (app, _) = await open(
+        tester,
+        prefs: {
+          'instrument': 'guitar',
+          'beatDisplay': true,
+          'click': true,
+          'beatSubdivision': 'eighths',
+        },
+      );
+      final out = app.clickOutput;
+      expect(find.byKey(const Key('large-beat')), findsNothing);
+      await tester.tap(find.byKey(const Key('stage-tempo-button')));
+      await tester.pump();
+      await tester.pump();
+      await at(tester, out, 4000);
+      await tester.pump(const Duration(milliseconds: 300));
+      await at(tester, out, 4260);
+      expect(find.byKey(const Key('beat-dots')), findsOneWidget);
+      expect(stepLit(), findsNothing);
+      await app.dispose(tester);
+    });
+  });
+
   testWidgets('manual start: a tap on the tempo starts and stops the beat', (
     tester,
   ) async {

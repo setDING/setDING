@@ -32,6 +32,7 @@ class SongAdjustmentsBar extends StatelessWidget {
     required this.song,
     this.beatEnabled = false,
     this.playClick = false,
+    this.usesClickSubdivision = false,
     this.subdivisionSetting = Subdivision.off,
     this.accentSetting = true,
     this.noteSpaceSetting = NoteSpace.none,
@@ -71,6 +72,10 @@ class SongAdjustmentsBar extends StatelessWidget {
   /// and subdivisions of the click are offered then (#698).
   final bool beatEnabled;
   final bool playClick;
+
+  /// The click's subdivision is heard or shown in the beat display
+  /// (#1743); offers the song's own subdivision.
+  final bool usesClickSubdivision;
   final Subdivision subdivisionSetting;
 
   /// The accent on the 1 of the settings, offered per song (#1666).
@@ -168,7 +173,9 @@ class SongAdjustmentsBar extends StatelessWidget {
             onChanged: (grouping) =>
                 onChanged((o) => o.copyWith(clickGrouping: Value(grouping))),
           ),
-        if (playClick || overlay.clickSubdivision != null)
+        if (playClick ||
+            usesClickSubdivision ||
+            overlay.clickSubdivision != null)
           ClickSubdivisionPicker(
             meter: song.meter.withGrouping(overlay.clickGrouping),
             subdivision: overlay.clickSubdivision,

@@ -155,6 +155,16 @@ class LiveBeat extends ChangeNotifier {
   Subdivision subdivisionOf(int index) =>
       _overlayOf(index)?.clickSubdivision ?? settings.clickSubdivision;
 
+  /// The subdivision shown between the beats of the large beat display:
+  /// the setting, or the click's subdivision of the song (#1743).
+  Subdivision shownSubdivisionOf(int index) =>
+      settings.beatSubdivision.resolve(subdivisionOf(index));
+
+  /// Subdivision steps per beat shown in the large beat display (1 = the
+  /// beats only), as many as the click plays for that subdivision.
+  int shownStepsOf(int index) =>
+      meterOf(index).stepsPerBeat(shownSubdivisionOf(index));
+
   /// The personal adjustments of a song changed: a running beat of it takes
   /// the new grouping, subdivisions (#698) and accent on the 1 (#1666) at
   /// the next bar line.
@@ -291,7 +301,7 @@ class LiveBeatScope extends InheritedNotifier<LiveBeat> {
 }
 
 /// The beat as seen now: the bar, the beat and whether it is lit.
-typedef _Shown = ({int bar, int beat, bool lit});
+typedef _Shown = ({int bar, int beat, bool lit, int step, bool stepLit});
 
 /// Redraws while the beat of [index] (any item if null) runs, only when
 /// what is shown changes; the beat comes from the metronome's clock, so a
@@ -308,6 +318,9 @@ abstract class _BeatState<T extends StatefulWidget> extends State<T>
 
   /// How long a beat stays lit, as a part of the beat.
   double get litFor => 0.25;
+
+  /// Subdivision steps per beat that are drawn (1 = the beats only).
+  int get steps => 1;
 
   @override
   void didChangeDependencies() {
@@ -339,9 +352,18 @@ abstract class _BeatState<T extends StatefulWidget> extends State<T>
 
   void _onTick(Duration _) {
     final p = _beat?.metronome.position();
+    final steps = this.steps;
+    final step = p?.stepOf(steps) ?? 0;
     final shown = p == null
         ? null
-        : (bar: p.bar, beat: p.beat, lit: p.phase < litFor);
+        : (
+            bar: p.bar,
+            beat: p.beat,
+            lit: p.phase < litFor,
+            step: step,
+            // A subdivision stays lit for half of its step.
+            stepLit: step > 0 && p.phase * steps - step < 0.5,
+          );
     if (shown != _shown) {
       setState(() {
         position = p;
@@ -414,14 +436,19 @@ class BeatDots extends StatefulWidget {
   final bool panel;
 
   /// The width of the dots of [meter] in units of [size]: a dot with its
-  /// margins, an accented one larger, and the gaps between the groups.
-  static double widthFactor(Meter meter) {
+  /// margins, an accented one larger, the small dots of [steps] per beat
+  /// (#1743) and the gaps between the groups.
+  static double widthFactor(Meter meter, {int steps = 1}) {
     var units = 0.6 * (meter.groups.length - 1);
     for (final accent in meter.accents) {
       units += accent == BeatAccent.none ? 1.4 : 1.7;
+      units += (steps - 1) * _stepUnits;
     }
     return units;
   }
+
+  /// A small dot of a subdivision with its margins, in units of the size.
+  static const _stepUnits = 0.42;
 
   @override
   State<BeatDots> createState() => _BeatDotsState();
@@ -430,6 +457,11 @@ class BeatDots extends StatefulWidget {
 class _BeatDotsState extends _BeatState<BeatDots> {
   @override
   int get index => widget.index;
+
+  /// The subdivisions are shown only in the large beat (#1743); the dots
+  /// of the header keep the beats.
+  @override
+  int get steps => widget.panel ? (_beat?.shownStepsOf(widget.index) ?? 1) : 1;
 
   @override
   Widget build(BuildContext context) {
@@ -447,6 +479,9 @@ class _BeatDotsState extends _BeatState<BeatDots> {
     final one = theme.extension<StageColors>()?.chord ?? scheme.tertiary;
     final p = position;
     final lit = p != null && p.phase < litFor ? p.beat : -1;
+    final steps = this.steps;
+    final shown = _shown;
+    final litStep = shown != null && shown.stepLit ? shown.step : -1;
     final accents = meter.accents;
     final dots = <Widget>[];
     var i = 0;
@@ -473,6 +508,24 @@ class _BeatDotsState extends _BeatState<BeatDots> {
             ),
           ),
         );
+        // The subdivisions after the beat, lit one after the other.
+        for (var step = 1; step < steps; step++) {
+          final stepOn = p != null && p.beat == i && step == litStep;
+          dots.add(
+            Container(
+              key: stepOn ? const Key('beat-step-lit') : null,
+              width: size * (stepOn ? 0.36 : 0.3),
+              height: size * (stepOn ? 0.36 : 0.3),
+              margin: EdgeInsets.symmetric(
+                horizontal: size * (stepOn ? 0.03 : 0.06),
+              ),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: stepOn ? scheme.primary : scheme.outlineVariant,
+              ),
+            ),
+          );
+        }
       }
     }
     return Semantics(
@@ -668,7 +721,7 @@ class StageTempoControls extends StatelessWidget {
                 adjust((o) => o.copyWith(clickGrouping: Value(grouping))),
           ),
         if (adjust != null &&
-            (beat.settings.playClick ||
+            (beat.settings.usesClickSubdivision ||
                 beat.subdivisionChoiceOf(index) != null))
           ClickSubdivisionPicker(
             meter: beat.meterOf(index),
@@ -841,7 +894,7 @@ class LargeBeat extends StatelessWidget {
             label: Text(running ? l10n.beatStop : l10n.beatStart),
           )
         : null;
-    final units = BeatDots.widthFactor(meter);
+    final units = BeatDots.widthFactor(meter, steps: beat.shownStepsOf(index));
     return LayoutBuilder(
       builder: (context, constraints) {
         if (band) {

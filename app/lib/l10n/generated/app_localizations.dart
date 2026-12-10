@@ -2800,6 +2800,24 @@ abstract class AppLocalizations {
   /// **'Leisere Klicks zwischen den Schlägen. Jeder Song kann in den persönlichen Anpassungen eine eigene Unterteilung haben.'**
   String get settingsClickSubdivisionHint;
 
+  /// No description provided for @settingsBeatSubdivision.
+  ///
+  /// In de, this message translates to:
+  /// **'Unterteilung anzeigen'**
+  String get settingsBeatSubdivision;
+
+  /// No description provided for @settingsBeatSubdivisionHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Kleine Punkte zwischen den Schlägen der grossen Taktanzeige, auch ohne Klick. «Wie der Klick» zeigt die Unterteilung des Klicks, auch die eigene eines Songs.'**
+  String get settingsBeatSubdivisionHint;
+
+  /// No description provided for @beatSubdivisionAsClick.
+  ///
+  /// In de, this message translates to:
+  /// **'Wie der Klick'**
+  String get beatSubdivisionAsClick;
+
   /// No description provided for @subdivisionOff.
   ///
   /// In de, this message translates to:

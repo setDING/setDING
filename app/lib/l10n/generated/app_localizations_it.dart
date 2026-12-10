@@ -1598,6 +1598,16 @@ class AppLocalizationsIt extends AppLocalizations {
       'Click più leggeri tra i battiti. Ogni brano può averne di propri nei suoi adattamenti personali.';
 
   @override
+  String get settingsBeatSubdivision => 'Mostra suddivisioni';
+
+  @override
+  String get settingsBeatSubdivisionHint =>
+      'Piccoli punti tra i battiti del grande indicatore del battito, anche senza click. «Come il click» mostra le suddivisioni del click, anche quelle proprie di un brano.';
+
+  @override
+  String get beatSubdivisionAsClick => 'Come il click';
+
+  @override
   String get subdivisionOff => 'Disattive';
 
   @override
