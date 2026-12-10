@@ -936,6 +936,14 @@ void main() {
       return r.statusCode;
     }
 
+    /// The mail of a decision to the person who asked; the operator gets
+    /// one about the decision too (issue #1706).
+    Mail answer() {
+      final mails = smtp.take();
+      expect(mails.where((m) => m.to.single == operator), hasLength(1));
+      return mails.singleWhere((m) => m.to.single != operator);
+    }
+
     test('the server says that it takes requests', () async {
       final guest = PocketBaseBackend(
         serverUrl: serverUrl,
@@ -1000,9 +1008,9 @@ void main() {
       expect(org.members.single.role, OrgRole.admin);
       expect(await ann.backend.fetchOrganizationRequest(), isNull);
       // The answer is written in the app's language.
-      final answer = smtp.take().single;
-      expect(answer.to, [ann.email]);
-      expect(answer.text, contains('Deine Anfrage wurde bestätigt.'));
+      final mailed = answer();
+      expect(mailed.to, [ann.email]);
+      expect(mailed.text, contains('Deine Anfrage wurde bestätigt.'));
       // The admin creates a band in it, which an invite-only server allows
       // only inside an organization the account administers.
       await ann.backend.createBand(
@@ -1049,7 +1057,7 @@ void main() {
       );
 
       expect(await decide(mail, 'approve'), 200);
-      final invitation = smtp.take().single;
+      final invitation = answer();
       expect(invitation.to, [address]);
       final token = Uri.parse(invitation.links.single).pathSegments.last;
       final preview = await guest.previewInvite(token);

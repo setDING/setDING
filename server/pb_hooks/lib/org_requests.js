@@ -13,8 +13,12 @@ const COLLECTION = "org_requests";
 /// Pending requests the server keeps at most; further ones are refused.
 const MAX_PENDING = 20;
 
-/// A pending request expires after this many days; decided and expired
-/// requests are deleted this many days after the decision.
+/// A pending request, and with it the links of the operator's mail,
+/// expires after this many days (issue #1706).
+const PENDING_DAYS = 7;
+
+/// Decided and expired requests are deleted this many days after the
+/// decision.
 const KEEP_DAYS = 30;
 
 const TOKEN_LENGTH = 32;
@@ -73,7 +77,8 @@ function pendingOf(app, field, value) {
   const filter = {};
   filter[field] = value;
   filter.status = "pending";
-  const found = app.findAllRecords(COLLECTION, $dbx.hashExp(filter));
+  // One older than [PENDING_DAYS] is over, before the sweep marks it.
+  const found = app.findAllRecords(COLLECTION, $dbx.hashExp(filter)).filter(isOpen);
   return found.length > 0 ? found[0] : null;
 }
 
@@ -161,7 +166,9 @@ function notifyOperator(app, request, token) {
     `Approve:\n${approveUrl}`,
     `Decline:\n${declineUrl}`,
     "Each link opens a page where you confirm. Nothing happens before that. " +
-      `Without a decision the request expires after ${KEEP_DAYS} days.`,
+      `Without a decision the request expires after ${PENDING_DAYS} days.`,
+    "Whoever has these links can decide, without signing in: do not forward this mail. " +
+      "You get a mail about every decision.",
   ].filter((part) => part).join("\n\n");
   send(
     app,
@@ -282,6 +289,14 @@ function findByToken(app, token) {
   }
 }
 
+/// Whether [request] can still be decided: pending and younger than
+/// [PENDING_DAYS], also before the daily sweep marks it expired.
+function isOpen(request) {
+  if (request.getString("status") !== "pending") return false;
+  const asked = new Date(request.getDateTime("requested_at").string().replace(" ", "T"));
+  return Date.now() - asked.getTime() < PENDING_DAYS * 24 * 60 * 60 * 1000;
+}
+
 function notPending() {
   return new ApiError(410, "The request is not open any more.", {
     status: new ValidationError("not_pending", "The request is not open any more."),
@@ -295,7 +310,7 @@ function markDecided(app, id, status, reason, inTransaction) {
   let fresh = null;
   app.runInTransaction((txApp) => {
     fresh = txApp.findRecordById(COLLECTION, id);
-    if (fresh.getString("status") !== "pending") throw notPending();
+    if (!isOpen(fresh)) throw notPending();
     if (inTransaction) inTransaction(txApp, fresh);
     fresh.set("status", status);
     fresh.set("reason", reason);
@@ -310,6 +325,28 @@ function reopen(app, id) {
   request.set("status", "pending");
   request.set("decided_at", "");
   app.save(request);
+}
+
+/// Tells the operator that the request was decided, so a decision with
+/// links that reached somebody else is noticed (issue #1706). A failed
+/// mail is only logged: the decision stands.
+function notifyOperatorOfDecision(app, request, outcome) {
+  const who = requester(app, request);
+  const name = request.getString("name");
+  const reason = request.getString("reason");
+  const text = [
+    `The request for the organization “${name}” on your setDING server ` +
+      `(${invites().baseUrl(app)}) was ${outcome}.`,
+    `Requested by: ${who.name} <${who.email}>`,
+    reason ? `Reason:\n${reason}` : "",
+    "If you did not decide this yourself, somebody else has the links of the mail " +
+      "about the request. Check the organizations of the server in the admin UI.",
+  ].filter((part) => part).join("\n\n");
+  try {
+    send(app, registration().operatorContact(), `setDING: request for “${name}” ${outcome}`, text);
+  } catch (err) {
+    app.logger().error("Organization request: mail to the operator failed", "error", String(err));
+  }
 }
 
 /// Approves the pending request [id]: creates the organization with the
@@ -338,6 +375,7 @@ function approve(app, id) {
       mailed = false;
       app.logger().error("Organization request: mail to the requester failed", "error", String(err));
     }
+    notifyOperatorOfDecision(app, request, "approved");
     return { name: name, requester: who, mailed: mailed };
   }
   // Without the mail the person never gets the link: nothing is decided.
@@ -359,6 +397,7 @@ function approve(app, id) {
       status: new ValidationError("mail_failed", "The invitation could not be mailed."),
     });
   }
+  notifyOperatorOfDecision(app, request, "approved");
   return { name: name, requester: who, mailed: true };
 }
 
@@ -383,6 +422,7 @@ function decline(app, id, reason) {
     mailed = false;
     app.logger().error("Organization request: mail to the requester failed", "error", String(err));
   }
+  notifyOperatorOfDecision(app, request, "declined");
   return { name: name, requester: who, mailed: mailed };
 }
 
@@ -431,7 +471,7 @@ const GONE_BODY =
 function decisionPage(e) {
   const token = e.request.pathValue("token");
   const request = findByToken(e.app, token);
-  if (!request || request.getString("status") !== "pending") {
+  if (!request || !isOpen(request)) {
     return page(e, 410, GONE_TITLE, GONE_BODY);
   }
   const declining = e.request.url.query().get("decision") === "decline";
@@ -462,7 +502,7 @@ function decisionPage(e) {
 /// POST /organization-request/{token}: the button of the page.
 function decide(e) {
   const request = findByToken(e.app, e.request.pathValue("token"));
-  if (!request || request.getString("status") !== "pending") {
+  if (!request || !isOpen(request)) {
     return page(e, 410, GONE_TITLE, GONE_BODY);
   }
   const decision = e.request.formValue("decision");
@@ -512,8 +552,8 @@ function decideInAdminUi(e) {
   const from = e.record.original().getString("status");
   const to = e.record.getString("status");
   if (from === to) return e.next();
-  if (from !== "pending" || (to !== "approved" && to !== "declined")) {
-    throw invalid("status", "invalid_change", "Only a pending request can be approved or declined.");
+  if (!isOpen(e.record.original()) || (to !== "approved" && to !== "declined")) {
+    throw invalid("status", "invalid_change", "Only an open request can be approved or declined.");
   }
   if (to === "approved") approve(e.app, e.record.id);
   else decline(e.app, e.record.id, e.record.getString("reason"));
@@ -524,19 +564,19 @@ function daysAgo(days) {
   return new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().replace("T", " ");
 }
 
-/// Expires pending requests older than [KEEP_DAYS] and deletes decided and
-/// expired ones [KEEP_DAYS] after the decision, so the mail address of a
-/// person without an account is not kept longer (daily cron).
+/// Expires pending requests older than [PENDING_DAYS] and deletes decided
+/// and expired ones [KEEP_DAYS] after the decision, so the mail address of
+/// a person without an account is not kept longer (daily cron).
 function sweep(app) {
-  const limit = daysAgo(KEEP_DAYS);
   const old = app.findRecordsByFilter(
     COLLECTION,
     "status = 'pending' && requested_at < {:limit}",
     "",
     0,
     0,
-    { limit: limit },
+    { limit: daysAgo(PENDING_DAYS) },
   );
+  const limit = daysAgo(KEEP_DAYS);
   for (const request of old) {
     request.set("status", "expired");
     request.set("decided_at", new DateTime());
@@ -556,6 +596,7 @@ function sweep(app) {
 
 module.exports = {
   MAX_PENDING,
+  PENDING_DAYS,
   KEEP_DAYS,
   requested,
   enabled,

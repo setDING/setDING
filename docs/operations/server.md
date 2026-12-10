@@ -272,11 +272,14 @@ page on the server; only its button decides, and the decline page takes an
 optional reason that the person reads in the mail. Approving creates the
 organization with the asking account as its admin; a person without an account
 gets a founder invitation by mail (valid 7 days, one use). The links work once.
+Whoever has them can decide without signing in, so do not forward the mail;
+after every decision, also one in the admin UI, you get a mail about it, so a
+decision you did not make yourself is noticed at once.
 You can decide in the admin UI too: open the request in the collection
 `org_requests` and set `status` to `approved` or `declined` (with `reason`).
 
 The server keeps at most 20 open requests and one per account or mail address. A
-request without a decision expires after 30 days; decided and expired requests
+request without a decision expires after 7 days, and its links with it; decided and expired requests
 are deleted 30 days later (daily at 03:27, or at once with
 `POST /api/setding/organization-requests/sweep` as a superuser). If the mail to you
 cannot be sent, the request is refused and not stored; if the founder invitation
