@@ -161,6 +161,53 @@ void main() {
       await app.dispose(tester);
     });
 
+    testWidgets('rings, eighths: the ring lights on the "and" (#1744)', (
+      tester,
+    ) async {
+      final (app, out) = await start(tester, {
+        'beatSubdivision': 'eighths',
+        'beatSubdivisionStyle': 'rings',
+      });
+      await at(tester, out, 4100);
+      expect(find.byKey(const Key('beat-dot-lit')), findsOneWidget);
+      expect(find.byKey(const Key('beat-ring-lit')), findsNothing);
+      await at(tester, out, 4260);
+      expect(find.byKey(const Key('beat-ring-lit')), findsOneWidget);
+      expect(find.byKey(const Key('beat-ring-outer-lit')), findsNothing);
+      // No small dots between the beats with rings.
+      expect(stepLit(), findsNothing);
+      await at(tester, out, 4450);
+      expect(find.byKey(const Key('beat-ring-lit')), findsNothing);
+      await app.dispose(tester);
+    });
+
+    testWidgets('rings, sixteenths: outside "e" and "a", inside the "and"', (
+      tester,
+    ) async {
+      final (app, out) = await start(tester, {
+        'beatSubdivision': 'sixteenths',
+        'beatSubdivisionStyle': 'rings',
+      });
+      for (final (ms, inner, outer) in [
+        (4130, false, true),
+        (4260, true, false),
+        (4380, false, true),
+      ]) {
+        await at(tester, out, ms);
+        expect(
+          find.byKey(const Key('beat-ring-lit')),
+          inner ? findsOneWidget : findsNothing,
+          reason: '$ms ms',
+        );
+        expect(
+          find.byKey(const Key('beat-ring-outer-lit')),
+          outer ? findsOneWidget : findsNothing,
+          reason: '$ms ms',
+        );
+      }
+      await app.dispose(tester);
+    });
+
     testWidgets('the dots in the header keep the beats', (tester) async {
       final (app, _) = await open(
         tester,

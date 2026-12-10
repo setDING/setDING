@@ -140,6 +140,26 @@ void main() {
     );
   });
 
+  test('style of the subdivisions: stored, dots by default (#1744)', () {
+    const s = AppSettings();
+    expect(s.beatSubdivisionStyle, BeatSubdivisionStyle.dots);
+    final rings = s.copyWith(beatSubdivisionStyle: BeatSubdivisionStyle.rings);
+    expect(rings.toJson()['beatSubdivisionStyle'], 'rings');
+    expect(
+      AppSettings.fromJson(rings.toJson()).beatSubdivisionStyle,
+      BeatSubdivisionStyle.rings,
+    );
+    expect(
+      AppSettings.scopes['beatSubdivisionStyle'],
+      SettingSyncScope.personal,
+    );
+    expect(
+      AppSettings.fromJson({'beatSubdivisionStyle': 'stars'})
+          .beatSubdivisionStyle,
+      BeatSubdivisionStyle.dots,
+    );
+  });
+
   test('personal, except volume and audio delay (ADR-0027)', () {
     expect(AppSettings.scopes['click'], SettingSyncScope.personal);
     expect(AppSettings.scopes['clickStart'], SettingSyncScope.personal);

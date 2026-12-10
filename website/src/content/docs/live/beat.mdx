@@ -13,6 +13,7 @@ import click from '../../../../../docs/screenshots/live_click_de.png';
 import spaceBeat from '../../../../../docs/screenshots/settings_space_beat_de.png';
 import subdivisions from '../../../../../docs/screenshots/drums_subdivisions_de.png';
 import subdivisionSetting from '../../../../../docs/screenshots/settings_beat_subdivision_de.png';
+import subdivisionRings from '../../../../../docs/screenshots/drums_subdivision_rings_de.png';
 
 Hat ein Song ein Tempo, zeigt setDING im Live-Modus den Takt an, zählt ein und
 spielt auf Wunsch einen Klick – zum Beispiel in den In-Ear-Mix. Das Tempo kommt aus
@@ -86,6 +87,13 @@ Gewählt wird unter **Einstellungen** → **Musiker** → **Takt und Klick** →
   Schläge hören.
 
 <Image src={subdivisionSetting} alt="Die Einstellung Unterteilung anzeigen auf Wie der Klick, unter der Taktanzeige in den Einstellungen Takt und Klick" />
+
+**Darstellung der Unterteilung** zeigt sie anders: **Punkte** (Standard) wie oben,
+oder **Ringe** um die Punkte der Schläge. Es bleibt ein Punkt pro Schlag. Bei Achteln
+oder Triolen leuchtet ein Ring auf jeder Unterteilung; bei Sechzehnteln gibt es zwei
+Ringe, der innere leuchtet auf dem «und» (die Achtel), der äussere auf «e» und «a».
+
+<Image src={subdivisionRings} alt="Die grosse Taktanzeige für Schlagzeug mit Sechzehnteln als Ringe: zwei Ringe um jeden der vier Punkte, der innere Ring der 2 leuchtet" />
 
 Wo die Schläge schon die Unterteilung sind, gibt es keine kleinen Punkte, z. B.
 Achtel im 7/8. Die Punkte neben dem Tempo im Kopf eines Songs zeigen weiter

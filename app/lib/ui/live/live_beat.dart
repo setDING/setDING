@@ -437,18 +437,49 @@ class BeatDots extends StatefulWidget {
 
   /// The width of the dots of [meter] in units of [size]: a dot with its
   /// margins, an accented one larger, the small dots of [steps] per beat
-  /// (#1743) and the gaps between the groups.
-  static double widthFactor(Meter meter, {int steps = 1}) {
+  /// (#1743) or the rings around each dot (#1744) and the gaps between
+  /// the groups.
+  static double widthFactor(
+    Meter meter, {
+    int steps = 1,
+    BeatSubdivisionStyle style = BeatSubdivisionStyle.dots,
+  }) {
     var units = 0.6 * (meter.groups.length - 1);
     for (final accent in meter.accents) {
       units += accent == BeatAccent.none ? 1.4 : 1.7;
-      units += (steps - 1) * _stepUnits;
+      units += switch (style) {
+        BeatSubdivisionStyle.dots => (steps - 1) * _stepUnits,
+        BeatSubdivisionStyle.rings => 2 * ringsFor(steps) * _ringUnits,
+      };
     }
     return units;
   }
 
   /// A small dot of a subdivision with its margins, in units of the size.
   static const _stepUnits = 0.42;
+
+  /// The width of a ring and of the gap inside it, in units of the size.
+  static const _ringWidth = 0.09;
+  static const _ringGap = 0.07;
+  static const _ringUnits = _ringWidth + _ringGap;
+
+  /// Rings around a beat dot for [steps] per beat (#1744): none for the
+  /// beats only, one for a single level (eighths, triplets), two where the
+  /// steps halve again (sixteenths): inside the coarser level, outside the
+  /// finer one.
+  static int ringsFor(int steps) => steps <= 1
+      ? 0
+      : steps >= 4 && steps.isEven
+      ? 2
+      : 1;
+
+  /// The ring that lights on [step] of [steps]: 0 none (the beat itself),
+  /// 1 the inner ring, 2 the outer ring.
+  static int ringOf(int step, int steps) => step <= 0 || steps <= 1
+      ? 0
+      : ringsFor(steps) == 1 || step.isEven
+      ? 1
+      : 2;
 
   @override
   State<BeatDots> createState() => _BeatDotsState();
@@ -482,6 +513,12 @@ class _BeatDotsState extends _BeatState<BeatDots> {
     final steps = this.steps;
     final shown = _shown;
     final litStep = shown != null && shown.stepLit ? shown.step : -1;
+    final rings =
+        widget.panel &&
+            beat.settings.beatSubdivisionStyle == BeatSubdivisionStyle.rings
+        ? BeatDots.ringsFor(steps)
+        : 0;
+    final litRing = BeatDots.ringOf(litStep, steps);
     final accents = meter.accents;
     final dots = <Widget>[];
     var i = 0;
@@ -490,26 +527,52 @@ class _BeatDotsState extends _BeatState<BeatDots> {
       for (var g = 0; g < group; g++, i++) {
         final on = i == lit;
         final accent = accents[i] != BeatAccent.none;
-        dots.add(
-          Container(
-            key: on ? const Key('beat-dot-lit') : null,
-            width: accent ? size * 1.3 : size,
-            height: accent ? size * 1.3 : size,
-            margin: EdgeInsets.symmetric(horizontal: size * 0.2),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: on
-                  ? (i == 0 ? one : scheme.primary)
-                  : scheme.surfaceContainerHighest,
-              border: Border.all(
-                color: i == 0 ? one : scheme.outlineVariant,
-                width: size / 7,
-              ),
+        Widget dot = Container(
+          key: on ? const Key('beat-dot-lit') : null,
+          width: accent ? size * 1.3 : size,
+          height: accent ? size * 1.3 : size,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: on
+                ? (i == 0 ? one : scheme.primary)
+                : scheme.surfaceContainerHighest,
+            border: Border.all(
+              color: i == 0 ? one : scheme.outlineVariant,
+              width: size / 7,
             ),
           ),
         );
+        // The rings around the dot (#1744), the inner one first.
+        final here = p != null && p.beat == i;
+        for (var ring = 1; ring <= rings; ring++) {
+          final ringOn = here && litRing == ring;
+          dot = Container(
+            key: ringOn
+                ? Key(ring == 1 ? 'beat-ring-lit' : 'beat-ring-outer-lit')
+                : null,
+            padding: EdgeInsets.all(size * BeatDots._ringGap),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: !ringOn
+                    ? scheme.surfaceContainerHighest
+                    : ring == 1
+                    ? scheme.primary
+                    : scheme.primary.withValues(alpha: 0.55),
+                width: size * BeatDots._ringWidth,
+              ),
+            ),
+            child: dot,
+          );
+        }
+        dots.add(
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: size * 0.2),
+            child: dot,
+          ),
+        );
         // The subdivisions after the beat, lit one after the other.
-        for (var step = 1; step < steps; step++) {
+        for (var step = 1; rings == 0 && step < steps; step++) {
           final stepOn = p != null && p.beat == i && step == litStep;
           // A lit dot grows into its margins, so the row does not move.
           final diameter = size * (stepOn ? 0.36 : 0.3);
@@ -896,7 +959,11 @@ class LargeBeat extends StatelessWidget {
             label: Text(running ? l10n.beatStop : l10n.beatStart),
           )
         : null;
-    final units = BeatDots.widthFactor(meter, steps: beat.shownStepsOf(index));
+    final units = BeatDots.widthFactor(
+      meter,
+      steps: beat.shownStepsOf(index),
+      style: beat.settings.beatSubdivisionStyle,
+    );
     return LayoutBuilder(
       builder: (context, constraints) {
         if (band) {
