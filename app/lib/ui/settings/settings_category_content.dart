@@ -731,10 +731,22 @@ Widget _beatSection(
         options: {
           BeatSubdivisionStyle.dots: l10n.beatSubdivisionStyleDots,
           BeatSubdivisionStyle.rings: l10n.beatSubdivisionStyleRings,
+          BeatSubdivisionStyle.pie: l10n.beatSubdivisionStylePie,
         },
         onChanged: (v) =>
             notifier.update((s) => s.copyWith(beatSubdivisionStyle: v)),
         hint: l10n.settingsBeatSubdivisionStyleHint,
+      ),
+    if (s.showBeat &&
+        s.beatSubdivision != BeatSubdivision.off &&
+        s.beatSubdivisionStyle == BeatSubdivisionStyle.pie)
+      SettingsSwitch(
+        tileKey: const Key('settings-beat-pie-flowing'),
+        icon: Icons.timelapse,
+        title: l10n.settingsBeatPieFlowing,
+        hint: l10n.settingsBeatPieFlowingHint,
+        value: s.beatPieFlowing,
+        onChanged: (v) => notifier.update((s) => s.copyWith(beatPieFlowing: v)),
       ),
     if (s.isDrums)
       SettingsSwitch(

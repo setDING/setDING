@@ -301,7 +301,14 @@ class LiveBeatScope extends InheritedNotifier<LiveBeat> {
 }
 
 /// The beat as seen now: the bar, the beat and whether it is lit.
-typedef _Shown = ({int bar, int beat, bool lit, int step, bool stepLit});
+typedef _Shown = ({
+  int bar,
+  int beat,
+  bool lit,
+  int step,
+  bool stepLit,
+  int tick,
+});
 
 /// Redraws while the beat of [index] (any item if null) runs, only when
 /// what is shown changes; the beat comes from the metronome's clock, so a
@@ -321,6 +328,13 @@ abstract class _BeatState<T extends StatefulWidget> extends State<T>
 
   /// Subdivision steps per beat that are drawn (1 = the beats only).
   int get steps => 1;
+
+  /// Redrawn continuously within the beat, not only when the lit beat or
+  /// step changes (the flowing pie, #1745).
+  bool get continuous => false;
+
+  /// Redraws per beat while [continuous].
+  static const _ticksPerBeat = 60;
 
   @override
   void didChangeDependencies() {
@@ -363,6 +377,7 @@ abstract class _BeatState<T extends StatefulWidget> extends State<T>
             step: step,
             // A subdivision stays lit for half of its step.
             stepLit: step > 0 && p.phase * steps - step < 0.5,
+            tick: continuous ? (p.phase * _ticksPerBeat).floor() : 0,
           );
     if (shown != _shown) {
       setState(() {
@@ -450,6 +465,8 @@ class BeatDots extends StatefulWidget {
       units += switch (style) {
         BeatSubdivisionStyle.dots => (steps - 1) * _stepUnits,
         BeatSubdivisionStyle.rings => 2 * ringsFor(steps) * _ringUnits,
+        // The pie takes the room of the dot.
+        BeatSubdivisionStyle.pie => 0,
       };
     }
     return units;
@@ -494,6 +511,14 @@ class _BeatDotsState extends _BeatState<BeatDots> {
   @override
   int get steps => widget.panel ? (_beat?.shownStepsOf(widget.index) ?? 1) : 1;
 
+  /// Each beat a pie (#1745), in the large beat with subdivisions.
+  bool get _pie =>
+      steps > 1 &&
+      _beat?.settings.beatSubdivisionStyle == BeatSubdivisionStyle.pie;
+
+  @override
+  bool get continuous => _pie && (_beat?.settings.beatPieFlowing ?? false);
+
   @override
   Widget build(BuildContext context) {
     final beat = LiveBeatScope.of(context);
@@ -519,6 +544,8 @@ class _BeatDotsState extends _BeatState<BeatDots> {
         ? BeatDots.ringsFor(steps)
         : 0;
     final litRing = BeatDots.ringOf(litStep, steps);
+    final pie = _pie;
+    final flowing = continuous;
     final accents = meter.accents;
     final dots = <Widget>[];
     var i = 0;
@@ -542,8 +569,41 @@ class _BeatDotsState extends _BeatState<BeatDots> {
             ),
           ),
         );
-        // The rings around the dot (#1744), the inner one first.
         final here = p != null && p.beat == i;
+        if (pie) {
+          // The pie (#1745): the pieces of the beat fill clockwise, the
+          // number of the beat in the middle.
+          final diameter = accent ? size * 1.3 : size;
+          dot = SizedBox(
+            width: diameter,
+            height: diameter,
+            child: CustomPaint(
+              key: Key('beat-pie-$i'),
+              painter: BeatPiePainter(
+                pieces: steps,
+                filled: here && !flowing ? p.stepOf(steps) + 1 : 0,
+                sweep: here && flowing ? p.phase : null,
+                beatColor: i == 0 ? one : scheme.primary,
+                pieceColor: scheme.primary.withValues(alpha: 0.55),
+                currentColor: scheme.primary,
+                offColor: scheme.surfaceContainerHighest,
+                backgroundColor: scheme.surface,
+                borderColor: i == 0 ? one : scheme.outlineVariant,
+              ),
+              child: Center(
+                child: Text(
+                  '${i + 1}',
+                  style: TextStyle(
+                    fontSize: diameter * 0.22,
+                    fontWeight: FontWeight.w700,
+                    color: i == 0 ? one : scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
+        // The rings around the dot (#1744), the inner one first.
         for (var ring = 1; ring <= rings; ring++) {
           final ringOn = here && litRing == ring;
           dot = Container(
@@ -572,7 +632,7 @@ class _BeatDotsState extends _BeatState<BeatDots> {
           ),
         );
         // The subdivisions after the beat, lit one after the other.
-        for (var step = 1; rings == 0 && step < steps; step++) {
+        for (var step = 1; rings == 0 && !pie && step < steps; step++) {
           final stepOn = p != null && p.beat == i && step == litStep;
           // A lit dot grows into its margins, so the row does not move.
           final diameter = size * (stepOn ? 0.36 : 0.3);
@@ -602,6 +662,99 @@ class _BeatDotsState extends _BeatState<BeatDots> {
       ),
     );
   }
+}
+
+/// A beat as a pie (#1745): [pieces] pieces from the top, clockwise; the
+/// first [filled] of them filled (in steps), or filled up to [sweep] of the
+/// circle (flowing). The first piece in [beatColor], the last filled one in
+/// [currentColor], the others in [pieceColor]; a hole in the middle for
+/// the number of the beat.
+class BeatPiePainter extends CustomPainter {
+  const BeatPiePainter({
+    required this.pieces,
+    required this.filled,
+    required this.sweep,
+    required this.beatColor,
+    required this.pieceColor,
+    required this.currentColor,
+    required this.offColor,
+    required this.backgroundColor,
+    required this.borderColor,
+  });
+
+  final int pieces;
+  final int filled;
+  final double? sweep;
+  final Color beatColor;
+  final Color pieceColor;
+  final Color currentColor;
+  final Color offColor;
+  final Color backgroundColor;
+  final Color borderColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final radius = size.shortestSide / 2;
+    final border = radius / 7;
+    final inner = radius - border / 2;
+    final rect = Rect.fromCircle(center: center, radius: inner);
+    const top = -math.pi / 2;
+    final piece = 2 * math.pi / pieces;
+    canvas.drawCircle(center, inner, Paint()..color = offColor);
+    Color colorOf(int k) => k == 0
+        ? beatColor
+        : sweep == null && k == filled - 1
+        ? currentColor
+        : pieceColor;
+    for (var k = 0; k < pieces; k++) {
+      final double part = switch (sweep) {
+        final s? => (s * pieces - k).clamp(0.0, 1.0),
+        null => k < filled ? 1.0 : 0.0,
+      };
+      if (part <= 0) continue;
+      canvas.drawArc(
+        rect,
+        top + k * piece,
+        piece * part,
+        true,
+        Paint()..color = colorOf(k),
+      );
+    }
+    // The gaps between the pieces.
+    final gap = Paint()
+      ..color = backgroundColor
+      ..strokeWidth = radius * 0.06;
+    for (var k = 0; k < pieces; k++) {
+      final angle = top + k * piece;
+      canvas.drawLine(
+        center,
+        center + Offset(math.cos(angle), math.sin(angle)) * inner,
+        gap,
+      );
+    }
+    canvas.drawCircle(
+      center,
+      inner,
+      Paint()
+        ..color = borderColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = border,
+    );
+    canvas.drawCircle(center, radius * 0.42, Paint()..color = backgroundColor);
+  }
+
+  @override
+  bool shouldRepaint(BeatPiePainter old) =>
+      old.pieces != pieces ||
+      old.filled != filled ||
+      old.sweep != sweep ||
+      old.beatColor != beatColor ||
+      old.pieceColor != pieceColor ||
+      old.currentColor != currentColor ||
+      old.offColor != offColor ||
+      old.backgroundColor != backgroundColor ||
+      old.borderColor != borderColor;
 }
 
 /// The count-in over the page (ADR-0026): large numbers and the bar; takes

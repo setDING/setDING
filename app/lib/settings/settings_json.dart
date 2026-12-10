@@ -57,6 +57,7 @@ const settingSyncScopes = <String, SettingSyncScope>{
   'clickSubdivision': SettingSyncScope.personal,
   'beatSubdivision': SettingSyncScope.personal,
   'beatSubdivisionStyle': SettingSyncScope.personal,
+  'beatPieFlowing': SettingSyncScope.personal,
   'songMap': SettingSyncScope.personal,
   'clickVolume': SettingSyncScope.device,
   'audioLatencyMs': SettingSyncScope.device,
@@ -159,6 +160,7 @@ extension on AppSettings {
     'clickSubdivision': clickSubdivision.name,
     'beatSubdivision': beatSubdivision.name,
     'beatSubdivisionStyle': beatSubdivisionStyle.name,
+    'beatPieFlowing': beatPieFlowing,
     'audioLatencyMs': audioLatencyMs,
     'songMap': ?this.songMap,
     'showAnnotations': showAnnotations,
@@ -308,6 +310,7 @@ AppSettings decodeSettings(Map<String, Object?> json) {
       'beatSubdivisionStyle',
       d.beatSubdivisionStyle,
     ),
+    beatPieFlowing: flag('beatPieFlowing', d.beatPieFlowing),
     audioLatencyMs: (number('audioLatencyMs')?.toInt() ?? d.audioLatencyMs)
         .clamp(0, AppSettings.maxAudioLatencyMs),
     songMap: maybe('songMap'),

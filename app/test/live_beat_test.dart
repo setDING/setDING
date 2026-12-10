@@ -208,6 +208,49 @@ void main() {
       await app.dispose(tester);
     });
 
+    BeatPiePainter pie(WidgetTester tester, int beat) =>
+        tester.widget<CustomPaint>(find.byKey(Key('beat-pie-$beat'))).painter!
+            as BeatPiePainter;
+
+    testWidgets('pie, in steps: the pieces of the beat fill (#1745)', (
+      tester,
+    ) async {
+      final (app, out) = await start(tester, {
+        'beatSubdivision': 'sixteenths',
+        'beatSubdivisionStyle': 'pie',
+      });
+      expect(pie(tester, 0).pieces, 4);
+      // 1 e + a at 0, 125, 250 and 375 ms of a beat of 500 ms.
+      for (final (ms, filled) in [(4010, 1), (4130, 2), (4260, 3), (4380, 4)]) {
+        await at(tester, out, ms);
+        expect(pie(tester, 0).filled, filled, reason: '$ms ms');
+        expect(pie(tester, 0).sweep, isNull);
+        expect(pie(tester, 1).filled, 0);
+      }
+      // The next beat empties the first pie.
+      await at(tester, out, 4510);
+      expect(pie(tester, 0).filled, 0);
+      expect(pie(tester, 1).filled, 1);
+      // No small dots or rings with the pie.
+      expect(stepLit(), findsNothing);
+      expect(find.byKey(const Key('beat-ring-lit')), findsNothing);
+      await app.dispose(tester);
+    });
+
+    testWidgets('pie, flowing: filled like a clock hand', (tester) async {
+      final (app, out) = await start(tester, {
+        'beatSubdivision': 'eighths',
+        'beatSubdivisionStyle': 'pie',
+        'beatPieFlowing': true,
+      });
+      await at(tester, out, 4250);
+      expect(pie(tester, 0).sweep, closeTo(0.5, 0.05));
+      expect(pie(tester, 1).sweep, isNull);
+      await at(tester, out, 4400);
+      expect(pie(tester, 0).sweep, closeTo(0.8, 0.05));
+      await app.dispose(tester);
+    });
+
     testWidgets('the dots in the header keep the beats', (tester) async {
       final (app, _) = await open(
         tester,

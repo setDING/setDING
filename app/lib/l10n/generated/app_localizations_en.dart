@@ -1604,13 +1604,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsBeatSubdivisionStyleHint =>
-      'Dots: small dots between the beats. Rings: rings around the beat dots, two for sixteenths (inside the eighths, outside the sixteenths).';
+      'Dots: small dots between the beats. Rings: rings around the beat dots, two for sixteenths (inside the eighths, outside the sixteenths). Pie: each dot split into pieces that fill clockwise.';
 
   @override
   String get beatSubdivisionStyleDots => 'Dots';
 
   @override
   String get beatSubdivisionStyleRings => 'Rings';
+
+  @override
+  String get beatSubdivisionStylePie => 'Pie';
+
+  @override
+  String get settingsBeatPieFlowing => 'Fill the pie smoothly';
+
+  @override
+  String get settingsBeatPieFlowingHint =>
+      'The pie fills continuously like a clock hand instead of piece by piece, so you see the next beat coming.';
 
   @override
   String get subdivisionOff => 'Off';

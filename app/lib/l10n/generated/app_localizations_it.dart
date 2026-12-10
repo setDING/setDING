@@ -1612,13 +1612,23 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsBeatSubdivisionStyleHint =>
-      'Punti: piccoli punti tra i battiti. Anelli: anelli intorno ai punti dei battiti, due per le semicrome (dentro le crome, fuori le semicrome).';
+      'Punti: piccoli punti tra i battiti. Anelli: anelli intorno ai punti dei battiti, due per le semicrome (dentro le crome, fuori le semicrome). Torta: ogni punto diviso in pezzi che si riempiono in senso orario.';
 
   @override
   String get beatSubdivisionStyleDots => 'Punti';
 
   @override
   String get beatSubdivisionStyleRings => 'Anelli';
+
+  @override
+  String get beatSubdivisionStylePie => 'Torta';
+
+  @override
+  String get settingsBeatPieFlowing => 'Riempire la torta in modo continuo';
+
+  @override
+  String get settingsBeatPieFlowingHint =>
+      'La torta si riempie in modo continuo come una lancetta invece che pezzo per pezzo: si vede arrivare il battito successivo.';
 
   @override
   String get subdivisionOff => 'Disattive';
