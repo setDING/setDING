@@ -1,7 +1,8 @@
 /// <reference path="../pb_data/types.d.ts" />
 
 // Attachment files are immutable (ADR-0004, ADR-0009): a new file is uploaded
-// as a new attachment record, so there are never file conflicts.
+// as a new attachment record, so there are never file conflicts. The same
+// holds for personal PDFs (ADR-0083).
 onRecordUpdate((e) => {
   // The purge of the trash removes the file (ADR-0043, trash.js).
   const purging = e.record.getBool("purged") && !e.record.original().getBool("purged");
@@ -11,4 +12,4 @@ onRecordUpdate((e) => {
     });
   }
   e.next();
-}, "attachments");
+}, "attachments", "personal_attachments");

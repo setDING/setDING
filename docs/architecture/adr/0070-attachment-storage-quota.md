@@ -347,6 +347,7 @@ limit, and that deleting does not free space until the purge. Therefore:
     still holds up to 1 MB of text. Counting those bytes against the storage
     limit was considered and left out: the limit is sized for files, and every
     save of a song would have to sum up the organization.
+- 2026-12-10: Personal PDFs (ADR-0083, #1724) count toward the organization's limit like band attachments, live and in the trash, and also toward a limit per person and organization, `SETDING_PERSONAL_STORAGE_LIMIT_MB` (default 5 MB, `0` or `off` for none), checked first in the same create hook (HTTP 400 `personal_storage_limit_reached` on `file`). At most 5 non-deleted personal PDFs per person and song (`SETDING_MAX_PERSONAL_PDFS_PER_SONG`, `record_limit_reached`). Every member of the organization reads their own use and the limit from `GET /api/setding/organizations/{id}/personal-storage`.
 
 ## Open points
 

@@ -776,6 +776,64 @@ fields:
   midi json maxSize=1000
   midi_programs json maxSize=10000
 
+## personal_attachments (base)
+
+listRule:
+  @request.auth.collectionName = "users"
+  && user = @request.auth.id
+  && (@collection.org_memberships:personalorg.organization ?= organization
+    && @collection.org_memberships:personalorg.user ?= @request.auth.id
+    && @collection.org_memberships:personalorg.deleted ?= false)
+
+viewRule:
+  @request.auth.collectionName = "users"
+  && user = @request.auth.id
+  && (@collection.org_memberships:personalorg.organization ?= organization
+    && @collection.org_memberships:personalorg.user ?= @request.auth.id
+    && @collection.org_memberships:personalorg.deleted ?= false)
+
+createRule:
+  @request.auth.collectionName = "users"
+  && user = @request.auth.id
+  && (@collection.org_memberships:personalorg.organization ?= organization
+    && @collection.org_memberships:personalorg.user ?= @request.auth.id
+    && @collection.org_memberships:personalorg.deleted ?= false)
+  && @request.body.user = @request.auth.id
+  && song.organization = organization
+  && organization.deleted = false
+
+updateRule:
+  @request.auth.collectionName = "users"
+  && user = @request.auth.id
+  && (@collection.org_memberships:personalorg.organization ?= organization
+    && @collection.org_memberships:personalorg.user ?= @request.auth.id
+    && @collection.org_memberships:personalorg.deleted ?= false)
+  && @request.body.user:changed = false
+  && @request.body.song:changed = false
+  && @request.body.organization:changed = false
+  && @request.body.purged:changed = false
+  && organization.deleted = false
+
+deleteRule:
+  null
+
+fields:
+  id text autogeneratePattern=[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12} max=36 min=36 pattern=^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ primaryKey=true required=true system=true
+  user relation cascadeDelete=true collectionId=users maxSelect=1 required=true
+  song relation cascadeDelete=true collectionId=songs maxSelect=1 required=true
+  organization relation cascadeDelete=true collectionId=organizations maxSelect=1 required=true
+  name text max=500 required=true
+  file file maxSelect=1 maxSize=1048576 mimeTypes=[application/pdf] protected=true
+  pages number onlyInt=true
+  size_bytes number onlyInt=true
+  revision number onlyInt=true
+  updated_by relation collectionId=users maxSelect=1
+  deleted bool
+  deleted_at date
+  purged bool
+  created autodate onCreate=true
+  updated autodate onCreate=true onUpdate=true
+
 ## setlists (base)
 
 listRule:

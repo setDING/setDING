@@ -326,6 +326,7 @@ web client excepted).
   first start with the key. The key is optional (without it nothing changes)
   and, like `SETDING_INVITE_KEY`, not generated into `pb_data`. A lost key
   means the server does not start on encrypted settings until they are reset.
+- 2026-12-10: `SETDING_PERSONAL_STORAGE_LIMIT_MB` (default 5) and `SETDING_MAX_PERSONAL_PDFS_PER_SONG` (default 5) join the configuration for personal PDFs (ADR-0083, #1724); `0` or `off` for no limit, an invalid value stops the start, the personal limit is logged at every start.
 
 ## Open points
 

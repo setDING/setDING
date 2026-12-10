@@ -440,14 +440,19 @@ the tunnel creates its own CNAME records.
   `SETDING_ORG_STORAGE_LIMIT_MB` of PDF attachments and report screenshots
   (default 25; `0` or `off` for no limit; deleted PDFs count until purged; an
   invalid value stops the start, the effective limit is logged at every start).
-  PDFs are at most 1 MB, report screenshots at most 300 KB. Size the disk for the
+  PDFs are at most 1 MB, report screenshots at most 300 KB. Personal PDFs
+  (ADR-0083) count toward the organization's limit and also toward a limit per
+  person and organization, `SETDING_PERSONAL_STORAGE_LIMIT_MB` (default 5; `0` or
+  `off` for none). Size the disk for the
   worst case of limit × organizations × (1 + `SETDING_BACKUP_KEEP`), plus the
   database.
 - **Numbers of records** (ADR-0070, #1619): a user cannot create more than
   10 000 songs per organization (`SETDING_MAX_SONGS_PER_ORGANIZATION`), 2 000 sets
   per band (`SETDING_MAX_SETS_PER_BAND`), 200 open mistake reports
   (`SETDING_MAX_OPEN_REPORTS_PER_MEMBER`) and 5 000 freehand annotations
-  (`SETDING_MAX_ANNOTATIONS_PER_MEMBER`) per person and organization; `0` or
+  (`SETDING_MAX_ANNOTATIONS_PER_MEMBER`) per person and organization, and 5
+  personal PDFs per person and song (`SETDING_MAX_PERSONAL_PDFS_PER_SONG`,
+  ADR-0083, deleted ones do not count); `0` or
   `off` switches a limit off, an invalid value stops the start. They keep one
   account from filling the disk with records; no band comes near them.
 - **Now and before updates:** `make server-backup` (and `install.sh` before every

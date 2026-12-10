@@ -118,6 +118,8 @@ for creating an account, like every invitation.
 | Restore songs from the trash or delete them permanently (ADR-0043, #866) | ✓ | ✓ | – | – | – |
 | Delete a single deleted attachment permanently (ADR-0070) | ✓ | ✓ | – | – | – |
 | See the organization's storage usage (ADR-0070) | ✓ | ✓ | ✓ | – | – |
+| Add, rename and delete own personal PDFs of a song, see only one's own (ADR-0083); nobody sees another person's, substitutes⁴ too | ✓ | ✓ | ✓ | ✓ | ✓ |
+| See one's own storage of personal PDFs (ADR-0083) | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Link versions of a song, set its language and version label (ADR-0053, ADR-0077) | ✓ | ✓ | own songs²³ | – | – |
 | Report a mistake in a song of the organization (ADR-0060) | ✓ | ✓ | ✓ | ✓ | ✓ |
 | See the mistake reports of a song (ADR-0060) | ✓ | ✓ | ✓ | ✓ | own reports |
@@ -247,6 +249,7 @@ sets of that band like any member; librarian rights concern the library only.
 - 2026-12-05: Version label (ADR-0077, #1509): `songs.version_label` follows the right to edit the song like the link fields of ADR-0053 and keeps the last editor; the matrix row names it.
 - 2026-12-05: Names of the organization's people (ADR-0062, #1575, owner decision): organization admins correct first name, last name and nickname of the people of their organization through the route `POST /api/setding/organizations/{id}/people/{user}/name`; the names are those of the account, so the change shows in every organization of the person. Mail address and password stay with the person. Everyone else gets 404; server tests in `user_names_test.dart` and the permission matrix.
 - 2026-12-09: Sets of other bands (ADR-0081, #1677): band leaders and set planners read the sets of the organization's other bands through the route `GET /api/setding/org-sets`, with allowlisted fields only; the `setlists` rules stay per band; the matrix row names it.
+- 2026-12-10: Personal PDFs (ADR-0083, #1724): everyone in the organization, substitutes included, adds, renames and deletes their own personal PDFs of its songs in the collection `personal_attachments`; only the owner reads them and their files, organization admins included; owner, song, organization, file, size and `purged` cannot be changed through the API. The matrix gets the row.
 
 ## Open points
 

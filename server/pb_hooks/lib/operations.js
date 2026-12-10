@@ -19,6 +19,9 @@ const DEFAULT_LOG_DAYS = 7;
 const DEFAULT_HEALTH_URL = "http://127.0.0.1:8090";
 // The most file storage one organization may use (ADR-0070), in megabytes.
 const DEFAULT_ORG_STORAGE_LIMIT_MB = 25;
+
+/// Personal PDFs per person and organization (ADR-0083).
+const DEFAULT_PERSONAL_STORAGE_LIMIT_MB = 5;
 const MB = 1024 * 1024;
 
 // PocketBase's global flags that take a separate value (`--dir x`).
@@ -73,6 +76,22 @@ function orgStorageLimitBytes() {
   if (!/^[1-9]\d*$/.test(raw)) {
     throw new Error(
       `SETDING_ORG_STORAGE_LIMIT_MB must be a whole number of megabytes, or 0 or "off" for no limit, not "${raw}".`,
+    );
+  }
+  return Number(raw) * MB;
+}
+
+/// The storage each person may use for their personal PDFs in one
+/// organization (ADR-0083), in bytes, or `null` for no limit:
+/// `SETDING_PERSONAL_STORAGE_LIMIT_MB`, 5 MB when it is not set, `0` or
+/// `off` for none.
+function personalStorageLimitBytes() {
+  const raw = ($os.getenv("SETDING_PERSONAL_STORAGE_LIMIT_MB") || "").trim();
+  if (raw === "") return DEFAULT_PERSONAL_STORAGE_LIMIT_MB * MB;
+  if (raw === "0" || raw.toLowerCase() === "off") return null;
+  if (!/^[1-9]\d*$/.test(raw)) {
+    throw new Error(
+      `SETDING_PERSONAL_STORAGE_LIMIT_MB must be a whole number of megabytes, or 0 or "off" for no limit, not "${raw}".`,
     );
   }
   return Number(raw) * MB;
@@ -145,6 +164,9 @@ function checkConfiguration() {
   const limit = orgStorageLimitBytes();
   const text = limit === null ? "off" : `${limit / MB} MB`;
   console.log(`Storage limit per organization: ${text}`);
+  const personal = personalStorageLimitBytes();
+  const personalText = personal === null ? "off" : `${personal / MB} MB`;
+  console.log(`Personal PDFs per person and organization: ${personalText}`);
   require(`${__hooks}/lib/limits.js`).checkConfiguration();
 }
 
@@ -260,6 +282,7 @@ module.exports = {
   missingVariables,
   backupConfig,
   orgStorageLimitBytes,
+  personalStorageLimitBytes,
   checkConfiguration,
   settingsKeyProblem,
   checkSettingsKey,

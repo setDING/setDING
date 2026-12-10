@@ -4,7 +4,8 @@
 // handler in its own context, so handlers load this module with require().
 
 /// The organization's files that are still on the disk (ADR-0070 §3):
-/// attachments, PDFs and images for `{image}` (#1227), and the screenshots
+/// attachments, PDFs and images for `{image}` (#1227), personal PDFs
+/// (ADR-0083), and the screenshots
 /// of mistake reports (#1619); live ones, deleted ones in the trash and those
 /// of deleted songs.
 /// `used` is all of them, `live` those of songs in the library.
@@ -25,15 +26,43 @@ function usage(app, orgId) {
     return { used: Number(result.used), live: Number(result.live) };
   };
   const attachments = sum("attachments", "file", "size_bytes");
+  // Personal PDFs count too (ADR-0083), not before their migration.
+  const personal = hasCollection(app, "personal_attachments")
+    ? sum("personal_attachments", "file", "size_bytes")
+    : { used: 0, live: 0 };
   // Not before the migration that adds their size (tests of older schemas).
   const sized = app.findCollectionByNameOrId("song_reports").fields.getByName("screenshot_bytes");
   const screenshots = sized
     ? sum("song_reports", "screenshot", "screenshot_bytes")
     : { used: 0, live: 0 };
   return {
-    used: attachments.used + screenshots.used,
-    live: attachments.live + screenshots.live,
+    used: attachments.used + personal.used + screenshots.used,
+    live: attachments.live + personal.live + screenshots.live,
   };
+}
+
+function hasCollection(app, name) {
+  try {
+    app.findCollectionByNameOrId(name);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+/// The personal PDFs of [userId] in [orgId] that are still on the disk
+/// (ADR-0083): live ones and those in the trash, as for the organization.
+function personalUsage(app, orgId, userId) {
+  const result = new DynamicModel({ used: 0 });
+  app
+    .db()
+    .newQuery(
+      "SELECT COALESCE(SUM(size_bytes), 0) AS used FROM personal_attachments " +
+        "WHERE organization = {:org} AND user = {:user} AND purged = FALSE AND file != ''",
+    )
+    .bind({ org: orgId, user: userId })
+    .one(result);
+  return Number(result.used);
 }
 
 /// The files uploaded with the request for [field]; none when there are none.
@@ -45,10 +74,13 @@ function uploadedFiles(e, field) {
   }
 }
 
-/// A new attachment (ADR-0070 §4, §5): `size_bytes` is set from the uploaded
-/// file, whatever the client sent. For users (superusers are not limited),
-/// the upload is refused with `storage_limit_reached` on `file` when it does
-/// not fit into the organization's storage limit any more. Runs in the write
+/// A new attachment or personal PDF (ADR-0070 §4, §5, ADR-0083):
+/// `size_bytes` is set from the uploaded file, whatever the client sent. For
+/// users (superusers are not limited), the upload is refused with
+/// `storage_limit_reached` on `file` when it does not fit into the
+/// organization's storage limit any more; a personal PDF also with
+/// `personal_storage_limit_reached` when it does not fit into its owner's
+/// limit in the organization. Runs in the write
 /// transaction of the insert (storage.pb.js), so the sum here and the insert
 /// cannot interleave with another upload; the file is only written with the
 /// insert, so a refused upload leaves none behind.
@@ -62,9 +94,22 @@ function checkUpload(e) {
   // A file over the maximum size gets PocketBase's own validation error.
   const maxSize = e.record.collection().fields.getByName("file").maxSize;
   if (maxSize > 0 && size > maxSize) return;
-  const limit = require(`${__hooks}/lib/operations.js`).orgStorageLimitBytes();
+  const orgId = e.record.getString("organization");
+  if (e.record.collection().name === "personal_attachments") {
+    // The person's own limit first (ADR-0083): it is the one they can act on.
+    const personal = operations().personalStorageLimitBytes();
+    if (personal !== null && personalUsage(e.app, orgId, e.auth.id) + size > personal) {
+      throw new BadRequestError("Your storage for personal PDFs is full.", {
+        file: new ValidationError(
+          "personal_storage_limit_reached",
+          "Your storage for personal PDFs in this organization is full. Delete some of them or purge them from the trash.",
+        ),
+      });
+    }
+  }
+  const limit = operations().orgStorageLimitBytes();
   if (limit === null) return;
-  const { used } = usage(e.app, e.record.getString("organization"));
+  const { used } = usage(e.app, orgId);
   if (used + size > limit) {
     throw new BadRequestError("The organization's storage is full.", {
       file: new ValidationError(
@@ -73,6 +118,10 @@ function checkUpload(e) {
       ),
     });
   }
+}
+
+function operations() {
+  return require(`${__hooks}/lib/operations.js`);
 }
 
 /// Whether [userId] may upload PDFs in [orgId] (ADR-0023): an organization
@@ -131,6 +180,32 @@ function storage(e) {
   });
 }
 
+/// GET /api/setding/organizations/{id}/personal-storage (ADR-0083): the
+/// storage the caller's personal PDFs use in the organization and the limit
+/// per person, for every member of the organization (substitutes included).
+/// Everyone else gets 404, as does a closed organization.
+function personalStorage(e) {
+  const orgId = e.request.pathValue("id");
+  let org = null;
+  try {
+    org = e.app.findRecordById("organizations", orgId);
+  } catch (_) {
+    org = null;
+  }
+  const member =
+    org &&
+    !org.getBool("deleted") &&
+    e.app.countRecords(
+      "org_memberships",
+      $dbx.hashExp({ organization: orgId, user: e.auth.id, deleted: false }),
+    ) > 0;
+  if (!member) throw new NotFoundError("The requested resource wasn't found.");
+  return e.json(200, {
+    used_bytes: personalUsage(e.app, orgId, e.auth.id),
+    limit_bytes: operations().personalStorageLimitBytes(),
+  });
+}
+
 /// The screenshot of a mistake report (ADR-0070 §2, §3; #1619):
 /// `screenshot_bytes` is set from the uploaded file, whatever the client
 /// sent. For users, a screenshot is left out instead of refusing the report
@@ -165,4 +240,12 @@ function checkScreenshot(e) {
   if (used + size > limit) leaveOut();
 }
 
-module.exports = { usage, checkUpload, mayUpload, storage, checkScreenshot };
+module.exports = {
+  usage,
+  personalUsage,
+  checkUpload,
+  mayUpload,
+  storage,
+  personalStorage,
+  checkScreenshot,
+};
