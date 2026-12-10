@@ -166,6 +166,45 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('a key that does not fit the chords asks before saving '
+      '(#1751)', (tester) async {
+    const source = '{title: T}\n{key: Ab}\n[G]a [C]b [D]c [Em]d [G]e';
+    final (app, id, controller) = await pumpEditor(tester, source);
+
+    await tester.tap(find.byTooltip('Save'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        '• Line 2: the chords do not fit the key Ab but G. Was the song '
+        'transposed without changing the key directive?',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Fix automatically'), findsNothing);
+    await tester.tap(find.text('Keep editing'));
+    await tester.pumpAndSettle();
+    expect(controller.selection.textInside(controller.text), '{key: Ab}');
+    await app.dispose(tester);
+  });
+
+  testWidgets('the sounding key with a capo names the key of the shapes '
+      '(#1751)', (tester) async {
+    const source = '{title: T}\n{key: A}\n{capo: 2}\n[G]a [C]b [Em]c [D]d [G]e';
+    final (app, _, _) = await pumpEditor(tester, source);
+
+    await tester.tap(find.byTooltip('Save'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        '• Line 2: the chords are shapes in G for capo 2, but the key '
+        'directive names the sounding key A. With a capo in the song, the '
+        'key directive names the key of the shapes: G.',
+      ),
+      findsOneWidget,
+    );
+    await app.dispose(tester);
+  });
+
   testWidgets('a valid song is saved without asking', (tester) async {
     const source = '{title: T}\n[G]la [Am]li\n';
     final (app, id, _) = await pumpEditor(tester, source);

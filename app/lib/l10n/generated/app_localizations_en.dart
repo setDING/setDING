@@ -3363,6 +3363,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String problemKeyMismatch(int line, String key, String fitting) {
+    return 'Line $line: the chords do not fit the key $key but $fitting. Was the song transposed without changing the key directive?';
+  }
+
+  @override
+  String problemKeyMismatchCapo(
+    int line,
+    String key,
+    int capo,
+    String fitting,
+  ) {
+    return 'Line $line: the chords are shapes in $fitting for capo $capo, but the key directive names the sounding key $key. With a capo in the song, the key directive names the key of the shapes: $fitting.';
+  }
+
+  @override
   String chordProProblemsTooltip(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -25,6 +25,7 @@ import songDetailsTags from '../../../../../docs/screenshots/song_details_tags_d
 import sequenceDialogSuggestion from '../../../../../docs/screenshots/sequence_dialog_suggestion_de.png';
 import editorInvalidKey from '../../../../../docs/screenshots/editor_invalid_key_de.png';
 import editorUnknownChord from '../../../../../docs/screenshots/editor_unknown_chord_de.png';
+import editorKeyMismatch from '../../../../../docs/screenshots/editor_key_mismatch_de.png';
 import editorPreviewKey from '../../../../../docs/screenshots/editor_preview_key_de.png';
 import editorPhone from '../../../../../docs/screenshots/editor_phone_de.png';
 
@@ -338,6 +339,16 @@ Sonderakkorde wie `[N.C.]`, Anmerkungen wie `[*Riff]` und Akkorde, die du mit
 `{define}` selbst benennst, sind in Ordnung.
 
 <Image src={editorUnknownChord} alt="ChordPro prüfen? mit Zeile 4: Den Akkord [AB] versteht setDING nicht" />
+
+setDING prüft auch, ob `{key}` zu den Akkorden passt. Gehören die Akkorde klar zu
+einer anderen Tonart, etwa `{key: Ab}` über Akkorden in G, wurde der Song
+wahrscheinlich transponiert, ohne `{key}` anzupassen, und setDING nennt die Tonart,
+zu der die Akkorde passen. Die Paralleltonart, geborgte Akkorde wie eine ♭VII und ein
+Tonartwechsel mit eigenem `{key}` sind in Ordnung. Mit Kapo im Song nennt `{key}` die
+Tonart der Griffe, nicht die klingende: Für Griffe in G mit Kapo 2 ist es
+`{key: G}`, und setDING weist darauf hin, wenn `{key: A}` dasteht.
+
+<Image src={editorKeyMismatch} alt="ChordPro prüfen? mit Zeile 2: Die Akkorde passen nicht zur Tonart Ab, sondern zu G" />
 
 **Esc** schliesst den Editor wie der Pfeil oben links. Hast du etwas geändert, fragt
 setDING zuerst, ob die Änderungen verworfen werden sollen. Ist die Suche oder eine

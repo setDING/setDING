@@ -25,6 +25,7 @@ import songDetailsTags from '../../../../../../docs/screenshots/song_details_tag
 import sequenceDialogSuggestion from '../../../../../../docs/screenshots/sequence_dialog_suggestion.png';
 import editorInvalidKey from '../../../../../../docs/screenshots/editor_invalid_key.png';
 import editorUnknownChord from '../../../../../../docs/screenshots/editor_unknown_chord.png';
+import editorKeyMismatch from '../../../../../../docs/screenshots/editor_key_mismatch.png';
 import editorPreviewKey from '../../../../../../docs/screenshots/editor_preview_key.png';
 import editorPhone from '../../../../../../docs/screenshots/editor_phone.png';
 
@@ -321,6 +322,16 @@ chords such as `[N.C.]`, annotations such as `[*Riff]` and chords you name yours
 with `{define}` are fine.
 
 <Image src={editorUnknownChord} alt="Check the ChordPro? with line 4: setDING does not understand the chord [AB]" />
+
+setDING also checks whether `{key}` fits the chords. If the chords clearly belong to
+another key, e.g. `{key: Ab}` over chords in G, the song was probably transposed
+without changing `{key}`, and setDING names the key the chords fit. The relative
+major or minor, borrowed chords such as a ♭VII and a key change with its own `{key}`
+are fine. With a capo in the song, `{key}` names the key of the chord shapes, not the
+sounding key: for G shapes with capo 2 it is `{key: G}`, and setDING points this out
+if `{key: A}` is written instead.
+
+<Image src={editorKeyMismatch} alt="Check the ChordPro? with line 2: the chords do not fit the key Ab but G" />
 
 **Esc** closes the editor like the arrow at the top left. If you changed something,
 setDING first asks whether to discard the changes. With the search or a list of

@@ -5,6 +5,8 @@ import 'chord.dart';
 import 'directive.dart';
 import 'directive_names.dart';
 import 'highlight.dart';
+import 'key_guess.dart';
+import 'parser.dart';
 
 /// Kind of a [ChordProProblem].
 enum ChordProProblemKind {
@@ -35,6 +37,14 @@ enum ChordProProblemKind {
   /// chords (`[N.C.]`), annotations (`[*Riff]`) and names from `{define}`
   /// are no problem.
   unknownChord,
+
+  /// The chords under the first `{key}` clearly do not fit that key, such
+  /// as `{key: Ab}` over chords in G (#1751, [keyMismatch]): the song was
+  /// probably transposed without changing `{key}`, or the key is wrong.
+  /// The range is the directive; [ChordProProblem.fittingKeys] names the
+  /// keys that fit. The relative major or minor, borrowed chords and a
+  /// modulation with its own `{key}` are no problem.
+  keyMismatch,
 }
 
 /// A problem that changes how the source is parsed.
@@ -44,6 +54,9 @@ class ChordProProblem {
     required this.start,
     required this.end,
     required this.line,
+    this.statedKey,
+    this.fittingKeys,
+    this.capo = 0,
   });
 
   final ChordProProblemKind kind;
@@ -55,16 +68,30 @@ class ChordProProblem {
   /// Line number, starting at 1.
   final int line;
 
+  /// For [ChordProProblemKind.keyMismatch]: the key the directive names.
+  final Key? statedKey;
+
+  /// For [ChordProProblemKind.keyMismatch]: the keys that fit the chords.
+  final KeyGuess? fittingKeys;
+
+  /// For [ChordProProblemKind.keyMismatch]: the song's `{capo}` when the
+  /// stated key is the sounding key of a fitting one, otherwise 0.
+  final int capo;
+
   @override
   bool operator ==(Object other) =>
       other is ChordProProblem &&
       other.kind == kind &&
       other.start == start &&
       other.end == end &&
-      other.line == line;
+      other.line == line &&
+      other.statedKey == statedKey &&
+      other.fittingKeys == fittingKeys &&
+      other.capo == capo;
 
   @override
-  int get hashCode => Object.hash(kind, start, end, line);
+  int get hashCode =>
+      Object.hash(kind, start, end, line, statedKey, fittingKeys, capo);
 
   @override
   String toString() => 'ChordProProblem(${kind.name}, line $line, $start–$end)';
@@ -125,6 +152,10 @@ List<ChordProProblem> validateChordPro(
     open = null;
   }
 
+  // Valid {key} directives of the first song: (key, start, end).
+  final keys = <(Key, int, int)>[];
+  var firstSong = true;
+
   var lineStart = 0;
   while (lineStart <= source.length) {
     var lineEnd = source.indexOf('\n', lineStart);
@@ -136,19 +167,28 @@ List<ChordProProblem> validateChordPro(
       // Not a directive.
     } else if (d.name == 'new_song' || d.name == 'ns') {
       unclosed();
+      if (keys.isNotEmpty || source.substring(0, lineStart).trim().isNotEmpty) {
+        firstSong = false;
+      }
     } else if (open != null) {
       // Inside a delegated environment nothing is a directive.
       if (d.name == 'end_of_$open') open = null;
-    } else if (d.name == 'key' && Key.tryParse(d.argument) == null) {
+    } else if (d.name == 'key') {
       final start = lineStart + raw.indexOf('{');
-      problems.add(
-        ChordProProblem(
-          ChordProProblemKind.invalidKey,
-          start: start,
-          end: lineStart + raw.trimRight().length,
-          line: lineOf(start),
-        ),
-      );
+      final end = lineStart + raw.trimRight().length;
+      final key = Key.tryParse(d.argument);
+      if (key == null) {
+        problems.add(
+          ChordProProblem(
+            ChordProProblemKind.invalidKey,
+            start: start,
+            end: end,
+            line: lineOf(start),
+          ),
+        );
+      } else if (firstSong) {
+        keys.add((key, start, end));
+      }
     } else if (d.name.startsWith('start_of_') &&
         delegateSectionNames.containsKey(d.name.substring(9))) {
       open = d.name.substring(9);
@@ -158,6 +198,25 @@ List<ChordProProblem> validateChordPro(
     lineStart = lineEnd + 1;
   }
   unclosed();
+  if (keys.isNotEmpty) {
+    if (keyMismatch(parseChordPro(source))
+        case (:final stated, :final fitting, :final capo)?) {
+      final at = keys.where((k) => k.$1 == stated).firstOrNull;
+      if (at != null) {
+        problems.add(
+          ChordProProblem(
+            ChordProProblemKind.keyMismatch,
+            start: at.$2,
+            end: at.$3,
+            line: lineOf(at.$2),
+            statedKey: stated,
+            fittingKeys: fitting,
+            capo: capo,
+          ),
+        );
+      }
+    }
+  }
   problems.sort((a, b) => a.start.compareTo(b.start));
   return problems;
 }

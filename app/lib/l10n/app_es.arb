@@ -954,6 +954,8 @@
   "problemTextAfterDirective": "Línea {line}: texto después de una directiva; toda la línea se muestra como letra.",
   "problemInvalidKey": "Línea {line}: la directiva key no indica ninguna tonalidad; la canción no tiene tonalidad para transponer ni para las vistas de acordes.",
   "problemUnknownChord": "Línea {line}: setDING no entiende el acorde {chord}; la transposición y las vistas de acordes lo muestran sin cambios. ¿Está mal escrito?",
+  "problemKeyMismatch": "Línea {line}: los acordes no encajan con la tonalidad {key} sino con {fitting}. ¿Se transpuso la canción sin cambiar la directiva key?",
+  "problemKeyMismatchCapo": "Línea {line}: los acordes son posiciones en {fitting} para la cejilla en {capo}, pero la directiva key indica la tonalidad real {key}. Con cejilla en la canción, la directiva key indica la tonalidad de las posiciones: {fitting}.",
   "chordProProblemsTooltip": "{count, plural, =1{1 parte del ChordPro probablemente no se mostrará como se esperaba} other{{count} partes del ChordPro probablemente no se mostrarán como se esperaba}}",
   "chordProProblemsShow": "{count, plural, =1{Mostrar el problema de ChordPro} other{Mostrar los {count} problemas de ChordPro}}",
   "setChordProProblemsTooltip": "{count, plural, =1{1 canción con problemas de ChordPro} other{{count} canciones con problemas de ChordPro}}",

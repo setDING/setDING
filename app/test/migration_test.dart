@@ -138,6 +138,13 @@ void downgradeToSchema46(Database raw) {
 /// Turns a current database back into schema 57: the same tables, but
 /// the problem counts of before #1748 (unknown chords not counted).
 void downgradeToSchema57(Database raw) {
+  downgradeToSchema58(raw);
+}
+
+/// Turns a current database back into schema 58: the same tables, but
+/// the problem counts of before #1751 (a {key} that does not fit the
+/// chords not counted).
+void downgradeToSchema58(Database raw) {
   raw.execute('UPDATE songs SET chordpro_problems = 0');
 }
 
@@ -1667,6 +1674,28 @@ void main() {
     final raw = sqlite3.open(file.path);
     downgradeToSchema34(raw);
     raw.execute('PRAGMA user_version = 34');
+    raw.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    final repo = SongRepository(upgraded, storage);
+    upgraded.afterUpgrade = (db) => repo.refreshAllMetadata();
+    expect((await repo.watchSongList().first).single.problems, 1);
+    await upgraded.close();
+  });
+
+  test('upgrades a schema 58 database: a {key} that does not fit the '
+      'chords is counted as a problem (#1751)', () async {
+    final current = AppDatabase(NativeDatabase(file));
+    final storage = FileAttachmentStorage(dir);
+    await SongRepository(
+      current,
+      storage,
+    ).createSong(source: '{title: Old}\n{key: Ab}\n[G]a [C]b [D]c [Em]d [G]e');
+    await current.close();
+
+    final raw = sqlite3.open(file.path);
+    downgradeToSchema58(raw);
+    raw.execute('PRAGMA user_version = 58');
     raw.close();
 
     final upgraded = AppDatabase(NativeDatabase(file));
