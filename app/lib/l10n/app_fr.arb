@@ -954,6 +954,8 @@
   "problemTextAfterDirective": "Ligne {line} : texte après une directive ; toute la ligne est affichée comme paroles.",
   "problemInvalidKey": "Ligne {line} : la directive key ne donne aucune tonalité ; le morceau n'a pas de tonalité pour la transposition et les vues d'accords.",
   "problemUnknownChord": "Ligne {line} : setDING ne comprend pas l'accord {chord} ; la transposition et les vues d'accords l'affichent tel quel. Est-il mal écrit ?",
+  "problemKeyMismatch": "Ligne {line} : les accords ne correspondent pas à la tonalité {key} mais à {fitting}. Le morceau a-t-il été transposé sans modifier la directive key ?",
+  "problemKeyMismatchCapo": "Ligne {line} : les accords sont des positions en {fitting} pour un capo en {capo}, mais la directive key indique la tonalité réelle {key}. Avec un capo dans le morceau, la directive key indique la tonalité des positions : {fitting}.",
   "chordProProblemsTooltip": "{count, plural, =1{1 endroit du ChordPro ne sera probablement pas affiché comme prévu} other{{count} endroits du ChordPro ne seront probablement pas affichés comme prévu}}",
   "chordProProblemsShow": "{count, plural, =1{Afficher le problème ChordPro} other{Afficher les {count} problèmes ChordPro}}",
   "setChordProProblemsTooltip": "{count, plural, =1{1 morceau avec des problèmes ChordPro} other{{count} morceaux avec des problèmes ChordPro}}",

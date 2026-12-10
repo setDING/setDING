@@ -3379,6 +3379,21 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String problemKeyMismatch(int line, String key, String fitting) {
+    return 'Linha $line: os acordes não correspondem ao tom $key mas a $fitting. A música foi transposta sem alterar a diretiva key?';
+  }
+
+  @override
+  String problemKeyMismatchCapo(
+    int line,
+    String key,
+    int capo,
+    String fitting,
+  ) {
+    return 'Linha $line: os acordes são posições em $fitting para o capotraste na casa $capo, mas a diretiva key indica o tom real $key. Com capotraste na música, a diretiva key indica o tom das posições: $fitting.';
+  }
+
+  @override
   String chordProProblemsTooltip(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

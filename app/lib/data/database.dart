@@ -59,7 +59,7 @@ class AppDatabase extends _$AppDatabase {
   String outboxUser = '';
 
   /// The schema version of this build.
-  static const currentSchemaVersion = 58;
+  static const currentSchemaVersion = 59;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -591,6 +591,9 @@ class AppDatabase extends _$AppDatabase {
     // Schema 58: a chord the app does not understand, such as [AB], is a
     // ChordPro problem (#1748). No new column: afterUpgrade
     // (refreshAllMetadata) counts the problems of every song again.
+    // Schema 59: a {key} that does not fit the chords is a ChordPro
+    // problem (#1751). No new column: afterUpgrade (refreshAllMetadata)
+    // counts the problems of every song again.
   }
 
   /// The names of the columns [table] has in the database.

@@ -954,6 +954,8 @@
   "problemTextAfterDirective": "Linha {line}: texto depois de uma diretiva; a linha inteira é mostrada como letra.",
   "problemInvalidKey": "Linha {line}: a diretiva key não indica nenhum tom; a música não tem tom para transpor nem para as vistas de acordes.",
   "problemUnknownChord": "Linha {line}: o setDING não entende o acorde {chord}; a transposição e as vistas de acordes mostram-no sem alterações. Está mal escrito?",
+  "problemKeyMismatch": "Linha {line}: os acordes não correspondem ao tom {key} mas a {fitting}. A música foi transposta sem alterar a diretiva key?",
+  "problemKeyMismatchCapo": "Linha {line}: os acordes são posições em {fitting} para o capotraste na casa {capo}, mas a diretiva key indica o tom real {key}. Com capotraste na música, a diretiva key indica o tom das posições: {fitting}.",
   "chordProProblemsTooltip": "{count, plural, =1{1 parte do ChordPro provavelmente não será mostrada como pretendido} other{{count} partes do ChordPro provavelmente não serão mostradas como pretendido}}",
   "chordProProblemsShow": "{count, plural, =1{Mostrar o problema de ChordPro} other{Mostrar os {count} problemas de ChordPro}}",
   "setChordProProblemsTooltip": "{count, plural, =1{1 música com problemas de ChordPro} other{{count} músicas com problemas de ChordPro}}",

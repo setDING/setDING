@@ -1512,6 +1512,37 @@
       }
     }
   },
+  "problemKeyMismatch": "Line {line}: the chords do not fit the key {key} but {fitting}. Was the song transposed without changing the key directive?",
+  "@problemKeyMismatch": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "key": {
+        "type": "String"
+      },
+      "fitting": {
+        "type": "String"
+      }
+    }
+  },
+  "problemKeyMismatchCapo": "Line {line}: the chords are shapes in {fitting} for capo {capo}, but the key directive names the sounding key {key}. With a capo in the song, the key directive names the key of the shapes: {fitting}.",
+  "@problemKeyMismatchCapo": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "key": {
+        "type": "String"
+      },
+      "capo": {
+        "type": "int"
+      },
+      "fitting": {
+        "type": "String"
+      }
+    }
+  },
   "chordProProblemsTooltip": "{count, plural, =1{1 place in the ChordPro will probably not be shown as intended} other{{count} places in the ChordPro will probably not be shown as intended}}",
   "@chordProProblemsTooltip": {
     "placeholders": {

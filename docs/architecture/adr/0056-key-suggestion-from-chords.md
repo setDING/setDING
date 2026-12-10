@@ -79,6 +79,7 @@ everyone who uses the song.
   *apply all*. The report opens for key suggestions alone; at most eight songs
   are listed, the rest is pointed to *To do* → *No key*. setDING archives are
   not checked.
+- 2026-12-10: Owner request (#1751): the same scores check a song's first `{key}` against its chords (`keyMismatch`). The stated key does not fit when it scores less than half of the best key and is neither the best key, its runner-up nor the relative major or minor of one of them; only chords from that `{key}` up to the next one count, and at least `minChordsForKeyGuess` different chords are needed. The result is a ChordPro problem (ADR-0003), not a suggestion: nothing is changed without the person.
 
 ## Open points
 

@@ -158,6 +158,32 @@ void main() {
     });
   }
 
+  // A {key} that does not fit the chords in the save warning (#1751).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('key mismatch $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      const source =
+          '{title: Amazing Grace}\n{key: Ab}\n\n'
+          'A[G]mazing [G7]grace, how [C]sweet the [G]sound\n'
+          'That [G]saved a [Em]wretch like [D]me';
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: SongEditorScreen(initialSource: source)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(lang == 'de' ? 'Speichern' : 'Save'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOne);
+      await shot(tester, '${lang}_48d_editor_key_mismatch');
+      await app.dispose(tester);
+    });
+  }
+
   // The preview shown in another key than the source (#1402).
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('editor preview key $lang', (tester) async {

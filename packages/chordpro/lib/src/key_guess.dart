@@ -53,9 +53,58 @@ const _tonicBonus = 0.3;
 /// little. The tonic chord as first and as last chord adds a bonus.
 KeyGuess? guessKey(Song song) {
   final chords = _chordsBeforeKey(song);
-  final distinct = {for (final c in chords) (c.root.pitch, _quality(c))};
-  if (distinct.length < minChordsForKeyGuess) return null;
+  if (!_enoughChords(chords)) return null;
+  return _guess(_scores(chords));
+}
 
+/// The stated key does not fit when it scores less than this share of the
+/// key that fits the chords best (#1751).
+const _mismatchShare = 0.5;
+
+/// The first `{key}` of [song] (`stated`) and the keys that fit the chords
+/// under it (`fitting`) when the stated key clearly does not fit them, such
+/// as `{key: Ab}` over chords in G (#1751); otherwise null. `capo` is the
+/// song's `{capo}` when the stated key is the sounding key of the fitting
+/// one (the chords are capo shapes, but `{key}` names the key of the
+/// shapes, ADR-0012), otherwise 0.
+///
+/// The chords count from the first `{key}` up to the next one, so a
+/// modulation with its own `{key}` is not held against the first. The
+/// scores are those of [guessKey]; the stated key does not fit when it
+/// scores less than half of the best key and is neither that key, its
+/// runner-up nor the relative major or minor of one of them (relative keys
+/// share their chords). Too few different chords (see
+/// [minChordsForKeyGuess]) never mismatch.
+({Key stated, KeyGuess fitting, int capo})? keyMismatch(Song song) {
+  final under = _chordsUnderFirstKey(song);
+  if (under == null) return null;
+  final (stated, chords) = under;
+  if (!_enoughChords(chords)) return null;
+  final scores = _scores(chords);
+  final guess = _guess(scores);
+  if (guess == null) return null;
+  final fitting = [guess.key, ?guess.alternative];
+  if (fitting.any((k) => k == stated || _relative(k) == stated)) return null;
+  final best = scores.first.$2;
+  final own = scores.where((s) => s.$1 == stated).firstOrNull?.$2 ?? 0;
+  if (own >= best * _mismatchShare) return null;
+  // A common mistake: {key} names the sounding key although the chords are
+  // the shapes for the song's {capo} (ADR-0012).
+  final capo = song.capoFret;
+  final sounding = capo > 0 && fitting.any((k) => k.transpose(capo) == stated);
+  return (stated: stated, fitting: guess, capo: sounding ? capo : 0);
+}
+
+/// The relative minor of a major key and the relative major of a minor key.
+Key _relative(Key key) =>
+    Key(key.tonic, minor: !key.minor).transpose(key.minor ? 3 : -3);
+
+bool _enoughChords(List<Chord> chords) =>
+    {for (final c in chords) (c.root.pitch, _quality(c))}.length >=
+    minChordsForKeyGuess;
+
+/// Every key that fits [chords] at all with its score, best first.
+List<(Key, double)> _scores(List<Chord> chords) {
   final candidates = <(Key, double)>[];
   for (final minor in [false, true]) {
     for (var tonic = 0; tonic < 12; tonic++) {
@@ -77,11 +126,16 @@ KeyGuess? guessKey(Song song) {
       }
     }
   }
-  if (candidates.isEmpty) return null;
   // Stable on ties: major before minor, then by pitch from C.
   candidates.sort((a, b) => b.$2.compareTo(a.$2));
-  final (best, bestScore) = candidates.first;
-  final runnerUp = candidates.length > 1 ? candidates[1] : null;
+  return candidates;
+}
+
+/// The best of [scores] and the runner-up when it fits nearly as well.
+KeyGuess? _guess(List<(Key, double)> scores) {
+  if (scores.isEmpty) return null;
+  final (best, bestScore) = scores.first;
+  final runnerUp = scores.length > 1 ? scores[1] : null;
   return KeyGuess(
     best,
     alternative:
@@ -89,6 +143,47 @@ KeyGuess? guessKey(Song song) {
         ? runnerUp.$1
         : null,
   );
+}
+
+/// The first `{key}` of [song] and the parsed chords under it, up to the
+/// next key; null without `{key}`.
+(Key, List<Chord>)? _chordsUnderFirstKey(Song song) {
+  Key? stated;
+  final result = <Chord>[];
+  // False once a chord under another key is reached.
+  bool add(ChordToken? token) {
+    if (token == null || token.isAnnotation) return true;
+    final key = token.key;
+    if (key == null) return true;
+    stated ??= key;
+    if (key != stated) return false;
+    if (token.chord case final chord?) result.add(chord);
+    return true;
+  }
+
+  for (final t in _chordTokens(song)) {
+    if (!add(t)) break;
+  }
+  return stated == null ? null : (stated!, result);
+}
+
+/// The chord tokens of [song] in order, of lyrics and grids.
+Iterable<ChordToken?> _chordTokens(Song song) sync* {
+  for (final section in song.sections) {
+    for (final line in section.lines) {
+      switch (line) {
+        case LyricLine(:final segments):
+          for (final s in segments) {
+            yield s.chord;
+          }
+        case GridLine(:final row):
+          for (final t in row.tokens) {
+            if (t is GridChords) yield* t.chords;
+          }
+        default:
+      }
+    }
+  }
 }
 
 /// The parsed chords of [song] in order, up to the first `{key}`.
@@ -102,20 +197,8 @@ List<Chord> _chordsBeforeKey(Song song) {
     return true;
   }
 
-  for (final section in song.sections) {
-    for (final line in section.lines) {
-      final tokens = switch (line) {
-        LyricLine(:final segments) => [for (final s in segments) s.chord],
-        GridLine(:final row) => [
-          for (final t in row.tokens)
-            if (t is GridChords) ...t.chords,
-        ],
-        _ => const <ChordToken?>[],
-      };
-      for (final t in tokens) {
-        if (!add(t)) return result;
-      }
-    }
+  for (final t in _chordTokens(song)) {
+    if (!add(t)) break;
   }
   return result;
 }

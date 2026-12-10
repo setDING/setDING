@@ -3388,6 +3388,21 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String problemKeyMismatch(int line, String key, String fitting) {
+    return 'Línea $line: los acordes no encajan con la tonalidad $key sino con $fitting. ¿Se transpuso la canción sin cambiar la directiva key?';
+  }
+
+  @override
+  String problemKeyMismatchCapo(
+    int line,
+    String key,
+    int capo,
+    String fitting,
+  ) {
+    return 'Línea $line: los acordes son posiciones en $fitting para la cejilla en $capo, pero la directiva key indica la tonalidad real $key. Con cejilla en la canción, la directiva key indica la tonalidad de las posiciones: $fitting.';
+  }
+
+  @override
   String chordProProblemsTooltip(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

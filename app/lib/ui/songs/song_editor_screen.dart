@@ -247,6 +247,11 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
   Future<bool> _confirmProblems(List<ChordProProblem> problems) async {
     final l10n = AppLocalizations.of(context);
     const shown = 5;
+    final notation = ref.read(settingsProvider).notation;
+    String fittingKeys(KeyGuess guess) => [
+      guess.key.format(notation),
+      ?guess.alternative?.format(notation),
+    ].join(' / ');
     String describe(ChordProProblem p) => switch (p.kind) {
       ChordProProblemKind.unclosedDirective => l10n.problemUnclosedDirective(
         p.line,
@@ -261,6 +266,18 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
       ChordProProblemKind.unknownChord => l10n.problemUnknownChord(
         p.line,
         _controller.text.substring(p.start, p.end),
+      ),
+      ChordProProblemKind.keyMismatch when p.capo > 0 =>
+        l10n.problemKeyMismatchCapo(
+          p.line,
+          p.statedKey!.format(notation),
+          p.capo,
+          fittingKeys(p.fittingKeys!),
+        ),
+      ChordProProblemKind.keyMismatch => l10n.problemKeyMismatch(
+        p.line,
+        p.statedKey!.format(notation),
+        fittingKeys(p.fittingKeys!),
       ),
     };
     final fixable = problems.any(canFixChordProProblem);

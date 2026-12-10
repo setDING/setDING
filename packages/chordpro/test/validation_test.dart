@@ -55,6 +55,29 @@ void main() {
     expect(canFixChordProProblem(validateChordPro('[AB]').single), isFalse);
   });
 
+  test('a {key} that does not fit the chords (#1751)', () {
+    const source = '{title: T}\n{key: Ab}\n[G]a [C]b [D]c [Em]d [G]e';
+    final p = validateChordPro(source).single;
+    expect(
+      (p.kind, p.line, source.substring(p.start, p.end)),
+      (P.keyMismatch, 2, '{key: Ab}'),
+    );
+    expect(p.statedKey, Key.tryParse('Ab'));
+    expect(p.fittingKeys?.key, Key.tryParse('G'));
+    expect(canFixChordProProblem(p), isFalse);
+    // A fitting key, no key, and a second song are no problem.
+    expect(problems('{key: G}\n[G]a [C]b [D]c [Em]d [G]e'), isEmpty);
+    expect(problems('[G]a [C]b [D]c [Em]d [G]e'), isEmpty);
+    expect(
+      problems('{title: A}\n[G]x\n{new_song}\n{key: Ab}\n[G]a [C]b [D]c [G]e'),
+      isEmpty,
+    );
+    // An invalid {key} is only that problem.
+    expect(problems('{key: Xyz}\n[G]a [C]b [D]c [Em]d [G]e'), [
+      (P.invalidKey, 1, '{key: Xyz}'),
+    ]);
+  });
+
   test('an empty or invalid {key} (#933)', () {
     expect(problems('{title: T}\n{key}\n[G]la\n  {key: }  \n{key: Xyz}'), [
       (P.invalidKey, 2, '{key}'),

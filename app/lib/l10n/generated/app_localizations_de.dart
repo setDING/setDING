@@ -3387,6 +3387,21 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String problemKeyMismatch(int line, String key, String fitting) {
+    return 'Zeile $line: Die Akkorde passen nicht zur Tonart $key, sondern zu $fitting. Wurde der Song transponiert, ohne die Direktive key anzupassen?';
+  }
+
+  @override
+  String problemKeyMismatchCapo(
+    int line,
+    String key,
+    int capo,
+    String fitting,
+  ) {
+    return 'Zeile $line: Die Akkorde sind Griffe in $fitting für Kapo $capo; die Direktive key nennt aber die klingende Tonart $key. Mit Kapo im Song nennt die Direktive key die Tonart der Griffe: $fitting.';
+  }
+
+  @override
   String chordProProblemsTooltip(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
