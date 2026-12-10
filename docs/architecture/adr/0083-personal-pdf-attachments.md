@@ -195,6 +195,10 @@ own use next to the organization's.
   - **Set and song archives:** the export dialog offers *Include my PDFs*, off by
     default.
   - **Order:** "My PDFs" stands below the band's attachments.
+- 2026-12-10: Implementation planned in five issues: server collection, rules and
+  storage limits #1724; server trash, purge and account deletion #1720; client
+  storage and sync #1721; "My PDFs" and the live view #1722; full backup and export
+  option #1723.
 
 ## Open points
 
