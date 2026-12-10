@@ -13,3 +13,14 @@ titled `SettingsSection` and has a leading icon (`SettingsSwitch`,
 otherwise. Every option is also listed in `settingsSearchEntries`
 (`lib/ui/settings/settings_search.dart`), so the search finds it;
 `test/settings_search_test.dart` fails otherwise (#1462).
+
+## Database upgrades
+
+A new schema version follows [ADR-0084](../docs/architecture/adr/0084-atomic-repeatable-database-upgrades.md):
+its step in `AppDatabase._upgrade` (`lib/data/database.dart`) must be safe to
+run again on a database that has it already. Use `_addColumn`, `_createIndex`
+and `_alterTable` (never `m.addColumn`, `m.createIndex` or `m.alterTable`),
+`INSERT OR IGNORE`, an `UPDATE` only of rows that still have the old value, and
+read or drop an old column only while it exists. Raise
+`AppDatabase.currentSchemaVersion` and add an upgrade test; the rerun test in
+`test/migration_test.dart` then checks the new step on a current database.
