@@ -79,7 +79,7 @@ void main() {
         for (final f in tracked)
           if (f.contains('/')) f.substring(0, f.indexOf('/') + 1),
         for (final f in tracked)
-          if (f.startsWith('packages/')) f.split('/').take(2).join('/') + '/',
+          if (f.startsWith('packages/')) '${f.split('/').take(2).join('/')}/',
       }..remove('packages/');
       expect(folders.where((d) => !names.contains(d)), isEmpty);
     });
