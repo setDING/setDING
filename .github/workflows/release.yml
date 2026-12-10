@@ -77,6 +77,21 @@ jobs:
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Every branch, for the check of the tag below.
+          fetch-depth: 0
+
+      # A release is built from main or from a maintenance branch release/*
+      # only (#1761): this workflow holds the signing keys and the store
+      # accounts, so a tag on any other commit must not get a signed build.
+      # Every other job needs this one.
+      - name: Tag on main or a maintenance branch
+        if: github.ref_type == 'tag'
+        run: |
+          if ! tool/release/tag-on-release-branch.sh "$GITHUB_REF_NAME"; then
+            echo "::error::Tag $GITHUB_REF_NAME is not on origin/main or a maintenance branch origin/release/*; nothing is built"
+            exit 1
+          fi
 
       - name: Version (pubspec.yaml) and Flutter version (Makefile)
         id: version

@@ -8,8 +8,16 @@
 #       e.g. fetch-pocketbase.sh 0.40.6              (this machine)
 #            fetch-pocketbase.sh 0.40.6 linux_arm64  (another platform)
 #
-# The cache is ${SETDING_CACHE:-${XDG_CACHE_HOME:-~/.cache}/setding}; the
-# download is verified against the release's checksums.txt.
+# The cache is ${SETDING_CACHE:-${XDG_CACHE_HOME:-~/.cache}/setding}. The
+# download is verified against the SHA-256 sums pinned in pocketbase.sha256
+# next to this script (#1761), not against the checksums.txt of the host it
+# comes from: the binary is part of every server bundle and image, and a file
+# changed on that host would match a checksums.txt changed with it. A version
+# or platform without a pinned sum is refused. Raising PB_VERSION replaces the
+# sums (docs/development/dependencies.md).
+#
+# POCKETBASE_DOWNLOAD_URL is another address the release files are fetched
+# from (a mirror, the test); the pinned sums apply to it as well.
 set -euo pipefail
 
 PB_VERSION="${1:?usage: fetch-pocketbase.sh <pocketbase-version>}"
@@ -47,15 +55,23 @@ if [ -z "$PLATFORM" ]; then
 fi
 
 zip="pocketbase_${PB_VERSION}_${os}_${arch}.zip"
+sums="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/pocketbase.sha256"
+pinned="$(grep " $zip\$" "$sums" || true)"
+if [ -z "$pinned" ]; then
+  echo "fetch-pocketbase: no pinned SHA-256 for $zip in $sums (docs/development/dependencies.md)" >&2
+  exit 1
+fi
 # PocketBase releases live on ganigeorgiev.com since v0.41 (GitHub is archived at
 # v0.40.6). This documented URL redirects to the release file.
-base="https://ganigeorgiev.com/meta/pocketbase/pocketbase/download/v${PB_VERSION}"
+base="${POCKETBASE_DOWNLOAD_URL:-https://ganigeorgiev.com/meta/pocketbase/pocketbase/download/v${PB_VERSION}}"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 curl -fsSL -o "$tmp/$zip" "$base/$zip"
-curl -fsSL -o "$tmp/checksums.txt" "$base/checksums.txt"
-(cd "$tmp" && grep " $zip\$" checksums.txt | sha256sum -c - >/dev/null)
+if ! (cd "$tmp" && sha256sum -c - <<<"$pinned" >/dev/null 2>&1); then
+  echo "fetch-pocketbase: $zip from $base does not match the SHA-256 pinned in $sums" >&2
+  exit 1
+fi
 unzip -q -o "$tmp/$zip" pocketbase LICENSE.md -d "$tmp"
 mkdir -p "$cache"
 install -m 644 "$tmp/LICENSE.md" "$cache/LICENSE.md"

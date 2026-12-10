@@ -100,6 +100,7 @@ app, so the APK must be signed with a stable release key, not a per-machine debu
   skip Google Play (ADR-0069, #1178).
 - 2026-11-29: The cosign signatures of the server image and of `SHA256SUMS` (#1304, #1306) are removed again before a release published them (owner, ADR-0063, #1313); `server-image` and `publish` are as before.
 - 2026-11-29: **macOS** joins the release: a `macos` job on `macos-latest` builds `setding-<version>-macos.zip` (universal, signed ad hoc, not notarised) with its SBOM (ADR-0072, #1333).
+- 2026-12-10: **Only tags on `main` or a maintenance branch are built** (#1761): the `version` job, which every other job needs, runs `tool/release/tag-on-release-branch.sh` for a tag and fails when it is not on `origin/main` or `origin/release/*`. Before, only `make server-release` and `make server-site` checked this (#1532), while the workflow, which holds the signing keys and the store accounts, built and published any `v*` tag. A manual run (a test build, nothing published) is not restricted.
 
 ## Open points
 

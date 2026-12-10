@@ -53,6 +53,10 @@ RULES = [
     # The app's tests use the server's PocketBase harness and schema.
     ('server/', ['server', 'app-static', 'app-tests']),
     # Website server, backup and deploy files: ops checks, server tests.
+    # The PocketBase download and its pinned sums (#1761).
+    ('tool/server/fetch-pocketbase.sh', ['ops', 'server', 'tools']),
+    ('tool/server/pocketbase.sha256', ['server', 'tools']),
+    ('tool/test_fetch_pocketbase.py', ['tools']),
     ('tool/server/', ['ops', 'server']),
     # Server bundle (ADR-0063): build script and example unit, tested by
     # server/test/bundle_test.dart.
