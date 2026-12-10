@@ -28,6 +28,7 @@ map=(
   drums_phone 11b_live_drums_phone
   drums_subdivisions 11c_live_drums_subdivisions
   drums_subdivision_rings 11d_live_drums_subdivision_rings
+  drums_subdivision_pie 11e_live_drums_subdivision_pie
   live_click 25_live_click
   live_capo 25b_live_capo
   live_font_menu 25c_live_font_menu
