@@ -1,7 +1,7 @@
 import 'package:chordpro/chordpro.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../data/database.dart' show VerseChords, chordViewOf;
+import '../data/database.dart' show NoteSpace, VerseChords, chordViewOf;
 import '../projection/projection_state.dart';
 import 'settings.dart';
 
@@ -29,6 +29,9 @@ const settingSyncScopes = <String, SettingSyncScope>{
   'userName': SettingSyncScope.personal,
   'diagrams': SettingSyncScope.personal,
   'chordTones': SettingSyncScope.personal,
+  // Space for notes in live mode of songs without an own choice
+  // (ADR-0082): synced, like the choice of a song.
+  'noteSpace': SettingSyncScope.personal,
   'columns': SettingSyncScope.device,
   'pageTurn': SettingSyncScope.device,
   'liveAppearance': SettingSyncScope.device,
@@ -125,6 +128,7 @@ extension on AppSettings {
     'pageTurn': pageTurn.name,
     'liveAppearance': liveAppearance.name,
     'autoFit': autoFit,
+    'noteSpace': noteSpace.name,
     'verseChords': verseChords.name,
     'stackedChoruses': stackedChoruses,
     'setProgress': setProgress,
@@ -244,6 +248,7 @@ AppSettings decodeSettings(Map<String, Object?> json) {
       d.liveAppearance,
     ),
     autoFit: flag('autoFit', d.autoFit),
+    noteSpace: pick(NoteSpace.values, 'noteSpace', d.noteSpace),
     verseChords: pick(VerseChords.values, 'verseChords', d.verseChords),
     stackedChoruses: flag('stackedChoruses', d.stackedChoruses),
     setProgress: flag('setProgress', d.setProgress),

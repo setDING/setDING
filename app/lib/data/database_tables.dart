@@ -430,6 +430,20 @@ enum SetItemType { song, marker }
 /// stacked line by line (#521).
 enum VerseChords { all, first, stacked }
 
+/// Free space for freehand notes between the header and the song body in
+/// live mode (a personal adjustment, ADR-0006, with a personal default,
+/// ADR-0082): none, or [lines] line heights at the fitted font size.
+enum NoteSpace {
+  none(0),
+  small(2),
+  large(4);
+
+  const NoteSpace(this.lines);
+
+  /// Height of the space in line heights of the song's lyrics.
+  final int lines;
+}
+
 @TableIndex(name: 'set_items_set', columns: {#setId, #position})
 @TableIndex(name: 'set_items_song', columns: {#songId})
 @DataClassName('SetItemEntry')
@@ -542,6 +556,10 @@ class PersonalOverlays extends Table {
   /// Accent on the 1 of the click for this song (#1666, schema 54); null =
   /// the personal setting.
   BoolColumn get clickAccent => boolean().nullable()();
+
+  /// Space for notes below the sequence in live mode (ADR-0082, #1714,
+  /// schema 56); null = the personal setting.
+  TextColumn get noteSpace => textEnum<NoteSpace>().nullable()();
 
   /// Server revision; 0 = not on the server (schema 9, ADR-0020).
   IntColumn get revision => integer().withDefault(const Constant(0))();

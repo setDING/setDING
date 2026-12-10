@@ -6685,6 +6685,15 @@ class $PersonalOverlaysTable extends PersonalOverlays
       'CHECK ("click_accent" IN (0, 1))',
     ),
   );
+  @override
+  late final GeneratedColumnWithTypeConverter<NoteSpace?, String> noteSpace =
+      GeneratedColumn<String>(
+        'note_space',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<NoteSpace?>($PersonalOverlaysTable.$converternoteSpacen);
   static const VerificationMeta _revisionMeta = const VerificationMeta(
     'revision',
   );
@@ -6718,6 +6727,7 @@ class $PersonalOverlaysTable extends PersonalOverlays
     clickGrouping,
     clickSubdivision,
     clickAccent,
+    noteSpace,
     revision,
   ];
   @override
@@ -6932,6 +6942,12 @@ class $PersonalOverlaysTable extends PersonalOverlays
         DriftSqlType.bool,
         data['${effectivePrefix}click_accent'],
       ),
+      noteSpace: $PersonalOverlaysTable.$converternoteSpacen.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}note_space'],
+        ),
+      ),
       revision: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}revision'],
@@ -6964,6 +6980,10 @@ class $PersonalOverlaysTable extends PersonalOverlays
   $converterclickSubdivisionn = JsonTypeConverter2.asNullable(
     $converterclickSubdivision,
   );
+  static JsonTypeConverter2<NoteSpace, String, String> $converternoteSpace =
+      const EnumNameConverter<NoteSpace>(NoteSpace.values);
+  static JsonTypeConverter2<NoteSpace?, String?, String?> $converternoteSpacen =
+      JsonTypeConverter2.asNullable($converternoteSpace);
 }
 
 class SongOverlay extends DataClass implements Insertable<SongOverlay> {
@@ -7032,6 +7052,10 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
   /// the personal setting.
   final bool? clickAccent;
 
+  /// Space for notes below the sequence in live mode (ADR-0082, #1714,
+  /// schema 56); null = the personal setting.
+  final NoteSpace? noteSpace;
+
   /// Server revision; 0 = not on the server (schema 9, ADR-0020).
   final int revision;
   const SongOverlay({
@@ -7054,6 +7078,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
     this.clickGrouping,
     this.clickSubdivision,
     this.clickAccent,
+    this.noteSpace,
     required this.revision,
   });
   @override
@@ -7116,6 +7141,11 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
     if (!nullToAbsent || clickAccent != null) {
       map['click_accent'] = Variable<bool>(clickAccent);
     }
+    if (!nullToAbsent || noteSpace != null) {
+      map['note_space'] = Variable<String>(
+        $PersonalOverlaysTable.$converternoteSpacen.toSql(noteSpace),
+      );
+    }
     map['revision'] = Variable<int>(revision);
     return map;
   }
@@ -7165,6 +7195,9 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
       clickAccent: clickAccent == null && nullToAbsent
           ? const Value.absent()
           : Value(clickAccent),
+      noteSpace: noteSpace == null && nullToAbsent
+          ? const Value.absent()
+          : Value(noteSpace),
       revision: Value(revision),
     );
   }
@@ -7199,6 +7232,9 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
       clickSubdivision: $PersonalOverlaysTable.$converterclickSubdivisionn
           .fromJson(serializer.fromJson<String?>(json['clickSubdivision'])),
       clickAccent: serializer.fromJson<bool?>(json['clickAccent']),
+      noteSpace: $PersonalOverlaysTable.$converternoteSpacen.fromJson(
+        serializer.fromJson<String?>(json['noteSpace']),
+      ),
       revision: serializer.fromJson<int>(json['revision']),
     );
   }
@@ -7233,6 +7269,9 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
         ),
       ),
       'clickAccent': serializer.toJson<bool?>(clickAccent),
+      'noteSpace': serializer.toJson<String?>(
+        $PersonalOverlaysTable.$converternoteSpacen.toJson(noteSpace),
+      ),
       'revision': serializer.toJson<int>(revision),
     };
   }
@@ -7257,6 +7296,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
     Value<String?> clickGrouping = const Value.absent(),
     Value<Subdivision?> clickSubdivision = const Value.absent(),
     Value<bool?> clickAccent = const Value.absent(),
+    Value<NoteSpace?> noteSpace = const Value.absent(),
     int? revision,
   }) => SongOverlay(
     ownerId: ownerId ?? this.ownerId,
@@ -7284,6 +7324,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
         ? clickSubdivision.value
         : this.clickSubdivision,
     clickAccent: clickAccent.present ? clickAccent.value : this.clickAccent,
+    noteSpace: noteSpace.present ? noteSpace.value : this.noteSpace,
     revision: revision ?? this.revision,
   );
   SongOverlay copyWithCompanion(PersonalOverlaysCompanion data) {
@@ -7321,6 +7362,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
       clickAccent: data.clickAccent.present
           ? data.clickAccent.value
           : this.clickAccent,
+      noteSpace: data.noteSpace.present ? data.noteSpace.value : this.noteSpace,
       revision: data.revision.present ? data.revision.value : this.revision,
     );
   }
@@ -7347,13 +7389,14 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
           ..write('clickGrouping: $clickGrouping, ')
           ..write('clickSubdivision: $clickSubdivision, ')
           ..write('clickAccent: $clickAccent, ')
+          ..write('noteSpace: $noteSpace, ')
           ..write('revision: $revision')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     ownerId,
     songId,
     transpose,
@@ -7373,8 +7416,9 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
     clickGrouping,
     clickSubdivision,
     clickAccent,
+    noteSpace,
     revision,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -7398,6 +7442,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
           other.clickGrouping == this.clickGrouping &&
           other.clickSubdivision == this.clickSubdivision &&
           other.clickAccent == this.clickAccent &&
+          other.noteSpace == this.noteSpace &&
           other.revision == this.revision);
 }
 
@@ -7421,6 +7466,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
   final Value<String?> clickGrouping;
   final Value<Subdivision?> clickSubdivision;
   final Value<bool?> clickAccent;
+  final Value<NoteSpace?> noteSpace;
   final Value<int> revision;
   final Value<int> rowid;
   const PersonalOverlaysCompanion({
@@ -7443,6 +7489,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
     this.clickGrouping = const Value.absent(),
     this.clickSubdivision = const Value.absent(),
     this.clickAccent = const Value.absent(),
+    this.noteSpace = const Value.absent(),
     this.revision = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -7466,6 +7513,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
     this.clickGrouping = const Value.absent(),
     this.clickSubdivision = const Value.absent(),
     this.clickAccent = const Value.absent(),
+    this.noteSpace = const Value.absent(),
     this.revision = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : songId = Value(songId);
@@ -7489,6 +7537,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
     Expression<String>? clickGrouping,
     Expression<String>? clickSubdivision,
     Expression<bool>? clickAccent,
+    Expression<String>? noteSpace,
     Expression<int>? revision,
     Expression<int>? rowid,
   }) {
@@ -7512,6 +7561,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
       if (clickGrouping != null) 'click_grouping': clickGrouping,
       if (clickSubdivision != null) 'click_subdivision': clickSubdivision,
       if (clickAccent != null) 'click_accent': clickAccent,
+      if (noteSpace != null) 'note_space': noteSpace,
       if (revision != null) 'revision': revision,
       if (rowid != null) 'rowid': rowid,
     });
@@ -7537,6 +7587,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
     Value<String?>? clickGrouping,
     Value<Subdivision?>? clickSubdivision,
     Value<bool?>? clickAccent,
+    Value<NoteSpace?>? noteSpace,
     Value<int>? revision,
     Value<int>? rowid,
   }) {
@@ -7560,6 +7611,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
       clickGrouping: clickGrouping ?? this.clickGrouping,
       clickSubdivision: clickSubdivision ?? this.clickSubdivision,
       clickAccent: clickAccent ?? this.clickAccent,
+      noteSpace: noteSpace ?? this.noteSpace,
       revision: revision ?? this.revision,
       rowid: rowid ?? this.rowid,
     );
@@ -7637,6 +7689,11 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
     if (clickAccent.present) {
       map['click_accent'] = Variable<bool>(clickAccent.value);
     }
+    if (noteSpace.present) {
+      map['note_space'] = Variable<String>(
+        $PersonalOverlaysTable.$converternoteSpacen.toSql(noteSpace.value),
+      );
+    }
     if (revision.present) {
       map['revision'] = Variable<int>(revision.value);
     }
@@ -7668,6 +7725,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
           ..write('clickGrouping: $clickGrouping, ')
           ..write('clickSubdivision: $clickSubdivision, ')
           ..write('clickAccent: $clickAccent, ')
+          ..write('noteSpace: $noteSpace, ')
           ..write('revision: $revision, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -18142,6 +18200,7 @@ typedef $$PersonalOverlaysTableCreateCompanionBuilder =
       Value<String?> clickGrouping,
       Value<Subdivision?> clickSubdivision,
       Value<bool?> clickAccent,
+      Value<NoteSpace?> noteSpace,
       Value<int> revision,
       Value<int> rowid,
     });
@@ -18166,6 +18225,7 @@ typedef $$PersonalOverlaysTableUpdateCompanionBuilder =
       Value<String?> clickGrouping,
       Value<Subdivision?> clickSubdivision,
       Value<bool?> clickAccent,
+      Value<NoteSpace?> noteSpace,
       Value<int> revision,
       Value<int> rowid,
     });
@@ -18300,6 +18360,12 @@ class $$PersonalOverlaysTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnWithTypeConverterFilters<NoteSpace?, NoteSpace, String> get noteSpace =>
+      $composableBuilder(
+        column: $table.noteSpace,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
   ColumnFilters<int> get revision => $composableBuilder(
     column: $table.revision,
     builder: (column) => ColumnFilters(column),
@@ -18428,6 +18494,11 @@ class $$PersonalOverlaysTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get noteSpace => $composableBuilder(
+    column: $table.noteSpace,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get revision => $composableBuilder(
     column: $table.revision,
     builder: (column) => ColumnOrderings(column),
@@ -18537,6 +18608,9 @@ class $$PersonalOverlaysTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumnWithTypeConverter<NoteSpace?, String> get noteSpace =>
+      $composableBuilder(column: $table.noteSpace, builder: (column) => column);
+
   GeneratedColumn<int> get revision =>
       $composableBuilder(column: $table.revision, builder: (column) => column);
 
@@ -18613,6 +18687,7 @@ class $$PersonalOverlaysTableTableManager
                 Value<String?> clickGrouping = const Value.absent(),
                 Value<Subdivision?> clickSubdivision = const Value.absent(),
                 Value<bool?> clickAccent = const Value.absent(),
+                Value<NoteSpace?> noteSpace = const Value.absent(),
                 Value<int> revision = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PersonalOverlaysCompanion(
@@ -18635,6 +18710,7 @@ class $$PersonalOverlaysTableTableManager
                 clickGrouping: clickGrouping,
                 clickSubdivision: clickSubdivision,
                 clickAccent: clickAccent,
+                noteSpace: noteSpace,
                 revision: revision,
                 rowid: rowid,
               ),
@@ -18659,6 +18735,7 @@ class $$PersonalOverlaysTableTableManager
                 Value<String?> clickGrouping = const Value.absent(),
                 Value<Subdivision?> clickSubdivision = const Value.absent(),
                 Value<bool?> clickAccent = const Value.absent(),
+                Value<NoteSpace?> noteSpace = const Value.absent(),
                 Value<int> revision = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PersonalOverlaysCompanion.insert(
@@ -18681,6 +18758,7 @@ class $$PersonalOverlaysTableTableManager
                 clickGrouping: clickGrouping,
                 clickSubdivision: clickSubdivision,
                 clickAccent: clickAccent,
+                noteSpace: noteSpace,
                 revision: revision,
                 rowid: rowid,
               ),

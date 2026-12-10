@@ -747,6 +747,7 @@ SongOverlay _overlayFrom(
     final bool on => on,
     _ => null,
   }),
+  noteSpace: Value(NoteSpace.values.asNameMap()[o['noteSpace']]),
 );
 
 /// The attachment [a] of [song] in [contents] as it is reported when it

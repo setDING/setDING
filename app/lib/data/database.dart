@@ -59,7 +59,7 @@ class AppDatabase extends _$AppDatabase {
   String outboxUser = '';
 
   @override
-  int get schemaVersion => 55;
+  int get schemaVersion => 56;
 
   /// Creates the full-text index of the songs and its triggers (again) and
   /// fills it. Needed after a migration that rebuilds the `songs` table
@@ -184,6 +184,7 @@ class AppDatabase extends _$AppDatabase {
               personalOverlays.clickGrouping,
               personalOverlays.clickSubdivision,
               personalOverlays.clickAccent,
+              personalOverlays.noteSpace,
             ],
             // The Nashville flag becomes the chord view (ADR-0055).
             columnTransformer: {
@@ -465,12 +466,14 @@ class AppDatabase extends _$AppDatabase {
           TableMigration(
             personalOverlays,
             // The rebuilt table has the choice of the chord diagrams
-            // (#1501, schema 48), of the PDF margin (#1578, schema 51) and
-            // of the accent on the 1 (#1666, schema 54) already.
+            // (#1501, schema 48), of the PDF margin (#1578, schema 51), of
+            // the accent on the 1 (#1666, schema 54) and of the note space
+            // (ADR-0082, schema 56) already.
             newColumns: [
               personalOverlays.diagrams,
               personalOverlays.cropPdf,
               personalOverlays.clickAccent,
+              personalOverlays.noteSpace,
             ],
             columnTransformer: {
               personalOverlays.verseChords: const CustomExpression<String>(
@@ -533,6 +536,12 @@ class AppDatabase extends _$AppDatabase {
       if (from < 55) {
         // Sets of the other bands of the organization (ADR-0081, #1678).
         await m.createTable(otherBandSetsCache);
+      }
+      if (from < 56 && from >= 47) {
+        // Space for notes below the sequence in live mode per song
+        // (ADR-0082, #1714); before schema 47 the rebuilt overlay table adds
+        // the column.
+        await m.addColumn(personalOverlays, personalOverlays.noteSpace);
       }
     },
     beforeOpen: (details) async {
