@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:chordpro/chordpro.dart' hide Key;
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -439,9 +440,21 @@ class BeatDots extends StatefulWidget {
     required this.index,
     this.size = 14,
     this.panel = false,
+    this.ball = false,
   });
 
   final int index;
+
+  /// A ball bounces over the dots (#1746); the large beat sets it where
+  /// the ball has room above the dots.
+  final bool ball;
+
+  /// The room above the dots that the ball's arc takes, in units of the
+  /// size.
+  static const ballArcUnits = 1.4;
+
+  /// The smallest dot that still gets the ball; smaller ones show dots.
+  static const minBallSize = 48.0;
 
   /// Diameter of a dot; accented dots are larger.
   final double size;
@@ -467,6 +480,8 @@ class BeatDots extends StatefulWidget {
         BeatSubdivisionStyle.rings => 2 * ringsFor(steps) * _ringUnits,
         // The pie takes the room of the dot.
         BeatSubdivisionStyle.pie => 0,
+        // The ball flies above the dots.
+        BeatSubdivisionStyle.ball => 0,
       };
     }
     return units;
@@ -516,8 +531,12 @@ class _BeatDotsState extends _BeatState<BeatDots> {
       steps > 1 &&
       _beat?.settings.beatSubdivisionStyle == BeatSubdivisionStyle.pie;
 
+  /// The ball moves every frame (#1746).
+  bool get _ball => widget.panel && widget.ball;
+
   @override
-  bool get continuous => _pie && (_beat?.settings.beatPieFlowing ?? false);
+  bool get continuous =>
+      _ball || (_pie && (_beat?.settings.beatPieFlowing ?? false));
 
   @override
   Widget build(BuildContext context) {
@@ -545,7 +564,8 @@ class _BeatDotsState extends _BeatState<BeatDots> {
         : 0;
     final litRing = BeatDots.ringOf(litStep, steps);
     final pie = _pie;
-    final flowing = continuous;
+    final ball = _ball;
+    final flowing = continuous && !ball;
     final accents = meter.accents;
     final dots = <Widget>[];
     var i = 0;
@@ -632,7 +652,11 @@ class _BeatDotsState extends _BeatState<BeatDots> {
           ),
         );
         // The subdivisions after the beat, lit one after the other.
-        for (var step = 1; rings == 0 && !pie && step < steps; step++) {
+        for (
+          var step = 1;
+          rings == 0 && !pie && !ball && step < steps;
+          step++
+        ) {
           final stepOn = p != null && p.beat == i && step == litStep;
           // A lit dot grows into its margins, so the row does not move.
           final diameter = size * (stepOn ? 0.36 : 0.3);
@@ -653,15 +677,153 @@ class _BeatDotsState extends _BeatState<BeatDots> {
         }
       }
     }
+    Widget row = Row(
+      key: const Key('beat-dots'),
+      mainAxisSize: MainAxisSize.min,
+      children: dots,
+    );
+    if (ball) {
+      // The ball (#1746) over the dots: the centres of the dots follow
+      // from their sizes, margins and the gaps between the groups.
+      final centres = <double>[];
+      final diameters = <double>[];
+      var x = 0.0;
+      var b = 0;
+      for (final group in meter.groups) {
+        if (b > 0) x += size * 0.6;
+        for (var g = 0; g < group; g++, b++) {
+          final d = accents[b] != BeatAccent.none ? size * 1.3 : size;
+          centres.add(x + size * 0.2 + d / 2);
+          diameters.add(d);
+          x += d + size * 0.4;
+        }
+      }
+      final rowHeight = diameters.reduce(math.max);
+      final arc = size * BeatDots.ballArcUnits;
+      row = SizedBox(
+        width: x,
+        height: arc + rowHeight,
+        child: CustomPaint(
+          key: const Key('beat-ball'),
+          foregroundPainter: BeatBallPainter(
+            centres: centres,
+            diameters: diameters,
+            top: arc,
+            rowHeight: rowHeight,
+            ballRadius: size * 0.18,
+            beat: p?.beat,
+            phase: p?.phase ?? 0,
+            steps: steps,
+            ballColor: scheme.primary,
+            markColor: scheme.outlineVariant,
+            litMarkColor: scheme.primary,
+          ),
+          child: Align(alignment: Alignment.bottomCenter, child: row),
+        ),
+      );
+    }
     return Semantics(
       label: AppLocalizations.of(context).beatDisplayLabel,
-      child: Row(
-        key: const Key('beat-dots'),
-        mainAxisSize: MainAxisSize.min,
-        children: dots,
-      ),
+      child: row,
     );
   }
+}
+
+/// The bouncing ball (#1746): from the dot of [beat] to the next one (from
+/// the last back to the first), landing exactly on the beat; the top of the
+/// arc is the "and". Marks along the arcs show the [steps] subdivisions and
+/// light once the ball has passed them; the "and" of sixteenths is larger.
+class BeatBallPainter extends CustomPainter {
+  const BeatBallPainter({
+    required this.centres,
+    required this.diameters,
+    required this.top,
+    required this.rowHeight,
+    required this.ballRadius,
+    required this.beat,
+    required this.phase,
+    required this.steps,
+    required this.ballColor,
+    required this.markColor,
+    required this.litMarkColor,
+  });
+
+  /// The horizontal centres and the diameters of the dots.
+  final List<double> centres;
+  final List<double> diameters;
+
+  /// Where the row of the dots starts, and its height.
+  final double top;
+  final double rowHeight;
+  final double ballRadius;
+
+  /// The beat the ball jumps from; null while the beat stands.
+  final int? beat;
+  final double phase;
+  final int steps;
+  final Color ballColor;
+  final Color markColor;
+  final Color litMarkColor;
+
+  /// Where the ball lands on the dot of beat [i].
+  Offset landing(int i) =>
+      Offset(centres[i], top + (rowHeight - diameters[i]) / 2 - ballRadius);
+
+  /// The point of the arc from beat [from] at [t] (0 to 1) of the jump.
+  Offset arcAt(int from, double t) {
+    final a = landing(from);
+    final b = landing((from + 1) % centres.length);
+    final peak = ballRadius;
+    final base = a.dy + (b.dy - a.dy) * t;
+    return Offset(
+      a.dx + (b.dx - a.dx) * t,
+      base - (base - peak) * 4 * t * (1 - t),
+    );
+  }
+
+  /// The centre of the ball; on the first dot while the beat stands.
+  Offset get ball => switch (beat) {
+    final b? => arcAt(b, phase),
+    null => landing(0),
+  };
+
+  /// The marks of the current jump that the ball has passed.
+  int get litMarks => beat == null || steps <= 1
+      ? 0
+      : (phase * steps).floor().clamp(0, steps - 1);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final n = centres.length;
+    final markRadius = ballRadius * 0.4;
+    for (var from = 0; from < n; from++) {
+      // The long jump back to the first beat only while it is flown.
+      if (from == n - 1 && n > 1 && from != beat) continue;
+      for (var k = 1; k < steps; k++) {
+        final lit = from == beat && k <= litMarks;
+        final major = steps.isEven && steps > 2 && k * 2 == steps;
+        canvas.drawCircle(
+          arcAt(from, k / steps),
+          major ? markRadius * 1.5 : markRadius,
+          Paint()..color = lit ? litMarkColor : markColor,
+        );
+      }
+    }
+    canvas.drawCircle(ball, ballRadius, Paint()..color = ballColor);
+  }
+
+  @override
+  bool shouldRepaint(BeatBallPainter old) =>
+      old.beat != beat ||
+      old.phase != phase ||
+      old.steps != steps ||
+      old.top != top ||
+      old.ballRadius != ballRadius ||
+      old.ballColor != ballColor ||
+      old.markColor != markColor ||
+      old.litMarkColor != litMarkColor ||
+      !listEquals(old.centres, centres) ||
+      !listEquals(old.diameters, diameters);
 }
 
 /// A beat as a pie (#1745): [pieces] pieces from the top, clockwise; the
@@ -1117,17 +1279,28 @@ class LargeBeat extends StatelessWidget {
       steps: beat.shownStepsOf(index),
       style: beat.settings.beatSubdivisionStyle,
     );
+    final wantsBall =
+        beat.settings.beatSubdivisionStyle == BeatSubdivisionStyle.ball &&
+        beat.settings.beatSubdivision != BeatSubdivision.off;
     return LayoutBuilder(
       builder: (context, constraints) {
         if (band) {
           // The dots take the middle of the band: as wide as half the
           // stage allows, as high as most of the band.
-          final size = math
-              .min(
-                constraints.maxWidth * 0.5 / units,
-                constraints.maxHeight * 0.55,
-              )
-              .clamp(16.0, 200.0);
+          // The ball needs its arc above the dots (#1746).
+          final ballSize = math.min(
+            constraints.maxWidth * 0.5 / units,
+            constraints.maxHeight * 0.8 / (1.3 + BeatDots.ballArcUnits),
+          );
+          final ball = wantsBall && ballSize >= BeatDots.minBallSize;
+          final size = ball
+              ? ballSize.clamp(16.0, 200.0)
+              : math
+                    .min(
+                      constraints.maxWidth * 0.5 / units,
+                      constraints.maxHeight * 0.55,
+                    )
+                    .clamp(16.0, 200.0);
           return Padding(
             key: const Key('large-beat'),
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
@@ -1145,7 +1318,12 @@ class LargeBeat extends StatelessWidget {
                   child: Center(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: BeatDots(index: index, size: size, panel: true),
+                      child: BeatDots(
+                        index: index,
+                        size: size,
+                        panel: true,
+                        ball: ball,
+                      ),
                     ),
                   ),
                 ),
@@ -1157,12 +1335,19 @@ class LargeBeat extends StatelessWidget {
         // As large as the width allows for the dots of the bar, and as a
         // part of the height; scaled down where the height is short, e.g.
         // a third of a small phone beside the song map (#961).
-        final size = math
-            .min(
-              (constraints.maxWidth - 32) / units,
-              constraints.maxHeight * 0.35,
-            )
-            .clamp(16.0, 160.0);
+        final ballSize = math.min(
+          (constraints.maxWidth - 32) / units,
+          constraints.maxHeight * 0.45 / (1.3 + BeatDots.ballArcUnits),
+        );
+        final ball = wantsBall && ballSize >= BeatDots.minBallSize;
+        final size = ball
+            ? ballSize.clamp(16.0, 160.0)
+            : math
+                  .min(
+                    (constraints.maxWidth - 32) / units,
+                    constraints.maxHeight * 0.35,
+                  )
+                  .clamp(16.0, 160.0);
         return Center(
           child: FittedBox(
             fit: BoxFit.scaleDown,
@@ -1175,7 +1360,7 @@ class LargeBeat extends StatelessWidget {
                   tempoText,
                   meterText,
                   const SizedBox(height: 16),
-                  BeatDots(index: index, size: size, panel: true),
+                  BeatDots(index: index, size: size, panel: true, ball: ball),
                   const SizedBox(height: 16),
                   ?toggle,
                 ],

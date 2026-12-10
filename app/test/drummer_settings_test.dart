@@ -171,6 +171,14 @@ void main() {
     expect(AppSettings.scopes['beatPieFlowing'], SettingSyncScope.personal);
   });
 
+  test('the bouncing ball: a style (#1746)', () {
+    const s = AppSettings(beatSubdivisionStyle: BeatSubdivisionStyle.ball);
+    expect(
+      AppSettings.fromJson(s.toJson()).beatSubdivisionStyle,
+      BeatSubdivisionStyle.ball,
+    );
+  });
+
   test('personal, except volume and audio delay (ADR-0027)', () {
     expect(AppSettings.scopes['click'], SettingSyncScope.personal);
     expect(AppSettings.scopes['clickStart'], SettingSyncScope.personal);

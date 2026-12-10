@@ -1614,7 +1614,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsBeatSubdivisionStyleHint =>
-      'Points : petits points entre les temps. Anneaux : anneaux autour des points des temps, deux pour les doubles croches (à l\'intérieur les croches, à l\'extérieur les doubles croches). Camembert : chaque point divisé en morceaux qui se remplissent dans le sens des aiguilles d\'une montre.';
+      'Points : petits points entre les temps. Anneaux : anneaux autour des points des temps, deux pour les doubles croches (à l\'intérieur les croches, à l\'extérieur les doubles croches). Camembert : chaque point divisé en morceaux qui se remplissent dans le sens des aiguilles d\'une montre. Balle : une balle rebondit de temps en temps et atterrit pile sur le temps ; des points là où la hauteur manque.';
 
   @override
   String get beatSubdivisionStyleDots => 'Points';
@@ -1624,6 +1624,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get beatSubdivisionStylePie => 'Camembert';
+
+  @override
+  String get beatSubdivisionStyleBall => 'Balle';
 
   @override
   String get settingsBeatPieFlowing => 'Remplir le camembert en continu';

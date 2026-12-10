@@ -1611,7 +1611,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsBeatSubdivisionStyleHint =>
-      'Pontos: pequenos pontos entre os tempos. Anéis: anéis à volta dos pontos dos tempos, dois para as semicolcheias (dentro as colcheias, fora as semicolcheias). Tarte: cada ponto dividido em peças que se enchem no sentido dos ponteiros do relógio.';
+      'Pontos: pequenos pontos entre os tempos. Anéis: anéis à volta dos pontos dos tempos, dois para as semicolcheias (dentro as colcheias, fora as semicolcheias). Tarte: cada ponto dividido em peças que se enchem no sentido dos ponteiros do relógio. Bola: uma bola salta de tempo em tempo e cai exatamente no tempo; pontos onde falta altura.';
 
   @override
   String get beatSubdivisionStyleDots => 'Pontos';
@@ -1621,6 +1621,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get beatSubdivisionStylePie => 'Tarte';
+
+  @override
+  String get beatSubdivisionStyleBall => 'Bola';
 
   @override
   String get settingsBeatPieFlowing => 'Encher a tarte de forma contínua';

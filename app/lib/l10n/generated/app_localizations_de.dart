@@ -1612,7 +1612,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsBeatSubdivisionStyleHint =>
-      'Punkte: kleine Punkte zwischen den Schlägen. Ringe: Ringe um die Punkte der Schläge, bei Sechzehnteln zwei (innen die Achtel, aussen die Sechzehntel). Torte: jeder Punkt in Stücke geteilt, die sich im Uhrzeigersinn füllen.';
+      'Punkte: kleine Punkte zwischen den Schlägen. Ringe: Ringe um die Punkte der Schläge, bei Sechzehnteln zwei (innen die Achtel, aussen die Sechzehntel). Torte: jeder Punkt in Stücke geteilt, die sich im Uhrzeigersinn füllen. Ball: ein Ball hüpft von Schlag zu Schlag und landet genau auf dem Schlag; wo die Höhe fehlt, Punkte.';
 
   @override
   String get beatSubdivisionStyleDots => 'Punkte';
@@ -1622,6 +1622,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get beatSubdivisionStylePie => 'Torte';
+
+  @override
+  String get beatSubdivisionStyleBall => 'Ball';
 
   @override
   String get settingsBeatPieFlowing => 'Torte fliessend füllen';

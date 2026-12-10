@@ -251,6 +251,92 @@ void main() {
       await app.dispose(tester);
     });
 
+    BeatBallPainter ball(WidgetTester tester) =>
+        tester
+                .widget<CustomPaint>(find.byKey(const Key('beat-ball')))
+                .foregroundPainter!
+            as BeatBallPainter;
+    Offset ballOnScreen(WidgetTester tester) =>
+        tester.getTopLeft(find.byKey(const Key('beat-ball'))) +
+        ball(tester).ball;
+
+    testWidgets('ball: lands on the beat, the "and" at the top (#1746)', (
+      tester,
+    ) async {
+      final (app, out) = await start(tester, {
+        'beatSubdivision': 'sixteenths',
+        'beatSubdivisionStyle': 'ball',
+      });
+      // Landing: on the lit dot, just above it.
+      await at(tester, out, 4005);
+      final dot = find.byKey(const Key('beat-dot-lit'));
+      expect(dot, findsOneWidget);
+      final landed = ballOnScreen(tester);
+      expect(landed.dx, closeTo(tester.getCenter(dot).dx, 3));
+      expect(landed.dy, lessThan(tester.getTopLeft(dot).dy));
+      expect(landed.dy, greaterThan(tester.getTopLeft(dot).dy - 30));
+      // The "and": at the top of the arc, halfway to the 2.
+      await at(tester, out, 4250);
+      final painter = ball(tester);
+      final top = painter.ball;
+      expect(top.dy, closeTo(painter.ballRadius, 1));
+      expect(
+        top.dx,
+        closeTo((painter.landing(0).dx + painter.landing(1).dx) / 2, 1),
+      );
+      // On the 2 the ball lands on the next dot.
+      await at(tester, out, 4505);
+      expect(
+        ballOnScreen(tester).dx,
+        closeTo(tester.getCenter(find.byKey(const Key('beat-dot-lit'))).dx, 3),
+      );
+      // From the 4 back to the 1.
+      await at(tester, out, 5750);
+      expect(ball(tester).beat, 3);
+      expect(
+        ball(tester).arcAt(3, 1).dx,
+        closeTo(ball(tester).landing(0).dx, 0.01),
+      );
+      // No small dots with the ball.
+      expect(stepLit(), findsNothing);
+      await app.dispose(tester);
+    });
+
+    testWidgets('ball: the marks light as the ball passes', (tester) async {
+      final (app, out) = await start(tester, {
+        'beatSubdivision': 'sixteenths',
+        'beatSubdivisionStyle': 'ball',
+      });
+      for (final (ms, lit) in [(4010, 0), (4130, 1), (4260, 2), (4380, 3)]) {
+        await at(tester, out, ms);
+        expect(ball(tester).litMarks, lit, reason: '$ms ms');
+      }
+      expect(ball(tester).steps, 4);
+      await app.dispose(tester);
+    });
+
+    testWidgets('ball: dots where the height is too small', (tester) async {
+      final (app, out) = await start(tester, {
+        'beatSubdivision': 'eighths',
+        'beatSubdivisionStyle': 'ball',
+      });
+      expect(find.byKey(const Key('beat-ball')), findsOneWidget);
+      // A phone: too little height for the arc, so dots.
+      for (final size in [const Size(800, 230), const Size(400, 860)]) {
+        tester.view.physicalSize = size;
+        await tester.pump();
+        await at(tester, out, 4260);
+        expect(find.byKey(const Key('large-beat')), findsOneWidget);
+        expect(
+          find.byKey(const Key('beat-ball')),
+          findsNothing,
+          reason: '$size',
+        );
+        expect(stepLit(), findsOneWidget, reason: '$size');
+      }
+      await app.dispose(tester);
+    });
+
     testWidgets('the dots in the header keep the beats', (tester) async {
       final (app, _) = await open(
         tester,
