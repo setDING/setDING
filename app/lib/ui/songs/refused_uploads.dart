@@ -17,6 +17,8 @@ String uploadRefusalText(AppLocalizations l10n, UploadRefusal reason) =>
       UploadRefusal.tooLarge => l10n.uploadRefusalTooLarge,
       UploadRefusal.refused => l10n.uploadRefusalOther,
       UploadRefusal.storageFull => l10n.uploadRefusalStorageFull,
+      UploadRefusal.personalStorageFull =>
+        l10n.uploadRefusalPersonalStorageFull,
     };
 
 /// Why the server refused a new mistake report (#1269), as the end of a
@@ -27,6 +29,8 @@ String reportRefusalText(AppLocalizations l10n, UploadRefusal reason) =>
       UploadRefusal.tooLarge => l10n.reportRefusalTooLarge,
       UploadRefusal.refused => l10n.uploadRefusalOther,
       UploadRefusal.storageFull => l10n.uploadRefusalStorageFull,
+      UploadRefusal.personalStorageFull =>
+        l10n.uploadRefusalPersonalStorageFull,
     };
 
 /// The marker of an attachment the server refused (#1225): it is only on

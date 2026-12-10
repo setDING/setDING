@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../../data/attachment_storage.dart';
 import '../../data/database.dart';
 import '../../data/outbox.dart';
+import '../../data/song_attachments.dart' show ownAttachment;
 import '../../util/log.dart';
 import '../sync_backend.dart';
 import 'change_recorder.dart';
@@ -24,17 +25,20 @@ typedef RefusedUpload = ({
 /// each with the library of its song: those with a file on the server,
 /// except the ones of songs in the trash, which are downloaded once their
 /// song is restored. The download and the count of missing files both use
-/// it (#1573).
+/// it (#1573). Personal PDFs (ADR-0083) only of [userId], the signed-in
+/// account: another account's are fetched by its own sync.
 Future<List<(AttachmentEntry, String)>> preloadedAttachments(
-  AppDatabase db,
-) async => [
+  AppDatabase db, {
+  String? userId,
+}) async => [
   for (final r
       in await (db.select(db.attachments).join([
             innerJoin(db.songs, db.songs.id.equalsExp(db.attachments.songId)),
           ])..where(
             db.attachments.deleted.equals(false) &
                 db.attachments.remoteFile.isNotNull() &
-                db.songs.deleted.equals(false),
+                db.songs.deleted.equals(false) &
+                ownAttachment(db.attachments, userId),
           ))
           .get())
     (r.readTable(db.attachments), r.readTable(db.songs).libraryId),
@@ -77,6 +81,10 @@ class AttachmentSync {
     return refused;
   }
 
+  /// The signed-in account, for its personal PDFs (ADR-0083); set by the
+  /// sync engine before a run.
+  String? userId;
+
   /// Pulls the server's version of the attachments whose change the server
   /// refused in this run, so that they are undone at once and not only
   /// with the next sync (#1229). Undone changes are not recorded as
@@ -114,6 +122,43 @@ class AttachmentSync {
     }
   }
 
+  /// Removes the signed-in account's personal PDFs (ADR-0083) of songs
+  /// outside [orgIds], the organizations it is in, with their files and
+  /// pending changes: the server shows them to nobody while the person is
+  /// not in the organization, and purges them after 30 days. The cursor of
+  /// such an organization starts again, so a return brings them back.
+  Future<int> removePersonalOutside(Set<String> orgIds) async {
+    final user = userId;
+    if (user == null) return 0;
+    final rows =
+        await (db.select(db.attachments).join([
+              innerJoin(db.songs, db.songs.id.equalsExp(db.attachments.songId)),
+            ])..where(
+              db.attachments.ownerId.equals(user) &
+                  db.songs.libraryId.isNotIn(orgIds),
+            ))
+            .get();
+    if (rows.isEmpty) return 0;
+    final ids = {for (final r in rows) r.readTable(db.attachments).id};
+    final orgs = {for (final r in rows) r.readTable(db.songs).libraryId};
+    await _removeInvisible(ids);
+    await db.transaction(() async {
+      await (db.delete(db.syncOutbox)..where(
+            (o) =>
+                o.collection.equals(SyncCollection.attachments) &
+                o.recordId.isIn(ids),
+          ))
+          .go();
+      await (db.delete(db.syncCursors)..where(
+            (c) =>
+                c.scope.isIn(orgs) &
+                c.collection.equals(personalAttachmentsCursor(user)),
+          ))
+          .go();
+    });
+    return ids.length;
+  }
+
   /// Why the server refused an upload with [e] ([BackendException.refused]).
   /// Lasting answers that are not listed here are [UploadRefusal.refused]
   /// until they get a value of their own.
@@ -122,6 +167,10 @@ class AttachmentSync {
     // The organization's storage limit (ADR-0070).
     if (e.fieldCode('file') == 'storage_limit_reached') {
       return UploadRefusal.storageFull;
+    }
+    // The person's own storage for personal PDFs (ADR-0083).
+    if (e.fieldCode('file') == 'personal_storage_limit_reached') {
+      return UploadRefusal.personalStorageFull;
     }
     if (e.statusCode == 413 ||
         e.fieldCode('file') == 'validation_file_size_limit') {
@@ -202,14 +251,37 @@ class AttachmentSync {
   }) async =>
       (await _pull(orgId, logChangesFor: logChangesFor, quiet: quiet)).length;
 
-  /// [pull]; returns the IDs of the attachments the server sent.
+  /// [pull]; returns the IDs of the attachments the server sent, with the
+  /// personal PDFs of the signed-in account (ADR-0083).
   Future<Set<String>> _pull(
     String orgId, {
     String? logChangesFor,
     Set<String> quiet = const {},
+  }) async => {
+    ...await _pullFrom(
+      orgId,
+      SyncCollection.attachments,
+      (since) => backend.pullAttachments(orgId, since),
+      logChangesFor: logChangesFor,
+      quiet: quiet,
+    ),
+    if (userId case final user?)
+      ...await _pullFrom(
+        orgId,
+        personalAttachmentsCursor(user),
+        (since) => backend.pullPersonalAttachments(orgId, since),
+      ),
+  };
+
+  Future<Set<String>> _pullFrom(
+    String orgId,
+    String cursor,
+    Future<List<RemoteAttachment>> Function(int since) fetch, {
+    String? logChangesFor,
+    Set<String> quiet = const {},
   }) async {
-    final since = await store.cursor(orgId, SyncCollection.attachments);
-    final remote = await backend.pullAttachments(orgId, since);
+    final since = await store.cursor(orgId, cursor);
+    final remote = await fetch(since);
     if (remote.isEmpty) return const {};
     final removedFiles = <String>[];
     await db.transaction(() async {
@@ -237,11 +309,7 @@ class AttachmentSync {
         if (file != null) removedFiles.add(file);
       }
       if (remote.isNotEmpty) {
-        await store.setCursor(
-          orgId,
-          SyncCollection.attachments,
-          remote.last.revision,
-        );
+        await store.setCursor(orgId, cursor, remote.last.revision);
       }
     });
     for (final f in removedFiles) {
@@ -296,6 +364,7 @@ class AttachmentSync {
             deleted: Value(remote.deleted),
             deletedAt: Value(remote.deletedAt),
             purged: Value(remote.purged),
+            ownerId: Value(remote.ownerId),
           ),
         );
     if (!remote.deleted) return null;
@@ -314,7 +383,7 @@ class AttachmentSync {
     final storage = this.storage;
     if (storage == null) return 0;
     final missing = [
-      for (final entry in await preloadedAttachments(db))
+      for (final entry in await preloadedAttachments(db, userId: userId))
         if (!await storage.exists(entry.$1.fileName)) entry,
     ];
     if (missing.isEmpty) return 0;
@@ -337,6 +406,7 @@ class AttachmentSync {
                   songId: a.songId,
                   name: a.name,
                   file: a.remoteFile,
+                  ownerId: a.ownerId,
                 ),
                 temp,
               );
@@ -403,6 +473,9 @@ class AttachmentSync {
       await store.done(entry);
       return PushResult.skipped;
     }
+    // Another account's personal PDF (ADR-0083, ADR-0078) waits for that
+    // account's sync.
+    if (a.ownerId != null && a.ownerId != userId) return PushResult.skipped;
     final create = a.revision == 0;
     // Deleted before it reached the server, or refused by the server: sent
     // again only when the person retries (#1225).
@@ -434,6 +507,7 @@ class AttachmentSync {
       deleted: a.deleted,
       deletedAt: a.deletedAt,
       purged: a.purged,
+      ownerId: a.ownerId,
     );
     try {
       final stored = await _pushOrRecover(remote, create: create, bytes: bytes);
@@ -497,6 +571,11 @@ class AttachmentSync {
         ),
         collection: SyncCollection.attachments,
         scope: song.libraryId,
+        // A personal PDF has its own cursor (ADR-0083).
+        cursor: switch (a.ownerId) {
+          final owner? => personalAttachmentsCursor(owner),
+          null => null,
+        },
         revision: a.revision,
         setRevision: (before) =>
             (db.update(db.attachments)..where((x) => x.id.equals(a.id))).write(

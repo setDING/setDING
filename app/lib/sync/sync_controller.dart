@@ -273,7 +273,11 @@ class SyncController extends Notifier<SyncStatus> {
     await forgetSubstituteBands(db, userId);
     await forgetOtherBandSets(db, userId);
     if (deletePersonalData) {
-      await removePersonalData(db, userId);
+      await removePersonalData(
+        db,
+        userId,
+        storage: ref.read(attachmentStorageProvider),
+      );
       await settings.reload();
     }
     return const AccountRemoval.removed();
@@ -447,8 +451,13 @@ final missingFilesProvider = StreamProvider<int>((ref) async* {
   final db = ref.watch(databaseProvider);
   final storage = ref.watch(attachmentStorageProvider);
   Future<int> count() async {
-    // What the sync downloads, no more (#1573).
-    final rows = await preloadedAttachments(db);
+    // What the sync downloads, no more (#1573); personal PDFs of the
+    // signed-in account only (ADR-0083).
+    final user = db.outboxUser;
+    final rows = await preloadedAttachments(
+      db,
+      userId: user.isEmpty ? null : user,
+    );
     // Synchronous checks: a few local files, and no async I/O per row.
     return rows.where((a) => !storage.file(a.$1.fileName).existsSync()).length;
   }

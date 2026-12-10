@@ -359,6 +359,12 @@ class Attachments extends Table {
   /// on this device only and is not sent again until the person retries.
   TextColumn get uploadRefused => textEnum<UploadRefusal>().nullable()();
 
+  /// The person whose personal PDF this is (ADR-0083, schema 57): their
+  /// server user ID; null for an attachment of the song, which the band
+  /// sees. Only the owner sees a personal PDF, also on a device with
+  /// several accounts (ADR-0078).
+  TextColumn get ownerId => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -366,10 +372,17 @@ class Attachments extends Table {
 /// Why the server refused an attachment upload (#1225) or a new mistake
 /// report (#1269): the person may not add it (any more), the file (the
 /// report's screenshot) is too large, another reason the server gave, or
-/// the organization's storage is full (ADR-0070). Each one is a
-/// lasting answer, unlike a network or server error. Stored by name, so new
-/// values go at the end.
-enum UploadRefusal { notAllowed, tooLarge, refused, storageFull }
+/// the organization's storage is full (ADR-0070), or the person's storage
+/// for personal PDFs is full (ADR-0083). Each one is a lasting answer,
+/// unlike a network or server error. Stored by name, so new values go at
+/// the end.
+enum UploadRefusal {
+  notAllowed,
+  tooLarge,
+  refused,
+  storageFull,
+  personalStorageFull,
+}
 
 @TableIndex(name: 'setlists_band', columns: {#bandId, #deleted})
 @DataClassName('SetlistEntry')

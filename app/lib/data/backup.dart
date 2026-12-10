@@ -78,7 +78,9 @@ class BackupService {
                 ..where(
                   db.songs.libraryId.equals(libraryId) &
                       db.songs.deleted.equals(false) &
-                      db.attachments.deleted.equals(false),
+                      db.attachments.deleted.equals(false) &
+                      // Personal PDFs (ADR-0083) are not the library's.
+                      db.attachments.ownerId.isNull(),
                 )
                 ..orderBy([OrderingTerm.asc(db.attachments.name)]))
               .get())

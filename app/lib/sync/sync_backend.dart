@@ -415,8 +415,17 @@ abstract class SyncBackend {
     int since,
   );
 
+  /// The signed-in user's personal PDFs of an organization (ADR-0083)
+  /// changed after revision [since], in revision order.
+  Future<List<RemoteAttachment>> pullPersonalAttachments(
+    String organizationId,
+    int since,
+  );
+
   /// Uploads a new attachment with its file ([bytes], PDF), or updates the
-  /// metadata (name, deleted) of an existing one. Files are immutable.
+  /// metadata (name, deleted) of an existing one. Files are immutable. A
+  /// personal PDF ([RemoteAttachment.personal], ADR-0083) goes to its own
+  /// collection.
   Future<RemoteAttachment> pushAttachment(
     RemoteAttachment attachment, {
     required bool create,

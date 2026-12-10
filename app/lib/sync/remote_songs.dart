@@ -147,12 +147,23 @@ class RemoteAttachment {
     this.deletedAt,
     this.purged = false,
     this.updatedBy,
+    this.ownerId,
   });
 
   final String id;
   final String organizationId;
   final String songId;
   final String name;
+
+  /// The owner of a personal PDF (ADR-0083), stored in the server's
+  /// collection `personal_attachments`; null for an attachment of the song.
+  final String? ownerId;
+
+  /// Whether this is a personal PDF (ADR-0083).
+  bool get personal => ownerId != null;
+
+  /// The server collection that holds it.
+  String get collection => personal ? 'personal_attachments' : 'attachments';
 
   /// File name on the server (download), null before the upload.
   final String? file;

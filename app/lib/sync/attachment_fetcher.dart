@@ -52,6 +52,8 @@ class AttachmentFetcher {
             songId: attachment.songId,
             name: attachment.name,
             file: remoteFile,
+            // A personal PDF comes from its own collection (ADR-0083).
+            ownerId: attachment.ownerId,
           ),
           sink,
         ),

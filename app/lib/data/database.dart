@@ -59,7 +59,7 @@ class AppDatabase extends _$AppDatabase {
   String outboxUser = '';
 
   @override
-  int get schemaVersion => 56;
+  int get schemaVersion => 57;
 
   /// Creates the full-text index of the songs and its triggers (again) and
   /// fills it. Needed after a migration that rebuilds the `songs` table
@@ -542,6 +542,10 @@ class AppDatabase extends _$AppDatabase {
         // (ADR-0082, #1714); before schema 47 the rebuilt overlay table adds
         // the column.
         await m.addColumn(personalOverlays, personalOverlays.noteSpace);
+      }
+      if (from < 57) {
+        // Personal PDFs that only their owner sees (ADR-0083, #1721).
+        await m.addColumn(attachments, attachments.ownerId);
       }
     },
     beforeOpen: (details) async {

@@ -204,6 +204,15 @@ class _ChaosBackend extends FakeSyncBackend {
   }
 
   @override
+  Future<List<RemoteAttachment>> pullPersonalAttachments(
+    String organizationId,
+    int since,
+  ) {
+    _before('pullPersonalAttachments');
+    return super.pullPersonalAttachments(organizationId, since);
+  }
+
+  @override
   Future<List<RemoteOverlay>> pullOverlays(int since) {
     _before('pullOverlays');
     return super.pullOverlays(since);
@@ -605,13 +614,19 @@ class _Scenario {
       final s = _any(songs);
       final id = 'a${++_attachments}';
       final image = random.nextInt(3) == 0;
-      log.add('$who: attach ${image ? 'image' : 'PDF'} $id to ${s.id}');
+      // A personal PDF of the device's person (ADR-0083) now and then.
+      final personal = !image && random.nextInt(3) == 0;
+      log.add(
+        '$who: attach ${image ? 'image' : (personal ? 'personal PDF' : 'PDF')} '
+        '$id to ${s.id}',
+      );
       await d.songs.addAttachment(
         s.id,
         id: id,
         name: 'File $id',
         bytes: image ? _png : _pdf,
         extension: image ? 'png' : 'pdf',
+        ownerId: personal ? d.user.id : null,
       );
       return;
     }
@@ -875,9 +890,17 @@ class _Scenario {
             'revision': a.revision,
           }),
     };
+    // Only the band's and the person's own personal PDFs (ADR-0083).
+    expect(
+      {for (final a in rows) a.ownerId}.difference({null, d.user.id}),
+      isEmpty,
+      reason: '${d.name}: no personal PDF of somebody else',
+    );
     final remote = {
       for (final a in server.attachments.values)
-        if (a.organizationId == _org && !refused.contains(a.id))
+        if (a.organizationId == _org &&
+            !refused.contains(a.id) &&
+            (a.ownerId == null || a.ownerId == d.user.id))
           a.id: jsonEncode({
             'song': a.songId,
             'name': a.name,

@@ -31,6 +31,21 @@ mixin PocketBaseAttachments on PocketBaseSession {
   ];
 
   @override
+  Future<List<RemoteAttachment>> pullPersonalAttachments(
+    String organizationId,
+    int since,
+  ) async => [
+    // The server lists only the signed-in user's own (ADR-0083).
+    for (final r in await recordsSince(
+      'personal_attachments',
+      'organization',
+      organizationId,
+      since,
+    ))
+      from.attachment(r),
+  ];
+
+  @override
   Future<RemoteAttachment> pushAttachment(
     RemoteAttachment attachment, {
     required bool create,
@@ -40,10 +55,11 @@ mixin PocketBaseAttachments on PocketBaseSession {
       final RecordModel r;
       if (create) {
         r = await pb
-            .collection('attachments')
+            .collection(attachment.collection)
             .create(
               body: {
                 'id': attachment.id,
+                'user': ?attachment.ownerId,
                 'organization': attachment.organizationId,
                 'song': attachment.songId,
                 'name': attachment.name,
@@ -68,7 +84,7 @@ mixin PocketBaseAttachments on PocketBaseSession {
             );
       } else {
         r = await pb
-            .collection('attachments')
+            .collection(attachment.collection)
             .update(
               attachment.id,
               body: {
@@ -122,7 +138,7 @@ class _PocketBaseDownloads implements AttachmentDownloads {
     try {
       final token = await _fileToken();
       final uri = Uri.parse(
-        '${_backend.serverUrl}/api/files/attachments/'
+        '${_backend.serverUrl}/api/files/${attachment.collection}/'
         '${attachment.id}/${attachment.file}',
       ).replace(queryParameters: {'token': token});
       var response = await _client.send(http.Request('GET', uri));

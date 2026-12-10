@@ -156,7 +156,10 @@ String contactName(Map<dynamic, dynamic> c) {
 RemoteAttachment attachment(RecordModel r) {
   final file = r.getStringValue('file');
   final pages = r.getIntValue('pages');
+  // Only records of `personal_attachments` have an owner (ADR-0083).
+  final owner = r.getStringValue('user');
   return RemoteAttachment(
+    ownerId: owner.isEmpty ? null : owner,
     id: r.id,
     organizationId: r.getStringValue('organization'),
     songId: r.getStringValue('song'),

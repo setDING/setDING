@@ -79,7 +79,9 @@ class RefusedChanges {
 
   /// Undoes the refused [entry] of [change]: [revision] is the record's
   /// revision on this device (0 for a record the server never had), which
-  /// [setRevision] lowers; [collection] and [scope] name the pull cursor.
+  /// [setRevision] lowers; [collection] and [scope] name the pull cursor,
+  /// unless [cursor] names another cursor of the same pull (personal PDFs,
+  /// ADR-0083, are pulled with the attachments).
   Future<void> undo(
     OutboxEntry entry,
     RefusedChange change, {
@@ -87,13 +89,15 @@ class RefusedChanges {
     required String scope,
     required int revision,
     required Future<void> Function(int before) setRevision,
+    String? cursor,
   }) async {
+    final cursorName = cursor ?? collection;
     await store.db.transaction(() async {
       if (revision > 0) {
         final before = revision - 1;
         await setRevision(before);
-        if (await store.cursor(scope, collection) > before) {
-          await store.setCursor(scope, collection, before);
+        if (await store.cursor(scope, cursorName) > before) {
+          await store.setCursor(scope, cursorName, before);
         }
       }
       await store.done(entry);

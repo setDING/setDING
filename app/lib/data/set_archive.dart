@@ -278,7 +278,12 @@ class SetArchiveService {
         final stored =
             await (db.select(db.attachments)
                   ..where(
-                    (a) => a.songId.equals(song.id) & a.deleted.equals(false),
+                    // Personal PDFs (ADR-0083) stay out (#1723 adds a
+                    // choice for one's own).
+                    (a) =>
+                        a.songId.equals(song.id) &
+                        a.deleted.equals(false) &
+                        a.ownerId.isNull(),
                   )
                   ..orderBy([(a) => OrderingTerm.asc(a.name)]))
                 .get();

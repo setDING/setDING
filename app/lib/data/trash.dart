@@ -59,7 +59,9 @@ class TrashRepository {
                 db.attachments.deleted.equals(true) &
                 db.attachments.purged.equals(false) &
                 db.attachments.revision.isBiggerThanValue(0) &
-                db.attachments.deletedAt.isBiggerThanValue(_cutoff),
+                db.attachments.deletedAt.isBiggerThanValue(_cutoff) &
+                // Personal PDFs (ADR-0083) are not the library's.
+                db.attachments.ownerId.isNull(),
           )
           ..orderBy([OrderingTerm.desc(db.attachments.deletedAt)]);
     return q.watch().map(

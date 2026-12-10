@@ -135,9 +135,16 @@ void downgradeToSchema46(Database raw) {
   raw.execute('DROP TABLE overlays_new');
 }
 
+/// Turns a current database back into schema 56: attachments without an
+/// owner, before personal PDFs (ADR-0083, #1721).
+void downgradeToSchema56(Database raw) {
+  raw.execute('ALTER TABLE attachments DROP COLUMN owner_id');
+}
+
 /// Turns a current database back into schema 55: overlays without the
 /// space for notes in live mode (ADR-0082, #1714).
 void downgradeToSchema55(Database raw) {
+  downgradeToSchema56(raw);
   raw.execute('ALTER TABLE personal_overlays DROP COLUMN note_space');
 }
 
@@ -1957,6 +1964,28 @@ void main() {
     await songs.saveOverlay(overlay.copyWith(cropPdf: const Value(false)));
     overlay = await songs.getOverlay(song);
     expect(overlay.cropPdf, isFalse);
+    await upgraded.close();
+  });
+
+  test('upgrades a schema 56 database: attachments stay the song\'s, '
+      'without an owner (ADR-0083, #1721)', () async {
+    final current = AppDatabase(NativeDatabase(file));
+    final storage = FileAttachmentStorage(dir);
+    final repo = SongRepository(current, storage);
+    final song = await repo.createSong(source: '{title: Old}');
+    final pdf = Uint8List.fromList('%PDF-1.4 old'.codeUnits);
+    final id = await repo.addAttachment(song, name: 'Score', bytes: pdf);
+    await current.close();
+
+    final raw = sqlite3.open(file.path);
+    downgradeToSchema56(raw);
+    raw.execute('PRAGMA user_version = 56');
+    raw.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    final songs = SongRepository(upgraded, storage);
+    final attachment = (await songs.getAttachments(song)).single;
+    expect((attachment.id, attachment.ownerId), (id, null));
     await upgraded.close();
   });
 

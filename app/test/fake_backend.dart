@@ -1920,6 +1920,7 @@ class FakeSyncBackend implements SyncBackend {
       deletedAt: a.deleted ? a.deletedAt ?? DateTime.now() : null,
       purged: a.purged,
       updatedBy: by ?? a.updatedBy,
+      ownerId: a.ownerId,
     );
     attachments[a.id] = stored;
     if (bytes != null) files[stored.file!] = bytes;
@@ -1933,7 +1934,40 @@ class FakeSyncBackend implements SyncBackend {
   ) async {
     _requireUser();
     return attachments.values
-        .where((a) => a.organizationId == organizationId && a.revision > since)
+        .where(
+          (a) =>
+              !a.personal &&
+              a.organizationId == organizationId &&
+              a.revision > since,
+        )
+        .toList()
+      ..sort((a, b) => a.revision.compareTo(b.revision));
+  }
+
+  /// The storage of personal PDFs per person and organization (ADR-0083);
+  /// null for none.
+  int? personalStorageLimitBytes = 5 * 1024 * 1024;
+
+  @override
+  Future<List<RemoteAttachment>> pullPersonalAttachments(
+    String organizationId,
+    int since,
+  ) async {
+    _requireUser();
+    final me = user!;
+    // As the server: only the caller's own, while in the organization.
+    if (!orgMembers.any(
+      (m) => m.scopeId == organizationId && m.user.id == me.id,
+    )) {
+      return const [];
+    }
+    return attachments.values
+        .where(
+          (a) =>
+              a.ownerId == me.id &&
+              a.organizationId == organizationId &&
+              a.revision > since,
+        )
         .toList()
       ..sort((a, b) => a.revision.compareTo(b.revision));
   }
@@ -1963,6 +1997,10 @@ class FakeSyncBackend implements SyncBackend {
       // The song relation fails the validation, as on the server.
       throw const BackendException(BackendErrorKind.server, null, 400);
     }
+    // Personal PDFs (ADR-0083): only one's own.
+    if (attachment.personal && attachment.ownerId != user?.id) {
+      throw const BackendException(BackendErrorKind.notAllowed);
+    }
     if (create) {
       if (attachments.containsKey(attachment.id)) throw duplicateId;
       if (attachmentUploadError case final e?) throw e;
@@ -1970,6 +2008,25 @@ class FakeSyncBackend implements SyncBackend {
         throw const BackendException(BackendErrorKind.server, {
           'data': {
             'file': {'code': 'validation_file_size_limit'},
+          },
+        }, 400);
+      }
+      final personalLimit = personalStorageLimitBytes;
+      if (attachment.personal &&
+          personalLimit != null &&
+          attachments.values
+                      .where(
+                        (a) =>
+                            a.ownerId == attachment.ownerId &&
+                            a.organizationId == attachment.organizationId &&
+                            !a.purged,
+                      )
+                      .fold<int>(0, (sum, a) => sum + a.sizeBytes) +
+                  bytes.length >
+              personalLimit) {
+        throw const BackendException(BackendErrorKind.server, {
+          'data': {
+            'file': {'code': 'personal_storage_limit_reached'},
           },
         }, 400);
       }
@@ -2002,11 +2059,13 @@ class FakeSyncBackend implements SyncBackend {
         deletedAt: attachment.deletedAt,
         purged: attachment.purged,
         updatedBy: attachment.updatedBy,
+        ownerId: attachment.ownerId,
       );
       return putAttachment(attachment, bytes: bytes);
     }
     final existing = attachments[attachment.id];
-    if (existing == null) {
+    if (existing == null ||
+        (existing.personal && existing.ownerId != user?.id)) {
       throw const BackendException(BackendErrorKind.notAllowed);
     }
     if (attachmentUpdateError case final e?) throw e;
@@ -2023,7 +2082,8 @@ class FakeSyncBackend implements SyncBackend {
     if (attachment.purged &&
         attachment.deleted &&
         !existing.purged &&
-        !_mayDeleteSongs(existing.organizationId)) {
+        // Personal PDFs cannot be purged by users yet (#1720).
+        (existing.personal || !_mayDeleteSongs(existing.organizationId))) {
       throw const BackendException(BackendErrorKind.notAllowed);
     }
     return putAttachment(
@@ -2040,6 +2100,7 @@ class FakeSyncBackend implements SyncBackend {
         // As the server: only a deleted attachment is purged, by those who
         // may delete it (ADR-0070); a purge cannot be undone.
         purged: existing.purged || (attachment.purged && attachment.deleted),
+        ownerId: existing.ownerId,
       ),
     );
   }
@@ -2155,7 +2216,12 @@ class _FakeDownloads implements AttachmentDownloads {
     }
     await gate?.future;
     final bytes = _server.files[attachment.file];
-    if (bytes == null) {
+    final stored = _server.attachments[attachment.id];
+    // Somebody else's personal PDF (ADR-0083) is not served.
+    if (bytes == null ||
+        (stored != null &&
+            stored.personal &&
+            stored.ownerId != _server.user?.id)) {
       throw const BackendException(BackendErrorKind.notAllowed);
     }
     target.add(bytes);
