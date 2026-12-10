@@ -2818,6 +2818,30 @@ abstract class AppLocalizations {
   /// **'Wie der Klick'**
   String get beatSubdivisionAsClick;
 
+  /// No description provided for @settingsBeatSubdivisionStyle.
+  ///
+  /// In de, this message translates to:
+  /// **'Darstellung der Unterteilung'**
+  String get settingsBeatSubdivisionStyle;
+
+  /// No description provided for @settingsBeatSubdivisionStyleHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Punkte: kleine Punkte zwischen den Schlägen. Ringe: Ringe um die Punkte der Schläge, bei Sechzehnteln zwei (innen die Achtel, aussen die Sechzehntel).'**
+  String get settingsBeatSubdivisionStyleHint;
+
+  /// No description provided for @beatSubdivisionStyleDots.
+  ///
+  /// In de, this message translates to:
+  /// **'Punkte'**
+  String get beatSubdivisionStyleDots;
+
+  /// No description provided for @beatSubdivisionStyleRings.
+  ///
+  /// In de, this message translates to:
+  /// **'Ringe'**
+  String get beatSubdivisionStyleRings;
+
   /// No description provided for @subdivisionOff.
   ///
   /// In de, this message translates to:

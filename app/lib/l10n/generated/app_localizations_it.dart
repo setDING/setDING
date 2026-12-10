@@ -1608,6 +1608,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get beatSubdivisionAsClick => 'Come il click';
 
   @override
+  String get settingsBeatSubdivisionStyle => 'Stile delle suddivisioni';
+
+  @override
+  String get settingsBeatSubdivisionStyleHint =>
+      'Punti: piccoli punti tra i battiti. Anelli: anelli intorno ai punti dei battiti, due per le semicrome (dentro le crome, fuori le semicrome).';
+
+  @override
+  String get beatSubdivisionStyleDots => 'Punti';
+
+  @override
+  String get beatSubdivisionStyleRings => 'Anelli';
+
+  @override
   String get subdivisionOff => 'Disattive';
 
   @override

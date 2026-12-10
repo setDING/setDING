@@ -1608,6 +1608,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get beatSubdivisionAsClick => 'Wie der Klick';
 
   @override
+  String get settingsBeatSubdivisionStyle => 'Darstellung der Unterteilung';
+
+  @override
+  String get settingsBeatSubdivisionStyleHint =>
+      'Punkte: kleine Punkte zwischen den Schlägen. Ringe: Ringe um die Punkte der Schläge, bei Sechzehnteln zwei (innen die Achtel, aussen die Sechzehntel).';
+
+  @override
+  String get beatSubdivisionStyleDots => 'Punkte';
+
+  @override
+  String get beatSubdivisionStyleRings => 'Ringe';
+
+  @override
   String get subdivisionOff => 'Aus';
 
   @override

@@ -722,6 +722,20 @@ Widget _beatSection(
             notifier.update((s) => s.copyWith(beatSubdivision: v)),
         hint: l10n.settingsBeatSubdivisionHint,
       ),
+    if (s.showBeat && s.beatSubdivision != BeatSubdivision.off)
+      SettingsChoice(
+        tileKey: const Key('settings-beat-subdivision-style'),
+        icon: Icons.adjust,
+        title: l10n.settingsBeatSubdivisionStyle,
+        value: s.beatSubdivisionStyle,
+        options: {
+          BeatSubdivisionStyle.dots: l10n.beatSubdivisionStyleDots,
+          BeatSubdivisionStyle.rings: l10n.beatSubdivisionStyleRings,
+        },
+        onChanged: (v) =>
+            notifier.update((s) => s.copyWith(beatSubdivisionStyle: v)),
+        hint: l10n.settingsBeatSubdivisionStyleHint,
+      ),
     if (s.isDrums)
       SettingsSwitch(
         tileKey: const Key('settings-edge-flash'),

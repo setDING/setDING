@@ -63,6 +63,7 @@ List<SettingsSearchEntry> settingsSearchEntries(AppLocalizations l10n) {
     e(musician, l10n.settingsSongMap),
     e(musician, l10n.settingsBeatDisplay),
     e(musician, l10n.settingsBeatSubdivision),
+    e(musician, l10n.settingsBeatSubdivisionStyle),
     e(musician, l10n.settingsClick),
     e(musician, l10n.settingsClickSound),
     e(musician, l10n.settingsClickAccent),

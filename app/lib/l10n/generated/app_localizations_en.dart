@@ -1600,6 +1600,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get beatSubdivisionAsClick => 'As the click';
 
   @override
+  String get settingsBeatSubdivisionStyle => 'Subdivision style';
+
+  @override
+  String get settingsBeatSubdivisionStyleHint =>
+      'Dots: small dots between the beats. Rings: rings around the beat dots, two for sixteenths (inside the eighths, outside the sixteenths).';
+
+  @override
+  String get beatSubdivisionStyleDots => 'Dots';
+
+  @override
+  String get beatSubdivisionStyleRings => 'Rings';
+
+  @override
   String get subdivisionOff => 'Off';
 
   @override
