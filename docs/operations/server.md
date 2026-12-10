@@ -530,6 +530,11 @@ deletion. The log shows `Trash purged` with the number of records. A superuser
 can run the purge at once with `POST /api/setding/trash/purge`. A file purged
 from the trash is still in the backups of the last 14 days (`SETDING_BACKUP_KEEP`).
 
+Personal PDFs (ADR-0083) go through the same trash: deleted ones are purged after 30
+days and with their song. Those of a person who left the organization are purged 30
+days after the leaving (the last change of their organization membership), unless the
+person came back by then; deleting an account deletes them with their files.
+
 Deleted bands (ADR-0044) are in the same trash: after 30 days the purge marks the
 band `purged`, purges its sets and removes its memberships and arrangements. A
 superuser deleting a band in the admin UI also only moves it to the trash. To
@@ -538,7 +543,7 @@ remove one deleted band at once (abuse, a deletion request), a superuser sends
 
 Closed organizations (ADR-0044) are in the trash too. After 30 days the purge
 **deletes everything of them for good**: bands, sets, arrangements, songs with their
-attachment files, everybody's personal adjustments and annotations for its songs,
+attachment files, everybody's personal adjustments, annotations and personal PDFs for its songs,
 the mistake reports with their screenshots (ADR-0060),
 invitations and the memberships with names and roles. Only a tombstone of the
 organization without its name stays (`purged`); user accounts stay. A superuser

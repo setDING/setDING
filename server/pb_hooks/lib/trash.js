@@ -8,8 +8,9 @@ const RETENTION_DAYS = 30;
 /// `purged` (#866). A single deleted attachment can be purged too, so that
 /// its file stops counting against the storage limit (ADR-0070 §3); the
 /// update rules allow it to organization admins and librarians. Attachments
-/// are also purged with their song.
-const PURGEABLE = ["songs", "setlists", "attachments"];
+/// are also purged with their song. Personal PDFs (ADR-0083) are purged by
+/// their owner the same way.
+const PURGEABLE = ["songs", "setlists", "attachments", "personal_attachments"];
 
 /// Keeps `deleted_at` and `purged` consistent for a write request of a user:
 /// `deleted_at` is taken from the client when the record is deleted (it may
@@ -62,7 +63,7 @@ function clearContent(record) {
     record.set("lineup_contacts", []);
     record.set("lineup_custom", false);
   }
-  if (name === "attachments") record.set("file", "");
+  if (name === "attachments" || name === "personal_attachments") record.set("file", "");
 }
 
 /// Purges records deleted more than [RETENTION_DAYS] ago: song text, set
@@ -100,7 +101,9 @@ function purgeTrash(app) {
     require(`${__hooks}/lib/bands.js`).purge(app, band);
     purged++;
   }
-  for (const name of ["attachments", "setlists", "songs"]) {
+  // Personal PDFs of people who left the organization (ADR-0083).
+  purged += purgeLeftPersonal(app, cutoff);
+  for (const name of ["attachments", "personal_attachments", "setlists", "songs"]) {
     const records = app.findRecordsByFilter(
       name,
       "deleted = true && purged = false && deleted_at != '' && deleted_at < {:cutoff}",
@@ -125,28 +128,74 @@ function purgeTrash(app) {
   return purged;
 }
 
-/// Attachments of a purged song: a song's deletion does not delete them on
-/// the server (the client keeps them with the song), so they are purged with
-/// it.
+/// Attachments and personal PDFs (ADR-0083) of a purged song: a song's
+/// deletion does not delete them on the server (the client keeps them with
+/// the song, and brings them back with it), so they are purged with it.
 function purgeAttachmentsOf(app, song) {
+  let count = 0;
+  for (const collection of ["attachments", "personal_attachments"]) {
+    const records = app.findRecordsByFilter(
+      collection,
+      "song = {:song} && purged = false",
+      "",
+      0,
+      0,
+      { song: song.id },
+    );
+    for (const record of records) {
+      record.set("deleted", true);
+      if (record.getString("deleted_at") === "") {
+        record.set("deleted_at", song.getString("deleted_at"));
+      }
+      record.set("purged", true);
+      record.set("file", "");
+      app.runInTransaction((txApp) => txApp.save(record));
+    }
+    count += records.length;
+  }
+  return count;
+}
+
+/// Purges the personal PDFs (ADR-0083) of people who are no longer in
+/// their organization and left it before [cutoff] (30 days ago): nobody
+/// sees them any more, and they would keep using the organization's
+/// storage. The time of leaving is the last change of the person's
+/// organization membership, a soft-deleted tombstone; one who comes back
+/// within the 30 days has an active membership again and keeps them.
+/// Returns the number of purged records.
+function purgeLeftPersonal(app, cutoff) {
   const records = app.findRecordsByFilter(
-    "attachments",
-    "song = {:song} && purged = false",
+    "personal_attachments",
+    "purged = false",
     "",
     0,
     0,
-    { song: song.id },
   );
+  let count = 0;
   for (const record of records) {
+    const user = record.getString("user");
+    const org = record.getString("organization");
+    const memberships = app.findRecordsByFilter(
+      "org_memberships",
+      "user = {:user} && organization = {:org}",
+      "-updated",
+      0,
+      0,
+      { user: user, org: org },
+    );
+    if (memberships.some((m) => !m.getBool("deleted"))) continue;
+    const left = memberships.length > 0 ? memberships[0].getDateTime("updated") : null;
+    if (left && !left.before(cutoff)) continue;
     record.set("deleted", true);
     if (record.getString("deleted_at") === "") {
-      record.set("deleted_at", song.getString("deleted_at"));
+      record.set("deleted_at", left ? left : new DateTime());
     }
     record.set("purged", true);
     record.set("file", "");
     app.runInTransaction((txApp) => txApp.save(record));
+    count++;
   }
-  return records.length;
+  return count;
 }
 
 /// Mistake reports of a purged song (ADR-0060): they stay as tombstones

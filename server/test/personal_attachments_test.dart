@@ -1,7 +1,11 @@
 // Personal PDFs that only their owner sees (ADR-0083, #1724): the rules of
 // `personal_attachments`, the protected file, immutable fields, the number
 // per song and both storage limits, and the route of the person's storage.
+// Their life cycle (#1720): trash and purge, with their song, after leaving
+// the organization, with a closed organization and a deleted account.
+// Needs sqlite3, as the servers have, to move a leaving into the past.
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:setding_server/pocketbase_harness.dart';
 import 'package:test/test.dart';
@@ -212,7 +216,6 @@ void main() {
           {'user': f.admin.id},
           {'song': song2['id']},
           {'organization': other.orgId},
-          {'purged': true},
         ]) {
           expect(
             (await f.member.patch(_collection, id, change)).status,
@@ -230,6 +233,10 @@ void main() {
           contentType: 'application/pdf',
         );
         expect(replaced.status, 400);
+        // Taken only on a deleted record (#1720).
+        (await f.member.patch(_collection, id, {
+          'purged': true,
+        })).expectStatus(200);
         (await f.member.patch(_collection, id, {
           'size_bytes': 1,
         })).expectStatus(200);
@@ -495,6 +502,203 @@ void main() {
       );
       expect(r.json['limit_bytes'], isNull);
       expect(r.json['used_bytes'], 5 * _mb);
+    });
+  });
+
+  group('life cycle', () {
+    late PocketBase pb;
+    late BandFixture f;
+
+    setUpAll(() async {
+      pb = await PocketBase.start();
+      f = await BandFixture.create(pb);
+    });
+    tearDownAll(() => pb.stop());
+
+    Future<int> purge() async {
+      final r = await pb.superuser.send('POST', '/api/setding/trash/purge');
+      r.expectStatus(200);
+      return r.json['purged'] as int;
+    }
+
+    String past(int days) => DateTime.now()
+        .toUtc()
+        .subtract(Duration(days: days))
+        .toIso8601String()
+        .replaceFirst('T', ' ');
+
+    /// Moves the deletion of a record [days] into the past.
+    Future<void> age(String collection, String id, int days) async =>
+        (await pb.superuser.patch(collection, id, {
+          'deleted_at': past(days),
+        })).expectStatus(200);
+
+    /// Moves the last change of an organization membership (when its
+    /// person left) [days] into the past; `updated` is set by the server.
+    Future<void> leftDaysAgo(String membershipId, int days) async {
+      final r = await Process.run('sqlite3', [
+        '${pb.dataDir}/data.db',
+        "UPDATE org_memberships SET updated = '${past(days)}' "
+            "WHERE id = '$membershipId';",
+      ]);
+      expect(r.exitCode, 0, reason: '${r.stderr}');
+    }
+
+    Future<Map<String, dynamic>> stored(String id) async {
+      final r = await pb.superuser.view(_collection, id);
+      r.expectStatus(200);
+      return r.json;
+    }
+
+    Future<Map<String, dynamic>> upload(User user, String song) async {
+      final r = await _upload(user, f, song, user: user.id);
+      r.expectStatus(200);
+      return r.json;
+    }
+
+    test('the owner purges a deleted one; it cannot come back', () async {
+      final song = await f.createSong(f.admin);
+      final mine = await upload(f.member, song['id']);
+      // Not while it is not deleted.
+      (await f.member.patch(_collection, mine['id'], {
+        'purged': true,
+      })).expectStatus(200);
+      expect((await stored(mine['id']))['purged'], isFalse);
+      (await f.member.patch(_collection, mine['id'], {
+        'deleted': true,
+        'purged': true,
+      })).expectStatus(200);
+      final purged = await stored(mine['id']);
+      expect((purged['deleted'], purged['purged']), (true, true));
+      expect(purged['file'], isEmpty);
+      expect(
+        (await f.member.patch(_collection, mine['id'], {
+          'deleted': false,
+        })).status,
+        400,
+      );
+      // Others cannot purge it.
+      final other = await upload(f.member, song['id']);
+      (await f.member.patch(_collection, other['id'], {
+        'deleted': true,
+      })).expectStatus(200);
+      for (final user in [f.admin, await f.addLeader()]) {
+        expect(
+          (await user.patch(_collection, other['id'], {'purged': true})).status,
+          404,
+        );
+      }
+      expect((await stored(other['id']))['purged'], isFalse);
+    });
+
+    test('deleted ones are purged after 30 days, not before', () async {
+      final song = await f.createSong(f.admin);
+      final old = await upload(f.member, song['id']);
+      final recent = await upload(f.member, song['id']);
+      for (final r in [old, recent]) {
+        (await f.member.patch(_collection, r['id'], {
+          'deleted': true,
+        })).expectStatus(200);
+      }
+      await age(_collection, old['id'], 31);
+      await age(_collection, recent['id'], 29);
+      await purge();
+      final purged = await stored(old['id']);
+      expect((purged['purged'], purged['file']), (true, ''));
+      expect(purged['revision'], greaterThan(old['revision']));
+      expect((await stored(recent['id']))['purged'], isFalse);
+    });
+
+    test('they go with their song: kept while it is in the trash, purged '
+        'with it', () async {
+      final song = await f.createSong(f.admin);
+      final mine = await upload(f.member, song['id']);
+      final deleted = await f.admin.patch('songs', song['id'], {
+        'deleted': true,
+        'revision': song['revision'],
+      });
+      deleted.expectStatus(200);
+      expect((await stored(mine['id']))['file'], isNotEmpty);
+      await age('songs', song['id'], 31);
+      await purge();
+      final purged = await stored(mine['id']);
+      expect((purged['deleted'], purged['purged']), (true, true));
+      expect(purged['file'], isEmpty);
+    });
+
+    test('30 days after leaving the organization they are purged; who '
+        'comes back in time keeps them', () async {
+      final song = await f.createSong(f.admin);
+      final gone = await pb.signUp('Gone');
+      final goneMembership = await BandFixture.addOrgMember(pb, f.orgId, gone);
+      final back = await pb.signUp('Back');
+      final backMembership = await BandFixture.addOrgMember(pb, f.orgId, back);
+      final recent = await pb.signUp('Recent');
+      final recentMembership = await BandFixture.addOrgMember(
+        pb,
+        f.orgId,
+        recent,
+      );
+      final ofGone = await upload(gone, song['id']);
+      final ofBack = await upload(back, song['id']);
+      final ofRecent = await upload(recent, song['id']);
+      final ofStaying = await upload(f.member, song['id']);
+      for (final m in [goneMembership, backMembership, recentMembership]) {
+        (await pb.superuser.patch('org_memberships', m['id'], {
+          'deleted': true,
+        })).expectStatus(200);
+      }
+      await leftDaysAgo(goneMembership['id'], 31);
+      await leftDaysAgo(backMembership['id'], 31);
+      await leftDaysAgo(recentMembership['id'], 29);
+      // Back joins again: an invitation brings the membership back.
+      (await pb.superuser.patch('org_memberships', backMembership['id'], {
+        'deleted': false,
+      })).expectStatus(200);
+
+      await purge();
+      final purged = await stored(ofGone['id']);
+      expect((purged['deleted'], purged['purged']), (true, true));
+      expect(purged['file'], isEmpty);
+      expect(purged['deleted_at'], isNotEmpty);
+      for (final (who, kept) in [
+        ('back', ofBack),
+        ('recent', ofRecent),
+        ('staying', ofStaying),
+      ]) {
+        final r = await stored(kept['id']);
+        expect((r['purged'], r['file']), (false, kept['file']), reason: who);
+      }
+      // Who comes back sees them again.
+      expect((await back.list(_collection)).map((r) => r['id']), [
+        ofBack['id'],
+      ]);
+    });
+
+    test('closing the organization takes them along', () async {
+      final o = await BandFixture.create(pb);
+      final song = await o.createSong(o.admin);
+      final r = await _upload(o.member, o, song['id'], user: o.member.id);
+      r.expectStatus(200);
+      (await o.admin.delete('organizations', o.orgId)).expectStatus(204);
+      (await pb.superuser.patch('organizations', o.orgId, {
+        'deleted_at': past(31),
+      })).expectStatus(200);
+      await purge();
+      expect((await pb.superuser.view(_collection, r.json['id'])).status, 404);
+    });
+
+    test('deleting the account deletes them', () async {
+      final o = await BandFixture.create(pb);
+      final song = await o.createSong(o.admin);
+      final r = await _upload(o.member, o, song['id'], user: o.member.id);
+      r.expectStatus(200);
+      (await o.member.send(
+        'DELETE',
+        '/api/collections/users/records/${o.member.id}',
+        body: {'password': 'password-123'},
+      )).expectStatus(204);
+      expect((await pb.superuser.view(_collection, r.json['id'])).status, 404);
     });
   });
 }

@@ -1,19 +1,19 @@
 /// <reference path="../pb_data/types.d.ts" />
 
-// Trash (ADR-0043): `deleted_at` and `purged` of songs, sets and
-// attachments, deleting permanently from the trash (#866) and the daily
+// Trash (ADR-0043): `deleted_at` and `purged` of songs, sets,
+// attachments and personal PDFs (ADR-0083), deleting permanently from the trash (#866) and the daily
 // purge after 30 days. The purge runs at night
 // and can be started by a superuser (operators, tests).
 
 onRecordCreateRequest((e) => {
   require(`${__hooks}/lib/trash.js`).handleTrashRequest(e);
   e.next();
-}, "songs", "setlists", "attachments");
+}, "songs", "setlists", "attachments", "personal_attachments");
 
 onRecordUpdateRequest((e) => {
   require(`${__hooks}/lib/trash.js`).handleTrashRequest(e);
   e.next();
-}, "songs", "setlists", "attachments");
+}, "songs", "setlists", "attachments", "personal_attachments");
 
 // A song purged by a user (#866) takes its attachments and mistake reports
 // (ADR-0060) with it, as the

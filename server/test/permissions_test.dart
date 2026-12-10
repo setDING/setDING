@@ -1244,6 +1244,14 @@ void main() {
         unchanged: ('personal_attachments', () => personalPdf, 'deleted'),
       );
       refused(
+        '$who purges somebody else\'s personal PDF (#1720)',
+        () => user().patch('personal_attachments', personalPdf, {
+          'deleted': true,
+          'purged': true,
+        }),
+        unchanged: ('personal_attachments', () => personalPdf, 'purged'),
+      );
+      refused(
         '$who reads somebody else\'s personal PDF',
         () => user().view('personal_attachments', personalPdf),
       );
@@ -1272,11 +1280,19 @@ void main() {
       }),
       unchanged: ('personal_attachments', () => personalPdf, 'user'),
     );
-    refused(
-      'member purges their personal PDF directly',
-      () => member.patch('personal_attachments', personalPdf, {'purged': true}),
-      unchanged: ('personal_attachments', () => personalPdf, 'purged'),
-    );
+    // Only a deleted one, from the trash (#1720): on another, `purged` is
+    // not taken.
+    test('member purges their personal PDF that is not deleted', () async {
+      (await member.patch('personal_attachments', personalPdf, {
+        'purged': true,
+      })).expectStatus(200);
+      final stored = await pb.superuser.view(
+        'personal_attachments',
+        personalPdf,
+      );
+      expect((stored.json['deleted'], stored.json['purged']), (false, false));
+      expect(stored.json['file'], isNotEmpty);
+    });
     refused(
       'outsider reads the personal storage of an organization',
       () => outsider.send(
