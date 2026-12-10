@@ -593,6 +593,15 @@ class _SetItemTile extends ConsumerWidget {
         ? null
         : band?.sequence ?? cp.findSequence(song.chordproSource);
     final sequence = item.sequence ?? originalSequence;
+    // The tempo the band plays the song at: its arrangement's, otherwise the
+    // song's `{tempo}` (#1755).
+    final tempo = switch (band?.tempo ?? song?.tempo) {
+      final t? when t > 0 => l10n.bpm(t),
+      _ => null,
+    };
+    final tempoStyle = theme.textTheme.labelMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     final songKey = song?.songKey == null
         ? null
         : cp.Key.tryParse(song!.songKey!)?.transpose(band?.transpose ?? 0);
@@ -739,12 +748,28 @@ class _SetItemTile extends ConsumerWidget {
             ],
           ),
         ),
-        subtitle: switch ((song?.artist, sequence)) {
-          (null, null) => null,
-          (final artist, final sequence) => Column(
+        // On a phone the tempo has no column of its own: it ends the line
+        // of the artist.
+        subtitle: switch ((song?.artist, narrow ? tempo : null, sequence)) {
+          (null, null, null) => null,
+          (final artist, final phoneTempo, final sequence) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ?artist == null ? null : Text(artist),
+              if (artist != null || phoneTempo != null)
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      ?artist == null ? null : TextSpan(text: artist),
+                      if (artist != null && phoneTempo != null)
+                        const TextSpan(text: ' · '),
+                      if (phoneTempo != null)
+                        TextSpan(text: phoneTempo, style: tempoStyle),
+                    ],
+                  ),
+                  key: phoneTempo == null
+                      ? null
+                      : ValueKey('set-item-tempo-${item.id}'),
+                ),
               if (sequence != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
@@ -774,6 +799,20 @@ class _SetItemTile extends ConsumerWidget {
                   ? null
                   : _LiveViewButton(song: song, hasChordPro: hasChordPro),
             ),
+            // The tempo next to the key, aligned from row to row (#1755).
+            if (!narrow)
+              SizedBox(
+                width: 64,
+                child: tempo == null
+                    ? null
+                    : Text(
+                        tempo,
+                        key: ValueKey('set-item-tempo-${item.id}'),
+                        textAlign: TextAlign.end,
+                        maxLines: 1,
+                        style: tempoStyle,
+                      ),
+              ),
             SizedBox(
               width: narrow ? null : 72,
               child: Align(
