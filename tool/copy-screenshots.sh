@@ -26,6 +26,7 @@ map=(
   editor 9_editor
   drums 11_live_drums
   drums_phone 11b_live_drums_phone
+  drums_subdivisions 11c_live_drums_subdivisions
   live_click 25_live_click
   live_capo 25b_live_capo
   live_font_menu 25c_live_font_menu
@@ -172,6 +173,7 @@ map=(
   page_turner_offer 44d_page_turner_offer
   settings_page_turner 19b_settings_page_turner
   settings_space_beat 19c_settings_space_beat
+  settings_beat_subdivision 19d_settings_beat_subdivision
   songs_trash 45_songs_trash
   songs_trash_menu 45b_songs_trash_menu
   songs_trash_pdf 45c_songs_trash_pdf

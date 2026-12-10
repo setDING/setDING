@@ -705,7 +705,9 @@ Widget _beatSection(
       onChanged: (v) => notifier.update((s) => s.copyWith(beatDisplay: v)),
     ),
     if (s.showBeat)
-      SettingsChoice(
+      // Five choices do not fit a segmented button on a phone.
+      SettingsDropdown(
+        dropdownKey: const Key('settings-beat-subdivision'),
         icon: Icons.linear_scale,
         title: l10n.settingsBeatSubdivision,
         value: s.beatSubdivision,

@@ -11,6 +11,8 @@ import drums from '../../../../../docs/screenshots/drums_de.png';
 import drumsPhone from '../../../../../docs/screenshots/drums_phone_de.png';
 import click from '../../../../../docs/screenshots/live_click_de.png';
 import spaceBeat from '../../../../../docs/screenshots/settings_space_beat_de.png';
+import subdivisions from '../../../../../docs/screenshots/drums_subdivisions_de.png';
+import subdivisionSetting from '../../../../../docs/screenshots/settings_beat_subdivision_de.png';
 
 Hat ein Song ein Tempo, zeigt setDING im Live-Modus den Takt an, zählt ein und
 spielt auf Wunsch einen Klick – zum Beispiel in den In-Ear-Mix. Das Tempo kommt aus
@@ -41,6 +43,8 @@ immer; das Blättern innerhalb eines Songs nicht.
 
 - **Taktanzeige** – Punkte neben Tempo und Taktart leuchten auf jedem Schlag, die 1
   in einer anderen Farbe; beim Einzählen erscheinen grosse Zahlen.
+- **Unterteilung anzeigen** – kleine Punkte zwischen den Schlägen der grossen
+  Taktanzeige, siehe [Unterteilung sehen](#unterteilung-sehen).
 - **Bildschirmrand blinken lassen** (nur Schlagzeug) – der Rand blinkt auf jedem
   Schlag, sichtbar aus dem Augenwinkel.
 - **Klick** – spielt den Klick über den Audio-Ausgang des Geräts. Dazu **Klang**
@@ -60,6 +64,32 @@ Bluetooth-Kopfhörer spielen den Klick etwas später, als setDING ihn anzeigt. T
 auf **Audio-Verzögerung messen**, setze die Kopfhörer auf, die du auf der Bühne
 trägst, und tippe auf jeden Schlag des Klicks mit. Mit **Übernehmen** verschiebt
 setDING die Anzeige um den gemessenen Wert.
+
+## Unterteilung sehen
+
+Die grosse Taktanzeige (der Takt neben dem Set für Schlagzeug) kann auch die Achtel,
+Sechzehntel oder Triolen zeigen: Zwischen den grossen Punkten der Schläge leuchten
+kleine Punkte nacheinander auf, genau dann, wenn der Klick sie spielt. Im 4/4 mit
+Achteln folgt jedem Schlag ein kleiner Punkt, das «und»; mit Sechzehnteln drei (e,
+und, a); mit Triolen zwei.
+
+<Image src={subdivisions} alt="Die grosse Taktanzeige für Schlagzeug bei 118 BPM im 4/4: vier grosse Punkte für die Schläge mit je einem kleinen Punkt danach, der nach der 2 leuchtet" />
+
+Gewählt wird unter **Einstellungen** → **Musiker** → **Takt und Klick** →
+**Unterteilung anzeigen**:
+
+- **Aus** (Standard) – nur die Schläge.
+- **Wie der Klick** – die Unterteilung des Klicks, auch die eigene eines Songs
+  (siehe unten); du siehst, was du hörst.
+- **Achtel**, **Sechzehntel** oder **Triolen** – immer diese, auch ohne Klick oder
+  mit einer anderen Unterteilung im Klick: zum Beispiel die Achtel sehen und nur die
+  Schläge hören.
+
+<Image src={subdivisionSetting} alt="Die Einstellung Unterteilung anzeigen auf Wie der Klick, unter der Taktanzeige in den Einstellungen Takt und Klick" />
+
+Wo die Schläge schon die Unterteilung sind, gibt es keine kleinen Punkte, z. B.
+Achtel im 7/8. Die Punkte neben dem Tempo im Kopf eines Songs zeigen weiter
+nur die Schläge.
 
 ## Tempo auf der Bühne ändern
 

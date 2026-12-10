@@ -65,6 +65,50 @@ void main() {
     });
   }
 
+  // The subdivisions of the beat (#1743): small dots between the beats of
+  // the large beat, the "and" of the 2 lit.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('drummer subdivisions $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {
+          'language': lang,
+          'themeMode': dark ? 'dark' : 'light',
+          'instrument': 'drums',
+          'countInBars': 0,
+          'beatSubdivision': 'eighths',
+        },
+      );
+      final items = await tester.runAsync(() async {
+        final items = <LiveItem>[];
+        for (final source in [
+          lang == 'de' ? _drumsDe : _drums,
+          _drumsNext,
+          demoSongSource,
+        ]) {
+          final id = await app.songs.createSong(source: source);
+          items.add(LiveItem.song((await app.songs.getSong(id))!));
+        }
+        return items;
+      });
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: LiveScreen(items: items!)),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      // 118 BPM: the 2 at 508 ms, its "and" 254 ms later.
+      final out = app.clickOutput;
+      out.time = out.plays.last.at + const Duration(milliseconds: 790);
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(find.byKey(const Key('beat-step-lit')), findsOneWidget);
+      await shot(tester, '${lang}_11c_live_drums_subdivisions', settle: false);
+      await app.dispose(tester);
+    });
+  }
+
   // A failed wake lock (#1469): said once when live mode starts, where the
   // band can still fix it; while playing only the icon in the info bar.
   for (final (lang, dark) in [('de', false), ('en', true)]) {

@@ -998,6 +998,38 @@ void main() {
     });
   }
 
+  // The subdivisions of the beat display (#1743), below the beat display
+  // in the beat and click settings of a drummer.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('settings beat subdivision $lang', (tester) async {
+      tester.view.physicalSize = const Size(420, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final app = await TestApp.create(
+        prefs: {
+          'language': lang,
+          'themeMode': dark ? 'dark' : 'light',
+          'instrument': 'drums',
+          'beatSubdivision': 'asClick',
+        },
+      );
+      await tester.pumpWidget(
+        RepaintBoundary(key: UniqueKey(), child: app.build()),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('nav-settings')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('settings-category-musician')));
+      await tester.pumpAndSettle();
+      final tile = find.byKey(const Key('settings-beat-subdivision'));
+      await tester.scrollUntilVisible(tile, 200);
+      // The beat display above it in view, for context.
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, 200));
+      await shot(tester, '${lang}_19d_settings_beat_subdivision');
+      await app.dispose(tester);
+    });
+  }
+
   // Space starts the beat instead of turning (#969), switched on, in the
   // controls of the live settings of a drummer.
   for (final (lang, dark) in [('de', false), ('en', true)]) {

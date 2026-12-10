@@ -91,12 +91,20 @@ String currentAppVersion() => RegExp(
 ///
 /// The image has the logical size of the view times [pixelRatio]; pass the
 /// view's device pixel ratio for an image in physical pixels.
+///
+/// A running animation never settles: with [settle] false one frame is
+/// drawn instead (a running beat, #1743).
 Future<void> shot(
   WidgetTester tester,
   String name, {
   double pixelRatio = 1,
+  bool settle = true,
 }) async {
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+  }
   final boundary = tester.renderObject<RenderRepaintBoundary>(
     find.byType(RepaintBoundary).first,
   );

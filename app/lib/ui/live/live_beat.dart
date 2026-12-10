@@ -511,13 +511,15 @@ class _BeatDotsState extends _BeatState<BeatDots> {
         // The subdivisions after the beat, lit one after the other.
         for (var step = 1; step < steps; step++) {
           final stepOn = p != null && p.beat == i && step == litStep;
+          // A lit dot grows into its margins, so the row does not move.
+          final diameter = size * (stepOn ? 0.36 : 0.3);
           dots.add(
             Container(
               key: stepOn ? const Key('beat-step-lit') : null,
-              width: size * (stepOn ? 0.36 : 0.3),
-              height: size * (stepOn ? 0.36 : 0.3),
+              width: diameter,
+              height: diameter,
               margin: EdgeInsets.symmetric(
-                horizontal: size * (stepOn ? 0.03 : 0.06),
+                horizontal: (size * BeatDots._stepUnits - diameter) / 2,
               ),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
