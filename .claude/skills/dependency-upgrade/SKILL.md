@@ -40,10 +40,12 @@ branch; if it fails otherwise, fix on the branch or leave a comment.
    - `sqlite3`: update `app/web/sqlite3.wasm` and its pin ([web.md](../../../docs/development/web.md)).
    - `drift`: `make codegen`.
    - Flutter: `FLUTTER_VERSION` in the `Makefile`, with the code changes.
-   - `PB_VERSION` and the `pocketbase` package are pinned together (ADR-0004).
+   - `PB_VERSION` and the `pocketbase` package are pinned together (ADR-0004),
+     with the SHA-256 sums of the release files in `tool/server/pocketbase.sha256`.
    - ShellCheck, geckodriver, Caddy: version + SHA-256 in `tool/fetch-tool.sh`.
    - Gradle CycloneDX plugin: `tool/sbom/gradle/cyclonedx.init.gradle`.
-   - Server base image: digest in `tool/server-dist/Dockerfile`.
+   - Server base image: digest in `tool/server-dist/Dockerfile`; Linux release
+     image: digest in `tool/release/linux.Dockerfile`.
    - npm (`website/`): `make upgrade` runs `npm update`; a major needs the
      range in `package.json` raised, then `npm install`.
 5. Pins: a `# Pinned …` comment with a reason directly above the line, and the

@@ -56,6 +56,11 @@ same time never read a half-written worker. The builds also never write the comm
    git tag -s vX.Y.Z -m "setDING X.Y.Z" && git push origin vX.Y.Z
    ```
 
+   The workflow builds a tag only if it is on `origin/main` or on a maintenance
+   branch `origin/release/*` (`tool/release/tag-on-release-branch.sh`, #1761);
+   a tag on any other commit fails in the `version` job, before anything is
+   built or signed.
+
 3. The workflow [`release.yml`](../../.github/workflows/release.yml) builds and
    publishes the GitHub Release `vX.Y.Z` with:
 
@@ -143,8 +148,8 @@ owner can ask for a patch release of the last final version instead
    Screenshots are rendered again only if something visible changed.
 4. `make release-gate` in the branch's worktree, squash merge, then tag the
    maintenance branch and push the tag; the release workflow, `make server-release
-   VERSION=…` and `make server-site VERSION=…` work as for a tag on `main`: both
-   deploy a tag only if it is on `origin/main` or on a branch `origin/release/*`
+   VERSION=…` and `make server-site VERSION=…` work as for a tag on `main`: all
+   three take a tag only if it is on `origin/main` or on a branch `origin/release/*`
    (`tool/release/tag-on-release-branch.sh`).
 5. Carry the changelog section (in version order, below a newer pre-release), its
    link and the "What's new" entry over to `main` in a PR. The changelog check
@@ -806,7 +811,7 @@ does the same; it needs pub.dev for the SBOMs' licences). It is built from the *
 
 Docker (`DOCKER=podman` works too). make builds a local image
 `setding-release-linux:<flutter-version>` from `tool/release/linux.Dockerfile`
-(Debian bookworm with Flutter and the Linux build dependencies; Docker's cache
+(Debian bookworm, pinned by digest, with Flutter and the Linux build dependencies; Docker's cache
 reuses it until the file or `FLUTTER_VERSION` changes) and
 runs `flutter build linux --release` in it. Pub packages are cached in the Docker
 volume `setding-release-pub-cache`. CI runs the same target.

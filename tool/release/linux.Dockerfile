@@ -6,7 +6,10 @@
 # x86-64 CPU, independent of the distribution and CPU of the machine that runs
 # make. Built locally on demand, tagged with the Flutter version; Docker
 # rebuilds it when this file or FLUTTER_VERSION changes.
-FROM buildpack-deps:bookworm
+# The base image is pinned by digest (#1761): a release is built from a known
+# image, not from whatever the tag points to that day. Renovate raises the
+# digest (ADR-0071).
+FROM buildpack-deps:bookworm@sha256:a6dc188ea7bceef80df11e8a750580c5cc9f4a9a05fa343365b26d8b48109eb3
 
 ARG FLUTTER_VERSION
 

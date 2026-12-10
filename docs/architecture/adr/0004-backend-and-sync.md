@@ -93,6 +93,7 @@ but contains no ChordPro logic.
 - 2026-11-28: **A pushed attachment change takes a purge made meanwhile** (#1267, long convergence run). When the server answers a pushed change of an attachment (e.g. its deletion) with `purged` set, because another device purged it meanwhile, the device takes the purge with the server's revision; before, it kept the attachment as deleted only and never got the purge, as a purge cannot be undone (ADR-0070).
 - 2026-12-04: The sync mode defaults to *automatic* instead of *at start* (issue #1471, requested by the owner), so a newly signed-in device syncs automatically; a mode stored on the device stays.
 - 2026-12-06: **ADR-0078** (#1588, schema 52): an outbox entry belongs to the account that made the change and is pushed only by that account; an entry without an account (made signed out, or older) by the next account that syncs. After a push the entries other accounts have for the same record are removed.
+- 2026-12-10: **PocketBase sums pinned in the repository** (#1761): `tool/server/fetch-pocketbase.sh` verifies the download against the SHA-256 sums in `tool/server/pocketbase.sha256` (Linux and macOS, amd64 and arm64) instead of the `checksums.txt` of the host it comes from, and refuses a version or platform without a pinned sum. The binary is part of every server bundle and image; a file changed on the download host would have matched a `checksums.txt` changed with it. Raising `PB_VERSION` replaces the sums in the same PR.
 
 ## Open points
 

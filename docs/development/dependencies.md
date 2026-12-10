@@ -59,10 +59,15 @@ configuration is [`renovate.json`](../../renovate.json) in the repository root.
   `make upgrade`, with `pubspec.lock`), npm (`website/`), the GitHub Actions
   (every action is pinned to a commit with the version as a comment,
   `@<sha> # v1.2.3`, #1623; Renovate raises both, `make check` refuses a tag) and the JDK of `setup-java` in `release.yml`, the server
-  image's `Dockerfile` (digest), the SBOM's Gradle plugin, `FLUTTER_VERSION` in the
+  image's `Dockerfile` and the Linux release image's `linux.Dockerfile` (their
+  digests), the SBOM's Gradle plugin, `FLUTTER_VERSION` in the
   `Makefile` and the Caddy version of `tool/fetch-tool.sh`.
 - **By hand:** the pinned packages (`ignoreDeps`), `PB_VERSION` (pinned with
-  the `pocketbase` package, ADR-0004), ShellCheck and geckodriver (their
+  the `pocketbase` package, ADR-0004, and with the SHA-256 sums of its release
+  files in `tool/server/pocketbase.sha256`: replace them with the lines of the
+  four platforms `linux_amd64`, `linux_arm64`, `darwin_amd64` and `darwin_arm64`
+  from the release's `checksums.txt`; `make check` fails while one is
+  missing), ShellCheck and geckodriver (their
   SHA-256 sums in `tool/fetch-tool.sh`), the Android build files in
   `app/android/` (they follow Flutter's template) and the pubspec SDK
   constraints. A file pattern in `renovate.json` only adds to Renovate's

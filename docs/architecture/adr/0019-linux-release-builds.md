@@ -83,6 +83,9 @@ exist yet, and CI is manual-only during early development.
   was never used by the Linux build; `CI_IMAGE` and `make ci-image` are gone, and
   Docker rebuilds the release image whenever the Dockerfile or `FLUTTER_VERSION`
   changes. Owner decision.
+- 2026-12-10: The base image of `tool/release/linux.Dockerfile` is pinned by
+  digest (`buildpack-deps:bookworm@sha256:…`, #1761), like the server image's:
+  a release is built from a known image. Renovate raises the digest (ADR-0071).
 
 ## Open points
 
