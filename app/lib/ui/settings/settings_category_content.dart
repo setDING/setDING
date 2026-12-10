@@ -732,6 +732,7 @@ Widget _beatSection(
           BeatSubdivisionStyle.dots: l10n.beatSubdivisionStyleDots,
           BeatSubdivisionStyle.rings: l10n.beatSubdivisionStyleRings,
           BeatSubdivisionStyle.pie: l10n.beatSubdivisionStylePie,
+          BeatSubdivisionStyle.ball: l10n.beatSubdivisionStyleBall,
         },
         onChanged: (v) =>
             notifier.update((s) => s.copyWith(beatSubdivisionStyle: v)),

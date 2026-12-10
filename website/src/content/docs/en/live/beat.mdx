@@ -15,6 +15,7 @@ import subdivisions from '../../../../../../docs/screenshots/drums_subdivisions.
 import subdivisionSetting from '../../../../../../docs/screenshots/settings_beat_subdivision.png';
 import subdivisionRings from '../../../../../../docs/screenshots/drums_subdivision_rings.png';
 import subdivisionPie from '../../../../../../docs/screenshots/drums_subdivision_pie.png';
+import subdivisionBall from '../../../../../../docs/screenshots/drums_subdivision_ball.png';
 
 If a song has a tempo, setDING shows the beat in live mode, counts in and, if you
 like, plays a click – into the in-ear mix, for example. The tempo comes from the band
@@ -102,6 +103,15 @@ pie empties when the next beat starts. **Fill the pie smoothly** fills it
 continuously like a clock hand instead, so you see the next beat coming.
 
 <Image src={subdivisionPie} alt="The large beat display of a drummer with sixteenths as pies: four circles with the numbers 1 to 4, the pie of the 2 filled up to its third piece" />
+
+With **Ball** a ball bounces from beat to beat and lands exactly on the beat; from
+the last beat it jumps back to the 1. The top of the arc is the "and". Small marks
+along the arc show the subdivisions and light once the ball has passed them: one at
+the top for eighths, two for triplets, three for sixteenths (the "and" larger). So
+you see the next beat coming. The ball needs room above the dots: where the height
+is short, e.g. on a phone, the dots are shown instead.
+
+<Image src={subdivisionBall} alt="The large beat display of a drummer with sixteenths as a bouncing ball: the ball on its arc from the 2 to the 3, the marks it has passed lit" />
 
 Where the beats already are the subdivision, there are no small dots, e.g. eighths
 in 7/8. The dots next to the tempo in the header of a song keep showing the beats
