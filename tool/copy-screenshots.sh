@@ -222,6 +222,7 @@ map=(
   band_key_confirm 69b_band_key_confirm
   live_temporary_key 70_live_temporary_key
   live_temporary_key_menu 70b_live_temporary_key_menu
+  live_temporary_order 70c_live_temporary_order
 )
 
 copied=0

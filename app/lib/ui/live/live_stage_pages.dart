@@ -7,6 +7,7 @@ import '../theme.dart';
 import 'live_chordpro_page.dart';
 import 'live_item.dart';
 import 'live_preparation.dart';
+import 'live_reorder.dart';
 import 'pdf_spread_view.dart';
 import 'set_progress_bar.dart';
 import 'song_page_controller.dart';
@@ -85,12 +86,28 @@ class LiveStagePages {
   );
   LiveFitController fitFor(int index) =>
       _fit.putIfAbsent(index, LiveFitController.new);
-  SongPageController songPageFor(int index) => _songPages.putIfAbsent(
-    index,
-    () => SongPageController()
-      ..addListener(scheduleProgress)
-      ..addListener(() => _onSongPage(index)),
-  );
+  SongPageController songPageFor(int index) =>
+      _songPages.putIfAbsent(index, () {
+        final controller = SongPageController()..addListener(scheduleProgress);
+        // Looked up at each change: the item may have moved (#1732).
+        return controller..addListener(() {
+          for (final e in _songPages.entries) {
+            if (identical(e.value, controller)) return _onSongPage(e.key);
+          }
+        });
+      });
+
+  /// An item moved (#1732): its controllers move with it, so it keeps its
+  /// place in the song. The caller moves the page view to the item on
+  /// stage.
+  void move(LiveMove move) {
+    moveInMap(_scroll, move);
+    moveInMap(_pdf, move);
+    moveInMap(_spread, move);
+    moveInMap(_fit, move);
+    moveInMap(_songPages, move);
+    scheduleProgress();
+  }
 
   /// Where the set and the current song stand, for the progress bar
   /// (ADR-0007).

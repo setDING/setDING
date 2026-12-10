@@ -555,6 +555,29 @@ class SetRepository {
         await _touch(setId);
       });
 
+  /// Stores the order of [itemIds], items of one set, as moved in live
+  /// mode (#1732). Items of the set that live mode leaves out (a song
+  /// deleted meanwhile) keep their places; the moved ones fill the others
+  /// in the order given.
+  Future<void> reorderSome(List<String> itemIds) => db.transaction(() async {
+    if (itemIds.isEmpty) return;
+    final first = await (db.select(
+      db.setItems,
+    )..where((i) => i.id.equals(itemIds.first))).getSingleOrNull();
+    if (first == null) return;
+    final moved = itemIds.toSet();
+    final rest = itemIds.iterator;
+    final order = [
+      for (final v in await getItems(first.setId))
+        if (!moved.contains(v.item.id))
+          v.item.id
+        else if (rest.moveNext())
+          rest.current,
+    ];
+    await _writePositions(order);
+    await _touch(first.setId);
+  });
+
   Future<void> _writePositions(List<String> itemIds) async {
     for (var i = 0; i < itemIds.length; i++) {
       await (db.update(db.setItems)..where((it) => it.id.equals(itemIds[i])))

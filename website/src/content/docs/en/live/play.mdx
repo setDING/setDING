@@ -23,6 +23,7 @@ import liveClock from '../../../../../../docs/screenshots/live_clock.png';
 import scopeLiveKey from '../../../../../../docs/screenshots/scope_live_key.png';
 import temporaryKey from '../../../../../../docs/screenshots/live_temporary_key.png';
 import temporaryKeyMenu from '../../../../../../docs/screenshots/live_temporary_key_menu.png';
+import temporaryOrder from '../../../../../../docs/screenshots/live_temporary_order.png';
 import liveBattery from '../../../../../../docs/screenshots/live_battery.png';
 import liveTapZones from '../../../../../../docs/screenshots/live_tap_zones.png';
 import liveBackAgain from '../../../../../../docs/screenshots/live_back_again.png';
@@ -144,6 +145,24 @@ The list names the key of the set **Set**; a tap on it takes you back. When the 
 key is to apply to everyone, a leader or set planner sets it in the set.
 
 <Image src={temporaryKeyMenu} alt="The key choice of a member in live mode: the key of the set is named Set, the original key Original" />
+
+### Changing the order of a set
+
+**Set** in the control bar opens the set overview; a tap on a song turns to it. In a
+set you can also move the songs there by their handle (☰), for example when the
+band changes the order in the middle of a rehearsal. The song on stage stays where
+it is, and turning follows the new order.
+
+- **Leaders and set planners** change the order of the set itself, for the whole
+  band (**Moving songs changes the order of this set – for the whole band.**). It
+  reaches the others with the next sync after live mode: whoever is in live mode
+  meanwhile sees it the next time they start it.
+- **Everyone else** changes the order **for now** (**Moving changes the order for
+  now – on this device only, until you leave live mode.**): the set does not change
+  and nothing is synced. The overview then says **Temporary order**, and **Back to
+  the set's order** puts it back.
+
+<Image src={temporaryOrder} alt="The set overview of a member in live mode: Last Call moved up to second place, Temporary order with the button Back to the set's order, a handle at each song" />
 
 On a tablet in landscape each control has a short label below it (**Set**,
 **Draw**, **Key**, **Font**, …) and the chord view shows **Chords**,

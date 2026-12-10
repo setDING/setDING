@@ -51,6 +51,7 @@ import 'live_stage_pages.dart';
 import 'live_turn_area.dart';
 import 'live_item.dart';
 import 'live_loader.dart';
+import 'live_reorder.dart';
 import 'live_set_overview.dart';
 
 export 'live_item.dart' show LiveItem;
@@ -255,8 +256,13 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
   /// The route of live mode: keys are handled only while it is on top.
   ModalRoute<Object?>? _route;
 
-  /// Items as shown; the key of a set item can be changed during live mode.
+  /// Items as shown; the key of a set item and the order can be changed
+  /// during live mode.
   late final List<LiveItem> _items = [...widget.items];
+
+  /// A number per item that moves with it (#1732): the key of its page,
+  /// so a page keeps its state when the order changes.
+  late final List<int> _slots = [for (var i = 0; i < _items.length; i++) i];
 
   /// Sync is paused on stage: nothing changes what is shown (ADR-0007).
   late final SyncController _sync = ref.read(syncControllerProvider.notifier);
@@ -662,14 +668,64 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     }
   }
 
-  /// [context] is below the stage theme, which the sheet follows.
+  /// [context] is below the stage theme, which the sheet follows. In a
+  /// set the items can be moved there (#1732).
   Future<void> _showOverview(BuildContext context) async {
+    final inSet = _items.any((item) => item.itemId != null);
     final target = await showLiveSetOverview(
       context,
-      items: _items,
-      current: _index,
+      items: () => _items,
+      current: () => _index,
+      onMove: inSet ? _move : null,
+      onReset: _resetOrder,
+      canEditSet: ref.read(currentBandProvider).canManageSets,
     );
     if (target != null) _jumpTo(target);
+  }
+
+  /// Moves an item of the set (#1732). For those who may edit the set the
+  /// set's order is stored, for the whole band, like a move in the set
+  /// editor. For everyone else it is an order for now: on this device
+  /// only, until live mode is left; nothing is stored, so nothing reaches
+  /// the server, which would refuse it (as the key, #1602).
+  Future<void> _move(LiveMove move) async {
+    if (move.from == move.to) return;
+    setState(() => _applyMove(move));
+    if (!ref.read(currentBandProvider).canManageSets) return;
+    for (var i = 0; i < _items.length; i++) {
+      _items[i] = _items[i].withSetPosition(i);
+    }
+    await ref.read(setRepositoryProvider).reorderSome([
+      for (final item in _items) ?item.itemId,
+    ]);
+  }
+
+  /// Puts the set's order back after an order for now (#1732).
+  void _resetOrder() => setState(() {
+    for (final move in movesToSetOrder(_items)) {
+      _applyMove(move);
+    }
+  });
+
+  /// Moves an item and everything kept per item with it; the item on stage
+  /// stays on stage, where it was in its song, and nothing is sent or
+  /// started again for it.
+  void _applyMove(LiveMove move) {
+    moveInList(_items, move);
+    moveInList(_slots, move);
+    _stage.move(move);
+    _beat.move(move);
+    final current = movedIndex(_index, move);
+    _index = current;
+    _preparation.move(move, current);
+    _midi.moved(current);
+    // The pages know their index; they are built again, their state kept
+    // by their keys.
+    _pageWidgets.clear();
+    final view = _stage.pageView;
+    if (view.hasClients && view.page?.round() != current) {
+      view.jumpToPage(current);
+    }
   }
 
   /// The keyboard program of the current song (#607); [context] is below
@@ -927,39 +983,54 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                                 // stays bounded in long sets.
                                 allowImplicitScrolling: true,
                                 itemCount: items.length,
-                                onPageChanged: (i) => setState(() {
-                                  // A song turned to from the front starts at
-                                  // its first page.
-                                  if (i > _index) {
-                                    _stage.songPageFor(i).first();
-                                  }
-                                  // Small screens turn songs only: the song
-                                  // map of each starts at the top (#952).
-                                  if (_stage.compact) {
-                                    final sc = _stage.scroll(i);
-                                    if (sc != null && sc.hasClients) {
-                                      sc.jumpTo(0);
+                                // The pages move with the items (#1732).
+                                findChildIndexCallback: (key) => switch (key) {
+                                  ValueKey<(String, int)>(
+                                    value: (_, final slot),
+                                  ) =>
+                                    _slots.contains(slot)
+                                        ? _slots.indexOf(slot)
+                                        : null,
+                                  _ => null,
+                                },
+                                onPageChanged: (i) {
+                                  // A move keeps the item on stage (#1732).
+                                  if (i == _index) return;
+                                  setState(() {
+                                    // A song turned to from the front starts at
+                                    // its first page.
+                                    if (i > _index) {
+                                      _stage.songPageFor(i).first();
                                     }
-                                  }
-                                  final back = i < _index;
-                                  _index = i;
-                                  _preparation.focus(i);
-                                  // The projection follows (ADR-0068);
-                                  // turning back into a song whose slides
-                                  // the turns move ends at its last slide
-                                  // (#1181).
-                                  _projection.itemShown(i, back: back);
-                                  // Only another set item sends its
-                                  // keyboard program, never a page within a
-                                  // song or a prepared neighbour (ADR-0039).
-                                  _midi.show(i, items[i].song?.id);
-                                  // Another item stops the beat (ADR-0026).
-                                  _beat.onItemShown(i);
-                                }),
+                                    // Small screens turn songs only: the song
+                                    // map of each starts at the top (#952).
+                                    if (_stage.compact) {
+                                      final sc = _stage.scroll(i);
+                                      if (sc != null && sc.hasClients) {
+                                        sc.jumpTo(0);
+                                      }
+                                    }
+                                    final back = i < _index;
+                                    _index = i;
+                                    _preparation.focus(i);
+                                    // The projection follows (ADR-0068);
+                                    // turning back into a song whose slides
+                                    // the turns move ends at its last slide
+                                    // (#1181).
+                                    _projection.itemShown(i, back: back);
+                                    // Only another set item sends its
+                                    // keyboard program, never a page within a
+                                    // song or a prepared neighbour (ADR-0039).
+                                    _midi.show(i, items[i].song?.id);
+                                    // Another item stops the beat (ADR-0026).
+                                    _beat.onItemShown(i);
+                                  });
+                                },
                                 itemBuilder: (context, i) =>
                                     _pageWidgets.putIfAbsent(
                                       i,
                                       () => PreparedPage(
+                                        key: ValueKey(('live-page', _slots[i])),
                                         preparation: _preparation[i],
                                         child: LiveItemPage(
                                           item: items[i],

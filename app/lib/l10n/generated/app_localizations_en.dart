@@ -904,6 +904,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveSetOverview => 'Set overview';
 
   @override
+  String get liveOrderForSet =>
+      'Moving songs changes the order of this set – for the whole band.';
+
+  @override
+  String get liveOrderForNow =>
+      'Moving changes the order for now – on this device only, until you leave live mode.';
+
+  @override
+  String get liveOrderTemporary => 'Temporary order';
+
+  @override
+  String get liveOrderReset => 'Back to the set\'s order';
+
+  @override
+  String get liveOrderMove => 'Move';
+
+  @override
   String get liveExit => 'Exit live mode';
 
   @override

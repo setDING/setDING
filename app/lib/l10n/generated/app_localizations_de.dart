@@ -908,6 +908,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get liveSetOverview => 'Set-Übersicht';
 
   @override
+  String get liveOrderForSet =>
+      'Songs verschieben ändert die Reihenfolge dieses Sets – für die ganze Band.';
+
+  @override
+  String get liveOrderForNow =>
+      'Verschieben ändert die Reihenfolge nur für jetzt – nur auf diesem Gerät, bis du den Live-Modus verlässt.';
+
+  @override
+  String get liveOrderTemporary => 'Temporäre Reihenfolge';
+
+  @override
+  String get liveOrderReset => 'Zurück zur Set-Reihenfolge';
+
+  @override
+  String get liveOrderMove => 'Verschieben';
+
+  @override
   String get liveExit => 'Live-Modus beenden';
 
   @override
