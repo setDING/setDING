@@ -13,6 +13,15 @@ import 'song_repository.dart';
 
 const _uuid = Uuid();
 
+/// The attachments [userId] sees (ADR-0083): those of the songs, and their
+/// own personal PDFs; none of another account on the same device
+/// (ADR-0078). Without an account ([userId] null or empty), only those of
+/// the songs.
+Expression<bool> ownAttachment($AttachmentsTable a, String? userId) =>
+    userId == null || userId.isEmpty
+    ? a.ownerId.isNull()
+    : a.ownerId.isNull() | a.ownerId.equals(userId);
+
 /// The attachments of the songs of a [SongRepository].
 extension SongAttachments on SongRepository {
   /// Deletes the files of [attachments] that are still deleted (also by
@@ -71,24 +80,40 @@ extension SongAttachments on SongRepository {
 
   // Attachments -------------------------------------------------------------
 
+  /// The attachments of [songId] the signed-in account sees: the song's
+  /// and its own personal PDFs (ADR-0083).
   Stream<List<AttachmentEntry>> watchAttachments(String songId) =>
       (db.select(db.attachments)
-            ..where((a) => a.songId.equals(songId) & a.deleted.equals(false))
+            ..where(
+              (a) =>
+                  a.songId.equals(songId) &
+                  a.deleted.equals(false) &
+                  ownAttachment(a, db.outboxUser),
+            )
             ..orderBy([(a) => OrderingTerm.asc(a.name)]))
           .watch();
 
   Future<List<AttachmentEntry>> getAttachments(String songId) =>
       (db.select(db.attachments)
-            ..where((a) => a.songId.equals(songId) & a.deleted.equals(false))
+            ..where(
+              (a) =>
+                  a.songId.equals(songId) &
+                  a.deleted.equals(false) &
+                  ownAttachment(a, db.outboxUser),
+            )
             ..orderBy([(a) => OrderingTerm.asc(a.name)]))
           .get();
 
-  /// Number of attachments per song ID.
+  /// Number of attachments per song ID, with the signed-in account's own
+  /// personal PDFs (ADR-0083).
   Stream<Map<String, int>> watchAttachmentCounts() {
     final count = db.attachments.id.count();
     final q = db.selectOnly(db.attachments)
       ..addColumns([db.attachments.songId, count])
-      ..where(db.attachments.deleted.equals(false))
+      ..where(
+        db.attachments.deleted.equals(false) &
+            ownAttachment(db.attachments, db.outboxUser),
+      )
       ..groupBy([db.attachments.songId]);
     return q.watch().map(
       (rows) => {
@@ -103,6 +128,8 @@ extension SongAttachments on SongRepository {
   /// [AttachmentTypeMismatchException] for an image whose content is not the
   /// type of [extension] (the server would refuse it, #1227). [id]: kept
   /// when the local library is restored (ADR-0054); default a new one.
+  /// With [ownerId] it is that person's personal PDF (ADR-0083), which
+  /// only they see; it must be a PDF.
   Future<String> addAttachment(
     String songId, {
     required String name,
@@ -110,8 +137,12 @@ extension SongAttachments on SongRepository {
     int? pages,
     String extension = 'pdf',
     String? id,
+    String? ownerId,
   }) async {
     final ext = extension.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+    if (ownerId != null && ext != 'pdf') {
+      throw ArgumentError.value(extension, 'extension', 'personal PDFs only');
+    }
     final limit = maxAttachmentBytesFor('file.$ext');
     if (bytes.length > limit) {
       throw AttachmentTooLargeException(bytes.length, limitBytes: limit);
@@ -135,6 +166,7 @@ extension SongAttachments on SongRepository {
                 pages: Value(pages),
                 sizeBytes: bytes.length,
                 updatedAt: DateTime.now(),
+                ownerId: Value(ownerId),
               ),
             );
         await _markAttachment(newId, songId, fileName);

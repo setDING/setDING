@@ -4689,6 +4689,7 @@
   },
   "retryUpload": "Erneut hochladen",
   "uploadRefusalStorageFull": "der Speicher der Organisation ist voll",
+  "uploadRefusalPersonalStorageFull": "dein Speicher für persönliche PDFs ist voll",
   "attachmentChangeUndone": "Der Server hat die Änderung an «{name}» von «{song}» nicht angenommen. Sie wurde auf diesem Gerät rückgängig gemacht.",
   "@attachmentChangeUndone": {
     "description": "A change of an attachment on the server (rename, deletion, restore, purge) the server refused; undone on this device (#1229).",

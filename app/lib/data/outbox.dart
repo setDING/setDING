@@ -31,6 +31,11 @@ abstract final class SyncCollection {
   static const setlists = 'setlists';
   static const attachments = 'attachments';
 
+  /// Personal PDFs (ADR-0083): only a cursor per organization and account
+  /// ([personalAttachmentsCursor]); their changes go into the outbox as
+  /// [attachments], as they share the local table.
+  static const personalAttachments = 'personal_attachments';
+
   /// Personal adjustments (ADR-0020); the outbox record ID is
   /// [overlayRecordId].
   static const overlays = 'overlays';
@@ -51,6 +56,13 @@ abstract final class SyncCollection {
   /// since the epoch).
   static const orgPlays = 'org_plays';
 }
+
+/// The sync cursor of the personal PDFs of [userId] in an organization
+/// (ADR-0083): per account, so two accounts of one device do not skip each
+/// other's records; kept under the organization's scope, so removing the
+/// organization from the device resets it.
+String personalAttachmentsCursor(String userId) =>
+    '${SyncCollection.personalAttachments}:$userId';
 
 /// Outbox record ID of the annotations of [ownerId] on [songId]: its
 /// ChordPro text ([target] empty) or a PDF attachment.

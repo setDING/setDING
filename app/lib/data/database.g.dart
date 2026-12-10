@@ -4217,6 +4217,17 @@ class $AttachmentsTable extends Attachments
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   ).withConverter<UploadRefusal?>($AttachmentsTable.$converteruploadRefusedn);
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  @override
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4232,6 +4243,7 @@ class $AttachmentsTable extends Attachments
     deletedAt,
     purged,
     uploadRefused,
+    ownerId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4326,6 +4338,12 @@ class $AttachmentsTable extends Attachments
         purged.isAcceptableOrUnknown(data['purged']!, _purgedMeta),
       );
     }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    }
     return context;
   }
 
@@ -4389,6 +4407,10 @@ class $AttachmentsTable extends Attachments
           data['${effectivePrefix}upload_refused'],
         ),
       ),
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      ),
     );
   }
 
@@ -4435,6 +4457,12 @@ class AttachmentEntry extends DataClass implements Insertable<AttachmentEntry> {
   /// when it is on the server or not sent yet. A refused attachment stays
   /// on this device only and is not sent again until the person retries.
   final UploadRefusal? uploadRefused;
+
+  /// The person whose personal PDF this is (ADR-0083, schema 57): their
+  /// server user ID; null for an attachment of the song, which the band
+  /// sees. Only the owner sees a personal PDF, also on a device with
+  /// several accounts (ADR-0078).
+  final String? ownerId;
   const AttachmentEntry({
     required this.id,
     required this.songId,
@@ -4449,6 +4477,7 @@ class AttachmentEntry extends DataClass implements Insertable<AttachmentEntry> {
     this.deletedAt,
     required this.purged,
     this.uploadRefused,
+    this.ownerId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4476,6 +4505,9 @@ class AttachmentEntry extends DataClass implements Insertable<AttachmentEntry> {
         $AttachmentsTable.$converteruploadRefusedn.toSql(uploadRefused),
       );
     }
+    if (!nullToAbsent || ownerId != null) {
+      map['owner_id'] = Variable<String>(ownerId);
+    }
     return map;
   }
 
@@ -4502,6 +4534,9 @@ class AttachmentEntry extends DataClass implements Insertable<AttachmentEntry> {
       uploadRefused: uploadRefused == null && nullToAbsent
           ? const Value.absent()
           : Value(uploadRefused),
+      ownerId: ownerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ownerId),
     );
   }
 
@@ -4526,6 +4561,7 @@ class AttachmentEntry extends DataClass implements Insertable<AttachmentEntry> {
       uploadRefused: $AttachmentsTable.$converteruploadRefusedn.fromJson(
         serializer.fromJson<String?>(json['uploadRefused']),
       ),
+      ownerId: serializer.fromJson<String?>(json['ownerId']),
     );
   }
   @override
@@ -4547,6 +4583,7 @@ class AttachmentEntry extends DataClass implements Insertable<AttachmentEntry> {
       'uploadRefused': serializer.toJson<String?>(
         $AttachmentsTable.$converteruploadRefusedn.toJson(uploadRefused),
       ),
+      'ownerId': serializer.toJson<String?>(ownerId),
     };
   }
 
@@ -4564,6 +4601,7 @@ class AttachmentEntry extends DataClass implements Insertable<AttachmentEntry> {
     Value<DateTime?> deletedAt = const Value.absent(),
     bool? purged,
     Value<UploadRefusal?> uploadRefused = const Value.absent(),
+    Value<String?> ownerId = const Value.absent(),
   }) => AttachmentEntry(
     id: id ?? this.id,
     songId: songId ?? this.songId,
@@ -4580,6 +4618,7 @@ class AttachmentEntry extends DataClass implements Insertable<AttachmentEntry> {
     uploadRefused: uploadRefused.present
         ? uploadRefused.value
         : this.uploadRefused,
+    ownerId: ownerId.present ? ownerId.value : this.ownerId,
   );
   AttachmentEntry copyWithCompanion(AttachmentsCompanion data) {
     return AttachmentEntry(
@@ -4600,6 +4639,7 @@ class AttachmentEntry extends DataClass implements Insertable<AttachmentEntry> {
       uploadRefused: data.uploadRefused.present
           ? data.uploadRefused.value
           : this.uploadRefused,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
     );
   }
 
@@ -4618,7 +4658,8 @@ class AttachmentEntry extends DataClass implements Insertable<AttachmentEntry> {
           ..write('deleted: $deleted, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('purged: $purged, ')
-          ..write('uploadRefused: $uploadRefused')
+          ..write('uploadRefused: $uploadRefused, ')
+          ..write('ownerId: $ownerId')
           ..write(')'))
         .toString();
   }
@@ -4638,6 +4679,7 @@ class AttachmentEntry extends DataClass implements Insertable<AttachmentEntry> {
     deletedAt,
     purged,
     uploadRefused,
+    ownerId,
   );
   @override
   bool operator ==(Object other) =>
@@ -4655,7 +4697,8 @@ class AttachmentEntry extends DataClass implements Insertable<AttachmentEntry> {
           other.deleted == this.deleted &&
           other.deletedAt == this.deletedAt &&
           other.purged == this.purged &&
-          other.uploadRefused == this.uploadRefused);
+          other.uploadRefused == this.uploadRefused &&
+          other.ownerId == this.ownerId);
 }
 
 class AttachmentsCompanion extends UpdateCompanion<AttachmentEntry> {
@@ -4672,6 +4715,7 @@ class AttachmentsCompanion extends UpdateCompanion<AttachmentEntry> {
   final Value<DateTime?> deletedAt;
   final Value<bool> purged;
   final Value<UploadRefusal?> uploadRefused;
+  final Value<String?> ownerId;
   final Value<int> rowid;
   const AttachmentsCompanion({
     this.id = const Value.absent(),
@@ -4687,6 +4731,7 @@ class AttachmentsCompanion extends UpdateCompanion<AttachmentEntry> {
     this.deletedAt = const Value.absent(),
     this.purged = const Value.absent(),
     this.uploadRefused = const Value.absent(),
+    this.ownerId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AttachmentsCompanion.insert({
@@ -4703,6 +4748,7 @@ class AttachmentsCompanion extends UpdateCompanion<AttachmentEntry> {
     this.deletedAt = const Value.absent(),
     this.purged = const Value.absent(),
     this.uploadRefused = const Value.absent(),
+    this.ownerId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        songId = Value(songId),
@@ -4724,6 +4770,7 @@ class AttachmentsCompanion extends UpdateCompanion<AttachmentEntry> {
     Expression<DateTime>? deletedAt,
     Expression<bool>? purged,
     Expression<String>? uploadRefused,
+    Expression<String>? ownerId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -4740,6 +4787,7 @@ class AttachmentsCompanion extends UpdateCompanion<AttachmentEntry> {
       if (deletedAt != null) 'deleted_at': deletedAt,
       if (purged != null) 'purged': purged,
       if (uploadRefused != null) 'upload_refused': uploadRefused,
+      if (ownerId != null) 'owner_id': ownerId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -4758,6 +4806,7 @@ class AttachmentsCompanion extends UpdateCompanion<AttachmentEntry> {
     Value<DateTime?>? deletedAt,
     Value<bool>? purged,
     Value<UploadRefusal?>? uploadRefused,
+    Value<String?>? ownerId,
     Value<int>? rowid,
   }) {
     return AttachmentsCompanion(
@@ -4774,6 +4823,7 @@ class AttachmentsCompanion extends UpdateCompanion<AttachmentEntry> {
       deletedAt: deletedAt ?? this.deletedAt,
       purged: purged ?? this.purged,
       uploadRefused: uploadRefused ?? this.uploadRefused,
+      ownerId: ownerId ?? this.ownerId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -4822,6 +4872,9 @@ class AttachmentsCompanion extends UpdateCompanion<AttachmentEntry> {
         $AttachmentsTable.$converteruploadRefusedn.toSql(uploadRefused.value),
       );
     }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -4844,6 +4897,7 @@ class AttachmentsCompanion extends UpdateCompanion<AttachmentEntry> {
           ..write('deletedAt: $deletedAt, ')
           ..write('purged: $purged, ')
           ..write('uploadRefused: $uploadRefused, ')
+          ..write('ownerId: $ownerId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -16589,6 +16643,7 @@ typedef $$AttachmentsTableCreateCompanionBuilder =
       Value<DateTime?> deletedAt,
       Value<bool> purged,
       Value<UploadRefusal?> uploadRefused,
+      Value<String?> ownerId,
       Value<int> rowid,
     });
 typedef $$AttachmentsTableUpdateCompanionBuilder =
@@ -16606,6 +16661,7 @@ typedef $$AttachmentsTableUpdateCompanionBuilder =
       Value<DateTime?> deletedAt,
       Value<bool> purged,
       Value<UploadRefusal?> uploadRefused,
+      Value<String?> ownerId,
       Value<int> rowid,
     });
 
@@ -16701,6 +16757,11 @@ class $$AttachmentsTableFilterComposer
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$SongsTableFilterComposer get songId {
     final $$SongsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -16794,6 +16855,11 @@ class $$AttachmentsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$SongsTableOrderingComposer get songId {
     final $$SongsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -16868,6 +16934,9 @@ class $$AttachmentsTableAnnotationComposer
         builder: (column) => column,
       );
 
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
   $$SongsTableAnnotationComposer get songId {
     final $$SongsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -16933,6 +17002,7 @@ class $$AttachmentsTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<bool> purged = const Value.absent(),
                 Value<UploadRefusal?> uploadRefused = const Value.absent(),
+                Value<String?> ownerId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AttachmentsCompanion(
                 id: id,
@@ -16948,6 +17018,7 @@ class $$AttachmentsTableTableManager
                 deletedAt: deletedAt,
                 purged: purged,
                 uploadRefused: uploadRefused,
+                ownerId: ownerId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -16965,6 +17036,7 @@ class $$AttachmentsTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<bool> purged = const Value.absent(),
                 Value<UploadRefusal?> uploadRefused = const Value.absent(),
+                Value<String?> ownerId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AttachmentsCompanion.insert(
                 id: id,
@@ -16980,6 +17052,7 @@ class $$AttachmentsTableTableManager
                 deletedAt: deletedAt,
                 purged: purged,
                 uploadRefused: uploadRefused,
+                ownerId: ownerId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

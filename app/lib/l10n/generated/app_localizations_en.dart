@@ -7489,6 +7489,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uploadRefusalStorageFull => 'the organization\'s storage is full';
 
   @override
+  String get uploadRefusalPersonalStorageFull =>
+      'your storage for personal PDFs is full';
+
+  @override
   String attachmentChangeUndone(String name, String song) {
     return 'The server did not accept the change to “$name” of “$song”. It was undone on this device.';
   }

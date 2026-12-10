@@ -7546,6 +7546,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'der Speicher der Organisation ist voll';
 
   @override
+  String get uploadRefusalPersonalStorageFull =>
+      'dein Speicher für persönliche PDFs ist voll';
+
+  @override
   String attachmentChangeUndone(String name, String song) {
     return 'Der Server hat die Änderung an «$name» von «$song» nicht angenommen. Sie wurde auf diesem Gerät rückgängig gemacht.';
   }

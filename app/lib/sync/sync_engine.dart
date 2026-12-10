@@ -216,6 +216,8 @@ class SyncEngine {
   Future<SyncReport> _sync({required bool refreshBands}) async {
     final user = backend.currentUser;
     if (user == null) return const SyncReport();
+    // Personal PDFs of this account only (ADR-0083).
+    _attachments.userId = user.id;
     var pulled = 0;
     var pushed = 0;
     var conflicts = 0;
@@ -236,6 +238,8 @@ class SyncEngine {
       final orgIds = {for (final b in visible) b.organizationId!};
       final orgs = await bands.watchOrganizations(user.id).first;
       orgIds.addAll(orgs.map((o) => o.id));
+      // Personal PDFs of organizations the person left (ADR-0083).
+      await _attachments.removePersonalOutside(orgIds);
 
       // Changes by others for the overview (ADR-0045), not on the first
       // sync of a library or band.
@@ -410,7 +414,7 @@ class SyncEngine {
         'SELECT a.id FROM attachments a JOIN songs s ON s.id = a.song_id '
         'WHERE a.revision = 0 AND a.deleted = 0 AND s.deleted = 0 '
         // Refused by the server: sent again when the person retries (#1225).
-        'AND a.upload_refused IS NULL '
+        'AND a.upload_refused IS NULL AND a.owner_id IS NULL '
         "AND lower(a.file_name) LIKE '%.pdf' "
         'AND s.library_id IN (${placeholders(libs.length)})',
         libs,
@@ -429,9 +433,19 @@ class SyncEngine {
         SyncCollection.attachments,
         'SELECT a.id FROM attachments a JOIN songs s ON s.id = a.song_id '
         'WHERE a.revision = 0 AND a.deleted = 0 AND s.deleted = 0 '
-        'AND a.upload_refused IS NULL AND ($images) '
+        'AND a.upload_refused IS NULL AND a.owner_id IS NULL AND ($images) '
         'AND s.library_id IN (${placeholders(orgs.length)})',
         orgs,
+      );
+      // The account's own personal PDFs not on the server yet (ADR-0083),
+      // in every organization: everyone in it may add them.
+      await enqueue(
+        SyncCollection.attachments,
+        'SELECT a.id FROM attachments a JOIN songs s ON s.id = a.song_id '
+        'WHERE a.revision = 0 AND a.deleted = 0 AND s.deleted = 0 '
+        'AND a.upload_refused IS NULL AND a.owner_id = ? '
+        'AND s.library_id IN (${placeholders(orgs.length)})',
+        [userId, ...orgs],
       );
     }
     if (setBands.isNotEmpty) {

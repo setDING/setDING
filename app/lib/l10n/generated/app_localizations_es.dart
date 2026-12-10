@@ -7535,6 +7535,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'el almacenamiento de la organización está lleno';
 
   @override
+  String get uploadRefusalPersonalStorageFull =>
+      'tu almacenamiento para PDF personales está lleno';
+
+  @override
   String attachmentChangeUndone(String name, String song) {
     return 'El servidor no aceptó el cambio de “$name” de “$song”. Se deshizo en este dispositivo.';
   }

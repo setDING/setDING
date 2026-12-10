@@ -11484,6 +11484,12 @@ abstract class AppLocalizations {
   /// **'der Speicher der Organisation ist voll'**
   String get uploadRefusalStorageFull;
 
+  /// No description provided for @uploadRefusalPersonalStorageFull.
+  ///
+  /// In de, this message translates to:
+  /// **'dein Speicher für persönliche PDFs ist voll'**
+  String get uploadRefusalPersonalStorageFull;
+
   /// A change of an attachment on the server (rename, deletion, restore, purge) the server refused; undone on this device (#1229).
   ///
   /// In de, this message translates to:
