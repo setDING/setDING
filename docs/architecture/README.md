@@ -1,6 +1,6 @@
 # setDING – Architecture
 
-> Status: **Draft for discussion** (most core decisions accepted) · Last updated: 2026-11-23
+> Status: **Draft for discussion** (most core decisions accepted) · Last updated: 2026-12-10
 >
 > This document describes the overall architecture. Individual decisions are recorded
 > as Architecture Decision Records (ADRs) in [`adr/`](adr/).
@@ -14,7 +14,7 @@ setDING (called RealChord until 2026-11-17, working title until 2026-11-15: Band
 - Songs are stored in **ChordPro format**; PDF sheet music can be attached.
 - A responsible person (e.g. the band leader) **creates sets** and adds songs to them.
 - All band members **see the sets** on their own device and play from them live.
-- The user interface is available in **German and English**, selectable in the settings.
+- The user interface is available in **six languages** (ADR-0008), selectable in the settings.
 
 ### Actors
 
@@ -118,56 +118,9 @@ A user can be a member of several organizations and bands; roles are defined per
 
 ## 4. Building block view
 
-```mermaid
-flowchart LR
-    subgraph Tablet["Client (Flutter) – on every device"]
-        UI_Live["Live view<br/>(performance mode)"]
-        UI_Mgmt["Management<br/>(songs, sets, band)"]
-        Render["ChordPro parser<br/>& renderer"]
-        Repo["Repository layer"]
-        DB[("Local DB<br/>SQLite")]
-        Files[("Local files<br/>PDF")]
-        Sync["Sync engine"]
-        UI_Live --> Render
-        UI_Mgmt --> Repo
-        UI_Live --> Repo
-        Render --> Repo
-        Repo --> DB
-        Repo --> Files
-        Sync <--> DB
-        Sync <--> Files
-    end
-
-    subgraph Server["Backend (PocketBase, self-hosted)"]
-        API["REST / realtime API<br/>+ auth"]
-        SDB[("Server DB")]
-        SFiles[("File storage")]
-        API --> SDB
-        API --> SFiles
-    end
-
-    Sync <-- "HTTPS, when online" --> API
-```
-
-### Client modules
-
-| Module | Responsibility |
-|---|---|
-| `chordpro` | Parser (ChordPro → AST), chord model (incl. structured suffix, ADR-0022), transposition, Nashville and Roman numeral conversion (ADR-0055), key suggestion from the chords (ADR-0056), metadata extraction. Pure Dart package without UI dependencies, easy to test. |
-| `render` | Rendering the AST: chords above lyrics, sections (verse/chorus), one or more columns, auto-fit with song pages in live mode, notation B/H, Nashville numbers, chord style with raised extensions (ADR-0022), song display styles per section type (ADR-0033) |
-| `pdf` | Displaying PDF attachments (content fitted to the screen without the white margin, two-page view) |
-| `data` | Local DB (SQLite, e.g. via `drift`), repositories, domain model |
-| `sync` | Sync between local DB and backend, conflict handling, offline queue. `SyncEngine` runs the order of a sync; the parts per kind of record live in `app/lib/sync/engine/` (songs with conflicts, sets, attachments with downloads, personal adjustments, shared cursors and outbox, and `ChangeRecorder`, which fills the change log of the overview while records are applied and reports the changes of others per run for the hints on the open screens, ADR-0045) |
-| `overview` | The start screen (ADR-0045): the first tab of the main navigation (`HomeTab`, `homeTabProvider`, `app/lib/ui/home_tab.dart`) with the cards *Next set* (*Start live* on the first song, *Open set* or a tap on the card; otherwise the most recently edited set) and *To do* (songs with ChordPro problems, possible conversions, sync conflicts and sheet music only that the person may edit, each line switching to the song list filtered to those songs, `SongAttention` in `app/lib/ui/songs/song_attention.dart`), *Recent changes* (the change log of `app/lib/data/change_log.dart` since the device setting "last shown", at most ten, with *Show all*, `recent_changes.dart`), *Ready to play* (`readiness.dart`: one check per line with a level and the settings category it opens through `settingsJumpProvider`; the page turner's last use and, when paired, its connection from `app/lib/ui/live/page_turner.dart`, #911, ADR-0057; a battery at or below 25 % off the charger from `app/lib/platform/device_battery.dart`, #1522), *More sets* (the upcoming sets after the next one), *Newest songs* (`watchNewestSongs`, by `songs.created_at`) and *Not played for a while* (the band's repertoire, with *Show all* opening it) (#868), and the footer with version, update hint and *What's new* (shared with *Storage & info*, `app/lib/ui/widgets/app_info.dart`); one column on phones, two from 720 px (`app/lib/ui/overview/`) |
-| `live` | Performance mode: full screen, wakelock, page turns by tap, swipe, page turner or keyboard, set navigation; beat display, count-in, tempo on stage and song map of the drummer mode (ADR-0026); sends the keyboard program of the current song with `LiveMidiSender` (`lib/midi/live_midi_sender.dart`), shows the MIDI indicator; the keyboard symbol sends the program again on a long press and opens the program sheet (`live_midi_sheet.dart`: send again, change with preview, same as previous song, remove, #607; take over what the keyboard sends while it is open, #608) (ADR-0039) |
-| `audio` | Click of the drummer mode: one bar rendered as WAV and looped by SoLoud on its engine clock, beat timeline, latency calibration (ADR-0026) |
-| `manage` | Create/import songs, ChordPro editor with syntax highlighting, a form for the main metadata (title, key, tempo, …), line numbers (tap to select lines), bracket matching, autocompletion, moving lines and chords (also by mouse drag and drop), line tools and undo/redo buttons, search and replace with highlighted matches, converting chords-above-lyrics text, coloured section backgrounds, tap in the preview to jump to the source, a warning on save for invalid ChordPro and preview, put sets together |
-| `annotations` | Personal freehand annotations (ADR-0032): placement in place or at the anchor line, the layer that paints and takes stylus input, drawing mode state (tools, selection, undo/redo) and its toolbar (`app/lib/ui/annotations/`) |
-| `band` | Login, band selection, invitations, roles |
-| `midi` | MIDI to a keyboard (ADR-0039): `MidiOutput` on `flutter_midi_command` (USB MIDI on Android, Windows, Linux; Web MIDI), program change bytes and the Nord Stage 3 addressing; device profiles `MidiProfile` (Nord Stage 3, Yamaha Motif XF, generic) that translate raw values to the musician's terms and back and may precede the bank select with bytes of their own (the Motif XF mode change, #591); `MidiConnection` (`midiConnectionProvider`) keeps the output of the device settings connected from app start, reconnects when it is plugged in again and sends a `MidiProgram` on the configured channel (#562); the song's personal adjustments panel has the *Keyboard program* field with a picker in the profile's terms and a "Test" button (`lib/ui/songs/midi_program_field.dart`, #563), plus the programs of other keyboards (profiles) and *Program for another keyboard* (ADR-0042, #593), all as one *profile: program* list under "This device: <profile>" (#597) with short program labels (#599); the MIDI test screen of the prototype stays as a diagnostic (#512) (`lib/midi/`) |
-| `projection` | Lyrics projection (ADR-0068): `ProjectionServer` (`dart:io`, native only, a stub on web) serves the projected page and a Server-Sent Events stream of the `ProjectionState` under `/p/<token>`, to private addresses only, 404 for everything else; the slides come from `lyricSections` / `lyricSlides` of the chordpro package |
-| `update` | Updates of the Windows app installed with the setup (ADR-0035), of the Linux AppImage (ADR-0038) and of the macOS app (ADR-0072, #1349): takes the version from the update check (ADR-0036), downloads the setup, AppImage or macOS zip of that release, verifies it against `SHA256SUMS`, then runs the setup silently, replaces the AppImage or swaps the app bundle's `Contents` (`lib/update/`, `lib/platform/self_update_io.dart`); the application menu entry of the AppImage (#1006, `lib/update/app_menu_entry.dart`, `lib/platform/app_menu_entry_io.dart`); the "What's new" notes after an update (ADR-0041, `lib/update/whats_new.dart`) |
-| `l10n` | UI translations (German, English) and language setting |
+The parts of the code base, their boundaries and the invariants between them are
+described in [`ARCHITECTURE.md`](../../ARCHITECTURE.md) at the repository root
+(codemap, invariants, boundaries).
 
 ## 5. Domain model (draft)
 
@@ -269,16 +222,9 @@ Notes:
 
 ## 7. Cross-cutting concerns
 
-- **Security:** Authentication via PocketBase (email/password, ADR-0016); data is only accessible within the user's own bands, and write permissions follow the role per band (backend access rules, ADR-0015); users' mail addresses stay hidden from other users (`emailVisibility` cannot be set, PocketBase's unused `avatar` field is removed, #1197). The session is kept in the platform's secure storage and stays valid offline, so no new login is needed on stage.
-- **Import/export:** Import of `.cho`/`.chordpro`/`.chopro`/`.txt` files (individually and as ZIP, optionally converting German H/B notation; songs with ChordPro problems are reported and can be fixed automatically) and PDF attachments; export of a set as a **set archive** (ZIP with numbered ChordPro files, attachments and a `manifest.json`, with export options) that is imported again as a set with a preview: songs reused or added, existing band arrangements kept unless overwritten, a re-imported set replaced (default) or copied, a copy named "<name> (copy)" when name and date are taken, songs a set planner may not create as text items (ADR-0043, #707); export of one or several songs as a **song archive** with their attachments, imported again with a preview (ADR-0043 §1c, #792); the set list as a printable PDF (ADR-0013), one line per song with title, key and tempo for the set and sequence (the text export was removed in #714), opened from the message after the export in the default app (ADR-0048, #721).
-- **UI design:** the management screens follow the [UI design rules](../development/ui-design.md) (ADR-0051; settings screen: ADR-0050) and use the shared widgets in `app/lib/ui/widgets/`; live mode has its own stage theme (ADR-0007).
-- **Localization:** UI in German, English, French, Italian, Spanish and Portuguese, selectable in the settings (ADR-0008). Song content is not translated; song section names (Verse, Chorus, …) stay English in every language.
-- **Settings:** grouped into categories: account & sync and, when signed in, *Organization & bands* (the organizations with their bands, join, new band; what a user may change depends on the role, ADR-0023) on top, then *Personal – on all your devices* (general, musician, display; synced with the account, ADR-0027) and *This device* (screen & live mode, keyboard (MIDI), storage & info; never synced; *Keyboard (MIDI)* has MIDI program changes on/off, the output, the device profile and the channel with hints for the Nord, ADR-0039), each group and category marked with a cloud or device icon and an explanation line. With *Developer mode* (personal, in *General*) a last group *Development* lists *Test features* such as the MIDI test, marked as experimental (#559). Wide screens list the categories on the left and show the selected one next to them; narrow screens open each category as its own page (`app/lib/ui/settings_screen.dart`).
-- **Sets:** from 900 px width (the same breakpoint as the song list's two columns) the sets tab shows the list of sets on the left and the selected set (items, actions, offline status) next to it, by default the next gig; the selection is kept outside the widgets, so it survives rotating a tablet. Narrow screens open a set as its own page; songs and live mode always open full screen (`app/lib/ui/sets/sets_screen.dart`).
-- **Testability:** `chordpro` package with extensive unit tests (parser, transposition); golden tests for rendering. Integration tests run the real app on an Android emulator or device with `make android-test` (start-up, persistence, secure storage, live mode with PDF, sign-in and sync against a local PocketBase; [guide](../development/android-tests.md)); the web client runs in headless Chrome or Firefox with `make web-test`, served by a local PocketBase like in production (sign-in, drift in OPFS and the IndexedDB fallback, sync, live mode with a fetched PDF, reload, several tabs, "Stay signed in", sign-out; [guide](../development/web-tests.md)). End-to-end tests run the Linux desktop app and the web client at the same time against one local PocketBase with `make e2e`, coordinated through a proxy per client that can also put a client offline (a new song arriving by realtime, an edit on the open song screen, a gig played live, a set reordered by the other person; [guide](../development/e2e-tests.md)). Performance on a real Android device is measured with `make perf` (profile build, timelines of song list, search, live mode and editor; [guide](../development/performance.md), first results in #270). `make coverage` reports the line coverage of the app and the `chordpro` package, including files no test loads ([guide](../development/coverage.md); report only, no threshold); `make coverage-ratchet` (also in the nightly CI run) fails when sync, the permission checks, import/backup or the `chordpro` package drop below their checked-in minimum (#1247, ADR-0010). The operations files are tested too: ShellCheck, Caddyfile and systemd units, a backup restore against a real PocketBase and the website server with the real Caddyfile ([guide](../development/operations-tests.md)).
-- **Diagnostics:** named loggers (`app/lib/util/log.dart`, no extra package) write to the console (also in release builds) and the Dart developer log, and keep the last 300 messages; the settings copy them to the clipboard for support. Logs contain no song content or credentials.
-- **Licence:** the project is MIT-licensed ([`LICENSE`](../../LICENSE)); the code is largely AI-generated. Dependencies and bundled assets must be MIT-compatible (e.g. Noto Sans under the SIL Open Font License, ADR-0013).
-- **Data protection:** Self-hosting keeps the data under the band's own control (e.g. in Switzerland).
+See *Cross-cutting concerns* in [`ARCHITECTURE.md`](../../ARCHITECTURE.md); the
+details are in the ADRs of the solution strategy (section 3) and in
+[`docs/development/`](../development/).
 
 ## 8. Phases / roadmap (proposal)
 

@@ -20,20 +20,14 @@ into the repository.
 
 ## Architecture and ADRs
 
-The architecture is documented in [`docs/architecture/README.md`](docs/architecture/README.md)
-(overview, domain model, roadmap, open questions, **ADR index**) and the Architecture
-Decision Records in [`docs/architecture/adr/`](docs/architecture/adr/).
+[`ARCHITECTURE.md`](ARCHITECTURE.md) is the map of the code base: what the parts
+are, where they live, the invariants and boundaries between them. The decisions
+are documented in [`docs/architecture/README.md`](docs/architecture/README.md)
+(goals, solution strategy, domain model, roadmap, open questions, **ADR index**)
+and the Architecture Decision Records in [`docs/architecture/adr/`](docs/architecture/adr/).
 
-**Before you start a task**, read the README and the ADRs relevant to it.
-Accepted ADRs are binding. Do not silently deviate from them. The decisions that
-shape almost every change:
-
-- Offline-first, local SQLite on every device (ADR-0001); Flutter client (ADR-0002).
-- ChordPro text is the single source of truth, parsed in the client (ADR-0003).
-- PocketBase, self-hosted, revision-based sync (ADR-0004); server data model in `server/` (ADR-0015).
-- Personal adjustments are overlays and never modify the shared song (ADR-0006).
-- Organizations above bands; songs belong to the organization (ADR-0017).
-- Ordered roles and the permission matrix (ADR-0023).
+**Before you start a task**, read `ARCHITECTURE.md` and the ADRs relevant to it.
+Accepted ADRs are binding. Do not silently deviate from them.
 
 ### Keeping the ADRs up to date (mandatory)
 
@@ -44,6 +38,7 @@ The documentation must always reflect the current state of the project:
 - **Implementation deviates from an ADR**: stop and clarify with the user first; then either adapt the code or update the ADR. Never leave the two out of sync.
 - **Open points**: when an open point in an ADR is resolved, move it to the *Decision log*.
 - **Always update the README** together with the ADR: the solution strategy table, the domain model, the roadmap, the open questions and the ADR index (number, title, status).
+- **Keep `ARCHITECTURE.md` current**: a PR that adds, removes or renames a top-level folder or a folder of `app/lib/`, or that changes an invariant or a boundary, updates it in the same PR. It holds only facts that change rarely: no feature details, issue numbers or links into the code. `app/test/architecture_test.dart` fails when the codemap misses a folder or names a path that does not exist.
 - Status values: `Proposed`, `Accepted`, `Rejected`, `Superseded by ADR-XXXX`. Only the user can accept or reject an ADR; agents create ADRs as `Proposed`.
 
 ## Git workflow (mandatory)

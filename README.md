@@ -89,7 +89,8 @@ The app speaks **English and German** (Swiss Standard German).
 
 ## Learn more
 
-- [Documentation and architecture](docs/architecture/README.md)
+- [Architecture: the map of the code](ARCHITECTURE.md)
+- [Decisions, roadmap and ADRs](docs/architecture/README.md)
 - [Running your own server](docs/operations/server.md)
 - [Contributing and development](docs/development/git-workflow.md) – start with
   `make help`
