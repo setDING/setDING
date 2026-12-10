@@ -48,6 +48,7 @@ void main() {
   late String contactId; // a contact of `f` without an account (ADR-0064)
   late String foreignContact; // a contact of `g`
   late String deletedAttachment; // a PDF of the leader's song, deleted
+  late String personalPdf; // the member's personal PDF (ADR-0083)
 
   setUpAll(() async {
     pb = await PocketBase.start();
@@ -166,6 +167,23 @@ void main() {
     (await orgAdmin.patch('attachments', deletedAttachment, {
       'deleted': true,
     })).expectStatus(200);
+    final personal = await member.postMultipart(
+      'personal_attachments',
+      {
+        'id': uuid(),
+        'user': member.id,
+        'organization': f.orgId,
+        'song': song['id'],
+        'name': 'My part',
+        'pages': '1',
+      },
+      fileField: 'file',
+      bytes: _pdf,
+      filename: 'mine.pdf',
+      contentType: 'application/pdf',
+    );
+    personal.expectStatus(200);
+    personalPdf = personal.json['id'] as String;
   });
   tearDownAll(() => pb.stop());
 
@@ -1205,6 +1223,67 @@ void main() {
   });
 
   group('personal data and accounts', () {
+    for (final (who, user) in [
+      ('organization admin', () => orgAdmin),
+      ('librarian', () => librarian),
+      ('band leader', () => leader),
+      ('outsider', () => outsider),
+    ]) {
+      refused(
+        '$who renames somebody else\'s personal PDF',
+        () => user().patch('personal_attachments', personalPdf, {
+          'name': 'taken',
+        }),
+        unchanged: ('personal_attachments', () => personalPdf, 'name'),
+      );
+      refused(
+        '$who deletes somebody else\'s personal PDF',
+        () => user().patch('personal_attachments', personalPdf, {
+          'deleted': true,
+        }),
+        unchanged: ('personal_attachments', () => personalPdf, 'deleted'),
+      );
+      refused(
+        '$who reads somebody else\'s personal PDF',
+        () => user().view('personal_attachments', personalPdf),
+      );
+    }
+    refused(
+      'member adds a personal PDF for somebody else',
+      () => member.postMultipart(
+        'personal_attachments',
+        {
+          'id': uuid(),
+          'user': orgAdmin.id,
+          'organization': f.orgId,
+          'song': song['id'],
+          'name': 'Not mine',
+        },
+        fileField: 'file',
+        bytes: _pdf,
+        filename: 'x.pdf',
+        contentType: 'application/pdf',
+      ),
+    );
+    refused(
+      'member moves their personal PDF to somebody else',
+      () => member.patch('personal_attachments', personalPdf, {
+        'user': orgAdmin.id,
+      }),
+      unchanged: ('personal_attachments', () => personalPdf, 'user'),
+    );
+    refused(
+      'member purges their personal PDF directly',
+      () => member.patch('personal_attachments', personalPdf, {'purged': true}),
+      unchanged: ('personal_attachments', () => personalPdf, 'purged'),
+    );
+    refused(
+      'outsider reads the personal storage of an organization',
+      () => outsider.send(
+        'GET',
+        '/api/setding/organizations/${f.orgId}/personal-storage',
+      ),
+    );
     refused(
       'member writes a personal adjustment for somebody else',
       () => member.post('overlays', {
@@ -1446,6 +1525,30 @@ void main() {
       (await librarian.patch('songs', song['id'] as String, {
         'review_state': 'to_review',
       })).expectStatus(200);
+    });
+
+    test('members and substitutes add personal PDFs and read their own '
+        'storage', () async {
+      for (final user in [member, substitute]) {
+        (await user.postMultipart(
+          'personal_attachments',
+          {
+            'id': uuid(),
+            'user': user.id,
+            'organization': f.orgId,
+            'song': song['id'],
+            'name': 'Mine',
+          },
+          fileField: 'file',
+          bytes: _pdf,
+          filename: 'mine.pdf',
+          contentType: 'application/pdf',
+        )).expectStatus(200);
+        (await user.send(
+          'GET',
+          '/api/setding/organizations/${f.orgId}/personal-storage',
+        )).expectStatus(200);
+      }
     });
 
     test('librarians and band leaders read the storage usage', () async {

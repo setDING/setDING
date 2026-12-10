@@ -199,6 +199,7 @@ own use next to the organization's.
   storage limits #1724; server trash, purge and account deletion #1720; client
   storage and sync #1721; "My PDFs" and the live view #1722; full backup and export
   option #1723.
+- 2026-12-10: Server part implemented (#1724): collection `personal_attachments` with the rules of §2 (the owner's organization membership is checked on the record's `organization`, which must be the song's), the file immutable and `size_bytes` set by the server, both storage limits in the create hook (`storage_limit_reached`, `personal_storage_limit_reached`), at most 5 non-deleted per person and song (`record_limit_reached`, `SETDING_MAX_PERSONAL_PDFS_PER_SONG`), and the route `GET /api/setding/organizations/{id}/personal-storage` for the person's own use. Users cannot set `purged` until the trash follows (#1720).
 
 ## Open points
 

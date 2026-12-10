@@ -12,6 +12,8 @@ const LIMITS = {
   setlists: { env: "SETDING_MAX_SETS_PER_BAND", max: 2000 },
   song_reports: { env: "SETDING_MAX_OPEN_REPORTS_PER_MEMBER", max: 200 },
   annotations: { env: "SETDING_MAX_ANNOTATIONS_PER_MEMBER", max: 5000 },
+  // Personal PDFs of one person for one song (ADR-0083).
+  personal_attachments: { env: "SETDING_MAX_PERSONAL_PDFS_PER_SONG", max: 5 },
 };
 
 /// The limit of [collection]: the default, the number from its environment
@@ -44,7 +46,9 @@ function count(app, sql, params) {
 /// - songs of its organization and sets of its band, with those in the
 ///   trash (purged ones are empty tombstones and do not count);
 /// - the open reports of its author in its organization;
-/// - the annotations of its user on songs of the song's organization.
+/// - the annotations of its user on songs of the song's organization;
+/// - the personal PDFs of its user for its song that are not deleted
+///   (ADR-0083): one in the trash does not take a place.
 function existing(e, userId) {
   const record = e.record;
   // Not before the migration that adds the trash (tests of older schemas).
@@ -75,6 +79,13 @@ function existing(e, userId) {
         "SELECT COUNT(*) AS n FROM annotations a JOIN songs s ON s.id = a.song " +
           "WHERE a.user = {:user} AND s.organization = " +
           "(SELECT organization FROM songs WHERE id = {:song})",
+        { user: userId, song: record.getString("song") },
+      );
+    case "personal_attachments":
+      return count(
+        e.app,
+        "SELECT COUNT(*) AS n FROM personal_attachments " +
+          "WHERE user = {:user} AND song = {:song} AND deleted = FALSE AND purged = FALSE",
         { user: userId, song: record.getString("song") },
       );
   }
