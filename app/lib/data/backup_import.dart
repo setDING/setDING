@@ -92,6 +92,56 @@ extension BackupImport on BackupService {
     return restored.length;
   }
 
+  /// Restores the person's own PDFs of a full backup (ADR-0083, #1723) to
+  /// their songs that are on this device (the organization's songs), as
+  /// personal PDFs of the signed-in person; synced like new ones. One the
+  /// song already has (same name and size) and those over the number per
+  /// song are left out. Returns the number restored.
+  Future<int> restorePersonalPdfs(List<PersonalPdfBackup> pdfs) async {
+    final me = userId;
+    if (me == null) return 0;
+    var restored = 0;
+    for (final pdf in pdfs) {
+      final song =
+          await (db.select(db.songs)..where(
+                (s) =>
+                    s.id.equals(pdf.songId) &
+                    s.libraryId.equals(pdf.organizationId) &
+                    s.deleted.equals(false),
+              ))
+              .getSingleOrNull();
+      if (song == null) continue;
+      final mine =
+          await (db.select(db.attachments)..where(
+                (a) =>
+                    a.songId.equals(song.id) &
+                    a.ownerId.equals(me) &
+                    a.deleted.equals(false),
+              ))
+              .get();
+      if (mine.length >= maxPersonalPdfsPerSong ||
+          mine.any(
+            (a) => a.name == pdf.name && a.sizeBytes == pdf.bytes.length,
+          )) {
+        continue;
+      }
+      await SongRepository(
+        db,
+        storage,
+        libraryId: pdf.organizationId,
+        userId: me,
+      ).addAttachment(
+        song.id,
+        name: pdf.name,
+        bytes: pdf.bytes,
+        pages: pdf.pages,
+        ownerId: me,
+      );
+      restored++;
+    }
+    return restored;
+  }
+
   /// Existing songs of [libraryId] by ID and by title and artist.
   Future<ExistingSongs> existingSongs(String libraryId) async {
     final songs =

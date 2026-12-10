@@ -140,14 +140,54 @@ class PersonalBackup {
   }.length;
 }
 
+/// A personal PDF of the person in a full backup (ADR-0083): restored to
+/// its song when the song is on the device.
+@immutable
+class PersonalPdfBackup {
+  const PersonalPdfBackup({
+    required this.organizationId,
+    required this.songId,
+    required this.name,
+    required this.bytes,
+    this.pages,
+  });
+
+  final String organizationId;
+  final String songId;
+  final String name;
+  final Uint8List bytes;
+  final int? pages;
+}
+
 /// A backup archive: one library (version 1) or a full backup (version 2,
 /// #639) with several libraries, personal data and settings.
 @immutable
 class FullBackup {
-  const FullBackup(this.manifest, this.libraries);
+  const FullBackup(this.manifest, this.libraries, [this.files = const {}]);
 
   final Map<String, dynamic> manifest;
   final List<BackupContents> libraries;
+
+  /// The files of the archive by their path, for [personalPdfs].
+  final Map<String, Uint8List> files;
+
+  /// The person's own PDFs (ADR-0083, #1723): an optional part, so that
+  /// older archives stay readable; one without its file is left out.
+  List<PersonalPdfBackup> get personalPdfs => [
+    for (final e in (manifest['personalPdfs'] as List?) ?? const [])
+      if (e is Map &&
+          e['organization'] is String &&
+          e['songId'] is String &&
+          e['name'] is String &&
+          files[e['file']] != null)
+        PersonalPdfBackup(
+          organizationId: e['organization'] as String,
+          songId: e['songId'] as String,
+          name: e['name'] as String,
+          bytes: files[e['file']]!,
+          pages: e['pages'] is int ? e['pages'] as int : null,
+        ),
+  ];
 
   /// A full backup (version 2), not the archive of one library.
   bool get isFull => manifest['formatVersion'] != backupLibraryFormatVersion;

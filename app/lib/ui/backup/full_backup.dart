@@ -257,6 +257,9 @@ class _FullRestoreDialogState extends ConsumerState<_FullRestoreDialog> {
   /// Library of the backup (by index) -> target library (null: skip).
   final _targets = <int, String?>{};
   bool _personal = true;
+
+  /// The person's own PDFs (ADR-0083), as their adjustments.
+  bool _myPdfs = true;
   bool _settings = false;
   BackupDuplicates _duplicates = BackupDuplicates.keepExisting;
   bool _busy = false;
@@ -351,6 +354,10 @@ class _FullRestoreDialogState extends ConsumerState<_FullRestoreDialog> {
           personal += await service.restorePersonal(p);
         }
       }
+      var myPdfs = 0;
+      if (_myPdfs) {
+        myPdfs = await service.restorePersonalPdfs(widget.backup.personalPdfs);
+      }
       if (_settings) {
         final restored = {
           ...widget.backup.personalSettings,
@@ -369,7 +376,7 @@ class _FullRestoreDialogState extends ConsumerState<_FullRestoreDialog> {
       if (mounted) {
         setState(() {
           _busy = false;
-          _result = _RestoreResult(results, personal, _settings);
+          _result = _RestoreResult(results, personal, _settings, myPdfs);
         });
       }
     } catch (e) {
@@ -391,6 +398,7 @@ class _FullRestoreDialogState extends ConsumerState<_FullRestoreDialog> {
       }
     }
     final personal = backup.personal.where((p) => p.songs > 0).toList();
+    final myPdfs = backup.personalPdfs.length;
     return AlertDialog(
       key: const Key('backup-full-restore'),
       title: Text(l10n.backupRestoreTitle),
@@ -477,6 +485,16 @@ class _FullRestoreDialogState extends ConsumerState<_FullRestoreDialog> {
                         .join('\n'),
                   ),
                 ),
+              if (myPdfs > 0)
+                CheckboxListTile(
+                  key: const Key('backup-restore-my-pdfs'),
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  value: _myPdfs,
+                  onChanged: (v) => setState(() => _myPdfs = v ?? false),
+                  title: Text(l10n.backupRestoreMyPdfs(myPdfs)),
+                  subtitle: Text(l10n.backupRestoreMyPdfsHint),
+                ),
               if (backup.hasSettings)
                 CheckboxListTile(
                   key: const Key('backup-restore-settings'),
@@ -537,6 +555,7 @@ class _FullRestoreDialogState extends ConsumerState<_FullRestoreDialog> {
                     l10n.backupResultFiles(sum((r) => r.files)),
                   if (result.personal > 0)
                     l10n.backupResultPersonal(result.personal),
+                  if (result.myPdfs > 0) l10n.backupResultMyPdfs(result.myPdfs),
                   if (result.settings) l10n.backupResultSettings,
                 ].join('\n'),
               ),
@@ -571,9 +590,15 @@ class _FullRestoreDialogState extends ConsumerState<_FullRestoreDialog> {
 }
 
 class _RestoreResult {
-  const _RestoreResult(this.libraries, this.personal, this.settings);
+  const _RestoreResult(
+    this.libraries,
+    this.personal,
+    this.settings,
+    this.myPdfs,
+  );
 
   final List<BackupImportResult> libraries;
   final int personal;
   final bool settings;
+  final int myPdfs;
 }

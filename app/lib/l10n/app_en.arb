@@ -4373,5 +4373,35 @@
   "myStorageHint": "PDFs only you see. They count toward the organization's storage too.",
   "@myStorageHint": {
     "description": "Subtitle of the person's own storage in the storage view (ADR-0083)."
+  },
+  "archiveMyPdfs": "My PDFs",
+  "@archiveMyPdfs": {
+    "description": "Export option: include the person's own PDFs (ADR-0083)."
+  },
+  "archiveMyPdfsHint": "The PDFs only you see. Imported, they become ordinary attachments that everyone sees.",
+  "@archiveMyPdfsHint": {
+    "description": "Hint of the export option for one's own PDFs (ADR-0083)."
+  },
+  "backupRestoreMyPdfs": "My PDFs ({count})",
+  "@backupRestoreMyPdfs": {
+    "description": "Restore option of a full backup: the person's own PDFs (ADR-0083).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupRestoreMyPdfsHint": "To the songs that are on this device; only you see them.",
+  "@backupRestoreMyPdfsHint": {
+    "description": "Hint of the restore option for one's own PDFs (ADR-0083)."
+  },
+  "backupResultMyPdfs": "{count, plural, =1{1 PDF of your own} other{{count} PDFs of your own}} restored",
+  "@backupResultMyPdfs": {
+    "description": "Result of a restore: own PDFs restored (ADR-0083).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }
