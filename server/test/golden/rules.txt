@@ -811,7 +811,6 @@ updateRule:
   && @request.body.user:changed = false
   && @request.body.song:changed = false
   && @request.body.organization:changed = false
-  && @request.body.purged:changed = false
   && organization.deleted = false
 
 deleteRule:

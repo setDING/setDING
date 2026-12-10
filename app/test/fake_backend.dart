@@ -2082,8 +2082,9 @@ class FakeSyncBackend implements SyncBackend {
     if (attachment.purged &&
         attachment.deleted &&
         !existing.purged &&
-        // Personal PDFs cannot be purged by users yet (#1720).
-        (existing.personal || !_mayDeleteSongs(existing.organizationId))) {
+        // The owner purges a personal PDF (checked above, #1720).
+        !existing.personal &&
+        !_mayDeleteSongs(existing.organizationId)) {
       throw const BackendException(BackendErrorKind.notAllowed);
     }
     return putAttachment(

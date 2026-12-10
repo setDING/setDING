@@ -372,6 +372,7 @@ Deleted songs and sets can be **restored for 30 days**.
   the import report is closed, if "Open after import" (#1027) is ticked
   (#1543): the song it maps to in the library, new or already here. The
   option only covered ChordPro files before.
+- 2026-12-10: Personal PDFs (ADR-0083, #1720) go through the same trash: their owner purges deleted ones, the daily purge takes them after 30 days and with their song, and those of people who left the organization 30 days after the leaving.
 
 ## Open points
 
