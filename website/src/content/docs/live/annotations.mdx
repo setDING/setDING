@@ -9,6 +9,7 @@ import { Image } from 'astro:assets';
 import drawing from '../../../../../docs/screenshots/annotations_de.png';
 import notes from '../../../../../docs/screenshots/annotations_live_de.png';
 import colors from '../../../../../docs/screenshots/annotations_colors_de.png';
+import noteSpace from '../../../../../docs/screenshots/note_space_de.png';
 
 Im Live-Modus kannst du auf Songs und PDF-Noten zeichnen: einen Akkord einkreisen,
 einen Pfeil von der Strophe zum Refrain ziehen, eine Zeile markieren oder eine
@@ -64,6 +65,28 @@ hat dort einen helleren Ton.
 <Image src={drawing} alt="Zeichnen im Live-Modus: ein eingekreister Akkord, ein Pfeil, eine markierte Zeile und eine Fermate, unten die Werkzeugleiste mit Stift, Leuchtstift, Radierern, Lasso, Stempeln, Farben und «Fertig»" />
 
 <Image src={colors} alt="Die geöffnete Farbauswahl über dem Farbknopf der Werkzeugleiste: ein Block mit allen Farben, die gewählte ist umrandet" />
+
+## Platz für Notizen unter dem Ablauf
+
+Du möchtest Platz für Notizen zum ganzen Song – «4× Intro», «nur Drums», der Schluss?
+Halte zwischen dem Ablauf oben und den Akkorden einen **Platz für Notizen** frei:
+Tippe im Live-Modus auf **Schrift** → **Platz für Notizen** und wähle **Keiner**,
+**Klein** (zwei Zeilen) oder **Gross** (vier Zeilen).
+
+- Der Platz bleibt auf jeder Seite des Songs frei. Damit er Platz hat, wird die
+  Schrift etwas kleiner, wenn der Song die Seite füllt.
+- Bleibt auf der Seite Platz übrig, kommt er ebenfalls zum Notizplatz: Der Song steht
+  dann unten auf der Seite.
+- Die Wahl gilt für dich und diesen Song und wird mit deinem Konto synchronisiert. Im
+  persönlichen Panel des Songs findest du sie als **Platz für Notizen**, und unter
+  **Einstellungen** → **Bildschirm & Live-Modus** → **Platz für Notizen** stellst du
+  sie für alle Songs ohne eigene Wahl ein.
+- Sie gilt für Songs, nicht für PDF-Noten.
+
+Änderst du den Platz, rückt der Song auf der Seite. Deine Notizen folgen dann ihren
+Zeilen, wie in einer anderen Ansicht (siehe unten).
+
+<Image src={noteSpace} alt="Der Live-Modus mit grossem Platz für Notizen unter dem Ablauf: ein eingekreistes «4x» mit einem Pfeil hinunter zur Strophe, und das Menü Schrift mit Platz für Notizen offen: Keiner, Klein, Gross (gewählt)" />
 
 ## Gleiche Ansicht, genauer Ort
 

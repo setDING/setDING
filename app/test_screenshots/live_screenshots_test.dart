@@ -12,6 +12,7 @@ import 'package:setding/platform/device_battery.dart';
 import 'package:setding/ui/introduction/introduction.dart';
 import 'package:setding/ui/live/live_clock.dart';
 import 'package:setding/ui/live/live_screen.dart';
+import 'package:setding/ui/render/song_header.dart';
 import 'package:setding/ui/settings_screen.dart';
 import 'package:setding/ui/songs/song_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -455,6 +456,106 @@ void main() {
     });
   }
 
+  // The space for notes below the sequence (ADR-0082): a short song with a
+  // large space, a handwritten note and a stamp in it, and the Font menu
+  // with the sizes open.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('note space $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      final items = await tester.runAsync(() async {
+        final id = await app.songs.createSong(source: _noteSpaceSong);
+        await app.songs.saveOverlay(
+          (await app.songs.getOverlay(id))
+              .copyWith(noteSpace: const Value(NoteSpace.large)),
+        );
+        return [LiveItem.song((await app.songs.getSong(id))!)];
+      });
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: LiveScreen(items: items!)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final page = tester.getRect(find.byType(PageView));
+      await tester.tapAt(page.center);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('live-annotations-draw')));
+      await tester.pumpAndSettle();
+
+      Future<void> stroke(List<Offset> points) async {
+        final g = await tester.startGesture(
+          page.topLeft + points.first,
+          kind: PointerDeviceKind.stylus,
+        );
+        for (final p in points.skip(1)) {
+          await g.moveTo(page.topLeft + p);
+          await tester.pump();
+        }
+        await g.up();
+        await tester.pumpAndSettle();
+      }
+
+      // A handwritten "4x" in the space, circled, and an arrow from it
+      // down to the verse.
+      final top = tester.getRect(find.byType(SongHeader)).bottom - page.top;
+      await tester.tap(find.byKey(const Key('annotation-tool-pen')));
+      await tester.pumpAndSettle();
+      List<Offset> path(Offset at, List<(double, double)> points) => [
+        for (var i = 0; i < points.length - 1; i++)
+          for (var t = 0; t < 6; t++)
+            at +
+                Offset.lerp(
+                  Offset(points[i].$1, points[i].$2),
+                  Offset(points[i + 1].$1, points[i + 1].$2),
+                  t / 6,
+                )!,
+        at + Offset(points.last.$1, points.last.$2),
+      ];
+      final note = Offset(420, top + 40);
+      // The 4: down and across, then the stem.
+      await stroke(path(note, [(22, 0), (0, 34), (34, 34)]));
+      await stroke(path(note, [(26, 14), (24, 54)]));
+      // The x.
+      await stroke(path(note, [(46, 24), (72, 54)]));
+      await stroke(path(note, [(72, 24), (46, 54)]));
+      // A loose circle around it.
+      await stroke([
+        for (var i = 0; i <= 28; i++)
+          note +
+              const Offset(37, 28) +
+              Offset(
+                58 * math.cos(i * math.pi / 13 - 0.3),
+                40 * math.sin(i * math.pi / 13 - 0.3),
+              ),
+      ]);
+      final (from, to) = (note + const Offset(70, 70), Offset(560, top + 190));
+      await stroke([
+        for (var i = 0; i <= 12; i++) Offset.lerp(from, to, i / 12)!,
+      ]);
+      final dir = (to - from) / (to - from).distance;
+      final perp = Offset(-dir.dy, dir.dx);
+      await stroke([to - dir * 22 + perp * 12, to, to - dir * 22 - perp * 12]);
+      await tester.tap(find.byKey(const Key('annotation-done')));
+      await tester.pumpAndSettle();
+
+      // The sizes in the Font menu.
+      if (find.byKey(const Key('live-font')).evaluate().isEmpty) {
+        await tester.tapAt(page.center);
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.byKey(const Key('live-font')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('live-note-space')));
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_17d_note_space');
+      await app.dispose(tester);
+    });
+  }
+
   // Keyboard (MIDI, ADR-0039) for the user documentation: the device
   // settings with a connected Nord Stage 3, live mode with the indicator and
   // "Send program again", the program sheet of live mode and the program
@@ -804,6 +905,22 @@ const _noteSpots = (
   stamp: Offset(392, 612),
 );
 
+/// A short song with a sequence for the space for notes (ADR-0082).
+const _noteSpaceSong = '''{title: Morning Light}
+{artist: House Band}
+{key: G}
+{tempo: 92}
+{x_sequence: Verse, Chorus, Verse, Chorus}
+{start_of_verse: Verse}
+[G]Morning light on the [D]window pane
+[Em]Coffee warm and the [C]streets are rain
+{end_of_verse}
+{start_of_chorus: Chorus}
+[C]Sing it [G]out, [D]sing it [Em]loud
+[C]Lift it [G]up a[D]bove the crowd
+{end_of_chorus}
+''';
+
 /// A song with drum notes for the drummer screenshot.
 const _drums = '''{title: Highway Lights}
 {artist: House Band}
@@ -822,7 +939,7 @@ const _drums = '''{title: Highway Lights}
 [C#m]Hold on, [B]hold on
 {comment-drums: Build on the floor tom}
 {end_of_verse}
-{start_of_chorus}
+{start_of_chorus: Chorus}
 [A]We ride the [E]highway lights
 {comment-drums: Crash on 1, ride cymbal}
 {end_of_chorus}
@@ -861,7 +978,7 @@ const _oddMeter = '''{title: Seven Steps}
 [Am]Seven steps [G]up the [F]hill
 {comment-drums: Kick on every group}
 {end_of_verse}
-{start_of_chorus}
+{start_of_chorus: Chorus}
 [C]Count them [G]all again
 {end_of_chorus}
 ''';
