@@ -1,7 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:setding/ui/live/live_beat.dart' show StageTempoControls;
 import 'package:setding/ui/live/live_screen.dart';
+import 'package:setding/ui/widgets/key_picker.dart';
 import 'package:setding/ui/render/song_header.dart' show SongSequenceView;
 
 import 'test_app.dart';
@@ -526,6 +528,107 @@ void main() {
     });
     expect(find.byKey(const Key('song-map')), findsOneWidget);
     expect(find.byKey(const Key('drum-panel-view')), findsNothing);
+    await app.dispose(tester);
+  });
+
+  // The control bar of the drummer view (#1757): the chord sheet is not
+  // shown, so its controls are left out also on wide screens, and the font
+  // changes the set list and the song map.
+  Future<void> openControls(WidgetTester tester) async {
+    final screen = tester.getRect(find.byType(LiveScreen));
+    final band = tester.getRect(find.byKey(const Key('drum-band')).first);
+    await tester.tapAt(Offset(screen.center.dx, band.top + 8));
+    await tester.pump();
+    expect(find.byKey(const Key('live-exit')), findsOneWidget);
+  }
+
+  double heightOf(WidgetTester tester, Finder text) =>
+      tester.getRect(text).height;
+
+  testWidgets('wide: no controls of the chord sheet in the control bar; the '
+      'font scales the set and the song map (#1757)', (tester) async {
+    final app = await open(tester, {
+      'instrument': 'drums',
+      'clickStart': 'manual',
+    });
+    await tester.pump();
+    final setTitle = find.descendant(
+      of: find.byKey(const Key('drum-set-0')),
+      matching: find.text('One'),
+    );
+    final cue = find.text('Toms, four bars');
+    final setBefore = heightOf(tester, setTitle);
+    final cueBefore = heightOf(tester, cue);
+    await openControls(tester);
+    // The chord sheet's controls.
+    expect(find.byKey(const Key('live-chord-view')), findsNothing);
+    expect(find.byKey(const Key('live-capo')), findsNothing);
+    expect(find.byKey(const Key('verse-chords-button')), findsNothing);
+    expect(find.byType(KeyPicker), findsNothing);
+    expect(find.byKey(const Key('live-annotations-visible')), findsNothing);
+    // The set and the tempo stay.
+    expect(find.byTooltip('Set overview'), findsOneWidget);
+    expect(find.byType(StageTempoControls), findsOneWidget);
+
+    // The font menu without fitting and the space for notes.
+    await tester.tap(find.byKey(const Key('live-font')));
+    await tester.pump();
+    expect(find.byKey(const Key('live-font-fit')), findsNothing);
+    expect(find.byKey(const Key('live-note-space')), findsNothing);
+    await tester.tap(find.byKey(const Key('live-font-larger')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('live-font-larger')));
+    await tester.pump();
+    expect(app.prefs.getDouble('drumFontScale'), closeTo(1.2, 0.001));
+    expect(heightOf(tester, setTitle), greaterThan(setBefore * 1.1));
+    expect(heightOf(tester, cue), greaterThan(cueBefore * 1.1));
+
+    await app.dispose(tester);
+  });
+
+  testWidgets('phone: the font menu also beside the set (#1757)', (
+    tester,
+  ) async {
+    final app = await open(
+      tester,
+      {'instrument': 'drums', 'clickStart': 'manual', 'drumFontScale': 0.8},
+      landscape: false,
+      phone: true,
+    );
+    await tester.pump();
+    final setTitle = find.descendant(
+      of: find.byKey(const Key('drum-set-0')),
+      matching: find.text('One'),
+    );
+    final before = heightOf(tester, setTitle);
+    final screen = tester.getRect(find.byType(LiveScreen));
+    final beat = tester.getRect(find.byKey(const Key('large-beat')));
+    await tester.tapAt(Offset(screen.center.dx, beat.top + 4));
+    await tester.pump();
+    expect(find.byType(KeyPicker), findsNothing);
+    expect(find.byKey(const Key('live-capo')), findsNothing);
+    await tester.tap(find.byKey(const Key('live-font')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('live-font-smaller')));
+    await tester.pump();
+    expect(app.prefs.getDouble('drumFontScale'), closeTo(0.7, 0.001));
+    await tester.pump();
+    expect(heightOf(tester, setTitle), lessThan(before));
+    await app.dispose(tester);
+  });
+
+  testWidgets('other instruments keep the controls of the chord sheet '
+      '(#1757)', (tester) async {
+    final app = await open(tester, {'instrument': 'guitar'});
+    final screen = tester.getRect(find.byType(LiveScreen));
+    await tester.tapAt(screen.center);
+    await tester.pump();
+    expect(find.byKey(const Key('live-chord-view')), findsOneWidget);
+    expect(find.byKey(const Key('live-capo')), findsOneWidget);
+    expect(find.byType(KeyPicker), findsOneWidget);
+    await tester.tap(find.byKey(const Key('live-font')));
+    await tester.pump();
+    expect(find.byKey(const Key('live-note-space')), findsOneWidget);
     await app.dispose(tester);
   });
 }

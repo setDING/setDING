@@ -1143,6 +1143,7 @@ class DrumPanel extends StatelessWidget {
     this.view = DrumPanelView.set,
     this.onView,
     this.songMap,
+    this.fontScale = 1.0,
   });
 
   final List<LiveItem> items;
@@ -1161,10 +1162,18 @@ class DrumPanel extends StatelessWidget {
   /// The song map of the current song, shown for [DrumPanelView.songMap].
   final Widget? songMap;
 
+  /// The font scale of the drummer view for the set list (#1757).
+  final double fontScale;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final set = DrumSetList(items: items, current: current, onSelect: onSelect);
+    final set = DrumSetList(
+      items: items,
+      current: current,
+      onSelect: onSelect,
+      fontScale: fontScale,
+    );
     final onView = this.onView;
     final songMap = this.songMap;
     // Above each other (phones in portrait, the panel of tablets) the beat
@@ -1382,18 +1391,25 @@ class DrumSetList extends StatelessWidget {
     required this.items,
     required this.current,
     required this.onSelect,
+    this.fontScale = 1.0,
   });
 
   final List<LiveItem> items;
   final int current;
   final ValueChanged<int> onSelect;
 
+  /// The font scale of the drummer view (#1757).
+  final double fontScale;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final beat = LiveBeatScope.of(context);
-    final large = theme.textTheme.headlineMedium;
+    TextStyle? scaled(TextStyle? style) => style?.copyWith(
+      fontSize: style.fontSize == null ? null : style.fontSize! * fontScale,
+    );
+    final large = scaled(theme.textTheme.headlineMedium);
     return LayoutBuilder(
       builder: (context, constraints) {
         // Narrow lists (phones in portrait) put tempo and time signature
@@ -1415,8 +1431,9 @@ class DrumSetList extends StatelessWidget {
                 ? null
                 : Text(
                     details,
-                    style: (beside ? large : theme.textTheme.headlineSmall)
-                        ?.copyWith(fontWeight: weight),
+                    style:
+                        (beside ? large : scaled(theme.textTheme.headlineSmall))
+                            ?.copyWith(fontWeight: weight),
                   );
             return ListTile(
               key: Key('drum-set-$i'),

@@ -9,6 +9,7 @@ import { Image } from 'astro:assets';
 import ExampleSong from '../../../../components/ExampleSong.astro';
 import drums from '../../../../../../docs/screenshots/drums.png';
 import drumsPhone from '../../../../../../docs/screenshots/drums_phone.png';
+import drumsFont from '../../../../../../docs/screenshots/drums_font.png';
 import click from '../../../../../../docs/screenshots/live_click.png';
 import spaceBeat from '../../../../../../docs/screenshots/settings_space_beat.png';
 import subdivisions from '../../../../../../docs/screenshots/drums_subdivisions.png';
@@ -164,6 +165,14 @@ song map and turns to the next song at its end.
 <Image src={drums} alt="Live mode for drums: across the top the tempo and the large beat display, below it on the left the set and on the right the parts of the song with drum notes" />
 
 <Image src={drumsPhone} alt="Live mode for drums on a phone: the tempo and beat display above, below them the Set | Song map switch and the parts of the song with drum notes" />
+
+The control bar (tap the middle of the screen) shows only what you need without a
+chord sheet: the set, the tempo and the font. Key, capo, chord view and verses are
+left out, as they change the chord sheet. **Font size** → **Smaller text** or
+**Larger text** changes the font of the set and the song map together, for every song; the app
+remembers it on this device.
+
+<Image src={drumsFont} alt="Live mode for drums with the control bar open: at the bottom the set, the tempo and the open font menu with Smaller text and Larger text; the set and the song map in a larger font" />
 
 Drum notes are written in the song as sections or comments for drums only, e.g.
 `{comment-drums: half-open hi-hat}`. Anyone with another instrument does not see

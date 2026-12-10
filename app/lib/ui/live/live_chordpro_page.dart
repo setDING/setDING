@@ -192,7 +192,9 @@ class LiveChordProPage extends ConsumerWidget {
                     fitController.fontScale = null;
                     return SongMapView(
                       entries: map,
-                      scale: scale,
+                      // One font for the drummer view (#1757), not the
+                      // song's own.
+                      scale: settings.drumFontScale,
                       controller: scrollController,
                       padding: EdgeInsets.fromLTRB(
                         _margin,

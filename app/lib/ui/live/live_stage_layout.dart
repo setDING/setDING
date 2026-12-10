@@ -23,6 +23,7 @@ class LiveStageLayout extends StatelessWidget {
     required this.panelWidth,
     required this.drumView,
     required this.onView,
+    this.fontScale = 1.0,
   });
 
   /// The pages of the set.
@@ -44,6 +45,9 @@ class LiveStageLayout extends StatelessWidget {
   final double panelWidth;
   final DrumPanelView drumView;
   final ValueChanged<DrumPanelView> onView;
+
+  /// The font scale of the drummer view for the set list (#1757).
+  final double fontScale;
 
   /// The height of the beat band of a wide stage [height] high: a quarter,
   /// at least room for the tempo and the dots.
@@ -74,6 +78,7 @@ class LiveStageLayout extends StatelessWidget {
                   view: drumView,
                   onView: onView,
                   songMap: compactMap ? page : null,
+                  fontScale: fontScale,
                 ),
               ),
             ],
@@ -108,6 +113,7 @@ class LiveStageLayout extends StatelessWidget {
                             items: items,
                             current: current,
                             onSelect: onSelect,
+                            fontScale: fontScale,
                           ),
                         ),
                         const VerticalDivider(width: 1),

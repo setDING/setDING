@@ -102,6 +102,7 @@ class LiveControlBar extends ConsumerWidget {
     this.onEditProgram,
     this.onProject,
     this.projecting = false,
+    this.drummerView = false,
   });
 
   final LiveItem item;
@@ -142,6 +143,12 @@ class LiveControlBar extends ConsumerWidget {
   /// is [projecting]; null hides the button.
   final VoidCallback? onProject;
   final bool projecting;
+
+  /// The drummer view is shown (ADR-0026): the set list and the song map
+  /// instead of the chord sheet. The font menu then changes the font of
+  /// the drummer view (#1757), and the controls of the chord sheet are
+  /// left out; the caller passes no [onAdjust] then.
+  final bool drummerView;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -240,6 +247,8 @@ class LiveControlBar extends ConsumerWidget {
         ),
     ];
     final annotated =
+        // The annotations lie on the chord sheet (#1757).
+        !drummerView &&
         song != null &&
         (ref.watch(annotationCountProvider(song.id)).value ?? 0) > 0;
     final annotationsShown = ref.watch(
@@ -419,6 +428,28 @@ class LiveControlBar extends ConsumerWidget {
     );
     // One menu for the font size (#1491): it stays open for Smaller and
     // Larger, so the size changes in several steps.
+    // The font of the drummer view (#1757): one value for the set list and
+    // the song map of every song, on this device.
+    void scaleDrumFont(double step) => ref
+        .read(settingsProvider.notifier)
+        .update(
+          (s) => s.copyWith(
+            drumFontScale: (s.drumFontScale + step).clamp(
+              AppSettings.minDrumFontScale,
+              AppSettings.maxDrumFontScale,
+            ),
+          ),
+        );
+    Widget drumFontMenu() {
+      final shown = labels;
+      return _FontMenu(
+        onSmaller: () => scaleDrumFont(-0.1),
+        onLarger: () => scaleDrumFont(0.1),
+        wrap: (button, open) =>
+            labeled(button, l10n.liveLabelFont, onTap: open, shown: shown),
+      );
+    }
+
     Widget fontMenu(
       Future<void> Function(SongOverlay Function(SongOverlay)) adjust,
     ) {
@@ -483,7 +514,8 @@ class LiveControlBar extends ConsumerWidget {
         if (wide && capo != null) labeled(capo, l10n.capo),
         const SizedBox(width: 8),
         fontMenu(adjust),
-      ],
+      ] else if (drummerView)
+        drumFontMenu(),
     ];
     return Material(
       color: Theme.of(context).colorScheme.surfaceContainerHigh,
@@ -649,9 +681,9 @@ class _FontMenu extends StatefulWidget {
   const _FontMenu({
     required this.onSmaller,
     required this.onLarger,
-    required this.onFit,
-    required this.noteSpace,
-    required this.onNoteSpace,
+    this.onFit,
+    this.noteSpace,
+    this.onNoteSpace,
     required this.wrap,
   });
 
@@ -661,9 +693,11 @@ class _FontMenu extends StatefulWidget {
   /// Null when the song is already fitted.
   final VoidCallback? onFit;
 
-  /// The space for notes the song is shown with (ADR-0082).
-  final NoteSpace noteSpace;
-  final ValueChanged<NoteSpace> onNoteSpace;
+  /// The space for notes the song is shown with (ADR-0082); without
+  /// [onNoteSpace] (the drummer view, #1757) there is no chord sheet, and
+  /// neither fitting nor the space for notes is offered.
+  final NoteSpace? noteSpace;
+  final ValueChanged<NoteSpace>? onNoteSpace;
 
   /// Adds the label, whose tap opens the menu as well (#1463).
   final Widget Function(Widget button, VoidCallback open) wrap;
@@ -705,22 +739,24 @@ class _FontMenuState extends State<_FontMenu> {
             onPressed: widget.onLarger,
             child: Text(l10n.fontLarger),
           ),
-          MenuItemButton(
-            key: const Key('live-font-fit'),
-            leadingIcon: const Icon(Icons.fit_screen),
-            onPressed: widget.onFit,
-            child: Text(l10n.fitToPage),
-          ),
-          SubmenuButton(
-            key: const Key('live-note-space'),
-            leadingIcon: const Icon(noteSpaceIcon),
-            menuChildren: noteSpaceMenuItems(
-              l10n,
-              widget.noteSpace,
-              widget.onNoteSpace,
+          if (widget.onNoteSpace case final onNoteSpace?) ...[
+            MenuItemButton(
+              key: const Key('live-font-fit'),
+              leadingIcon: const Icon(Icons.fit_screen),
+              onPressed: widget.onFit,
+              child: Text(l10n.fitToPage),
             ),
-            child: Text(l10n.noteSpace),
-          ),
+            SubmenuButton(
+              key: const Key('live-note-space'),
+              leadingIcon: const Icon(noteSpaceIcon),
+              menuChildren: noteSpaceMenuItems(
+                l10n,
+                widget.noteSpace ?? NoteSpace.none,
+                onNoteSpace,
+              ),
+              child: Text(l10n.noteSpace),
+            ),
+          ],
         ],
       ),
       _toggle,

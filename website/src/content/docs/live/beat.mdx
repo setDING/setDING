@@ -9,6 +9,7 @@ import { Image } from 'astro:assets';
 import ExampleSong from '../../../components/ExampleSong.astro';
 import drums from '../../../../../docs/screenshots/drums_de.png';
 import drumsPhone from '../../../../../docs/screenshots/drums_phone_de.png';
+import drumsFont from '../../../../../docs/screenshots/drums_font_de.png';
 import click from '../../../../../docs/screenshots/live_click_de.png';
 import spaceBeat from '../../../../../docs/screenshots/settings_space_beat_de.png';
 import subdivisions from '../../../../../docs/screenshots/drums_subdivisions_de.png';
@@ -169,6 +170,14 @@ die Song-Landkarte und wechselt an ihrem Ende zum nächsten Song.
 <Image src={drums} alt="Live-Modus mit Schlagzeug: oben Tempo und die grosse Taktanzeige, darunter links das Set und rechts die Teile des Songs mit Schlagzeug-Notizen" />
 
 <Image src={drumsPhone} alt="Live-Modus mit Schlagzeug auf dem Handy: oben Tempo und Taktanzeige, darunter der Umschalter Set | Song-Landkarte und die Teile des Songs mit Schlagzeug-Notizen" />
+
+Die Steuerleiste (Tipp in die Mitte des Bildschirms) zeigt hier nur, was du ohne
+Akkordblatt brauchst: das Set, das Tempo und die Schrift. Tonart, Kapo,
+Akkordansicht und Strophen fehlen, weil sie das Akkordblatt ändern. **Schriftgrösse**
+→ **Schrift kleiner** oder **Schrift grösser** ändert die Schrift des Sets und der Song-Landkarte
+zusammen, für alle Songs; die App merkt sie sich auf diesem Gerät.
+
+<Image src={drumsFont} alt="Live-Modus mit Schlagzeug, Steuerleiste offen: unten das Set, das Tempo und das geöffnete Schrift-Menü mit Schrift kleiner und Schrift grösser; das Set und die Song-Landkarte in grösserer Schrift" />
 
 Schlagzeug-Notizen schreibst du im Song als Abschnitte oder Kommentare nur für
 Schlagzeug, z. B. `{comment-drums: Hi-Hat halb offen}`. Wer ein anderes Instrument

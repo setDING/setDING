@@ -81,6 +81,7 @@ class AppSettings {
     this.liveElapsed = false,
     this.liveBattery = false,
     this.drumPanelView = DrumPanelView.set,
+    this.drumFontScale = 1.0,
     this.songDisplay = SongDisplay.classic,
     this.editorTypingAids = true,
     this.developerMode = false,
@@ -276,6 +277,12 @@ class AppSettings {
   /// (ADR-0026, #952); it depends on the screen, so it stays on the device.
   final DrumPanelView drumPanelView;
 
+  /// The font scale of the drummer view (ADR-0026, #1757): one value for
+  /// the set list and the song map of every song, as the drummer reads
+  /// them from the kit; it depends on the screen, so it stays on the
+  /// device.
+  final double drumFontScale;
+
   /// The editor closes brackets, quotes and section blocks and renames a
   /// section's start and end together (#747, #754, #755); off for people
   /// who prefer to type everything themselves (#757).
@@ -420,6 +427,10 @@ class AppSettings {
   static const minFontSize = 12.0;
   static const maxFontSize = 40.0;
 
+  /// The range of [drumFontScale], as the font of a song in live mode.
+  static const minDrumFontScale = 0.5;
+  static const maxDrumFontScale = 2.5;
+
   /// The locale to use, or null to follow the system.
   /// Highest column count allowed in live mode.
   int get maxColumns => switch (columns) {
@@ -494,6 +505,7 @@ class AppSettings {
     bool? liveElapsed,
     bool? liveBattery,
     DrumPanelView? drumPanelView,
+    double? drumFontScale,
     SongDisplay? songDisplay,
     bool? editorTypingAids,
     bool? developerMode,
@@ -570,6 +582,7 @@ class AppSettings {
     liveElapsed: liveElapsed ?? this.liveElapsed,
     liveBattery: liveBattery ?? this.liveBattery,
     drumPanelView: drumPanelView ?? this.drumPanelView,
+    drumFontScale: drumFontScale ?? this.drumFontScale,
     songDisplay: songDisplay ?? this.songDisplay,
     editorTypingAids: editorTypingAids ?? this.editorTypingAids,
     developerMode: developerMode ?? this.developerMode,
