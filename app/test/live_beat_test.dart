@@ -150,7 +150,7 @@ void main() {
     await guitar.dispose(tester);
   });
 
-  testWidgets('tempo on stage: faster, slower, back; marked in the header', (
+  testWidgets('tempo on stage: faster, slower, back; marked in the beat band', (
     tester,
   ) async {
     final (app, _) = await open(
@@ -167,9 +167,12 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const Key('tempo-faster')));
     await tester.pump();
+    // Marked in the beat band, which replaces the tempo of the song map's
+    // header (#1719).
+    expect(find.byKey(const Key('stage-tempo')), findsNothing);
     expect(
       find.descendant(
-        of: find.byKey(const Key('stage-tempo')),
+        of: find.byKey(const Key('large-beat')),
         matching: find.text('122 BPM *'),
       ),
       findsOneWidget,

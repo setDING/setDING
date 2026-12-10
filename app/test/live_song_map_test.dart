@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:setding/ui/live/live_screen.dart';
+import 'package:setding/ui/render/song_header.dart' show SongSequenceView;
 
 import 'test_app.dart';
 
@@ -96,35 +97,49 @@ void main() {
     await drums.dispose(tester);
   });
 
-  testWidgets('wide: beat large and the set on the left, a tap turns (#357)', (
-    tester,
-  ) async {
+  testWidgets('wide: the beat as a band on top, the set and the song map '
+      'half and half below, a tap turns (#357, #1719)', (tester) async {
     final app = await open(tester, {
       'instrument': 'drums',
       'clickStart': 'manual',
     });
     await tester.pump();
-    expect(find.byKey(const Key('drum-panel')), findsOneWidget);
+    final screen = tester.getRect(find.byType(LiveScreen));
+    // The band across the whole width, a quarter of the stage high.
+    final band = tester.getRect(find.byKey(const Key('drum-band')));
+    expect(band.width, screen.width);
+    expect(band.top, screen.top);
     expect(find.byKey(const Key('large-beat')), findsOneWidget);
-    // The beat takes a third of the panel's height, the set two (#968).
-    final panel = tester.getRect(find.byKey(const Key('drum-panel')));
-    final setTop = tester.getRect(find.byKey(const Key('drum-set-list'))).top;
-    expect((setTop - 1 - panel.top) / panel.height, closeTo(1 / 3, 0.01));
-    // The dots are in the panel, not beside the title.
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('large-beat')),
-        matching: find.byKey(const Key('beat-dots')),
-      ),
-      findsOneWidget,
+    // Below it the set and the song map, half and half.
+    final set = tester.getRect(find.byKey(const Key('drum-set-list')));
+    final map = tester.getRect(find.byKey(const Key('song-map')));
+    expect(set.top, greaterThan(band.bottom));
+    expect(set.width, closeTo(screen.width / 2, 1));
+    expect(map.left, greaterThanOrEqualTo(set.right));
+    // The dots are large and in the band, not beside the title; the song
+    // map's header leaves out tempo, time signature and sequence.
+    final dots = find.descendant(
+      of: find.byKey(const Key('large-beat')),
+      matching: find.byKey(const Key('beat-dots')),
     );
-    expect(
+    expect(dots, findsOneWidget);
+    expect(tester.getSize(dots).height, greaterThan(72));
+    expect(find.byKey(const Key('stage-tempo')), findsNothing);
+    expect(find.byKey(const Key('stage-time')), findsNothing);
+    expect(find.byType(SongSequenceView), findsNothing);
+    // The set is large enough to be read from the drum kit.
+    final title = tester.widget<Text>(
       find.descendant(
-        of: find.byKey(const Key('stage-info')),
-        matching: find.byKey(const Key('beat-dots')),
+        of: find.byKey(const Key('drum-set-0')),
+        matching: find.text('One'),
       ),
-      findsNothing,
     );
+    expect(title.style!.fontSize, greaterThanOrEqualTo(24));
+    // The blocks of the song map: the part name beside its drum notes.
+    final part = tester.getRect(find.text('Intro'));
+    final note = tester.getRect(find.text('Toms, four bars'));
+    expect(note.left, greaterThan(part.right));
+    expect(note.top, lessThan(part.bottom));
     // The set with tempo and time signature; 6/8 at 96 BPM first.
     expect(
       find.descendant(
@@ -261,8 +276,9 @@ void main() {
     });
     await tester.pump();
     final screen = tester.getRect(find.byType(LiveScreen));
-    final panel = tester.getRect(find.byKey(const Key('drum-panel')));
-    expect(panel.right, greaterThan(screen.width * 0.3));
+    final band = tester.getRect(find.byKey(const Key('drum-band')));
+    final set = tester.getRect(find.byKey(const Key('drum-set-list')));
+    expect(set.right, greaterThan(screen.width * 0.3));
 
     // The middle of the screen shows the control bar.
     await tester.tapAt(screen.center);
@@ -281,8 +297,8 @@ void main() {
     }
     expect(find.text('2 / 2'), findsOneWidget);
 
-    // An empty area of the panel in the left third turns back.
-    await tester.tapAt(Offset(screen.left + 12, panel.top + 12));
+    // An empty area of the band in the left third turns back.
+    await tester.tapAt(Offset(screen.left + 12, band.top + 12));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('1 / 2'), findsOneWidget);
@@ -325,6 +341,20 @@ void main() {
     // The dots only in the large beat.
     expect(find.byKey(const Key('beat-dots')), findsOneWidget);
     expect(find.text('1 / 2'), findsOneWidget);
+    // Narrow: tempo and time signature below the title (#1719).
+    final title = tester.getRect(
+      find.descendant(
+        of: find.byKey(const Key('drum-set-0')),
+        matching: find.text('One'),
+      ),
+    );
+    final details = tester.getRect(
+      find.descendant(
+        of: find.byKey(const Key('drum-set-0')),
+        matching: find.text('96 BPM · 6/8'),
+      ),
+    );
+    expect(details.top, greaterThanOrEqualTo(title.bottom));
 
     // A tap on a song of the set turns to it.
     await tester.tap(find.byKey(const Key('drum-set-1')));
