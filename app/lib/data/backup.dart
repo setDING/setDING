@@ -469,6 +469,7 @@ class BackupService {
     'clickGrouping': ?o.clickGrouping,
     'clickSubdivision': ?o.clickSubdivision?.name,
     'clickAccent': ?o.clickAccent,
+    'noteSpace': ?o.noteSpace?.name,
     'diagrams': ?o.diagrams,
     'cropPdf': ?o.cropPdf,
   };

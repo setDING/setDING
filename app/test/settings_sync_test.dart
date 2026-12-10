@@ -66,6 +66,7 @@ void main() {
         'notation',
         'language',
         'songDisplay',
+        'noteSpace',
       ]) {
         expect(AppSettings.scopes[key], SettingSyncScope.personal, reason: key);
       }

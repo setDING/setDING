@@ -57,6 +57,8 @@ class OverlaySync {
     'diagrams': o.diagrams,
     // Null cuts off the white margin of PDFs, the default (#1578).
     'crop_pdf': o.cropPdf,
+    // Null follows the personal setting (ADR-0082).
+    'note_space': o.noteSpace?.name,
   };
 
   /// How verses show their chords in the server overlay's [data]:
@@ -175,6 +177,8 @@ class OverlaySync {
                   final bool on => on,
                   _ => null,
                 }),
+                // Values of newer clients count as the personal setting.
+                noteSpace: Value(NoteSpace.values.asNameMap()[d['note_space']]),
                 revision: Value(o.revision),
               ),
             );

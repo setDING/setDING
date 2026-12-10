@@ -131,9 +131,10 @@ get the gap.
 - `fitSong` and the page split take the gap into account; the fit cache key
   includes the size. The gap is part of the prepared page, so turns do no
   extra work.
-- The personal overlay, its sync, the backup archive and the server
-  collection `overlays` get the new field (a server migration, ADR-0015);
-  the user settings get the default.
+- The personal overlay (`personal_overlays.note_space`, schema 56), its sync
+  (`note_space` in the server overlay's `data`, no server migration) and the
+  backup archive get the new field; the user settings get the default
+  `noteSpace`.
 - The layout fingerprint of annotations gets a new field; existing strokes
   keep their place as long as the size stays *None*.
 - The live mode page of the website (de and en) explains the note space,
@@ -146,6 +147,7 @@ get the gap.
   comes first in the fit; leftover space goes into it; per person and song
   with a default in the settings; ChordPro only.
 - 2026-12-10: Accepted by the owner (#1710). Implementation: overlay field and default #1714, live layout #1715, controls #1716, website page #1717.
+- 2026-12-10: Data part implemented (#1714): `personal_overlays.note_space` (schema 56), synced as `note_space` in the server overlay's `data` like the other personal adjustments, so the server needs no migration (the issue assumed one); an unknown value counts as the personal setting. The default `noteSpace` is a personal (synced) setting, default *None*.
 
 ## Open points
 

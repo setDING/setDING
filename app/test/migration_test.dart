@@ -135,14 +135,21 @@ void downgradeToSchema46(Database raw) {
   raw.execute('DROP TABLE overlays_new');
 }
 
-/// Turns a current database back into schema 53: overlays without the
-/// accent on the 1 of the click (#1666).
+/// Turns a current database back into schema 55: overlays without the
+/// space for notes in live mode (ADR-0082, #1714).
+void downgradeToSchema55(Database raw) {
+  raw.execute('ALTER TABLE personal_overlays DROP COLUMN note_space');
+}
+
 /// Turns a current database back into schema 54: no sets of other bands
 /// (ADR-0081, #1678).
 void downgradeToSchema54(Database raw) {
+  downgradeToSchema55(raw);
   raw.execute('DROP TABLE other_band_sets_cache');
 }
 
+/// Turns a current database back into schema 53: overlays without the
+/// accent on the 1 of the click (#1666).
 void downgradeToSchema53(Database raw) {
   downgradeToSchema54(raw);
   raw.execute('ALTER TABLE personal_overlays DROP COLUMN click_accent');
@@ -1950,6 +1957,34 @@ void main() {
     await songs.saveOverlay(overlay.copyWith(cropPdf: const Value(false)));
     overlay = await songs.getOverlay(song);
     expect(overlay.cropPdf, isFalse);
+    await upgraded.close();
+  });
+
+  test('upgrades a schema 55 database: overlays get the space for notes, '
+      'not chosen (ADR-0082, #1714)', () async {
+    final current = AppDatabase(NativeDatabase(file));
+    final storage = FileAttachmentStorage(dir);
+    final repo = SongRepository(current, storage);
+    final song = await repo.createSong(source: '{title: Old}');
+    await repo.saveOverlay(
+      (await repo.getOverlay(song)).copyWith(transpose: 2),
+    );
+    await current.close();
+
+    final raw = sqlite3.open(file.path);
+    downgradeToSchema55(raw);
+    raw.execute('PRAGMA user_version = 55');
+    raw.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    final songs = SongRepository(upgraded, storage);
+    var overlay = await songs.getOverlay(song);
+    expect((overlay.transpose, overlay.noteSpace), (2, null));
+    await songs.saveOverlay(
+      overlay.copyWith(noteSpace: const Value(NoteSpace.large)),
+    );
+    overlay = await songs.getOverlay(song);
+    expect(overlay.noteSpace, NoteSpace.large);
     await upgraded.close();
   });
 

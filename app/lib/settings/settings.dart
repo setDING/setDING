@@ -2,7 +2,7 @@ import 'package:chordpro/chordpro.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../data/database.dart' show SongOverlay, VerseChords;
+import '../data/database.dart' show NoteSpace, SongOverlay, VerseChords;
 import '../sync/sync_backend.dart' show defaultServerUrl;
 import '../data/person_name.dart' show NameFormat;
 import '../midi/midi_profile.dart';
@@ -41,6 +41,7 @@ class AppSettings {
     this.pageTurn = PageTurnMode.full,
     this.liveAppearance = LiveAppearance.app,
     this.autoFit = true,
+    this.noteSpace = NoteSpace.none,
     this.verseChords = VerseChords.all,
     this.stackedChoruses = false,
     this.setProgress = true,
@@ -130,6 +131,10 @@ class AppSettings {
 
   /// Fit the whole song on the screen (no scrolling) in live mode.
   final bool autoFit;
+
+  /// Space for notes below the sequence in live mode for songs without
+  /// their own choice (ADR-0082, #1714); synced with the account.
+  final NoteSpace noteSpace;
 
   /// How verses show their chords on this device unless the song has its
   /// own choice (ADR-0040, #1493).
@@ -430,6 +435,7 @@ class AppSettings {
     PageTurnMode? pageTurn,
     LiveAppearance? liveAppearance,
     bool? autoFit,
+    NoteSpace? noteSpace,
     VerseChords? verseChords,
     bool? stackedChoruses,
     bool? setProgress,
@@ -502,6 +508,7 @@ class AppSettings {
     pageTurn: pageTurn ?? this.pageTurn,
     liveAppearance: liveAppearance ?? this.liveAppearance,
     autoFit: autoFit ?? this.autoFit,
+    noteSpace: noteSpace ?? this.noteSpace,
     verseChords: verseChords ?? this.verseChords,
     stackedChoruses: stackedChoruses ?? this.stackedChoruses,
     setProgress: setProgress ?? this.setProgress,
@@ -620,4 +627,11 @@ extension SongOverlayVerseChords on SongOverlay {
 
   bool stackedChorusesOn(AppSettings settings) =>
       stackedChoruses ?? settings.stackedChoruses;
+}
+
+/// The space for notes of a song in live mode: its own choice (layer 3,
+/// ADR-0006), otherwise the personal setting (ADR-0082, #1714).
+extension SongOverlayNoteSpace on SongOverlay {
+  NoteSpace noteSpaceOn(AppSettings settings) =>
+      noteSpace ?? settings.noteSpace;
 }
