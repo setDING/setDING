@@ -9,6 +9,7 @@ import { Image } from 'astro:assets';
 import drawing from '../../../../../../docs/screenshots/annotations.png';
 import notes from '../../../../../../docs/screenshots/annotations_live.png';
 import colors from '../../../../../../docs/screenshots/annotations_colors.png';
+import noteSpace from '../../../../../../docs/screenshots/note_space.png';
 
 You can draw on songs and PDF sheet music in live mode: circle a chord, draw an
 arrow from the verse to the chorus, highlight a line or put a fermata where the band
@@ -60,6 +61,28 @@ lighter shade there.
 <Image src={drawing} alt="Drawing in live mode: a circled chord, an arrow, a highlighted line and a fermata, with the toolbar below: pen, highlighter, erasers, lasso, stamps, colours and «Done»" />
 
 <Image src={colors} alt="The open colour choice above the colour button of the toolbar: a block of all colours, the current one ringed" />
+
+## Space for notes below the sequence
+
+Want room for notes about the whole song – "4× intro", "drums only", the ending?
+Keep a **space for notes** free between the sequence at the top and the chords:
+in live mode tap **Font** → **Space for notes** and choose **None**, **Small** (two
+lines) or **Large** (four lines).
+
+- The space is kept on every page of the song. To keep it, the text gets a little
+  smaller when the song fills the page.
+- If the page has room left, it goes into the space too: the song then stands at the
+  bottom of the page.
+- The choice is yours and holds for this song; it is synced with your account. In
+  the song's personal panel you find it as **Space for notes**, and **Settings** →
+  **Screen & live mode** → **Space for notes** sets it for all songs without their
+  own choice.
+- It applies to songs, not to PDF sheet music.
+
+Changing the space moves the song on the page. Your annotations then follow their
+lines, as on another view (see below).
+
+<Image src={noteSpace} alt="Live mode with a large space for notes below the sequence: a circled «4x» with an arrow down to the verse, and the Font menu with Space for notes open: None, Small, Large (checked)" />
 
 ## Same view, exact place
 
