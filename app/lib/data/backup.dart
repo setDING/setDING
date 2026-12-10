@@ -343,6 +343,14 @@ class BackupService {
         'annotations': [for (final x in strokes) strokeJson(x)],
       });
     }
+    final personalPdfs = await _personalPdfs(
+      [
+        for (final l in [...libraries, ...personalOnly])
+          if (l.id != localBandId) l.id,
+      ],
+      files,
+      readFile,
+    );
     files[backupManifestName] = json({
       'format': backupFormat,
       'formatVersion': backupFullFormatVersion,
@@ -350,9 +358,72 @@ class BackupService {
       'createdAt': (now ?? DateTime.now()).toUtc().toIso8601String(),
       'libraries': entries,
       'personal': personal,
+      // Optional (ADR-0083, #1723): older apps ignore it.
+      if (personalPdfs.isNotEmpty) 'personalPdfs': personalPdfs,
       'settings': {'personal': personalSettings, 'device': deviceSettings},
     });
     return compute(_zip, files);
+  }
+
+  /// The person's own PDFs (ADR-0083) of the songs of [organizationIds]
+  /// that are not deleted, written into [files] under `personal-pdfs/`. One
+  /// whose file is not on the device is left out: it is still on the
+  /// server.
+  Future<List<Map<String, dynamic>>> _personalPdfs(
+    List<String> organizationIds,
+    Map<String, Uint8List> files,
+    Future<Uint8List?> Function(AttachmentEntry attachment)? readFile,
+  ) async {
+    final me = userId;
+    if (me == null || organizationIds.isEmpty) return const [];
+    final rows =
+        await (db.select(db.attachments).join([
+                innerJoin(
+                  db.songs,
+                  db.songs.id.equalsExp(db.attachments.songId),
+                ),
+              ])
+              ..where(
+                db.songs.libraryId.isIn(organizationIds) &
+                    db.songs.deleted.equals(false) &
+                    db.attachments.deleted.equals(false) &
+                    db.attachments.ownerId.equals(me),
+              )
+              ..orderBy([
+                OrderingTerm.asc(db.songs.title),
+                OrderingTerm.asc(db.attachments.name),
+              ]))
+            .get();
+    final entries = <Map<String, dynamic>>[];
+    for (final r in rows) {
+      final a = r.readTable(db.attachments);
+      final song = r.readTable(db.songs);
+      Uint8List? bytes;
+      try {
+        bytes = await (readFile?.call(a) ?? readStored(a));
+      } catch (_) {
+        bytes = null;
+      }
+      if (bytes == null) continue;
+      var path =
+          'personal-pdfs/${safeFileName(song.title)} - '
+          '${safeFileName(a.name)}.pdf';
+      for (var n = 2; files.containsKey(path); n++) {
+        path =
+            'personal-pdfs/${safeFileName(song.title)} - '
+            '${safeFileName(a.name)} ($n).pdf';
+      }
+      files[path] = bytes;
+      entries.add({
+        'organization': song.libraryId,
+        'songId': song.id,
+        'id': a.id,
+        'name': a.name,
+        'file': path,
+        'pages': ?a.pages,
+      });
+    }
+    return entries;
   }
 
   /// The person's adjustments and annotations of the songs of [libraryId]
@@ -544,7 +615,7 @@ class BackupService {
         BackupContents(_manifest(inner[backupManifestName]), inner),
       );
     }
-    return FullBackup(manifest, libraries);
+    return FullBackup(manifest, libraries, files);
   }
 
   static Map<String, dynamic> _manifest(Uint8List? raw) =>

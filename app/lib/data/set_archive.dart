@@ -30,6 +30,7 @@ class SetArchiveOptions {
     this.setSettings = true,
     this.attachments = true,
     this.personal = false,
+    this.myPdfs = false,
   });
 
   /// Key, sequence and tempo of the band for the songs (ADR-0025).
@@ -45,16 +46,24 @@ class SetArchiveOptions {
   /// Off by default: a set archive is often passed on.
   final bool personal;
 
+  /// The exporting person's own PDFs (ADR-0083), with [attachments]. Off
+  /// by default: imported, they become ordinary attachments that everyone
+  /// of the receiving library sees. Only for the export: not written into
+  /// the archive.
+  final bool myPdfs;
+
   SetArchiveOptions copyWith({
     bool? arrangements,
     bool? setSettings,
     bool? attachments,
     bool? personal,
+    bool? myPdfs,
   }) => SetArchiveOptions(
     arrangements: arrangements ?? this.arrangements,
     setSettings: setSettings ?? this.setSettings,
     attachments: attachments ?? this.attachments,
     personal: personal ?? this.personal,
+    myPdfs: myPdfs ?? this.myPdfs,
   );
 
   /// Only what both allow: what the archive holds and the person chose.
@@ -63,6 +72,7 @@ class SetArchiveOptions {
     setSettings: setSettings && other.setSettings,
     attachments: attachments && other.attachments,
     personal: personal && other.personal,
+    myPdfs: myPdfs && other.myPdfs,
   );
 
   Map<String, bool> toJson() => {
@@ -89,11 +99,12 @@ class SetArchiveOptions {
       other.arrangements == arrangements &&
       other.setSettings == setSettings &&
       other.attachments == attachments &&
-      other.personal == personal;
+      other.personal == personal &&
+      other.myPdfs == myPdfs;
 
   @override
   int get hashCode =>
-      Object.hash(arrangements, setSettings, attachments, personal);
+      Object.hash(arrangements, setSettings, attachments, personal, myPdfs);
 }
 
 /// A set archive read into memory: one set with its songs, in the shape of
@@ -278,12 +289,15 @@ class SetArchiveService {
         final stored =
             await (db.select(db.attachments)
                   ..where(
-                    // Personal PDFs (ADR-0083) stay out (#1723 adds a
-                    // choice for one's own).
+                    // Personal PDFs (ADR-0083): one's own on request.
                     (a) =>
                         a.songId.equals(song.id) &
                         a.deleted.equals(false) &
-                        a.ownerId.isNull(),
+                        switch (backup.userId) {
+                          final me? when options.myPdfs =>
+                            a.ownerId.isNull() | a.ownerId.equals(me),
+                          _ => a.ownerId.isNull(),
+                        },
                   )
                   ..orderBy([(a) => OrderingTerm.asc(a.name)]))
                 .get();

@@ -14,6 +14,7 @@ import importKeys from '../../../../../../docs/screenshots/import_keys.png';
 import importDialog from '../../../../../../docs/screenshots/import_dialog.png';
 import songsSelected from '../../../../../../docs/screenshots/songs_selected.png';
 import songExport from '../../../../../../docs/screenshots/song_export.png';
+import songExportMyPdfs from '../../../../../../docs/screenshots/song_export_my_pdfs.png';
 import songExportPdf from '../../../../../../docs/screenshots/song_export_pdf.png';
 import songPdfPage from '../../../../../../docs/screenshots/song_pdf_page.png';
 import songImport from '../../../../../../docs/screenshots/song_import.png';
@@ -320,6 +321,9 @@ archive. The format chosen last is preselected the next time. For the archive, y
 goes into it:
 
 - **Attachments** – PDFs and images of the songs.
+- **My PDFs** – off by default, with the attachments: the
+  [PDFs only you see](/en/songs/personal/#my-pdfs). Whoever imports the file gets
+  them as ordinary attachments that everyone sees.
 - **Arrangements** of the current band – key, sequence and tempo.
 - **My personal adjustments and notes** – off by default. Leave this off if you pass
   the file on.
@@ -330,6 +334,8 @@ that were linked are linked again when they are imported as new songs. Only the
 songs you selected are exported, not their other versions.
 
 <Image src={songExport} alt="The Export song dialog with the options for attachments, arrangements and personal adjustments" />
+
+<Image src={songExportMyPdfs} alt="The Export song dialog of a song of an organization: below Attachments the option My PDFs, not ticked, with the hint that imported they become ordinary attachments" />
 
 To import, choose the ZIP under **Import files**. Before anything is saved, setDING
 shows a preview: which songs are already here, which are new and which are here with
@@ -422,7 +428,8 @@ says **This song was changed on the server and on this device.** Compare with
 The song list's ⋮ menu → **Back up library** saves the whole library as a ZIP file:
 all songs as ChordPro files (readable without setDING too), the attachments, the
 sets with their items, the band arrangements and your own personal adjustments and
-notes. Anybody can back up the library *On this device*; an organization's library
+notes. [Personal PDFs](/en/songs/personal/#my-pdfs), yours or anyone else's, are
+never part of it; your own are in **Back up everything** in the settings. Anybody can back up the library *On this device*; an organization's library
 is backed up by its librarians and admins, in the browser too.
 
 Before backing up an organization, setDING syncs with the server so that the backup

@@ -12052,6 +12052,36 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'PDFs, die nur du siehst. Sie zählen auch zum Speicher der Organisation.'**
   String get myStorageHint;
+
+  /// Export option: include the person's own PDFs (ADR-0083).
+  ///
+  /// In de, this message translates to:
+  /// **'Meine PDFs'**
+  String get archiveMyPdfs;
+
+  /// Hint of the export option for one's own PDFs (ADR-0083).
+  ///
+  /// In de, this message translates to:
+  /// **'Die PDFs, die nur du siehst. Beim Importieren werden sie gewöhnliche Anhänge, die alle sehen.'**
+  String get archiveMyPdfsHint;
+
+  /// Restore option of a full backup: the person's own PDFs (ADR-0083).
+  ///
+  /// In de, this message translates to:
+  /// **'Meine PDFs ({count})'**
+  String backupRestoreMyPdfs(int count);
+
+  /// Hint of the restore option for one's own PDFs (ADR-0083).
+  ///
+  /// In de, this message translates to:
+  /// **'Zu den Songs, die auf diesem Gerät sind; nur du siehst sie.'**
+  String get backupRestoreMyPdfsHint;
+
+  /// Result of a restore: own PDFs restored (ADR-0083).
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 eigenes PDF} other{{count} eigene PDFs}} wiederhergestellt'**
+  String backupResultMyPdfs(int count);
 }
 
 class _AppLocalizationsDelegate

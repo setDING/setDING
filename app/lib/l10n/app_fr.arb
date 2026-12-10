@@ -2043,5 +2043,10 @@
   "myPdfDoesNotFit": "« {name} » ({size}) ne tient plus dans ton espace pour tes PDF : {used} utilisés sur {limit}. Les PDF supprimés comptent jusqu'à leur suppression définitive.",
   "myPdfDeleted": "Supprimé, compte encore dans ton espace",
   "myStorageUsage": "Mes PDF : {used} sur {limit}",
-  "myStorageHint": "Les PDF que toi seul vois. Ils comptent aussi dans l'espace de l'organisation."
+  "myStorageHint": "Les PDF que toi seul vois. Ils comptent aussi dans l'espace de l'organisation.",
+  "archiveMyPdfs": "Mes PDF",
+  "archiveMyPdfsHint": "Les PDF que toi seul vois. À l'import, ils deviennent des pièces jointes ordinaires que tout le monde voit.",
+  "backupRestoreMyPdfs": "Mes PDF ({count})",
+  "backupRestoreMyPdfsHint": "Aux chansons présentes sur cet appareil ; toi seul les vois.",
+  "backupResultMyPdfs": "{count, plural, =1{1 PDF à toi restauré} other{{count} PDF à toi restaurés}}"
 }

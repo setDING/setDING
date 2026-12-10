@@ -7935,4 +7935,31 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get myStorageHint =>
       'Os PDFs que só tu vês. Também contam no espaço da organização.';
+
+  @override
+  String get archiveMyPdfs => 'Os meus PDFs';
+
+  @override
+  String get archiveMyPdfsHint =>
+      'Os PDFs que só tu vês. Ao importar, tornam-se anexos normais que todos veem.';
+
+  @override
+  String backupRestoreMyPdfs(int count) {
+    return 'Os meus PDFs ($count)';
+  }
+
+  @override
+  String get backupRestoreMyPdfsHint =>
+      'Às músicas que estão neste dispositivo; só tu os vês.';
+
+  @override
+  String backupResultMyPdfs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count PDFs teus restaurados',
+      one: '1 PDF teu restaurado',
+    );
+    return '$_temp0';
+  }
 }

@@ -1277,6 +1277,70 @@ void main() {
     });
   }
 
+  // The export of a song in an organization offers the person's own PDFs,
+  // off by default (ADR-0083, #1723).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('song export my pdfs $lang', (tester) async {
+      useTabletSize(tester);
+      const leo = AuthUser(id: 'leo', email: 'leo@example.test', name: 'Leo');
+      final app = await TestApp.create(
+        prefs: {
+          'language': lang,
+          'themeMode': dark ? 'dark' : 'light',
+          'currentBandId': 'b1',
+        },
+        user: leo,
+      );
+      app.backend.addBand(
+        'b1',
+        'Rock',
+        admin: const AuthUser(
+          id: 'ann',
+          email: 'ann@example.test',
+          name: 'Ann',
+        ),
+        organizationId: 'o1',
+      );
+      app.backend.addMember('b1', leo, BandRole.member);
+      app.db.outboxUser = leo.id;
+      final pdf = Uint8List.fromList('%PDF-1.4 my part'.codeUnits);
+      final songs = TestApp.songsIn(app, 'o1', userId: leo.id);
+      final id = (await tester.runAsync(() async {
+        final id = await songs.createSong(source: demoSongSource);
+        await songs.addAttachment(id, name: 'Horns', bytes: pdf, pages: 1);
+        await songs.addAttachment(
+          id,
+          name: lang == 'de' ? 'Meine Stimme' : 'My part',
+          bytes: pdf,
+          pages: 1,
+          ownerId: leo.id,
+        );
+        return id;
+      }))!;
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: SongScreen(songId: id)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byType(PopupMenuButton<String>),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('song-export-menu')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('export-format-archive')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('song-export-my-pdfs')), findsOneWidget);
+      await shot(tester, '${lang}_37f_song_export_my_pdfs');
+      await app.dispose(tester);
+    });
+  }
+
   // Song archive (ADR-0043 §1c, #792): the export options and the preview
   // of an import that adds a new song and completes an existing one.
   for (final (lang, dark) in [('de', false), ('en', true)]) {

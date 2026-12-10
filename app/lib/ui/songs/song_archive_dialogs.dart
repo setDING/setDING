@@ -16,6 +16,7 @@ import '../../data/song_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../platform/web_client.dart';
 import '../../settings/settings.dart';
+import '../../sync/auth_providers.dart';
 import '../../sync/sync_controller.dart' show attachmentFetcherProvider;
 import '../sets/set_archive_dialogs.dart';
 import '../widgets/dialogs.dart';
@@ -62,6 +63,10 @@ Future<void> exportSongs(
     context: context,
     builder: (_) => _ExportDialog(
       count: songs.length,
+      // Personal PDFs (ADR-0083): of a signed-in person, in organizations.
+      myPdfs:
+          ref.read(authProvider) != null &&
+          songs.any((s) => s.libraryId != localBandId),
       pageSetup: ref.read(pageSetup),
       band: arrangementsOf,
       formats: formats,
@@ -179,7 +184,11 @@ class _ExportDialog extends StatefulWidget {
     required this.initial,
     required this.pageSetup,
     this.band,
+    this.myPdfs = false,
   });
+
+  /// Whether to offer the person's own PDFs (ADR-0083).
+  final bool myPdfs;
 
   final int count;
   final List<ExportFormat> formats;
@@ -260,6 +269,16 @@ class _ExportDialogState extends State<_ExportDialog> {
                     () => _options = _options.copyWith(attachments: v),
                   ),
                 ),
+                // One's own PDFs (ADR-0083), off by default.
+                if (widget.myPdfs && _options.attachments)
+                  ArchiveOptionTile(
+                    key: const Key('song-export-my-pdfs'),
+                    value: _options.myPdfs,
+                    title: l10n.archiveMyPdfs,
+                    subtitle: l10n.archiveMyPdfsHint,
+                    onChanged: (v) =>
+                        setState(() => _options = _options.copyWith(myPdfs: v)),
+                  ),
                 if (band != null)
                   ArchiveOptionTile(
                     key: const Key('song-export-arrangements'),

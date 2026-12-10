@@ -14,6 +14,7 @@ import importKeys from '../../../../../docs/screenshots/import_keys_de.png';
 import importDialog from '../../../../../docs/screenshots/import_dialog_de.png';
 import songsSelected from '../../../../../docs/screenshots/songs_selected_de.png';
 import songExport from '../../../../../docs/screenshots/song_export_de.png';
+import songExportMyPdfs from '../../../../../docs/screenshots/song_export_my_pdfs_de.png';
 import songExportPdf from '../../../../../docs/screenshots/song_export_pdf_de.png';
 import songPdfPage from '../../../../../docs/screenshots/song_pdf_page_de.png';
 import songImport from '../../../../../docs/screenshots/song_import_de.png';
@@ -342,6 +343,9 @@ setDING-Archiv. Das zuletzt gewählte Format ist beim nächsten Mal schon gewäh
 das Archiv wählst du, was hineinkommt:
 
 - **Anhänge** – PDFs und Bilder der Songs.
+- **Meine PDFs** – standardmässig aus, mit den Anhängen: die
+  [PDFs, die nur du siehst](/songs/personal/#meine-pdfs). Wer die Datei importiert,
+  bekommt sie als gewöhnliche Anhänge, die alle sehen.
 - **Arrangements** der aktuellen Band – Tonart, Abfolge und Tempo.
 - **Meine persönlichen Anpassungen und Notizen** – standardmässig aus. Lass das aus,
   wenn du die Datei weitergibst.
@@ -352,6 +356,8 @@ sie als neue Songs importiert werden. Exportiert werden nur die gewählten Songs
 nicht ihre anderen Versionen.
 
 <Image src={songExport} alt="Der Dialog «Song exportieren» mit den Optionen für Anhänge, Arrangements und persönliche Anpassungen" />
+
+<Image src={songExportMyPdfs} alt="Der Dialog «Song exportieren» bei einem Song einer Organisation: unter Anhänge die Option Meine PDFs, nicht angekreuzt, mit dem Hinweis, dass sie beim Importieren gewöhnliche Anhänge werden" />
 
 Zum Importieren wählst du das ZIP unter **Dateien importieren**. Bevor etwas
 gespeichert wird, zeigt setDING eine Vorschau: welche Songs schon da sind, welche
@@ -450,7 +456,9 @@ geändert.** Mit **Server-Version ansehen** vergleichst du, dann entscheidest du
 Menü ⋮ der Songliste → **Bibliothek sichern** speichert die ganze Bibliothek als
 ZIP-Datei: alle Songs als ChordPro-Dateien (auch ohne setDING lesbar), die Anhänge,
 die Sets mit ihren Einträgen, die Band-Arrangements und deine eigenen persönlichen
-Anpassungen und Notizen. Die Bibliothek *Auf diesem Gerät* kann jede Person sichern,
+Anpassungen und Notizen. [Persönliche PDFs](/songs/personal/#meine-pdfs), deine
+und die anderer, gehören nie dazu; deine eigenen sind in **Alles sichern** in den
+Einstellungen. Die Bibliothek *Auf diesem Gerät* kann jede Person sichern,
 die Bibliothek einer Organisation die Songpflege und die Admins, auch im Browser.
 
 Vor der Sicherung einer Organisation gleicht setDING mit dem Server ab, damit die

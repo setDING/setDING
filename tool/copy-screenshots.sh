@@ -120,6 +120,7 @@ map=(
   delete_account 36_delete_account
   song_export 37_song_export
   song_export_pdf 37d_song_export_pdf
+  song_export_my_pdfs 37f_song_export_my_pdfs
   song_pdf_page 37e_song_pdf_page
   song_import 37b_song_import
   song_import_skipped 37c_song_import_skipped

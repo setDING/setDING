@@ -13,6 +13,7 @@ import '../../data/import_export.dart';
 import '../../data/set_archive.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../platform/web_client.dart';
+import '../../sync/auth_providers.dart';
 import '../../sync/sync_controller.dart' show attachmentFetcherProvider;
 import '../widgets/dialogs.dart';
 import '../widgets/export_file.dart';
@@ -55,6 +56,8 @@ Future<void> exportSet(
         context: context,
         builder: (_) => _ExportDialog(
           formats: formats,
+          // Personal PDFs (ADR-0083): of a signed-in person, in a band.
+          myPdfs: ref.read(authProvider) != null && set.bandId != localBandId,
           pdf: (
             setup: ref.read(pageSetup),
             attachSongs: ref.read(pdfAttachSongsProvider),
@@ -111,7 +114,11 @@ class _ExportDialog extends StatefulWidget {
     required this.formats,
     required this.initial,
     required this.pdf,
+    this.myPdfs = false,
   });
+
+  /// Whether to offer the person's own PDFs (ADR-0083).
+  final bool myPdfs;
 
   final List<ExportFormat> formats;
   final ExportFormat initial;
@@ -225,6 +232,7 @@ class _ExportDialogState extends State<_ExportDialog> {
                   _options,
                   (o) => setState(() => _options = o),
                   keyPrefix: 'set-export',
+                  myPdfs: widget.myPdfs,
                 ),
               ],
             ],
@@ -254,6 +262,7 @@ List<Widget> _optionTiles(
   ValueChanged<SetArchiveOptions> changed, {
   required String keyPrefix,
   SetArchiveOptions available = const SetArchiveOptions(personal: true),
+  bool myPdfs = false,
 }) => [
   if (available.arrangements)
     ArchiveOptionTile(
@@ -275,6 +284,15 @@ List<Widget> _optionTiles(
       value: options.attachments,
       title: l10n.setArchiveAttachments,
       onChanged: (v) => changed(options.copyWith(attachments: v)),
+    ),
+  // One's own PDFs (ADR-0083): only when exporting, off by default.
+  if (myPdfs && options.attachments)
+    ArchiveOptionTile(
+      key: const Key('set-export-my-pdfs'),
+      value: options.myPdfs,
+      title: l10n.archiveMyPdfs,
+      subtitle: l10n.archiveMyPdfsHint,
+      onChanged: (v) => changed(options.copyWith(myPdfs: v)),
     ),
   if (available.personal)
     ArchiveOptionTile(
