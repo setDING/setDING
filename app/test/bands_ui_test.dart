@@ -1100,7 +1100,13 @@ void main() {
       ).createSong(source: '{title: Shared}\n[C]x');
       await tester.pumpWidget(app.build(home: SongScreen(songId: id)));
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Attachments'), findsNothing);
+      // The attachments: only their own PDFs (ADR-0083), no band files.
+      await tester.tap(find.byTooltip('Attachments'));
+      await tester.pumpAndSettle();
+      expect(find.text('Attach file'), findsNothing);
+      expect(find.text('Add my PDF'), findsOneWidget);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
       expect(find.byKey(const Key('edit-song')), findsNothing);
       expect(find.byKey(const Key('edit-song-divider')), findsNothing);
       await tester.tap(find.byType(PopupMenuButton<String>).first);
@@ -1201,7 +1207,13 @@ void main() {
       tester.widget<AppBar>(find.byType(AppBar)).actions!.last,
       isA<LivePlayButton>(),
     );
-    expect(find.byTooltip('Attachments'), findsNothing);
+    // The attachments: only their own PDFs (ADR-0083), no band files.
+    await tester.tap(find.byTooltip('Attachments'));
+    await tester.pumpAndSettle();
+    expect(find.text('Attach file'), findsNothing);
+    expect(find.text('Add my PDF'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
     // Neither the pencil nor its divider (#600).
     expect(find.byKey(const Key('edit-song')), findsNothing);
     expect(find.byKey(const Key('edit-song-divider')), findsNothing);

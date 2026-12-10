@@ -235,6 +235,11 @@ abstract class SyncBackend {
   /// else and on servers without the route.
   Future<OrgStorage?> fetchOrgStorage(String organizationId);
 
+  /// The storage the signed-in user's personal PDFs use in
+  /// [organizationId] and the limit per person (ADR-0083), for every member
+  /// of it; null for everyone else and on servers without the route.
+  Future<OrgStorage?> fetchPersonalStorage(String organizationId);
+
   /// Closes an organization with everything in it (organization admins,
   /// ADR-0044); it stays 30 days in the trash.
   Future<void> closeOrganization(String organizationId);

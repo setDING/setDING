@@ -261,6 +261,28 @@ mixin PocketBaseOrganizations on PocketBaseSession {
       });
 
   @override
+  Future<OrgStorage?> fetchPersonalStorage(String organizationId) =>
+      signedIn(() async {
+        try {
+          final result = await pb.send<dynamic>(
+            '/api/setding/organizations/'
+            '${Uri.encodeComponent(organizationId)}/personal-storage',
+          );
+          if (result is! Map) return null;
+          final used = (result['used_bytes'] as num?)?.toInt() ?? 0;
+          return OrgStorage(
+            usedBytes: used,
+            limitBytes: (result['limit_bytes'] as num?)?.toInt(),
+            liveBytes: used,
+          );
+        } on ClientException catch (e) {
+          // Not a member, or a server without personal PDFs.
+          if (e.statusCode == 404) return null;
+          rethrow;
+        }
+      });
+
+  @override
   Future<List<DeletedBand>> fetchDeletedBands(String organizationId) async {
     try {
       final records = await retrying(

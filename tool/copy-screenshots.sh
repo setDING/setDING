@@ -200,6 +200,7 @@ map=(
   song_attachment_refused 55b_song_attachment_refused
   song_attachment_storage 55c_song_attachment_storage
   song_pdf_crop 55d_song_pdf_crop
+  my_pdfs 55e_my_pdfs
   song_sources 56_song_sources
   live_projection_start 63_live_projection_start
   projection_sheet 63b_projection_sheet

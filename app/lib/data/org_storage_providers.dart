@@ -16,3 +16,16 @@ final orgStorageProvider = FutureProvider.autoDispose
         return null;
       }
     });
+
+/// The storage of the signed-in user's personal PDFs in organization
+/// [orgId] and the limit per person (ADR-0083), fetched again after every
+/// sync; null offline and for people outside the organization.
+final personalStorageProvider = FutureProvider.autoDispose
+    .family<OrgStorage?, String>((ref, orgId) async {
+      ref.watch(syncControllerProvider.select((s) => s.lastReport));
+      try {
+        return await ref.read(bandServiceProvider).personalStorage(orgId);
+      } on BackendException {
+        return null;
+      }
+    });

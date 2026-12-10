@@ -16,6 +16,7 @@ import '../../data/play_history_providers.dart';
 import '../../data/song_providers.dart';
 import '../../data/song_repository.dart';
 import '../../data/song_review.dart' show SongReportRowX;
+import '../../data/org_storage_providers.dart';
 import '../../data/storage_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../settings/settings.dart';
@@ -195,6 +196,57 @@ class _SongScreenState extends ConsumerState<SongScreen> {
     }
   }
 
+  /// Attaches picked PDFs that only [userId] sees (ADR-0083). A file over
+  /// 1 MB is refused at once, also offline; so is one over the number per
+  /// song or, when it is known, over the person's own storage.
+  Future<void> _addPersonalPdf(String userId) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final song = await _repo.getSong(widget.songId);
+    if (song == null || !mounted) return;
+    final storage = ref.read(personalStorageProvider(song.libraryId)).value;
+    var count = (await _repo.getAttachments(widget.songId))
+        .where((a) => a.ownerId == userId)
+        .length;
+    final files = await pickFiles(extensions: ['pdf']);
+    var added = 0;
+    for (final file in files) {
+      if (count >= maxPersonalPdfsPerSong) {
+        showMessageOn(messenger, l10n.myPdfsFull(maxPersonalPdfsPerSong));
+        break;
+      }
+      if (!isPdfFile(file.name) || file.bytes.length > maxPdfBytes) {
+        showMessageOn(
+          messenger,
+          l10n.attachmentTooLarge(formatLimit(maxPdfBytes)),
+        );
+        continue;
+      }
+      if (storage != null && !storage.fits(added + file.bytes.length)) {
+        showMessageOn(
+          messenger,
+          l10n.myPdfDoesNotFit(
+            file.name,
+            formatBytes(file.bytes.length),
+            formatBytes(storage.usedBytes + added),
+            formatLimit(storage.limitBytes!),
+          ),
+          key: const Key('my-pdf-does-not-fit'),
+        );
+        continue;
+      }
+      await _repo.addAttachment(
+        widget.songId,
+        name: p.basenameWithoutExtension(file.name),
+        bytes: file.bytes,
+        pages: await countPdfPages(file.bytes),
+        ownerId: userId,
+      );
+      added += file.bytes.length;
+      count++;
+    }
+  }
+
   /// Opens the editor; with [showProblem], the first ChordPro problem is
   /// selected (#314).
   Future<void> _editSource(SongEntry song, {bool showProblem = false}) =>
@@ -365,8 +417,11 @@ class _SongScreenState extends ConsumerState<SongScreen> {
                       ?.length ??
                   0;
         // Songs without ChordPro content show their attachments in the body.
+        // Personal PDFs (ADR-0083): everyone in the organization.
+        final personalUser = library.canAddPersonalPdfs ? library.userId : null;
         final attachmentsInPanel =
-            parsed.hasContent && (canEdit || attachments.isNotEmpty);
+            parsed.hasContent &&
+            (canEdit || personalUser != null || attachments.isNotEmpty);
         Widget attachmentsCard({required bool inPanel}) => SongAttachmentsCard(
           attachments: attachments,
           overlay: overlay,
@@ -386,6 +441,11 @@ class _SongScreenState extends ConsumerState<SongScreen> {
               : showImageAttachment(context, a),
           onSave: (a) => saveAttachment(context, ref, a, songTitle: song.title),
           libraryId: song.libraryId,
+          songId: song.id,
+          personalUserId: personalUser,
+          onAddPersonal: personalUser == null
+              ? null
+              : () => _addPersonalPdf(personalUser),
         );
 
         final openReports = reports.where((r) => r.isOpen).length;

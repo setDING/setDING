@@ -2033,5 +2033,15 @@
   "noteSpaceSmall": "Petit",
   "noteSpaceLarge": "Grand",
   "noteSpaceAsInSettings": "Comme dans les réglages ({value})",
-  "settingsNoteSpaceHint": "Espace libre sous l'ordre du morceau pour les notes à main levée en mode live, pour les morceaux sans choix propre. Le texte devient plus petit si nécessaire."
+  "settingsNoteSpaceHint": "Espace libre sous l'ordre du morceau pour les notes à main levée en mode live, pour les morceaux sans choix propre. Le texte devient plus petit si nécessaire.",
+  "myPdfs": "Mes PDF",
+  "myPdfsHint": "Toi seul les vois, aussi en mode live.",
+  "addMyPdf": "Ajouter mon PDF",
+  "myPdfLimit": "PDF, au plus {limit}, jusqu'à {count} par chanson",
+  "myStorageFree": "Ton espace : {free} libres sur {limit}",
+  "myPdfsFull": "Tu as déjà {count} PDF à toi pour cette chanson. Supprimes-en un pour en ajouter un autre.",
+  "myPdfDoesNotFit": "« {name} » ({size}) ne tient plus dans ton espace pour tes PDF : {used} utilisés sur {limit}. Les PDF supprimés comptent jusqu'à leur suppression définitive.",
+  "myPdfDeleted": "Supprimé, compte encore dans ton espace",
+  "myStorageUsage": "Mes PDF : {used} sur {limit}",
+  "myStorageHint": "Les PDF que toi seul vois. Ils comptent aussi dans l'espace de l'organisation."
 }

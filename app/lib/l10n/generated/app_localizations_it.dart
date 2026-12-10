@@ -7908,4 +7908,45 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settingsNoteSpaceHint =>
       'Spazio libero sotto la sequenza del brano per le note a mano libera in modalità live, per i brani senza una scelta propria. Il testo diventa più piccolo se necessario.';
+
+  @override
+  String get myPdfs => 'I miei PDF';
+
+  @override
+  String get myPdfsHint => 'Li vedi solo tu, anche in modalità live.';
+
+  @override
+  String get addMyPdf => 'Aggiungi il mio PDF';
+
+  @override
+  String myPdfLimit(String limit, int count) {
+    return 'PDF, al massimo $limit, fino a $count per brano';
+  }
+
+  @override
+  String myStorageFree(String free, String limit) {
+    return 'Il tuo spazio: $free liberi su $limit';
+  }
+
+  @override
+  String myPdfsFull(int count) {
+    return 'Hai già $count PDF tuoi per questo brano. Eliminane uno per aggiungerne un altro.';
+  }
+
+  @override
+  String myPdfDoesNotFit(String name, String size, String used, String limit) {
+    return '«$name» ($size) non entra più nel tuo spazio per i tuoi PDF: $used usati su $limit. Quelli eliminati contano finché non sono eliminati definitivamente.';
+  }
+
+  @override
+  String get myPdfDeleted => 'Eliminato, conta ancora nel tuo spazio';
+
+  @override
+  String myStorageUsage(String used, String limit) {
+    return 'I miei PDF: $used su $limit';
+  }
+
+  @override
+  String get myStorageHint =>
+      'I PDF che vedi solo tu. Contano anche nello spazio dell\'organizzazione.';
 }

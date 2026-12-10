@@ -560,6 +560,23 @@ class FakeSyncBackend implements SyncBackend {
     );
   }
 
+  @override
+  Future<OrgStorage?> fetchPersonalStorage(String organizationId) async {
+    _requireUser();
+    final me = user!;
+    if (!orgMembers.any(
+      (m) => m.scopeId == organizationId && m.user.id == me.id,
+    )) {
+      return null;
+    }
+    final used = _personalUsed(organizationId, me.id);
+    return OrgStorage(
+      usedBytes: used,
+      limitBytes: personalStorageLimitBytes,
+      liveBytes: used,
+    );
+  }
+
   /// Number of [fetchOrgPlays] calls; set [orgPlaysFail] to answer them
   /// like a server without the route.
   int fetchOrgPlaysCalls = 0;
@@ -1948,6 +1965,13 @@ class FakeSyncBackend implements SyncBackend {
   /// null for none.
   int? personalStorageLimitBytes = 5 * 1024 * 1024;
 
+  /// The bytes of [userId]'s personal PDFs in [orgId] not purged yet.
+  int _personalUsed(String orgId, String userId) => attachments.values
+      .where(
+        (a) => a.ownerId == userId && a.organizationId == orgId && !a.purged,
+      )
+      .fold<int>(0, (sum, a) => sum + a.sizeBytes);
+
   @override
   Future<List<RemoteAttachment>> pullPersonalAttachments(
     String organizationId,
@@ -2014,14 +2038,7 @@ class FakeSyncBackend implements SyncBackend {
       final personalLimit = personalStorageLimitBytes;
       if (attachment.personal &&
           personalLimit != null &&
-          attachments.values
-                      .where(
-                        (a) =>
-                            a.ownerId == attachment.ownerId &&
-                            a.organizationId == attachment.organizationId &&
-                            !a.purged,
-                      )
-                      .fold<int>(0, (sum, a) => sum + a.sizeBytes) +
+          _personalUsed(attachment.organizationId, attachment.ownerId!) +
                   bytes.length >
               personalLimit) {
         throw const BackendException(BackendErrorKind.server, {

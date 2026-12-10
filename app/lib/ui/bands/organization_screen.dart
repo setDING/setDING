@@ -95,6 +95,8 @@ class OrganizationScreen extends ConsumerWidget {
               ),
               // The storage its PDFs use, for those who upload (ADR-0070).
               StorageUsageTile(organizationId: organizationId),
+              // Their own PDFs, for every member (ADR-0083).
+              PersonalStorageTile(organizationId: organizationId),
               SectionHeader(
                 l10n.orgBands,
                 count: bands.isEmpty ? null : bands.length,

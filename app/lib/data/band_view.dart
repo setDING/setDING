@@ -198,6 +198,11 @@ class LibraryView {
   /// Delete songs and attachments: librarians.
   bool get canDeleteSongs => isLocal || isLibrarian;
 
+  /// Add personal PDFs that only oneself sees (ADR-0083): everyone in the
+  /// organization, substitutes included; not in the local library, whose
+  /// attachments are one's own anyway. The server checks it too.
+  bool get canAddPersonalPdfs => !isLocal && userId != null && orgRole != null;
+
   /// Export the library as a backup archive (ADR-0043): the local library,
   /// and organizations for librarians (organization admins included).
   bool get canExportLibrary => isLocal || isLibrarian;

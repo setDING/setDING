@@ -26,6 +26,14 @@ final trashedAttachmentsProvider = StreamProvider.autoDispose
           ref.watch(trashRepositoryProvider).watchAttachments(libraryId),
     );
 
+/// The signed-in user's deleted personal PDFs of a song that can still be
+/// restored or purged (ADR-0083).
+final trashedPersonalPdfsProvider = StreamProvider.autoDispose
+    .family<List<AttachmentEntry>, ({String song, String user})>(
+      (ref, key) =>
+          ref.watch(trashRepositoryProvider).watchPersonal(key.song, key.user),
+    );
+
 /// Deleted sets of a band that can still be restored (ADR-0043).
 final trashedSetsProvider = StreamProvider.autoDispose
     .family<List<SetlistEntry>, String>(

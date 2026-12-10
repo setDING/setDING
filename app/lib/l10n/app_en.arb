@@ -4290,5 +4290,88 @@
   "noteSpaceSmall": "Small",
   "noteSpaceLarge": "Large",
   "noteSpaceAsInSettings": "As in the settings ({value})",
-  "settingsNoteSpaceHint": "Free space below the sequence for freehand notes in live mode, for songs without their own choice. The text gets smaller for it if needed."
+  "settingsNoteSpaceHint": "Free space below the sequence for freehand notes in live mode, for songs without their own choice. The text gets smaller for it if needed.",
+  "myPdfs": "My PDFs",
+  "@myPdfs": {
+    "description": "Section of the person's own PDFs of a song, only they see them (ADR-0083)."
+  },
+  "myPdfsHint": "Only you see these, in live mode too.",
+  "@myPdfsHint": {
+    "description": "Hint below the section of one's own PDFs (ADR-0083)."
+  },
+  "addMyPdf": "Add my PDF",
+  "@addMyPdf": {
+    "description": "Button: add a PDF that only oneself sees (ADR-0083)."
+  },
+  "myPdfLimit": "PDF, at most {limit}, up to {count} per song",
+  "@myPdfLimit": {
+    "description": "The limits of one's own PDFs, shown before a file is picked (ADR-0083).",
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "myStorageFree": "Your storage: {free} of {limit} free",
+  "@myStorageFree": {
+    "description": "The person's own storage for personal PDFs (ADR-0083).",
+    "placeholders": {
+      "free": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "myPdfsFull": "You already have {count} PDFs of your own for this song. Delete one to add another.",
+  "@myPdfsFull": {
+    "description": "One's own PDFs of a song are at the maximum (ADR-0083).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "myPdfDoesNotFit": "“{name}” ({size}) no longer fits into your storage for your own PDFs: {used} of {limit} used. Deleted ones count until they are deleted permanently.",
+  "@myPdfDoesNotFit": {
+    "description": "A picked PDF does not fit into the person's own storage (ADR-0083).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      },
+      "used": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "myPdfDeleted": "Deleted, still counts toward your storage",
+  "@myPdfDeleted": {
+    "description": "A deleted own PDF of a song, still restorable (ADR-0083)."
+  },
+  "myStorageUsage": "My PDFs: {used} of {limit}",
+  "@myStorageUsage": {
+    "description": "The person's own storage for personal PDFs in the organization's storage view (ADR-0083).",
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "myStorageHint": "PDFs only you see. They count toward the organization's storage too.",
+  "@myStorageHint": {
+    "description": "Subtitle of the person's own storage in the storage view (ADR-0083)."
+  }
 }

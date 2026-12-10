@@ -5155,5 +5155,88 @@
       }
     }
   },
-  "settingsNoteSpaceHint": "Freier Platz unter dem Ablauf für Freihand-Notizen in der Live-Ansicht, für Songs ohne eigene Wahl. Die Schrift wird dafür kleiner, wenn nötig."
+  "settingsNoteSpaceHint": "Freier Platz unter dem Ablauf für Freihand-Notizen in der Live-Ansicht, für Songs ohne eigene Wahl. Die Schrift wird dafür kleiner, wenn nötig.",
+  "myPdfs": "Meine PDFs",
+  "@myPdfs": {
+    "description": "Section of the person's own PDFs of a song, only they see them (ADR-0083)."
+  },
+  "myPdfsHint": "Nur du siehst sie, auch im Live-Modus.",
+  "@myPdfsHint": {
+    "description": "Hint below the section of one's own PDFs (ADR-0083)."
+  },
+  "addMyPdf": "Eigenes PDF hinzufügen",
+  "@addMyPdf": {
+    "description": "Button: add a PDF that only oneself sees (ADR-0083)."
+  },
+  "myPdfLimit": "PDF, höchstens {limit}, bis {count} pro Song",
+  "@myPdfLimit": {
+    "description": "The limits of one's own PDFs, shown before a file is picked (ADR-0083).",
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "myStorageFree": "Dein Speicher: {free} von {limit} frei",
+  "@myStorageFree": {
+    "description": "The person's own storage for personal PDFs (ADR-0083).",
+    "placeholders": {
+      "free": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "myPdfsFull": "Du hast schon {count} eigene PDFs für diesen Song. Lösche eines, um ein anderes hinzuzufügen.",
+  "@myPdfsFull": {
+    "description": "One's own PDFs of a song are at the maximum (ADR-0083).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "myPdfDoesNotFit": "«{name}» ({size}) passt nicht mehr in deinen Speicher für eigene PDFs: {used} von {limit} belegt. Gelöschte zählen mit, bis sie endgültig gelöscht sind.",
+  "@myPdfDoesNotFit": {
+    "description": "A picked PDF does not fit into the person's own storage (ADR-0083).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      },
+      "used": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "myPdfDeleted": "Gelöscht, zählt noch zu deinem Speicher",
+  "@myPdfDeleted": {
+    "description": "A deleted own PDF of a song, still restorable (ADR-0083)."
+  },
+  "myStorageUsage": "Meine PDFs: {used} von {limit}",
+  "@myStorageUsage": {
+    "description": "The person's own storage for personal PDFs in the organization's storage view (ADR-0083).",
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "myStorageHint": "PDFs, die nur du siehst. Sie zählen auch zum Speicher der Organisation.",
+  "@myStorageHint": {
+    "description": "Subtitle of the person's own storage in the storage view (ADR-0083)."
+  }
 }

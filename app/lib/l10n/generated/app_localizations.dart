@@ -11992,6 +11992,66 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Freier Platz unter dem Ablauf für Freihand-Notizen in der Live-Ansicht, für Songs ohne eigene Wahl. Die Schrift wird dafür kleiner, wenn nötig.'**
   String get settingsNoteSpaceHint;
+
+  /// Section of the person's own PDFs of a song, only they see them (ADR-0083).
+  ///
+  /// In de, this message translates to:
+  /// **'Meine PDFs'**
+  String get myPdfs;
+
+  /// Hint below the section of one's own PDFs (ADR-0083).
+  ///
+  /// In de, this message translates to:
+  /// **'Nur du siehst sie, auch im Live-Modus.'**
+  String get myPdfsHint;
+
+  /// Button: add a PDF that only oneself sees (ADR-0083).
+  ///
+  /// In de, this message translates to:
+  /// **'Eigenes PDF hinzufügen'**
+  String get addMyPdf;
+
+  /// The limits of one's own PDFs, shown before a file is picked (ADR-0083).
+  ///
+  /// In de, this message translates to:
+  /// **'PDF, höchstens {limit}, bis {count} pro Song'**
+  String myPdfLimit(String limit, int count);
+
+  /// The person's own storage for personal PDFs (ADR-0083).
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Speicher: {free} von {limit} frei'**
+  String myStorageFree(String free, String limit);
+
+  /// One's own PDFs of a song are at the maximum (ADR-0083).
+  ///
+  /// In de, this message translates to:
+  /// **'Du hast schon {count} eigene PDFs für diesen Song. Lösche eines, um ein anderes hinzuzufügen.'**
+  String myPdfsFull(int count);
+
+  /// A picked PDF does not fit into the person's own storage (ADR-0083).
+  ///
+  /// In de, this message translates to:
+  /// **'«{name}» ({size}) passt nicht mehr in deinen Speicher für eigene PDFs: {used} von {limit} belegt. Gelöschte zählen mit, bis sie endgültig gelöscht sind.'**
+  String myPdfDoesNotFit(String name, String size, String used, String limit);
+
+  /// A deleted own PDF of a song, still restorable (ADR-0083).
+  ///
+  /// In de, this message translates to:
+  /// **'Gelöscht, zählt noch zu deinem Speicher'**
+  String get myPdfDeleted;
+
+  /// The person's own storage for personal PDFs in the organization's storage view (ADR-0083).
+  ///
+  /// In de, this message translates to:
+  /// **'Meine PDFs: {used} von {limit}'**
+  String myStorageUsage(String used, String limit);
+
+  /// Subtitle of the person's own storage in the storage view (ADR-0083).
+  ///
+  /// In de, this message translates to:
+  /// **'PDFs, die nur du siehst. Sie zählen auch zum Speicher der Organisation.'**
+  String get myStorageHint;
 }
 
 class _AppLocalizationsDelegate
