@@ -136,3 +136,37 @@ class StorageUsageTile extends ConsumerWidget {
     );
   }
 }
+
+/// The storage of the user's own PDFs in an organization (ADR-0083), next
+/// to the organization's: "My PDFs: 1.2 MB of 5 MB", with a warning from
+/// 90 %. For every member; nothing offline and on servers without the
+/// limit.
+class PersonalStorageTile extends ConsumerWidget {
+  const PersonalStorageTile({super.key, required this.organizationId});
+
+  final String organizationId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final storage = ref.watch(personalStorageProvider(organizationId)).value;
+    final limit = storage?.limitBytes;
+    if (storage == null || limit == null) return const SizedBox.shrink();
+    final warn = storage.nearlyFull;
+    final color = warn ? StatusColors.of(context).warning : null;
+    return ListTile(
+      key: const Key('personal-storage'),
+      leading: Icon(
+        warn ? Icons.warning_amber_outlined : Icons.lock_outline,
+        color: color,
+      ),
+      title: Text(
+        l10n.myStorageUsage(formatBytes(storage.usedBytes), formatLimit(limit)),
+        style: TextStyle(color: color),
+      ),
+      subtitle: Text(
+        [if (warn) l10n.storageNearlyFull, l10n.myStorageHint].join(' '),
+      ),
+    );
+  }
+}

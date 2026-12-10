@@ -1030,6 +1030,50 @@ void main() {
       expect(await sets.offlineMissing(setId), 1);
     });
 
+    test('of personal PDFs, only the own one chosen for live mode counts '
+        'for offline ready (ADR-0083)', () async {
+      db.outboxUser = 'ann';
+      final mine = SongRepository(
+        db,
+        sets.storage,
+        libraryId: 'o1',
+        userId: 'ann',
+      );
+      final annSets = SetRepository(db, sets.storage, userId: 'ann');
+      final bobSets = SetRepository(db, sets.storage, userId: 'bob');
+      final a = await mine.createSong(title: 'A');
+      final setId = await annSets.createSet(name: 'Gig');
+      await annSets.addSongs(setId, [a]);
+      final live = await mine.addAttachment(
+        a,
+        name: 'My part',
+        bytes: Uint8List.fromList([1]),
+        ownerId: 'ann',
+      );
+      final other = await mine.addAttachment(
+        a,
+        name: 'Notes',
+        bytes: Uint8List.fromList([2]),
+        ownerId: 'ann',
+      );
+      Future<void> deleteFile(String id) async {
+        final row = await (db.select(
+          db.attachments,
+        )..where((x) => x.id.equals(id))).getSingle();
+        await File('${dir.path}/${row.fileName}').delete();
+      }
+
+      // Not the live view: a missing file does not count.
+      await deleteFile(other);
+      await deleteFile(live);
+      expect(await annSets.offlineMissing(setId), 0);
+      await mine.updateOverlay(a, (o) => o.copyWith(liveView: Value(live)));
+      expect(await annSets.offlineMissing(setId), 1);
+      expect(await annSets.watchOfflineMissing().first, {setId: 1});
+      // Another account on the device: not theirs.
+      expect(await bobSets.offlineMissing(setId), 0);
+    });
+
     test('offline status of all sets comes from one stream', () async {
       final a = await songs.createSong(title: 'A');
       await songs.addAttachment(a, name: 'P', bytes: Uint8List.fromList([1]));

@@ -251,6 +251,7 @@ sets of that band like any member; librarian rights concern the library only.
 - 2026-12-09: Sets of other bands (ADR-0081, #1677): band leaders and set planners read the sets of the organization's other bands through the route `GET /api/setding/org-sets`, with allowlisted fields only; the `setlists` rules stay per band; the matrix row names it.
 - 2026-12-10: Personal PDFs (ADR-0083, #1724): everyone in the organization, substitutes included, adds, renames and deletes their own personal PDFs of its songs in the collection `personal_attachments`; only the owner reads them and their files, organization admins included; owner, song, organization, file, size and `purged` cannot be changed through the API. The matrix gets the row.
 - 2026-12-10: Personal PDFs (ADR-0083, #1720): their owner also purges their own deleted ones from the trash; nobody else can.
+- 2026-12-10: Personal PDFs in the app (ADR-0083, #1722): `LibraryView.canAddPersonalPdfs` (everyone in the organization, substitutes included) only shows *Add my PDF*; the server rules of #1724 enforce it.
 
 ## Open points
 

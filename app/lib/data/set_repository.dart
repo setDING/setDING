@@ -748,7 +748,10 @@ class SetRepository {
       );
 
   /// One row per song item and attachment: the item's set, its song (null
-  /// if missing) and an attachment file (null if none).
+  /// if missing) and an attachment file (null if none). Of the user's
+  /// personal PDFs (ADR-0083), only the one chosen as the live view of the
+  /// song counts; the others do not keep a set from being ready, and those
+  /// of other accounts on the device are not theirs.
   Selectable<QueryRow> _offlineQuery({String? setId}) => db.customSelect(
     'SELECT i.set_id AS set_id, i.id AS item, s.id AS song, '
     's.deleted AS song_deleted, '
@@ -756,10 +759,23 @@ class SetRepository {
     'JOIN setlists l ON l.id = i.set_id '
     'LEFT JOIN songs s ON s.id = i.song_id '
     'LEFT JOIN attachments a ON a.song_id = s.id AND a.deleted = 0 '
+    'AND (a.owner_id IS NULL OR (a.owner_id = ? AND EXISTS ('
+    'SELECT 1 FROM personal_overlays o WHERE o.song_id = s.id '
+    'AND o.owner_id = a.owner_id AND o.live_view = a.id))) '
     "WHERE i.type = 'song' AND "
     '${setId == null ? 'l.deleted = 0 AND l.band_id' : 'l.id'} = ?',
-    variables: [Variable.withString(setId ?? bandId)],
-    readsFrom: {db.setItems, db.setlists, db.songs, db.attachments},
+    variables: [
+      // No account: no personal PDFs (an ID no account has).
+      Variable.withString(userId ?? ''),
+      Variable.withString(setId ?? bandId),
+    ],
+    readsFrom: {
+      db.setItems,
+      db.setlists,
+      db.songs,
+      db.attachments,
+      db.personalOverlays,
+    },
   );
 
   /// Song items per set with a missing song or file; each file is checked

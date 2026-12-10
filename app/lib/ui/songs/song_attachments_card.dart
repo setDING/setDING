@@ -9,6 +9,7 @@ import '../../data/song_repository.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/scope_info.dart';
+import 'my_pdfs_section.dart';
 import 'refused_uploads.dart';
 import 'storage_usage.dart';
 import '../widgets/menu_action.dart';
@@ -31,7 +32,20 @@ class SongAttachmentsCard extends ConsumerWidget {
     required this.libraryId,
     this.canRename = true,
     this.canDelete = true,
+    this.songId,
+    this.personalUserId,
+    this.onAddPersonal,
   });
+
+  /// The song, for the deleted personal PDFs.
+  final String? songId;
+
+  /// The signed-in user when they may add personal PDFs (ADR-0083); null
+  /// hides "My PDFs".
+  final String? personalUserId;
+
+  /// Picks a PDF that only the user sees (ADR-0083).
+  final VoidCallback? onAddPersonal;
 
   final List<AttachmentEntry> attachments;
 
@@ -60,14 +74,30 @@ class SongAttachmentsCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final repo = ref.read(songRepositoryProvider);
+    // The band's attachments and the user's own PDFs (ADR-0083): both
+    // are choices of the live view.
+    final band = [
+      for (final a in attachments)
+        if (a.ownerId == null) a,
+    ];
+    final mine = [
+      for (final a in attachments)
+        if (a.ownerId != null && isPdfFile(a.fileName)) a,
+    ];
     final pdfs = [
       for (final a in attachments)
         if (isPdfFile(a.fileName)) a,
     ];
+    final bandPdfs = [
+      for (final a in band)
+        if (isPdfFile(a.fileName)) a,
+    ];
     final images = [
-      for (final a in attachments)
+      for (final a in band)
         if (!isPdfFile(a.fileName)) a,
     ];
+    final showMine =
+        personalUserId != null && songId != null && onAddPersonal != null;
     final selected = livePdfFor(
       attachments,
       overlay.liveView,
@@ -96,6 +126,19 @@ class SongAttachmentsCard extends ConsumerWidget {
     final limitHint = onAdd == null
         ? null
         : AttachmentLimitHint(libraryId: libraryId);
+    Widget pdfTile(AttachmentEntry a) => RadioListTile<String?>(
+      key: ValueKey('pdf-tile-${a.id}'),
+      value: a.id,
+      title: Text(a.name),
+      subtitle: _subtitle(
+        [
+          if (a.pages != null) l10n.pagesCount(a.pages!),
+          formatBytes(a.sizeBytes),
+        ].join(' · '),
+        a,
+      ),
+      secondary: _actions(context, repo, a),
+    );
     final tiles = [
       if (hasChordPro && pdfs.isNotEmpty)
         RadioListTile<String?>(
@@ -103,18 +146,24 @@ class SongAttachmentsCard extends ConsumerWidget {
           title: Text(l10n.liveViewChordPro),
           secondary: const Icon(Icons.text_snippet_outlined),
         ),
-      for (final a in pdfs)
-        RadioListTile<String?>(
-          value: a.id,
+      for (final a in bandPdfs) pdfTile(a),
+      for (final a in images)
+        ListTile(
+          leading: const Icon(Icons.image_outlined),
           title: Text(a.name),
-          subtitle: _subtitle(
-            [
-              if (a.pages != null) l10n.pagesCount(a.pages!),
-              formatBytes(a.sizeBytes),
-            ].join(' · '),
-            a,
-          ),
-          secondary: _actions(context, repo, a),
+          subtitle: Text(formatBytes(a.sizeBytes)),
+          trailing: _actions(context, repo, a),
+          onTap: () => onOpen(a),
+        ),
+      if (showMine)
+        MyPdfsSection(
+          songId: songId!,
+          libraryId: libraryId,
+          userId: personalUserId!,
+          count: mine.length,
+          tiles: [for (final a in mine) pdfTile(a)],
+          onAdd: onAddPersonal!,
+          inPanel: inPanel,
         ),
       // Live mode without the white margin of the PDFs (#1578).
       if (pdfs.isNotEmpty)
@@ -131,14 +180,6 @@ class SongAttachmentsCard extends ConsumerWidget {
           value: overlay.cropPdf ?? true,
           onChanged: onCropPdf,
         ),
-      for (final a in images)
-        ListTile(
-          leading: const Icon(Icons.image_outlined),
-          title: Text(a.name),
-          subtitle: Text(formatBytes(a.sizeBytes)),
-          trailing: _actions(context, repo, a),
-          onTap: () => onOpen(a),
-        ),
     ];
 
     final list = RadioGroup<String?>(
@@ -154,7 +195,7 @@ class SongAttachmentsCard extends ConsumerWidget {
                     padding: const EdgeInsetsDirectional.only(start: 12),
                     child: limitHint,
                   ),
-                if (attachments.isEmpty)
+                if (band.isEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Text(
@@ -266,7 +307,7 @@ class SongAttachmentsCard extends ConsumerWidget {
             icon: Icons.cloud_upload_outlined,
             label: l10n.retryUpload,
           ),
-        if (canRename)
+        if (canRename || a.ownerId != null)
           MenuAction(
             value: 'rename',
             icon: Icons.edit_outlined,
@@ -279,7 +320,7 @@ class SongAttachmentsCard extends ConsumerWidget {
         ),
         // A refused attachment is only here: whoever added it may remove
         // it (#1225).
-        if (canDelete || a.uploadRefused != null) ...[
+        if (canDelete || a.uploadRefused != null || a.ownerId != null) ...[
           const PopupMenuDivider(),
           MenuAction(
             value: 'delete',

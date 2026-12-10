@@ -7,6 +7,10 @@ import 'package:path/path.dart' as p;
 /// before the limit of ADR-0070 (#1227) may be up to 20 MB.
 const maxAttachmentBytes = 20 * 1024 * 1024;
 
+/// At most this many personal PDFs per person and song (ADR-0083); the
+/// server checks it too (`SETDING_MAX_PERSONAL_PDFS_PER_SONG`).
+const maxPersonalPdfsPerSong = 5;
+
 /// Maximum size of a PDF attachment, the server's limit (ADR-0070).
 const maxPdfBytes = 1024 * 1024;
 

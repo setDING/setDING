@@ -72,6 +72,23 @@ class TrashRepository {
     );
   }
 
+  /// The deleted personal PDFs of [userId] for [songId] (ADR-0083) that are
+  /// on the server, most recently deleted first: restored or purged by
+  /// their owner, at the song (their own storage counts them until then).
+  Stream<List<AttachmentEntry>> watchPersonal(String songId, String userId) =>
+      (db.select(db.attachments)
+            ..where(
+              (a) =>
+                  a.songId.equals(songId) &
+                  a.ownerId.equals(userId) &
+                  a.deleted.equals(true) &
+                  a.purged.equals(false) &
+                  a.revision.isBiggerThanValue(0) &
+                  a.deletedAt.isBiggerThanValue(_cutoff),
+            )
+            ..orderBy([(a) => OrderingTerm.desc(a.deletedAt)]))
+          .watch();
+
   /// Restores attachments deleted on their own; synced like an edit.
   Future<void> restoreAttachments(Iterable<String> ids) =>
       db.transaction(() async {

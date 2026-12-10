@@ -567,6 +567,11 @@ class BandService {
   Future<OrgStorage?> orgStorage(String organizationId) =>
       backend.fetchOrgStorage(organizationId);
 
+  /// The storage of the signed-in user's personal PDFs in [organizationId]
+  /// and the limit per person (ADR-0083); null when not a member.
+  Future<OrgStorage?> personalStorage(String organizationId) =>
+      backend.fetchPersonalStorage(organizationId);
+
   /// Closes an organization; it stays 30 days in the trash (its admins,
   /// ADR-0044). Its data leaves this device with the refresh.
   Future<void> closeOrganization(String organizationId) =>

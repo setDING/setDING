@@ -751,6 +751,69 @@ void main() {
     });
   }
 
+  // "My PDFs" below the band's attachments: a PDF only its owner sees,
+  // chosen for live mode, with the limits and the own storage (ADR-0083).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('my pdfs $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+        user: const AuthUser(id: 'leo', email: 'leo@example.test', name: 'Leo'),
+      );
+      app.db.outboxUser = 'leo';
+      final songs = TestApp.songsIn(app, 'o1', userId: 'leo');
+      final song = (await tester.runAsync(() async {
+        final id = await songs.createSong(source: demoSongSource);
+        await songs.addAttachment(
+          id,
+          name: lang == 'de' ? 'Bläser' : 'Horns',
+          bytes: Uint8List(262144),
+          pages: 3,
+        );
+        final mine = await songs.addAttachment(
+          id,
+          name: lang == 'de'
+              ? 'Meine Stimme mit Notizen'
+              : 'My part with notes',
+          bytes: Uint8List(419840),
+          pages: 2,
+          ownerId: 'leo',
+        );
+        await songs.updateOverlay(id, (o) => o.copyWith(liveView: Value(mine)));
+        return id;
+      }))!;
+      const mb = 1024 * 1024;
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(
+            home: SongScreen(songId: song),
+            extra: [
+              libraryProvider.overrideWith(
+                (ref, id) => LibraryView(
+                  id: id,
+                  name: 'Music School',
+                  orgRole: OrgRole.member,
+                  userId: 'leo',
+                ),
+              ),
+              personalStorageProvider.overrideWith(
+                (ref, id) async =>
+                    const OrgStorage(usedBytes: 1258291, limitBytes: 5 * mb),
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('open-attachments')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('my-pdfs')), findsOneWidget);
+      await shot(tester, '${lang}_55e_my_pdfs');
+      await app.dispose(tester);
+    });
+  }
+
   // The offer to copy the adjustments of another language version
   // (ADR-0053, #808).
   for (final (lang, dark) in [('de', false), ('en', true)]) {
