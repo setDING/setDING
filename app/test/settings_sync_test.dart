@@ -52,6 +52,8 @@ void main() {
         'liveClockFormat',
         'liveElapsed',
         'liveBattery',
+        // The font of the drummer view (#1757).
+        'drumFontScale',
         'serverUrl',
         'syncMode',
       ]) {

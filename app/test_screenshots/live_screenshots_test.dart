@@ -67,6 +67,50 @@ void main() {
     });
   }
 
+  // The control bar of the drummer view (#1757): no controls of the chord
+  // sheet, and the font menu, which scales the set and the song map.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('drummer font $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {
+          'language': lang,
+          'themeMode': dark ? 'dark' : 'light',
+          'instrument': 'drums',
+          'clickStart': 'manual',
+          'drumFontScale': 1.2,
+        },
+      );
+      final items = await tester.runAsync(() async {
+        final items = <LiveItem>[];
+        for (final source in [
+          lang == 'de' ? _drumsDe : _drums,
+          _drumsNext,
+          demoSongSource,
+        ]) {
+          final id = await app.songs.createSong(source: source);
+          items.add(LiveItem.song((await app.songs.getSong(id))!));
+        }
+        return items;
+      });
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: LiveScreen(items: items!)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      // The middle of the screen, in the beat band, opens the controls.
+      final screen = tester.getRect(find.byType(LiveScreen));
+      final band = tester.getRect(find.byKey(const Key('drum-band')));
+      await tester.tapAt(Offset(screen.center.dx, band.top + 8));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('live-font')));
+      await shot(tester, '${lang}_11g_live_drums_font');
+      await app.dispose(tester);
+    });
+  }
+
   // The subdivisions of the beat (#1743): small dots between the beats of
   // the large beat, the "and" of the 2 lit.
   for (final (lang, dark) in [('de', false), ('en', true)]) {

@@ -76,6 +76,8 @@ const settingSyncScopes = <String, SettingSyncScope>{
   'liveBattery': SettingSyncScope.device,
   // Set or song map on a phone in drummer mode (#952).
   'drumPanelView': SettingSyncScope.device,
+  // Font of the drummer view (#1757): depends on the screen.
+  'drumFontScale': SettingSyncScope.device,
   // Parts outside the sequence (ADR-0007): a reading habit of the person.
   'showOutsideSequence': SettingSyncScope.personal,
   // Written-out repeated choruses (#955): a reading habit of the person.
@@ -173,6 +175,7 @@ extension on AppSettings {
     'liveElapsed': liveElapsed,
     'liveBattery': liveBattery,
     'drumPanelView': drumPanelView.name,
+    'drumFontScale': drumFontScale,
     'songDisplay': songDisplay.toJsonString(),
     'editorTypingAids': editorTypingAids,
     'developerMode': developerMode,
@@ -328,6 +331,13 @@ AppSettings decodeSettings(Map<String, Object?> json) {
     liveElapsed: flag('liveElapsed', d.liveElapsed),
     liveBattery: flag('liveBattery', d.liveBattery),
     drumPanelView: pick(DrumPanelView.values, 'drumPanelView', d.drumPanelView),
+    drumFontScale: switch (json['drumFontScale']) {
+      final num v => v.toDouble().clamp(
+        AppSettings.minDrumFontScale,
+        AppSettings.maxDrumFontScale,
+      ),
+      _ => d.drumFontScale,
+    },
     editorTypingAids: flag('editorTypingAids', d.editorTypingAids),
     developerMode: flag('developerMode', d.developerMode),
     midiEnabled: flag('midiEnabled', d.midiEnabled),

@@ -1067,6 +1067,9 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                               landscape: compactLandscapeStage,
                               panelWidth: panelWidth,
                               drumView: drumView,
+                              fontScale: ref.watch(
+                                settingsProvider.select((s) => s.drumFontScale),
+                              ),
                               onView: (view) => ref
                                   .read(settingsProvider.notifier)
                                   .update(
@@ -1141,15 +1144,16 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                                 item: items[_index],
                                 index: _index,
                                 onOverview: () => _showOverview(context),
-                                // Key, font and Nashville change the song,
-                                // which phones and the set do not show
-                                // (ADR-0026, #974).
+                                // The controls of the chord sheet (key,
+                                // capo, chord view, verses, font) change
+                                // the song, which the drummer view does
+                                // not show: it shows the set and the song
+                                // map (ADR-0026, #421, #974, #1757).
                                 onAdjust:
-                                    items[_index].song == null ||
-                                        phone ||
-                                        (compact && !compactMap)
+                                    items[_index].song == null || showSongMap
                                     ? null
                                     : _adjust,
+                                drummerView: showSongMap,
                                 // The click also on small screens (#698).
                                 onAdjustClick: items[_index].song == null
                                     ? null
