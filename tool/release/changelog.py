@@ -33,12 +33,13 @@ INSTALL_URL = "https://setding.app/en/start/install/"
 APP_DOWNLOADS = (
     ("Android", "-android.apk"),
     ("Windows", "-windows-x64-setup.exe"),
-    ("macOS", "-macos.zip"),
+    ("macOS", "-macos.dmg"),
     ("Linux", "-linux-x64.AppImage"),
 )
 # What the line below the table names, for people who know what they look for.
 OTHER_DOWNLOADS = (
     ("Windows without setup", "setding-{v}-windows-x64.zip"),
+    ("macOS as zip", "setding-{v}-macos.zip"),
     ("Linux bundle", "setding-{v}-linux-x64.tar.gz"),
     ("server for amd64", "setding-server-{v}-linux-amd64.tar.gz"),
     ("server for arm64", "setding-server-{v}-linux-arm64.tar.gz"),
