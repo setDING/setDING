@@ -1,0 +1,85 @@
+---
+name: release
+description: Release a setDING version - pre-release (vX.Y.Z-beta.N / -rc.N) or final release, including maintenance-branch patch releases. Covers the mandatory pre-release-or-final question, version number, changelog, What's new, screenshots, release gate, signed tag, release build, server and website deploy and the App Store step. Use whenever the owner asks for a release, a version, a tag or a deploy of a released version.
+---
+
+# Release
+
+Binding sources: [`git-workflow.md`](../../../docs/development/git-workflow.md) §10
+and [`releases.md`](../../../docs/development/releases.md). Each step only after
+the previous one succeeded.
+
+## 0. Ask first (mandatory)
+
+Before choosing a number or touching anything, ask the owner with
+AskUserQuestion: **pre-release** (`vX.Y.Z-beta.N` / `-rc.N`, test server only,
+no Google Play, ADR-0069) **or final release**? Never infer it from the wording,
+the previous release or the state of `main`.
+
+If a fix must reach production while `main` holds unreleased work, also ask
+whether to release from a maintenance branch `release/X.Y.x` (releases.md,
+"Patch release from a maintenance branch").
+
+## 1. Version number
+
+`git describe --tags --abbrev=0`, then `git log --oneline vLAST..`. Highest bump
+wins: `feat` -> minor, `fix`/`perf` -> patch, breaking (`!`) -> major (minor
+before 1.0.0). If devices must update, the changelog starts with
+`### Update required` and the incompatible PR has raised `MIN_CLIENT_VERSION`
+(`server/pb_hooks/lib/compat.js`). Propose the number to the owner.
+
+## 2. Release PR `chore(release): vX.Y.Z`
+
+Use the `issue-to-merge` skill for branch, worktree, gate and merge. The PR:
+
+- [ ] `version: X.Y.Z` in `app/pubspec.yaml` (no build number).
+- [ ] `make changelog` -> rewrite for users (one entry per visible change,
+      related PRs merged, ADR/PR refs kept, no CI/tests/docs-process items),
+      as `## [X.Y.Z] - YYYY-MM-DD` below `## [Unreleased]`, plus the compare
+      link `[X.Y.Z]: https://github.com/setDING/setDING/compare/vPREV...vX.Y.Z`
+      at the end. Categories in order: Update required, Added, Changed,
+      Deprecated, Removed, Fixed, Security.
+- [ ] `app/assets/whats_new.json`: entry `"X.Y.Z"` (pre-release: its full
+      version, only what is new since the version before) with 3-5 plain
+      sentences, same count in `de` (de-CH, no "ß") and `en`.
+- [ ] `make screenshots` (all, no `ONLY`), commit what changed.
+- [ ] `make release-gate` on the final branch state (takes long; run in the
+      background). It replaces `make check` as the gate.
+
+## 3. Tag and build
+
+On the merged `main` (or the maintenance branch), in an up-to-date checkout:
+
+```bash
+git tag -s vX.Y.Z -m "setDING X.Y.Z" && git push origin vX.Y.Z
+gh run watch    # the Release workflow
+```
+
+If the build fails nothing is published: fix in a normal PR and release the
+**next patch version**. Never move or reuse a pushed tag.
+
+## 4. Server and website
+
+```bash
+make server-release VERSION=X.Y.Z    # pre-release goes to staging automatically
+make server-site VERSION=X.Y.Z       # final releases
+```
+
+Check `serverVersion` in `https://api.setding.app/api/setding/config`
+(`api.setding.dev` for a pre-release).
+
+## 5. App Store (final releases only)
+
+```bash
+gh workflow run appstore.yml -f version=X.Y.Z
+```
+
+Submitting for review, promoting in the Play Console and anything in the stores
+is the owner's step: never do it, only report that it is ready.
+
+## 6. Report
+
+Comment on the release PR: version, build number, server version, the build
+attached to the App Store version, and what the owner still has to do. For a
+maintenance-branch release, carry the changelog section and the What's new
+entry over to `main` in a PR.
