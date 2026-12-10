@@ -255,4 +255,4 @@ between devices – neither over the local network nor via the backend.
 - Which page turner model (for testing on real hardware)? Configurable key mapping needed for pedals sending other keys?
 - MIDI control: program changes sent to a keyboard are decided in ADR-0039; page turning by MIDI from a keyboard or
   pedalboard is still open.
-- Note space for freehand notes below the sequence of the header (ADR-0082, accepted, #1710): fit to page and the page split count in a personal gap; to be implemented.
+- Note space for freehand notes below the sequence of the header (ADR-0082, accepted, #1710): fit to page and the page split count in a personal gap; to be implemented in #1715.
