@@ -55,6 +55,7 @@ const settingSyncScopes = <String, SettingSyncScope>{
   'clickAccent': SettingSyncScope.personal,
   'clickSound': SettingSyncScope.personal,
   'clickSubdivision': SettingSyncScope.personal,
+  'beatSubdivision': SettingSyncScope.personal,
   'songMap': SettingSyncScope.personal,
   'clickVolume': SettingSyncScope.device,
   'audioLatencyMs': SettingSyncScope.device,
@@ -155,6 +156,7 @@ extension on AppSettings {
     'clickAccent': clickAccent,
     'clickSound': clickSound.name,
     'clickSubdivision': clickSubdivision.name,
+    'beatSubdivision': beatSubdivision.name,
     'audioLatencyMs': audioLatencyMs,
     'songMap': ?this.songMap,
     'showAnnotations': showAnnotations,
@@ -294,6 +296,11 @@ AppSettings decodeSettings(Map<String, Object?> json) {
       false => Subdivision.off,
       _ => pick(Subdivision.values, 'clickSubdivision', d.clickSubdivision),
     },
+    beatSubdivision: pick(
+      BeatSubdivision.values,
+      'beatSubdivision',
+      d.beatSubdivision,
+    ),
     audioLatencyMs: (number('audioLatencyMs')?.toInt() ?? d.audioLatencyMs)
         .clamp(0, AppSettings.maxAudioLatencyMs),
     songMap: maybe('songMap'),

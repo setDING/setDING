@@ -1597,6 +1597,16 @@ class AppLocalizationsPt extends AppLocalizations {
       'Cliques mais suaves entre os tempos. Cada música pode ter as suas nos seus ajustes pessoais.';
 
   @override
+  String get settingsBeatSubdivision => 'Mostrar subdivisões';
+
+  @override
+  String get settingsBeatSubdivisionHint =>
+      'Pequenos pontos entre os tempos do indicador de pulsação grande, também sem clique. «Como o clique» mostra as subdivisões do clique, também as próprias de uma música.';
+
+  @override
+  String get beatSubdivisionAsClick => 'Como o clique';
+
+  @override
   String get subdivisionOff => 'Desligadas';
 
   @override

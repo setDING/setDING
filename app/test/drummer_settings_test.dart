@@ -106,6 +106,40 @@ void main() {
     );
   });
 
+  test('subdivisions of the beat display: stored, resolved (#1743)', () {
+    const s = AppSettings(instrument: 'drums');
+    expect(s.beatSubdivision, BeatSubdivision.off);
+    final shown = s.copyWith(beatSubdivision: BeatSubdivision.asClick);
+    final loaded = AppSettings.fromJson(shown.toJson());
+    expect(loaded.beatSubdivision, BeatSubdivision.asClick);
+    expect(shown.toJson()['beatSubdivision'], 'asClick');
+    expect(AppSettings.scopes['beatSubdivision'], SettingSyncScope.personal);
+    expect(
+      AppSettings.fromJson({'beatSubdivision': 'quintuplets'}).beatSubdivision,
+      BeatSubdivision.off,
+    );
+    // As the click: the click's subdivision of the song; else a fixed one.
+    expect(
+      BeatSubdivision.asClick.resolve(Subdivision.triplets),
+      Subdivision.triplets,
+    );
+    expect(BeatSubdivision.off.resolve(Subdivision.eighths), Subdivision.off);
+    expect(
+      BeatSubdivision.sixteenths.resolve(Subdivision.off),
+      Subdivision.sixteenths,
+    );
+    // The song's subdivision is offered when it is shown, even without
+    // the click.
+    final quiet = shown.copyWith(click: false);
+    expect(quiet.usesClickSubdivision, isTrue);
+    expect(
+      quiet
+          .copyWith(beatSubdivision: BeatSubdivision.eighths)
+          .usesClickSubdivision,
+      isFalse,
+    );
+  });
+
   test('personal, except volume and audio delay (ADR-0027)', () {
     expect(AppSettings.scopes['click'], SettingSyncScope.personal);
     expect(AppSettings.scopes['clickStart'], SettingSyncScope.personal);

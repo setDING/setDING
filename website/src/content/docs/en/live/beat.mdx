@@ -11,6 +11,8 @@ import drums from '../../../../../../docs/screenshots/drums.png';
 import drumsPhone from '../../../../../../docs/screenshots/drums_phone.png';
 import click from '../../../../../../docs/screenshots/live_click.png';
 import spaceBeat from '../../../../../../docs/screenshots/settings_space_beat.png';
+import subdivisions from '../../../../../../docs/screenshots/drums_subdivisions.png';
+import subdivisionSetting from '../../../../../../docs/screenshots/settings_beat_subdivision.png';
 
 If a song has a tempo, setDING shows the beat in live mode, counts in and, if you
 like, plays a click – into the in-ear mix, for example. The tempo comes from the band
@@ -40,6 +42,8 @@ turning the pages of a song does not.
 
 - **Beat display** – dots next to the tempo and time signature light up on every
   beat, the 1 in another colour; the count-in shows large numbers.
+- **Show subdivisions** – small dots between the beats of the large beat display,
+  see [See the subdivisions](#see-the-subdivisions).
 - **Flash the edge of the screen** (drums only) – the edge flashes on every beat,
   visible from the corner of your eye.
 - **Click** – plays the click on the device's audio output. With **Sound**
@@ -58,6 +62,32 @@ turning the pages of a song does not.
 Bluetooth headphones play the click a little later than setDING shows it. Tap
 **Measure the audio delay**, put on the headphones you wear on stage and tap along
 with every beat of the click. **Apply** shifts the display by the measured value.
+
+## See the subdivisions
+
+The large beat display (the beat beside the set for drummers) can also show the
+eighths, sixteenths or triplets: between the large dots of the beats, small dots
+light up one after the other, exactly when the click plays them. In 4/4 with
+eighths there is one small dot after each beat, the "and"; with sixteenths three
+(e, and, a); with triplets two.
+
+<Image src={subdivisions} alt="The large beat display of a drummer at 118 BPM in 4/4: four large dots for the beats with a small dot after each, the one after the 2 lit" />
+
+Choose under **Settings** → **Musician** → **Beat and click** → **Show
+subdivisions**:
+
+- **Off** (default) – the beats only.
+- **As the click** – the subdivisions of the click, also a song's own (see below),
+  so you see what you hear.
+- **Eighths**, **Sixteenths** or **Triplets** – always these, also without the
+  click or with other subdivisions in the click: for example see the eighths and
+  hear only the beats.
+
+<Image src={subdivisionSetting} alt="The setting Show subdivisions set to As the click, below the beat display in the beat and click settings" />
+
+Where the beats already are the subdivision, there are no small dots, e.g. eighths
+in 7/8. The dots next to the tempo in the header of a song keep showing the beats
+only.
 
 ## Change the tempo on stage
 

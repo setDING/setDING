@@ -34,6 +34,12 @@ class BeatPosition {
 
   BeatAccent get accent => meter.accents[beat];
 
+  /// The subdivision step within the beat for [steps] per beat (the
+  /// meter's `stepsPerBeat`): 0 from the beat on, then 1 up to [steps] - 1,
+  /// each from where the click plays it (#1743).
+  int stepOf(int steps) =>
+      steps <= 1 ? 0 : (phase * steps).floor().clamp(0, steps - 1);
+
   @override
   String toString() => 'BeatPosition(bar $bar, beat $beat, $phase)';
 }

@@ -1590,6 +1590,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Quieter clicks between the beats. Each song can have its own in its personal adjustments.';
 
   @override
+  String get settingsBeatSubdivision => 'Show subdivisions';
+
+  @override
+  String get settingsBeatSubdivisionHint =>
+      'Small dots between the beats of the large beat display, also without the click. “As the click” shows the click\'s subdivisions, also a song\'s own.';
+
+  @override
+  String get beatSubdivisionAsClick => 'As the click';
+
+  @override
   String get subdivisionOff => 'Off';
 
   @override

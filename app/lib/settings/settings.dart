@@ -66,6 +66,7 @@ class AppSettings {
     this.clickAccent = true,
     this.clickSound = ClickSound.click,
     this.clickSubdivision = Subdivision.off,
+    this.beatSubdivision = BeatSubdivision.off,
     this.audioLatencyMs = 0,
     this.songMap,
     this.showAnnotations = true,
@@ -214,6 +215,10 @@ class AppSettings {
   /// Quieter clicks between the beats; a song's personal overlay can
   /// choose another (#698).
   final Subdivision clickSubdivision;
+
+  /// Subdivisions shown between the beats of the large beat display, with
+  /// or without the click (#1743).
+  final BeatSubdivision beatSubdivision;
 
   /// Delay of the audio output (e.g. Bluetooth headphones); the display is
   /// shifted by it so that it matches what is heard.
@@ -378,6 +383,11 @@ class AppSettings {
       clickStart ?? (isDrums ? ClickStart.automatic : ClickStart.manual);
   bool get showSongMap => isDrums && (songMap ?? true);
 
+  /// Whether the click's subdivision is used: heard in the click, or shown
+  /// as the click's in the beat display (#1743).
+  bool get usesClickSubdivision =>
+      playClick || (showBeat && beatSubdivision == BeatSubdivision.asClick);
+
   /// Whether live mode has a beat at all (display or click).
   bool get beatEnabled => showBeat || playClick || showEdgeFlash;
 
@@ -460,6 +470,7 @@ class AppSettings {
     bool? clickAccent,
     ClickSound? clickSound,
     Subdivision? clickSubdivision,
+    BeatSubdivision? beatSubdivision,
     int? audioLatencyMs,
     bool? songMap,
     bool? showAnnotations,
@@ -533,6 +544,7 @@ class AppSettings {
     clickAccent: clickAccent ?? this.clickAccent,
     clickSound: clickSound ?? this.clickSound,
     clickSubdivision: clickSubdivision ?? this.clickSubdivision,
+    beatSubdivision: beatSubdivision ?? this.beatSubdivision,
     audioLatencyMs: audioLatencyMs ?? this.audioLatencyMs,
     songMap: songMap ?? this.songMap,
     showAnnotations: showAnnotations ?? this.showAnnotations,

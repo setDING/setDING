@@ -513,6 +513,7 @@ class _SongScreenState extends ConsumerState<SongScreen> {
                     song: parsed,
                     beatEnabled: settings.beatEnabled,
                     playClick: settings.playClick,
+                    usesClickSubdivision: settings.usesClickSubdivision,
                     subdivisionSetting: settings.clickSubdivision,
                     accentSetting: settings.clickAccent,
                     noteSpaceSetting: settings.noteSpace,
