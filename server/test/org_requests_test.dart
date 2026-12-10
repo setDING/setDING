@@ -118,6 +118,22 @@ void main() {
   Future<Map<String, dynamic>> stored(String id) async =>
       (await pb.superuser.view('org_requests', id)).json;
 
+  /// The mails of a decision: checks the one that tells the operator
+  /// (issue #1706) and returns the one to the person who asked.
+  Mail decided(String outcome) {
+    final mails = smtp.take();
+    expect(mails, hasLength(2));
+    final note = mails.singleWhere((m) => m.to.single == _operator);
+    expect(note.subject, endsWith(outcome));
+    return mails.singleWhere((m) => m.to.single != _operator);
+  }
+
+  String daysAgo(int days) => DateTime.now()
+      .toUtc()
+      .subtract(Duration(days: days))
+      .toIso8601String()
+      .replaceFirst('T', ' ');
+
   group('asking', () {
     test('the config route says that requests are taken', () async {
       final r = await pb.guest.send('GET', '/api/setding/config');
@@ -155,6 +171,9 @@ void main() {
       expect(mail.text, contains('Requested by: Ann Test <'));
       expect(mail.text, contains('(has an account)'));
       expect(mail.text, contains('about 20 people.'));
+      // Issue #1706: the links are a key and short-lived.
+      expect(mail.text, contains('do not forward this mail'));
+      expect(mail.text, contains('expires after 7 days'));
       expect(link(mail, 'approve'), startsWith('/organization-request/'));
       expect(link(mail, 'decline'), startsWith('/organization-request/'));
       // Only the hash of the token is stored.
@@ -425,7 +444,7 @@ void main() {
       final record = await stored(r.id);
       expect(record['status'], 'approved');
       expect(record['decided_at'], isNotEmpty);
-      final mail = smtp.take().single;
+      final mail = decided('approved');
       expect(mail.to.single, endsWith('@setding.test'));
       expect(mail.subject, contains('«Music School»'));
       expect(mail.text, contains('Deine Anfrage wurde bestätigt.'));
@@ -463,7 +482,7 @@ void main() {
       expect(record['status'], 'declined');
       expect(record['reason'], 'This server is for our church only.\nSorry!');
       expect(await organizations(), isEmpty);
-      final mail = smtp.take().single;
+      final mail = decided('declined');
       expect(mail.text, contains('was declined.'));
       expect(mail.text, contains('Reason given by the operator:'));
       expect(mail.text, contains('This server is for our church only.'));
@@ -481,7 +500,7 @@ void main() {
         (await decide(link(r.mail, 'decline'), 'decline')).statusCode,
         200,
       );
-      final mail = smtp.take().single;
+      final mail = decided('declined');
       expect(mail.text, contains('was declined.'));
       expect(mail.text, isNot(contains('Reason')));
     });
@@ -500,7 +519,7 @@ void main() {
       // No organization yet: it comes with the invitation.
       expect(await organizations(), isEmpty);
 
-      final mail = smtp.take().single;
+      final mail = decided('approved');
       expect(mail.to, ['cleo@example.org']);
       final invite = mail.links.single;
       expect(invite, startsWith('${pb.baseUrl.origin}/invite/'));
@@ -561,7 +580,7 @@ void main() {
         200,
       );
       expect((await requests()).single['status'], 'approved');
-      expect(smtp.take().single.to, ['cleo@example.org']);
+      expect(decided('approved').to, ['cleo@example.org']);
     });
 
     test('an unknown token or decision does nothing', () async {
@@ -585,7 +604,7 @@ void main() {
         'status': 'approved',
       })).expectStatus(200);
       expect((await organizations()).single['name'], 'Approved School');
-      expect(smtp.take().single.text, contains('Your request was approved.'));
+      expect(decided('approved').text, contains('Your request was approved.'));
 
       final decline = await requested(name: 'Declined School');
       smtp.take();
@@ -594,7 +613,7 @@ void main() {
         'reason': 'No room.',
       })).expectStatus(200);
       expect((await stored(decline.id))['reason'], 'No room.');
-      expect(smtp.take().single.text, contains('No room.'));
+      expect(decided('declined').text, contains('No room.'));
       expect(await organizations(), hasLength(1));
 
       // A decided request is not decided again or reopened.
@@ -611,27 +630,118 @@ void main() {
     });
   });
 
-  group('old requests', () {
-    String daysAgo(int days) => DateTime.now()
-        .toUtc()
-        .subtract(Duration(days: days))
-        .toIso8601String()
-        .replaceFirst('T', ' ');
+  // Issue #1706: whoever has the links decides, so the operator hears of
+  // every decision and the links are short-lived.
+  group('the links as a key', () {
+    test('the operator hears of every decision', () async {
+      final approve = await requested(name: 'Approved School');
+      expect(
+        (await decide(link(approve.mail, 'approve'), 'approve')).statusCode,
+        200,
+      );
+      var note = smtp.take().singleWhere((m) => m.to.single == _operator);
+      expect(note.subject, contains('Approved School'));
+      expect(note.text, contains('was approved.'));
+      expect(note.text, contains('Requested by: '));
+      expect(note.text, contains('If you did not decide this yourself'));
+      // It carries no decision link of its own.
+      expect(note.text, isNot(contains('/organization-request/')));
 
+      final decline = await requested(name: 'Declined School');
+      expect(
+        (await decide(
+          link(decline.mail, 'decline'),
+          'decline',
+          reason: 'No room.',
+        )).statusCode,
+        200,
+      );
+      note = smtp.take().singleWhere((m) => m.to.single == _operator);
+      expect(note.text, contains('was declined.'));
+      expect(note.text, contains('No room.'));
+
+      final admin = await requested(name: 'Admin School');
+      (await pb.superuser.patch('org_requests', admin.id, {
+        'status': 'approved',
+      })).expectStatus(200);
+      note = smtp.take().singleWhere((m) => m.to.single == _operator);
+      expect(note.subject, contains('Admin School'));
+    });
+
+    test('the decision stands when the operator cannot be told', () async {
+      final r = await requested();
+      smtp.refuse = true;
+      expect(
+        (await decide(link(r.mail, 'decline'), 'decline')).statusCode,
+        200,
+      );
+      expect((await stored(r.id))['status'], 'declined');
+    });
+
+    test('the links decide for 7 days only, before the sweep too', () async {
+      final young = await requested(name: 'Young');
+      final old = await requested(name: 'Old');
+      (await pb.superuser.patch('org_requests', young.id, {
+        'requested_at': daysAgo(6),
+      })).expectStatus(200);
+      (await pb.superuser.patch('org_requests', old.id, {
+        'requested_at': daysAgo(8),
+      })).expectStatus(200);
+
+      for (final decision in ['approve', 'decline']) {
+        expect(
+          (await pb.guest.send('GET', link(old.mail, decision))).status,
+          410,
+        );
+        expect(
+          (await decide(link(old.mail, decision), decision)).statusCode,
+          410,
+        );
+      }
+      expect(
+        (await pb.superuser.patch('org_requests', old.id, {
+          'status': 'approved',
+        })).status,
+        400,
+      );
+      expect((await stored(old.id))['status'], 'pending');
+      expect(await organizations(), isEmpty);
+      expect(smtp.take(), isEmpty);
+      // The account has no open request any more and may ask again.
+      expect(
+        (await old.user.send('GET', '$_route/mine')).json,
+        containsPair('request', null),
+      );
+      (await ask(old.user, {'name': 'Again'})).expectStatus(200);
+      smtp.take();
+
+      (await pb.guest.send(
+        'GET',
+        link(young.mail, 'approve'),
+      )).expectStatus(200);
+      expect(
+        (await decide(link(young.mail, 'approve'), 'approve')).statusCode,
+        200,
+      );
+      expect((await organizations()).single['name'], 'Young');
+    });
+  });
+
+  group('old requests', () {
     Future<Map<String, dynamic>> sweep() async {
       final r = await pb.superuser.send('POST', '$_route/sweep');
       r.expectStatus(200);
       return r.json;
     }
 
-    test('expire after 30 days and are deleted 30 days later', () async {
+    test('expire after 7 days and are deleted 30 days later', () async {
       final old = await requested(name: 'Old');
       final young = await requested(name: 'Young');
       (await pb.superuser.patch('org_requests', old.id, {
-        'requested_at': daysAgo(31),
+        'requested_at': daysAgo(8),
       })).expectStatus(200);
       (await pb.superuser.patch('org_requests', young.id, {
-        'requested_at': daysAgo(29),
+        'requested_at': daysAgo(6),
       })).expectStatus(200);
 
       expect(await sweep(), {'expired': 1, 'deleted': 0});

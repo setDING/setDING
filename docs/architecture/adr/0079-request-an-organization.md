@@ -74,6 +74,10 @@ Used when the server can send mail (SMTP enabled) and the operator sets
   a single-use token stored as a hash; they open a small confirmation page, and
   only its button changes anything, so mail scanners that follow links decide
   nothing. The operator can also set the status in the PocketBase admin UI.
+  Whoever has the links decides without signing in, so the mail asks not to
+  forward it, and after every decision (links or admin UI) the operator gets a
+  mail naming the request and the outcome, so a decision by somebody else is
+  noticed at once (#1706).
 - **Approval:**
   - For a request of an **account**, the server creates the organization with
     the requested name and the account as its **admin**, with the code path of a
@@ -95,7 +99,7 @@ Used when the server can send mail (SMTP enabled) and the operator sets
 - **Flood protection:** one pending request per account or mail address; a rate
   limit per IP on the route like the invitation routes; at most 20 pending
   requests on the server, further ones are refused with a clear message; a
-  pending request expires after 30 days. Decided and expired requests are
+  pending request expires after 7 days (#1706). Decided and expired requests are
   deleted after 30 days, so the mail address of a person without an account is
   not kept longer.
 - The mails are written in the requester's language (the app sends its locale)
@@ -219,6 +223,17 @@ Used when the server can send mail (SMTP enabled) and the operator sets
   *Withdraw* deletes it after a confirmation. The request is read from the
   server when the settings open and is not stored on the device. Website
   page updated with a screenshot of the open request.
+- 2026-12-10: Decision links hardened (#1706). The links are a key: whoever
+  has them decides without signing in. Owner decision: keep them, since a
+  login on the page adds little where the operator's mailbox can reset the
+  superuser password anyway, and deciding only in the admin UI is too
+  technical for self-hosters. Instead: the operator's mail says not to
+  forward it; every decision (links or admin UI) mails the operator the
+  request and the outcome, with a hint to check the organizations if it was
+  not their own (a failed mail is logged, the decision stands); a pending
+  request and its links are open for **7 days** instead of 30, checked when
+  the page opens and when it decides, not only by the daily sweep. Decided
+  and expired requests are still deleted 30 days after the decision.
 
 ## Open points
 
