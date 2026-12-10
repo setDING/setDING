@@ -145,7 +145,7 @@ get the gap.
   below the sequence; none / small / large (0, 2, 4 line heights); the space
   comes first in the fit; leftover space goes into it; per person and song
   with a default in the settings; ChordPro only.
-- 2026-12-10: Accepted by the owner (#1710); implementation issues follow.
+- 2026-12-10: Accepted by the owner (#1710). Implementation: overlay field and default #1714, live layout #1715, controls #1716, website page #1717.
 
 ## Open points
 
