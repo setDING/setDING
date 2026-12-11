@@ -1486,9 +1486,14 @@ class FakeSyncBackend implements SyncBackend {
   /// refusal (#1260).
   BackendException? overlayPushError;
 
+  /// Called before personal adjustments are pulled, e.g. to switch the
+  /// account while a sync runs (#1779).
+  Future<void> Function()? beforePullOverlays;
+
   @override
   Future<List<RemoteOverlay>> pullOverlays(int since) async {
     _requireUser();
+    await beforePullOverlays?.call();
     return overlays.values
         .where((o) => o.userId == user!.id && o.revision > since)
         .toList()

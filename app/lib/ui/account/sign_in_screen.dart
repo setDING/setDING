@@ -135,20 +135,20 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       _error = null;
       _unverified = null;
     });
-    final backend = ref.read(syncBackendProvider);
+    final auth = ref.read(authProvider.notifier);
     if (ref.read(sessionStoreProvider) case final BrowserSessionStore store) {
       store.keepSignedIn = _keepSignedIn;
     }
     try {
       if (_signUp) {
-        await backend.signUp(
+        await auth.signUp(
           email: _email.text,
           password: _password.text,
           name: _names.value,
           invite: widget.invite,
         );
       } else {
-        await backend.signIn(email: _email.text, password: _password.text);
+        await auth.signIn(email: _email.text, password: _password.text);
       }
       if (mounted && !widget.gate) Navigator.of(context).pop(true);
     } on BackendException catch (e) {
