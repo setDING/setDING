@@ -34,6 +34,7 @@ final syncEngineProvider = Provider<SyncEngine>(
     storage: ref.watch(attachmentStorageProvider),
     preloadAttachments: !ref.watch(webClientProvider),
     settings: ref.watch(userSettingsStoreProvider),
+    gate: ref.watch(syncGateProvider),
   ),
 );
 
@@ -249,12 +250,12 @@ class SyncController extends Notifier<SyncStatus> {
     final active = _userId;
     if (sendFirst && await hasPendingChanges(db, userId)) {
       // Only the signed-in account can push.
-      if (active != userId) await backend.switchAccount(userId);
+      if (active != userId) await auth.switchAccount(userId);
       final report = await engine.sync(refreshBands: false);
       final sent = report.error == null && !await hasPendingChanges(db, userId);
       if (!sent) {
         if (active != null && active != userId) {
-          await backend.switchAccount(active);
+          await auth.switchAccount(active);
         }
         return AccountRemoval.notSent(report.error);
       }
@@ -268,7 +269,7 @@ class SyncController extends Notifier<SyncStatus> {
     if (active != null &&
         active != userId &&
         backend.currentUser?.id != active) {
-      await backend.switchAccount(active);
+      await auth.switchAccount(active);
     }
     await forgetSubstituteBands(db, userId);
     await forgetOtherBandSets(db, userId);

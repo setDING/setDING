@@ -26,6 +26,7 @@ import 'engine/song_sync.dart';
 import 'engine/substitute_sync.dart';
 import 'engine/sync_store.dart';
 import 'sync_backend.dart';
+import 'sync_gate.dart';
 import '../settings/user_settings_store.dart';
 import '../util/log.dart';
 
@@ -107,7 +108,9 @@ class SyncEngine {
     AttachmentStorage? storage,
     this.preloadAttachments = true,
     this.settings,
-  }) : storage = storage ?? copies?.storage {
+    SyncGate? gate,
+  }) : storage = storage ?? copies?.storage,
+       gate = gate ?? SyncGate() {
     final store = _store = SyncStore(db);
     _changes = ChangeRecorder(db);
     final undone = _undone = RefusedChanges(store);
@@ -199,7 +202,8 @@ class SyncEngine {
   Future<SyncReport> sync({bool refreshBands = true}) {
     final running = _running;
     if (running == null) {
-      return _running = _sync(refreshBands: refreshBands)
+      return _running = gate
+          .run(() => _sync(refreshBands: refreshBands))
           .whenComplete(() => _running = null);
     }
     _againRefreshBands |= refreshBands;
@@ -212,6 +216,13 @@ class SyncEngine {
       return sync(refreshBands: bands);
     });
   }
+
+  /// One sync run or one change of the signed-in account at a time.
+  final SyncGate gate;
+
+  /// Runs [action] after the running sync, and no sync starts before it
+  /// ended (#1779); see [SyncGate].
+  Future<T> whileNotSyncing<T>(Future<T> Function() action) => gate.run(action);
 
   Future<SyncReport> _sync({required bool refreshBands}) async {
     final user = backend.currentUser;

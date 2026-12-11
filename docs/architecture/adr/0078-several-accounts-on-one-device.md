@@ -246,6 +246,15 @@ already today; a quick switch makes them common instead of rare.
   account* with the invitation, and only the further account that signs in
   there joins. An invitation link opened while signed in elsewhere (deep
   link, settings) still joins the account signed in.
+- 2026-12-11: Fix of decision 8 (#1779): switching accounts quickly mixed up
+  their personal settings. A sync run belongs to the account it started
+  with, but the session is shared, so a switch during a run made the rest
+  of the run pull the new account's settings into the old one's and send
+  the old one's changes with the new session. The signed-in account now
+  changes (switch, sign-in, sign-out, removal, deletion) only while no sync
+  runs, and no sync starts during the change (`SyncGate`); pulls of
+  personal records (settings, adjustments, annotations) also drop records
+  of another user.
 
 ## Open points
 

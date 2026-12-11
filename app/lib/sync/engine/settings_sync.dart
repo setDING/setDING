@@ -47,6 +47,9 @@ class SettingsSync {
     await settings.ensure(userId);
     final since = settings.get(userId)!.revision;
     final remote = await backend.pullUserSettings(since);
+    // The account changed while the request ran: the settings of another
+    // person, never stored as these (#1779).
+    if (remote != null && remote.userId != userId) return (0, false);
     if (remote != null) {
       var adopted = false;
       await settings.update(userId, (s) {
@@ -93,6 +96,9 @@ class SettingsSync {
     }
     // Not decided yet whether the server's settings win (see [pull]).
     if (current.adopting) return PushResult.skipped;
+    // Another account signed in meanwhile: sent with that session, the
+    // server would refuse it and the change would be lost (#1779).
+    if (backend.currentUser?.id != userId) return PushResult.skipped;
     final create = current.revision == 0;
     final sent = create
         ? Map<String, Object?>.of(current.data)

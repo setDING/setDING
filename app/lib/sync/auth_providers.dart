@@ -11,6 +11,7 @@ import '../settings/settings.dart';
 import 'pocketbase_backend.dart';
 import 'session_store.dart';
 import 'sync_controller.dart' show SyncController, autoSyncProvider;
+import 'sync_gate.dart';
 import 'sync_backend.dart';
 import '../util/log.dart';
 
@@ -36,6 +37,13 @@ final syncBackendProvider = Provider<SyncBackend>((ref) {
   );
   ref.onDispose(backend.dispose);
   return backend;
+});
+
+/// One sync run or one change of the signed-in account at a time (#1779),
+/// per backend: shared by the sync engine and [AuthNotifier].
+final syncGateProvider = Provider<SyncGate>((ref) {
+  ref.watch(syncBackendProvider);
+  return SyncGate();
 });
 
 /// Registration settings of the configured server (ADR-0024);
@@ -147,20 +155,45 @@ class AuthNotifier extends Notifier<AuthUser?> {
     }
   }
 
+  /// Runs [change], which changes the signed-in account, after the running
+  /// sync and before the next one: a sync run belongs to one account, but
+  /// the session is shared (#1779). Every change of the account goes
+  /// through here.
+  Future<T> changeAccount<T>(Future<T> Function(SyncBackend backend) change) {
+    final backend = ref.read(syncBackendProvider);
+    return ref.read(syncGateProvider).run(() => change(backend));
+  }
+
+  /// Signs in with a password; a further account on this device keeps the
+  /// one signed in so far remembered (ADR-0078).
+  Future<AuthUser> signIn({required String email, required String password}) =>
+      changeAccount((b) => b.signIn(email: email, password: password));
+
+  /// Creates an account and signs it in (ADR-0024).
+  Future<AuthUser> signUp({
+    required String email,
+    required String password,
+    required PersonName name,
+    String? invite,
+  }) => changeAccount(
+    (b) =>
+        b.signUp(email: email, password: password, name: name, invite: invite),
+  );
+
   /// Removes the signed-in account from this device; the next remembered
   /// account becomes the signed-in one (ADR-0078).
-  Future<void> signOut() => ref.read(syncBackendProvider).signOut();
+  Future<void> signOut() => changeAccount((b) => b.signOut());
 
   /// Signs out and forgets every remembered account (ADR-0078): before the
   /// server changes.
-  Future<void> signOutAll() => ref.read(syncBackendProvider).signOutAll();
+  Future<void> signOutAll() => changeAccount((b) => b.signOutAll());
 
   /// Makes the remembered account [userId] the signed-in one (ADR-0078),
   /// without a password and also offline. The UI switches through
   /// [SyncController.switchAccount], which pushes the pending changes of
   /// the account signed in so far first.
   Future<void> switchAccount(String userId) =>
-      ref.read(syncBackendProvider).switchAccount(userId);
+      changeAccount((b) => b.switchAccount(userId));
 
   /// Removes the remembered account [userId] from this device (ADR-0078).
   Future<void> forgetAccount(String userId) =>
@@ -171,7 +204,7 @@ class AuthNotifier extends Notifier<AuthUser?> {
   /// refuses (wrong password, only admin of an organization, offline).
   Future<void> deleteAccount(String password) async {
     final userId = state?.id;
-    await ref.read(syncBackendProvider).deleteAccount(password);
+    await changeAccount((b) => b.deleteAccount(password));
     if (userId == null) return;
     try {
       await removeAccountData(

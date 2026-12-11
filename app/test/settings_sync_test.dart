@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:chordpro/chordpro.dart'
     show ChordNotation, ChordView, NumeralSpelling;
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -16,6 +18,7 @@ import 'fake_backend.dart';
 import 'test_app.dart';
 
 const _ann = AuthUser(id: 'ann', email: 'ann@example.test', name: 'Ann');
+const _bob = AuthUser(id: 'bob', email: 'bob@example.test', name: 'Bob');
 
 /// Personal settings synced with the account (ADR-0027).
 void main() {
@@ -383,6 +386,70 @@ void main() {
       await engine.sync();
       expect(settings.data('ann')['x_future'], 3);
       expect(server.userSettings['ann']!.data['x_future'], 3);
+    });
+
+    // Regression test for #1779: the account switched while a sync ran,
+    // and the rest of the run took Bob's settings for Ann's and sent Ann's
+    // change with Bob's session, which dropped it as refused.
+    test('an account switch during a sync does not mix the settings', () async {
+      server
+        ..putUserSettings('ann', {'instrument': 'bass'})
+        ..putUserSettings('bob', {'instrument': 'drums'})
+        ..remembered.add(_bob);
+      await engine.sync();
+      await settings.change('ann', {'notation': 'german'});
+      server
+        ..putOverlay(
+          const RemoteOverlay(id: 'o-bob', userId: 'bob', songId: 's1'),
+        )
+        ..putAnnotations(
+          const RemoteAnnotations(id: 'a-bob', userId: 'bob', songId: 's1'),
+        );
+      server.beforePullOverlays = () async {
+        server.beforePullOverlays = null;
+        await server.switchAccount('bob');
+      };
+
+      await engine.sync();
+      expect(settings.data('ann'), {
+        'instrument': 'bass',
+        'notation': 'german',
+      });
+      // Sent when Ann syncs again.
+      expect(settings.get('ann')!.dirty, {'notation'});
+      expect(server.userSettings['bob']!.data, {'instrument': 'drums'});
+      expect(server.userSettings['ann']!.data, {'instrument': 'bass'});
+      // Bob's adjustments and annotations move none of Ann's cursors.
+      expect(
+        await db.select(db.syncCursors).get(),
+        isNot(contains(predicate<SyncCursor>((c) => c.scope == 'ann'))),
+      );
+    });
+
+    // Regression test for #1779.
+    test('an account switch waits for the running sync, and no sync starts '
+        'during it', () async {
+      final gate = Completer<void>();
+      server.beforePullOverlays = () => gate.future;
+      final events = <String>[];
+      final first = engine.sync().then((_) => events.add('sync'));
+      await pumpEventQueue();
+      Future<void>? second;
+      final switched = engine.whileNotSyncing(() async {
+        events.add('switch');
+        second = engine.sync().then((_) => events.add('next sync'));
+        await pumpEventQueue();
+        events.add('switched');
+      });
+      await pumpEventQueue();
+      expect(events, isEmpty);
+
+      server.beforePullOverlays = null;
+      gate.complete();
+      await first;
+      await switched;
+      await second;
+      expect(events, ['sync', 'switch', 'switched', 'next sync']);
     });
 
     test('another person\'s change waits until they sync', () async {

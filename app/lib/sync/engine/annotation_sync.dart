@@ -38,7 +38,9 @@ class AnnotationSync {
   Future<int> pull(String userId) async {
     final since = await store.cursor(userId, SyncCollection.annotations);
     final remote = await backend.pullAnnotations(since);
-    if (remote.isEmpty) return 0;
+    // Another person's annotations: the account changed while the request
+    // ran (#1779); this account's are pulled at its next sync.
+    if (remote.isEmpty || remote.any((a) => a.userId != userId)) return 0;
     await db.transaction(() async {
       final songs = await store.existingSongs([
         for (final r in remote) r.songId,
