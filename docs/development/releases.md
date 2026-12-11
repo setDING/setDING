@@ -185,6 +185,24 @@ back) neither signs out nor switches servers; to test the pre-release server,
 choose `api.setding.dev` in the settings. Its update check and minimum version
 (ADR-0029, ADR-0036) come from that server.
 
+### Secrets of the release
+
+The signing keys and the store accounts (the Android release key, the Google
+Play upload key and service account, the App Store Connect API key, the
+Developer ID certificate) are secrets of the GitHub environment **`release`**,
+not of the repository (#1765). GitHub hands them only to a job that names the
+environment (`environment: release`), and the environment allows only runs on
+`main`, on a maintenance branch `release/*` and on a tag `v*` (Settings →
+Environments → release → Deployment branches and tags). A branch that changes
+the workflow therefore cannot read them.
+
+- A new secret goes into the environment: `gh secret set <name> --env release`.
+- A job that reads a secret names the environment;
+  `tool/test_release_environment.py` fails otherwise.
+- **A signed test build runs from `main`** (or a maintenance branch): on any
+  other branch the jobs that sign (`android`, `macos`, `ios`) are refused by
+  the environment and fail, while `linux`, `windows` and `server` build.
+
 ### Build numbers and test builds
 
 The build number (Android `versionCode`, shown in the settings as `0.8.0 (42)`) is the
@@ -195,6 +213,8 @@ It is never written to `pubspec.yaml`. Failed runs leave gaps; that does no harm
 A **test build** during development is a manual run (GitHub → Actions → Release → Run
 workflow, or `gh workflow run Release --ref <branch>`). It builds the same files as
 workflow artifacts named `setding-X.Y.Z-buildN-…`, without publishing a release.
+Only a run from `main` or a maintenance branch is signed
+([Secrets of the release](#secrets-of-the-release)).
 Local builds (`make apk`, `make release`) have no meaningful build number.
 
 **Build caches:** GitHub scopes Actions caches by ref, so a tag build can only
@@ -315,7 +335,8 @@ The server refuses apps older than `MIN_CLIENT_VERSION` in
 ## Android release key (once, owner)
 
 Android only installs updates signed with the same key, so all releases use one
-release key stored in the repository secrets. The owner creates it once:
+release key stored in the secrets of the environment `release`
+([Secrets of the release](#secrets-of-the-release)). The owner creates it once:
 
 ```bash
 make android-keystore
@@ -324,7 +345,7 @@ make android-keystore
 This writes `~/.local/share/setding/android-release.jks` and a `key.properties`
 next to it (override the path with `ANDROID_KEYSTORE=…`), and sets the secrets
 `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and
-`ANDROID_KEY_PASSWORD` with `gh`. **Back up both files** (e.g. in a password
+`ANDROID_KEY_PASSWORD` of the environment with `gh`. **Back up both files** (e.g. in a password
 manager): if the key is lost, installed apps can no longer be updated. Never commit
 them; `key.properties` and `*.jks` are ignored by git.
 
@@ -417,7 +438,7 @@ asset.
       other keys):
 
       ```bash
-      gh secret set PLAY_SERVICE_ACCOUNT_JSON < ~/Downloads/setding-play-xxxxxxxx.json
+      gh secret set PLAY_SERVICE_ACCOUNT_JSON --env release < ~/Downloads/setding-play-xxxxxxxx.json
       ```
 
 6. While the app is still a **draft** in the Play Console (before its first
@@ -551,7 +572,7 @@ possible: the API key is refused for Developer ID certificates (test run of
    `openssl pkcs12 -export -legacy -inkey developer-id.key -in developer-id.pem -out developer-id.p12`
    (`-legacy`: the keychain of macOS does not read the newer encryption of
    OpenSSL 3).
-4. Store the repository secrets, then keep the `.p12` and its password in the
+4. Store the secrets in the environment `release` (`gh secret set <name> --env release`), then keep the `.p12` and its password in the
    password manager and delete the other files:
 
    | Secret | Content |
@@ -661,7 +682,7 @@ one is fixed with the next patch version.
 
 #1350: Apple Developer Program (team `LCZ5XZ7487`), the App ID `app.setding`
 (no capabilities), the app in App Store Connect, a team API key (role
-*Admin*, see ADR-0073) and the repository secrets:
+*Admin*, see ADR-0073) and the secrets of the environment `release`:
 
 | Secret | Content |
 |---|---|
@@ -670,8 +691,9 @@ one is fixed with the next patch version.
 | `APP_STORE_CONNECT_ISSUER_ID` | Issuer ID |
 | `APPLE_TEAM_ID` | Team ID |
 
-Like the Google Play secrets they are repository secrets: forks do not get
-them, and only maintainers start the workflow. Revoking the key in App Store
+Like the Google Play secrets they are secrets of the environment `release`
+([Secrets of the release](#secrets-of-the-release)): forks do not get them,
+and only maintainers start the workflow. Revoking the key in App Store
 Connect stops the uploads, not the installed builds.
 
 **The app's Info.plist** declares `ITSAppUsesNonExemptEncryption = NO` (only

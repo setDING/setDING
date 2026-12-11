@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Creates an Android signing key of setDING and stores it as GitHub repository
-# secrets for the release workflow:
+# Creates an Android signing key of setDING and stores it as secrets of the
+# GitHub environment `release` for the release workflow (#1765):
 #
 #   release  the release key (make android-keystore, ADR-0021): signs the APK
 #            of the GitHub Release and, through Play App Signing, the APKs
@@ -70,17 +70,17 @@ keyAlias=$alias
 keyPassword=$password
 EOF
 
-base64 -w 0 "$keystore" | gh secret set "${prefix}_KEYSTORE_BASE64"
-printf '%s' "$password" | gh secret set "${prefix}_KEYSTORE_PASSWORD"
-printf '%s' "$alias" | gh secret set "${prefix}_KEY_ALIAS"
-printf '%s' "$password" | gh secret set "${prefix}_KEY_PASSWORD"
+base64 -w 0 "$keystore" | gh secret set "${prefix}_KEYSTORE_BASE64" --env release
+printf '%s' "$password" | gh secret set "${prefix}_KEYSTORE_PASSWORD" --env release
+printf '%s' "$alias" | gh secret set "${prefix}_KEY_ALIAS" --env release
+printf '%s' "$password" | gh secret set "${prefix}_KEY_PASSWORD" --env release
 
 echo
 echo "Key ($kind):     $keystore"
 echo "Properties:      $properties"
 keytool -list -v -keystore "$keystore" -storepass "$password" -alias "$alias" | grep -E 'SHA256:'
 echo
-echo "GitHub secrets ${prefix}_KEYSTORE_BASE64, ${prefix}_KEYSTORE_PASSWORD,"
+echo "Secrets of the environment release: ${prefix}_KEYSTORE_BASE64, ${prefix}_KEYSTORE_PASSWORD,"
 echo "${prefix}_KEY_ALIAS and ${prefix}_KEY_PASSWORD are set."
 if [ "$kind" = upload ]; then
   certificate="$(dirname "$keystore")/upload-certificate.pem"

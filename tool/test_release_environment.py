@@ -1,0 +1,67 @@
+"""The signing keys and store accounts of the release are secrets of the
+environment `release` (#1765).
+
+GitHub hands the secrets of an environment only to a job that names it, and
+only on the branches and tags the environment allows (main, release/*, v*).
+A job that reads a secret without naming the environment gets an empty
+value: on a tag the build then fails or, worse, falls back (the macOS app
+signed ad hoc). This test fails for such a job, and for a script that
+stores a key as a repository secret, where every branch could read it.
+"""
+
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+WORKFLOWS = sorted((ROOT / ".github/workflows").glob("*.yml"))
+
+
+def jobs(text):
+    """The lines of every job of a workflow, by job name."""
+    lines = text.splitlines()
+    lines = lines[lines.index("jobs:") + 1:]
+    found, name = {}, None
+    for line in lines:
+        if m := re.match(r"  ([a-z-]+):$", line):
+            name = m.group(1)
+            found[name] = []
+        elif name:
+            found[name].append(line)
+    return found
+
+
+class ReleaseEnvironmentTest(unittest.TestCase):
+    def test_a_job_that_reads_a_secret_names_the_environment(self):
+        reading = []
+        for workflow in WORKFLOWS:
+            for name, lines in jobs(workflow.read_text()).items():
+                if not any("secrets." in line for line in lines):
+                    continue
+                reading.append(f"{workflow.name}:{name}")
+                with self.subTest(workflow=workflow.name, job=name):
+                    self.assertIn("    environment: release", lines)
+        # The parsing finds the jobs: the ones known to hold keys are there.
+        for job in ("release.yml:android", "release.yml:macos", "release.yml:ios",
+                    "release.yml:play", "release.yml:testflight", "appstore.yml:appstore"):
+            self.assertIn(job, reading)
+
+    def test_no_secret_outside_a_job(self):
+        # A workflow-level `env:` with a secret would reach every job.
+        for workflow in WORKFLOWS:
+            text = workflow.read_text()
+            head = text[:text.index("\njobs:")]
+            with self.subTest(workflow=workflow.name):
+                self.assertNotIn("secrets.", head)
+
+    def test_the_keystore_script_stores_the_keys_in_the_environment(self):
+        script = (ROOT / "tool/release/android-keystore.sh").read_text()
+        sets = [line for line in script.splitlines() if "gh secret set" in line]
+        self.assertEqual(len(sets), 4)
+        for line in sets:
+            with self.subTest(line=line):
+                self.assertTrue(line.endswith(" --env release"))
+
+
+if __name__ == "__main__":
+    unittest.main()

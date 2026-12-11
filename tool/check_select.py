@@ -75,6 +75,9 @@ RULES = [
     # Release tags on main or a maintenance branch (#1532).
     ('tool/release/tag-on-release-branch.sh', ['ops', 'changelog', 'tools']),
     ('tool/test_tag_on_release_branch.py', ['tools']),
+    # The keys go to the environment release (#1765).
+    ('tool/release/android-keystore.sh', ['ops', 'tools']),
+    ('tool/test_release_environment.py', ['tools']),
     ('tool/release/', ['changelog']),
     ('CHANGELOG.md', ['changelog']),
     # Coverage summary and ratchet (ratchet.json is read by test_ratchet, #1247).

@@ -37,6 +37,9 @@ concurrency:
 jobs:
   appstore:
     runs-on: ubuntu-latest
+    # The signing keys and store accounts are secrets of this environment,
+    # which GitHub hands only to runs on main, release/* and tags v* (#1765).
+    environment: release
     timeout-minutes: 10
     env:
       VERSION: ${{ inputs.version }}
