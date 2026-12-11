@@ -38,6 +38,11 @@ chooses the mode:
 | `make check-full`, `make release-gate`, the nightly check, and `make check` when it runs every job | grace (10 days) | fails only if released more than 10 days ago |
 | Any other `make check` | warn | warns, so a new upstream release does not block unrelated changes (#684) |
 
+The website's packages are judged as `website/package-lock.json` names them:
+`npm outdated` compares what is installed, so the check first installs from the
+lock file (`npm ci`) when `website/node_modules` is missing or differs from it,
+for example after a pull or a rebase (`tool/npm_lock.py`, #1773).
+
 `make deps` alone is strict (`DEPS_GRACE_DAYS=10 make deps` shows the grace
 view). Upgrade in its own PR. It queries the registries; without network it
 warns and skips.
