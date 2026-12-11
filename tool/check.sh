@@ -61,6 +61,8 @@ job_tools() {
   python3 -m unittest -q test_deps_age
   # It skips an area whose registry answers with no JSON (#1347).
   python3 -m unittest -q test_check_deps
+  # It installs the website's packages again when the lock file changed (#1773).
+  python3 -m unittest -q test_npm_lock
   python3 -m unittest -q test_upgrade_guard
   # renovate.json ignores exactly the pinned packages (ADR-0071).
   python3 -m unittest -q test_renovate_config

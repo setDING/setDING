@@ -85,8 +85,9 @@ PY
 done
 if [ -f "$ROOT/website/package.json" ]; then
   cd "$ROOT/website"
-  # npm outdated compares the installed packages; a fresh checkout has none yet.
-  [ -d node_modules ] || npm ci --no-audit --no-fund --loglevel=error >/dev/null 2>&1 || true
+  # npm outdated compares the installed packages: a fresh checkout has none
+  # yet, and after a pull or a rebase they are older than the lock file (#1773).
+  python3 "$ROOT/tool/npm_lock.py" . || npm ci --no-audit --no-fund --loglevel=error >/dev/null 2>&1 || true
   # npm outdated exits 1 when it finds something; empty output means up to date.
   json="$(npm outdated --json 2>/dev/null || true)"
   if [ -z "$json" ] && ! npm ping >/dev/null 2>&1; then
