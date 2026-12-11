@@ -8,6 +8,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.29.0] - 2026-12-11
+
+Everything since 0.28.0. Each person can attach PDFs to a song that only they see, live mode can keep a space for handwritten notes free below the sequence, the set can be reordered in live mode, drummers see the subdivisions of the beat and get a layout that reads from the kit, the editor warns about unknown chords and a key that does not fit, and the macOS app comes as a disk image.
+
+### Added
+
+- **My PDFs:** everyone in an organization, substitutes included, can attach their own PDFs to a song under **My PDFs** below the band's attachments (at most 1 MB each, 5 per song and 5 MB per person by default). Only their owner sees them, in live mode too, where they are choices of the live view like the band's PDFs; organization admins, librarians and band leaders do not see them. They sync between the owner's devices, can be renamed, saved and deleted with Undo, and stay at the song for 30 days after deleting. The organization screen shows your own storage next to the organization's ([ADR-0083](docs/architecture/adr/0083-personal-pdf-attachments.md), [#1730](https://github.com/setDING/setDING/pull/1730), [#1737](https://github.com/setDING/setDING/pull/1737))
+- **My PDFs in backups and archives:** the full backup holds your own PDFs and offers **My PDFs** when restoring; the organization backup never holds them. The export of a set or song archive offers **My PDFs** together with the attachments, off by default; imported, they become ordinary attachments ([#1740](https://github.com/setDING/setDING/pull/1740))
+- **Server operators:** personal PDFs live in the new collection `personal_attachments`, readable and writable only by their owner, and count toward the organization's storage. `SETDING_PERSONAL_STORAGE_LIMIT_MB` (default 5) limits each person, `SETDING_MAX_PERSONAL_PDFS_PER_SONG` (default 5) each song. The daily purge removes deleted ones after 30 days, those of a purged song with the song, and those of a person 30 days after they left the organization ([#1728](https://github.com/setDING/setDING/pull/1728), [#1733](https://github.com/setDING/setDING/pull/1733))
+- **Space for notes in live mode:** live mode can keep a space free between the sequence and the song for handwritten notes, *None*, *Small* or *Large*: for a song in the **Font** menu of the control bar or in its personal adjustments, and as the personal default under *Settings → Screen & live mode*. *Fit to page* takes the space into account ([ADR-0082](docs/architecture/adr/0082-live-note-space.md), [#1727](https://github.com/setDING/setDING/pull/1727), [#1734](https://github.com/setDING/setDING/pull/1734), [#1736](https://github.com/setDING/setDING/pull/1736))
+- **Reorder the set in live mode:** the set overview of live mode moves items by a drag handle. Band leaders and set planners change the set itself; everyone else gets a temporary order on their device only, marked as *Temporary order*, with *Back to the set's order*. The item on stage stays on stage ([#1738](https://github.com/setDING/setDING/pull/1738))
+- **See the subdivisions of the beat:** the new personal setting **Show subdivisions** below *Beat display* (off, as the click, eighths, sixteenths, triplets) shows the subdivisions in the large beat, also without the click. **Subdivision style** chooses how: small dots between the beats, rings around the beat dots, pie circles that fill in steps or smoothly, or a ball that bounces from beat to beat on tablets ([#1747](https://github.com/setDING/setDING/pull/1747), [#1750](https://github.com/setDING/setDING/pull/1750), [#1752](https://github.com/setDING/setDING/pull/1752), [#1754](https://github.com/setDING/setDING/pull/1754))
+- **Unknown chords:** the editor underlines a chord it does not understand, such as the typo `[AB]`, the save warning names it and the song gets the warning badge. Chords from `{define}` and `{chord}`, `[N.C.]`, annotations and optional chords stay valid ([#1749](https://github.com/setDING/setDING/pull/1749))
+- **Key that does not fit:** the editor warns when `{key}` does not fit the chords of the song and names the keys that do. With a `{capo}` it explains that `{key}` names the key of the shapes, not the sounding key ([#1753](https://github.com/setDING/setDING/pull/1753))
+- **Tempo in the set overview:** the set shows each song's tempo, the band arrangement's or else the song's `{tempo}`: in its own column left of the key on tablets and desktops, after the artist on phones ([#1756](https://github.com/setDING/setDING/pull/1756))
+- **macOS disk image:** the release has `setding-X.Y.Z-macos.dmg` to install from, with the app and a link to *Applications*, signed and notarised like the app. The zip stays for the update from inside the app ([ADR-0080](docs/architecture/adr/0080-macos-developer-id-notarisation.md), [#1711](https://github.com/setDING/setDING/pull/1711))
+
+### Changed
+
+- **Drummer view on tablets:** in landscape the beat is a band across the full width at the top, with the set and the song map below it at half the width each. The set is set in larger type to be read from the kit, and the beat dots are as large as the room allows ([#1726](https://github.com/setDING/setDING/pull/1726), [#1731](https://github.com/setDING/setDING/pull/1731))
+- **Drummer control bar:** it no longer offers key, capo, chord view, verse chords, diagrams and annotations, which the drummer view never shows. The font is one setting of the device for the set list and the song map of every song ([#1758](https://github.com/setDING/setDING/pull/1758))
+- **Server operators:** a request for an organization and its approve and decline links are open for 7 days instead of 30, and a stale request no longer blocks a new one. Every decision mails the operator the request and its outcome, and the mail with the links says not to forward it ([ADR-0079](docs/architecture/adr/0079-request-an-organization.md), [#1708](https://github.com/setDING/setDING/pull/1708))
+
+### Fixed
+
+- **App that no longer started after an update:** an update interrupted during its first start could leave the local database half upgraded, and the app then failed on every start (`duplicate column name`, seen on macOS). An upgrade now either completes or leaves the database untouched, and a database already left half upgraded is repaired at the next start ([ADR-0084](docs/architecture/adr/0084-atomic-repeatable-database-upgrades.md), [#1739](https://github.com/setDING/setDING/pull/1739))
+
+### Security
+
+- **Release builds:** the release workflow builds a tag only if it is on `main` or a maintenance branch, checks PocketBase against pinned checksums and the base image against a pinned digest, and hands the signing keys only to runs on `main`, a maintenance branch or a release tag. Release tags can no longer be moved or deleted ([#1762](https://github.com/setDING/setDING/pull/1762), [#1766](https://github.com/setDING/setDING/pull/1766))
+
 ## [0.28.0] - 2026-12-09
 
 Everything since 0.27.1, including what the pre-releases 0.28.0-beta.1 and 0.28.0-beta.2 tried. Band leaders and set planners see the sets of the organization's other bands, live mode is easier to leave on purpose and harder to leave by accident, the set list prints in one column, each song can have its own accent on the 1, the macOS app starts without *Open Anyway*, and adding a further account with an invitation link works.
@@ -959,6 +990,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.29.0]: https://github.com/setDING/setDING/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/setDING/setDING/compare/v0.27.1...v0.28.0
 [0.28.0-beta.2]: https://github.com/setDING/setDING/compare/v0.28.0-beta.1...v0.28.0-beta.2
 [0.28.0-beta.1]: https://github.com/setDING/setDING/compare/v0.27.1...v0.28.0-beta.1
