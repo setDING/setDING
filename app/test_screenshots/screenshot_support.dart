@@ -17,6 +17,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:setding/update/whats_new.dart' show whatsNewAsset;
 
+import '../test/test_app.dart';
+
 const _write = bool.fromEnvironment('WRITE_SCREENSHOTS');
 
 /// The Material fonts of the Flutter SDK running the test: the test runs in
@@ -142,9 +144,13 @@ void screenshotTest(String description, WidgetTesterCallback body) {
 /// Loads the real fonts once per test file, and the "What's new" notes:
 /// without loading them first, whether the "What's new" button was in a
 /// screenshot depended on how fast the asset loaded, so the images changed
-/// from run to run.
+/// from run to run. The sync clock stands at 09:30 of today for the same
+/// reason: "Last synced" shows the time of the sync (#1775).
 void setUpScreenshots() => setUpAll(() async {
   TestWidgetsFlutterBinding.ensureInitialized();
+  final now = DateTime.now();
+  final fixed = DateTime(now.year, now.month, now.day, 9, 30);
+  TestApp.defaultSyncClock = () => fixed;
   await _loadFonts();
   await rootBundle.loadString(whatsNewAsset);
 });
