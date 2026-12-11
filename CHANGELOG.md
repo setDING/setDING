@@ -30,6 +30,7 @@ Everything since 0.28.0. Each person can attach PDFs to a song that only they se
 - **Drummer view on tablets:** in landscape the beat is a band across the full width at the top, with the set and the song map below it at half the width each. The set is set in larger type to be read from the kit, and the beat dots are as large as the room allows ([#1726](https://github.com/setDING/setDING/pull/1726), [#1731](https://github.com/setDING/setDING/pull/1731))
 - **Drummer control bar:** it no longer offers key, capo, chord view, verse chords, diagrams and annotations, which the drummer view never shows. The font is one setting of the device for the set list and the song map of every song ([#1758](https://github.com/setDING/setDING/pull/1758))
 - **Server operators:** a request for an organization and its approve and decline links are open for 7 days instead of 30, and a stale request no longer blocks a new one. Every decision mails the operator the request and its outcome, and the mail with the links says not to forward it ([ADR-0079](docs/architecture/adr/0079-request-an-organization.md), [#1708](https://github.com/setDING/setDING/pull/1708))
+- External libraries are raised to their newest versions (database library `drift` 2.36.0, PDF library `pdfrx` 3.7.0, `http` 1.7.0, `file_picker` 13.6.1, QR scanner `flutter_zxing` 4.2.0) ([#1772](https://github.com/setDING/setDING/pull/1772))
 
 ### Fixed
 
