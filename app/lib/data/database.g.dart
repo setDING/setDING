@@ -13339,15 +13339,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final SongsFts songsFts = SongsFts(this);
   late final $SongsTable songs = $SongsTable(this);
   late final Trigger songsFtsInsert = Trigger(
-    'CREATE TRIGGER songs_fts_insert AFTER INSERT ON songs BEGIN INSERT INTO songs_fts ("rowid", title, artist, search_text, version_label) VALUES (new."rowid", new.title, new.artist, new.search_text, new.version_label);END',
+    'CREATE TRIGGER songs_fts_insert AFTER INSERT ON songs BEGIN INSERT INTO songs_fts ("rowid", title, artist, search_text, version_label) VALUES (new."rowid", new.title, new.artist, new.search_text, new.version_label); END',
     'songs_fts_insert',
   );
   late final Trigger songsFtsDelete = Trigger(
-    'CREATE TRIGGER songs_fts_delete AFTER DELETE ON songs BEGIN INSERT INTO songs_fts (songs_fts, "rowid", title, artist, search_text, version_label) VALUES (\'delete\', old."rowid", old.title, old.artist, old.search_text, old.version_label);END',
+    'CREATE TRIGGER songs_fts_delete AFTER DELETE ON songs BEGIN INSERT INTO songs_fts (songs_fts, "rowid", title, artist, search_text, version_label) VALUES (\'delete\', old."rowid", old.title, old.artist, old.search_text, old.version_label); END',
     'songs_fts_delete',
   );
   late final Trigger songsFtsUpdate = Trigger(
-    'CREATE TRIGGER songs_fts_update AFTER UPDATE ON songs BEGIN INSERT INTO songs_fts (songs_fts, "rowid", title, artist, search_text, version_label) VALUES (\'delete\', old."rowid", old.title, old.artist, old.search_text, old.version_label);INSERT INTO songs_fts ("rowid", title, artist, search_text, version_label) VALUES (new."rowid", new.title, new.artist, new.search_text, new.version_label);END',
+    'CREATE TRIGGER songs_fts_update AFTER UPDATE ON songs BEGIN INSERT INTO songs_fts (songs_fts, "rowid", title, artist, search_text, version_label) VALUES (\'delete\', old."rowid", old.title, old.artist, old.search_text, old.version_label); INSERT INTO songs_fts ("rowid", title, artist, search_text, version_label) VALUES (new."rowid", new.title, new.artist, new.search_text, new.version_label); END',
     'songs_fts_update',
   );
   late final $OrganizationsTable organizations = $OrganizationsTable(this);
