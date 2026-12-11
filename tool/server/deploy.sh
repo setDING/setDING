@@ -28,6 +28,8 @@ if [ "${1:-}" = --release ]; then
   release="${release#v}"
 fi
 
+# A reset connection is tried again before anything changes (#1774).
+SSH="$SSH" "$ROOT/tool/server/ssh-wait.sh" "$SERVER"
 # shellcheck disable=SC2086 # SSH may carry options
 arch="$($SSH "$SERVER" dpkg --print-architecture)"
 case "$arch" in amd64 | arm64) ;; *) fail "unsupported architecture on $SERVER: $arch" ;; esac
@@ -67,5 +69,7 @@ cp "$ROOT/tool/server/install.sh" "$ROOT/tool/server/backup-now.sh" "$setup/"
 remote='d=$(mktemp -d /tmp/setding-setup.XXXXXX) && tar -C "$d" -xzf - &&
   if [ "$(id -u)" -eq 0 ]; then bash "$d/install.sh" "$d"; else sudo -n bash "$d/install.sh" "$d"; fi;
   s=$?; rm -rf "$d"; exit $s'
+# The download above can outlast a kept connection: open it again.
+SSH="$SSH" "$ROOT/tool/server/ssh-wait.sh" "$SERVER"
 # shellcheck disable=SC2086 # SSH may carry options
 tar -czf - -C "$setup" . | $SSH "$SERVER" "$remote"

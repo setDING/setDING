@@ -39,6 +39,8 @@ fi
 remote='d=$(mktemp -d /tmp/setding-site.XXXXXX) && tar -C "$d" -xzf - &&
   if [ "$(id -u)" -eq 0 ]; then bash "$d/tool/site/install-site.sh" "$d"; else sudo -n bash "$d/tool/site/install-site.sh" "$d"; fi;
   s=$?; rm -rf "$d"; exit $s'
+# A reset connection is tried again before anything changes (#1774).
+SSH="$SSH" "$ROOT/tool/server/ssh-wait.sh" "$SERVER_SITE"
 # The web server configuration and installer of this checkout (not the tag's),
 # so an older tag gets today's setup.
 tar -czf - --transform 's,^website/dist,site,' \
