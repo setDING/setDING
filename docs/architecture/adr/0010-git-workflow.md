@@ -84,10 +84,10 @@ described in detail in [`docs/development/git-workflow.md`](../../development/gi
 
 - 2026-11-28: `tool/ci/Dockerfile`, the former CI image, is removed; its Flutter setup is part of the Linux release image (`tool/release/linux.Dockerfile`, ADR-0019, #1300). CI keeps using `subosito/flutter-action`.
 - 2026-12-05: Patch releases from a maintenance branch (#1530, #1532; owner decision): when `main` is ahead of the last final release, a fix can be released as `vX.Y.(Z+1)` from `release/X.Y.x` (the tag of the last release plus the cherry-picked fix) instead of from `main`. First used for 0.25.1 (account deletion, #1525).
+- 2026-12-11: **Rulesets protect `main`, the maintenance branches and the release tags** (#1767, owner): the owner enabled the repository rulesets *Protect Main-Branch* (`main` and `release/*`: no deletion, no force push, pull request required without approval, squash only) and *Protect release tags* (`v*`: no update, no deletion), both without a bypass list. This resolves the open point "branch protection on `main`"; the required check `test` follows when CI runs on every PR again. Details: git-workflow.md, section 12.
 
 ## Open points
 
-- Re-enable CI on every PR and push to `main` as a required check (`test`) when heading towards version 1, together with branch protection.
+- Re-enable CI on every PR and push to `main` as a required check (`test`) when heading towards version 1, in the ruleset of `main`.
 
 - Build jobs: iOS (needs a macOS runner). Linux, Android and Windows release builds exist (ADR-0021).
-- Branch protection on `main` (PR required, required check `test`) is to be enabled by the owner in the repository settings.

@@ -221,8 +221,8 @@ to be decided.
 > down too much, so the workflow has only a `workflow_dispatch` trigger and is not a
 > required check; the local test gate (section 6) is binding. Run it by hand when
 > useful (`gh workflow run CI`, or GitHub → Actions → CI → Run workflow). **When heading towards version 1**,
-> re-enable the `pull_request` and `push` triggers in `ci.yml`, make `test` a
-> required check again and enable branch protection (ADR-0010, open points).
+> re-enable the `pull_request` and `push` triggers in `ci.yml` and make `test` a
+> required check of the ruleset for `main` (section 12; ADR-0010, open points).
 >
 > **Nightly full check:** [`.github/workflows/nightly.yml`](../../.github/workflows/nightly.yml)
 > runs every job (`make check-full`) and `make coverage` on `main` every night
@@ -259,8 +259,8 @@ its base image for the new version) follow it automatically.
 
 `gh pr checks <number>` shows the checks of a PR; `gh run list` lists the runs.
 
-Branch protection on `main`: PR required, required checks green, squash merge only,
-no force push, no deletion.
+Rulesets protect `main`, the maintenance branches and the release tags: PR
+required, squash merge only, no force push, no deletion (section 12).
 
 **Red CI on a PR:** the author agent fixes it. **Red CI on `main`:** highest priority
 for any agent – fix forward or revert the causing commit via a new PR
@@ -287,7 +287,7 @@ Agents do **not** do the following on their own; they set `needs-human` and expl
 | Publishing a release to an app store | Outward-facing, hard to reverse |
 | Changing secrets, signing keys, store accounts, server access | Security |
 | Force push or history rewrite on `main`, deleting tags or releases | Irreversible |
-| Changing this workflow, CI required checks or branch protection | Rules about rules |
+| Changing this workflow, CI required checks or the rulesets (branch and tag protection) | Rules about rules |
 | Tests cannot be made to pass, or a test seems wrong and would have to be weakened | The test gate must not be bypassed |
 | A requirement is unclear or two ADRs contradict each other | Needs a product decision |
 
@@ -405,8 +405,22 @@ has not logged in yet):
 - **Merge settings:** only *squash* is enabled (commit title = PR title), and
   branches are deleted after the merge. Merges use `--author-email "$(git config --global user.email)"`
   (section 4, the owner's global git identity), so the squash commit carries the owner's e-mail; GitHub signs it.
-- **Branch protection on `main`** (repository settings → Branches): no direct push,
-  PR required, required status checks from section 7 once CI is required again.
+- **Rulesets** (repository settings → Rules → Rulesets; `gh api
+  repos/{owner}/{repo}/rulesets`), set by the owner, without a bypass list, so
+  they hold for the owner's account and with it for every agent:
+  - *Protect Main-Branch* for `main` and the maintenance branches `release/*`:
+    no deletion, no force push, and changes only through a pull request (no
+    approval required, squash only). A maintenance branch can still be created
+    by a push ([releases.md](releases.md#patch-release-from-a-maintenance-branch));
+    after that it takes PRs only and stays, because a tag is built and deployed
+    only while it is on `main` or on such a branch.
+  - *Protect release tags* for the tags `v*`: a pushed tag cannot be moved or
+    deleted; new tags can be created.
+
+  A required status check (`test`, section 7) is added to the first ruleset
+  once CI runs on every PR again. If a ruleset blocks a step that is right
+  (a wrong tag that must go), the owner disables it for that step and enables
+  it again; agents never change a ruleset (section 9).
 
 ## Quick reference
 

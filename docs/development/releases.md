@@ -59,7 +59,9 @@ same time never read a half-written worker. The builds also never write the comm
    The workflow builds a tag only if it is on `origin/main` or on a maintenance
    branch `origin/release/*` (`tool/release/tag-on-release-branch.sh`, #1761);
    a tag on any other commit fails in the `version` job, before anything is
-   built or signed.
+   built or signed. A pushed tag `v*` cannot be moved or deleted (ruleset
+   *Protect release tags*, [git workflow](git-workflow.md), section 12): a
+   wrong tag is followed by the next version, not corrected.
 
 3. The workflow [`release.yml`](../../.github/workflows/release.yml) builds and
    publishes the GitHub Release `vX.Y.Z` with:
@@ -140,6 +142,10 @@ owner can ask for a patch release of the last final version instead
    git worktree add -b chore/<issue>-release-X.Y.Z+1 .worktrees/<dir> origin/release/X.Y.x
    git cherry-pick -x <squash commit of the fix on main>
    ```
+
+   The push creates the branch; from then on the ruleset of `main` holds for
+   it too (PR required, no force push, no deletion; [git workflow](git-workflow.md),
+   section 12).
 
 3. Release PR with base `release/X.Y.x`: version, changelog section and "What's
    new" entry as for any release. **The dependency check of the gate is strict**
