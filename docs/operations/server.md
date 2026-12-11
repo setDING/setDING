@@ -50,6 +50,13 @@ commands with `sudo -n` then. `TARGET=prod|staging` picks the server; the old na
 All but `server-install` and `server-site` work on production unless
 `TARGET=staging` is given.
 
+The deploys (`server-install`, `server-release`, `server-site`) open the SSH
+connection first and try up to five times, five seconds apart, when ssh itself
+fails ("Connection reset by … port 22", exit code 255), before anything is
+changed on the server (`tool/server/ssh-wait.sh`, #1774;
+`SSH_CONNECT_TRIES`, `SSH_CONNECT_PAUSE`). A command that fails on the server
+is not tried again.
+
 ## 1. Prepare a host (owner)
 
 - **Debian 13**, 1 vCPU, 1–2 GB RAM, enough disk for the PDFs (production VPS: 20 GB).

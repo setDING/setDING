@@ -71,6 +71,10 @@ only on the server, so a mistake in them would otherwise show up there first.
   `SERVER_SITE`), that `server-install` needs `FORCE=1` for production, that remote
   commands run as root or with `sudo -n`, and that the old `SERVER`/`SITE_SERVER`
   are refused; the deploy scripts and `ssh` are stubs.
+- **SSH connection of a deploy** (`tool/test_ssh_wait.py`, job `tools`, #1774):
+  with a stub `ssh` that fails like a reset connection, `ssh-wait.sh` tries
+  again, gives up after its attempts and does not repeat a failure on the
+  server; `deploy.sh` gets past a reset first connection.
 - **Server install** (`tool/test_server_install.py`, job `tools`, #1643): reads
   `tool/server/install.sh`, which cannot run without root: every `apt-get` call
   goes through the helper that waits for the dpkg lock, and all package work

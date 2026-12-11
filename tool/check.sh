@@ -70,6 +70,8 @@ job_tools() {
   python3 -m unittest -q test_server_targets
   # install.sh waits for the dpkg lock and installs packages first (#1643).
   python3 -m unittest -q test_server_install
+  # A deploy tries a reset SSH connection again (#1774).
+  python3 -m unittest -q test_ssh_wait
   # The systemd check of check-ops.sh ignores other units' problems (#1254).
   python3 -m unittest -q test_systemd_verify_filter
   # The runner of make release-gate: strands, failures, order (#1312).
