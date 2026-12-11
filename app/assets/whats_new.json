@@ -1,4 +1,20 @@
 {
+  "0.29.0": {
+    "de": [
+      "Meine PDFs: An jeden Song lassen sich eigene PDFs hängen, die nur du siehst, auch im Live-Modus. Sie stehen unter «Meine PDFs» bei den Anhängen des Songs und gleichen sich zwischen deinen Geräten ab.",
+      "Der Live-Modus hält auf Wunsch unter dem Ablauf Platz für handschriftliche Notizen frei, klein oder gross: im Menü «Schrift», in den persönlichen Anpassungen eines Songs oder als Vorgabe in den Einstellungen.",
+      "Im Live-Modus lässt sich die Reihenfolge des Sets in der Set-Übersicht verschieben. Wer die Band leitet oder Sets plant, ändert das Set; alle anderen erhalten eine vorübergehende Reihenfolge nur auf ihrem Gerät.",
+      "Schlagzeug: Die Unterteilungen des Schlags sind sichtbar, als Punkte, Ringe, Kreissegmente oder springender Ball. Auf Tablets steht der Schlag als Band über die ganze Breite, und das Set ist grösser geschrieben.",
+      "Der Editor warnt vor unbekannten Akkorden wie [AB] und wenn die Tonart nicht zu den Akkorden passt. Die Set-Übersicht zeigt das Tempo jedes Songs."
+    ],
+    "en": [
+      "My PDFs: you can attach your own PDFs to any song, which only you see, in live mode too. They are under “My PDFs” in the attachments of the song and sync between your devices.",
+      "Live mode can keep a space free below the sequence for handwritten notes, small or large: in the “Font” menu, in the personal adjustments of a song or as the default in the settings.",
+      "In live mode the order of the set can be changed in the set overview. Band leaders and set planners change the set; everyone else gets a temporary order on their device only.",
+      "Drums: the subdivisions of the beat are visible, as dots, rings, pie circles or a bouncing ball. On tablets the beat is a band across the full width, and the set is in larger type.",
+      "The editor warns about unknown chords such as [AB] and when the key does not fit the chords. The set overview shows the tempo of each song."
+    ]
+  },
   "0.28.0": {
     "de": [
       "Wer eine Band leitet oder ihre Sets plant, sieht die Sets der anderen Bands ihrer Organisation, ohne sie ändern zu können: über die Schaltfläche neben «Repertoire» bei den Sets. Ein Set lässt sich als neues Set der eigenen Band kopieren, und die Songliste zeigt, wenn eine andere Band einen Song innert vier Wochen spielt.",
