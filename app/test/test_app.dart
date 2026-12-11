@@ -145,6 +145,21 @@ class TestApp {
   /// The keyboards of the platform (ADR-0057), in memory.
   final inputDevices = FakeInputDevices();
 
+  /// The time of the sync clock for every test app, unless a test sets
+  /// [syncClock]: the screenshot tests fix the time of day with it, so the
+  /// time of the last sync is the same in every run (#1775).
+  static DateTime Function()? defaultSyncClock;
+
+  /// The time of the sync clock of this app; null is [defaultSyncClock] or
+  /// the real time. A test moves it to let time pass after a sync, then
+  /// calls [syncClockMoved].
+  DateTime Function()? syncClock;
+
+  /// Evaluates the stale sync warning again after [syncClock] changed.
+  void syncClockMoved(WidgetTester tester) =>
+      ProviderScope.containerOf(tester.element(find.byType(SetdingApp)))
+          .invalidate(syncStalenessProvider);
+
   /// Provider overrides of the test app (also for a [ProviderContainer]).
   List<Override> get overrides => [
     sharedPreferencesProvider.overrideWithValue(prefs),
@@ -157,6 +172,9 @@ class TestApp {
     syncBackendProvider.overrideWithValue(backend),
     incomingLinksProvider.overrideWithValue(links.stream),
     autoSyncProvider.overrideWithValue(false),
+    syncClockProvider.overrideWithValue(
+      () => (syncClock ?? defaultSyncClock ?? DateTime.now)(),
+    ),
     clickOutputProvider.overrideWithValue(clickOutput),
     midiOutputProvider.overrideWithValue(midiOutput),
     inputDevicesProvider.overrideWithValue(inputDevices),

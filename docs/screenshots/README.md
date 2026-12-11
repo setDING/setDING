@@ -27,6 +27,11 @@ icon in the app bar) are brought up to date by the **release PR**: it runs
 `make screenshots` without `ONLY`, which renders all of them, and commits whatever
 changed since the last release ([releases.md](../development/releases.md)).
 
+The sync clock of the screenshot tests stands at 09:30 of the day they run
+(`setUpScreenshots`, `TestApp.defaultSyncClock`), so *Last synced* shows the same
+time in every run (#1775). Dates still follow the day: screenshots that show the
+date of a sync or a gig change from day to day.
+
 The test gate (`make check`) runs the same tests without writing files: the screens
 are built, driven, laid out and painted, but not rasterised and PNG-encoded, so a UI
 change that breaks them fails the check at a fraction of the cost.

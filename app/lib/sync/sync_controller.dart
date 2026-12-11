@@ -314,7 +314,9 @@ class SyncController extends Notifier<SyncStatus> {
       // not be read before (issue #829).
       ref.invalidate(serverConfigProvider);
     }
-    final lastSync = report.error == null ? DateTime.now() : state.lastSync;
+    final lastSync = report.error == null
+        ? ref.read(syncClockProvider)()
+        : state.lastSync;
     final userId = _userId;
     if (report.error == null && userId != null) {
       unawaited(
@@ -438,7 +440,8 @@ final syncStalenessProvider = Provider<SyncStaleness?>((ref) {
   return SyncStaleness(lastSync: last, stale: stale, unsent: unsent);
 });
 
-/// The current time for [syncStalenessProvider]; tests override it.
+/// The current time for the time of a sync and for [syncStalenessProvider];
+/// tests override it.
 final syncClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
 /// Synced attachment files that are not downloaded yet (ADR-0009).

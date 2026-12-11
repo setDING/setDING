@@ -12,7 +12,6 @@ import 'package:setding/data/database.dart';
 import 'package:setding/data/set_repository.dart';
 import 'package:setding/data/marker_icons.dart';
 import 'package:setding/sync/sync_backend.dart';
-import 'package:setding/sync/sync_controller.dart' show syncClockProvider;
 import 'package:setding/ui/home_tab.dart';
 import 'package:setding/ui/widgets/export_file.dart' show saveFileProvider;
 import 'package:setding/ui/sets/set_screen.dart';
@@ -472,15 +471,8 @@ void main() {
             items: [item('i1', 's1'), item('i2', 's2')],
           ),
         );
-      // The last sync was three days ago.
-      final later = now.add(const Duration(days: 3));
       await tester.pumpWidget(
-        RepaintBoundary(
-          key: UniqueKey(),
-          child: app.build(
-            extra: [syncClockProvider.overrideWithValue(() => later)],
-          ),
-        ),
+        RepaintBoundary(key: UniqueKey(), child: app.build()),
       );
       await tester.pumpAndSettle();
       await syncNow(tester);
@@ -493,6 +485,10 @@ void main() {
         ),
       );
       await syncNow(tester);
+      // The last sync was three days ago.
+      final synced = TestApp.defaultSyncClock!();
+      app.syncClock = () => synced.add(const Duration(days: 3));
+      app.syncClockMoved(tester);
       await openTab(tester, HomeTab.sets);
       // The file check is real I/O.
       for (var i = 0; i < 20; i++) {

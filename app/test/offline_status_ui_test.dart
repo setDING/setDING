@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:setding/data/set_repository.dart';
 import 'package:setding/data/song_attachments.dart';
 import 'package:setding/sync/sync_backend.dart';
-import 'package:setding/sync/sync_controller.dart';
 import 'package:setding/ui/home_tab.dart';
 import 'package:setding/ui/sets/set_screen.dart';
 import 'package:setding/ui/sets/sets_screen.dart';
@@ -92,13 +91,8 @@ void main() {
         user: _ann,
       );
       app.backend.addBand('b1', 'Rock', admin: _ann, organizationId: 'o1');
-      await tester.pumpWidget(
-        app.build(
-          extra: [
-            if (clock != null) syncClockProvider.overrideWithValue(() => clock),
-          ],
-        ),
-      );
+      if (clock != null) app.syncClock = () => clock;
+      await tester.pumpWidget(app.build());
       await tester.pumpAndSettle();
       await tester.runAsync(
         () => SetRepository(
@@ -127,15 +121,31 @@ void main() {
     });
 
     testWidgets('when the last sync is older than a day', (tester) async {
-      final app = await start(
-        tester,
-        clock: DateTime.now().add(const Duration(hours: 25)),
-      );
+      final synced = DateTime(2026, 12, 11, 9, 30);
+      final app = await start(tester, clock: synced);
       await syncNow(tester);
       await openTab(tester, HomeTab.sets);
+      expect(banner, findsNothing);
+
+      app.syncClock = () => synced.add(const Duration(hours: 25));
+      app.syncClockMoved(tester);
+      await tester.pumpAndSettle();
       expect(banner, findsOneWidget);
       expect(find.textContaining('Last sync with the server:'), findsOneWidget);
       expect(find.byKey(const Key('sync-stale-now')), findsOneWidget);
+      await app.dispose(tester);
+    });
+
+    // Regression test for #1775: the sync was stamped with the real time, so
+    // screenshots that show "Last synced" changed with every run.
+    testWidgets('a sync takes its time from the sync clock', (tester) async {
+      final synced = DateTime(2026, 12, 11, 9, 30);
+      final app = await start(tester, clock: synced);
+      await syncNow(tester);
+      expect(
+        app.prefs.getString('lastSync.${_ann.id}'),
+        synced.toIso8601String(),
+      );
       await app.dispose(tester);
     });
 
