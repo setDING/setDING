@@ -197,6 +197,9 @@ class BandCopyService {
               fileName: fileName,
               // A new record: its file is uploaded, not the original's.
               remoteFile: const Value(null),
+              // A new upload: a refusal of the original's is not reported
+              // for the copy, which gets its own answer (#1781).
+              uploadRefused: const Value(null),
               revision: 0,
               updatedAt: DateTime.now(),
             ),
@@ -221,6 +224,10 @@ class BandCopyService {
             overlay.copyWith(
               ownerId: overlayOwnerFor(targetLibraryId, userId),
               songId: newId,
+              // A new record: never on the server, so the sync sends it once
+              // its song is there; the original's revision kept it back for
+              // good (#1781).
+              revision: 0,
               liveView: Value(
                 liveView == null ? null : attachmentCopies[liveView],
               ),

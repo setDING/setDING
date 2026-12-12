@@ -241,7 +241,15 @@ class OverlaySync {
           undone.ids(RefusedRecord.song).contains(songId)) {
         return PushResult.skipped;
       }
-      await store.done(entry);
+      // Sent again as new once the song is back (#1267): the server's
+      // adjustment is deleted with the song, and the revision it had would
+      // keep this one back for good (#1781).
+      await db.transaction(() async {
+        await (db.update(db.personalOverlays)
+              ..where((o) => o.ownerId.equals(owner) & o.songId.equals(songId)))
+            .write(const PersonalOverlaysCompanion(revision: Value(0)));
+        await store.done(entry);
+      });
       return PushResult.skipped;
     }
     if (song.revision == 0) return PushResult.skipped; // the song comes first
