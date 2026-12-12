@@ -108,6 +108,13 @@ class RefusedChanges {
     }
   }
 
+  /// Pulls [scope] of [collection] again in this run ([pullAgain]) without
+  /// an undone record of its own: the record of another collection that
+  /// was undone brings records of this one back, e.g. a song whose
+  /// deletion was refused brings back its attachments (#1781).
+  void pullAlso(String collection, String scope) =>
+      _scopes.putIfAbsent(collection, () => {}).add(scope);
+
   /// Removes the refused [entry] of [change] from the outbox without
   /// undoing it: what the person wrote stays on this device as it is
   /// (#1264).

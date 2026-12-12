@@ -415,22 +415,32 @@ class SongSync {
     final dirty = await store.dirty(SyncCollection.attachments, [
       for (final a in candidates) a.id,
     ]);
-    var lowest = -1;
+    // The lowest revision per pull cursor: a personal PDF has its owner's
+    // own cursor (ADR-0083), lowering only the band's would never pull it
+    // again (#1781).
+    final lowest = <String, int>{};
     for (final a in candidates) {
       if (dirty.contains(a.id)) continue;
       final before = a.revision - 1;
       await (db.update(db.attachments)..where((x) => x.id.equals(a.id))).write(
         AttachmentsCompanion(revision: Value(before)),
       );
-      if (lowest < 0 || before < lowest) lowest = before;
+      final cursor = switch (a.ownerId) {
+        final owner? => personalAttachmentsCursor(owner),
+        null => SyncCollection.attachments,
+      };
+      final known = lowest[cursor];
+      if (known == null || before < known) lowest[cursor] = before;
     }
-    if (lowest < 0) return;
-    final cursor = await store.cursor(
-      song.libraryId,
-      SyncCollection.attachments,
-    );
-    if (cursor > lowest) {
-      await store.setCursor(song.libraryId, SyncCollection.attachments, lowest);
+    for (final MapEntry(key: cursor, value: before) in lowest.entries) {
+      if (await store.cursor(song.libraryId, cursor) > before) {
+        await store.setCursor(song.libraryId, cursor, before);
+      }
+    }
+    // A song pulled again after its refused deletion comes after the
+    // attachment pull of this run: pull them again in this run too.
+    if (lowest.isNotEmpty) {
+      undone.pullAlso(SyncCollection.attachments, song.libraryId);
     }
   }
 

@@ -263,6 +263,27 @@ void main() {
     expect(await db.select(db.syncOutbox).get(), isEmpty);
   });
 
+  // Regression test for #1781: only the band's attachment cursor was set
+  // back, so the personal PDF stayed deleted here for good.
+  test('a song deletion the server refuses brings back the personal PDF '
+      'deleted with it', () async {
+    server.putAttachment(remote('p1'), bytes: _pdf, by: _ann.id);
+    await engine.sync();
+    // The server refuses the deletion of the song.
+    server.songPushError = const BackendException(BackendErrorKind.notAllowed);
+    await songs.deleteSong('s1');
+    expect((await rows()).single.deleted, isTrue);
+    final report = await engine.sync();
+    expect(report.error, isNull);
+    expect(report.undoneChanges.single.id, 's1');
+    expect(server.songs['s1']!.deleted, isFalse);
+    expect((await songs.getSong('s1'))!.deleted, isFalse);
+    final row = (await rows()).single;
+    expect(row.deleted, isFalse);
+    expect(row.revision, server.attachments['p1']!.revision);
+    expect(await db.select(db.syncOutbox).get(), isEmpty);
+  });
+
   test('personal PDFs are PDFs', () async {
     expect(
       () => songs.addAttachment(

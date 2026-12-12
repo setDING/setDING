@@ -858,6 +858,33 @@ void main() {
         expect((await attachment(id)).uploadRefused, UploadRefusal.notAllowed);
       });
 
+      // Regression test for #1781: the copy kept the original's refusal,
+      // was never uploaded and never reported.
+      test('a copy made by keep both is uploaded on its own', () async {
+        final id = await songs.createSong(source: '{title: Song}');
+        final a = await songs.addAttachment(id, name: 'Score', bytes: pdf);
+        server.attachmentUploadError = const BackendException(
+          BackendErrorKind.server,
+          null,
+          400,
+        );
+        await engine.sync();
+        expect((await attachment(id)).uploadRefused, UploadRefusal.refused);
+        server.attachmentUploadError = null;
+
+        await songs.updateSource(id, '{title: Song}\n[C]mine');
+        server.putSong(remoteSong(id, '{title: Song}\n[C]theirs'));
+        await engine.sync();
+        final copy = (await engine.keepBoth(id))!;
+        final copied = await attachment(copy);
+        expect(copied.uploadRefused, isNull);
+        final report = await engine.sync();
+        expect(report.error, isNull);
+        expect(server.attachments.keys, [copied.id]);
+        expect((await attachment(id)).id, a);
+        expect(await outbox(), isEmpty);
+      });
+
       test('is sent again when the person retries', () async {
         final id = await songs.createSong(source: '{title: Song}');
         final a = await songs.addAttachment(id, name: 'Score', bytes: pdf);
@@ -1941,6 +1968,53 @@ void main() {
       expect(server.overlays[id]?.data['transpose'], -3);
       expect(await outbox(), isEmpty);
     });
+
+    // Regression test for #1781: the change was dropped with the deleted
+    // song but kept the server's revision, so it was never sent again.
+    test('a synced adjustment changed while its song is deleted is sent '
+        'again once the song is back', () async {
+      await adjust(mine, (o) => o.copyWith(transpose: 2));
+      await engine.sync(); // on the server
+      final id = SyncEngine.overlayServerId('ann', 's1');
+      // Deleted on another device, with the adjustment, while this one
+      // changes it.
+      server.putSong(remoteSong('s1', '{title: Song}', deleted: true));
+      await adjust(mine, (o) => o.copyWith(transpose: 5));
+      await engine.sync();
+      expect(server.overlays[id]!.deleted, isTrue);
+      // Deleted once more, then restored: the server does not bring back
+      // the adjustment the first deletion deleted.
+      server.putSong(remoteSong('s1', '{title: Song}', deleted: true));
+      server.putSong(remoteSong('s1', '{title: Song}'));
+      expect(server.overlays[id]!.deleted, isTrue);
+
+      final report = await engine.sync();
+      expect(report.error, isNull);
+      expect(server.overlays[id]!.deleted, isFalse);
+      expect(server.overlays[id]!.data['transpose'], 5);
+      expect(await outbox(), isEmpty);
+    });
+
+    // Regression test for #1781: the copy kept the original's revision and
+    // never reached the server.
+    test(
+      'a copy of a song, as keep both makes, sends its adjustments',
+      () async {
+        await adjust(mine, (o) => o.copyWith(transpose: 2));
+        await engine.sync(); // on the server
+        final copies = BandCopyService(
+          db,
+          FileAttachmentStorage(dir),
+          userId: 'ann',
+        );
+        final copy = (await copies.copySongs(['s1'], 'o1')).single;
+        final report = await engine.sync();
+        expect(report.error, isNull);
+        final remote = server.overlays[SyncEngine.overlayServerId('ann', copy)];
+        expect(remote?.data['transpose'], 2);
+        expect(await outbox(), isEmpty);
+      },
+    );
 
     test('a new adjustment of a song deleted here is sent again once the '
         'song is restored, also when the server has one (#1267)', () async {
