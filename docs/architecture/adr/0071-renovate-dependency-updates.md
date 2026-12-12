@@ -31,7 +31,7 @@ Forces:
   dependency file; many bot PRs at once would block every agent's
   `make upgrade` and conflict in the lock files.
 - **Deliberate pins** are marked with a `# Pinned …` comment in `pubspec.yaml`
-  (`jni`, `jni_flutter`, `pocketbase`); a bot does not read comments.
+  (`pocketbase`); a bot does not read comments.
 - **Checksums:** `tool/fetch-tool.sh` pins ShellCheck and geckodriver with their
   SHA-256 sums; raising only the version breaks the download check.
 - **The local gate is binding** (ADR-0010): CI on PRs is manual, so a bot PR is
@@ -55,8 +55,8 @@ Forces:
   `Dockerfile` (digest),
   Gradle (the SBOM's CycloneDX plugin), and through custom regex managers
   `FLUTTER_VERSION` and the Caddy version of `tool/fetch-tool.sh`.
-- **Not covered, stay by hand:** the pinned packages (`jni`, `jni_flutter`,
-  `pocketbase`; `ignoreDeps` in `renovate.json`), `PB_VERSION` (pinned with the
+- **Not covered, stay by hand:** the pinned packages (`pocketbase`;
+  `ignoreDeps` in `renovate.json`), `PB_VERSION` (pinned with the
   `pocketbase` package, ADR-0004), ShellCheck and geckodriver (checksums),
   the Android build files in `app/android/` (Android Gradle plugin, Kotlin;
   they follow Flutter) and the SDK constraints of the pubspecs.
@@ -138,6 +138,10 @@ Forces:
   commit with its version as a comment, not only `r0adkll/upload-google-play`;
   `tool/check_actions.py` refuses a tag or branch. Renovate raises the pins as
   before.
+- 2026-12-12: The `jni` / `jni_flutter` pin (#516) is released (#1784): jni
+  1.2.1 reverted the `findClass` change of 1.2.0 that broke
+  path_provider_android. Only `pocketbase` stays pinned; Renovate covers
+  `jni` and `jni_flutter` again.
 
 ## Open points
 
