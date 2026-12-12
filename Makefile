@@ -60,7 +60,7 @@ BETA_COMMIT  = $(APK_COMMIT)$(shell git -C $(ROOT) diff --quiet HEAD 2>/dev/null
 
 # Flutter version used for development; CI reads it from here
 # (.github/workflows/ci.yml), the Linux release image installs it.
-FLUTTER_VERSION ?= 3.50.0
+FLUTTER_VERSION ?= 3.50.3
 DOCKER          ?= docker
 
 # Linux release package (make release, ADR-0019), named after version and commit.
