@@ -41,7 +41,9 @@ void main() {
       Future<void> opens(String link, Finder screen) async {
         GoRouter.of(context).go('/');
         await pumpUntil(tester, find.byType(HomeScreen));
-        await pumpFor(tester, const Duration(milliseconds: 300));
+        // The previous link's page closes with a transition, which on a
+        // real tablet can outlast a fixed wait (#1786).
+        await pumpUntilGone(tester, screen);
         expect(screen, findsNothing);
         openLink(link);
         await pumpUntil(tester, screen);

@@ -13,11 +13,32 @@ Future<void> pumpUntil(
   WidgetTester tester,
   Finder finder, {
   Duration timeout = const Duration(seconds: 30),
-}) async {
+}) => _pumpWhile(tester, () => finder.evaluate().isEmpty, timeout, '$finder');
+
+/// Pumps frames until [finder] finds nothing any more: a closing page stays
+/// on stage until its transition ends, which on a slow device can outlast
+/// a fixed wait (#1786).
+Future<void> pumpUntilGone(
+  WidgetTester tester,
+  Finder finder, {
+  Duration timeout = const Duration(seconds: 10),
+}) => _pumpWhile(
+  tester,
+  () => finder.evaluate().isNotEmpty,
+  timeout,
+  '$finder to be gone',
+);
+
+Future<void> _pumpWhile(
+  WidgetTester tester,
+  bool Function() waiting,
+  Duration timeout,
+  String what,
+) async {
   final end = DateTime.now().add(timeout);
-  while (finder.evaluate().isEmpty) {
+  while (waiting()) {
     if (DateTime.now().isAfter(end)) {
-      throw TestFailure('Timed out after $timeout waiting for $finder');
+      throw TestFailure('Timed out after $timeout waiting for $what');
     }
     await tester.pump(const Duration(milliseconds: 100));
   }
