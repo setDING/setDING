@@ -8,6 +8,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.30.0-beta.2] - 2026-12-13
+
+Same content as 0.30.0-beta.1, whose release build failed and was not published (installed with Obtainium with *Include prereleases*; not on Google Play). The click is louder and its volume goes up to 200 %, two fingers zoom the page while drawing freehand notes in live mode, and sync keeps the personal settings of several accounts apart and no longer loses personal PDFs or adjustments in rare cases.
+
+### Added
+
+- **Zoom while drawing:** in drawing mode of live mode, two fingers zoom the page (up to 4×) and move it, so fine notes can be drawn precisely; the notes stay where they belong on the page. While zoomed, taps and swipes do not turn the page. **Whole page** in the drawing toolbar, a page turn and leaving drawing mode show the whole page again ([ADR-0032](docs/architecture/adr/0032-freehand-annotations.md), [#1792](https://github.com/setDING/setDING/pull/1792))
+
+### Changed
+
+- **Louder click:** the click sounds are clearly louder (about 10 dB) without distorting, and the volume of the click goes up to 200 % ([ADR-0026](docs/architecture/adr/0026-drummer-mode.md), [#1791](https://github.com/setDING/setDING/pull/1791))
+
+### Fixed
+
+- **Several accounts:** switching quickly between accounts on one device could mix up their personal settings, adjustments and annotations, or drop changes of the account signed out ([ADR-0078](docs/architecture/adr/0078-several-accounts-on-one-device.md), [#1780](https://github.com/setDING/setDING/pull/1780))
+- **Sync of personal PDFs and adjustments:** a personal PDF no longer stays deleted after the deletion of its song is undone, an adjustment of a song deleted and restored meanwhile is sent again, and *Keep both* in a conflict now syncs the copy's adjustments and uploads ([#1788](https://github.com/setDING/setDING/pull/1788))
+- **Last synced:** the time of a sync comes from the same clock as the warning about an old sync ([#1778](https://github.com/setDING/setDING/pull/1778))
+
 ## [0.30.0-beta.1] - 2026-12-13
 
 Pre-release of 0.30.0 for testing (installed with Obtainium with *Include prereleases*; not on Google Play). The click is louder and its volume goes up to 200 %, two fingers zoom the page while drawing freehand notes in live mode, and sync keeps the personal settings of several accounts apart and no longer loses personal PDFs or adjustments in rare cases.
@@ -1009,6 +1027,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.30.0-beta.2]: https://github.com/setDING/setDING/compare/v0.30.0-beta.1...v0.30.0-beta.2
 [0.30.0-beta.1]: https://github.com/setDING/setDING/compare/v0.29.0...v0.30.0-beta.1
 [0.29.0]: https://github.com/setDING/setDING/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/setDING/setDING/compare/v0.27.1...v0.28.0
