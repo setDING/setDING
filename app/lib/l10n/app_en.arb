@@ -1686,6 +1686,7 @@
   "annotationDeleteSelection": "Delete selection",
   "annotationUndo": "Undo",
   "annotationRedo": "Redo",
+  "annotationZoomReset": "Whole page",
   "annotationMore": "More",
   "annotationDrawWithFinger": "Draw with finger",
   "annotationDone": "Done",

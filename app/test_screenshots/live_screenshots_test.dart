@@ -702,6 +702,27 @@ void main() {
       await tester.tapAt(Offset.zero);
       await tester.pumpAndSettle();
 
+      // Two fingers zoom in to draw finely (#1790), on the circled chord.
+      final centre = page.topLeft + _noteSpots.circle;
+      final f1 = await tester.startGesture(
+        centre - const Offset(40, 0),
+        kind: PointerDeviceKind.touch,
+      );
+      final f2 = await tester.startGesture(
+        centre + const Offset(40, 0),
+        kind: PointerDeviceKind.touch,
+      );
+      for (var i = 1; i <= 10; i++) {
+        await f1.moveTo(centre - Offset(40 + 6.0 * i, 0));
+        await f2.moveTo(centre + Offset(40 + 6.0 * i, 0));
+        await tester.pump();
+      }
+      await f1.up();
+      await f2.up();
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_17e_annotations_zoom');
+      await pick('annotation-zoom-reset');
+
       await pick('annotation-done');
       await shot(tester, '${lang}_17b_annotations_live');
       await app.dispose(tester);

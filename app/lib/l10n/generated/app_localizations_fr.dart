@@ -3731,6 +3731,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get annotationRedo => 'Rétablir';
 
   @override
+  String get annotationZoomReset => 'Page entière';
+
+  @override
   String get annotationMore => 'Plus';
 
   @override

@@ -9,6 +9,7 @@ import { Image } from 'astro:assets';
 import drawing from '../../../../../../docs/screenshots/annotations.png';
 import notes from '../../../../../../docs/screenshots/annotations_live.png';
 import colors from '../../../../../../docs/screenshots/annotations_colors.png';
+import zoom from '../../../../../../docs/screenshots/annotations_zoom.png';
 import noteSpace from '../../../../../../docs/screenshots/note_space.png';
 
 You can draw on songs and PDF sheet music in live mode: circle a chord, draw an
@@ -61,6 +62,23 @@ lighter shade there.
 <Image src={drawing} alt="Drawing in live mode: a circled chord, an arrow, a highlighted line and a fermata, with the toolbar below: pen, highlighter, erasers, lasso, stamps, colours and «Done»" />
 
 <Image src={colors} alt="The open colour choice above the colour button of the toolbar: a block of all colours, the current one ringed" />
+
+## Zoom in to draw precisely
+
+For fine notes, zoom into the page while drawing: **spread two fingers** to enlarge
+the spot between them (up to four times), pinch them together to zoom out again,
+and move the page with both fingers.
+
+- The stylus keeps drawing on the enlarged page. What you draw this way ends up
+  exactly where it would without zoom, only finer.
+- While the page is enlarged, one finger moves it instead of turning pages. If your
+  fingers draw (**Draw with finger**), one finger keeps drawing; as soon as a second
+  one joins, the gesture zooms instead of drawing a stroke.
+- **Whole page** in the toolbar shows the whole page again. Turning with the pedal
+  or the keyboard and **Done** do so too.
+- Outside drawing mode nothing zooms: on stage everything stays as it is.
+
+<Image src={zoom} alt="Drawing on the enlarged page: the circled chord large, the «Whole page» button in the toolbar" />
 
 ## Space for notes below the sequence
 

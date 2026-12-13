@@ -6133,6 +6133,12 @@ abstract class AppLocalizations {
   /// **'Wiederholen'**
   String get annotationRedo;
 
+  /// Drawing toolbar (ADR-0032): back to the whole page after zooming in with two fingers (#1790).
+  ///
+  /// In de, this message translates to:
+  /// **'Ganze Seite'**
+  String get annotationZoomReset;
+
   /// No description provided for @annotationMore.
   ///
   /// In de, this message translates to:

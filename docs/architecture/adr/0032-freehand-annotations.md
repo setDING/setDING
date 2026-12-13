@@ -184,6 +184,13 @@ copies the current owner's annotations with the song.
   select strokes and move, resize, recolour or delete them; with the lasso,
   a tap on a stroke selects it alone and touching it and dragging moves it
   at once (#587).
+- **Zoom while drawing** (#1790): two fingers zoom the page (up to 4×) and
+  move it; the zoom is a view only, strokes are stored in the same page
+  coordinates as without it. While zoomed, a finger moves the page instead of
+  turning; with "draw with finger", a second finger drops the stroke the
+  first one started and makes the gesture a pinch. While a stylus is down,
+  fingers do not zoom. "Whole page", a page turn and leaving drawing mode
+  return to the whole page; outside drawing mode nothing zooms.
 - **Text** (added in #570, see the decision log): a tap opens a text field;
   the typed text is placed like a stamp.
 - **Stamps** placed with a tap, then movable and resizable like strokes:
@@ -344,6 +351,11 @@ release (ADR-0028); no minimum client version change (ADR-0029).
   through fine, medium and bold. The colours open as a block of three
   columns (at most three rows), so the menu fits above the toolbar on a
   phone in landscape.
+- 2026-12-13: Owner request (#1790): **zoom while drawing** with two
+  fingers (section 5). Pointer events are read outside the gesture arena, so
+  a finger that already draws still joins the pinch; the zoom wraps the page
+  area of live mode, so ChordPro and PDF pages zoom alike and the stored
+  strokes, the layout fingerprint and the sync are unchanged.
 
 ## Open points
 

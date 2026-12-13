@@ -1033,6 +1033,7 @@
   "annotationDeleteSelection": "Supprimer la sélection",
   "annotationUndo": "Annuler",
   "annotationRedo": "Rétablir",
+  "annotationZoomReset": "Page entière",
   "annotationMore": "Plus",
   "annotationDrawWithFinger": "Dessiner au doigt",
   "annotationDone": "Terminé",

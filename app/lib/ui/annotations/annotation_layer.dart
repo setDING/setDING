@@ -243,9 +243,16 @@ class _AnnotationLayerState extends State<AnnotationLayer> {
     _ => false,
   };
 
+  /// The gesture is a finger's: a pinch (#1790) drops it.
+  bool _touch = false;
+
+  bool get _pinched => _touch && (_editor?.zoom.pinching ?? false);
+
   void _onStart(PointerEvent e) {
     final editor = _editor!;
     final p = e.localPosition;
+    _touch = e.kind == PointerDeviceKind.touch;
+    if (_pinched) return;
     final tool = e.kind == PointerDeviceKind.invertedStylus
         ? DrawingTool.eraser
         : editor.tool;
@@ -297,6 +304,11 @@ class _AnnotationLayerState extends State<AnnotationLayer> {
   }
 
   void _onMove(PointerEvent e) {
+    if (_pinched) {
+      // A second finger came: the gesture is a pinch, not a stroke.
+      if (_gestureTool != null) _reset();
+      return;
+    }
     final p = e.localPosition;
     setState(() {
       switch (_gestureTool) {
@@ -318,6 +330,10 @@ class _AnnotationLayerState extends State<AnnotationLayer> {
   }
 
   void _onEnd(PointerEvent e) {
+    if (_pinched) {
+      _reset();
+      return;
+    }
     final editor = _editor!;
     final placement = _placement(_width);
     final tool = _gestureTool;

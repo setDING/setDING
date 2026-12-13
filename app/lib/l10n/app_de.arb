@@ -1973,6 +1973,10 @@
   "annotationDeleteSelection": "Auswahl löschen",
   "annotationUndo": "Rückgängig",
   "annotationRedo": "Wiederholen",
+  "annotationZoomReset": "Ganze Seite",
+  "@annotationZoomReset": {
+    "description": "Drawing toolbar (ADR-0032): back to the whole page after zooming in with two fingers (#1790)."
+  },
   "annotationMore": "Mehr",
   "annotationDrawWithFinger": "Mit dem Finger zeichnen",
   "annotationDone": "Fertig",
