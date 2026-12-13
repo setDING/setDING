@@ -13,7 +13,12 @@ Future<void> pumpUntil(
   WidgetTester tester,
   Finder finder, {
   Duration timeout = const Duration(seconds: 30),
-}) => _pumpWhile(tester, () => finder.evaluate().isEmpty, timeout, '$finder');
+}) => _pumpWhile(
+  tester,
+  () => finder.evaluate().isEmpty,
+  timeout,
+  () => finder.describe(),
+);
 
 /// Pumps frames until [finder] finds nothing any more: a closing page stays
 /// on stage until its transition ends, which on a slow device can outlast
@@ -26,19 +31,26 @@ Future<void> pumpUntilGone(
   tester,
   () => finder.evaluate().isNotEmpty,
   timeout,
-  '$finder to be gone',
+  () => '${finder.describe()} to be gone',
 );
+
+/// Describes the finder by what it searches for. Its `toString()` prints its
+/// last result instead, whose elements may be unmounted by now and then throw
+/// (#1796); it is only built on a timeout.
+extension on Finder {
+  String describe() => toString(describeSelf: true);
+}
 
 Future<void> _pumpWhile(
   WidgetTester tester,
   bool Function() waiting,
   Duration timeout,
-  String what,
+  String Function() what,
 ) async {
   final end = DateTime.now().add(timeout);
   while (waiting()) {
     if (DateTime.now().isAfter(end)) {
-      throw TestFailure('Timed out after $timeout waiting for $what');
+      throw TestFailure('Timed out after $timeout waiting for ${what()}');
     }
     await tester.pump(const Duration(milliseconds: 100));
   }
