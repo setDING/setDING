@@ -50,14 +50,24 @@ List<ClickHit> clickHits(
   ];
 }
 
+/// Drive of the soft limiter at a [renderClickBar] gain of 1: it gives the
+/// short clicks more body at the same peak (#1789).
+const clickLimiterDrive = 2.0;
+
 /// One bar of clicks as a mono 16-bit WAV file, to be looped by the audio
 /// engine: the engine keeps the time, so the click never wavers.
+///
+/// The bar goes through a soft limiter, so its peaks reach full scale and
+/// never clip. A [gain] above 1 (a volume above 100 %, #1789) drives the
+/// limiter harder: louder at the same peak, as the audio engine clips
+/// anything above full scale hard.
 Uint8List renderClickBar(
   Meter meter,
   int bpm, {
   ClickSound sound = ClickSound.click,
   bool accent = true,
   Subdivision subdivision = Subdivision.off,
+  double gain = 1,
   int sampleRate = clickSampleRate,
 }) {
   final total = barSamples(meter, bpm, sampleRate: sampleRate);
@@ -75,22 +85,34 @@ Uint8List renderClickBar(
       mix[i] += samples[i - hit.offset];
     }
   }
+  final drive = clickLimiterDrive * gain * gain;
+  final norm = _tanh(drive);
+  for (var i = 0; i < total; i++) {
+    mix[i] = _tanh(drive * mix[i]) / norm;
+  }
   return _wav(mix, sampleRate);
 }
 
+double _tanh(double x) {
+  if (x > 20) return 1;
+  if (x < -20) return -1;
+  final e = math.exp(2 * x);
+  return (e - 1) / (e + 1);
+}
+
 double _amplitude(ClickLevel level) => switch (level) {
-  ClickLevel.bar => 0.9,
-  ClickLevel.group => 0.75,
-  ClickLevel.beat => 0.6,
-  ClickLevel.subdivision => 0.3,
+  ClickLevel.bar => 1.0,
+  ClickLevel.group => 0.9,
+  ClickLevel.beat => 0.8,
+  ClickLevel.subdivision => 0.5,
 };
 
 /// A single synthesised click: a short decaying tone, higher on accents.
 Float64List _hitSamples(ClickSound sound, ClickLevel level, int sampleRate) {
   final accented = level == ClickLevel.bar || level == ClickLevel.group;
   final (double freq, double decay, double length) = switch (sound) {
-    ClickSound.click => (accented ? 2500.0 : 1800.0, 0.004, 0.03),
-    ClickSound.woodblock => (accented ? 1250.0 : 900.0, 0.012, 0.06),
+    ClickSound.click => (accented ? 2500.0 : 1800.0, 0.01, 0.06),
+    ClickSound.woodblock => (accented ? 1250.0 : 900.0, 0.02, 0.08),
     ClickSound.beep => (accented ? 1760.0 : 880.0, 0.0, 0.06),
   };
   final n = (length * sampleRate).round();

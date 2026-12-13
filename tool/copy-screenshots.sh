@@ -180,6 +180,7 @@ map=(
   settings_page_turner 19b_settings_page_turner
   settings_space_beat 19c_settings_space_beat
   settings_beat_subdivision 19d_settings_beat_subdivision
+  settings_click_volume 19e_settings_click_volume
   songs_trash 45_songs_trash
   songs_trash_menu 45b_songs_trash_menu
   songs_trash_pdf 45c_songs_trash_pdf

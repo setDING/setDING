@@ -1061,6 +1061,37 @@ void main() {
     });
   }
 
+  // The click volume above 100 % (#1789), in the device settings of live
+  // mode of a drummer.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('settings click volume $lang', (tester) async {
+      tester.view.physicalSize = const Size(420, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final app = await TestApp.create(
+        prefs: {
+          'language': lang,
+          'themeMode': dark ? 'dark' : 'light',
+          'instrument': 'drums',
+          'clickVolume': 1.5,
+        },
+      );
+      await tester.pumpWidget(
+        RepaintBoundary(key: UniqueKey(), child: app.build()),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('nav-settings')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('settings-category-live')));
+      await tester.pumpAndSettle();
+      final tile = find.byKey(const Key('settings-click-volume'));
+      await tester.scrollUntilVisible(tile, 200);
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_19e_settings_click_volume');
+      await app.dispose(tester);
+    });
+  }
+
   // The language drop-down of the general settings, open (#983).
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('settings language $lang', (tester) async {

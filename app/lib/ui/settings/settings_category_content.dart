@@ -870,7 +870,8 @@ Widget _clickDeviceSection(
       title: Text(l10n.settingsClickVolume),
       subtitle: Slider(
         value: s.clickVolume,
-        divisions: 20,
+        max: AppSettings.maxClickVolume,
+        divisions: 40,
         onChanged: (v) => notifier.update((s) => s.copyWith(clickVolume: v)),
       ),
       trailing: Text('${(s.clickVolume * 100).round()} %'),

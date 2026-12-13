@@ -293,7 +293,7 @@ AppSettings decodeSettings(Map<String, Object?> json) {
     countInBars: (number('countInBars')?.toInt() ?? d.countInBars).clamp(0, 2),
     clickVolume: (number('clickVolume')?.toDouble() ?? d.clickVolume).clamp(
       0.0,
-      1.0,
+      AppSettings.maxClickVolume,
     ),
     clickAccent: flag('clickAccent', d.clickAccent),
     clickSound: pick(ClickSound.values, 'clickSound', d.clickSound),

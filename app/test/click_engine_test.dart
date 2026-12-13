@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:chordpro/chordpro.dart';
@@ -124,6 +125,69 @@ void main() {
         final beforeSecond = 44 + (samples ~/ 4 - 10) * 2;
         expect(data.getInt16(beforeSecond, Endian.little), 0);
       }
+    });
+  });
+
+  group('loudness (#1789)', () {
+    /// Peak and mean level (dBFS) of a rendered bar.
+    (int, double) level(Uint8List wav) {
+      final data = ByteData.sublistView(wav);
+      final n = (wav.length - 44) ~/ 2;
+      var peak = 0;
+      var power = 0.0;
+      for (var i = 0; i < n; i++) {
+        final v = data.getInt16(44 + i * 2, Endian.little);
+        peak = math.max(peak, v.abs());
+        power += (v / 32767) * (v / 32767);
+      }
+      return (peak, 10 * math.log(power / n) / math.ln10);
+    }
+
+    test('every sound reaches full scale and is loud enough', () {
+      for (final sound in ClickSound.values) {
+        final (peak, db) = level(renderClickBar(fourFour, 120, sound: sound));
+        expect(peak, greaterThan(32000), reason: '$sound');
+        // The click was at about -31 dBFS before #1789.
+        expect(db, greaterThan(-22), reason: '$sound');
+      }
+    });
+
+    test('a gain above 1 is louder at the same peak, without clipping', () {
+      for (final sound in ClickSound.values) {
+        final (peak1, db1) = level(renderClickBar(fourFour, 120, sound: sound));
+        final (peak2, db2) = level(
+          renderClickBar(fourFour, 120, sound: sound, gain: 2),
+        );
+        expect(peak2, lessThanOrEqualTo(32767));
+        expect(peak2, greaterThanOrEqualTo(peak1), reason: '$sound');
+        // The long beep is close to full scale already.
+        final more = sound == ClickSound.beep ? 1.5 : 4;
+        expect(db2, greaterThan(db1 + more), reason: '$sound');
+      }
+    });
+
+    test('accents stay louder than beats, beats than subdivisions', () {
+      double hitPeak(Uint8List wav, int from, int to) {
+        final data = ByteData.sublistView(wav);
+        var peak = 0;
+        for (var i = from; i < to; i++) {
+          peak = math.max(peak, data.getInt16(44 + i * 2, Endian.little).abs());
+        }
+        return peak.toDouble();
+      }
+
+      final wav = renderClickBar(
+        fourFour,
+        60,
+        sound: ClickSound.beep,
+        subdivision: Subdivision.eighths,
+      );
+      final step = barSamples(fourFour, 60) ~/ 8;
+      final bar = hitPeak(wav, 0, step);
+      final sub = hitPeak(wav, step, 2 * step);
+      final beat = hitPeak(wav, 2 * step, 3 * step);
+      expect(bar, greaterThan(beat));
+      expect(beat, greaterThan(sub));
     });
   });
 
@@ -332,8 +396,36 @@ void main() {
         bpm: 100,
         config: const ClickConfig(enabled: true),
       );
-      m.setVolume(0.3);
+      await m.setVolume(0.3);
       expect(out.volumes, [0.3]);
+      expect(out.loaded, hasLength(1));
+      await m.stop();
+    });
+
+    test('a volume above 100 % renders a louder bar (#1789)', () async {
+      final out = FakeClickOutput();
+      final m = Metronome(output: out);
+      await m.start(
+        meter: fourFour,
+        bpm: 100,
+        config: const ClickConfig(enabled: true, volume: 1.5),
+      );
+      expect(out.plays.single.volume, 1.0);
+      expect(out.loaded.single, renderClickBar(fourFour, 100, gain: 1.5));
+
+      // Above 100 %: a new bar from the next bar line on.
+      out.time = const Duration(seconds: 1);
+      await m.setVolume(1.8);
+      expect(out.volumes, [1.0]);
+      expect(out.loaded.last, renderClickBar(fourFour, 100, gain: 1.8));
+      expect(out.plays.last.volume, 1.0);
+      expect(out.plays.last.at, const Duration(milliseconds: 2520));
+
+      // Back below 100 %: the bar at gain 1, quieter in the engine.
+      await m.setVolume(0.5);
+      expect(out.volumes.last, 0.5);
+      expect(out.loaded.last, renderClickBar(fourFour, 100));
+      expect(out.plays.last.volume, 0.5);
       await m.stop();
     });
 
