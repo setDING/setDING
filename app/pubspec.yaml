@@ -16,7 +16,7 @@ dependencies:
   cupertino_ui: ^1.1.6
   drift: ^2.36.0
   drift_flutter: ^0.3.1
-  file_picker: ^13.6.1
+  file_picker: ^13.6.3
   flutter:
     sdk: flutter
   flutter_localizations:
