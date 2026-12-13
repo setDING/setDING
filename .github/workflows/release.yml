@@ -307,6 +307,13 @@ jobs:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # flutter-action unpacks Flutter with unzip on a cache miss, which the
+      # Windows image no longer has in Git Bash (#1798,
+      # subosito/flutter-action#408).
+      - name: unzip for the Flutter setup
+        shell: bash
+        run: command -v unzip || choco install unzip --no-progress -y
+
       - name: Set up Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
