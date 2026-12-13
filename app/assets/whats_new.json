@@ -1,4 +1,18 @@
 {
+  "0.30.0-beta.2": {
+    "de": [
+      "Vorabversion von 0.30.0 zum Testen.",
+      "Der Klick ist deutlich lauter, und seine Lautstärke geht bis 200 %.",
+      "Beim Zeichnen im Live-Modus vergrössern zwei Finger die Seite und verschieben sie, damit sich feine Notizen genau zeichnen lassen. «Ganze Seite» zeigt wieder die ganze Seite.",
+      "Wer schnell zwischen Konten wechselt, behält die persönlichen Einstellungen jedes Kontos getrennt."
+    ],
+    "en": [
+      "Pre-release of 0.30.0 for testing.",
+      "The click is clearly louder, and its volume goes up to 200 %.",
+      "While drawing in live mode, two fingers zoom the page and move it, so fine notes can be drawn precisely. “Whole page” shows the whole page again.",
+      "Switching quickly between accounts keeps the personal settings of each account apart."
+    ]
+  },
   "0.30.0-beta.1": {
     "de": [
       "Vorabversion von 0.30.0 zum Testen.",
