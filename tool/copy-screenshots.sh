@@ -83,6 +83,7 @@ map=(
   annotations 17_annotations
   annotations_live 17b_annotations_live
   annotations_colors 17c_annotations_colors
+  annotations_zoom 17e_annotations_zoom
   note_space 17d_note_space
   settings_midi 22_settings_midi
   live_midi 22b_live_midi

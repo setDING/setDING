@@ -3695,6 +3695,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get annotationRedo => 'Redo';
 
   @override
+  String get annotationZoomReset => 'Whole page';
+
+  @override
   String get annotationMore => 'More';
 
   @override

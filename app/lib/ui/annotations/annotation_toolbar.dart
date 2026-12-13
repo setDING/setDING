@@ -13,7 +13,7 @@ const _iconSize = 32.0;
 
 /// The tools of drawing mode in live mode (ADR-0032): pen, highlighter,
 /// text, erasers, lasso and stamps, colour and size, the selection's actions,
-/// undo/redo and "done".
+/// "whole page" while zoomed, undo/redo and "done".
 class AnnotationToolbar extends StatelessWidget {
   const AnnotationToolbar({
     super.key,
@@ -33,7 +33,7 @@ class AnnotationToolbar extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return ListenableBuilder(
-      listenable: editor,
+      listenable: Listenable.merge([editor, editor.zoom]),
       builder: (context, _) {
         Widget tool(DrawingTool t, Widget icon, String tooltip) => IconButton(
           key: Key('annotation-tool-${t.name}'),
@@ -116,6 +116,14 @@ class AnnotationToolbar extends StatelessWidget {
                     ),
                   ],
                   const _Divider(),
+                  // Back to the whole page after zooming in (#1790).
+                  if (editor.zoom.zoomed)
+                    IconButton(
+                      key: const Key('annotation-zoom-reset'),
+                      tooltip: l10n.annotationZoomReset,
+                      icon: const Icon(Icons.zoom_out_map),
+                      onPressed: editor.zoom.reset,
+                    ),
                   IconButton(
                     key: const Key('annotation-undo'),
                     tooltip: l10n.annotationUndo,

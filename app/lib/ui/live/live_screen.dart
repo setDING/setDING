@@ -20,6 +20,7 @@ import '../../settings/settings.dart';
 import '../../data/song_review.dart' show SongReportLocation;
 import '../songs/song_reports.dart' show reportMistake;
 import '../annotations/annotation_editor.dart';
+import '../annotations/annotation_zoom.dart';
 import '../annotations/annotation_toolbar.dart';
 import '../render/render_cache.dart';
 import '../widgets/dialogs.dart';
@@ -227,12 +228,14 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
   /// Turns forward: by tap, swipe, page turner or keyboard (ADR-0007).
   void _next() {
     _closeControls();
+    _annotations.zoom.reset();
     _stage.next();
   }
 
   /// Turns back, like [_next].
   void _previous() {
     _closeControls();
+    _annotations.zoom.reset();
     _stage.previous();
   }
 
@@ -240,6 +243,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
   /// progress bar).
   void _jumpTo(int target) {
     _closeControls();
+    _annotations.zoom.reset();
     _stage.jumpTo(target);
   }
 
@@ -957,11 +961,20 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                       // or goes, e.g. when the tablet is turned.
                       final page = KeyedSubtree(
                         key: _pageAreaKey,
-                        child: LiveTurnArea(
-                          onTap: _onTap,
-                          onNext: _next,
-                          onPrevious: _previous,
-                          onWidth: (width) => _width = width,
+                        // While the page is zoomed for drawing, fingers move
+                        // it instead of turning (#1790).
+                        child: ListenableBuilder(
+                          listenable: _annotations.zoom,
+                          builder: (context, child) => LiveTurnArea(
+                            onTap: _onTap,
+                            onNext: _next,
+                            onPrevious: _previous,
+                            onWidth: (width) => _width = width,
+                            enabled:
+                                !_annotations.zoom.zoomed &&
+                                !_annotations.zoom.pinching,
+                            child: child!,
+                          ),
                           // A song laid out anew (e.g. larger text) may
                           // scroll further or no longer scroll at all.
                           child: NotificationListener<ScrollMetricsNotification>(
@@ -969,84 +982,97 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                               if (showProgress) _stage.scheduleProgress();
                               return false;
                             },
-                            child: RepaintBoundary(
-                              key: _view,
-                              child: PageView.builder(
-                                controller: _stage.pageView,
-                                physics: const NeverScrollableScrollPhysics(),
-                                // The direct neighbours are built ahead (one
-                                // page of cache on each side): the next song is
-                                // fitted and its PDF opened (landscape: its
-                                // pages rendered) before the turn, in idle
-                                // time after the previous turn (issue #296).
-                                // Items further away are not kept, so memory
-                                // stays bounded in long sets.
-                                allowImplicitScrolling: true,
-                                itemCount: items.length,
-                                // The pages move with the items (#1732).
-                                findChildIndexCallback: (key) => switch (key) {
-                                  ValueKey<(String, int)>(
-                                    value: (_, final slot),
-                                  ) =>
-                                    _slots.contains(slot)
-                                        ? _slots.indexOf(slot)
-                                        : null,
-                                  _ => null,
-                                },
-                                onPageChanged: (i) {
-                                  // A move keeps the item on stage (#1732).
-                                  if (i == _index) return;
-                                  setState(() {
-                                    // A song turned to from the front starts at
-                                    // its first page.
-                                    if (i > _index) {
-                                      _stage.songPageFor(i).first();
-                                    }
-                                    // Small screens turn songs only: the song
-                                    // map of each starts at the top (#952).
-                                    if (_stage.compact) {
-                                      final sc = _stage.scroll(i);
-                                      if (sc != null && sc.hasClients) {
-                                        sc.jumpTo(0);
+                            child: AnnotationZoom(
+                              controller: _annotations.zoom,
+                              enabled: _drawing,
+                              fingerDraws: () => _annotations.fingerDraws,
+                              child: RepaintBoundary(
+                                key: _view,
+                                child: PageView.builder(
+                                  controller: _stage.pageView,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  // The direct neighbours are built ahead (one
+                                  // page of cache on each side): the next song is
+                                  // fitted and its PDF opened (landscape: its
+                                  // pages rendered) before the turn, in idle
+                                  // time after the previous turn (issue #296).
+                                  // Items further away are not kept, so memory
+                                  // stays bounded in long sets.
+                                  allowImplicitScrolling: true,
+                                  itemCount: items.length,
+                                  // The pages move with the items (#1732).
+                                  findChildIndexCallback: (key) =>
+                                      switch (key) {
+                                        ValueKey<(String, int)>(
+                                          value: (_, final slot),
+                                        ) =>
+                                          _slots.contains(slot)
+                                              ? _slots.indexOf(slot)
+                                              : null,
+                                        _ => null,
+                                      },
+                                  onPageChanged: (i) {
+                                    // A move keeps the item on stage (#1732).
+                                    if (i == _index) return;
+                                    setState(() {
+                                      // A song turned to from the front starts at
+                                      // its first page.
+                                      if (i > _index) {
+                                        _stage.songPageFor(i).first();
                                       }
-                                    }
-                                    final back = i < _index;
-                                    _index = i;
-                                    _preparation.focus(i);
-                                    // The projection follows (ADR-0068);
-                                    // turning back into a song whose slides
-                                    // the turns move ends at its last slide
-                                    // (#1181).
-                                    _projection.itemShown(i, back: back);
-                                    // Only another set item sends its
-                                    // keyboard program, never a page within a
-                                    // song or a prepared neighbour (ADR-0039).
-                                    _midi.show(i, items[i].song?.id);
-                                    // Another item stops the beat (ADR-0026).
-                                    _beat.onItemShown(i);
-                                  });
-                                },
-                                itemBuilder: (context, i) =>
-                                    _pageWidgets.putIfAbsent(
-                                      i,
-                                      () => PreparedPage(
-                                        key: ValueKey(('live-page', _slots[i])),
-                                        preparation: _preparation[i],
-                                        child: LiveItemPage(
-                                          item: items[i],
-                                          index: i,
-                                          scrollController: _stage.scrollFor(i),
-                                          pdfController: _stage.pdfFor(i),
-                                          spreadController: _stage.spreadFor(i),
-                                          fitController: _stage.fitFor(i),
-                                          songPageController: _stage
-                                              .songPageFor(i),
+                                      // Small screens turn songs only: the song
+                                      // map of each starts at the top (#952).
+                                      if (_stage.compact) {
+                                        final sc = _stage.scroll(i);
+                                        if (sc != null && sc.hasClients) {
+                                          sc.jumpTo(0);
+                                        }
+                                      }
+                                      final back = i < _index;
+                                      _index = i;
+                                      _preparation.focus(i);
+                                      // The projection follows (ADR-0068);
+                                      // turning back into a song whose slides
+                                      // the turns move ends at its last slide
+                                      // (#1181).
+                                      _projection.itemShown(i, back: back);
+                                      // Only another set item sends its
+                                      // keyboard program, never a page within a
+                                      // song or a prepared neighbour (ADR-0039).
+                                      _midi.show(i, items[i].song?.id);
+                                      // Another item stops the beat (ADR-0026).
+                                      _beat.onItemShown(i);
+                                    });
+                                  },
+                                  itemBuilder: (context, i) =>
+                                      _pageWidgets.putIfAbsent(
+                                        i,
+                                        () => PreparedPage(
+                                          key: ValueKey((
+                                            'live-page',
+                                            _slots[i],
+                                          )),
                                           preparation: _preparation[i],
-                                          onTap: _onTap,
-                                          annotations: _annotations,
+                                          child: LiveItemPage(
+                                            item: items[i],
+                                            index: i,
+                                            scrollController: _stage.scrollFor(
+                                              i,
+                                            ),
+                                            pdfController: _stage.pdfFor(i),
+                                            spreadController: _stage.spreadFor(
+                                              i,
+                                            ),
+                                            fitController: _stage.fitFor(i),
+                                            songPageController: _stage
+                                                .songPageFor(i),
+                                            preparation: _preparation[i],
+                                            onTap: _onTap,
+                                            annotations: _annotations,
+                                          ),
                                         ),
                                       ),
-                                    ),
+                                ),
                               ),
                             ),
                           ),

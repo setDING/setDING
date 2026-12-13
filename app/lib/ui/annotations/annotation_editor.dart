@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/annotation_repository.dart';
+import 'annotation_zoom.dart';
 
 /// What a pointer does in drawing mode (ADR-0032).
 enum DrawingTool { pen, highlighter, text, eraser, partialEraser, lasso, stamp }
@@ -39,6 +40,10 @@ class AnnotationEditor extends ChangeNotifier {
 
   bool _active = false;
 
+  /// The zoom of the page while drawing (#1790); back to the whole page when
+  /// drawing mode ends.
+  final zoom = AnnotationZoomController();
+
   /// Drawing mode is on.
   bool get active => _active;
   set active(bool value) {
@@ -49,6 +54,7 @@ class AnnotationEditor extends ChangeNotifier {
     if (!value) {
       _undo.clear();
       _redo.clear();
+      zoom.reset();
     }
     notifyListeners();
   }
@@ -235,6 +241,7 @@ class AnnotationEditor extends ChangeNotifier {
   @override
   void dispose() {
     selectionActions.dispose();
+    zoom.dispose();
     super.dispose();
   }
 }

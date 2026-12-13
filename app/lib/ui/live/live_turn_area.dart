@@ -10,8 +10,12 @@ class LiveTurnArea extends StatefulWidget {
     required this.onNext,
     required this.onPrevious,
     required this.onWidth,
+    this.enabled = true,
     required this.child,
   });
+
+  /// Taps and swipes turn; off while the page is zoomed for drawing (#1790).
+  final bool enabled;
 
   /// A tap at this position of the area.
   final ValueChanged<Offset> onTap;
@@ -36,6 +40,7 @@ class _LiveTurnAreaState extends State<LiveTurnArea> {
   /// A swipe to the left turns forward, to the right back: when it is fast
   /// enough or long enough (a fifth of the page width).
   void _onSwipeEnd(DragEndDetails details) {
+    if (!widget.enabled) return;
     final velocity = details.primaryVelocity ?? 0;
     final distance = _swipe;
     _swipe = 0;
@@ -51,12 +56,15 @@ class _LiveTurnAreaState extends State<LiveTurnArea> {
     builder: (context, constraints) {
       _width = constraints.maxWidth;
       widget.onWidth(_width);
+      final on = widget.enabled;
       return GestureDetector(
         behavior: HitTestBehavior.translucent,
-        onTapUp: (d) => widget.onTap(d.localPosition),
-        onHorizontalDragStart: (_) => _swipe = 0,
-        onHorizontalDragUpdate: (d) => _swipe += d.primaryDelta ?? 0,
-        onHorizontalDragEnd: _onSwipeEnd,
+        onTapUp: on ? (d) => widget.onTap(d.localPosition) : null,
+        onHorizontalDragStart: on ? (_) => _swipe = 0 : null,
+        onHorizontalDragUpdate: on
+            ? (d) => _swipe += d.primaryDelta ?? 0
+            : null,
+        onHorizontalDragEnd: on ? _onSwipeEnd : null,
         child: widget.child,
       );
     },

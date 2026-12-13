@@ -3711,6 +3711,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get annotationRedo => 'Refazer';
 
   @override
+  String get annotationZoomReset => 'Página inteira';
+
+  @override
   String get annotationMore => 'Mais';
 
   @override
