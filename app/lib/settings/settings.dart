@@ -208,7 +208,8 @@ class AppSettings {
   /// Bars of the count-in: 0 (none), 1 or 2.
   final int countInBars;
 
-  /// Volume of the click, 0 to 1.
+  /// Volume of the click, 0 to [maxClickVolume] (above 1 louder than the
+  /// rendered click, #1789).
   final double clickVolume;
 
   /// The 1 of a bar sounds different.
@@ -358,6 +359,9 @@ class AppSettings {
   MidiProfile get midiDeviceProfile => MidiProfile.of(midiProfile);
 
   static const maxAudioLatencyMs = 500;
+
+  /// Highest click volume: 200 %.
+  static const maxClickVolume = 2.0;
 
   /// Whether the instrument is keyboard: only then the keyboard MIDI
   /// settings are offered and used (ADR-0039).

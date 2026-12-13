@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:chordpro/chordpro.dart';
 import 'package:flutter/foundation.dart';
@@ -34,7 +35,16 @@ class ClickConfig {
   );
 
   final bool enabled;
+
+  /// 0 to [AppSettings.maxClickVolume]: up to 1 the volume of the audio
+  /// engine, above it the [gain] of the rendered bar (#1789).
   final double volume;
+
+  /// Gain of the rendered bar: 1 up to a volume of 100 %, the volume above.
+  double get gain => math.max(1, volume);
+
+  /// Volume of the audio engine: the volume up to 100 %, else 1.
+  double get playVolume => math.min(1, volume);
   final ClickSound sound;
   final bool accent;
   final Subdivision subdivision;
@@ -166,7 +176,7 @@ class Metronome {
         _handle = _output.play(
           bar,
           timeline.start,
-          volume: config.volume,
+          volume: config.playVolume,
           until: _end(timeline),
         );
       } catch (e) {
@@ -185,6 +195,7 @@ class Metronome {
     sound: _config.sound,
     accent: _config.accent,
     subdivision: _config.subdivision,
+    gain: _config.gain,
   );
 
   /// Changes the tempo from the next bar line on (tempo on stage, only
@@ -210,7 +221,7 @@ class Metronome {
       _handle = _output.play(
         bar,
         at,
-        volume: _config.volume,
+        volume: _config.playVolume,
         until: _end(timeline),
       );
       if (oldBar != null) _unloadLater(oldBar, at);
@@ -256,11 +267,18 @@ class Metronome {
     _retired.add((bar: bar, until: at));
   }
 
-  /// Changes the volume of a running click.
-  void setVolume(double volume) {
+  /// Changes the volume of a running click: up to 100 % at once, above it
+  /// with a new bar from the next bar line on (#1789).
+  Future<void> setVolume(double volume) async {
+    final gain = _config.gain;
     _config = _config.copyWith(volume: volume);
     final handle = _handle;
-    if (_audio && handle != null) _output!.setVolume(handle, volume);
+    if (!_audio || handle == null) return;
+    _output!.setVolume(handle, _config.playVolume);
+    final timeline = _timeline;
+    if (timeline != null && _config.gain != gain) {
+      await setTempo(timeline.bpm);
+    }
   }
 
   /// Stops the beat and the click at once.

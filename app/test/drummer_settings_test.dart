@@ -184,6 +184,8 @@ void main() {
     expect(AppSettings.scopes['clickStart'], SettingSyncScope.personal);
     expect(AppSettings.scopes['songMap'], SettingSyncScope.personal);
     expect(AppSettings.scopes['clickVolume'], SettingSyncScope.device);
+    // Above 100 % is kept (#1789).
+    expect(AppSettings.fromJson({'clickVolume': 1.5}).clickVolume, 1.5);
     expect(AppSettings.scopes['audioLatencyMs'], SettingSyncScope.device);
   });
 
@@ -196,7 +198,7 @@ void main() {
       'click': 'yes',
     });
     expect(loaded.countInBars, 2);
-    expect(loaded.clickVolume, 1.0);
+    expect(loaded.clickVolume, AppSettings.maxClickVolume);
     expect(loaded.audioLatencyMs, AppSettings.maxAudioLatencyMs);
     expect(loaded.clickStart, isNull);
     expect(loaded.click, isNull);
