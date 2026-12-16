@@ -13,7 +13,7 @@ import '../account/account_section.dart' show isLocalHost;
 import '../sets/set_item_label.dart';
 import '../theme.dart';
 import '../widgets/dialogs.dart';
-import '../widgets/loading_indicator.dart';
+import '../widgets/centered_spinner.dart';
 import '../widgets/page_width.dart';
 import '../widgets/section_header.dart';
 
@@ -177,7 +177,7 @@ class _ProPresenterTestScreenState
               ),
               ..._setSection(l10n, presentations),
             ],
-            if (_busy) const LoadingIndicator(),
+            if (_busy) const CenteredSpinner(),
             if (error != null)
               ListTile(
                 leading: Icon(

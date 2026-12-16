@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/generated/app_localizations.dart';
-import 'loading_indicator.dart';
+import 'centered_spinner.dart';
 
 /// The style of the button that confirms a destructive action (deleting,
 /// removing, leaving, discarding): filled in the error colours, so it never
@@ -251,7 +251,7 @@ class AsyncBody<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => value.when(
     data: data,
-    loading: () => const LoadingIndicator(),
+    loading: () => const CenteredSpinner(),
     error: (error, _) => Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
