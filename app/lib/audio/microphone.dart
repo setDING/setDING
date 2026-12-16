@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:record/record.dart';
 
+import '../util/log.dart';
+
 /// Why the tuner hears nothing.
 enum MicrophoneProblem {
   /// The user or the system does not allow the microphone.
@@ -42,6 +44,8 @@ abstract interface class Microphone {
 class RecordMicrophone implements Microphone {
   RecordMicrophone({AudioRecorder Function() recorder = AudioRecorder.new})
     : _create = recorder;
+
+  static const _log = Log('microphone');
 
   final AudioRecorder Function() _create;
   AudioRecorder? _recorder;
@@ -85,12 +89,34 @@ class RecordMicrophone implements Microphone {
   }
 
   @override
-  Future<void> stop() async => _recorder?.stop();
+  Future<void> stop() async {
+    if (_recorder case final recorder?) await _stop(recorder);
+  }
+
+  Future<void> _stop(AudioRecorder recorder) async {
+    await recorder.stop();
+    // `record` sets the audio session of the whole app to play and record
+    // and leaves it there; the click (ADR-0026) would then play from the
+    // speaker instead of Bluetooth in-ears. Back to what iOS gives an app
+    // that, like setDING, sets nothing itself.
+    await recorder.ios?.setAudioSessionCategory(
+      category: IosAudioCategory.soloAmbient,
+      options: const [],
+    );
+  }
 
   @override
   Future<void> dispose() async {
-    await _recorder?.dispose();
+    final recorder = _recorder;
     _recorder = null;
+    if (recorder == null) return;
+    try {
+      await _stop(recorder);
+    } catch (e) {
+      _log.warning('Cannot switch the microphone off cleanly', e);
+    } finally {
+      await recorder.dispose();
+    }
   }
 }
 
