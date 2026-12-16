@@ -245,7 +245,10 @@ class BackupService {
               if (i.transpose != 0) 'transpose': i.transpose,
               'sequence': ?i.sequence,
               'note': ?i.note,
-              if (i.type == SetItemType.marker) 'icon': ?i.icon,
+              if (i.type == SetItemType.marker) ...{
+                'icon': ?i.icon,
+                'details': ?i.details,
+              },
               if (i.played case final played? when !played.isEmpty)
                 'played': played.toJson(),
             },

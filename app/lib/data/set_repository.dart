@@ -498,35 +498,53 @@ class SetRepository {
       });
 
   /// Adds a marker (break, announcement, encore, …, ADR-0047) with the
-  /// catalogue [icon] and [label] (empty: the icon's name shows).
-  Future<void> addMarker(String setId, String icon, String label) =>
-      db.transaction(() async {
-        await db
-            .into(db.setItems)
-            .insert(
-              SetItemsCompanion.insert(
-                id: _uuid.v4(),
-                setId: setId,
-                position: await _nextPosition(setId),
-                type: SetItemType.marker,
-                icon: Value(icon),
-                note: Value(label.trim()),
-              ),
-            );
-        await _touch(setId);
-      });
-
-  /// Changes the text of a marker and, if given, its [icon].
-  Future<void> updateMarker(String itemId, String label, {String? icon}) =>
-      db.transaction(() async {
-        await (db.update(db.setItems)..where((i) => i.id.equals(itemId))).write(
-          SetItemsCompanion(
+  /// catalogue [icon], [label] (empty: the icon's name shows) and longer
+  /// notes ([details], ADR-0087).
+  Future<void> addMarker(
+    String setId,
+    String icon,
+    String label, {
+    String? details,
+  }) => db.transaction(() async {
+    await db
+        .into(db.setItems)
+        .insert(
+          SetItemsCompanion.insert(
+            id: _uuid.v4(),
+            setId: setId,
+            position: await _nextPosition(setId),
+            type: SetItemType.marker,
+            icon: Value(icon),
             note: Value(label.trim()),
-            icon: icon == null ? const Value.absent() : Value(icon),
+            details: Value(_markerDetails(details)),
           ),
         );
-        await _touchItem(itemId);
-      });
+    await _touch(setId);
+  });
+
+  /// Notes of a marker as stored: null when they are blank.
+  static String? _markerDetails(String? details) =>
+      details == null || details.trim().isEmpty ? null : details.trim();
+
+  /// Changes the text of a marker and, if given, its [icon] and notes
+  /// ([details], ADR-0087; blank removes them).
+  Future<void> updateMarker(
+    String itemId,
+    String label, {
+    String? icon,
+    String? details,
+  }) => db.transaction(() async {
+    await (db.update(db.setItems)..where((i) => i.id.equals(itemId))).write(
+      SetItemsCompanion(
+        note: Value(label.trim()),
+        icon: icon == null ? const Value.absent() : Value(icon),
+        details: details == null
+            ? const Value.absent()
+            : Value(_markerDetails(details)),
+      ),
+    );
+    await _touchItem(itemId);
+  });
 
   /// Removes an item from a set and returns it for [restoreItem].
   Future<SetItemEntry?> removeItem(String setId, String itemId) =>

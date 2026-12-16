@@ -181,6 +181,42 @@ void main() {
       expect((items[1] as Map)['icon'], 'effects');
       expect((items[2] as Map).containsKey('icon'), isFalse);
     });
+
+    test('an older app saving a set keeps the notes of its markers, a newer '
+        'one changes and clears them (ADR-0087)', () async {
+      final f = await BandFixture.create(pb);
+      Map<String, dynamic> marker(String details) => {
+        'id': uuid(),
+        'type': 'text',
+        'icon': 'announcement',
+        'details': details,
+      };
+      final kept = marker('Psalm 23\n\nThe Lord is my shepherd');
+      final changed = marker('Old');
+      final cleared = marker('Gone');
+      final set = await f.admin.post('setlists', {
+        'band': f.id,
+        'name': 'Service',
+        'items': [kept, changed, cleared],
+      });
+      set.expectStatus(200);
+
+      final saved = await f.admin.patch('setlists', set.json['id'], {
+        'items': [
+          {...kept}..remove('details'),
+          {...changed, 'details': 'New'},
+          {...cleared, 'details': ''},
+        ],
+      });
+      saved.expectStatus(200);
+      final items =
+          (await f.member.view('setlists', set.json['id'])).json['items']
+              as List;
+      expect(
+        [for (final i in items) (i as Map)['details']],
+        [kept['details'], 'New', ''],
+      );
+    });
   });
 
   group('song play history (ADR-0046)', () {

@@ -407,10 +407,56 @@ void main() {
             'type': 'pause',
             'note': 'Break',
             'icon': 'break',
+            'details': '',
           },
         ],
       );
       expect(await outbox(), isEmpty);
+    });
+
+    test('syncs the notes of a marker and clears them (ADR-0087)', () async {
+      await engine.sync();
+      final setId = await sets.createSet(name: 'Service');
+      const notes = 'Psalm 23\n\nThe Lord is my shepherd';
+      await sets.addMarker(
+        setId,
+        MarkerIcons.announcement,
+        'Reading',
+        details: '$notes\n',
+      );
+      Future<SetItemEntry> item() async =>
+          (await sets.getItems(setId)).single.item;
+      expect((await item()).details, notes);
+      await engine.sync();
+      expect(server.sets[setId]!.items.single.details, notes);
+
+      // Changing only the text keeps the notes.
+      await sets.updateMarker((await item()).id, 'Psalm');
+      expect((await item()).details, notes);
+      await sets.updateMarker((await item()).id, 'Psalm', details: ' ');
+      expect((await item()).details, isNull);
+      await engine.sync();
+      expect(server.sets[setId]!.items.single.toJson()['details'], '');
+
+      // Pulled from the server.
+      final remote = server.sets[setId]!;
+      server.putSet(
+        RemoteSet(
+          id: 'set2',
+          bandId: remote.bandId,
+          name: 'Other',
+          items: const [
+            RemoteSetItem(
+              id: 'm1',
+              type: SetItemType.marker,
+              icon: MarkerIcons.announcement,
+              details: notes,
+            ),
+          ],
+        ),
+      );
+      await engine.sync();
+      expect((await sets.getItems('set2')).single.item.details, notes);
     });
 
     test('syncs the origin of an imported set (#707)', () async {
@@ -2644,7 +2690,24 @@ void main() {
         type: SetItemType.marker,
         icon: MarkerIcons.breakIcon,
       ).toJson(),
-      {'id': 'i2', 'type': 'pause', 'icon': 'break'},
+      {'id': 'i2', 'type': 'pause', 'icon': 'break', 'details': ''},
+    );
+    // The notes of a marker (ADR-0087); those of a song are not read.
+    final reading = {
+      'id': 'i3',
+      'type': 'text',
+      'icon': 'announcement',
+      'details': 'Psalm 23\n\nShepherd',
+    };
+    final marker = RemoteSetItem.fromJson(reading);
+    expect(marker.details, reading['details']);
+    expect(marker.extra, isEmpty);
+    expect(marker.toJson(), reading);
+    expect(RemoteSetItem.fromJson({...reading, 'details': ''}).details, isNull);
+    expect(RemoteSetItem.fromJson({...reading, 'details': 1}).details, isNull);
+    expect(
+      RemoteSetItem.fromJson({...json, 'details': 'x'}).toJson(),
+      isNot(contains('details')),
     );
   });
 

@@ -67,7 +67,12 @@ void main() {
     await sets.addSongs(set, [hello]);
     await sets.addMarker(set, MarkerIcons.breakIcon, 'Break');
     await sets.addSongs(set, [bye]);
-    await sets.addMarker(set, MarkerIcons.announcement, 'Encore');
+    await sets.addMarker(
+      set,
+      MarkerIcons.announcement,
+      'Encore',
+      details: 'Thank you\nGood night',
+    );
     final first = (await sets.getItems(set)).first.item;
     await sets.setItemTranspose(first.id, 3);
     return (set: set, hello: hello, bye: bye);
@@ -230,6 +235,9 @@ void main() {
     expect(items.first.song!.versionLabel, 'Acoustic');
     expect(items.first.item.transpose, 3);
     expect(items[3].item.note, 'Encore');
+    // The notes of a marker come along (ADR-0087).
+    expect(items[3].item.details, 'Thank you\nGood night');
+    expect(items[1].item.details, isNull);
     final hello = items.first.song!.id;
     expect(
       (await ArrangementRepository(other).get(localBandId, hello))!.transpose,

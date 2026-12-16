@@ -125,6 +125,7 @@ class RemoteSetItem {
     this.sequence,
     this.note,
     this.icon,
+    this.details,
     this.played,
     this.extra = const {},
   });
@@ -142,6 +143,12 @@ class RemoteSetItem {
       transpose: (json['transpose'] as num?)?.toInt() ?? 0,
       sequence: json['sequence'] as String?,
       note: json['note'] as String?,
+      details: switch (json['details']) {
+        final String details
+            when kind.type == SetItemType.marker && details.isNotEmpty =>
+          details,
+        _ => null,
+      },
       played: switch (json['played']) {
         final Map<String, dynamic> played => PlayedValues.fromJson(played),
         _ => null,
@@ -163,6 +170,7 @@ class RemoteSetItem {
     sequence: i.sequence,
     note: i.note,
     icon: i.type == SetItemType.marker ? i.icon : null,
+    details: i.type == SetItemType.marker ? i.details : null,
     played: i.played,
     extra: decodeExtra(i.extra),
   );
@@ -175,6 +183,7 @@ class RemoteSetItem {
     'sequence',
     'note',
     'icon',
+    'details',
     'played',
   };
 
@@ -188,6 +197,9 @@ class RemoteSetItem {
 
   /// Key of a marker's icon (ADR-0047); null for songs.
   final String? icon;
+
+  /// Longer notes of a marker (ADR-0087); null when it has none.
+  final String? details;
 
   /// How the song was played, frozen on the gig day (ADR-0046).
   final PlayedValues? played;
@@ -210,7 +222,8 @@ class RemoteSetItem {
   }
 
   /// The JSON form, without default values; the known fields win over
-  /// [extra].
+  /// [extra]. A marker without [details] sends them empty: the server takes
+  /// a missing field for an older app and keeps the stored notes (ADR-0087).
   Map<String, dynamic> toJson() => {
     ...extra,
     'id': id,
@@ -220,6 +233,7 @@ class RemoteSetItem {
     'sequence': ?sequence,
     'note': ?note,
     'icon': ?icon,
+    if (type == SetItemType.marker) 'details': details ?? '',
     if (played case final played? when !played.isEmpty)
       'played': played.toJson(),
   };
@@ -234,6 +248,7 @@ class RemoteSetItem {
       other.sequence == sequence &&
       other.note == note &&
       other.icon == icon &&
+      other.details == details &&
       other.played == played &&
       mapEquals(other.extra, extra);
 
@@ -246,6 +261,7 @@ class RemoteSetItem {
     sequence,
     note,
     icon,
+    details,
     played,
     extra.length,
   );

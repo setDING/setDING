@@ -8,6 +8,7 @@ import 'package:setding/data/change_log.dart';
 import 'package:setding/data/database.dart';
 import 'package:setding/data/outbox.dart';
 import 'package:setding/data/person_name.dart';
+import 'package:setding/data/marker_icons.dart';
 import 'package:setding/data/set_repository.dart';
 import 'package:setding/data/song_repository.dart';
 import 'package:setding/data/song_review.dart';
@@ -159,7 +160,14 @@ void downgradeToSchema58(Database raw) {
 /// Turns a current database back into schema 60: the plays across the bands
 /// without their dates (#1802).
 void downgradeToSchema60(Database raw) {
+  downgradeToSchema61(raw);
   raw.execute('ALTER TABLE org_plays DROP COLUMN play_dates');
+}
+
+/// Turns a current database back into schema 61: set markers without notes
+/// (ADR-0087, #1815).
+void downgradeToSchema61(Database raw) {
+  raw.execute('ALTER TABLE set_items DROP COLUMN details');
 }
 
 /// Turns a current database back into schema 56: attachments without an
@@ -2278,6 +2286,49 @@ void main() {
     await songs.saveOverlay(overlay.copyWith(cropPdf: const Value(false)));
     overlay = await songs.getOverlay(song);
     expect(overlay.cropPdf, isFalse);
+    await upgraded.close();
+  });
+
+  test('upgrades a schema 61 database: the notes of set markers move from the '
+      'unknown fields into their column (ADR-0087, #1815)', () async {
+    final current = AppDatabase(NativeDatabase(file));
+    final storage = FileAttachmentStorage(dir);
+    final sets = SetRepository(current, storage);
+    final setId = await sets.createSet(name: 'Service');
+    for (final name in ['a', 'b', 'c', 'd', 'e']) {
+      await sets.addMarker(setId, MarkerIcons.announcement, name);
+    }
+    await current.close();
+
+    final raw = sqlite3.open(file.path);
+    downgradeToSchema61(raw);
+    for (final (note, extra) in [
+      ('a', r'{"details":"Psalm 23\n\nShepherd"}'),
+      ('b', '{"details":"Read","future":1}'),
+      ('c', '{"future":"details"}'),
+      ('d', '{"details":""}'),
+      ('e', 'not json "details"'),
+    ]) {
+      raw.execute('UPDATE set_items SET extra = ? WHERE note = ?', [
+        extra,
+        note,
+      ]);
+    }
+    raw.execute('PRAGMA user_version = 61');
+    raw.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    final items = await SetRepository(upgraded, storage).getItems(setId);
+    expect(
+      [for (final v in items) (v.item.details, v.item.extra)],
+      [
+        ('Psalm 23\n\nShepherd', null),
+        ('Read', '{"future":1}'),
+        (null, '{"future":"details"}'),
+        (null, null),
+        (null, 'not json "details"'),
+      ],
+    );
     await upgraded.close();
   });
 

@@ -487,6 +487,10 @@ class SetItems extends Table {
   /// null for songs.
   TextColumn get icon => text().nullable()();
 
+  /// Longer notes of a marker, e.g. a text to read out (ADR-0087); null
+  /// when it has none, and for songs.
+  TextColumn get details => text().nullable()();
+
   /// How the song was played, frozen once the gig date is reached
   /// (ADR-0046); null before, and for sets of older clients.
   TextColumn get played =>

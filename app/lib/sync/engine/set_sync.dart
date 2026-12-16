@@ -194,6 +194,7 @@ class SetSync {
               note: Value(item.note),
               type: item.type,
               icon: Value(item.icon),
+              details: Value(item.details),
               played: Value(item.played),
               extra: Value(item.extraJson),
             ),

@@ -99,7 +99,12 @@ void main() {
     await db
         .update(db.setItems)
         .write(const SetItemsCompanion(played: Value(PlayedValues(key: 'D'))));
-    await sets.addMarker(setId, MarkerIcons.breakIcon, 'Break');
+    await sets.addMarker(
+      setId,
+      MarkerIcons.breakIcon,
+      'Break',
+      details: 'Back at nine',
+    );
     return (song: song, pdfOnly: pdfOnly, attachment: attachment);
   }
 
@@ -200,6 +205,7 @@ void main() {
       [for (final i in items) i.song?.title ?? i.item.note],
       ['Hello', 'Break'],
     );
+    expect(items.last.item.details, 'Back at nine'); // ADR-0087
     expect(items.first.item.played, const PlayedValues(key: 'D'));
   });
 

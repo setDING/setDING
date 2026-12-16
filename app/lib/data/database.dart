@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:chordpro/chordpro.dart' show ChordView, Subdivision;
 import 'package:drift/drift.dart';
 
@@ -59,7 +61,7 @@ class AppDatabase extends _$AppDatabase {
   String outboxUser = '';
 
   /// The schema version of this build.
-  static const currentSchemaVersion = 61;
+  static const currentSchemaVersion = 62;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -613,6 +615,40 @@ class AppDatabase extends _$AppDatabase {
       // The dates of the plays across the bands (#1802); before schema 26
       // the new table has the column. The next sync fills them.
       await _addColumn(m, orgPlays, orgPlays.playDates);
+    }
+    if (from < 62) {
+      // Notes of set markers (ADR-0087): an older version kept those of
+      // newer apps as an unknown field.
+      await _addColumn(m, setItems, setItems.details);
+      await _moveMarkerDetails();
+    }
+  }
+
+  /// Moves the `details` of set items from the unknown fields (`extra`)
+  /// into their column.
+  Future<void> _moveMarkerDetails() async {
+    final rows = await customSelect(
+      "SELECT id, extra FROM set_items WHERE extra LIKE '%\"details\"%'",
+    ).get();
+    for (final row in rows) {
+      final Object? extra;
+      try {
+        extra = jsonDecode(row.read<String>('extra'));
+      } on FormatException {
+        continue;
+      }
+      if (extra is! Map<String, dynamic> || !extra.containsKey('details')) {
+        continue;
+      }
+      final details = extra.remove('details');
+      await customStatement(
+        'UPDATE set_items SET details = ?, extra = ? WHERE id = ?',
+        [
+          details is String && details.isNotEmpty ? details : null,
+          extra.isEmpty ? null : jsonEncode(extra),
+          row.read<String>('id'),
+        ],
+      );
     }
   }
 

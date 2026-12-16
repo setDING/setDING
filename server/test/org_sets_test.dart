@@ -103,7 +103,13 @@ void main() {
             'played': {'key': 'D', 'tempo': 96, 'sequence': 'V V C'},
             'future_field': 'x',
           },
-          {'id': 'i2', 'type': 'text', 'icon': 'prayer', 'note': 'Prayer'},
+          {
+            'id': 'i2',
+            'type': 'text',
+            'icon': 'prayer',
+            'note': 'Prayer',
+            'details': 'Only for the band',
+          },
         ],
         extra: {
           'lineup': [substitute.id],
@@ -173,7 +179,7 @@ void main() {
         'sequence': 'V V C',
         'played': {'key': 'D', 'tempo': 96, 'sequence': 'V V C'},
       },
-      // A marker keeps its text (ADR-0047).
+      // A marker keeps its text (ADR-0047), without its notes (ADR-0087).
       {'id': 'i2', 'type': 'text', 'icon': 'prayer', 'note': 'Prayer'},
     ]);
     expect(result['arrangements'], [

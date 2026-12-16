@@ -60,6 +60,7 @@ const _texts = {
   'bandId',
   'clickGrouping',
   'createdAt',
+  'details',
   'device',
   'gigDate',
   'language',
