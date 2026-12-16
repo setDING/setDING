@@ -117,6 +117,13 @@ tunnel.
 3. **Public hostname:** e.g. `api.setding.app` → service `HTTP` → `localhost:8090`.
 4. **Access:** create an Access application for the path `api.setding.app/_/*` only
    (admin UI), allowing only the owner's email. Do not protect the whole hostname.
+   Every hostname of the tunnel serves the admin UI, so add `app.setding.app/_/*` to
+   the same application once the web client has its hostname (section 6). Check that
+   both redirect to the Access login:
+
+   ```bash
+   curl -sI https://api.setding.app/_/ https://app.setding.app/_/ | grep -i -E '^(HTTP|location)'
+   ```
 5. **Security → Bots:** make sure Bot Fight Mode or challenges do not apply to this
    hostname (add a WAF skip rule if needed).
 
@@ -130,14 +137,17 @@ tunnel.
    `ssh -L 8090:127.0.0.1:8090 <target>`).
 2. Log in at `https://api.setding.app/_/` and enable MFA for superusers.
 3. **Settings → Application:** set the application URL to `https://api.setding.app`.
-   Invitation links are built from it, never from the request's `Host` header;
+   Invitation links and the links in account mails are built from it, never from the request's `Host` header;
    without it they point to `http://127.0.0.1:8090` and cannot be used by others.
 4. **Settings → Trusted proxy** needs nothing by hand: `install.sh` writes
    `SETDING_TRUSTED_PROXY_HEADER=CF-Connecting-IP` into `/etc/setding/setding.env`
    when the line is missing, and the server applies it at every start (#1195).
 5. **Settings → Mail settings (SMTP):** needed for password reset emails from the
    app (ADR-0016) and for email verification (section 7). Until it is configured,
-   reset requests are accepted but no email is sent.
+   reset requests are accepted but no email is sent. The links in these mails open
+   the server's pages `/reset-password/<token>` and `/confirm-email/<token>`, outside
+   the admin UI, so they work behind Access (#1801). You can change the texts of the
+   mails in the collection `users` (**Options → Mail templates**); keep the links.
 
 ## 5. Deep links for invitations (owner, once the apps are signed)
 
@@ -160,7 +170,7 @@ Then `sudo systemctl restart setding` and check
 `https://app.setding.app/.well-known/assetlinks.json`: links to sets and songs
 (ADR-0065) use the web client's hostname, so Android verifies the app there too. Without the file, both URLs
 return 404 and links still work through the landing page, the `setding://` scheme,
-pasting and the QR code. Cloudflare must not challenge `/invite/*`, `/sets/*`, `/songs/*` and `/.well-known/*`
+pasting and the QR code. Cloudflare must not challenge `/invite/*`, `/reset-password/*`, `/confirm-email/*`, `/sets/*`, `/songs/*` and `/.well-known/*`
 (only `/_/*` is behind Access, see step 3).
 
 **Invitation key:** `install.sh` adds a random `SETDING_INVITE_KEY` to
@@ -208,8 +218,9 @@ first deploy with this header, purge the hostname's cache once. The web client c
 from, so no CORS setting is needed.
 
 1. Tunnel → **Public hostname:** `app.setding.app` → service `HTTP` →
-   `localhost:8090` (the same PocketBase as `api.setding.app`). No Access policy
-   for this hostname; the same bot rules as for the API apply.
+   `localhost:8090` (the same PocketBase as `api.setding.app`). Access protects
+   only `app.setding.app/_/*` (section 3), not the whole hostname; the same bot
+   rules as for the API apply.
 2. Add the web client's URL to `/etc/setding/setding.env`:
 
    ```bash

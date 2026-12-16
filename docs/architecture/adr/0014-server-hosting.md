@@ -28,8 +28,9 @@ server details (OS, Docker, domain/HTTPS) and the backup concept. They are now k
    publishes PocketBase under a hostname of the owner's domain. No open ports, no port
    forwarding, TLS handled by Cloudflare. This replaces the reverse proxy (Caddy)
    mentioned in ADR-0004.
-   - Cloudflare Access protects **only the admin UI** (`/_/*`); the API stays open to
-     the apps, which cannot complete an Access login.
+   - Cloudflare Access protects **only the admin UI** (`/_/*`), on **every** hostname
+     of the tunnel (API and web client); the API stays open to the apps, which cannot
+     complete an Access login. Nothing people need may be below `/_/` (ADR-0016).
    - Bot protection/challenges are disabled for this hostname, so they do not block
      API calls.
    - PocketBase trusts the `CF-Connecting-IP` header to see client IPs
@@ -93,6 +94,7 @@ server details (OS, Docker, domain/HTTPS) and the backup concept. They are now k
   `SETDING_SETTINGS_KEY` next to `SETDING_INVITE_KEY`; the stored PocketBase
   settings are encrypted with it (ADR-0063). The key is kept with the off-host
   backups' other secret; a backup is restored only with the same key.
+- 2026-12-16: The Access application has to cover `/_/*` on the web client's hostname, too (#1801): the same PocketBase serves the admin UI there, reachable without Access until the owner adds the path (docs/operations/server.md, section 3). The links in account mails no longer lead below `/_/` (ADR-0016).
 
 ## Open points
 
