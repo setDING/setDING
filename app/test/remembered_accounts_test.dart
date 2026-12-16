@@ -306,6 +306,66 @@ void main() {
     });
   });
 
+  // Regression tests for #1810: the answers of the refresh at start came
+  // after the person had switched or removed an account.
+  group('an answer to the refresh that comes late', () {
+    /// Runs [meanwhile] while the refresh of [id] waits for its answer;
+    /// [refused] answers it with 401.
+    Future<PocketBaseBackend> refreshWhile(
+      SessionStore store,
+      String id,
+      Future<void> Function(PocketBaseBackend b) meanwhile, {
+      bool refused = false,
+    }) async {
+      late final PocketBaseBackend b;
+      var waiting = true;
+      b = backend(store, (r) async {
+        if (!waiting || _bearer(r) != id) return null;
+        waiting = false;
+        await meanwhile(b);
+        return refused
+            ? _json(401, {'status': 401, 'message': 'invalid token'})
+            : null;
+      });
+      await b.refreshSession();
+      await settle();
+      expect(waiting, isFalse);
+      return b;
+    }
+
+    for (final refused in [false, true]) {
+      test('keeps the account switched to (refused: $refused)', () async {
+        final store = MemorySessionStore(_stored('ann'), {
+          'bob': _stored('bob'),
+        });
+        final b = await refreshWhile(
+          store,
+          'ann',
+          (b) => b.switchAccount('bob'),
+          refused: refused,
+        );
+        expect(b.currentUser?.id, 'bob');
+        expect(store.current, contains('bob@example.test'));
+        expect(ids(b.rememberedAccounts), ['ann']);
+      });
+    }
+
+    test('does not bring a removed account back', () async {
+      final store = MemorySessionStore(_stored('ann'), {'bob': _stored('bob')});
+      final b = await refreshWhile(store, 'bob', (b) => b.forgetAccount('bob'));
+      expect(b.currentUser?.id, 'ann');
+      expect(b.rememberedAccounts, isEmpty);
+      expect(store.remembered, isEmpty);
+    });
+
+    test('does not sign in again after signing out', () async {
+      final store = MemorySessionStore(_stored('ann'));
+      final b = await refreshWhile(store, 'ann', (b) => b.signOut());
+      expect(b.currentUser, isNull);
+      expect(store.current, isNull);
+    });
+  });
+
   test('the file store of test instances keeps the remembered sessions next '
       'to the session', () async {
     final dir = Directory.systemTemp.createTempSync('setding_sessions');

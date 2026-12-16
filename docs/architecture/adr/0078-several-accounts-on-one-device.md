@@ -263,6 +263,11 @@ already today; a quick switch makes them common instead of rare.
   of every account as to be loaded again (revision -1): the next sync
   replaces them by the server's, except for changes not sent yet. The
   cursors of the adjustments and annotations are reset too.
+- 2026-12-16: Fix of the session refresh at app start (#1810): an answer
+  that came after a switch brought the previous account back (or, refused,
+  signed the new one out), and one after a removal remembered the account
+  again. The refresh runs on a client of its own, and its answer counts
+  only while the session it was asked for is still the stored one.
 
 ## Open points
 

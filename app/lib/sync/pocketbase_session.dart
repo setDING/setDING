@@ -233,25 +233,27 @@ abstract class PocketBaseSession implements SyncBackend {
       final session = _session(entry.value);
       // A session of another server: not of this backend.
       if (session == null) continue;
-      final client = PocketBase(
-        serverUrl,
-        authStore: AuthStore()..save(session.$1, session.$2),
-        httpClientFactory: clientFactory,
-      );
+      final client = _clientOf(session.$1, session.$2);
+      // Not when the account was removed or became the signed-in one while
+      // the request ran (#1810).
+      bool unchanged() => _store.remembered[entry.key] == entry.value;
       try {
         if (client.authStore.isValid) {
           await client.collection(_users).authRefresh();
+          if (!unchanged()) continue;
           await _store.remember(
             entry.key,
             _stored(_authData(client.authStore.token, client.authStore.record)),
           );
         } else {
           await client.health.check();
+          if (!unchanged()) continue;
           await _store.forget(entry.key);
           forgotten = true;
         }
       } on ClientException catch (e) {
         if (e.statusCode == 401 || e.statusCode == 403 || e.statusCode == 404) {
+          if (!unchanged()) continue;
           await _store.forget(entry.key);
           forgotten = true;
         } else {
@@ -342,26 +344,41 @@ abstract class PocketBaseSession implements SyncBackend {
     await _refreshRemembered();
   }
 
+  /// Refreshes the session of the signed-in account on a client of its own:
+  /// the SDK would store a late answer as the session, also when another
+  /// account became the signed-in one meanwhile (#1810).
   Future<void> _refreshActive() async {
-    if (currentUser == null) return;
+    final token = pb.authStore.token;
+    final record = pb.authStore.record;
+    if (token.isEmpty || record == null) return;
+    bool unchanged() => pb.authStore.token == token;
+    final client = _clientOf(token, record);
     try {
-      if (pb.authStore.isValid) {
-        await pb.collection(_users).authRefresh();
+      if (client.authStore.isValid) {
+        final fresh = await client.collection(_users).authRefresh();
+        if (unchanged()) pb.authStore.save(fresh.token, fresh.record);
       } else {
         // An expired token cannot be refreshed. Only sign out once the
         // server is reachable; offline, the session stays.
-        await pb.health.check();
-        pb.authStore.clear();
+        await client.health.check();
+        if (unchanged()) pb.authStore.clear();
       }
     } on ClientException catch (e) {
       if (e.statusCode == 401 || e.statusCode == 403 || e.statusCode == 404) {
         // Token invalidated or account gone: the user has to sign in again.
-        pb.authStore.clear();
+        if (unchanged()) pb.authStore.clear();
       } else {
         _log.warning('Session refresh failed: ${e.statusCode} ${e.response}');
       }
     }
   }
+
+  /// A client with the session [token] of [record], apart from [pb].
+  PocketBase _clientOf(String token, RecordModel record) => PocketBase(
+    serverUrl,
+    authStore: AuthStore()..save(token, record),
+    httpClientFactory: clientFactory,
+  );
 
   @override
   Future<void> signOut() async {
