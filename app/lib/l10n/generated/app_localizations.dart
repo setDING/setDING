@@ -12331,6 +12331,84 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Nicht angenommen'**
   String get proPresenterTestRefused;
+
+  /// No description provided for @tunerTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Stimmgerät'**
+  String get tunerTitle;
+
+  /// No description provided for @tunerChromatic.
+  ///
+  /// In de, this message translates to:
+  /// **'Chromatisch'**
+  String get tunerChromatic;
+
+  /// Tuner (ADR-0085).
+  ///
+  /// In de, this message translates to:
+  /// **'Bass, {count} Saiten'**
+  String tunerBassStrings(int count);
+
+  /// No description provided for @tunerPlay.
+  ///
+  /// In de, this message translates to:
+  /// **'Spiele eine Saite'**
+  String get tunerPlay;
+
+  /// No description provided for @tunerInTune.
+  ///
+  /// In de, this message translates to:
+  /// **'Stimmt'**
+  String get tunerInTune;
+
+  /// Tuner (ADR-0085).
+  ///
+  /// In de, this message translates to:
+  /// **'{cents} Cent zu tief'**
+  String tunerTooLow(int cents);
+
+  /// Tuner (ADR-0085).
+  ///
+  /// In de, this message translates to:
+  /// **'{cents} Cent zu hoch'**
+  String tunerTooHigh(int cents);
+
+  /// No description provided for @tunerReferencePitch.
+  ///
+  /// In de, this message translates to:
+  /// **'Kammerton A'**
+  String get tunerReferencePitch;
+
+  /// No description provided for @tunerReferenceLower.
+  ///
+  /// In de, this message translates to:
+  /// **'Kammerton tiefer'**
+  String get tunerReferenceLower;
+
+  /// No description provided for @tunerReferenceHigher.
+  ///
+  /// In de, this message translates to:
+  /// **'Kammerton höher'**
+  String get tunerReferenceHigher;
+
+  /// No description provided for @tunerMicrophoneDenied.
+  ///
+  /// In de, this message translates to:
+  /// **'setDING darf das Mikrofon nicht verwenden. Erlaube es in den Einstellungen des Geräts, damit das Stimmgerät die Saite hört.'**
+  String get tunerMicrophoneDenied;
+
+  /// No description provided for @tunerMicrophoneUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Mikrofon ist nicht verfügbar.'**
+  String get tunerMicrophoneUnavailable;
+
+  /// No description provided for @tunerRetry.
+  ///
+  /// In de, this message translates to:
+  /// **'Erneut versuchen'**
+  String get tunerRetry;
 }
 
 class _AppLocalizationsDelegate

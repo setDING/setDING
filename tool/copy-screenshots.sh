@@ -176,6 +176,7 @@ map=(
   settings_update_install 62b_settings_update_install
   settings_check_update 62c_settings_check_update
   overview 44_overview
+  tuner 60_tuner
   overview_readiness 44c_overview_readiness
   overview_readiness_battery 44e_overview_readiness_battery
   page_turner_offer 44d_page_turner_offer

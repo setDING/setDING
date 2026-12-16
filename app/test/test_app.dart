@@ -29,9 +29,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:setding/audio/metronome.dart' show clickOutputProvider;
+import 'package:setding/audio/microphone.dart' show microphoneProvider;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fake_microphone.dart';
 import 'fake_backend.dart';
 import 'fake_backup_folder.dart';
 import 'fake_click_output.dart';
@@ -139,6 +141,9 @@ class TestApp {
   /// Audio output of the click (ADR-0026), without audio.
   final clickOutput = FakeClickOutput();
 
+  /// The microphone of the tuner (ADR-0085), without a device.
+  final microphone = FakeMicrophone();
+
   /// MIDI to a keyboard (ADR-0039), in memory.
   final midiOutput = FakeMidiOutput();
 
@@ -176,6 +181,10 @@ class TestApp {
       () => (syncClock ?? defaultSyncClock ?? DateTime.now)(),
     ),
     clickOutputProvider.overrideWithValue(clickOutput),
+    microphoneProvider.overrideWith((ref) {
+      ref.onDispose(microphone.dispose);
+      return microphone;
+    }),
     midiOutputProvider.overrideWithValue(midiOutput),
     inputDevicesProvider.overrideWithValue(inputDevices),
     stageWakeLockProvider.overrideWithValue(stageWakeLock),

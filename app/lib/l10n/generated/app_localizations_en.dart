@@ -8088,4 +8088,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get proPresenterTestRefused => 'Not accepted';
+
+  @override
+  String get tunerTitle => 'Tuner';
+
+  @override
+  String get tunerChromatic => 'Chromatic';
+
+  @override
+  String tunerBassStrings(int count) {
+    return 'Bass, $count strings';
+  }
+
+  @override
+  String get tunerPlay => 'Play a string';
+
+  @override
+  String get tunerInTune => 'In tune';
+
+  @override
+  String tunerTooLow(int cents) {
+    return '$cents cents too low';
+  }
+
+  @override
+  String tunerTooHigh(int cents) {
+    return '$cents cents too high';
+  }
+
+  @override
+  String get tunerReferencePitch => 'Reference pitch A';
+
+  @override
+  String get tunerReferenceLower => 'Lower reference pitch';
+
+  @override
+  String get tunerReferenceHigher => 'Higher reference pitch';
+
+  @override
+  String get tunerMicrophoneDenied =>
+      'setDING may not use the microphone. Allow it in the settings of your device so the tuner can hear the string.';
+
+  @override
+  String get tunerMicrophoneUnavailable => 'The microphone is not available.';
+
+  @override
+  String get tunerRetry => 'Try again';
 }

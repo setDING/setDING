@@ -121,6 +121,7 @@ macOS runners (ADR-0072), without a Mac keychain kept by hand.
   release run instead. "TestFlight Internal Only" builds for pre-releases
   were considered and dropped: all iOS testers are external. Not yet run
   against App Store Connect when this was written.
+- 2026-12-16: The tuner (ADR-0085) uses the microphone; the usage description says so.
 
 ## Open points
 

@@ -49,6 +49,7 @@ class AppSettings {
     this.fontSize = 20,
     this.instrument = 'guitar',
     this.bassStrings = 4,
+    this.tunerReferencePitch = 440,
     this.violinChords = ViolinChords.doubleStop,
     this.userName = '',
     this.diagrams = DiagramsPosition.off,
@@ -167,6 +168,11 @@ class AppSettings {
   /// What the chord diagrams of a violin show (#1499); only used when
   /// [instrument] is a violin.
   final ViolinChords violinChords;
+
+  /// The frequency of A4 the tuner aims at, in Hz (ADR-0085).
+  final int tunerReferencePitch;
+  static const minTunerReferencePitch = 430;
+  static const maxTunerReferencePitch = 450;
 
   /// Choices for [bassStrings].
   static const bassStringCounts = [4, 5];
@@ -477,6 +483,7 @@ class AppSettings {
     double? fontSize,
     String? instrument,
     int? bassStrings,
+    int? tunerReferencePitch,
     ViolinChords? violinChords,
     String? userName,
     DiagramsPosition? diagrams,
@@ -553,6 +560,7 @@ class AppSettings {
     chorusRepeat: chorusRepeat ?? this.chorusRepeat,
     instrument: instrument ?? this.instrument,
     bassStrings: bassStrings ?? this.bassStrings,
+    tunerReferencePitch: tunerReferencePitch ?? this.tunerReferencePitch,
     violinChords: violinChords ?? this.violinChords,
     userName: userName ?? this.userName,
     diagrams: diagrams ?? this.diagrams,

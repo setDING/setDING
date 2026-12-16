@@ -1,0 +1,42 @@
+---
+title: Tuner
+description: Tune your guitar or bass with setDING and the microphone of your device.
+sidebar:
+  order: 4
+---
+
+import { Image } from 'astro:assets';
+import tuner from '../../../../../../docs/screenshots/tuner.png';
+
+The **Tuner** tunes your guitar or bass with the microphone of your device. You open
+it on the **Overview**. The first time, your device asks whether setDING may use the
+microphone.
+
+<Image src={tuner} alt="The tuner: the A string of a 5-string bass is in tune, the needle stands in the green middle" />
+
+1. Choose **Guitar** or **Bass** with 4 or 5 strings. Your instrument from the
+   settings is already selected. **Chromatic** shows any note and suits all other
+   instruments.
+2. Play a single string and let it ring. setDING finds out by itself which one it is.
+3. Turn the peg until the needle stands in the green middle and **In tune** appears.
+   Left of the middle the string is too low, right of it too high.
+
+The strings are in standard tuning: E A D G B E for the guitar, E A D G for the bass,
+plus the low B with 5 strings. For another tuning such as drop D, use **Chromatic**.
+
+If you do not play at 440 Hz, set the **Reference pitch A** between 430 and 450 Hz.
+
+## When it shows nothing
+
+- **The microphone is not allowed:** allow it for setDING in the settings of your
+  device, in the web client in those of the browser.
+- **It is loud:** on stage the microphone hears the whole band. A pedal or clip-on
+  tuner works better there.
+- **The string is quiet:** hold the device close to the instrument or the amplifier.
+- **Reloaded in the browser:** go back to the overview and open the tuner again. Some
+  browsers only allow sound after a click.
+- **Linux:** setDING needs the program `parecord`, on Debian and Ubuntu from the
+  package `pulseaudio-utils`.
+
+The microphone runs only while the tuner is open. setDING analyses the sound on your
+device and records nothing.

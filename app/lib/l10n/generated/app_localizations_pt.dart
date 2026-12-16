@@ -8119,4 +8119,50 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get proPresenterTestRefused => 'Não aceite';
+
+  @override
+  String get tunerTitle => 'Afinador';
+
+  @override
+  String get tunerChromatic => 'Cromático';
+
+  @override
+  String tunerBassStrings(int count) {
+    return 'Baixo, $count cordas';
+  }
+
+  @override
+  String get tunerPlay => 'Toca uma corda';
+
+  @override
+  String get tunerInTune => 'Afinado';
+
+  @override
+  String tunerTooLow(int cents) {
+    return '$cents cents demasiado baixo';
+  }
+
+  @override
+  String tunerTooHigh(int cents) {
+    return '$cents cents demasiado alto';
+  }
+
+  @override
+  String get tunerReferencePitch => 'Tom de referência (lá)';
+
+  @override
+  String get tunerReferenceLower => 'Baixar o tom de referência';
+
+  @override
+  String get tunerReferenceHigher => 'Subir o tom de referência';
+
+  @override
+  String get tunerMicrophoneDenied =>
+      'O setDING não pode usar o microfone. Permite-o nas definições do dispositivo para que o afinador ouça a corda.';
+
+  @override
+  String get tunerMicrophoneUnavailable => 'O microfone não está disponível.';
+
+  @override
+  String get tunerRetry => 'Tentar novamente';
 }

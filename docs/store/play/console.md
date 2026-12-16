@@ -99,8 +99,9 @@ functionality* and *Account management*)
 | App activity | Other actions | Play history: which songs were played in past sets |
 
 **Not collected:** location, contacts, photos and videos (the QR scanner
-reads the camera image only on the device and keeps nothing), audio (no
-microphone permission), calendar, messages, health, financial info, web
+reads the camera image only on the device and keeps nothing), audio (the
+tuner, ADR-0085, analyses the microphone only on the device and keeps
+nothing), calendar, messages, health, financial info, web
 browsing, installed apps, device or other IDs (no advertising ID), crash logs
 and diagnostics (the diagnostic log only leaves the device when the user
 copies it), app performance data. The server logs (IP address, time,

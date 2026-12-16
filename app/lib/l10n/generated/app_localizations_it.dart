@@ -8133,4 +8133,50 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get proPresenterTestRefused => 'Non accettato';
+
+  @override
+  String get tunerTitle => 'Accordatore';
+
+  @override
+  String get tunerChromatic => 'Cromatico';
+
+  @override
+  String tunerBassStrings(int count) {
+    return 'Basso, $count corde';
+  }
+
+  @override
+  String get tunerPlay => 'Suona una corda';
+
+  @override
+  String get tunerInTune => 'Accordato';
+
+  @override
+  String tunerTooLow(int cents) {
+    return '$cents cent troppo basso';
+  }
+
+  @override
+  String tunerTooHigh(int cents) {
+    return '$cents cent troppo alto';
+  }
+
+  @override
+  String get tunerReferencePitch => 'Diapason (La)';
+
+  @override
+  String get tunerReferenceLower => 'Abbassa il diapason';
+
+  @override
+  String get tunerReferenceHigher => 'Alza il diapason';
+
+  @override
+  String get tunerMicrophoneDenied =>
+      'setDING non può usare il microfono. Consentilo nelle impostazioni del dispositivo, così l\'accordatore sente la corda.';
+
+  @override
+  String get tunerMicrophoneUnavailable => 'Il microfono non è disponibile.';
+
+  @override
+  String get tunerRetry => 'Riprova';
 }

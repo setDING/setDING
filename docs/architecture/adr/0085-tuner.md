@@ -94,11 +94,13 @@ weakly. The overtones carry most of the signal.
 - 2026-12-16: Proposed. Owner decisions on the scope (#1804): chromatic plus the
   strings of guitar and bass in standard tuning; opened from the overview only.
 - 2026-12-16: Accepted by the owner (#1804).
+- 2026-12-16: Implemented (#1804). The owner tried the prototype on an Android phone:
+  all strings were recognised. The audio worklet of `record` runs on the web under
+  our Content Security Policy (`app/integration_test/web/tuner_test.dart`). The
+  overview opens the tuner with a card of its own, since the app bar has no room
+  left on phones. The reference pitch (430 to 450 Hz) is a personal setting.
 
 ## Open points
 
-- Does the low B work with the microphones of real phones? To be tried with a
-  prototype first.
-- Does the audio worklet of `record` run on the web under our Content Security
-  Policy (ADR-0018)?
-- Does the tuner get along with the audio session of the click on iOS?
+- Does the tuner get along with the audio session of the click on iOS? To be tried
+  with a TestFlight build.

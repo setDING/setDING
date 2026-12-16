@@ -8146,4 +8146,50 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get proPresenterTestRefused => 'Nicht angenommen';
+
+  @override
+  String get tunerTitle => 'Stimmgerät';
+
+  @override
+  String get tunerChromatic => 'Chromatisch';
+
+  @override
+  String tunerBassStrings(int count) {
+    return 'Bass, $count Saiten';
+  }
+
+  @override
+  String get tunerPlay => 'Spiele eine Saite';
+
+  @override
+  String get tunerInTune => 'Stimmt';
+
+  @override
+  String tunerTooLow(int cents) {
+    return '$cents Cent zu tief';
+  }
+
+  @override
+  String tunerTooHigh(int cents) {
+    return '$cents Cent zu hoch';
+  }
+
+  @override
+  String get tunerReferencePitch => 'Kammerton A';
+
+  @override
+  String get tunerReferenceLower => 'Kammerton tiefer';
+
+  @override
+  String get tunerReferenceHigher => 'Kammerton höher';
+
+  @override
+  String get tunerMicrophoneDenied =>
+      'setDING darf das Mikrofon nicht verwenden. Erlaube es in den Einstellungen des Geräts, damit das Stimmgerät die Saite hört.';
+
+  @override
+  String get tunerMicrophoneUnavailable => 'Das Mikrofon ist nicht verfügbar.';
+
+  @override
+  String get tunerRetry => 'Erneut versuchen';
 }

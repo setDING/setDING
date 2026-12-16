@@ -75,8 +75,8 @@ Riverpod providers (`*_providers.dart`), navigation is `go_router`
   - `render/` – draws a parsed song on screen (blocks, chords over lyrics,
     diagrams, ABC); `pdf/` – the second renderer, songs and set lists as PDF.
   - `annotations/` – personal freehand marks on ChordPro and PDF pages.
-  - `overview/` – the start screen; `bands/`, `account/` – organizations, bands,
-    people, sign-in; `settings/` with `settings_screen.dart` – the settings;
+  - `overview/` – the start screen; `tuner/` – the tuner; `bands/`, `account/` –
+    organizations, bands, people, sign-in; `settings/` with `settings_screen.dart` – the settings;
     `backup/`, `trash/`, `introduction/` – what their names say.
   - `platform/` – file views per platform; `widgets/` – the shared widgets every
     screen uses (UI design rules, `docs/development/ui-design.md`).
@@ -84,8 +84,8 @@ Riverpod providers (`*_providers.dart`), navigation is `go_router`
   `*_io.dart` (native) and `*_web.dart` variants picked by conditional imports:
   HTTP client, files, backup folder, self-update, wake lock, input devices.
 - `app/lib/bootstrap/` – wires the platform services at start-up, native or web.
-- `app/lib/audio/` – the click of the drummer mode (one bar looped on the audio
-  engine's clock).
+- `app/lib/audio/` – the pitch detection and the microphone of the tuner, the click
+  of the drummer mode (one bar looped on the audio engine's clock).
 - `app/lib/midi/` – program changes to a keyboard in live mode, device profiles.
 - `app/lib/propresenter/` – the client of ProPresenter's network API and the test
   that turns a set into a playlist (prototype in the developer mode).

@@ -8,7 +8,7 @@ at `api.setding.app` and `app.setding.app`, which the app connects to by default
 It follows the Swiss Federal Act on Data Protection (FADP) and, where it applies,
 the EU General Data Protection Regulation (GDPR).
 
-Last updated: 4 December 2026
+Last updated: 16 December 2026
 
 ## Controller
 
@@ -37,6 +37,9 @@ privacy policy applies.
 At most once a day, the installed app asks the configured server for the newest
 version to show you updates. No identifier of your device is sent; the server only
 sees the technical data listed under [Server logs](#server-logs).
+
+The **tuner** uses the microphone if you allow it, and only while it is open. The app
+analyses the sound on your device; it is neither stored nor sent.
 
 ## With an account: data on the server
 

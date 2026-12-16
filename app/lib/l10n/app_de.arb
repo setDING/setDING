@@ -5390,5 +5390,42 @@
   },
   "proPresenterTestKindPlaceholder": "Platzhalter",
   "proPresenterTestAccepted": "Angenommen",
-  "proPresenterTestRefused": "Nicht angenommen"
+  "proPresenterTestRefused": "Nicht angenommen",
+  "tunerTitle": "Stimmgerät",
+  "tunerChromatic": "Chromatisch",
+  "tunerBassStrings": "Bass, {count} Saiten",
+  "@tunerBassStrings": {
+    "description": "Tuner (ADR-0085).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tunerPlay": "Spiele eine Saite",
+  "tunerInTune": "Stimmt",
+  "tunerTooLow": "{cents} Cent zu tief",
+  "@tunerTooLow": {
+    "description": "Tuner (ADR-0085).",
+    "placeholders": {
+      "cents": {
+        "type": "int"
+      }
+    }
+  },
+  "tunerTooHigh": "{cents} Cent zu hoch",
+  "@tunerTooHigh": {
+    "description": "Tuner (ADR-0085).",
+    "placeholders": {
+      "cents": {
+        "type": "int"
+      }
+    }
+  },
+  "tunerReferencePitch": "Kammerton A",
+  "tunerReferenceLower": "Kammerton tiefer",
+  "tunerReferenceHigher": "Kammerton höher",
+  "tunerMicrophoneDenied": "setDING darf das Mikrofon nicht verwenden. Erlaube es in den Einstellungen des Geräts, damit das Stimmgerät die Saite hört.",
+  "tunerMicrophoneUnavailable": "Das Mikrofon ist nicht verfügbar.",
+  "tunerRetry": "Erneut versuchen"
 }

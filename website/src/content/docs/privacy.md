@@ -9,7 +9,7 @@ standardmässig verbindet. Sie richtet sich nach dem Schweizer Datenschutzgesetz
 (DSG) und, soweit sie anwendbar ist, nach der Datenschutz-Grundverordnung der EU
 (DSGVO).
 
-Stand: 4. Dezember 2026
+Stand: 16. Dezember 2026
 
 ## Verantwortlich
 
@@ -38,6 +38,10 @@ Cloud-Anbieter, gelten dessen Datenschutzbestimmungen.
 Die installierte App fragt höchstens einmal am Tag den eingestellten Server nach
 der neuesten Version, um dir Updates anzuzeigen. Dabei wird keine Kennung deines Geräts übertragen; der Server
 sieht nur die technischen Angaben unter [Server-Protokolle](#server-protokolle).
+
+Das **Stimmgerät** verwendet das Mikrofon, wenn du es erlaubst, und nur, solange es
+offen ist. Die App wertet den Ton auf deinem Gerät aus; er wird weder gespeichert noch
+übertragen.
 
 ## Mit Konto: Daten auf dem Server
 

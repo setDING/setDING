@@ -14,6 +14,28 @@ void main() {
     );
   });
 
+  // The tuner listens to the string (ADR-0085); devices without a
+  // microphone can still install the app.
+  test('the microphone is declared, but not required', () {
+    final manifest = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
+    expect(
+      manifest,
+      contains(
+        '<uses-permission android:name="android.permission.RECORD_AUDIO"/>',
+      ),
+    );
+    expect(
+      manifest,
+      matches(
+        RegExp(
+          r'android:name="android\.hardware\.microphone"\s+'
+          r'android:required="false"',
+        ),
+      ),
+    );
+  });
+
   // Plain HTTP only in debug builds and only to the development machine,
   // for the integration tests (docs/development/android-tests.md, #647).
   test('release builds allow no plain HTTP', () {

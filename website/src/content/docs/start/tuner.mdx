@@ -1,0 +1,46 @@
+---
+title: Stimmgerät
+description: Gitarre und Bass mit setDING über das Mikrofon stimmen.
+sidebar:
+  order: 4
+---
+
+import { Image } from 'astro:assets';
+import tuner from '../../../../../docs/screenshots/tuner_de.png';
+
+Mit dem **Stimmgerät** stimmst du Gitarre und Bass über das Mikrofon deines Geräts.
+Du öffnest es auf der **Übersicht**. Beim ersten Mal fragt dein Gerät, ob setDING das
+Mikrofon verwenden darf.
+
+<Image src={tuner} alt="Das Stimmgerät: die A-Saite der Gitarre ist 22 Cent zu tief, der Zeiger steht links der grünen Mitte" />
+
+1. Wähle **Gitarre** oder **Bass** mit 4 oder 5 Saiten. Vorgewählt ist dein
+   Instrument aus den Einstellungen. **Chromatisch** zeigt jeden Ton und passt für
+   alle anderen Instrumente.
+2. Spiele eine Saite einzeln an und lass sie klingen. setDING erkennt selbst, welche
+   es ist.
+3. Drehe, bis der Zeiger in der grünen Mitte steht und **Stimmt** erscheint. Links der
+   Mitte ist die Saite zu tief, rechts davon zu hoch.
+
+Die Saiten sind in Standardstimmung: E A D G H E für die Gitarre, E A D G für den Bass,
+mit 5 Saiten dazu das tiefe H. Ob der Ton H oder B heisst, richtet sich nach der
+Schreibweise der Akkorde in den Einstellungen. Für eine andere Stimmung wie Drop D
+nimm **Chromatisch**.
+
+Spielt ihr nicht mit 440 Hz, stellst du den **Kammerton A** zwischen 430 und 450 Hz
+ein.
+
+## Wenn es nichts anzeigt
+
+- **Das Mikrofon ist nicht erlaubt:** Erlaube es setDING in den Einstellungen deines
+  Geräts, im Web-Client in denen des Browsers.
+- **Es ist laut:** Auf der Bühne hört das Mikrofon die ganze Band. Dort ist ein
+  Stimmgerät am Pedal oder zum Anklemmen besser.
+- **Die Saite ist leise:** Halte das Gerät nahe ans Instrument oder an den Verstärker.
+- **Im Browser neu geladen:** Geh zurück zur Übersicht und öffne das Stimmgerät noch
+  einmal. Manche Browser geben den Ton erst nach einem Klick frei.
+- **Linux:** setDING braucht das Programm `parecord`, unter Debian und Ubuntu aus dem
+  Paket `pulseaudio-utils`.
+
+Das Mikrofon läuft nur, solange das Stimmgerät offen ist. setDING wertet den Ton auf
+deinem Gerät aus und nimmt nichts auf.

@@ -704,8 +704,7 @@ Connect stops the uploads, not the installed builds.
 
 **The app's Info.plist** declares `ITSAppUsesNonExemptEncryption = NO` (only
 HTTPS; no export compliance question per build) and a usage description for
-every protected API a plugin links, also unused ones: the camera plugin of
-the QR scanner can record sound, so the microphone needs a text. A new plugin
+every protected API a plugin links, also unused ones. A new plugin
 that links such an API needs its text in the same PR, or the upload fails.
 
 **The update hint** is off on iOS (ADR-0036): TestFlight and the App Store
