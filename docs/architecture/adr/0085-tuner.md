@@ -99,8 +99,11 @@ weakly. The overtones carry most of the signal.
   our Content Security Policy (`app/integration_test/web/tuner_test.dart`). The
   overview opens the tuner with a card of its own, since the app bar has no room
   left on phones. The reference pitch (430 to 450 Hz) is a personal setting.
+- 2026-12-16: On iOS the tuner gives the audio session back when it stops (#1828):
+  `record` leaves the whole app in *play and record*, where the click (ADR-0026)
+  probably no longer reaches Bluetooth in-ears.
 
 ## Open points
 
-- Does the tuner get along with the audio session of the click on iOS? To be tried
-  with a TestFlight build.
+- Check on an iPad (TestFlight build): tune, close the tuner, start the click with
+  Bluetooth in-ears.
