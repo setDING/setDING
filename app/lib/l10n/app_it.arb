@@ -231,7 +231,18 @@
   "marker": "Segnaposto",
   "addMarker": "Aggiungi segnaposto",
   "editMarker": "Modifica segnaposto",
-  "markerText": "Testo",
+  "markerText": "Titolo",
+  "markerDetails": "Note",
+  "markerDetailsHint": "Da leggere in modalità live, ad es. un testo biblico o un annuncio. Tutta la band può leggerle.",
+  "markerDetailsCut": "Al massimo {max} caratteri: il resto è stato tagliato.",
+  "@markerDetailsCut": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "markerHasDetails": "Con note",
   "markerPreview": "Anteprima",
   "markerGroupBreak": "Pausa",
   "markerGroupAnnouncement": "Annuncio",

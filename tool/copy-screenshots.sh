@@ -70,6 +70,8 @@ map=(
   new_set_import 2d_new_set_import
   song_picker 2e_song_picker
   marker_dialog 2c_marker_dialog
+  set_marker_notes 2f_set_marker_notes
+  marker_notes 2g_marker_notes
   live_marker 4c_live_marker
   live_controls 4b_live_controls
   live_set_scrub 4g_live_set_scrub

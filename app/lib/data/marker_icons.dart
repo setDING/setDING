@@ -59,6 +59,9 @@ abstract final class MarkerIcons {
   /// are kept and shortened on display.
   static const maxTextLength = 24;
 
+  /// The longest notes of a marker (ADR-0087).
+  static const maxDetailsLength = 5000;
+
   /// Whether [icon] is a break, as older apps see it.
   static bool isBreak(String? icon) => breakGroup.contains(icon);
 

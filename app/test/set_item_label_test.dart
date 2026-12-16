@@ -211,7 +211,7 @@ void main() {
       await tester.tap(find.byKey(const Key('add-marker')));
       await tester.pumpAndSettle();
       if (text.isNotEmpty) {
-        await tester.enterText(find.byType(TextField), text);
+        await tester.enterText(find.byKey(const ValueKey('marker-text')), text);
       }
       await tester.tap(find.text(de.save));
       await tester.runAsync(() => Future<void>.delayed(Duration.zero));

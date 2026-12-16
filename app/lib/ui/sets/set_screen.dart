@@ -83,7 +83,12 @@ class _SetScreenState extends ConsumerState<SetScreen> {
   Future<void> _addMarker() async {
     final marker = await showMarkerDialog(context);
     if (marker != null) {
-      await _repo.addMarker(widget.setId, marker.icon, marker.note);
+      await _repo.addMarker(
+        widget.setId,
+        marker.icon,
+        marker.note,
+        details: marker.details,
+      );
     }
   }
 
@@ -571,16 +576,32 @@ class _SetItemTile extends ConsumerWidget {
         context,
         icon: item.icon ?? MarkerIcons.defaultIcon,
         note: item.note,
+        details: item.details,
       );
       if (marker != null) {
-        await repo.updateMarker(item.id, marker.note, icon: marker.icon);
+        await repo.updateMarker(
+          item.id,
+          marker.note,
+          icon: marker.icon,
+          details: marker.details,
+        );
       }
     }
 
     if (item.type != SetItemType.song) {
+      final title = Text(
+        markerTitle(l10n, item.icon, item.note),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.titleMedium?.copyWith(
+          fontStyle: FontStyle.italic,
+          color: theme.colorScheme.secondary,
+        ),
+      );
       // The marker's icon and its title: its own text, otherwise the icon's
       // name (also a break still named "Pause" or "Break" from any UI
       // language), never both, as in live mode (#268, #289, ADR-0047).
+      // A symbol shows that the marker has longer notes (ADR-0087).
       return draggable(
         ListTile(
           key: ValueKey('marker-${item.id}'),
@@ -593,15 +614,23 @@ class _SetItemTile extends ConsumerWidget {
               ),
             ),
           ),
-          title: Text(
-            markerTitle(l10n, item.icon, item.note),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontStyle: FontStyle.italic,
-              color: theme.colorScheme.secondary,
-            ),
-          ),
+          title: !(item.details?.isNotEmpty ?? false)
+              ? title
+              : Row(
+                  children: [
+                    Flexible(child: title),
+                    const SizedBox(width: 8),
+                    Tooltip(
+                      message: l10n.markerHasDetails,
+                      child: Icon(
+                        Icons.notes,
+                        size: 20,
+                        color: theme.colorScheme.secondary,
+                        semanticLabel: l10n.markerHasDetails,
+                      ),
+                    ),
+                  ],
+                ),
           onTap: !canEdit ? null : editMarker,
           trailing: !canEdit
               ? null

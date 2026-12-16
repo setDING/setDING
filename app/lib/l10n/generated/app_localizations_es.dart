@@ -778,7 +778,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get editMarker => 'Editar marcador';
 
   @override
-  String get markerText => 'Texto';
+  String get markerText => 'Título';
+
+  @override
+  String get markerDetails => 'Notas';
+
+  @override
+  String get markerDetailsHint =>
+      'Para leer en el modo en vivo, p. ej. un texto bíblico o un anuncio. Toda la banda puede leerlas.';
+
+  @override
+  String markerDetailsCut(int max) {
+    return 'Como máximo $max caracteres: el resto se ha cortado.';
+  }
+
+  @override
+  String get markerHasDetails => 'Con notas';
 
   @override
   String get markerPreview => 'Vista previa';

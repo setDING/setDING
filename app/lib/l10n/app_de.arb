@@ -449,7 +449,18 @@
   "marker": "Hinweis",
   "addMarker": "Hinweis hinzufügen",
   "editMarker": "Hinweis bearbeiten",
-  "markerText": "Text",
+  "markerText": "Titel",
+  "markerDetails": "Notizen",
+  "markerDetailsHint": "Zum Vorlesen im Live-Modus, z. B. ein Bibeltext oder eine Ansage. Die ganze Band kann sie lesen.",
+  "markerDetailsCut": "Höchstens {max} Zeichen: Der Rest wurde abgeschnitten.",
+  "@markerDetailsCut": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "markerHasDetails": "Mit Notizen",
   "markerPreview": "Vorschau",
   "markerGroupBreak": "Pause",
   "markerGroupAnnouncement": "Ansage",

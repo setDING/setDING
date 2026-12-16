@@ -1324,8 +1324,32 @@ abstract class AppLocalizations {
   /// No description provided for @markerText.
   ///
   /// In de, this message translates to:
-  /// **'Text'**
+  /// **'Titel'**
   String get markerText;
+
+  /// No description provided for @markerDetails.
+  ///
+  /// In de, this message translates to:
+  /// **'Notizen'**
+  String get markerDetails;
+
+  /// No description provided for @markerDetailsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Zum Vorlesen im Live-Modus, z. B. ein Bibeltext oder eine Ansage. Die ganze Band kann sie lesen.'**
+  String get markerDetailsHint;
+
+  /// No description provided for @markerDetailsCut.
+  ///
+  /// In de, this message translates to:
+  /// **'Höchstens {max} Zeichen: Der Rest wurde abgeschnitten.'**
+  String markerDetailsCut(int max);
+
+  /// No description provided for @markerHasDetails.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit Notizen'**
+  String get markerHasDetails;
 
   /// No description provided for @markerPreview.
   ///

@@ -779,7 +779,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get editMarker => 'Hinweis bearbeiten';
 
   @override
-  String get markerText => 'Text';
+  String get markerText => 'Titel';
+
+  @override
+  String get markerDetails => 'Notizen';
+
+  @override
+  String get markerDetailsHint =>
+      'Zum Vorlesen im Live-Modus, z. B. ein Bibeltext oder eine Ansage. Die ganze Band kann sie lesen.';
+
+  @override
+  String markerDetailsCut(int max) {
+    return 'Höchstens $max Zeichen: Der Rest wurde abgeschnitten.';
+  }
+
+  @override
+  String get markerHasDetails => 'Mit Notizen';
 
   @override
   String get markerPreview => 'Vorschau';

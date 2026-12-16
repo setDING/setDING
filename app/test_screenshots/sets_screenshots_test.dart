@@ -393,6 +393,60 @@ void main() {
   // Set archive (ADR-0043 §1b, #707): the export options, the preview of an
   // import that finds the set again and the report.
   for (final (lang, dark) in [('de', false), ('en', true)]) {
+    // A marker with a text to read out (ADR-0087): the symbol in the set and
+    // the notes in the dialog.
+    screenshotTest('marker notes $lang', (tester) async {
+      useTabletSize(tester);
+      final de = lang == 'de';
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      final title = de ? 'Lesung Psalm 23' : 'Reading Psalm 23';
+      final setId = (await tester.runAsync(() async {
+        final songs = [
+          for (final (name, key) in [
+            ('Morning Light', 'D'),
+            ('Amazing Grace', 'G'),
+          ])
+            await app.songs.createSong(
+              source: '{title: $name}\n{key: $key}\n[$key]La\n',
+            ),
+        ];
+        final set = await app.sets.createSet(
+          name: de ? 'Gottesdienst' : 'Sunday service',
+          gigDate: DateTime(2027, 6, 20),
+          venue: 'Bern',
+        );
+        await app.sets.addSongs(set, [songs.first]);
+        await app.sets.addMarker(
+          set,
+          MarkerIcons.microphone,
+          title,
+          details: de
+              ? 'Der HERR ist mein Hirte;\nmir wird nichts mangeln.\n\n'
+                    'Er weidet mich auf einer grünen Aue\n'
+                    'und führet mich zum frischen Wasser.'
+              : 'The LORD is my shepherd;\nI shall not want.\n\n'
+                    'He maketh me to lie down in green pastures:\n'
+                    'he leadeth me beside the still waters.',
+        );
+        await app.sets.addSongs(set, [songs.last]);
+        return set;
+      }))!;
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: SetScreen(setId: setId)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_2f_set_marker_notes');
+      await tester.tap(find.text(title));
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_2g_marker_notes');
+      await app.dispose(tester);
+    });
+
     screenshotTest('set archive $lang', (tester) async {
       useTabletSize(tester);
       final app = await TestApp.create(

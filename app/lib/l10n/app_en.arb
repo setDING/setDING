@@ -322,7 +322,18 @@
   "marker": "Marker",
   "addMarker": "Add marker",
   "editMarker": "Edit marker",
-  "markerText": "Text",
+  "markerText": "Title",
+  "markerDetails": "Notes",
+  "markerDetailsHint": "To read out in live mode, e.g. a Bible passage or an announcement. The whole band can read them.",
+  "markerDetailsCut": "At most {max} characters: the rest was cut off.",
+  "@markerDetailsCut": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "markerHasDetails": "Has notes",
   "markerPreview": "Preview",
   "markerGroupBreak": "Break",
   "markerGroupAnnouncement": "Announcement",
