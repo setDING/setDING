@@ -84,58 +84,128 @@ class SongPlays {
   }
 }
 
-/// How often a band played one song of its library (ADR-0046).
+/// The time the play statistics count the plays of (ADR-0046, #1802):
+/// whole days, [from] and [to] included; null is open.
+class PlayPeriod {
+  const PlayPeriod._(this.kind, this.from, this.to);
+
+  /// Every play.
+  static const all = PlayPeriod._(PlayPeriodKind.all, null, null);
+
+  /// The 12 months before [today].
+  PlayPeriod.lastYear(DateTime today)
+    : this._(
+        PlayPeriodKind.lastYear,
+        DateTime(today.year - 1, today.month, today.day),
+        null,
+      );
+
+  /// The calendar year [year].
+  PlayPeriod.year(int year)
+    : this._(PlayPeriodKind.year, DateTime(year), DateTime(year, 12, 31));
+
+  /// From the day of [from] to the day of [to].
+  PlayPeriod.range(DateTime from, DateTime to)
+    : this._(
+        PlayPeriodKind.range,
+        DateTime(from.year, from.month, from.day),
+        DateTime(to.year, to.month, to.day),
+      );
+
+  final PlayPeriodKind kind;
+  final DateTime? from;
+  final DateTime? to;
+
+  bool contains(DateTime date) {
+    final from = this.from, to = this.to;
+    return (from == null || !date.isBefore(from)) &&
+        (to == null || date.isBefore(DateTime(to.year, to.month, to.day + 1)));
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is PlayPeriod &&
+      other.kind == kind &&
+      other.from == from &&
+      other.to == to;
+
+  @override
+  int get hashCode => Object.hash(kind, from, to);
+}
+
+enum PlayPeriodKind { lastYear, all, year, range }
+
+/// How often a band, or all bands of an organization, played one song of
+/// the library (ADR-0046).
 class SongPlayStats {
-  const SongPlayStats({
+  SongPlayStats({
     required this.songId,
     required this.title,
     this.artist,
-    required this.total,
-    required this.lastYear,
-    this.last,
-  });
+    required this.dates,
+  }) : last = dates.fold(null, (a, b) => a == null || b.isAfter(a) ? b : a);
 
   final String songId;
   final String title;
   final String? artist;
 
-  /// Plays in total and in the last 12 months.
-  final int total;
-  final int lastYear;
+  /// The gig date of every play, one per set, in no particular order.
+  final List<DateTime> dates;
 
-  /// The last play; null when the band never played the song.
+  /// The last play; null when the song was never played.
   final DateTime? last;
+
+  /// Plays in total.
+  int get total => dates.length;
+
+  /// Plays in [period].
+  int playsIn(PlayPeriod period) => dates.where(period.contains).length;
 }
+
+/// A song with its plays in the chosen period.
+typedef SongPlayCount = ({SongPlayStats song, int count});
 
 /// The day [months] months before [today]: a song last played before it
 /// counts as not played for a while (ADR-0046).
 DateTime staleBefore(DateTime today, int months) =>
     DateTime(today.year, today.month - months, today.day);
 
-/// A band's repertoire (ADR-0046): the songs of its library with how often
-/// and when it played them.
+/// A repertoire (ADR-0046): the songs of a library with how often and when a
+/// band, or all bands of the organization, played them.
 class Repertoire {
-  Repertoire(this.songs, {required this.today});
+  Repertoire(this.songs, {required this.today, this.complete = true});
 
   final List<SongPlayStats> songs;
   final DateTime today;
 
-  /// The songs played most often, in the last 12 months or in total; on a
-  /// tie the one played more recently first, then by title.
-  List<SongPlayStats> mostPlayed({required bool lastYear, int limit = 10}) {
-    int count(SongPlayStats s) => lastYear ? s.lastYear : s.total;
+  /// False when the summary of the last sync has no dates of the plays (a
+  /// server before #1802, or no sync since the update of the app).
+  final bool complete;
+
+  /// The songs played in [period], the most played first, or with
+  /// [ascending] the least played; on a tie the one played more recently
+  /// first, then by title.
+  List<SongPlayCount> played(PlayPeriod period, {bool ascending = false}) {
     final played = [
       for (final s in songs)
-        if (count(s) > 0) s,
+        if (s.playsIn(period) case final count when count > 0)
+          (song: s, count: count),
     ];
-    played.sort((a, b) {
-      var c = count(b).compareTo(count(a));
-      if (c == 0) c = b.last!.compareTo(a.last!);
-      if (c == 0) c = _byTitle(a, b);
+    return played..sort((a, b) {
+      var c = ascending
+          ? a.count.compareTo(b.count)
+          : b.count.compareTo(a.count);
+      if (c == 0) c = b.song.last!.compareTo(a.song.last!);
+      if (c == 0) c = _byTitle(a.song, b.song);
       return c;
     });
-    return played.take(limit).toList();
   }
+
+  /// The years with a play, the latest first.
+  List<int> get years => {
+    for (final s in songs)
+      for (final d in s.dates) d.year,
+  }.toList()..sort((a, b) => b.compareTo(a));
 
   /// The songs the band played, but not for more than [months] months;
   /// the longest ago first.
@@ -269,7 +339,6 @@ class PlayHistoryRepository {
   }) {
     final now = today ?? DateTime.now();
     final start = _startOf(now);
-    final yearAgo = DateTime(now.year - 1, now.month, now.day);
     final s = db.songs, i = db.setItems, l = db.setlists;
     final q =
         db.select(s).join([
@@ -306,17 +375,78 @@ class PlayHistoryRepository {
             songId: song.id,
             title: song.title,
             artist: song.artist,
-            total: plays[song.id]!.length,
-            lastYear: plays[song.id]!.values
-                .where((d) => !d.isBefore(yearAgo))
-                .length,
-            last: plays[song.id]!.values.fold<DateTime?>(
-              null,
-              (a, b) => a == null || b.isAfter(a) ? b : a,
-            ),
+            dates: plays[song.id]!.values.toList(),
           ),
       ], today: now);
     });
+  }
+
+  /// The repertoire of the organization whose library is [organizationId]:
+  /// every song with the plays of all its bands together, or of [bandId]
+  /// only, as the server summed them up at the last sync (#1802). Two bands
+  /// that play a song on the same day are two plays.
+  Stream<Repertoire> watchOrgRepertoire(
+    String organizationId, {
+    String? bandId,
+    DateTime? today,
+  }) {
+    final s = db.songs, p = db.orgPlays;
+    final q = db.select(s).join([
+      leftOuterJoin(
+        p,
+        p.songId.equalsExp(s.id) &
+            p.organizationId.equals(organizationId) &
+            (bandId == null ? const Constant(true) : p.bandId.equals(bandId)),
+      ),
+    ])..where(s.libraryId.equals(organizationId) & s.deleted.equals(false));
+    return q.watch().map((rows) {
+      final songs = <String, SongEntry>{};
+      final dates = <String, List<DateTime>>{};
+      var complete = true;
+      for (final row in rows) {
+        final song = row.readTable(s);
+        songs[song.id] = song;
+        final of = dates.putIfAbsent(song.id, () => []);
+        final play = row.readTableOrNull(p);
+        if (play == null) continue;
+        if (play.playDates case final played?) {
+          of.addAll(played);
+        } else {
+          complete = false;
+        }
+      }
+      return Repertoire(
+        [
+          for (final song in songs.values)
+            SongPlayStats(
+              songId: song.id,
+              title: song.title,
+              artist: song.artist,
+              dates: dates[song.id]!,
+            ),
+        ],
+        today: today ?? DateTime.now(),
+        complete: complete,
+      );
+    });
+  }
+
+  /// The bands of [organizationId] that played a song, as of the last sync,
+  /// by name.
+  Stream<List<({String id, String name})>> watchOrgPlayBands(
+    String organizationId,
+  ) {
+    final p = db.orgPlays;
+    final q = db.selectOnly(p, distinct: true)
+      ..addColumns([p.bandId, p.bandName])
+      ..where(p.organizationId.equals(organizationId))
+      ..orderBy([OrderingTerm.asc(p.bandName.lower())]);
+    return q.watch().map(
+      (rows) => [
+        for (final r in rows)
+          (id: r.read(p.bandId)!, name: r.read(p.bandName)!),
+      ],
+    );
   }
 
   /// How the bands of the organization other than [exceptBandId] played

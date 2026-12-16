@@ -108,3 +108,29 @@ class MidiProgramsConverter extends TypeConverter<MidiPrograms?, String?> {
   String? toSql(MidiPrograms? value) =>
       value == null ? null : jsonEncode(value.toJson());
 }
+
+/// Stores a list of dates as a JSON array of milliseconds since the epoch
+/// (the plays of a song by a band, ADR-0046); a value that cannot be read
+/// is no date.
+class DatesConverter extends TypeConverter<List<DateTime>, String> {
+  const DatesConverter();
+
+  @override
+  List<DateTime> fromSql(String fromDb) {
+    try {
+      final json = jsonDecode(fromDb);
+      return json is List
+          ? [
+              for (final ms in json)
+                if (ms is int) DateTime.fromMillisecondsSinceEpoch(ms),
+            ]
+          : [];
+    } on FormatException {
+      return [];
+    }
+  }
+
+  @override
+  String toSql(List<DateTime> value) =>
+      jsonEncode([for (final d in value) d.millisecondsSinceEpoch]);
+}

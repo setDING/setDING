@@ -84,6 +84,24 @@ void main() {
     expect(aBand['count'], 2);
     expect(aBand['last'], startsWith('2026-03-01'));
     expect(aBand['key'], 'E');
+    // The date of every play, newest first; a song twice in a set is one
+    // play, and upcoming, undated and deleted sets are left out (#1802).
+    expect(aBand['dates'], [
+      startsWith('2026-03-01'),
+      startsWith('2026-01-10'),
+    ]);
+    expect(plays['$a|$jazzId']!['dates'], [startsWith('2025-05-05')]);
+    for (final p in plays.values) {
+      expect(p.keys, {
+        'song',
+        'band',
+        'bandName',
+        'count',
+        'last',
+        'key',
+        'dates',
+      });
+    }
     expect(aBand['bandName'], 'The Band');
     expect(plays['$b|${f.id}']!['key'], isNull);
     expect(plays['$a|$jazzId']!['count'], 1);

@@ -2,9 +2,10 @@
 
 /// GET /api/setding/plays/{organization}: per song and band of the
 /// organization, how often the band played the song (each past set once),
-/// when it played it last and in which key (from the frozen `played`
-/// values of the most recent set that has one). Never set names or set
-/// contents. For active members of the organization only; everyone else
+/// on which dates, when last and in which key (from the frozen `played`
+/// values of the most recent set that has one). The gig dates are for every
+/// member (owner decision, #1802); never set names, venues, notes or the
+/// order of a set. For active members of the organization only; everyone else
 /// gets 404, as if it did not exist.
 function plays(e) {
   const userId = e.auth.id;
@@ -58,8 +59,9 @@ function plays(e) {
       for (const item of items) {
         if (!item || item.type !== "song" || !item.song || seen[item.song]) continue;
         seen[item.song] = true;
-        const entry = bySong[item.song] || { count: 0, last: date, key: null };
+        const entry = bySong[item.song] || { count: 0, last: date, key: null, dates: [] };
         entry.count++;
+        entry.dates.push(date);
         // Newest first: the first key found is the most recent one.
         if (entry.key === null && item.played && typeof item.played.key === "string") {
           entry.key = item.played.key;
@@ -75,6 +77,8 @@ function plays(e) {
         count: bySong[song].count,
         last: bySong[song].last,
         key: bySong[song].key,
+        // Newest first, one per set.
+        dates: bySong[song].dates,
       });
     }
   }

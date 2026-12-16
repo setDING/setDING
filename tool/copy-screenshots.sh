@@ -66,6 +66,7 @@ map=(
   song_display_editor 21_song_display_editor
   set_menu 2b_set_menu
   sets_tools 2c_sets_tools
+  repertoire 2e_repertoire
   new_set_import 2d_new_set_import
   song_picker 2e_song_picker
   marker_dialog 2c_marker_dialog

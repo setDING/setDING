@@ -26,6 +26,22 @@ final repertoireProvider = StreamProvider.autoDispose
           .watchRepertoire(key.band, key.library),
     );
 
+/// The repertoire of an organization, or of one of its bands the user does
+/// not belong to, from the summary of the last sync (#1802).
+final orgRepertoireProvider = StreamProvider.autoDispose
+    .family<Repertoire, ({String organization, String? band})>(
+      (ref, key) => ref
+          .watch(playHistoryRepositoryProvider)
+          .watchOrgRepertoire(key.organization, bandId: key.band),
+    );
+
+/// The bands of an organization that played a song, as of the last sync.
+final orgPlayBandsProvider = StreamProvider.autoDispose
+    .family<List<({String id, String name})>, String>(
+      (ref, orgId) =>
+          ref.watch(playHistoryRepositoryProvider).watchOrgPlayBands(orgId),
+    );
+
 /// How the other bands of the organization played a song (ADR-0046).
 final otherBandPlaysProvider = StreamProvider.autoDispose
     .family<List<OrgPlay>, ({String song, String? exceptBand})>(

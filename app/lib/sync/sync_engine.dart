@@ -640,6 +640,7 @@ class SyncEngine {
                 playCount: p.count,
                 lastPlayed: p.last,
                 playedKey: Value(p.key),
+                playDates: Value(p.dates),
               ),
               mode: InsertMode.insertOrReplace,
             );

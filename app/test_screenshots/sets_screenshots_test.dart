@@ -4,7 +4,10 @@
 
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:setding/data/arrangement_repository.dart';
+import 'package:setding/data/band_view.dart';
+import 'package:setding/data/outbox.dart';
 import 'package:setding/data/set_archive.dart';
 import 'package:setding/data/backup.dart';
 import 'package:setding/data/import_export.dart';
@@ -14,6 +17,7 @@ import 'package:setding/data/marker_icons.dart';
 import 'package:setding/sync/sync_backend.dart';
 import 'package:setding/ui/home_tab.dart';
 import 'package:setding/ui/widgets/export_file.dart' show saveFileProvider;
+import 'package:setding/ui/sets/repertoire_screen.dart';
 import 'package:setding/ui/sets/set_screen.dart';
 import 'package:setding/ui/sets/sets_screen.dart';
 import 'package:setding/ui/songs/import_dialog.dart';
@@ -106,6 +110,118 @@ void main() {
       expect(find.byKey(const Key('sets-repertoire')), findsOneWidget);
       expect(find.byKey(const Key('sets-trash')), findsOneWidget);
       await shot(tester, '${lang}_2c_sets_tools');
+      await app.dispose(tester);
+    });
+  }
+
+  // The repertoire of the whole organization in one year, with the menu of
+  // the periods open (#1802).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('repertoire of the organization $lang', (tester) async {
+      useTabletSize(tester, landscape: false);
+      const ann = AuthUser(id: 'ann', email: 'ann@example.test', name: 'Ann');
+      final app = await TestApp.create(
+        prefs: {
+          'language': lang,
+          'themeMode': dark ? 'dark' : 'light',
+          'currentBandId': 'b1',
+          'currentLibraryId': 'o1',
+        },
+        user: ann,
+      );
+      final year = DateTime.now().year - 1;
+      await tester.runAsync(() async {
+        await app.db
+            .into(app.db.organizations)
+            .insert(
+              OrganizationsCompanion.insert(id: 'o1', name: 'Musikschule'),
+            );
+        await app.db
+            .into(app.db.bands)
+            .insert(
+              BandsCompanion.insert(
+                id: 'b1',
+                name: 'Rockband',
+                organizationId: const Value('o1'),
+              ),
+            );
+        final songs = TestApp.songsIn(app, 'o1');
+        for (final (title, rock, jazz) in [
+          ('Amazing Grace', 7, 4),
+          ('House of the Rising Sun', 6, 2),
+          ('Scarborough Fair', 2, 5),
+          ('Greensleeves', 0, 6),
+          ('Oh When the Saints', 1, 3),
+          ('Wayfaring Stranger', 2, 0),
+          ('Danny Boy', 0, 1),
+          ('Shenandoah', 0, 0),
+          ('Auld Lang Syne', 0, 0),
+        ]) {
+          final id = await songs.createSong(source: '{title: $title}');
+          for (final (band, name, count) in [
+            ('b1', 'Rockband', rock),
+            ('b2', 'Jazzensemble', jazz),
+          ]) {
+            if (count == 0) continue;
+            final dates = [
+              for (var i = count; i > 0; i--) DateTime(year, i + 3, 12),
+              DateTime(year - 1, 6, 12),
+            ];
+            await app.db
+                .into(app.db.orgPlays)
+                .insert(
+                  OrgPlaysCompanion.insert(
+                    organizationId: 'o1',
+                    songId: id,
+                    bandId: band,
+                    bandName: name,
+                    playCount: dates.length,
+                    lastPlayed: dates.first,
+                    playDates: Value(dates),
+                  ),
+                );
+          }
+        }
+        await app.db
+            .into(app.db.syncCursors)
+            .insert(
+              SyncCursorsCompanion.insert(
+                scope: 'o1',
+                collection: SyncCollection.orgPlays,
+                revision: Value(DateTime.now().millisecondsSinceEpoch ~/ 1000),
+              ),
+            );
+      });
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(
+            home: const RepertoireScreen(
+              band: BandView(
+                id: 'b1',
+                name: 'Rockband',
+                organizationId: 'o1',
+                organizationName: 'Musikschule',
+                role: BandRole.member,
+                orgRole: OrgRole.member,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('repertoire-scope')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(MenuItemButton).first);
+      await tester.pumpAndSettle();
+      final period = find.byKey(const Key('repertoire-period'));
+      await tester.tap(period);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(MenuItemButton, '$year'));
+      await tester.pumpAndSettle();
+      await tester.tap(period);
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_2e_repertoire');
       await app.dispose(tester);
     });
   }

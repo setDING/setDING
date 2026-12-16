@@ -144,7 +144,9 @@ void downgradeToSchema57(Database raw) {
 
 /// Turns a current database back into schema 59: the same tables, but
 /// personal settings that may be another account's (#1803).
-void downgradeToSchema59(Database raw) {}
+void downgradeToSchema59(Database raw) {
+  downgradeToSchema60(raw);
+}
 
 /// Turns a current database back into schema 58: the same tables, but
 /// the problem counts of before #1751 (a {key} that does not fit the
@@ -152,6 +154,12 @@ void downgradeToSchema59(Database raw) {}
 void downgradeToSchema58(Database raw) {
   downgradeToSchema59(raw);
   raw.execute('UPDATE songs SET chordpro_problems = 0');
+}
+
+/// Turns a current database back into schema 60: the plays across the bands
+/// without their dates (#1802).
+void downgradeToSchema60(Database raw) {
+  raw.execute('ALTER TABLE org_plays DROP COLUMN play_dates');
 }
 
 /// Turns a current database back into schema 56: attachments without an
@@ -1409,6 +1417,40 @@ void main() {
           ),
         );
     expect((await upgraded.select(upgraded.orgPlays).getSingle()).playCount, 2);
+    await upgraded.close();
+  });
+
+  test('upgrades a schema 60 database: the plays across the bands stay, '
+      'without dates until the next sync (#1802)', () async {
+    final current = AppDatabase(NativeDatabase(file));
+    await current
+        .into(current.orgPlays)
+        .insert(
+          OrgPlaysCompanion.insert(
+            organizationId: 'o1',
+            songId: 's1',
+            bandId: 'b1',
+            bandName: 'Rock',
+            playCount: 2,
+            lastPlayed: DateTime(2026, 10, 12),
+          ),
+        );
+    await current.close();
+
+    final raw = sqlite3.open(file.path);
+    downgradeToSchema60(raw);
+    raw.execute('PRAGMA user_version = 60');
+    raw.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    final play = await upgraded.select(upgraded.orgPlays).getSingle();
+    expect((play.playCount, play.playDates), (2, null));
+    await upgraded
+        .update(upgraded.orgPlays)
+        .write(OrgPlaysCompanion(playDates: Value([DateTime(2026, 10, 12)])));
+    expect((await upgraded.select(upgraded.orgPlays).getSingle()).playDates, [
+      DateTime(2026, 10, 12),
+    ]);
     await upgraded.close();
   });
 

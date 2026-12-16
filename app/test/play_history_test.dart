@@ -298,32 +298,71 @@ void main() {
       await gig('Other band', daysAgo(2), [fresh], bandId: 'other');
 
       final r = await repertoire();
+      final lastYear = PlayPeriod.lastYear(today);
       final byTitle = {for (final s in r.songs) s.title: s};
       expect(byTitle.keys, unorderedEquals(['Hit', 'Oldie', 'Dusty', 'Fresh']));
       expect(
-        (byTitle['Hit']!.total, byTitle['Hit']!.lastYear, byTitle['Hit']!.last),
+        (
+          byTitle['Hit']!.total,
+          byTitle['Hit']!.playsIn(lastYear),
+          byTitle['Hit']!.last,
+        ),
         (2, 2, daysAgo(5)),
       );
-      expect((byTitle['Oldie']!.total, byTitle['Oldie']!.lastYear), (2, 0));
+      expect(
+        (byTitle['Oldie']!.total, byTitle['Oldie']!.playsIn(lastYear)),
+        (2, 0),
+      );
       expect(byTitle['Fresh']!.last, isNull);
 
       expect(
-        [for (final s in r.mostPlayed(lastYear: true)) s.title],
+        [for (final s in r.played(lastYear)) s.song.title],
         ['Hit', 'Dusty'],
       );
       // A tie goes to the song played more recently.
       expect(
-        [for (final s in r.mostPlayed(lastYear: false)) s.title],
+        [for (final s in r.played(PlayPeriod.all)) s.song.title],
         ['Hit', 'Oldie', 'Dusty'],
       );
       expect(
-        [for (final s in r.mostPlayed(lastYear: false, limit: 1)) s.title],
-        ['Hit'],
+        [
+          for (final s in r.played(PlayPeriod.all, ascending: true))
+            (s.song.title, s.count),
+        ],
+        [('Dusty', 1), ('Hit', 2), ('Oldie', 2)],
+      );
+      // A range includes its first and last day.
+      expect(
+        [
+          for (final s in r.played(PlayPeriod.range(daysAgo(40), daysAgo(5))))
+            (s.song.title, s.count),
+        ],
+        [('Hit', 2), ('Dusty', 1)],
+      );
+      expect([
+        for (final s in r.played(PlayPeriod.range(daysAgo(39), daysAgo(6))))
+          s.song.title,
+      ], isEmpty);
+      expect(
+        r.years,
+        {
+          for (final d in [5, 40, 400, 500]) daysAgo(d).year,
+        }.toList(),
       );
       expect([for (final s in r.notPlayedFor(6)) s.title], ['Oldie']);
       expect([for (final s in r.notPlayedFor(1)) s.title], ['Oldie', 'Dusty']);
       expect([for (final s in r.neverPlayed) s.title], ['Fresh']);
       expect(staleBefore(DateTime(2026, 3, 31), 1), DateTime(2026, 2, 31));
+    });
+
+    test('a year includes its first and last day', () {
+      final year = PlayPeriod.year(2025);
+      expect(year.contains(DateTime(2024, 12, 31)), isFalse);
+      expect(year.contains(DateTime(2025)), isTrue);
+      expect(year.contains(DateTime(2025, 12, 31)), isTrue);
+      expect(year.contains(DateTime(2026)), isFalse);
+      expect(year, PlayPeriod.year(2025));
+      expect(year, isNot(PlayPeriod.range(year.from!, year.to!)));
     });
   });
 }
