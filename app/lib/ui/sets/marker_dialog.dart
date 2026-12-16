@@ -5,9 +5,10 @@ import '../../data/marker_icons.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'set_item_label.dart';
 
-/// A marker as chosen in [showMarkerDialog]: the catalogue [icon] and the
-/// [note] to store (empty when the marker shows its icon's name).
-typedef MarkerChoice = ({String icon, String note});
+/// A marker as chosen in [showMarkerDialog]: the catalogue [icon], the
+/// [note] to store (empty when the marker shows its icon's name) and the
+/// longer notes ([details], ADR-0087; empty when it has none).
+typedef MarkerChoice = ({String icon, String note, String details});
 
 /// The groups of the icon grid, in the order of the catalogue (ADR-0047).
 List<(String, List<String>)> _groups(AppLocalizations l10n) => [
@@ -38,23 +39,38 @@ List<(String, List<String>)> _groups(AppLocalizations l10n) => [
 
 /// Asks for a set marker (ADR-0047): an icon from the catalogue and a text,
 /// prefilled with the icon's name. Without [icon] a new marker is added
-/// (default: break); with it, the marker with [icon] and [note] is edited.
+/// (default: break); with it, the marker with [icon], [note] and [details]
+/// is edited. A tap beside the dialog does not close it: long notes would be
+/// lost (ADR-0087).
 Future<MarkerChoice?> showMarkerDialog(
   BuildContext context, {
   String? icon,
   String? note,
+  String? details,
 }) => showDialog<MarkerChoice>(
   context: context,
-  builder: (context) =>
-      MarkerDialog(icon: icon, note: note, editing: icon != null),
+  barrierDismissible: false,
+  builder: (context) => MarkerDialog(
+    icon: icon,
+    note: note,
+    details: details,
+    editing: icon != null,
+  ),
 );
 
 /// The dialog of [showMarkerDialog].
 class MarkerDialog extends StatefulWidget {
-  const MarkerDialog({super.key, this.icon, this.note, this.editing = false});
+  const MarkerDialog({
+    super.key,
+    this.icon,
+    this.note,
+    this.details,
+    this.editing = false,
+  });
 
   final String? icon;
   final String? note;
+  final String? details;
   final bool editing;
 
   @override
@@ -64,7 +80,11 @@ class MarkerDialog extends StatefulWidget {
 class _MarkerDialogState extends State<MarkerDialog> {
   late String _icon = widget.icon ?? MarkerIcons.defaultIcon;
   final _controller = TextEditingController();
+  late final _details = TextEditingController(text: widget.details);
   bool _started = false;
+
+  /// Whether the last change of the notes was cut at the limit.
+  bool _cut = false;
 
   @override
   void didChangeDependencies() {
@@ -81,6 +101,7 @@ class _MarkerDialogState extends State<MarkerDialog> {
   @override
   void dispose() {
     _controller.dispose();
+    _details.dispose();
     super.dispose();
   }
 
@@ -99,7 +120,47 @@ class _MarkerDialogState extends State<MarkerDialog> {
   void _submit() => Navigator.pop<MarkerChoice>(context, (
     icon: _icon,
     note: markerNote(_icon, _controller.text) ?? '',
+    details: _details.text.trim(),
   ));
+
+  /// Limits the notes and remembers whether something was cut, so that the
+  /// field says so.
+  TextEditingValue _limitDetails(TextEditingValue old, TextEditingValue next) {
+    final limited = LengthLimitingTextInputFormatter(
+      MarkerIcons.maxDetailsLength,
+      maxLengthEnforcement: MaxLengthEnforcement.enforced,
+    ).formatEditUpdate(old, next);
+    final cut = limited.text != next.text;
+    if (cut != _cut) setState(() => _cut = cut);
+    return limited;
+  }
+
+  Widget _detailsField(AppLocalizations l10n) => ValueListenableBuilder(
+    valueListenable: _details,
+    builder: (context, value, _) {
+      const max = MarkerIcons.maxDetailsLength;
+      final length = value.text.characters.length;
+      return TextField(
+        key: const ValueKey('marker-details'),
+        controller: _details,
+        minLines: 3,
+        maxLines: 8,
+        keyboardType: TextInputType.multiline,
+        textCapitalization: TextCapitalization.sentences,
+        inputFormatters: [TextInputFormatter.withFunction(_limitDetails)],
+        decoration: InputDecoration(
+          labelText: l10n.markerDetails,
+          alignLabelWithHint: true,
+          helperText: l10n.markerDetailsHint,
+          helperMaxLines: 3,
+          errorText: _cut ? l10n.markerDetailsCut(max) : null,
+          errorMaxLines: 3,
+          // Only near the limit (ADR-0087).
+          counterText: length >= max * 9 ~/ 10 ? '$length/$max' : null,
+        ),
+      );
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -166,6 +227,8 @@ class _MarkerDialogState extends State<MarkerDialog> {
                 ),
               ),
               const SizedBox(height: 8),
+              _detailsField(l10n),
+              const SizedBox(height: 16),
               Text(l10n.markerPreview, style: theme.textTheme.labelMedium),
               const SizedBox(height: 4),
               ValueListenableBuilder(

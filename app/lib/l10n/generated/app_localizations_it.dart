@@ -778,7 +778,22 @@ class AppLocalizationsIt extends AppLocalizations {
   String get editMarker => 'Modifica segnaposto';
 
   @override
-  String get markerText => 'Testo';
+  String get markerText => 'Titolo';
+
+  @override
+  String get markerDetails => 'Note';
+
+  @override
+  String get markerDetailsHint =>
+      'Da leggere in modalità live, ad es. un testo biblico o un annuncio. Tutta la band può leggerle.';
+
+  @override
+  String markerDetailsCut(int max) {
+    return 'Al massimo $max caratteri: il resto è stato tagliato.';
+  }
+
+  @override
+  String get markerHasDetails => 'Con note';
 
   @override
   String get markerPreview => 'Anteprima';

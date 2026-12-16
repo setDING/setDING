@@ -36,7 +36,13 @@ void main() {
         gigDate: DateTime(2027, 6, 21),
       );
       await app.sets.addSongs(setId, [a, b]);
-      await app.sets.addMarker(setId, MarkerIcons.breakIcon, 'Break');
+      // Its notes are never in the set list (ADR-0087).
+      await app.sets.addMarker(
+        setId,
+        MarkerIcons.breakIcon,
+        'Break',
+        details: 'Psalm 23',
+      );
       await app.sets.addSongs(setId, [c, h]);
       final items = await app.sets.getItems(setId);
       // Set-specific key and sequence for the first song, +2 for "No Key".

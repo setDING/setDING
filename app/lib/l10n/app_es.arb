@@ -231,7 +231,18 @@
   "marker": "Marcador",
   "addMarker": "Añadir marcador",
   "editMarker": "Editar marcador",
-  "markerText": "Texto",
+  "markerText": "Título",
+  "markerDetails": "Notas",
+  "markerDetailsHint": "Para leer en el modo en vivo, p. ej. un texto bíblico o un anuncio. Toda la banda puede leerlas.",
+  "markerDetailsCut": "Como máximo {max} caracteres: el resto se ha cortado.",
+  "@markerDetailsCut": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "markerHasDetails": "Con notas",
   "markerPreview": "Vista previa",
   "markerGroupBreak": "Pausa",
   "markerGroupAnnouncement": "Anuncio",

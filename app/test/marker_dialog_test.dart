@@ -169,6 +169,78 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('a marker gets longer notes, shown by a symbol in the set '
+      '(ADR-0087)', (tester) async {
+    final (app, setId) = await openSet(tester, 'en');
+    final field = find.byKey(const ValueKey('marker-details'));
+    await openDialog(tester, en);
+    expect(find.text(en.markerDetailsHint), findsOneWidget);
+    await save(tester, en);
+    expect((await items(tester, app, setId)).single.details, isNull);
+    expect(find.byTooltip(en.markerHasDetails), findsNothing);
+
+    // Line breaks and blank lines stay; a tap beside the dialog keeps it
+    // open, so the text is not lost.
+    const notes = 'Psalm 23\n\nThe LORD is my shepherd;\nI shall not want.';
+    await tester.tap(find.text('Break'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field, notes);
+    await tester.tapAt(const Offset(4, 4));
+    await tester.pumpAndSettle();
+    expect(field, findsOneWidget);
+    await save(tester, en);
+    expect((await items(tester, app, setId)).single.details, notes);
+    expect(find.byTooltip(en.markerHasDetails), findsOneWidget);
+
+    // Shown again for editing; cleared, the symbol is gone.
+    await tester.tap(find.text('Break'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(field).controller!.text, notes);
+    await tester.enterText(field, ' \n');
+    await save(tester, en);
+    expect((await items(tester, app, setId)).single.details, isNull);
+    expect(find.byTooltip(en.markerHasDetails), findsNothing);
+    await app.dispose(tester);
+  });
+
+  testWidgets('notes that are too long are cut, and the dialog says so '
+      '(ADR-0087)', (tester) async {
+    final (app, setId) = await openSet(tester, 'en');
+    final field = find.byKey(const ValueKey('marker-details'));
+    const max = MarkerIcons.maxDetailsLength;
+    await openDialog(tester, en);
+    await tester.enterText(field, 'x' * 100);
+    await tester.pumpAndSettle();
+    expect(find.text('100/$max'), findsNothing); // no counter yet
+    await tester.enterText(field, 'x' * (max + 1));
+    await tester.pumpAndSettle();
+    expect(find.text('$max/$max'), findsOneWidget);
+    expect(find.text(en.markerDetailsCut(max)), findsOneWidget);
+    await tester.enterText(field, 'x' * (max - 1));
+    await tester.pumpAndSettle();
+    expect(find.text('${max - 1}/$max'), findsOneWidget);
+    expect(find.text(en.markerDetailsCut(max)), findsNothing);
+    await tester.enterText(field, 'y' * (max + 50));
+    await save(tester, en);
+    expect((await items(tester, app, setId)).single.details, 'y' * max);
+    await app.dispose(tester);
+  });
+
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('the dialog fits a phone with notes ($locale)', (tester) async {
+      final (app, _) = await openSet(tester, locale.languageCode);
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      await openDialog(tester, lookupAppLocalizations(locale));
+      final field = find.byKey(const ValueKey('marker-details'));
+      await tester.ensureVisible(field);
+      await tester.enterText(field, 'x' * (MarkerIcons.maxDetailsLength + 1));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await app.dispose(tester);
+    });
+  }
+
   testWidgets('live mode shows the marker with its icon', (tester) async {
     useTabletSize(tester);
     final app = await TestApp.create(prefs: {'language': 'en'});

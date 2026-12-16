@@ -9,6 +9,8 @@ import { Image } from 'astro:assets';
 import set from '../../../../../../docs/screenshots/set.png';
 import sets from '../../../../../../docs/screenshots/sets.png';
 import markerDialog from '../../../../../../docs/screenshots/marker_dialog.png';
+import markerNotes from '../../../../../../docs/screenshots/marker_notes.png';
+import setMarkerNotes from '../../../../../../docs/screenshots/set_marker_notes.png';
 import menu from '../../../../../../docs/screenshots/set_menu.png';
 import setsTools from '../../../../../../docs/screenshots/sets_tools.png';
 import songPicker from '../../../../../../docs/screenshots/song_picker.png';
@@ -77,17 +79,34 @@ effect. On a phone the button shows only the flag:
 
 1. Choose an **icon**. The icons are grouped by topic: break, announcement, flow,
    stage, show and general.
-2. The **Text** field takes the icon's name, e.g. "Encore". Keep it or overwrite it,
-   e.g. with "Encore: Last Call". The text has at most 24 characters.
-3. The **preview** shows how the marker looks in live mode. Tap **Save**.
+2. The **Title** field takes the icon's name, e.g. "Encore". Keep it or overwrite it,
+   e.g. with "Encore: Last Call". The title has at most 24 characters.
+3. If you like, write or paste a longer text into **Notes** (see below).
+4. The **preview** shows how the marker looks in live mode. Tap **Save**.
 
-<Image src={markerDialog} alt="The Add marker dialog with the icons grouped by topic, the text Encore and the preview" />
+<Image src={markerDialog} alt="The Add marker dialog with the icons grouped by topic, the title Encore, the notes and the preview" />
 
 If you keep the icon's name, every band member sees it in their own language:
 "Encore" becomes "Zugabe" in German. Then drag the marker to the right place.
 
 Markers show with their icon in the set, as a page of their own in live mode and as
-divider lines in the printed set list. Tap a marker to change its icon and text.
+divider lines in the printed set list. Tap a marker to change its icon, title and notes.
+
+### Notes for a longer text
+
+A marker can hold a longer text in **Notes**, for example a Bible passage to read
+between two songs, or what you want to say about a new song. Type it or paste it from
+another app; paragraphs are kept. There is room for 5000 characters.
+
+<Image src={markerNotes} alt="The Edit marker dialog of a reading: the title Reading Psalm 23 and the text of the psalm in Notes" />
+
+A small symbol next to the title shows which markers have notes:
+
+<Image src={setMarkerNotes} alt="A set with the marker Reading Psalm 23 between two songs; the symbol with lines next to the title shows that it has notes" />
+
+The notes belong to this one marker in this set, not to a song. The whole band can
+read them. They are not printed in the set list, never shown on the projection and
+not visible to other bands.
 
 ## Remove items
 

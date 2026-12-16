@@ -103,6 +103,9 @@ formatting, and files on a marker. Each can follow on its own if bands ask for i
   and set editor #1816, live mode #1817.
 - 2026-12-16: Data layer implemented (#1815): local schema 62, sync, backup, set
   archive, the server's keep rule.
+- 2026-12-16: Dialog and set editor implemented (#1816). The field for the short
+  text is now called *Title*, to tell it from the notes. A tap beside the dialog
+  no longer closes it, so that a long text is not lost.
 
 ## Open points
 

@@ -231,7 +231,18 @@
   "marker": "Repère",
   "addMarker": "Ajouter un repère",
   "editMarker": "Modifier le repère",
-  "markerText": "Texte",
+  "markerText": "Titre",
+  "markerDetails": "Notes",
+  "markerDetailsHint": "À lire en mode live, p. ex. un texte biblique ou une annonce. Tout le groupe peut les lire.",
+  "markerDetailsCut": "{max} caractères au maximum : le reste a été coupé.",
+  "@markerDetailsCut": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "markerHasDetails": "Avec des notes",
   "markerPreview": "Aperçu",
   "markerGroupBreak": "Pause",
   "markerGroupAnnouncement": "Annonce",

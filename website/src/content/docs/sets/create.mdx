@@ -9,6 +9,8 @@ import { Image } from 'astro:assets';
 import set from '../../../../../docs/screenshots/set_de.png';
 import sets from '../../../../../docs/screenshots/sets_de.png';
 import markerDialog from '../../../../../docs/screenshots/marker_dialog_de.png';
+import markerNotes from '../../../../../docs/screenshots/marker_notes_de.png';
+import setMarkerNotes from '../../../../../docs/screenshots/set_marker_notes_de.png';
 import menu from '../../../../../docs/screenshots/set_menu_de.png';
 import setsTools from '../../../../../docs/screenshots/sets_tools_de.png';
 import songPicker from '../../../../../docs/screenshots/song_picker_de.png';
@@ -83,21 +85,40 @@ Fahne:
 
 1. Wähle ein **Symbol**. Die Symbole sind nach Themen geordnet: Pause, Ansage,
    Ablauf, Bühne, Show und Allgemein.
-2. Das Feld **Text** übernimmt den Namen des Symbols, z. B. «Zugabe». Du kannst ihn
-   so lassen oder überschreiben, z. B. mit «Zugabe: Last Call». Der Text hat höchstens
+2. Das Feld **Titel** übernimmt den Namen des Symbols, z. B. «Zugabe». Du kannst ihn
+   so lassen oder überschreiben, z. B. mit «Zugabe: Last Call». Der Titel hat höchstens
    24 Zeichen.
-3. Die **Vorschau** zeigt, wie der Hinweis im Live-Modus aussieht. Tippe auf
+3. Wenn du willst, schreibe oder kopiere einen längeren Text in **Notizen** (siehe
+   unten).
+4. Die **Vorschau** zeigt, wie der Hinweis im Live-Modus aussieht. Tippe auf
    **Speichern**.
 
-<Image src={markerDialog} alt="Der Dialog «Hinweis hinzufügen» mit den Symbolen nach Themen, dem Text «Zugabe» und der Vorschau" />
+<Image src={markerDialog} alt="Der Dialog «Hinweis hinzufügen» mit den Symbolen nach Themen, dem Titel «Zugabe», den Notizen und der Vorschau" />
 
 Lässt du den Namen des Symbols stehen, sieht jedes Bandmitglied ihn in seiner
 Sprache: aus «Zugabe» wird auf Englisch «Encore». Ziehe den Hinweis danach an die
 richtige Stelle.
 
 Hinweise erscheinen im Set mit ihrem Symbol, im Live-Modus als eigene Seite und in
-der gedruckten Set-Liste als Trennlinie. Tippe auf einen Hinweis, um Symbol und Text
-zu ändern.
+der gedruckten Set-Liste als Trennlinie. Tippe auf einen Hinweis, um Symbol, Titel
+und Notizen zu ändern.
+
+### Notizen für einen längeren Text
+
+In den **Notizen** eines Hinweises hat ein längerer Text Platz, zum Beispiel ein
+Bibeltext, der zwischen zwei Songs vorgelesen wird, oder was du zu einem neuen Song
+sagen willst. Tippe ihn ein oder kopiere ihn aus einer anderen App; Absätze bleiben
+erhalten. Es haben 5000 Zeichen Platz.
+
+<Image src={markerNotes} alt="Der Dialog «Hinweis bearbeiten» einer Lesung: der Titel «Lesung Psalm 23» und der Text des Psalms in den Notizen" />
+
+Ein kleines Symbol neben dem Titel zeigt, welche Hinweise Notizen haben:
+
+<Image src={setMarkerNotes} alt="Ein Set mit dem Hinweis «Lesung Psalm 23» zwischen zwei Songs; das Symbol mit Linien neben dem Titel zeigt, dass er Notizen hat" />
+
+Die Notizen gehören zu diesem einen Hinweis in diesem Set, nicht zu einem Song. Die
+ganze Band kann sie lesen. Sie stehen nicht in der gedruckten Set-Liste, erscheinen
+nie in der Projektion und sind für andere Bands nicht sichtbar.
 
 ## Einträge entfernen
 

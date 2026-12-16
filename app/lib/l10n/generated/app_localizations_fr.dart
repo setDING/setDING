@@ -781,7 +781,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get editMarker => 'Modifier le repère';
 
   @override
-  String get markerText => 'Texte';
+  String get markerText => 'Titre';
+
+  @override
+  String get markerDetails => 'Notes';
+
+  @override
+  String get markerDetailsHint =>
+      'À lire en mode live, p. ex. un texte biblique ou une annonce. Tout le groupe peut les lire.';
+
+  @override
+  String markerDetailsCut(int max) {
+    return '$max caractères au maximum : le reste a été coupé.';
+  }
+
+  @override
+  String get markerHasDetails => 'Avec des notes';
 
   @override
   String get markerPreview => 'Aperçu';
