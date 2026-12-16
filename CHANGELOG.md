@@ -8,6 +8,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.30.0] - 2026-12-16
+
+Everything since 0.29.0, including what the pre-releases 0.30.0-beta.1 and 0.30.0-beta.2 tried. The app has a tuner for guitar and bass, markers in a set can hold a longer text that live mode shows in large type, the play statistics cover any period, band or the whole organization, the click is louder, two fingers zoom the page while drawing, and the link in the mail to reset a password works.
+
+### Added
+
+- **Tuner:** the overview opens a tuner for guitar and bass (4 or 5 strings) that listens through the microphone and recognises the string by itself; **Chromatic** shows every note for all other instruments. The reference pitch A can be set between 430 and 450 Hz. The microphone runs only while the tuner is open, and nothing is recorded or sent ([ADR-0085](docs/architecture/adr/0085-tuner.md), [#1818](https://github.com/setDING/setDING/pull/1818), [#1829](https://github.com/setDING/setDING/pull/1829))
+- **Notes on markers:** a marker in a set can hold a longer text of up to 5000 characters, such as a reading or an announcement. Live mode shows it in large type, and turning goes through the whole text before the next item. A symbol in the set shows which markers have notes. The whole band can read them; they are not in the printed set list, never in the lyrics projection and not visible to other bands ([ADR-0087](docs/architecture/adr/0087-marker-notes.md), [#1822](https://github.com/setDING/setDING/pull/1822), [#1824](https://github.com/setDING/setDING/pull/1824), [#1825](https://github.com/setDING/setDING/pull/1825))
+- **Play statistics:** the most played songs of the repertoire can be shown for 12 months, all time, a year or any range of days, with the least played first if you like, and for another band or the whole organization. All members of the organization see when a song was played, not the sets themselves ([ADR-0046](docs/architecture/adr/0046-song-play-history.md), [#1807](https://github.com/setDING/setDING/pull/1807))
+- **Zoom while drawing:** in drawing mode of live mode, two fingers zoom the page (up to 4×) and move it, so fine notes can be drawn precisely; the notes stay where they belong on the page. While zoomed, taps and swipes do not turn the page. **Whole page** in the drawing toolbar, a page turn and leaving drawing mode show the whole page again ([ADR-0032](docs/architecture/adr/0032-freehand-annotations.md), [#1792](https://github.com/setDING/setDING/pull/1792))
+- **ProPresenter test:** the developer mode has a test page that connects to a ProPresenter in the local network and creates a new test playlist from a set, to find out what ProPresenter accepts ([#1811](https://github.com/setDING/setDING/pull/1811))
+
+### Changed
+
+- **Add marker** is a button of its own next to **Add songs** instead of an entry in the ⋮ menu of the set ([ADR-0047](docs/architecture/adr/0047-set-markers-with-icons.md), [#1820](https://github.com/setDING/setDING/pull/1820))
+- **Louder click:** the click sounds are clearly louder (about 10 dB) without distorting, and the volume of the click goes up to 200 % ([ADR-0026](docs/architecture/adr/0026-drummer-mode.md), [#1791](https://github.com/setDING/setDING/pull/1791))
+- External libraries are raised to their newest versions (Flutter 3.50.3, audio library `flutter_soloud` 5.6.0, `file_picker` 13.6.3, `go_router` 18.2.1) ([#1783](https://github.com/setDING/setDING/pull/1783), [#1785](https://github.com/setDING/setDING/pull/1785), [#1795](https://github.com/setDING/setDING/pull/1795), [#1823](https://github.com/setDING/setDING/pull/1823))
+
+### Fixed
+
+- **Links in account mails:** the links to reset a password and to confirm an address led to a page only the operator of the server could open. They now open a page of the server in the browser, in the six languages of the app ([ADR-0016](docs/architecture/adr/0016-client-authentication.md), [#1809](https://github.com/setDING/setDING/pull/1809))
+- **Several accounts:** switching quickly between accounts on one device could mix up their personal settings, adjustments and annotations, drop changes of the account signed out, or bring the previous account back. Devices already affected load the settings of every account again at the next sync ([ADR-0078](docs/architecture/adr/0078-several-accounts-on-one-device.md), [#1780](https://github.com/setDING/setDING/pull/1780), [#1808](https://github.com/setDING/setDING/pull/1808), [#1819](https://github.com/setDING/setDING/pull/1819))
+- **Sync of personal PDFs and adjustments:** a personal PDF no longer stays deleted after the deletion of its song is undone, an adjustment of a song deleted and restored meanwhile is sent again, and *Keep both* in a conflict now syncs the copy's adjustments and uploads ([#1788](https://github.com/setDING/setDING/pull/1788))
+- **Last synced:** the time of a sync comes from the same clock as the warning about an old sync ([#1778](https://github.com/setDING/setDING/pull/1778))
+
 ## [0.30.0-beta.2] - 2026-12-13
 
 Same content as 0.30.0-beta.1, whose release build failed and was not published (installed with Obtainium with *Include prereleases*; not on Google Play). The click is louder and its volume goes up to 200 %, two fingers zoom the page while drawing freehand notes in live mode, and sync keeps the personal settings of several accounts apart and no longer loses personal PDFs or adjustments in rare cases.
@@ -1027,6 +1052,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.30.0]: https://github.com/setDING/setDING/compare/v0.29.0...v0.30.0
 [0.30.0-beta.2]: https://github.com/setDING/setDING/compare/v0.30.0-beta.1...v0.30.0-beta.2
 [0.30.0-beta.1]: https://github.com/setDING/setDING/compare/v0.29.0...v0.30.0-beta.1
 [0.29.0]: https://github.com/setDING/setDING/compare/v0.28.0...v0.29.0
