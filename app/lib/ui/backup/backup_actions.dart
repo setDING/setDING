@@ -17,7 +17,7 @@ import '../widgets/dialogs.dart';
 import '../widgets/export_file.dart';
 import 'full_backup.dart' show lastBackupKey;
 import 'replace_local.dart';
-import '../widgets/loading_indicator.dart';
+import '../widgets/centered_spinner.dart';
 import '../routes.dart';
 import 'skipped_files.dart';
 
@@ -326,7 +326,7 @@ class _BackupImportDialogState extends ConsumerState<_BackupImportDialog> {
       content: SizedBox(
         width: 480,
         child: preview == null
-            ? const LoadingIndicator()
+            ? const CenteredSpinner()
             : SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

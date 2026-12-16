@@ -13,7 +13,7 @@ import '../account/sign_in_screen.dart' show backendErrorText;
 import '../sets/sets_screen.dart' show formatGigDate;
 import '../widgets/dialogs.dart';
 import 'bands_screen.dart';
-import '../widgets/loading_indicator.dart';
+import '../widgets/centered_spinner.dart';
 import '../widgets/page_width.dart';
 
 /// Deletes [band] after a confirmation that shows what goes with it and
@@ -198,7 +198,7 @@ class _DeletedBandsScreenState extends ConsumerState<DeletedBandsScreen> {
           }
           final bands = snapshot.data;
           if (bands == null) {
-            return const LoadingIndicator();
+            return const CenteredSpinner();
           }
           if (bands.isEmpty) {
             return EmptyState(

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
-import '../widgets/loading_indicator.dart';
+import '../widgets/centered_spinner.dart';
 import 'pdf_crop.dart';
 
 /// Position in a PDF shown as two pages side by side, or page by page
@@ -149,7 +149,7 @@ class _PdfSpreadViewState extends State<PdfSpreadView> {
       color: background,
       child: PdfDocumentViewBuilder(
         documentRef: _documentRef,
-        loadingBuilder: (context) => const LoadingIndicator(),
+        loadingBuilder: (context) => const CenteredSpinner(),
         builder: (context, document) {
           if (document == null) return const SizedBox.expand();
           final controller = widget.controller
@@ -216,7 +216,7 @@ class _PdfSpreadViewState extends State<PdfSpreadView> {
                 // E.g. the document was closed while its pages were read.
                 : crop.hasError
                 ? spread(wholePage)
-                : const LoadingIndicator(),
+                : const CenteredSpinner(),
           );
         },
       ),

@@ -11,7 +11,7 @@ import '../../midi/midi_profile.dart';
 import '../../util/log.dart';
 import '../songs/midi_program_field.dart';
 import 'midi_guide.dart';
-import '../widgets/loading_indicator.dart';
+import '../widgets/centered_spinner.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/section_header.dart';
 import '../widgets/page_width.dart';
@@ -455,7 +455,7 @@ class _MidiTestScreenState extends ConsumerState<MidiTestScreen> {
               ),
             ),
             if (devices == null)
-              const LoadingIndicator()
+              const CenteredSpinner()
             else if (devices.isEmpty)
               ListTile(subtitle: Text(l10n.midiTestNoDevices))
             else

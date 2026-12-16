@@ -22,7 +22,7 @@ import '../sets/set_archive_dialogs.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/export_file.dart';
 import '../widgets/export_format.dart';
-import '../widgets/loading_indicator.dart';
+import '../widgets/centered_spinner.dart';
 import '../widgets/page_setup_choice.dart';
 import '../pdf/page_setup.dart';
 import '../pdf/pdf_branding.dart';
@@ -503,7 +503,7 @@ class _ImportDialogState extends ConsumerState<SongArchiveImportDialog> {
               if (preview == null)
                 const Padding(
                   padding: EdgeInsets.all(16),
-                  child: LoadingIndicator(),
+                  child: CenteredSpinner(),
                 )
               else
                 ..._previewParts(l10n, preview, targets),

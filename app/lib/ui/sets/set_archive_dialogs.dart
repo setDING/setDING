@@ -19,7 +19,7 @@ import '../widgets/dialogs.dart';
 import '../widgets/export_file.dart';
 import '../widgets/export_format.dart';
 import '../widgets/file_actions.dart';
-import '../widgets/loading_indicator.dart';
+import '../widgets/centered_spinner.dart';
 import '../widgets/page_setup_choice.dart';
 import '../pdf/page_setup.dart';
 import '../widgets/section_header.dart';
@@ -587,7 +587,7 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
               if (targets.isNotEmpty && preview == null)
                 const Padding(
                   padding: EdgeInsets.all(16),
-                  child: LoadingIndicator(),
+                  child: CenteredSpinner(),
                 ),
               if (preview != null) ..._previewParts(l10n, preview),
             ],
