@@ -588,6 +588,16 @@ class SettingsCategoryContent extends ConsumerWidget {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push(AppPaths.midiTest),
               ),
+              // Prototype of a set as a ProPresenter playlist (ADR-0086,
+              // #1806).
+              ListTile(
+                key: const Key('settings-propresenter-test'),
+                leading: const Icon(Icons.cast_outlined),
+                title: Text(l10n.proPresenterTestTitle),
+                subtitle: Text(l10n.proPresenterTestTileHint),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(AppPaths.proPresenterTest),
+              ),
             ],
           ),
         ]),

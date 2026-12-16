@@ -5325,5 +5325,63 @@
         "type": "int"
       }
     }
-  }
+  },
+  "proPresenterTestTitle": "ProPresenter-Test (Prototyp)",
+  "proPresenterTestTileHint": "Aus einem Set eine neue Playlist in ProPresenter anlegen",
+  "proPresenterTestHint": "Legt in einem ProPresenter im selben Netzwerk eine neue Playlist an und zeigt, was ProPresenter annimmt. Bestehende Playlists und Präsentationen bleiben unverändert. Im Browser funktioniert der Test nicht, nimm dafür die App.",
+  "proPresenterTestAddress": "Adresse von ProPresenter",
+  "proPresenterTestAddressHint": "IP-Adresse und Port aus den Netzwerk-Einstellungen von ProPresenter. Das Netzwerk muss dort eingeschaltet sein.",
+  "proPresenterTestAddressInvalid": "Gib eine Adresse im lokalen Netzwerk ein, z. B. 192.168.1.50:50001",
+  "proPresenterTestConnected": "Präsentationen: {presentations}, Bibliotheken: {libraries}",
+  "@proPresenterTestConnected": {
+    "description": "ProPresenter test (ADR-0086).",
+    "placeholders": {
+      "presentations": {
+        "type": "int"
+      },
+      "libraries": {
+        "type": "int"
+      }
+    }
+  },
+  "proPresenterTestErrorHint": "Sind beide Geräte im selben Netzwerk, und ist das Netzwerk in ProPresenter eingeschaltet? Details stehen im Protokoll.",
+  "proPresenterTestSet": "Set",
+  "proPresenterTestNoSets": "Diese Band hat noch kein Set. Lege zuerst eines an.",
+  "proPresenterTestSongMissing": "Nicht in ProPresenter gefunden, wird ein Platzhalter",
+  "proPresenterTestRun": "Test-Playlist anlegen",
+  "proPresenterTestResult": "Ergebnis",
+  "proPresenterTestStored": "{stored} von {sent} Einträgen übernommen",
+  "@proPresenterTestStored": {
+    "description": "ProPresenter test (ADR-0086).",
+    "placeholders": {
+      "stored": {
+        "type": "int"
+      },
+      "sent": {
+        "type": "int"
+      }
+    }
+  },
+  "proPresenterTestLook": "Schau in ProPresenter nach der Playlist «{name}» und starte einen Song daraus. Danach kannst du sie dort löschen.",
+  "@proPresenterTestLook": {
+    "description": "ProPresenter test (ADR-0086).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "proPresenterTestKindHeader": "Überschrift",
+  "proPresenterTestKindSong": "Song (Variante {variant})",
+  "@proPresenterTestKindSong": {
+    "description": "ProPresenter test (ADR-0086).",
+    "placeholders": {
+      "variant": {
+        "type": "int"
+      }
+    }
+  },
+  "proPresenterTestKindPlaceholder": "Platzhalter",
+  "proPresenterTestAccepted": "Angenommen",
+  "proPresenterTestRefused": "Nicht angenommen"
 }

@@ -116,6 +116,7 @@ List<SettingsSearchEntry> settingsSearchEntries(AppLocalizations l10n) {
     e(about, l10n.backupRestore),
     e(about, l10n.autoBackupSwitch),
     e(development, l10n.midiTestTitle),
+    e(development, l10n.proPresenterTestTitle),
   ];
 }
 

@@ -7990,4 +7990,79 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0 restored';
   }
+
+  @override
+  String get proPresenterTestTitle => 'ProPresenter test (prototype)';
+
+  @override
+  String get proPresenterTestTileHint =>
+      'Create a new playlist in ProPresenter from a set';
+
+  @override
+  String get proPresenterTestHint =>
+      'Creates a new playlist in a ProPresenter on the same network and shows what ProPresenter accepts. Existing playlists and presentations stay unchanged. The test does not work in the browser, use the app for it.';
+
+  @override
+  String get proPresenterTestAddress => 'Address of ProPresenter';
+
+  @override
+  String get proPresenterTestAddressHint =>
+      'IP address and port from the network settings of ProPresenter. The network must be switched on there.';
+
+  @override
+  String get proPresenterTestAddressInvalid =>
+      'Enter an address in the local network, e.g. 192.168.1.50:50001';
+
+  @override
+  String proPresenterTestConnected(int presentations, int libraries) {
+    return 'Presentations: $presentations, libraries: $libraries';
+  }
+
+  @override
+  String get proPresenterTestErrorHint =>
+      'Are both devices on the same network, and is the network switched on in ProPresenter? The log has the details.';
+
+  @override
+  String get proPresenterTestSet => 'Set';
+
+  @override
+  String get proPresenterTestNoSets =>
+      'This band has no set yet. Create one first.';
+
+  @override
+  String get proPresenterTestSongMissing =>
+      'Not found in ProPresenter, becomes a placeholder';
+
+  @override
+  String get proPresenterTestRun => 'Create test playlist';
+
+  @override
+  String get proPresenterTestResult => 'Result';
+
+  @override
+  String proPresenterTestStored(int stored, int sent) {
+    return '$stored of $sent items accepted';
+  }
+
+  @override
+  String proPresenterTestLook(String name) {
+    return 'Look for the playlist “$name” in ProPresenter and start a song from it. You can delete it there afterwards.';
+  }
+
+  @override
+  String get proPresenterTestKindHeader => 'Header';
+
+  @override
+  String proPresenterTestKindSong(int variant) {
+    return 'Song (variant $variant)';
+  }
+
+  @override
+  String get proPresenterTestKindPlaceholder => 'Placeholder';
+
+  @override
+  String get proPresenterTestAccepted => 'Accepted';
+
+  @override
+  String get proPresenterTestRefused => 'Not accepted';
 }

@@ -1,0 +1,330 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:setding/data/marker_icons.dart';
+import 'package:setding/propresenter/propresenter_client.dart';
+import 'package:setding/propresenter/propresenter_playlist.dart';
+import 'package:setding/ui/settings/propresenter_test_screen.dart';
+import 'package:setding/ui/settings_screen.dart';
+
+import 'test_app.dart';
+
+/// A ProPresenter in memory with one playlist of its own ("Sunday").
+class FakeProPresenter {
+  /// Item types it answers with an error.
+  Set<String> refused = {};
+
+  /// Item types it drops without an error.
+  Set<String> dropped = {};
+
+  /// Presentations need `presentation_info`.
+  bool needsInfo = false;
+
+  final playlists = <String, List<Object?>>{'sunday': []};
+  final requests = <String>[];
+  final plainHttpAllowed = <Object?>[];
+
+  late final client = MockClient((request) async {
+    requests.add('${request.method} ${request.url.path}');
+    plainHttpAllowed.add(Zone.current[#flutter.io.allow_http]);
+    final path = request.url.pathSegments;
+    http.Response json(Object? body) => http.Response.bytes(
+      utf8.encode(jsonEncode(body)),
+      200,
+      headers: {'content-type': 'application/json'},
+    );
+    switch ((request.method, path)) {
+      case ('GET', ['version']):
+        return json({'name': 'Church', 'host_description': 'ProPresenter 7.8'});
+      case ('GET', ['v1', 'libraries']):
+        return json([
+          {
+            'id': {'uuid': 'L1', 'name': 'Lieder & mehr', 'index': 0},
+          },
+        ]);
+      case ('GET', ['v1', 'library', 'Lieder & mehr']):
+        return json({
+          'updateType': 'all',
+          'items': [
+            {'uuid': 'P1', 'name': 'Amazing Grace', 'index': 0},
+            {'uuid': 'P2', 'name': 'Grosser Gott (Franz)', 'index': 1},
+          ],
+        });
+      case ('GET', ['v1', 'presentation', _]):
+        return json({
+          'groups': [
+            {
+              'name': 'Verse 1',
+              'slides': [
+                {'text': 'How sweet the sound'},
+              ],
+            },
+          ],
+        });
+      case ('POST', ['v1', 'playlists']):
+        playlists['new'] = [];
+        return json({
+          'id': {'uuid': 'new', 'name': 'x', 'index': 1},
+          'type': 'playlist',
+        });
+      case ('PUT', ['v1', 'playlist', final id]):
+        final items = jsonDecode(request.body) as List;
+        for (final i in items.cast<Map<String, Object?>>()) {
+          if (refused.contains(i['type']) ||
+              (needsInfo &&
+                  i['type'] == 'presentation' &&
+                  i['presentation_info'] == null)) {
+            return http.Response('bad item', 400);
+          }
+        }
+        playlists[id] = [
+          for (final i in items)
+            if (!dropped.contains((i as Map)['type'])) i,
+        ];
+        return http.Response('', 204);
+      case ('GET', ['v1', 'playlist', final id]):
+        return json({
+          'id': {'uuid': id},
+          'items': playlists[id],
+        });
+    }
+    return http.Response('', 404);
+  });
+}
+
+/// Prototype of a set as a ProPresenter playlist (ADR-0086, #1806).
+void main() {
+  group('address', () {
+    test('takes an IP address, with or without port and scheme', () {
+      Uri? parse(String s) => parseProPresenterAddress(s);
+      expect('${parse('192.168.1.50')}', 'http://192.168.1.50:50001');
+      expect('${parse(' 192.168.1.50:1025 ')}', 'http://192.168.1.50:1025');
+      expect(parse('http://pro.local:80/v1')?.port, 80);
+    });
+
+    test('refuses what is no plain HTTP address', () {
+      for (final s in ['', '  ', 'https://pro.local', 'two words', 'a:b:c']) {
+        expect(parseProPresenterAddress(s), isNull, reason: s);
+      }
+    });
+  });
+
+  group('matching', () {
+    ProPresenterItem p(String name) => (uuid: name, name: name, index: null);
+
+    test('ignores case, accents and punctuation', () {
+      final list = [p('Other'), p('GROSSER GOTT, wir loben dich!')];
+      expect(
+        findPresentation('Grosser Gott wir loben dich', list)?.name,
+        'GROSSER GOTT, wir loben dich!',
+      );
+    });
+
+    test('takes a longer name only when it is the only one', () {
+      final one = [p('Amazing Grace (Newton)'), p('Amazing')];
+      expect(findPresentation('Amazing Grace', one), one.first);
+      final two = [...one, p('Amazing Grace 2')];
+      expect(findPresentation('Amazing Grace', two), isNull);
+      expect(findPresentation('Amazing Grace 2', two), two.last);
+    });
+
+    test('a title without letters matches nothing', () {
+      expect(findPresentation('???', [p('!!!')]), isNull);
+    });
+  });
+
+  group('playlist', () {
+    late FakeProPresenter pro;
+    late List<String> log;
+    setUp(() {
+      pro = FakeProPresenter();
+      log = [];
+    });
+
+    const entries = [
+      PlaylistEntry.marker('Welcome'),
+      PlaylistEntry.song('Amazing Grace', (
+        uuid: 'P1',
+        name: 'Amazing Grace',
+        index: 0,
+      )),
+      PlaylistEntry.song('Unknown', null),
+    ];
+
+    Future<PlaylistTestResult> run() => runPlaylistTest(
+      ProPresenterClient(
+        pro.client,
+        Uri.parse('http://192.168.1.50:50001'),
+        onLog: log.add,
+      ),
+      'Test',
+      entries,
+    );
+
+    List<Object?> types() => [
+      for (final i in pro.playlists['new']!) (i as Map)['type'],
+    ];
+
+    test('fills a new playlist and touches no other', () async {
+      pro.playlists['sunday'] = ['untouched'];
+      final result = await run();
+      expect(result.complete, isTrue);
+      expect(result.accepted.values, everyElement(isTrue));
+      expect(types(), ['header', 'presentation', 'placeholder']);
+      expect((pro.playlists['new']![1] as Map)['id'], {
+        'uuid': 'P1',
+        'name': 'Amazing Grace',
+        'index': 1,
+      });
+      expect(pro.playlists['sunday'], ['untouched']);
+      expect(pro.requests.where((r) => !r.startsWith('GET')).toSet(), {
+        'POST /v1/playlists',
+        'PUT /v1/playlist/new',
+      });
+    });
+
+    test('a missing song becomes a header without placeholders', () async {
+      pro.refused = {'placeholder'};
+      final result = await run();
+      expect(result.accepted[PlaylistItemKind.placeholder], isFalse);
+      expect(result.complete, isTrue);
+      expect(types(), ['header', 'presentation', 'header']);
+    });
+
+    test('an item dropped without an error counts as refused', () async {
+      pro.dropped = {'placeholder'};
+      final result = await run();
+      expect(result.accepted[PlaylistItemKind.placeholder], isFalse);
+      expect(types(), ['header', 'presentation', 'header']);
+    });
+
+    test('uses the second way to write a song when the first fails', () async {
+      pro.needsInfo = true;
+      final result = await run();
+      expect(result.accepted[PlaylistItemKind.presentation], isFalse);
+      expect(result.accepted[PlaylistItemKind.presentationInfo], isTrue);
+      expect(result.complete, isTrue);
+    });
+
+    test('reports a playlist that stays incomplete', () async {
+      pro.refused = {'header'};
+      final result = await run();
+      expect(result.complete, isFalse);
+      expect((result.sent, result.stored), (3, 0));
+    });
+
+    test('allows plain HTTP and logs no lyrics', () async {
+      await run();
+      expect(pro.plainHttpAllowed, everyElement(isTrue));
+      expect(log.join('\n'), contains('Verse 1'));
+      expect(log.join('\n'), isNot(contains('How sweet')));
+    });
+
+    test('a ProPresenter that does not answer is an error', () async {
+      final client = ProPresenterClient(
+        MockClient((_) => Completer<http.Response>().future),
+        Uri.parse('http://192.168.1.50:50001'),
+        timeout: const Duration(milliseconds: 10),
+      );
+      await expectLater(
+        client.version(),
+        throwsA(isA<ProPresenterException>()),
+      );
+    });
+  });
+
+  group('screen', () {
+    Future<(TestApp, FakeProPresenter)> open(WidgetTester tester) async {
+      useTabletSize(tester);
+      tester.view.physicalSize = const Size(1280, 4000);
+      final app = await TestApp.create(prefs: {'language': 'en'});
+      final set = await app.sets.createSet(name: 'Sunday service');
+      final song = await app.songs.createSong(source: '{title: Amazing Grace}');
+      final other = await app.songs.createSong(source: '{title: Unknown}');
+      await app.sets.addMarker(set, MarkerIcons.announcement, 'Welcome');
+      await app.sets.addSongs(set, [song, other]);
+      final pro = FakeProPresenter();
+      await tester.pumpWidget(
+        app.build(
+          home: const ProPresenterTestScreen(),
+          extra: [proPresenterHttpProvider.overrideWithValue(() => pro.client)],
+        ),
+      );
+      await tester.pumpAndSettle();
+      return (app, pro);
+    }
+
+    Future<void> connect(WidgetTester tester, String address) async {
+      await tester.enterText(
+        find.byKey(const Key('propresenter-address')),
+        address,
+      );
+      await tester.tap(find.byKey(const Key('propresenter-connect')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('connects, matches the set and creates the playlist', (
+      tester,
+    ) async {
+      final (app, pro) = await open(tester);
+      await connect(tester, '192.168.1.50');
+      expect(find.text('ProPresenter 7.8'), findsOneWidget);
+      expect(find.text('Presentations: 2, libraries: 1'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('propresenter-set')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sunday service').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Welcome'), findsOneWidget);
+      expect(
+        find.text('Not found in ProPresenter, becomes a placeholder'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const Key('propresenter-run')));
+      await tester.pumpAndSettle();
+      expect(find.text('3 of 3 items accepted'), findsOneWidget);
+      expect(find.text('Accepted'), findsNWidgets(4));
+      expect(pro.playlists['new'], hasLength(3));
+      await app.dispose(tester);
+    });
+
+    testWidgets('sends nothing outside the local network', (tester) async {
+      final (app, pro) = await open(tester);
+      await connect(tester, '8.8.8.8');
+      expect(
+        find.textContaining('Enter an address in the local network'),
+        findsOneWidget,
+      );
+      expect(pro.requests, isEmpty);
+      await app.dispose(tester);
+    });
+
+    testWidgets('reached from the test features in developer mode', (
+      tester,
+    ) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': 'en', 'developerMode': true},
+      );
+      await tester.pumpWidget(app.build(home: const SettingsScreen()));
+      await tester.pumpAndSettle();
+      await tapSettingsCategory(tester, 'development');
+      final tile = find.byKey(const Key('settings-propresenter-test'));
+      await tester.scrollUntilVisible(
+        tile,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      expect(find.byType(ProPresenterTestScreen), findsOneWidget);
+      await app.dispose(tester);
+    });
+  });
+}

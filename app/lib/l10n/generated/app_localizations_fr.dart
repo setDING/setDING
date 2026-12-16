@@ -8046,4 +8046,79 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get proPresenterTestTitle => 'Test ProPresenter (prototype)';
+
+  @override
+  String get proPresenterTestTileHint =>
+      'Créer une nouvelle playlist dans ProPresenter à partir d’un set';
+
+  @override
+  String get proPresenterTestHint =>
+      'Crée une nouvelle playlist dans un ProPresenter du même réseau et montre ce que ProPresenter accepte. Les playlists et présentations existantes restent inchangées. Le test ne fonctionne pas dans le navigateur, utilise l’app.';
+
+  @override
+  String get proPresenterTestAddress => 'Adresse de ProPresenter';
+
+  @override
+  String get proPresenterTestAddressHint =>
+      'Adresse IP et port des réglages réseau de ProPresenter. Le réseau doit y être activé.';
+
+  @override
+  String get proPresenterTestAddressInvalid =>
+      'Saisis une adresse du réseau local, p. ex. 192.168.1.50:50001';
+
+  @override
+  String proPresenterTestConnected(int presentations, int libraries) {
+    return 'Présentations : $presentations, bibliothèques : $libraries';
+  }
+
+  @override
+  String get proPresenterTestErrorHint =>
+      'Les deux appareils sont-ils sur le même réseau, et le réseau est-il activé dans ProPresenter ? Les détails sont dans le journal.';
+
+  @override
+  String get proPresenterTestSet => 'Set';
+
+  @override
+  String get proPresenterTestNoSets =>
+      'Ce groupe n’a pas encore de set. Crée-en un d’abord.';
+
+  @override
+  String get proPresenterTestSongMissing =>
+      'Introuvable dans ProPresenter, devient un espace réservé';
+
+  @override
+  String get proPresenterTestRun => 'Créer la playlist de test';
+
+  @override
+  String get proPresenterTestResult => 'Résultat';
+
+  @override
+  String proPresenterTestStored(int stored, int sent) {
+    return '$stored éléments sur $sent acceptés';
+  }
+
+  @override
+  String proPresenterTestLook(String name) {
+    return 'Cherche la playlist « $name » dans ProPresenter et lance une chanson. Tu peux ensuite l’y supprimer.';
+  }
+
+  @override
+  String get proPresenterTestKindHeader => 'Titre de section';
+
+  @override
+  String proPresenterTestKindSong(int variant) {
+    return 'Chanson (variante $variant)';
+  }
+
+  @override
+  String get proPresenterTestKindPlaceholder => 'Espace réservé';
+
+  @override
+  String get proPresenterTestAccepted => 'Accepté';
+
+  @override
+  String get proPresenterTestRefused => 'Non accepté';
 }

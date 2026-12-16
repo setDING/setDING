@@ -47,7 +47,7 @@
 		<key>NSMicrophoneUsageDescription</key>
 		<string>setDING does not record sound. The camera is only used to scan the QR code of an invitation.</string>
 		<key>NSLocalNetworkUsageDescription</key>
-		<string>setDING connects to your setDING server when it runs in your local network, for example at home or in the rehearsal room.</string>
+		<string>setDING connects to your setDING server when it runs in your local network, for example at home or in the rehearsal room, and to ProPresenter when you enter its address.</string>
 		<!-- Only HTTPS, which is exempt from US export rules: App Store Connect
 		     asks no export compliance question per build (ADR-0073). -->
 		<key>ITSAppUsesNonExemptEncryption</key>

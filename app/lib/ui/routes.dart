@@ -24,6 +24,7 @@ import 'sets/repertoire_screen.dart';
 import 'sets/set_screen.dart';
 import 'sets/sets_screen.dart';
 import 'settings/midi_test_screen.dart';
+import 'settings/propresenter_test_screen.dart';
 import 'settings/song_display_settings.dart' show SongDisplayEditorScreen;
 import 'settings_screen.dart';
 import 'songs/library_usage_screen.dart';
@@ -76,6 +77,7 @@ abstract final class AppPaths {
       '/settings/${category.name}';
   static const songDisplayEditor = '/settings/display-editor';
   static const midiTest = '/settings/midi-test';
+  static const proPresenterTest = '/settings/propresenter-test';
 
   static const bands = '/bands';
   static const closedOrganizations = '/bands/closed';
@@ -477,6 +479,7 @@ class _Routes {
   late final List<RouteBase> settings = [
     _page('display-editor', (_, _) => const SongDisplayEditorScreen()),
     _page('midi-test', (_, _) => const MidiTestScreen()),
+    _page('propresenter-test', (_, _) => const ProPresenterTestScreen()),
     _page(':category', (context, s) {
       final category = SettingsCategory.values
           .asNameMap()[s.pathParameters['category']];
