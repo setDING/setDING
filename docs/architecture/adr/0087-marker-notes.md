@@ -1,6 +1,6 @@
 # ADR-0087: Notes on set markers
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-16
 
 ## Context
@@ -11,7 +11,7 @@ introduce a new song. People write these on paper or in their phone today, and
 asked whether a text file, PDF or image could be added to the set.
 
 - The 24 characters are deliberate: the text is a title that has to fit in the
-  divider line of the printable set list. ADR-0047 sends anything longer to the
+  divider line of the printable set list. ADR-0047 sent anything longer to the
   song's notes, but a reading belongs to this one set and to no song.
 - Sets are edited on a computer or in the browser as well, where a text from any
   source can be pasted.
@@ -46,7 +46,7 @@ field says that the whole band can read the notes.
 | Set editor | A small notes symbol in the marker's row, not the text |
 | Live mode, marker with notes | Icon and title small at the top, the notes below, left-aligned in large type, scrollable; *next* scrolls on to the end of the notes before it goes to the next item |
 | Live mode, marker without notes | As today |
-| Printable set list and text export (ADR-0013) | Not shown |
+| Printable set list (ADR-0013) | Not shown |
 | Lyrics projection (ADR-0068) | **Never sent**, also when markers show as text |
 | Sets of other bands (ADR-0081) | Not sent; the server's allowlist of fields stays as it is |
 | Copy of a set, backup, set archive (ADR-0043) | Included |
@@ -93,13 +93,14 @@ formatting, and files on a marker. Each can follow on its own if bands ask for i
   never leave through them.
 - A set with many long notes makes the set JSON larger; 20 full markers are
   about 100 KB.
-- On acceptance, the sentence in ADR-0047 that sends longer texts to a song's
-  notes is changed to point here.
+- ADR-0047 no longer sends longer texts to a song's notes but points here.
 
 ## Decision log
 
 - 2026-12-16: Proposed (#1813). Owner's direction: a notes field on the marker,
   not on the song, and no import of files.
+- 2026-12-16: Accepted by the owner (#1813). Implementation: data #1815, dialog
+  and set editor #1816, live mode #1817.
 
 ## Open points
 

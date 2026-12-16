@@ -83,8 +83,8 @@ paragraph: it has to fit in the middle of a divider line of the printable set
 list next to the song titles, and to stay readable at a glance in large type on
 the stage page. 24 characters hold the longer default names ("Change of
 instrument", "Instrumentwechsel") and short notes like "Ansage: Begrüssung" or
-"Zugabe: Last Call"; anything longer belongs in a song's notes. The dialog shows
-a counter and accepts no more. Notes of older apps may be longer: they are kept
+"Zugabe: Last Call"; anything longer belongs in the marker's notes
+(ADR-0087). The dialog shows a counter and accepts no more. Notes of older apps may be longer: they are kept
 as they are and shortened with an ellipsis where space is tight (set list
 divider, set editor row); live mode wraps them. The server does not enforce the
 limit, so older apps keep working.
@@ -215,6 +215,8 @@ their own fields and are decided separately.
 - 2026-11-21: The set editor no longer shows the icon's name below a marker's
   text of its own: the icon already names the kind, and live mode shows only
   the text too.
+- 2026-12-16: Longer texts go into the marker's own notes field (ADR-0087,
+  #1813) instead of a song's notes; the title keeps its 24 characters.
 
 ## Open points
 
