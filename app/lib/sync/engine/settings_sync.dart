@@ -43,6 +43,8 @@ class SettingsSync {
   /// At the first sign-in on a device the settings are a copy of the
   /// signed-out ones: if the server has the person's settings, they win;
   /// otherwise this device brings its settings along.
+  ///
+  /// Settings marked [PersonalSettings.reload] are replaced by the server's.
   Future<(int, bool)> pull(String userId) async {
     await settings.ensure(userId);
     final since = settings.get(userId)!.revision;
@@ -50,6 +52,20 @@ class SettingsSync {
     // The account changed while the request ran: the settings of another
     // person, never stored as these (#1779).
     if (remote != null && remote.userId != userId) return (0, false);
+    if (since == PersonalSettings.reload) {
+      await settings.update(
+        userId,
+        (s) => s.copyWith(
+          data: {
+            ...?remote?.data,
+            for (final k in s.dirty)
+              if (s.data.containsKey(k)) k: s.data[k],
+          },
+          revision: remote?.revision ?? 0,
+        ),
+      );
+      return (remote == null ? 0 : 1, false);
+    }
     if (remote != null) {
       var adopted = false;
       await settings.update(userId, (s) {

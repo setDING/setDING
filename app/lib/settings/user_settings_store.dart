@@ -26,8 +26,13 @@ class PersonalSettings {
   /// Keys changed here and not yet on the server.
   final Set<String> dirty;
 
-  /// Server revision; 0 = not on the server.
+  /// Server revision; 0 = not on the server, [reload] = unknown.
   final int revision;
+
+  /// A [revision] that makes the next sync replace [data], except for the
+  /// [dirty] keys, by the settings on the server: [data] may be another
+  /// account's (#1803).
+  static const reload = -1;
 
   /// Copied from the signed-out settings at the first sign-in on this
   /// device; the person's settings on the server replace it.

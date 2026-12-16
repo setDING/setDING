@@ -452,6 +452,49 @@ void main() {
       expect(events, ['sync', 'switch', 'switched', 'next sync']);
     });
 
+    // Regression test for #1803: the mix-up of #1779 stored Bob's settings
+    // with Bob's higher revision as Ann's, so hers were never pulled again.
+    test('settings marked to be loaded again are replaced by the server\'s, '
+        'except for changes not sent yet', () async {
+      server
+        ..putUserSettings('ann', {'accent': 'green'})
+        ..putUserSettings('bob', {'accent': 'purple', 'nashville': true});
+      await settings.update(
+        'ann',
+        (_) => const PersonalSettings(
+          data: {'accent': 'purple', 'nashville': true},
+          revision: PersonalSettings.reload,
+        ),
+      );
+      await settings.change('ann', {'notation': 'german'});
+
+      await engine.sync();
+      const expected = {'accent': 'green', 'notation': 'german'};
+      expect(settings.data('ann'), expected);
+      expect(server.userSettings['ann']!.data, expected);
+      expect(
+        settings.get('ann')!.revision,
+        server.userSettings['ann']!.revision,
+      );
+    });
+
+    // Regression test for #1803.
+    test('settings marked to be loaded again that are not on the server '
+        'were another person\'s', () async {
+      await settings.update(
+        'ann',
+        (_) => const PersonalSettings(
+          data: {'accent': 'purple'},
+          revision: PersonalSettings.reload,
+        ),
+      );
+      await settings.change('ann', {'notation': 'german'});
+
+      await engine.sync();
+      expect(settings.data('ann'), {'notation': 'german'});
+      expect(server.userSettings['ann']!.data, {'notation': 'german'});
+    });
+
     test('another person\'s change waits until they sync', () async {
       await settings.change('bob', {'instrument': 'drums'});
       await engine.sync();

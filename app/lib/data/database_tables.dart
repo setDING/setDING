@@ -629,7 +629,8 @@ class UserSettings extends Table {
   /// JSON list of the keys changed here and not yet on the server.
   TextColumn get dirtyKeys => text().withDefault(const Constant('[]'))();
 
-  /// Server revision; 0 = not on the server.
+  /// Server revision; 0 = not on the server, -1 = load again from the
+  /// server (`PersonalSettings.reload`, #1803).
   IntColumn get revision => integer().withDefault(const Constant(0))();
 
   /// Copied from the signed-out settings at the first sign-in on this

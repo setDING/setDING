@@ -11,6 +11,7 @@ import 'package:setding/data/person_name.dart';
 import 'package:setding/data/set_repository.dart';
 import 'package:setding/data/song_repository.dart';
 import 'package:setding/data/song_review.dart';
+import 'package:setding/settings/settings.dart' show PersonalSettings;
 import 'package:drift/drift.dart' show OrderingTerm, Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -141,10 +142,15 @@ void downgradeToSchema57(Database raw) {
   downgradeToSchema58(raw);
 }
 
+/// Turns a current database back into schema 59: the same tables, but
+/// personal settings that may be another account's (#1803).
+void downgradeToSchema59(Database raw) {}
+
 /// Turns a current database back into schema 58: the same tables, but
 /// the problem counts of before #1751 (a {key} that does not fit the
 /// chords not counted).
 void downgradeToSchema58(Database raw) {
+  downgradeToSchema59(raw);
   raw.execute('UPDATE songs SET chordpro_problems = 0');
 }
 
@@ -1680,6 +1686,61 @@ void main() {
     final repo = SongRepository(upgraded, storage);
     upgraded.afterUpgrade = (db) => repo.refreshAllMetadata();
     expect((await repo.watchSongList().first).single.problems, 1);
+    await upgraded.close();
+  });
+
+  // Regression test for #1803: the mix-up of #1779 left the settings of
+  // another account, with its higher revision, behind.
+  test('upgrades a schema 59 database: personal records of the accounts '
+      'are loaded from the server again (#1803)', () async {
+    final current = AppDatabase(NativeDatabase(file));
+    Future<void> settings(String owner, int revision) => current
+        .into(current.userSettings)
+        .insert(
+          UserSettingsCompanion.insert(
+            ownerId: owner,
+            data: const Value('{"accent":"purple"}'),
+            dirtyKeys: const Value('["accent"]'),
+            revision: Value(revision),
+          ),
+        );
+    await settings('ann', 1661);
+    await settings('new', 0);
+    for (final collection in ['overlays', 'annotations', 'songs']) {
+      await current
+          .into(current.syncCursors)
+          .insert(
+            SyncCursorsCompanion.insert(
+              scope: 'ann',
+              collection: collection,
+              revision: const Value(1700),
+            ),
+          );
+    }
+    await current.close();
+
+    final raw = sqlite3.open(file.path);
+    downgradeToSchema59(raw);
+    raw.execute('PRAGMA user_version = 59');
+    raw.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    final rows = {
+      for (final r in await upgraded.select(upgraded.userSettings).get())
+        r.ownerId: r,
+    };
+    expect(rows['ann']!.revision, PersonalSettings.reload);
+    // Kept until the sync, also offline.
+    expect(rows['ann']!.data, '{"accent":"purple"}');
+    expect(rows['ann']!.dirtyKeys, '["accent"]');
+    // Never on the server: sent as new.
+    expect(rows['new']!.revision, 0);
+    expect(
+      (await upgraded.select(upgraded.syncCursors).get()).map(
+        (c) => c.collection,
+      ),
+      ['songs'],
+    );
     await upgraded.close();
   });
 
