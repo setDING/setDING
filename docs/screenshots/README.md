@@ -43,6 +43,10 @@ serves the real page with the real server and shoots it with a headless Chromium
 with `_de`); run it when the page asset changes (`CHROMIUM=<path>` picks the
 browser).
 
+The page of the server that sets a new password (ADR-0016) is shot the same way by
+`tool/account-page-screenshots.sh` (`reset_password_page` and `_de`); run it when
+`server/pb_hooks/lib/account_links.js` or its texts change.
+
 The screenshots of the store listings (Google Play, App Store) are rendered by
 `store_screenshots_test.dart` and composed into `docs/store/` instead
 (`make screenshots ONLY="^store "`, see [its README](../store/README.md)).

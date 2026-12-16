@@ -28,6 +28,11 @@ restarts and is a credential, so it must not be stored in plain text.
 - Email and password: **sign up** (name, email, password, at least 8 characters),
   **sign in**, **sign out**, **password reset** by email. The user is signed in
   directly after signing up; email verification is not required.
+- The links in the mails to reset a password and to confirm an address open the
+  **server's own pages** `/reset-password/{token}` and `/confirm-email/{token}`, not
+  PocketBase's in the admin UI, because hosts restrict `/_/` (ADR-0014, ADR-0063).
+  `GET` only shows the page, its button acts (`POST`), as mail scanners open links
+  too. Superusers keep the admin UI's pages.
 - Signing in is optional. Without an account the app keeps working locally as in
   the MVP; band features (#15 onwards) need an account.
 - Signing out keeps all songs and sets on the device.
@@ -83,6 +88,7 @@ restarts and is a credential, so it must not be stored in plain text.
 - 2026-11-17: **ADR-0024** (accepted): on `invite_only` servers sign-up needs an invitation token; optional email verification set by the operator blocks sign-in and session refresh until the address is confirmed (stored sessions keep working offline).
 - 2026-12-06: **ADR-0078** (accepted): a device remembers the sessions of several accounts, one entry each in the secure storage, exactly one active; *Sign out* becomes *Remove account from this device*; the sessions of all remembered accounts are refreshed when the app starts online; changing the server URL forgets all of them. Not on web. Implemented with #1588–#1591.
 - 2026-12-06: Several sessions implemented (ADR-0078, #1590): `SessionStore` keeps the session of the active account and, as entries of their own, those of the other remembered accounts; `SyncBackend` adds, switches and forgets accounts; `refreshSession` refreshes all of them and forgets the ones the server rejects. A rejected session of the signed-in account signs out and keeps the remembered ones.
+- 2026-12-16: The links in account mails led into the admin UI behind Cloudflare Access, so nobody could reset a password (#1801). The server gets its own pages (`pb_hooks/account_links.pb.js`) in the app's languages, without scripts and with tokens kept out of the request log; the migration `1798400000_account_mail_links.js` replaces only the link in the mail templates. The mail to change an address still has PocketBase's link, as the app does not offer that yet.
 
 ## Open points
 

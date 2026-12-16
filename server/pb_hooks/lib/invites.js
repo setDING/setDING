@@ -163,6 +163,8 @@ const TOKEN_PATHS = [
   /^(\/api\/setding\/invites\/)[^/]+((?:\/redeem)?\/?)$/,
   // The operator's decision links of organization requests (ADR-0079).
   /^(\/organization-request\/)[^/]+(\/?)$/,
+  // The links of account mails (lib/account_links.js, issue #1801).
+  /^(\/(?:reset-password|confirm-email)\/)[^/]+(\/?)$/,
 ];
 
 /// `path` with an invitation token replaced by "REDACTED", or `path`.
@@ -695,4 +697,5 @@ module.exports = {
   assetLinks,
   appleAppSiteAssociation,
   redactTokenLog,
+  escapeHtml,
 };

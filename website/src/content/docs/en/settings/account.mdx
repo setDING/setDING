@@ -9,6 +9,7 @@ import { Image } from 'astro:assets';
 import settings from '../../../../../../docs/screenshots/settings.png';
 import syncHint from '../../../../../../docs/screenshots/sync_hint.png';
 import account from '../../../../../../docs/screenshots/account.png';
+import resetPassword from '../../../../../../docs/screenshots/reset_password_page.png';
 import changePassword from '../../../../../../docs/screenshots/change_password.png';
 import deleteAccount from '../../../../../../docs/screenshots/delete_account.png';
 import signUp from '../../../../../../docs/screenshots/sign_up.png';
@@ -41,7 +42,11 @@ If you received an invitation, open the invitation link first or tap **Join with
 invitation** (see [Invitations](/en/bands/invitations/)). Many servers only accept
 new accounts with an invitation.
 
-**Forgot password?** sends you an email to reset it.
+**Forgot password?** sends you an email to reset it. The link in it opens a page in
+the browser where you set a new password. Then sign in with the new password on all
+your devices. The link is valid only for a short time and works once.
+
+<Image src={resetPassword} alt="The “Reset password” page in the browser with the new password and its confirmation" />
 
 You stay signed in, even if you are offline for a long time.
 
