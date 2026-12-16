@@ -106,8 +106,11 @@ formatting, and files on a marker. Each can follow on its own if bands ask for i
 - 2026-12-16: Dialog and set editor implemented (#1816). The field for the short
   text is now called *Title*, to tell it from the notes. A tap beside the dialog
   no longer closes it, so that a long text is not lost.
+- 2026-12-16: Live mode implemented (#1817). The notes follow the person's font
+  size for songs, 1.25 times as large, in lines of limited width. On a phone in
+  drummer mode, where every turn is a song, they can only be scrolled by hand.
 
 ## Open points
 
-- Text size in live mode: a fixed large size, or following the person's font
-  size for songs. To be tried on a tablet.
+- Whether 1.25 times the font size of the songs is right on stage: to be tried
+  on a tablet.

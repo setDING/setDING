@@ -112,7 +112,19 @@ class LiveItemPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final song = item.song;
-    if (song == null) return _MarkerPage(item: item);
+    if (song == null) {
+      final details = item.details;
+      return details == null || details.isEmpty
+          ? _MarkerPage(item: item)
+          : _MarkerNotesPage(
+              item: item,
+              details: details,
+              fontSize:
+                  ref.watch(settingsProvider.select((s) => s.fontSize)) *
+                  _notesScale,
+              controller: scrollController,
+            );
+    }
 
     final overlay =
         ref.watch(overlayProvider(song.id)).value ??
@@ -295,6 +307,73 @@ class _MarkerPage extends StatelessWidget {
               style: theme.textTheme.displaySmall,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The font of a marker's notes, relative to the one of the songs: read from
+/// a stand, without chords to fit in (ADR-0087).
+const _notesScale = 1.25;
+
+/// The page of a marker with longer notes (ADR-0087): its icon and title
+/// small at the top, the notes below in large type. Turns scroll to the end
+/// of the notes first, as in a song that scrolls (`LiveStagePages.next`).
+class _MarkerNotesPage extends StatelessWidget {
+  const _MarkerNotesPage({
+    required this.item,
+    required this.details,
+    required this.fontSize,
+    required this.controller,
+  });
+
+  final LiveItem item;
+  final String details;
+  final double fontSize;
+  final ScrollController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SingleChildScrollView(
+      controller: controller,
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 48),
+      child: Center(
+        child: ConstrainedBox(
+          // Lines stay short enough to find the next one.
+          constraints: BoxConstraints(maxWidth: fontSize * 34),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    markerIconData(item.icon),
+                    color: theme.colorScheme.secondary,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      item.title(AppLocalizations.of(context)),
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        color: theme.colorScheme.secondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Text(
+                details,
+                key: const Key('marker-notes'),
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  fontSize: fontSize,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
