@@ -26,9 +26,7 @@ void main() {
   }
 
   Future<void> openDialog(WidgetTester tester, AppLocalizations l10n) async {
-    await tester.tap(find.byType(PopupMenuButton<String>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.addMarker));
+    await tester.tap(find.byKey(const Key('add-marker')));
     await tester.pumpAndSettle();
   }
 
@@ -52,14 +50,44 @@ void main() {
       v.item,
   ];
 
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('the marker button has a label where there is room and only '
+        'an icon on a phone ($locale)', (tester) async {
+      final l10n = lookupAppLocalizations(locale);
+      final (app, _) = await openSet(tester, locale.languageCode);
+      final button = find.byKey(const Key('add-marker'));
+      Finder label(String text) => find.text(text).hitTestable();
+      for (final (width, labelled) in [(520.0, true), (360.0, false)]) {
+        tester.view.physicalSize = Size(width, 800);
+        tester.view.devicePixelRatio = 1;
+        await tester.pumpAndSettle();
+        expect(label(l10n.addMarker), labelled ? findsOneWidget : findsNothing);
+        expect(label(l10n.addSongs), findsOneWidget);
+        expect(
+          find.byTooltip(l10n.addMarker),
+          labelled ? findsNothing : findsOneWidget,
+        );
+        expect(tester.getRect(button).left, greaterThanOrEqualTo(0));
+        expect(tester.takeException(), isNull);
+      }
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('marker-text')), findsOneWidget);
+      await app.dispose(tester);
+    });
+  }
+
   testWidgets('one command adds a marker; the text follows the icon until '
       'it is changed', (tester) async {
     final (app, setId) = await openSet(tester, 'de');
-    // The old commands are gone.
+    // Its own button, not in the menu (#1812); the old commands are gone.
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pumpAndSettle();
     expect(find.text('Pause hinzufügen'), findsNothing);
     expect(find.text('Text hinzufügen'), findsNothing);
+    expect(find.text(de.addMarker), findsOneWidget);
+    // Nothing above the first entry: a local band has no line-up.
+    expect(find.byType(PopupMenuDivider), findsOneWidget);
     await tester.tapAt(Offset.zero);
     await tester.pumpAndSettle();
 
