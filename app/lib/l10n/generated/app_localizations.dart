@@ -12169,6 +12169,126 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{count, plural, =1{1 eigenes PDF} other{{count} eigene PDFs}} wiederhergestellt'**
   String backupResultMyPdfs(int count);
+
+  /// No description provided for @proPresenterTestTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'ProPresenter-Test (Prototyp)'**
+  String get proPresenterTestTitle;
+
+  /// No description provided for @proPresenterTestTileHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus einem Set eine neue Playlist in ProPresenter anlegen'**
+  String get proPresenterTestTileHint;
+
+  /// No description provided for @proPresenterTestHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Legt in einem ProPresenter im selben Netzwerk eine neue Playlist an und zeigt, was ProPresenter annimmt. Bestehende Playlists und Präsentationen bleiben unverändert. Im Browser funktioniert der Test nicht, nimm dafür die App.'**
+  String get proPresenterTestHint;
+
+  /// No description provided for @proPresenterTestAddress.
+  ///
+  /// In de, this message translates to:
+  /// **'Adresse von ProPresenter'**
+  String get proPresenterTestAddress;
+
+  /// No description provided for @proPresenterTestAddressHint.
+  ///
+  /// In de, this message translates to:
+  /// **'IP-Adresse und Port aus den Netzwerk-Einstellungen von ProPresenter. Das Netzwerk muss dort eingeschaltet sein.'**
+  String get proPresenterTestAddressHint;
+
+  /// No description provided for @proPresenterTestAddressInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Gib eine Adresse im lokalen Netzwerk ein, z. B. 192.168.1.50:50001'**
+  String get proPresenterTestAddressInvalid;
+
+  /// ProPresenter test (ADR-0086).
+  ///
+  /// In de, this message translates to:
+  /// **'Präsentationen: {presentations}, Bibliotheken: {libraries}'**
+  String proPresenterTestConnected(int presentations, int libraries);
+
+  /// No description provided for @proPresenterTestErrorHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Sind beide Geräte im selben Netzwerk, und ist das Netzwerk in ProPresenter eingeschaltet? Details stehen im Protokoll.'**
+  String get proPresenterTestErrorHint;
+
+  /// No description provided for @proPresenterTestSet.
+  ///
+  /// In de, this message translates to:
+  /// **'Set'**
+  String get proPresenterTestSet;
+
+  /// No description provided for @proPresenterTestNoSets.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Band hat noch kein Set. Lege zuerst eines an.'**
+  String get proPresenterTestNoSets;
+
+  /// No description provided for @proPresenterTestSongMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht in ProPresenter gefunden, wird ein Platzhalter'**
+  String get proPresenterTestSongMissing;
+
+  /// No description provided for @proPresenterTestRun.
+  ///
+  /// In de, this message translates to:
+  /// **'Test-Playlist anlegen'**
+  String get proPresenterTestRun;
+
+  /// No description provided for @proPresenterTestResult.
+  ///
+  /// In de, this message translates to:
+  /// **'Ergebnis'**
+  String get proPresenterTestResult;
+
+  /// ProPresenter test (ADR-0086).
+  ///
+  /// In de, this message translates to:
+  /// **'{stored} von {sent} Einträgen übernommen'**
+  String proPresenterTestStored(int stored, int sent);
+
+  /// ProPresenter test (ADR-0086).
+  ///
+  /// In de, this message translates to:
+  /// **'Schau in ProPresenter nach der Playlist «{name}» und starte einen Song daraus. Danach kannst du sie dort löschen.'**
+  String proPresenterTestLook(String name);
+
+  /// No description provided for @proPresenterTestKindHeader.
+  ///
+  /// In de, this message translates to:
+  /// **'Überschrift'**
+  String get proPresenterTestKindHeader;
+
+  /// ProPresenter test (ADR-0086).
+  ///
+  /// In de, this message translates to:
+  /// **'Song (Variante {variant})'**
+  String proPresenterTestKindSong(int variant);
+
+  /// No description provided for @proPresenterTestKindPlaceholder.
+  ///
+  /// In de, this message translates to:
+  /// **'Platzhalter'**
+  String get proPresenterTestKindPlaceholder;
+
+  /// No description provided for @proPresenterTestAccepted.
+  ///
+  /// In de, this message translates to:
+  /// **'Angenommen'**
+  String get proPresenterTestAccepted;
+
+  /// No description provided for @proPresenterTestRefused.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht angenommen'**
+  String get proPresenterTestRefused;
 }
 
 class _AppLocalizationsDelegate

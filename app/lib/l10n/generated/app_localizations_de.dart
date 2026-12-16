@@ -8048,4 +8048,79 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0 wiederhergestellt';
   }
+
+  @override
+  String get proPresenterTestTitle => 'ProPresenter-Test (Prototyp)';
+
+  @override
+  String get proPresenterTestTileHint =>
+      'Aus einem Set eine neue Playlist in ProPresenter anlegen';
+
+  @override
+  String get proPresenterTestHint =>
+      'Legt in einem ProPresenter im selben Netzwerk eine neue Playlist an und zeigt, was ProPresenter annimmt. Bestehende Playlists und Präsentationen bleiben unverändert. Im Browser funktioniert der Test nicht, nimm dafür die App.';
+
+  @override
+  String get proPresenterTestAddress => 'Adresse von ProPresenter';
+
+  @override
+  String get proPresenterTestAddressHint =>
+      'IP-Adresse und Port aus den Netzwerk-Einstellungen von ProPresenter. Das Netzwerk muss dort eingeschaltet sein.';
+
+  @override
+  String get proPresenterTestAddressInvalid =>
+      'Gib eine Adresse im lokalen Netzwerk ein, z. B. 192.168.1.50:50001';
+
+  @override
+  String proPresenterTestConnected(int presentations, int libraries) {
+    return 'Präsentationen: $presentations, Bibliotheken: $libraries';
+  }
+
+  @override
+  String get proPresenterTestErrorHint =>
+      'Sind beide Geräte im selben Netzwerk, und ist das Netzwerk in ProPresenter eingeschaltet? Details stehen im Protokoll.';
+
+  @override
+  String get proPresenterTestSet => 'Set';
+
+  @override
+  String get proPresenterTestNoSets =>
+      'Diese Band hat noch kein Set. Lege zuerst eines an.';
+
+  @override
+  String get proPresenterTestSongMissing =>
+      'Nicht in ProPresenter gefunden, wird ein Platzhalter';
+
+  @override
+  String get proPresenterTestRun => 'Test-Playlist anlegen';
+
+  @override
+  String get proPresenterTestResult => 'Ergebnis';
+
+  @override
+  String proPresenterTestStored(int stored, int sent) {
+    return '$stored von $sent Einträgen übernommen';
+  }
+
+  @override
+  String proPresenterTestLook(String name) {
+    return 'Schau in ProPresenter nach der Playlist «$name» und starte einen Song daraus. Danach kannst du sie dort löschen.';
+  }
+
+  @override
+  String get proPresenterTestKindHeader => 'Überschrift';
+
+  @override
+  String proPresenterTestKindSong(int variant) {
+    return 'Song (Variante $variant)';
+  }
+
+  @override
+  String get proPresenterTestKindPlaceholder => 'Platzhalter';
+
+  @override
+  String get proPresenterTestAccepted => 'Angenommen';
+
+  @override
+  String get proPresenterTestRefused => 'Nicht angenommen';
 }

@@ -4457,5 +4457,25 @@
         "type": "int"
       }
     }
-  }
+  },
+  "proPresenterTestTitle": "ProPresenter test (prototype)",
+  "proPresenterTestTileHint": "Create a new playlist in ProPresenter from a set",
+  "proPresenterTestHint": "Creates a new playlist in a ProPresenter on the same network and shows what ProPresenter accepts. Existing playlists and presentations stay unchanged. The test does not work in the browser, use the app for it.",
+  "proPresenterTestAddress": "Address of ProPresenter",
+  "proPresenterTestAddressHint": "IP address and port from the network settings of ProPresenter. The network must be switched on there.",
+  "proPresenterTestAddressInvalid": "Enter an address in the local network, e.g. 192.168.1.50:50001",
+  "proPresenterTestConnected": "Presentations: {presentations}, libraries: {libraries}",
+  "proPresenterTestErrorHint": "Are both devices on the same network, and is the network switched on in ProPresenter? The log has the details.",
+  "proPresenterTestSet": "Set",
+  "proPresenterTestNoSets": "This band has no set yet. Create one first.",
+  "proPresenterTestSongMissing": "Not found in ProPresenter, becomes a placeholder",
+  "proPresenterTestRun": "Create test playlist",
+  "proPresenterTestResult": "Result",
+  "proPresenterTestStored": "{stored} of {sent} items accepted",
+  "proPresenterTestLook": "Look for the playlist “{name}” in ProPresenter and start a song from it. You can delete it there afterwards.",
+  "proPresenterTestKindHeader": "Header",
+  "proPresenterTestKindSong": "Song (variant {variant})",
+  "proPresenterTestKindPlaceholder": "Placeholder",
+  "proPresenterTestAccepted": "Accepted",
+  "proPresenterTestRefused": "Not accepted"
 }
