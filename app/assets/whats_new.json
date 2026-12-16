@@ -1,4 +1,20 @@
 {
+  "0.30.0": {
+    "de": [
+      "Stimmgerät: Auf der Übersicht stimmst du Gitarre und Bass über das Mikrofon. «Chromatisch» zeigt jeden Ton und passt für alle anderen Instrumente.",
+      "Hinweise in einem Set haben jetzt Platz für Notizen, zum Beispiel einen Bibeltext oder eine Ansage. Der Live-Modus zeigt sie in grosser Schrift. «Hinweis hinzufügen» steht neu direkt neben «Songs hinzufügen».",
+      "Das Repertoire zeigt die meist- und die am wenigsten gespielten Songs für jeden Zeitraum, auch für andere Bands oder die ganze Organisation.",
+      "Der Klick ist deutlich lauter, und seine Lautstärke geht bis 200 %. Beim Zeichnen im Live-Modus vergrössern zwei Finger die Seite, damit sich feine Notizen genau zeichnen lassen.",
+      "Der Link in der Mail zum Zurücksetzen des Passworts funktioniert jetzt, und mehrere Konten auf einem Gerät behalten ihre persönlichen Einstellungen getrennt."
+    ],
+    "en": [
+      "Tuner: on the overview you can tune guitar and bass through the microphone. “Chromatic” shows every note and suits all other instruments.",
+      "Markers in a set now have room for notes, such as a reading or an announcement. Live mode shows them in large type. “Add marker” is now right next to “Add songs”.",
+      "The repertoire shows the most and the least played songs for any period, also for other bands or the whole organization.",
+      "The click is clearly louder, and its volume goes up to 200 %. While drawing in live mode, two fingers zoom the page, so fine notes can be drawn precisely.",
+      "The link in the mail to reset your password now works, and several accounts on one device keep their personal settings apart."
+    ]
+  },
   "0.30.0-beta.2": {
     "de": [
       "Vorabversion von 0.30.0 zum Testen.",
