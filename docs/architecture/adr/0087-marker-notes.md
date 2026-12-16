@@ -109,8 +109,9 @@ formatting, and files on a marker. Each can follow on its own if bands ask for i
 - 2026-12-16: Live mode implemented (#1817). The notes follow the person's font
   size for songs, 1.25 times as large, in lines of limited width. On a phone in
   drummer mode, where every turn is a song, they can only be scrolled by hand.
+- 2026-12-16: The owner confirmed the text size, 1.25 times the font size of the
+  songs (resolves the open point).
 
 ## Open points
 
-- Whether 1.25 times the font size of the songs is right on stage: to be tried
-  on a tablet.
+- None.
