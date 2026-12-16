@@ -10736,6 +10736,15 @@ class $OrgPlaysTable extends OrgPlays with TableInfo<$OrgPlaysTable, OrgPlay> {
     requiredDuringInsert: false,
   );
   @override
+  late final GeneratedColumnWithTypeConverter<List<DateTime>?, String>
+  playDates = GeneratedColumn<String>(
+    'play_dates',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<List<DateTime>?>($OrgPlaysTable.$converterplayDatesn);
+  @override
   List<GeneratedColumn> get $columns => [
     organizationId,
     songId,
@@ -10744,6 +10753,7 @@ class $OrgPlaysTable extends OrgPlays with TableInfo<$OrgPlaysTable, OrgPlay> {
     playCount,
     lastPlayed,
     playedKey,
+    playDates,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -10851,6 +10861,12 @@ class $OrgPlaysTable extends OrgPlays with TableInfo<$OrgPlaysTable, OrgPlay> {
         DriftSqlType.string,
         data['${effectivePrefix}played_key'],
       ),
+      playDates: $OrgPlaysTable.$converterplayDatesn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}play_dates'],
+        ),
+      ),
     );
   }
 
@@ -10858,6 +10874,11 @@ class $OrgPlaysTable extends OrgPlays with TableInfo<$OrgPlaysTable, OrgPlay> {
   $OrgPlaysTable createAlias(String alias) {
     return $OrgPlaysTable(attachedDatabase, alias);
   }
+
+  static TypeConverter<List<DateTime>, String> $converterplayDates =
+      const DatesConverter();
+  static TypeConverter<List<DateTime>?, String?> $converterplayDatesn =
+      NullAwareTypeConverter.wrap($converterplayDates);
 }
 
 class OrgPlay extends DataClass implements Insertable<OrgPlay> {
@@ -10872,6 +10893,10 @@ class OrgPlay extends DataClass implements Insertable<OrgPlay> {
 
   /// The key of the most recent play with frozen values, if any.
   final String? playedKey;
+
+  /// The gig dates of the plays, one per set (schema 61, #1802); null when
+  /// the last sync was with a server that does not send them.
+  final List<DateTime>? playDates;
   const OrgPlay({
     required this.organizationId,
     required this.songId,
@@ -10880,6 +10905,7 @@ class OrgPlay extends DataClass implements Insertable<OrgPlay> {
     required this.playCount,
     required this.lastPlayed,
     this.playedKey,
+    this.playDates,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -10892,6 +10918,11 @@ class OrgPlay extends DataClass implements Insertable<OrgPlay> {
     map['last_played'] = Variable<DateTime>(lastPlayed);
     if (!nullToAbsent || playedKey != null) {
       map['played_key'] = Variable<String>(playedKey);
+    }
+    if (!nullToAbsent || playDates != null) {
+      map['play_dates'] = Variable<String>(
+        $OrgPlaysTable.$converterplayDatesn.toSql(playDates),
+      );
     }
     return map;
   }
@@ -10907,6 +10938,9 @@ class OrgPlay extends DataClass implements Insertable<OrgPlay> {
       playedKey: playedKey == null && nullToAbsent
           ? const Value.absent()
           : Value(playedKey),
+      playDates: playDates == null && nullToAbsent
+          ? const Value.absent()
+          : Value(playDates),
     );
   }
 
@@ -10923,6 +10957,7 @@ class OrgPlay extends DataClass implements Insertable<OrgPlay> {
       playCount: serializer.fromJson<int>(json['playCount']),
       lastPlayed: serializer.fromJson<DateTime>(json['lastPlayed']),
       playedKey: serializer.fromJson<String?>(json['playedKey']),
+      playDates: serializer.fromJson<List<DateTime>?>(json['playDates']),
     );
   }
   @override
@@ -10936,6 +10971,7 @@ class OrgPlay extends DataClass implements Insertable<OrgPlay> {
       'playCount': serializer.toJson<int>(playCount),
       'lastPlayed': serializer.toJson<DateTime>(lastPlayed),
       'playedKey': serializer.toJson<String?>(playedKey),
+      'playDates': serializer.toJson<List<DateTime>?>(playDates),
     };
   }
 
@@ -10947,6 +10983,7 @@ class OrgPlay extends DataClass implements Insertable<OrgPlay> {
     int? playCount,
     DateTime? lastPlayed,
     Value<String?> playedKey = const Value.absent(),
+    Value<List<DateTime>?> playDates = const Value.absent(),
   }) => OrgPlay(
     organizationId: organizationId ?? this.organizationId,
     songId: songId ?? this.songId,
@@ -10955,6 +10992,7 @@ class OrgPlay extends DataClass implements Insertable<OrgPlay> {
     playCount: playCount ?? this.playCount,
     lastPlayed: lastPlayed ?? this.lastPlayed,
     playedKey: playedKey.present ? playedKey.value : this.playedKey,
+    playDates: playDates.present ? playDates.value : this.playDates,
   );
   OrgPlay copyWithCompanion(OrgPlaysCompanion data) {
     return OrgPlay(
@@ -10969,6 +11007,7 @@ class OrgPlay extends DataClass implements Insertable<OrgPlay> {
           ? data.lastPlayed.value
           : this.lastPlayed,
       playedKey: data.playedKey.present ? data.playedKey.value : this.playedKey,
+      playDates: data.playDates.present ? data.playDates.value : this.playDates,
     );
   }
 
@@ -10981,7 +11020,8 @@ class OrgPlay extends DataClass implements Insertable<OrgPlay> {
           ..write('bandName: $bandName, ')
           ..write('playCount: $playCount, ')
           ..write('lastPlayed: $lastPlayed, ')
-          ..write('playedKey: $playedKey')
+          ..write('playedKey: $playedKey, ')
+          ..write('playDates: $playDates')
           ..write(')'))
         .toString();
   }
@@ -10995,6 +11035,7 @@ class OrgPlay extends DataClass implements Insertable<OrgPlay> {
     playCount,
     lastPlayed,
     playedKey,
+    playDates,
   );
   @override
   bool operator ==(Object other) =>
@@ -11006,7 +11047,8 @@ class OrgPlay extends DataClass implements Insertable<OrgPlay> {
           other.bandName == this.bandName &&
           other.playCount == this.playCount &&
           other.lastPlayed == this.lastPlayed &&
-          other.playedKey == this.playedKey);
+          other.playedKey == this.playedKey &&
+          other.playDates == this.playDates);
 }
 
 class OrgPlaysCompanion extends UpdateCompanion<OrgPlay> {
@@ -11017,6 +11059,7 @@ class OrgPlaysCompanion extends UpdateCompanion<OrgPlay> {
   final Value<int> playCount;
   final Value<DateTime> lastPlayed;
   final Value<String?> playedKey;
+  final Value<List<DateTime>?> playDates;
   final Value<int> rowid;
   const OrgPlaysCompanion({
     this.organizationId = const Value.absent(),
@@ -11026,6 +11069,7 @@ class OrgPlaysCompanion extends UpdateCompanion<OrgPlay> {
     this.playCount = const Value.absent(),
     this.lastPlayed = const Value.absent(),
     this.playedKey = const Value.absent(),
+    this.playDates = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   OrgPlaysCompanion.insert({
@@ -11036,6 +11080,7 @@ class OrgPlaysCompanion extends UpdateCompanion<OrgPlay> {
     required int playCount,
     required DateTime lastPlayed,
     this.playedKey = const Value.absent(),
+    this.playDates = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : organizationId = Value(organizationId),
        songId = Value(songId),
@@ -11051,6 +11096,7 @@ class OrgPlaysCompanion extends UpdateCompanion<OrgPlay> {
     Expression<int>? playCount,
     Expression<DateTime>? lastPlayed,
     Expression<String>? playedKey,
+    Expression<String>? playDates,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -11061,6 +11107,7 @@ class OrgPlaysCompanion extends UpdateCompanion<OrgPlay> {
       if (playCount != null) 'play_count': playCount,
       if (lastPlayed != null) 'last_played': lastPlayed,
       if (playedKey != null) 'played_key': playedKey,
+      if (playDates != null) 'play_dates': playDates,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -11073,6 +11120,7 @@ class OrgPlaysCompanion extends UpdateCompanion<OrgPlay> {
     Value<int>? playCount,
     Value<DateTime>? lastPlayed,
     Value<String?>? playedKey,
+    Value<List<DateTime>?>? playDates,
     Value<int>? rowid,
   }) {
     return OrgPlaysCompanion(
@@ -11083,6 +11131,7 @@ class OrgPlaysCompanion extends UpdateCompanion<OrgPlay> {
       playCount: playCount ?? this.playCount,
       lastPlayed: lastPlayed ?? this.lastPlayed,
       playedKey: playedKey ?? this.playedKey,
+      playDates: playDates ?? this.playDates,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -11111,6 +11160,11 @@ class OrgPlaysCompanion extends UpdateCompanion<OrgPlay> {
     if (playedKey.present) {
       map['played_key'] = Variable<String>(playedKey.value);
     }
+    if (playDates.present) {
+      map['play_dates'] = Variable<String>(
+        $OrgPlaysTable.$converterplayDatesn.toSql(playDates.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -11127,6 +11181,7 @@ class OrgPlaysCompanion extends UpdateCompanion<OrgPlay> {
           ..write('playCount: $playCount, ')
           ..write('lastPlayed: $lastPlayed, ')
           ..write('playedKey: $playedKey, ')
+          ..write('playDates: $playDates, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -20704,6 +20759,7 @@ typedef $$OrgPlaysTableCreateCompanionBuilder = OrgPlaysCompanion Function({
   required int playCount,
   required DateTime lastPlayed,
   Value<String?> playedKey,
+  Value<List<DateTime>?> playDates,
   Value<int> rowid,
 });
 typedef $$OrgPlaysTableUpdateCompanionBuilder = OrgPlaysCompanion Function({
@@ -20714,6 +20770,7 @@ typedef $$OrgPlaysTableUpdateCompanionBuilder = OrgPlaysCompanion Function({
   Value<int> playCount,
   Value<DateTime> lastPlayed,
   Value<String?> playedKey,
+  Value<List<DateTime>?> playDates,
   Value<int> rowid,
 });
 
@@ -20760,6 +20817,12 @@ class $$OrgPlaysTableFilterComposer
     column: $table.playedKey,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnWithTypeConverterFilters<List<DateTime>?, List<DateTime>, String>
+  get playDates => $composableBuilder(
+    column: $table.playDates,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 }
 
 class $$OrgPlaysTableOrderingComposer
@@ -20805,6 +20868,11 @@ class $$OrgPlaysTableOrderingComposer
     column: $table.playedKey,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get playDates => $composableBuilder(
+    column: $table.playDates,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$OrgPlaysTableAnnotationComposer
@@ -20840,6 +20908,9 @@ class $$OrgPlaysTableAnnotationComposer
 
   GeneratedColumn<String> get playedKey =>
       $composableBuilder(column: $table.playedKey, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<DateTime>?, String> get playDates =>
+      $composableBuilder(column: $table.playDates, builder: (column) => column);
 }
 
 class $$OrgPlaysTableTableManager
@@ -20877,6 +20948,7 @@ class $$OrgPlaysTableTableManager
                 Value<int> playCount = const Value.absent(),
                 Value<DateTime> lastPlayed = const Value.absent(),
                 Value<String?> playedKey = const Value.absent(),
+                Value<List<DateTime>?> playDates = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => OrgPlaysCompanion(
                 organizationId: organizationId,
@@ -20886,6 +20958,7 @@ class $$OrgPlaysTableTableManager
                 playCount: playCount,
                 lastPlayed: lastPlayed,
                 playedKey: playedKey,
+                playDates: playDates,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -20897,6 +20970,7 @@ class $$OrgPlaysTableTableManager
                 required int playCount,
                 required DateTime lastPlayed,
                 Value<String?> playedKey = const Value.absent(),
+                Value<List<DateTime>?> playDates = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => OrgPlaysCompanion.insert(
                 organizationId: organizationId,
@@ -20906,6 +20980,7 @@ class $$OrgPlaysTableTableManager
                 playCount: playCount,
                 lastPlayed: lastPlayed,
                 playedKey: playedKey,
+                playDates: playDates,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

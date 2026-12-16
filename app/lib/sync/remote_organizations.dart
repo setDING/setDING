@@ -75,6 +75,7 @@ class RemoteOrgPlay {
     required this.count,
     required this.last,
     this.key,
+    this.dates,
   });
 
   final String songId;
@@ -82,6 +83,10 @@ class RemoteOrgPlay {
   final String bandName;
   final int count;
   final DateTime last;
+
+  /// The gig date of every play, newest first; null from a server that does
+  /// not send them (before #1802).
+  final List<DateTime>? dates;
 
   /// The key of the most recent play with frozen values (international
   /// notation), if any.

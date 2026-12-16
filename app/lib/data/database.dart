@@ -59,7 +59,7 @@ class AppDatabase extends _$AppDatabase {
   String outboxUser = '';
 
   /// The schema version of this build.
-  static const currentSchemaVersion = 60;
+  static const currentSchemaVersion = 61;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -608,6 +608,11 @@ class AppDatabase extends _$AppDatabase {
         "DELETE FROM sync_cursors "
         "WHERE collection IN ('overlays', 'annotations')",
       );
+    }
+    if (from < 61 && from >= 26) {
+      // The dates of the plays across the bands (#1802); before schema 26
+      // the new table has the column. The next sync fills them.
+      await _addColumn(m, orgPlays, orgPlays.playDates);
     }
   }
 

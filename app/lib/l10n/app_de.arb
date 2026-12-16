@@ -3418,6 +3418,13 @@
       }
     }
   },
+  "repertoireScope": "Band oder Organisation wählen",
+  "repertoireAllBands": "Ganze Organisation",
+  "repertoirePeriod": "Zeitraum",
+  "repertoirePeriodChoose": "Zeitraum wählen …",
+  "repertoireLeastPlayed": "Am wenigsten gespielt",
+  "repertoireEmptyOrg": "Noch keine Band der Organisation hat Songs in vergangenen Sets gespielt.",
+  "repertoireNeverPlayedOrgHint": "Songs der Bibliothek, die in keinem vergangenen Set einer Band waren",
   "repertoireLastYear": "12 Monate",
   "repertoireAllTime": "Gesamt",
   "repertoireMostPlayed": "Meistgespielt",

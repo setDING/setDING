@@ -5736,6 +5736,29 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get repertoireScope => 'Elegir una banda o la organización';
+
+  @override
+  String get repertoireAllBands => 'Toda la organización';
+
+  @override
+  String get repertoirePeriod => 'Período';
+
+  @override
+  String get repertoirePeriodChoose => 'Elegir período…';
+
+  @override
+  String get repertoireLeastPlayed => 'Menos tocadas';
+
+  @override
+  String get repertoireEmptyOrg =>
+      'Ninguna banda de la organización ha tocado canciones en sets pasados todavía.';
+
+  @override
+  String get repertoireNeverPlayedOrgHint =>
+      'Canciones de la biblioteca que no estuvieron en ningún set pasado de ninguna banda';
+
+  @override
   String get repertoireLastYear => '12 meses';
 
   @override

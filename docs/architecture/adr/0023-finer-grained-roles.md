@@ -126,7 +126,7 @@ for creating an account, like every invitation.
 | Approve a song, set it to review, resolve its reports (ADR-0060) | ✓ | ✓ | own songs² | – | – |
 | Band settings, band members, band roles | ✓ all bands | – | ✓ | – | – |
 | When songs count as not played for a while (ADR-0046) | ✓ all bands | – | ✓ | ✓ | – |
-| See how the other bands of the organization played a song (ADR-0046) | ✓ | ✓ | ✓ | ✓ | ✓ |
+| See how the other bands of the organization played a song, with the date of every play (ADR-0046) | ✓ | ✓ | ✓ | ✓ | ✓ |
 | See the sets of the other bands of the organization, read-only, past 12 months and upcoming, without notes of song items and lineup (ADR-0081, route `GET /api/setding/org-sets`) | ✓ all sets already | – | ✓ | ✓ | – |
 | Library usage: songs no band played (ADR-0046) | ✓ | ✓ | – | – | – |
 | Invite into the organization | ✓ | – | ✓ (into own band) | – | – |
@@ -252,6 +252,7 @@ sets of that band like any member; librarian rights concern the library only.
 - 2026-12-10: Personal PDFs (ADR-0083, #1724): everyone in the organization, substitutes included, adds, renames and deletes their own personal PDFs of its songs in the collection `personal_attachments`; only the owner reads them and their files, organization admins included; owner, song, organization, file, size and `purged` cannot be changed through the API. The matrix gets the row.
 - 2026-12-10: Personal PDFs (ADR-0083, #1720): their owner also purges their own deleted ones from the trash; nobody else can.
 - 2026-12-10: Personal PDFs in the app (ADR-0083, #1722): `LibraryView.canAddPersonalPdfs` (everyone in the organization, substitutes included) only shows *Add my PDF*; the server rules of #1724 enforce it.
+- 2026-12-16: Plays across the bands with the date of every play (ADR-0046, #1802): every member of the organization, as for the summary so far; nobody outside it. Still no set names, venues, notes or order.
 
 ## Open points
 

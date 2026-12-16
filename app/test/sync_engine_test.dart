@@ -2825,6 +2825,20 @@ void main() {
         [('Jazz', 1, 'Bb')],
       );
       expect(await history.watchOrgPlaysFetched('o1').first, isNotNull);
+      // The dates of the plays for the statistics (#1802).
+      expect(plays.single.playDates, [daysAgo(30)]);
+      expect(await history.watchOrgPlayBands('o1').first, [
+        (id: 'b2', name: 'Jazz'),
+      ]);
+      var org = await history.watchOrgRepertoire('o1').first;
+      expect(org.complete, isTrue);
+      expect(org.songs.single.dates, [daysAgo(30)]);
+
+      server.orgPlaysWithoutDates = true;
+      await engine.sync();
+      org = await history.watchOrgRepertoire('o1').first;
+      expect(org.complete, isFalse, reason: 'an older server sends no dates');
+      server.orgPlaysWithoutDates = false;
       expect((await history.watchLibraryUsage('o1').first).unplayed, isEmpty);
 
       server.orgPlaysFail = true;

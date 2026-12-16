@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:setding/data/band_view.dart';
 import 'package:setding/data/database.dart';
+import 'package:setding/data/outbox.dart';
 import 'package:setding/sync/sync_backend.dart';
 import 'package:setding/ui/sets/repertoire_screen.dart';
 import 'package:setding/ui/sets/sets_screen.dart';
@@ -75,6 +76,43 @@ void main() {
     return app;
   }
 
+  /// The titles and counts of the played songs, in the order shown.
+  List<(String, int)> playedTiles(WidgetTester tester) {
+    final tiles = find.byWidgetPredicate(
+      (w) => switch (w.key) {
+        ValueKey<String>(:final value) => value.startsWith('most-played-'),
+        _ => false,
+      },
+    );
+    return [
+      for (final e in tiles.evaluate())
+        switch (tester
+            .widgetList<Text>(
+              find.descendant(
+                of: find.byWidget(e.widget),
+                matching: find.byType(Text),
+              ),
+            )
+            .map((t) => t.data!)
+            .toList()) {
+          [final title, 'once'] => (title, 1),
+          [final title, final count] => (
+            title,
+            int.parse(count.split(' ').first),
+          ),
+          final other => throw StateError('$other'),
+        },
+    ];
+  }
+
+  /// Chooses [value] in the menu of the chip 'repertoire-[chip]'.
+  Future<void> choose(WidgetTester tester, String chip, String value) async {
+    await tester.tap(find.byKey(Key('repertoire-$chip')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(MenuItemButton, value));
+    await tester.pumpAndSettle();
+  }
+
   /// Repertoire is an icon button in the sets tab's app bar (#882).
   Future<void> openRepertoire(WidgetTester tester) async {
     await tester.tap(find.byTooltip('Repertoire'));
@@ -97,8 +135,7 @@ void main() {
       inSection('repertoire-most-played', find.text('Oldie')),
       findsNothing,
     );
-    await tester.tap(find.text('All time'));
-    await tester.pumpAndSettle();
+    await choose(tester, 'period', 'All time');
     expect(inSection('repertoire-most-played', find.text('3 times')), findsOne);
     expect(inSection('repertoire-most-played', find.text('once')), findsOne);
 
@@ -237,6 +274,213 @@ void main() {
       await app.dispose(tester);
     },
   );
+
+  testWidgets('played songs by year, by a range and least played first', (
+    tester,
+  ) async {
+    final app = await local(tester);
+    await tester.pumpWidget(app.build(home: const SetsScreen()));
+    await tester.pumpAndSettle();
+    await openRepertoire(tester);
+    await tester.pumpAndSettle();
+    // The local library has no other bands.
+    expect(find.byKey(const Key('repertoire-scope')), findsNothing);
+
+    List<(String, int)> tiles() => playedTiles(tester);
+    expect(tiles(), [('Hit', 2)]);
+    await choose(tester, 'period', 'All time');
+    expect(tiles(), [('Hit', 3), ('Oldie', 1)]);
+    await choose(tester, 'sort', 'Least played');
+    expect(tiles(), [('Oldie', 1), ('Hit', 3)]);
+
+    // The year of the gig with both songs; the other gigs may be in it too.
+    final year = daysAgo(370).year;
+    await choose(tester, 'period', '$year');
+    expect(
+      tiles(),
+      unorderedEquals([
+        ('Oldie', 1),
+        ('Hit', [3, 30, 370].where((d) => daysAgo(d).year == year).length),
+      ]),
+    );
+
+    // A range of days, typed into the date range picker.
+    await choose(tester, 'period', 'Choose period…');
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+    String typed(DateTime d) => DateFormat.yMd('en').format(d);
+    await tester.enterText(find.byType(TextField).first, typed(daysAgo(370)));
+    await tester.enterText(find.byType(TextField).last, typed(daysAgo(30)));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(tiles(), [('Oldie', 1), ('Hit', 2)]);
+    expect(
+      find.text('${date(daysAgo(370))} – ${date(daysAgo(30))}'),
+      findsOneWidget,
+    );
+    // The chips fit on a narrow phone with large text: no overflow.
+    tester.view.physicalSize =
+        const Size(320, 640) * tester.view.devicePixelRatio;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await app.dispose(tester);
+  });
+
+  testWidgets('more than ten played songs are shown on demand', (tester) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    await tester.runAsync(() async {
+      final ids = [
+        for (var i = 0; i < 12; i++)
+          await app.songs.createSong(source: '{title: Song $i}'),
+      ];
+      await gig(app, 'A', daysAgo(3), ids);
+    });
+    await tester.pumpWidget(app.build(home: const SetsScreen()));
+    await tester.pumpAndSettle();
+    await openRepertoire(tester);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('repertoire-show-all')), findsOneWidget);
+    expect(find.text('Show all 12'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('repertoire-show-all')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('repertoire-show-all')), findsNothing);
+    await app.dispose(tester);
+  });
+
+  group('the other bands of the organization (#1802)', () {
+    /// Ann, a member of Rock: Rock played Ballad (its own set), Jazz Ballad
+    /// and Tune; nobody played Lonely.
+    Future<TestApp> org(
+      WidgetTester tester, {
+      bool dates = true,
+      int tuneDaysAgo = 400,
+    }) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {
+          'language': 'en',
+          'currentBandId': 'b1',
+          'currentLibraryId': 'o1',
+        },
+        user: _ann,
+      );
+      app.backend.addBand('b1', 'Rock', admin: _bob, organizationId: 'o1');
+      app.backend.addMember('b1', _ann, BandRole.member);
+      await tester.runAsync(() async {
+        await app.db
+            .into(app.db.organizations)
+            .insert(OrganizationsCompanion.insert(id: 'o1', name: 'Org'));
+        await app.db
+            .into(app.db.bands)
+            .insert(
+              BandsCompanion.insert(
+                id: 'b1',
+                name: 'Rock',
+                organizationId: const Value('o1'),
+              ),
+            );
+        final songs = TestApp.songsIn(app, 'o1');
+        final ballad = await songs.createSong(source: '{title: Ballad}');
+        final tune = await songs.createSong(source: '{title: Tune}');
+        await songs.createSong(source: '{title: Lonely}');
+        await gig(app, 'Spring', daysAgo(10), [ballad], bandId: 'b1');
+        for (final (band, name, song, days) in [
+          ('b1', 'Rock', ballad, [10]),
+          ('b2', 'Jazz', ballad, [10, 20]),
+          ('b2', 'Jazz', tune, [tuneDaysAgo]),
+        ]) {
+          await app.db
+              .into(app.db.orgPlays)
+              .insert(
+                OrgPlaysCompanion.insert(
+                  organizationId: 'o1',
+                  songId: song,
+                  bandId: band,
+                  bandName: name,
+                  playCount: days.length,
+                  lastPlayed: daysAgo(days.first),
+                  playDates: Value(
+                    dates ? [for (final d in days) daysAgo(d)] : null,
+                  ),
+                ),
+              );
+        }
+        await app.db
+            .into(app.db.syncCursors)
+            .insert(
+              SyncCursorsCompanion.insert(
+                scope: 'o1',
+                collection: SyncCollection.orgPlays,
+                revision: Value(
+                  DateTime(2026, 11, 19).millisecondsSinceEpoch ~/ 1000,
+                ),
+              ),
+            );
+      });
+      await tester.pumpWidget(app.build(home: const SetsScreen()));
+      await tester.pumpAndSettle();
+      await openRepertoire(tester);
+      await tester.pumpAndSettle();
+      return app;
+    }
+
+    testWidgets('a member sees another band and all bands together', (
+      tester,
+    ) async {
+      final app = await org(tester);
+      expect(find.text('Repertoire of Rock'), findsOneWidget);
+      expect(playedTiles(tester), [('Ballad', 1)]);
+      expect(find.text('As of Nov 19, 2026'), findsNothing);
+
+      await choose(tester, 'scope', 'Jazz');
+      expect(find.text('Repertoire of Jazz'), findsOneWidget);
+      expect(find.text('As of Nov 19, 2026'), findsOneWidget);
+      expect(playedTiles(tester), [('Ballad', 2)]);
+
+      await choose(tester, 'scope', 'Whole organization');
+      expect(playedTiles(tester), [('Ballad', 3)]);
+      await choose(tester, 'period', 'All time');
+      expect(playedTiles(tester), [('Ballad', 3), ('Tune', 1)]);
+      expect(find.text('Never played (1)'), findsOneWidget);
+      expect(
+        find.text('Songs of the library that were in no past set of any band'),
+        findsOneWidget,
+      );
+      await app.dispose(tester);
+    });
+
+    testWidgets('a year long ago stays chosen for a band that did not play '
+        'then, also in the date range picker', (tester) async {
+      final app = await org(tester, tuneDaysAgo: 12 * 366);
+      final year = daysAgo(12 * 366).year;
+      await choose(tester, 'scope', 'Jazz');
+      await choose(tester, 'period', '$year');
+      expect(playedTiles(tester), [('Tune', 1)]);
+      await choose(tester, 'scope', 'Rock');
+      expect(playedTiles(tester), isEmpty);
+      await choose(tester, 'period', 'Choose period…');
+      expect(find.byType(DateRangePickerDialog), findsOneWidget);
+      await tester.tap(find.byType(CloseButton));
+      await tester.pumpAndSettle();
+      await app.dispose(tester);
+    });
+
+    testWidgets('without dates from the server a hint asks for a sync', (
+      tester,
+    ) async {
+      final app = await org(tester, dates: false);
+      await choose(tester, 'scope', 'Whole organization');
+      expect(find.byKey(const Key('repertoire-not-loaded')), findsOneWidget);
+      expect(playedTiles(tester), isEmpty);
+      // The own band needs no server.
+      await choose(tester, 'scope', 'Rock');
+      expect(playedTiles(tester), [('Ballad', 1)]);
+      await app.dispose(tester);
+    });
+  });
 
   testWidgets('the song list sorts and filters by the band\'s plays', (
     tester,

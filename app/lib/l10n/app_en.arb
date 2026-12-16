@@ -2971,6 +2971,13 @@
       }
     }
   },
+  "repertoireScope": "Choose a band or the organization",
+  "repertoireAllBands": "Whole organization",
+  "repertoirePeriod": "Period",
+  "repertoirePeriodChoose": "Choose period…",
+  "repertoireLeastPlayed": "Least played",
+  "repertoireEmptyOrg": "No band of the organization has played songs in past sets yet.",
+  "repertoireNeverPlayedOrgHint": "Songs of the library that were in no past set of any band",
   "repertoireLastYear": "12 months",
   "repertoireAllTime": "All time",
   "repertoireMostPlayed": "Most played",

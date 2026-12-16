@@ -582,6 +582,9 @@ class FakeSyncBackend implements SyncBackend {
   int fetchOrgPlaysCalls = 0;
   bool orgPlaysFail = false;
 
+  /// Answers [fetchOrgPlays] like a server before #1802, without dates.
+  bool orgPlaysWithoutDates = false;
+
   @override
   Future<List<RemoteOrgPlay>> fetchOrgPlays(String organizationId) async {
     _requireUser();
@@ -622,6 +625,9 @@ class FakeSyncBackend implements SyncBackend {
           count: (before?.count ?? 0) + 1,
           last: before?.last ?? set.gigDate!,
           key: before?.key ?? played,
+          dates: orgPlaysWithoutDates
+              ? null
+              : [...?before?.dates, set.gigDate!],
         );
       }
     }

@@ -233,6 +233,13 @@ mixin PocketBaseOrganizations on PocketBaseSession {
                 count: (p['count'] as num?)?.toInt() ?? 0,
                 last: last,
                 key: p['key'] as String?,
+                dates: switch (p['dates']) {
+                  final List<dynamic> dates => [
+                    for (final d in dates.whereType<String>())
+                      ?DateTime.tryParse(d)?.toLocal(),
+                  ],
+                  _ => null,
+                },
               ),
         ];
       });

@@ -722,6 +722,10 @@ class OrgPlays extends Table {
   /// The key of the most recent play with frozen values, if any.
   TextColumn get playedKey => text().nullable()();
 
+  /// The gig dates of the plays, one per set (schema 61, #1802); null when
+  /// the last sync was with a server that does not send them.
+  TextColumn get playDates => text().map(const DatesConverter()).nullable()();
+
   @override
   Set<Column> get primaryKey => {songId, bandId};
 }

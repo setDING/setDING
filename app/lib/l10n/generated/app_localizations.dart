@@ -8994,6 +8994,48 @@ abstract class AppLocalizations {
   /// **'Repertoire von {band}'**
   String repertoireOf(String band);
 
+  /// No description provided for @repertoireScope.
+  ///
+  /// In de, this message translates to:
+  /// **'Band oder Organisation wählen'**
+  String get repertoireScope;
+
+  /// No description provided for @repertoireAllBands.
+  ///
+  /// In de, this message translates to:
+  /// **'Ganze Organisation'**
+  String get repertoireAllBands;
+
+  /// No description provided for @repertoirePeriod.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeitraum'**
+  String get repertoirePeriod;
+
+  /// No description provided for @repertoirePeriodChoose.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeitraum wählen …'**
+  String get repertoirePeriodChoose;
+
+  /// No description provided for @repertoireLeastPlayed.
+  ///
+  /// In de, this message translates to:
+  /// **'Am wenigsten gespielt'**
+  String get repertoireLeastPlayed;
+
+  /// No description provided for @repertoireEmptyOrg.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Band der Organisation hat Songs in vergangenen Sets gespielt.'**
+  String get repertoireEmptyOrg;
+
+  /// No description provided for @repertoireNeverPlayedOrgHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Songs der Bibliothek, die in keinem vergangenen Set einer Band waren'**
+  String get repertoireNeverPlayedOrgHint;
+
   /// No description provided for @repertoireLastYear.
   ///
   /// In de, this message translates to:

@@ -88,8 +88,10 @@ the item JSON of `setlists.items` (ADR-0015) and in local columns:
      edit the band otherwise, a server hook lets them change this field only, and
      the API tests cover both (ADR-0023 matrix).
 3. **v3 – organization** (#662): a custom server route returns, per song, the
-   bands of the organization that played it with last date, key and count;
-   never set names or set contents. **All members of the organization** may read
+   bands of the organization that played it with last date, key, count and the
+   **gig date of every play** (#1802); never set names, venues, notes or the order
+   of a set. Every member can therefore tell which songs another band played on
+   which day; the owner accepted this for the statistics by period. **All members of the organization** may read
    it (the library is shared with the whole organization, and substitutes often
    play in several bands); the route answers only for organizations the caller is
    a member of, enforced and tested on the server and added to the matrix of
@@ -97,6 +99,14 @@ the item JSON of `setlists.items` (ADR-0015) and in local columns:
    locally**, so it is shown offline with the date of the last sync. The song card
    shows *Other bands*; organization admins and librarians get *Library usage*
    (songs no band plays, linked to the trash of ADR-0043).
+4. **Statistics by period, band and organization** (#1802): the repertoire view
+   counts the plays of the last 12 months, all time, a calendar year or a range of
+   days, most or least played first, and shows any band of the organization or all
+   its bands together. The person's own bands come from their local sets; other
+   bands and the organization from the plays stored at the last sync, with its
+   date. The period and the order apply to the played songs; *not played for a
+   while* and *never played* always look at all plays. The threshold per band
+   applies to the person's own bands, the default of 6 months to the others.
 
 ## Alternatives considered
 
@@ -160,6 +170,12 @@ the item JSON of `setlists.items` (ADR-0015) and in local columns:
 - 2026-12-09: ADR-0081 (accepted, #1674) lets band leaders and set planners see
   the sets of the other bands of their organization read-only, through a route
   of its own. The plays route of v3 keeps returning no set names or contents.
+- 2026-12-16: Statistics by period, band and organization (#1802). The plays route
+  also returns the gig date of every play, to **all members** of the organization
+  (owner; alternatives were counts per month, or exact dates only for people with
+  a role). The device stores them in `org_plays.play_dates` (schema 61). Additive:
+  older clients ignore the field, and without it (an older server) the view asks
+  for a sync.
 
 ## Open points
 
