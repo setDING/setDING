@@ -8482,7 +8482,8 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
   /// JSON list of the keys changed here and not yet on the server.
   final String dirtyKeys;
 
-  /// Server revision; 0 = not on the server.
+  /// Server revision; 0 = not on the server, -1 = load again from the
+  /// server (`PersonalSettings.reload`, #1803).
   final int revision;
 
   /// Copied from the signed-out settings at the first sign-in on this

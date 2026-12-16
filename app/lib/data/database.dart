@@ -59,7 +59,7 @@ class AppDatabase extends _$AppDatabase {
   String outboxUser = '';
 
   /// The schema version of this build.
-  static const currentSchemaVersion = 59;
+  static const currentSchemaVersion = 60;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -594,6 +594,21 @@ class AppDatabase extends _$AppDatabase {
     // Schema 59: a {key} that does not fit the chords is a ChordPro
     // problem (#1751). No new column: afterUpgrade (refreshAllMetadata)
     // counts the problems of every song again.
+    if (from < 60) {
+      // Switching accounts quickly could store the personal settings of
+      // one account, with its higher revision, as another's (#1779), so
+      // the own ones were never pulled again (#1803). Which rows are
+      // affected is not known: the next sync loads all of them again (-1 is
+      // PersonalSettings.reload), and the adjustments and annotations,
+      // whose cursors could be moved the same way.
+      await customStatement(
+        'UPDATE user_settings SET revision = -1 WHERE revision > 0',
+      );
+      await customStatement(
+        "DELETE FROM sync_cursors "
+        "WHERE collection IN ('overlays', 'annotations')",
+      );
+    }
   }
 
   /// The names of the columns [table] has in the database.

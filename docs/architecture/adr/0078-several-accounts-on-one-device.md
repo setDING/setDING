@@ -255,6 +255,14 @@ already today; a quick switch makes them common instead of rare.
   runs, and no sync starts during the change (`SyncGate`); pulls of
   personal records (settings, adjustments, annotations) also drop records
   of another user.
+- 2026-12-16: Repair of devices hit by #1779 (#1803): the settings of one
+  account stored as another's carry the revision of the wrong record, which
+  is often higher (revisions count server-wide), so the account's own
+  settings were never pulled again and it kept, for example, the accent
+  colour of the other account. The upgrade to schema 60 marks the settings
+  of every account as to be loaded again (revision -1): the next sync
+  replaces them by the server's, except for changes not sent yet. The
+  cursors of the adjustments and annotations are reset too.
 
 ## Open points
 
