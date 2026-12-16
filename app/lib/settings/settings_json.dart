@@ -25,6 +25,7 @@ const settingSyncScopes = <String, SettingSyncScope>{
   'chorusRepeat': SettingSyncScope.personal,
   'instrument': SettingSyncScope.personal,
   'bassStrings': SettingSyncScope.personal,
+  'tunerReferencePitch': SettingSyncScope.personal,
   'violinChords': SettingSyncScope.personal,
   'userName': SettingSyncScope.personal,
   'diagrams': SettingSyncScope.personal,
@@ -140,6 +141,7 @@ extension on AppSettings {
     'chorusRepeat': chorusRepeat.name,
     'instrument': instrument,
     'bassStrings': bassStrings,
+    'tunerReferencePitch': tunerReferencePitch,
     'violinChords': violinChords.name,
     'userName': userName,
     'diagrams': diagrams.name,
@@ -266,6 +268,13 @@ AppSettings decodeSettings(Map<String, Object?> json) {
     bassStrings: switch (json['bassStrings']) {
       final int v when AppSettings.bassStringCounts.contains(v) => v,
       _ => d.bassStrings,
+    },
+    tunerReferencePitch: switch (json['tunerReferencePitch']) {
+      final int v
+          when v >= AppSettings.minTunerReferencePitch &&
+              v <= AppSettings.maxTunerReferencePitch =>
+        v,
+      _ => d.tunerReferencePitch,
     },
     violinChords: pick(ViolinChords.values, 'violinChords', d.violinChords),
     userName: text('userName', d.userName),

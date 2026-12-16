@@ -2090,5 +2090,18 @@
   "proPresenterTestKindSong": "Música (variante {variant})",
   "proPresenterTestKindPlaceholder": "Marcador de posição",
   "proPresenterTestAccepted": "Aceite",
-  "proPresenterTestRefused": "Não aceite"
+  "proPresenterTestRefused": "Não aceite",
+  "tunerTitle": "Afinador",
+  "tunerChromatic": "Cromático",
+  "tunerBassStrings": "Baixo, {count} cordas",
+  "tunerPlay": "Toca uma corda",
+  "tunerInTune": "Afinado",
+  "tunerTooLow": "{cents} cents demasiado baixo",
+  "tunerTooHigh": "{cents} cents demasiado alto",
+  "tunerReferencePitch": "Tom de referência (lá)",
+  "tunerReferenceLower": "Baixar o tom de referência",
+  "tunerReferenceHigher": "Subir o tom de referência",
+  "tunerMicrophoneDenied": "O setDING não pode usar o microfone. Permite-o nas definições do dispositivo para que o afinador ouça a corda.",
+  "tunerMicrophoneUnavailable": "O microfone não está disponível.",
+  "tunerRetry": "Tentar novamente"
 }

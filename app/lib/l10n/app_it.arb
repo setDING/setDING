@@ -2090,5 +2090,18 @@
   "proPresenterTestKindSong": "Canzone (variante {variant})",
   "proPresenterTestKindPlaceholder": "Segnaposto",
   "proPresenterTestAccepted": "Accettato",
-  "proPresenterTestRefused": "Non accettato"
+  "proPresenterTestRefused": "Non accettato",
+  "tunerTitle": "Accordatore",
+  "tunerChromatic": "Cromatico",
+  "tunerBassStrings": "Basso, {count} corde",
+  "tunerPlay": "Suona una corda",
+  "tunerInTune": "Accordato",
+  "tunerTooLow": "{cents} cent troppo basso",
+  "tunerTooHigh": "{cents} cent troppo alto",
+  "tunerReferencePitch": "Diapason (La)",
+  "tunerReferenceLower": "Abbassa il diapason",
+  "tunerReferenceHigher": "Alza il diapason",
+  "tunerMicrophoneDenied": "setDING non può usare il microfono. Consentilo nelle impostazioni del dispositivo, così l'accordatore sente la corda.",
+  "tunerMicrophoneUnavailable": "Il microfono non è disponibile.",
+  "tunerRetry": "Riprova"
 }

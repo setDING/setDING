@@ -179,6 +179,7 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen> {
       _ReadinessCard(
         nextSet: shown != null && shown.upcoming ? shown.summary.set : null,
       ),
+      const _TunerCard(),
       if (more.isNotEmpty) _MoreSetsCard(sets: more, today: today),
       if (substitute.isNotEmpty)
         _SubstituteGigsCard(gigs: substitute, today: today),
@@ -923,6 +924,26 @@ class _NotPlayedCard extends StatelessWidget {
           location: AppPaths.repertoire(band.id),
         ),
       ],
+    );
+  }
+}
+
+/// Opens the tuner (ADR-0085).
+class _TunerCard extends StatelessWidget {
+  const _TunerCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        key: const Key('overview-tuner'),
+        leading: const Icon(Icons.graphic_eq),
+        title: Text(l10n.tunerTitle),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push(AppPaths.tuner),
+      ),
     );
   }
 }

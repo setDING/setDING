@@ -42,5 +42,8 @@
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<!-- The tuner (ADR-0085). -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>setDING uses the microphone for the tuner, to hear the string you play. Nothing is recorded.</string>
 </dict>
 </plist>

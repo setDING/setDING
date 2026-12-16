@@ -190,6 +190,11 @@ class _WebDriver {
           'prefs': {
             // The page's console on geckodriver's output.
             'devtools.console.stdout.content': true,
+            // A fake microphone, allowed without asking (the tuner).
+            'media.navigator.streams.fake': true,
+            'media.navigator.permission.disabled': true,
+            // Audio without the click of a person, which a test cannot make.
+            'media.autoplay.default': 0,
           },
         },
       };
@@ -205,6 +210,9 @@ class _WebDriver {
             '--no-first-run',
             '--no-default-browser-check',
             '--disable-search-engine-choice-screen',
+            // A fake microphone, allowed without asking (the tuner).
+            '--use-fake-device-for-media-stream',
+            '--use-fake-ui-for-media-stream',
             // Tabs in the background keep running (several tabs).
             '--disable-background-timer-throttling',
             '--disable-backgrounding-occluded-windows',

@@ -127,7 +127,8 @@ other songs are entered or imported by the users. Shared songs and sets are
 visible only to invited members of the same organization; there is no public
 content, no feed and no messaging. The admins of an organization can remove
 songs and members. The camera is only used to scan the QR code of an
-invitation.
+invitation. The microphone is only used by the tuner on the overview; the
+sound is analysed on the device, never recorded or sent.
 
 6. PURCHASES AND DISTRIBUTION
 The app is free, with no in-app purchases and no paid content. It is open

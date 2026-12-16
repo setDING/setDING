@@ -270,6 +270,7 @@ void main() {
       AppPaths.bands,
       AppPaths.closedOrganizations,
       AppPaths.recentChanges,
+      AppPaths.tuner,
       AppPaths.join,
       AppPaths.signIn,
     ]) {

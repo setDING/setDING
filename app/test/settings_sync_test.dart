@@ -65,6 +65,7 @@ void main() {
       for (final key in [
         'instrument',
         'bassStrings',
+        'tunerReferencePitch',
         'violinChords',
         'chordTones',
         'userName',
@@ -82,6 +83,7 @@ void main() {
         notation: ChordNotation.german,
         instrument: 'bass',
         bassStrings: 5,
+        tunerReferencePitch: 442,
         chordTones: true,
         fontSize: 30,
       );
@@ -109,11 +111,13 @@ void main() {
         'chordView': 'klingon',
         'fontSize': 99,
         'bassStrings': 7,
+        'tunerReferencePitch': 220,
       });
       expect(odd.notation, ChordNotation.international);
       expect(odd.chordView, ChordView.chords);
       expect(odd.fontSize, AppSettings.maxFontSize);
       expect(odd.bassStrings, 4);
+      expect(odd.tunerReferencePitch, 440);
     });
 
     test('the chord view keeps the Nashville flag of older versions in step '
