@@ -295,7 +295,6 @@ class _SetScreenState extends ConsumerState<SetScreen> {
                 ],
                 PopupMenuButton<String>(
                   onSelected: (value) => switch (value) {
-                    'marker' => _addMarker(),
                     'lineup' => showLineupDialog(context, ref, set),
                     'notify' => showNotifyLineupDialog(
                       context,
@@ -315,26 +314,19 @@ class _SetScreenState extends ConsumerState<SetScreen> {
                     _ => null,
                   },
                   itemBuilder: (_) => [
-                    if (canEdit) ...[
+                    if (canEdit && !ref.read(currentBandProvider).isLocal) ...[
                       MenuAction(
-                        value: 'marker',
-                        icon: Icons.flag_outlined,
-                        label: l10n.addMarker,
+                        key: const Key('set-lineup-menu'),
+                        value: 'lineup',
+                        icon: Icons.groups_outlined,
+                        label: l10n.lineupEdit,
                       ),
-                      if (!ref.read(currentBandProvider).isLocal)
-                        MenuAction(
-                          key: const Key('set-lineup-menu'),
-                          value: 'lineup',
-                          icon: Icons.groups_outlined,
-                          label: l10n.lineupEdit,
-                        ),
-                      if (!ref.read(currentBandProvider).isLocal)
-                        MenuAction(
-                          key: const Key('set-notify-menu'),
-                          value: 'notify',
-                          icon: Icons.send_outlined,
-                          label: l10n.lineupNotify,
-                        ),
+                      MenuAction(
+                        key: const Key('set-notify-menu'),
+                        value: 'notify',
+                        icon: Icons.send_outlined,
+                        label: l10n.lineupNotify,
+                      ),
                       const PopupMenuDivider(),
                     ],
                     // Also on web: a download; the archive loads the files
@@ -379,12 +371,7 @@ class _SetScreenState extends ConsumerState<SetScreen> {
             ),
             floatingActionButton: !canEdit
                 ? null
-                : FloatingActionButton.extended(
-                    heroTag: null,
-                    onPressed: _addSongs,
-                    icon: const Icon(Icons.playlist_add),
-                    label: Text(l10n.addSongs),
-                  ),
+                : _AddButtons(onAddSongs: _addSongs, onAddMarker: _addMarker),
             body: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -448,6 +435,63 @@ class _SetScreenState extends ConsumerState<SetScreen> {
               ],
             ),
           ),
+        );
+      },
+    );
+  }
+}
+
+/// *Add songs* and, less prominent, *Add marker* next to it (#1812): both add
+/// an entry to the set. Without room for two labels the marker button shows
+/// only its icon.
+class _AddButtons extends StatelessWidget {
+  const _AddButtons({required this.onAddSongs, required this.onAddMarker});
+
+  final VoidCallback onAddSongs;
+  final VoidCallback onAddMarker;
+
+  /// Width the two labelled buttons need in every language, at text scale 1.
+  static const _labelledWidth = 520.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
+    final needed = MediaQuery.textScalerOf(context).scale(_labelledWidth);
+    // The width of the view, not of the window: the set may be shown next to
+    // the list of sets.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final labelled = constraints.maxWidth >= needed;
+        final buttons = Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FloatingActionButton.extended(
+              key: const Key('add-marker'),
+              heroTag: null,
+              tooltip: labelled ? null : l10n.addMarker,
+              backgroundColor: colors.surfaceContainerHigh,
+              foregroundColor: colors.primary,
+              onPressed: onAddMarker,
+              isExtended: labelled,
+              icon: const Icon(Icons.flag_outlined),
+              label: Text(l10n.addMarker),
+            ),
+            const SizedBox(width: 12),
+            FloatingActionButton.extended(
+              heroTag: null,
+              onPressed: onAddSongs,
+              icon: const Icon(Icons.playlist_add),
+              label: Text(l10n.addSongs),
+            ),
+          ],
+        );
+        // Large system text on a phone: smaller buttons rather than cut ones.
+        return ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: constraints.maxWidth - 2 * kFloatingActionButtonMargin,
+          ),
+          child: FittedBox(fit: BoxFit.scaleDown, child: buttons),
         );
       },
     );

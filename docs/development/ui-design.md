@@ -121,7 +121,10 @@ the others are checked in review.
 ## 5. Actions
 
 - **Create** on a main list screen (sets, songs, bands, a set's items): an extended
-  `FloatingActionButton` with icon and label.
+  `FloatingActionButton` with icon and label. A second kind of entry (a set's
+  markers, #1812) gets a second button left of it in `surfaceContainerHigh` with
+  `primary` as foreground, which shows only its icon, with a tooltip, where two
+  labels do not fit.
 - **App bar actions:** icon buttons for the two or three most frequent actions, the
   rest in the overflow menu (`PopupMenuButton`). Every action in a menu is a
   **`MenuAction`** (`widgets/menu_action.dart`, #835): an icon in front of its

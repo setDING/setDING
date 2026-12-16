@@ -49,8 +49,10 @@ only for older apps (see *Data*).
 
 ### One command: *Add marker*
 
-The set's menu gets one command **Add marker** (*Hinweis hinzufügen*) in place of
-*Add break* and *Add text*. Its dialog has:
+The set gets one command **Add marker** (*Hinweis hinzufügen*) in place of
+*Add break* and *Add text*. It is a button of its own next to *Add songs*, less
+prominent than that one, as both add an entry to the set; in a narrow view it
+shows only its icon. It is not in the set's ⋮ menu. Its dialog has:
 
 1. an **icon grid**, grouped by topic (see the catalogue below), one icon
    selected (default: *break*);
@@ -217,6 +219,9 @@ their own fields and are decided separately.
   the text too.
 - 2026-12-16: Longer texts go into the marker's own notes field (ADR-0087,
   #1813) instead of a song's notes; the title keeps its 24 characters.
+- 2026-12-16: *Add marker* moves from the set's ⋮ menu to a button of its own
+  next to *Add songs* (owner, #1812): the menu holds actions on the whole set,
+  while songs and markers are both entries of it.
 
 ## Open points
 

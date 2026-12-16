@@ -75,9 +75,9 @@ void tourScreenshots(String lang, bool dark) {
     );
     await shot(tester, '${lang}_2b_set_menu');
     // The marker dialog with an icon and a text (ADR-0047).
-    await tester.tap(
-      find.text(lang == 'de' ? 'Hinweis hinzufügen' : 'Add marker'),
-    );
+    await tester.tapAt(Offset.zero);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('add-marker')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('marker-icon-encore')));
     await tester.pumpAndSettle();
