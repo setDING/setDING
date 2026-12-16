@@ -165,7 +165,7 @@ erDiagram
     MEMBERSHIP { uuid band_id uuid user_id enum role "admin (leader)|planner|member" }
     SONG { uuid id string chordpro_source string title string artist string key int tempo uuid work_id string language string version_label int revision timestamp updated_at bool deleted timestamp deleted_at bool purged uuid created_by uuid updated_by string review_state "|to_review" string review_reason uuid reviewed_by timestamp reviewed_at }
     SETLIST { uuid id string name date gig_date string venue json lineup json lineup_contacts bool lineup_custom int revision bool deleted timestamp deleted_at bool purged uuid updated_by }
-    SET_ITEM { uuid id uuid set_id uuid song_id int position int transpose string sequence string note string type "song|marker" string icon json played }
+    SET_ITEM { uuid id uuid set_id uuid song_id int position int transpose string sequence string note string type "song|marker" string icon string details json played }
     PERSONAL_OVERLAY { uuid user_id uuid song_id int transpose int capo float font_scale string notes bool nashville string live_view "chordpro|attachment_id" bool hide_annotations string verse_chords "all|first|stacked, null = device setting" bool stacked_choruses "null = device setting" bool diagrams "null = device setting and song" bool crop_pdf "PDF margin in live mode, null = cut off" json midi string click_grouping string click_subdivision "off|eighths|sixteenths|triplets" bool click_accent "null = personal setting" string note_space "none|small|large, null = personal setting" }
     ANNOTATION { uuid id uuid user_id uuid song_id string target json stroke int updated_at int pending }
     BAND_ARRANGEMENT { uuid band_id uuid song_id int transpose string sequence int tempo int revision bool deleted uuid updated_by }
@@ -279,7 +279,7 @@ details are in the ADRs of the solution strategy (section 3) and in
 | **Database upgrades** | ADR-0084 accepted (#1735): atomic and repeatable upgrades of the local database, implemented (#1739) |
 | **Tuner** | ADR-0085 accepted (#1804): microphone tuner for guitar and bass on the overview; implementation starts with a prototype on real phones |
 | **ProPresenter playlist** | ADR-0086 proposed (#1806): a set as a playlist in ProPresenter through its network API; prototype in the developer mode, to be tried on site before the decision |
-| **Marker notes** | ADR-0087 accepted (#1813): longer texts on a set marker, shown in live mode; implementation: data #1815, dialog and set editor #1816, live mode #1817 |
+| **Marker notes** | ADR-0087 accepted (#1813): longer texts on a set marker, shown in live mode; implementation: data #1815 (done), dialog and set editor #1816, live mode #1817 |
 | **Later** | Configurable page turner key mapping, band annotations shared with the band (follow-up of ADR-0032), MIDI program change per song in live mode (ADR-0039, accepted: prototype #512, data #561, settings and connection #562, sending in live mode #564; the song's program field #563, manual test with the Nord on Android passed #558; the manual test with a Nord on Windows, Linux and Chrome open), keyboard programs per device profile with a Yamaha Motif XF profile (ADR-0042, accepted: Motif XF profile #591, storage per profile #593; the manual test on a Motif XF8 open), MIDI page turning |
 
 ### MVP status (2026-11-14)

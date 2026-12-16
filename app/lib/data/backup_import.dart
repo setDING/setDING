@@ -264,6 +264,9 @@ extension BackupImport on BackupService {
               note: Value(i['note'] as String?),
               type: type,
               icon: Value(icon),
+              details: Value(
+                type == SetItemType.marker ? i['details'] as String? : null,
+              ),
               played: Value(switch (i['played']) {
                 final Map<String, dynamic> played => PlayedValues.fromJson(
                   played,

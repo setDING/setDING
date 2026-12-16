@@ -5893,6 +5893,17 @@ class $SetItemsTable extends SetItems
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _detailsMeta = const VerificationMeta(
+    'details',
+  );
+  @override
+  late final GeneratedColumn<String> details = GeneratedColumn<String>(
+    'details',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<PlayedValues?, String> played =
       GeneratedColumn<String>(
@@ -5923,6 +5934,7 @@ class $SetItemsTable extends SetItems
     note,
     type,
     icon,
+    details,
     played,
     extra,
   ];
@@ -5998,6 +6010,12 @@ class $SetItemsTable extends SetItems
         icon.isAcceptableOrUnknown(data['icon']!, _iconMeta),
       );
     }
+    if (data.containsKey('details')) {
+      context.handle(
+        _detailsMeta,
+        details.isAcceptableOrUnknown(data['details']!, _detailsMeta),
+      );
+    }
     if (data.containsKey('extra')) {
       context.handle(
         _extraMeta,
@@ -6055,6 +6073,10 @@ class $SetItemsTable extends SetItems
         DriftSqlType.string,
         data['${effectivePrefix}icon'],
       ),
+      details: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}details'],
+      ),
       played: $SetItemsTable.$converterplayed.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -6106,6 +6128,10 @@ class SetItemEntry extends DataClass implements Insertable<SetItemEntry> {
   /// null for songs.
   final String? icon;
 
+  /// Longer notes of a marker, e.g. a text to read out (ADR-0087); null
+  /// when it has none, and for songs.
+  final String? details;
+
   /// How the song was played, frozen once the gig date is reached
   /// (ADR-0046); null before, and for sets of older clients.
   final PlayedValues? played;
@@ -6124,6 +6150,7 @@ class SetItemEntry extends DataClass implements Insertable<SetItemEntry> {
     this.note,
     required this.type,
     this.icon,
+    this.details,
     this.played,
     this.extra,
   });
@@ -6151,6 +6178,9 @@ class SetItemEntry extends DataClass implements Insertable<SetItemEntry> {
     }
     if (!nullToAbsent || icon != null) {
       map['icon'] = Variable<String>(icon);
+    }
+    if (!nullToAbsent || details != null) {
+      map['details'] = Variable<String>(details);
     }
     if (!nullToAbsent || played != null) {
       map['played'] = Variable<String>(
@@ -6181,6 +6211,9 @@ class SetItemEntry extends DataClass implements Insertable<SetItemEntry> {
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       type: Value(type),
       icon: icon == null && nullToAbsent ? const Value.absent() : Value(icon),
+      details: details == null && nullToAbsent
+          ? const Value.absent()
+          : Value(details),
       played: played == null && nullToAbsent
           ? const Value.absent()
           : Value(played),
@@ -6208,6 +6241,7 @@ class SetItemEntry extends DataClass implements Insertable<SetItemEntry> {
         serializer.fromJson<String>(json['type']),
       ),
       icon: serializer.fromJson<String?>(json['icon']),
+      details: serializer.fromJson<String?>(json['details']),
       played: serializer.fromJson<PlayedValues?>(json['played']),
       extra: serializer.fromJson<String?>(json['extra']),
     );
@@ -6228,6 +6262,7 @@ class SetItemEntry extends DataClass implements Insertable<SetItemEntry> {
         $SetItemsTable.$convertertype.toJson(type),
       ),
       'icon': serializer.toJson<String?>(icon),
+      'details': serializer.toJson<String?>(details),
       'played': serializer.toJson<PlayedValues?>(played),
       'extra': serializer.toJson<String?>(extra),
     };
@@ -6244,6 +6279,7 @@ class SetItemEntry extends DataClass implements Insertable<SetItemEntry> {
     Value<String?> note = const Value.absent(),
     SetItemType? type,
     Value<String?> icon = const Value.absent(),
+    Value<String?> details = const Value.absent(),
     Value<PlayedValues?> played = const Value.absent(),
     Value<String?> extra = const Value.absent(),
   }) => SetItemEntry(
@@ -6259,6 +6295,7 @@ class SetItemEntry extends DataClass implements Insertable<SetItemEntry> {
     note: note.present ? note.value : this.note,
     type: type ?? this.type,
     icon: icon.present ? icon.value : this.icon,
+    details: details.present ? details.value : this.details,
     played: played.present ? played.value : this.played,
     extra: extra.present ? extra.value : this.extra,
   );
@@ -6276,6 +6313,7 @@ class SetItemEntry extends DataClass implements Insertable<SetItemEntry> {
       note: data.note.present ? data.note.value : this.note,
       type: data.type.present ? data.type.value : this.type,
       icon: data.icon.present ? data.icon.value : this.icon,
+      details: data.details.present ? data.details.value : this.details,
       played: data.played.present ? data.played.value : this.played,
       extra: data.extra.present ? data.extra.value : this.extra,
     );
@@ -6294,6 +6332,7 @@ class SetItemEntry extends DataClass implements Insertable<SetItemEntry> {
           ..write('note: $note, ')
           ..write('type: $type, ')
           ..write('icon: $icon, ')
+          ..write('details: $details, ')
           ..write('played: $played, ')
           ..write('extra: $extra')
           ..write(')'))
@@ -6312,6 +6351,7 @@ class SetItemEntry extends DataClass implements Insertable<SetItemEntry> {
     note,
     type,
     icon,
+    details,
     played,
     extra,
   );
@@ -6329,6 +6369,7 @@ class SetItemEntry extends DataClass implements Insertable<SetItemEntry> {
           other.note == this.note &&
           other.type == this.type &&
           other.icon == this.icon &&
+          other.details == this.details &&
           other.played == this.played &&
           other.extra == this.extra);
 }
@@ -6344,6 +6385,7 @@ class SetItemsCompanion extends UpdateCompanion<SetItemEntry> {
   final Value<String?> note;
   final Value<SetItemType> type;
   final Value<String?> icon;
+  final Value<String?> details;
   final Value<PlayedValues?> played;
   final Value<String?> extra;
   final Value<int> rowid;
@@ -6358,6 +6400,7 @@ class SetItemsCompanion extends UpdateCompanion<SetItemEntry> {
     this.note = const Value.absent(),
     this.type = const Value.absent(),
     this.icon = const Value.absent(),
+    this.details = const Value.absent(),
     this.played = const Value.absent(),
     this.extra = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -6373,6 +6416,7 @@ class SetItemsCompanion extends UpdateCompanion<SetItemEntry> {
     this.note = const Value.absent(),
     required SetItemType type,
     this.icon = const Value.absent(),
+    this.details = const Value.absent(),
     this.played = const Value.absent(),
     this.extra = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -6391,6 +6435,7 @@ class SetItemsCompanion extends UpdateCompanion<SetItemEntry> {
     Expression<String>? note,
     Expression<String>? type,
     Expression<String>? icon,
+    Expression<String>? details,
     Expression<String>? played,
     Expression<String>? extra,
     Expression<int>? rowid,
@@ -6406,6 +6451,7 @@ class SetItemsCompanion extends UpdateCompanion<SetItemEntry> {
       if (note != null) 'note': note,
       if (type != null) 'type': type,
       if (icon != null) 'icon': icon,
+      if (details != null) 'details': details,
       if (played != null) 'played': played,
       if (extra != null) 'extra': extra,
       if (rowid != null) 'rowid': rowid,
@@ -6423,6 +6469,7 @@ class SetItemsCompanion extends UpdateCompanion<SetItemEntry> {
     Value<String?>? note,
     Value<SetItemType>? type,
     Value<String?>? icon,
+    Value<String?>? details,
     Value<PlayedValues?>? played,
     Value<String?>? extra,
     Value<int>? rowid,
@@ -6438,6 +6485,7 @@ class SetItemsCompanion extends UpdateCompanion<SetItemEntry> {
       note: note ?? this.note,
       type: type ?? this.type,
       icon: icon ?? this.icon,
+      details: details ?? this.details,
       played: played ?? this.played,
       extra: extra ?? this.extra,
       rowid: rowid ?? this.rowid,
@@ -6479,6 +6527,9 @@ class SetItemsCompanion extends UpdateCompanion<SetItemEntry> {
     if (icon.present) {
       map['icon'] = Variable<String>(icon.value);
     }
+    if (details.present) {
+      map['details'] = Variable<String>(details.value);
+    }
     if (played.present) {
       map['played'] = Variable<String>(
         $SetItemsTable.$converterplayed.toSql(played.value),
@@ -6506,6 +6557,7 @@ class SetItemsCompanion extends UpdateCompanion<SetItemEntry> {
           ..write('note: $note, ')
           ..write('type: $type, ')
           ..write('icon: $icon, ')
+          ..write('details: $details, ')
           ..write('played: $played, ')
           ..write('extra: $extra, ')
           ..write('rowid: $rowid')
@@ -17783,6 +17835,7 @@ typedef $$SetItemsTableCreateCompanionBuilder = SetItemsCompanion Function({
   Value<String?> note,
   required SetItemType type,
   Value<String?> icon,
+  Value<String?> details,
   Value<PlayedValues?> played,
   Value<String?> extra,
   Value<int> rowid,
@@ -17798,6 +17851,7 @@ typedef $$SetItemsTableUpdateCompanionBuilder = SetItemsCompanion Function({
   Value<String?> note,
   Value<SetItemType> type,
   Value<String?> icon,
+  Value<String?> details,
   Value<PlayedValues?> played,
   Value<String?> extra,
   Value<int> rowid,
@@ -17889,6 +17943,11 @@ class $$SetItemsTableFilterComposer
 
   ColumnFilters<String> get icon => $composableBuilder(
     column: $table.icon,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get details => $composableBuilder(
+    column: $table.details,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -17999,6 +18058,11 @@ class $$SetItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get details => $composableBuilder(
+    column: $table.details,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get played => $composableBuilder(
     column: $table.played,
     builder: (column) => ColumnOrderings(column),
@@ -18091,6 +18155,9 @@ class $$SetItemsTableAnnotationComposer
   GeneratedColumn<String> get icon =>
       $composableBuilder(column: $table.icon, builder: (column) => column);
 
+  GeneratedColumn<String> get details =>
+      $composableBuilder(column: $table.details, builder: (column) => column);
+
   GeneratedColumnWithTypeConverter<PlayedValues?, String> get played =>
       $composableBuilder(column: $table.played, builder: (column) => column);
 
@@ -18182,6 +18249,7 @@ class $$SetItemsTableTableManager
                 Value<String?> note = const Value.absent(),
                 Value<SetItemType> type = const Value.absent(),
                 Value<String?> icon = const Value.absent(),
+                Value<String?> details = const Value.absent(),
                 Value<PlayedValues?> played = const Value.absent(),
                 Value<String?> extra = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -18196,6 +18264,7 @@ class $$SetItemsTableTableManager
                 note: note,
                 type: type,
                 icon: icon,
+                details: details,
                 played: played,
                 extra: extra,
                 rowid: rowid,
@@ -18212,6 +18281,7 @@ class $$SetItemsTableTableManager
                 Value<String?> note = const Value.absent(),
                 required SetItemType type,
                 Value<String?> icon = const Value.absent(),
+                Value<String?> details = const Value.absent(),
                 Value<PlayedValues?> played = const Value.absent(),
                 Value<String?> extra = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -18226,6 +18296,7 @@ class $$SetItemsTableTableManager
                 note: note,
                 type: type,
                 icon: icon,
+                details: details,
                 played: played,
                 extra: extra,
                 rowid: rowid,

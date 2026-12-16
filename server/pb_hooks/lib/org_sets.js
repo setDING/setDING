@@ -23,7 +23,8 @@ function played(value) {
 
 /// An item of a set with the allowlisted fields of ADR-0081 §2: song items
 /// with song, transposition, sequence and `played`, without their note;
-/// markers (every other type, ADR-0047) with type, icon and text (`note`).
+/// markers (every other type, ADR-0047) with type, icon and text (`note`),
+/// without their notes (`details`, ADR-0087).
 function item(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const result = { id: typeof value.id === "string" ? value.id : "" };

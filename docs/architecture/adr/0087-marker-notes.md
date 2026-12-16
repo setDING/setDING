@@ -101,6 +101,8 @@ formatting, and files on a marker. Each can follow on its own if bands ask for i
   not on the song, and no import of files.
 - 2026-12-16: Accepted by the owner (#1813). Implementation: data #1815, dialog
   and set editor #1816, live mode #1817.
+- 2026-12-16: Data layer implemented (#1815): local schema 62, sync, backup, set
+  archive, the server's keep rule.
 
 ## Open points
 

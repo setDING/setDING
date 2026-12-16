@@ -64,19 +64,21 @@ void main() {
       (legacy.type, legacy.icon),
       (SetItemType.marker, MarkerIcons.breakIcon),
     );
-    // Sent back with the icon, so the server keeps it (ADR-0047).
+    // Sent back with the icon, so the server keeps it (ADR-0047), and with
+    // empty notes, as it has none (ADR-0087).
     expect(legacy.toJson(), {
       'id': 'i1',
       'type': 'pause',
       'note': 'Pause',
       'icon': 'break',
+      'details': '',
     });
 
     final json = {'id': 'i2', 'type': 'text', 'icon': 'from-a-newer-app'};
     final newer = RemoteSetItem.fromJson(json);
     expect(newer.icon, 'from-a-newer-app');
     expect(newer.extra, isEmpty);
-    expect(newer.toJson(), json);
+    expect(newer.toJson(), {...json, 'details': ''});
 
     final encore = RemoteSetItem.fromJson({
       'id': 'i3',

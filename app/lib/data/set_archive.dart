@@ -375,7 +375,10 @@ class SetArchiveService {
                   'played': played.toJson(),
               },
               'note': ?i.note,
-              if (i.type == SetItemType.marker) 'icon': ?i.icon,
+              if (i.type == SetItemType.marker) ...{
+                'icon': ?i.icon,
+                'details': ?i.details,
+              },
             },
         ],
       },
@@ -631,6 +634,10 @@ class SetArchiveService {
       ]) {
         var (:type, :icon) = readItemType(i['type'], i['icon']);
         var note = i['note'] as String?;
+        // The notes of a marker (ADR-0087); a missing song has none.
+        final markerDetails = type == SetItemType.marker
+            ? i['details'] as String?
+            : null;
         final songId = songs.songIds[i['songId']];
         if (type == SetItemType.song && songId == null) {
           // Not in the library and not created: a text item keeps its
@@ -662,6 +669,7 @@ class SetArchiveService {
                 note: Value(note),
                 type: type,
                 icon: Value(icon),
+                details: Value(markerDetails),
                 played: Value(switch (i['played']) {
                   final Map<String, dynamic> played
                       when song && chosen.setSettings =>

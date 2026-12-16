@@ -9,9 +9,11 @@
 //   known from 0.17.0 on.
 // - `icon` (ADR-0047): the icon of a set marker; apps from 0.17.0 keep it
 //   as an unknown field, older ones drop it.
+// - `details` (ADR-0087): the notes of a set marker, like `icon`. Newer
+//   apps send an empty string when a marker has none, which clears them.
 
 onRecordUpdateRequest((e) => {
-  const kept = ["played", "icon"];
+  const kept = ["played", "icon", "details"];
   const parse = (record) => {
     try {
       const value = JSON.parse(record.getString("items") || "[]");
