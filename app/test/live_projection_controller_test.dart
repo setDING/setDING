@@ -101,6 +101,21 @@ void main() {
     expect(host.tokens.last, 'renewed');
   });
 
+  test('never shows the notes of a marker (ADR-0087)', () async {
+    for (final asText in [false, true]) {
+      settings = AppSettings(projectionMarkersAsText: asText);
+      final projection = make([
+        LiveItem.song(song('a', verses)),
+        const LiveItem.marker(null, 'Reading', details: 'Only for the band'),
+      ]);
+      await projection.start(lang: 'en');
+      projection.show(0);
+      projection.show(1);
+      expect('${host.last}', asText ? contains('Reading') : isNotEmpty);
+      expect('${host.sent}', isNot(contains('Only for the band')));
+    }
+  });
+
   test('pairs the song with its version in the second language', () async {
     settings = const AppSettings(projectionSecondLanguage: 'de');
     versions = [

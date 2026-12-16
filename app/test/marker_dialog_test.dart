@@ -185,6 +185,9 @@ void main() {
     await tester.tap(find.text('Break'));
     await tester.pumpAndSettle();
     await tester.enterText(field, notes);
+    await tester.pumpAndSettle();
+    // In the field and in the preview.
+    expect(find.text(notes), findsNWidgets(2));
     await tester.tapAt(const Offset(4, 4));
     await tester.pumpAndSettle();
     expect(field, findsOneWidget);

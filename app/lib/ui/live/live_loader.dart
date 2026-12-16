@@ -25,7 +25,12 @@ Future<({List<LiveItem> items, int start})> loadLiveSet(
   final items = [
     for (final v in views)
       if (v.item.type != SetItemType.song)
-        LiveItem.marker(v.item.icon, v.item.note, markerItemId: v.item.id)
+        LiveItem.marker(
+          v.item.icon,
+          v.item.note,
+          details: v.item.details,
+          markerItemId: v.item.id,
+        )
       else if (v.song != null)
         LiveItem.song(
           v.song!,

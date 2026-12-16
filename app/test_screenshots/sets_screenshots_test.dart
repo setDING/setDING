@@ -17,6 +17,7 @@ import 'package:setding/data/marker_icons.dart';
 import 'package:setding/sync/sync_backend.dart';
 import 'package:setding/ui/home_tab.dart';
 import 'package:setding/ui/widgets/export_file.dart' show saveFileProvider;
+import 'package:setding/ui/live/live_screen.dart';
 import 'package:setding/ui/sets/repertoire_screen.dart';
 import 'package:setding/ui/sets/set_screen.dart';
 import 'package:setding/ui/sets/sets_screen.dart';
@@ -444,6 +445,26 @@ void main() {
       await tester.tap(find.text(title));
       await tester.pumpAndSettle();
       await shot(tester, '${lang}_2g_marker_notes');
+      // The notes on stage.
+      final live = (await tester.runAsync(
+        () async => [
+          for (final v in await app.sets.getItems(setId))
+            v.song == null
+                ? LiveItem.marker(
+                    v.item.icon,
+                    v.item.note,
+                    details: v.item.details,
+                  )
+                : LiveItem.song(v.song!),
+        ],
+      ))!;
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: LiveScreen(items: live, initialIndex: 1)),
+        ),
+      );
+      await shot(tester, '${lang}_4d_live_marker_notes');
       await app.dispose(tester);
     });
 

@@ -20,11 +20,13 @@ class LiveItem {
   }) : type = SetItemType.song,
        icon = null,
        label = null,
+       details = null,
        markerItemId = null;
 
   const LiveItem.marker(
     this.icon,
     this.label, {
+    this.details,
     this.markerItemId,
     this.setPosition,
   }) : type = SetItemType.marker,
@@ -108,6 +110,10 @@ class LiveItem {
   final String? attachmentId;
   final String? label;
 
+  /// Longer notes of a marker to read on stage (ADR-0087). Never part of
+  /// the projection, which shows [title] only.
+  final String? details;
+
   /// Key of a marker's icon (ADR-0047).
   final String? icon;
 
@@ -129,6 +135,7 @@ class LiveItem {
       ? LiveItem.marker(
           icon,
           label,
+          details: details,
           markerItemId: markerItemId,
           setPosition: position,
         )

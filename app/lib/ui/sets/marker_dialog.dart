@@ -231,10 +231,13 @@ class _MarkerDialogState extends State<MarkerDialog> {
               const SizedBox(height: 16),
               Text(l10n.markerPreview, style: theme.textTheme.labelMedium),
               const SizedBox(height: 4),
-              ValueListenableBuilder(
-                valueListenable: _controller,
-                builder: (context, value, _) =>
-                    MarkerPreview(icon: _icon, note: value.text),
+              ListenableBuilder(
+                listenable: Listenable.merge([_controller, _details]),
+                builder: (context, _) => MarkerPreview(
+                  icon: _icon,
+                  note: _controller.text,
+                  details: _details.text.trim(),
+                ),
               ),
             ],
           ),
@@ -251,16 +254,24 @@ class _MarkerDialogState extends State<MarkerDialog> {
   }
 }
 
-/// A small version of a marker's page in live mode: its icon and title.
+/// A small version of a marker's page in live mode: its icon and title, and
+/// the beginning of its notes (ADR-0087).
 class MarkerPreview extends StatelessWidget {
-  const MarkerPreview({super.key, required this.icon, required this.note});
+  const MarkerPreview({
+    super.key,
+    required this.icon,
+    required this.note,
+    this.details = '',
+  });
 
   final String icon;
   final String note;
+  final String details;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final title = markerTitle(AppLocalizations.of(context), icon, note);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
@@ -268,21 +279,52 @@ class MarkerPreview extends StatelessWidget {
         color: theme.colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Column(
-        children: [
-          Icon(
-            markerIconData(icon),
-            size: 36,
-            color: theme.colorScheme.secondary,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            markerTitle(AppLocalizations.of(context), icon, note),
-            textAlign: TextAlign.center,
-            style: theme.textTheme.titleLarge,
-          ),
-        ],
-      ),
+      child: details.isEmpty
+          ? Column(
+              children: [
+                Icon(
+                  markerIconData(icon),
+                  size: 36,
+                  color: theme.colorScheme.secondary,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleLarge,
+                ),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      markerIconData(icon),
+                      size: 16,
+                      color: theme.colorScheme.secondary,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: theme.colorScheme.secondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  details,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleMedium,
+                ),
+              ],
+            ),
     );
   }
 }
