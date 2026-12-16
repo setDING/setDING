@@ -420,7 +420,7 @@ See "Open points" in the individual ADRs. The most important:
 78. How does an interrupted upgrade of the local database not leave a device that cannot start? → ADR-0084 (accepted, #1735): the whole upgrade runs in one transaction with the new schema version, and every step is safe to run again, which also repairs databases left half upgraded by older builds
 79. Can a musician tune a guitar or bass with setDING alone? → ADR-0085 (accepted, #1804): a microphone tuner on the overview, chromatic plus the strings in standard tuning. Implemented (#1804). Open: the audio session on iOS
 80. Can a set become a playlist in ProPresenter? → ADR-0086 (proposed, #1806): through its network API, with the presentations already in its libraries. Open: what a real ProPresenter accepts, tested with the prototype
-81. Where does a text that is read between two songs go? → ADR-0087 (accepted, #1813): in a notes field of the set marker, separate from its short title and from the notes of songs, no file import. Open: the text size in live mode
+81. Where does a text that is read between two songs go? → ADR-0087 (accepted, #1813): in a notes field of the set marker, separate from its short title and from the notes of songs, no file import
 
 ## 10. ADR index
 
