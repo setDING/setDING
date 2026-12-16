@@ -1,6 +1,6 @@
 # ADR-0085: Tuner for guitar and bass with the microphone
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-16
 
 ## Context
@@ -93,6 +93,7 @@ weakly. The overtones carry most of the signal.
 
 - 2026-12-16: Proposed. Owner decisions on the scope (#1804): chromatic plus the
   strings of guitar and bass in standard tuning; opened from the overview only.
+- 2026-12-16: Accepted by the owner (#1804).
 
 ## Open points
 
