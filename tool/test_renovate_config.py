@@ -78,7 +78,8 @@ class RenovateConfigTest(unittest.TestCase):
         self.assertEqual(set(rule['matchPackageNames']), {'dart', 'flutter'})
 
     def test_custom_managers_match(self):
-        """The regex managers still find FLUTTER_VERSION and CADDY_VERSION."""
+        """The regex managers still find FLUTTER_VERSION, CADDY_VERSION and
+        the images of the release workflow (#1832)."""
         for manager in load_config()['customManagers']:
             path = manager['managerFilePatterns'][0].strip('/').strip('^$').replace('\\.', '.')
             with open(os.path.join(ROOT, path), encoding='utf-8') as f:
@@ -86,6 +87,12 @@ class RenovateConfigTest(unittest.TestCase):
             pattern = manager['matchStrings'][0].replace('(?<', '(?P<')
             m = re.search(pattern, text)
             self.assertIsNotNone(m, path)
+            if 'currentDigest' in m.groupdict():
+                self.assertEqual(
+                    {i.group('depName', 'currentValue') for i in re.finditer(pattern, text)},
+                    {('mirror.gcr.io/tonistiigi/binfmt', 'latest'),
+                     ('mirror.gcr.io/moby/buildkit', 'buildx-stable-1')})
+                continue
             self.assertRegex(m.group('currentValue'), r'^\d+\.\d+\.\d+$')
 
 

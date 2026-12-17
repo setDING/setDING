@@ -54,7 +54,8 @@ Forces:
   version as a comment) and the JDK of `setup-java`, the server image's
   `Dockerfile` (digest),
   Gradle (the SBOM's CycloneDX plugin), and through custom regex managers
-  `FLUTTER_VERSION` and the Caddy version of `tool/fetch-tool.sh`.
+  `FLUTTER_VERSION`, the Caddy version of `tool/fetch-tool.sh` and the digests
+  of the QEMU and BuildKit images in `release.yml`.
 - **Not covered, stay by hand:** the pinned packages (`pocketbase`;
   `ignoreDeps` in `renovate.json`), `PB_VERSION` (pinned with the
   `pocketbase` package, ADR-0004), ShellCheck and geckodriver (checksums),
@@ -142,6 +143,8 @@ Forces:
   1.2.1 reverted the `findClass` change of 1.2.0 that broke
   path_provider_android. Only `pocketbase` stays pinned; Renovate covers
   `jni` and `jni_flutter` again.
+- 2026-12-17: The images of the QEMU and Buildx steps of the release workflow
+  are pinned by digest (#1832, ADR-0019); a custom regex manager raises them.
 
 ## Open points
 

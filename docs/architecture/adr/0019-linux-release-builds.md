@@ -86,6 +86,11 @@ exist yet, and CI is manual-only during early development.
 - 2026-12-10: The base image of `tool/release/linux.Dockerfile` is pinned by
   digest (`buildpack-deps:bookworm@sha256:…`, #1761), like the server image's:
   a release is built from a known image. Renovate raises the digest (ADR-0071).
+- 2026-12-17: The base image comes from `public.ecr.aws/docker/library`, with
+  the same digest, instead of Docker Hub, which refused the GitHub runners
+  during the release of 0.30.0 (#1832). QEMU and BuildKit of the server jobs
+  come from `mirror.gcr.io`, pinned by digest. Owner decision; an own Docker
+  Hub login was rejected (one more secret, still dependent on Docker Hub).
 
 ## Open points
 

@@ -64,6 +64,7 @@ RULES = [
     ('tool/server-dist/test_previous_bundle.py', ['tools']),
     ('tool/server-dist/previous-bundle.sh', ['ops', 'server', 'tools']),
     ('tool/server-dist/doc-example.py', ['ops', 'server', 'tools']),
+    ('tool/server-dist/Dockerfile', ['ops', 'server', 'tools']),
     ('tool/server-dist/', ['ops', 'server']),
     # Website server (ADR-0030): Caddyfile check, site_server_test.
     ('tool/site/', ['ops', 'server']),
@@ -78,6 +79,9 @@ RULES = [
     # The keys go to the environment release (#1765).
     ('tool/release/android-keystore.sh', ['ops', 'tools']),
     ('tool/test_release_environment.py', ['tools']),
+    # The release build pulls no image from Docker Hub (#1832).
+    ('tool/release/linux.Dockerfile', ['changelog', 'tools']),
+    ('tool/test_release_images.py', ['tools']),
     ('tool/release/', ['changelog']),
     ('CHANGELOG.md', ['changelog']),
     # Coverage summary and ratchet (ratchet.json is read by test_ratchet, #1247).
