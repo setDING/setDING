@@ -86,6 +86,8 @@ job_tools() {
   python3 -m unittest -q test_fetch_pocketbase
   # The release secrets are read in the environment release only (#1765).
   python3 -m unittest -q test_release_environment
+  # The release build pulls no image from Docker Hub (#1832).
+  python3 -m unittest -q test_release_images
   # Store builds (AAB, IPA) are no assets of the GitHub Release (#1686).
   python3 -m unittest -q test_release_assets
   # Servers of the web and e2e tests start again on a taken port (#1321).

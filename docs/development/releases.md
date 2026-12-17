@@ -823,6 +823,13 @@ It needs Docker; another architecture needs QEMU (binfmt) and `docker buildx`.
 `make release-gate` runs it for this machine, the release workflow for amd64
 and arm64.
 
+**No image of the release build comes from Docker Hub** (#1832), which refused
+the GitHub runners during the release of 0.30.0: the base of the Linux release
+image comes from `public.ecr.aws/docker/library` (Amazon's copy of the Docker
+Official Images), QEMU and BuildKit from `mirror.gcr.io` (Google's mirror of
+Docker Hub; `BINFMT_IMAGE` and `BUILDKIT_IMAGE` in `release.yml`), all pinned
+by digest. `tool/test_release_images.py` refuses an image from Docker Hub.
+
 ## Linux (local)
 
 ```bash

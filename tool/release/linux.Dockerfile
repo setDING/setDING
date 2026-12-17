@@ -8,8 +8,9 @@
 # rebuilds it when this file or FLUTTER_VERSION changes.
 # The base image is pinned by digest (#1761): a release is built from a known
 # image, not from whatever the tag points to that day. Renovate raises the
-# digest (ADR-0071).
-FROM buildpack-deps:bookworm@sha256:a6dc188ea7bceef80df11e8a750580c5cc9f4a9a05fa343365b26d8b48109eb3
+# digest (ADR-0071). It comes from Amazon's copy of the Docker Official
+# Images: Docker Hub refused the GitHub runners during a release (#1832).
+FROM public.ecr.aws/docker/library/buildpack-deps:bookworm@sha256:a6dc188ea7bceef80df11e8a750580c5cc9f4a9a05fa343365b26d8b48109eb3
 
 ARG FLUTTER_VERSION
 

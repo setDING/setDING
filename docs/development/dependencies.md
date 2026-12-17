@@ -65,7 +65,8 @@ configuration is [`renovate.json`](../../renovate.json) in the repository root.
   (every action is pinned to a commit with the version as a comment,
   `@<sha> # v1.2.3`, #1623; Renovate raises both, `make check` refuses a tag) and the JDK of `setup-java` in `release.yml`, the server
   image's `Dockerfile` and the Linux release image's `linux.Dockerfile` (their
-  digests), the SBOM's Gradle plugin, `FLUTTER_VERSION` in the
+  digests), the images of the QEMU and Buildx steps in `release.yml`
+  (`BINFMT_IMAGE`, `BUILDKIT_IMAGE`: their digests), the SBOM's Gradle plugin, `FLUTTER_VERSION` in the
   `Makefile` and the Caddy version of `tool/fetch-tool.sh`.
 - **By hand:** the pinned packages (`ignoreDeps`), `PB_VERSION` (pinned with
   the `pocketbase` package, ADR-0004, and with the SHA-256 sums of its release
