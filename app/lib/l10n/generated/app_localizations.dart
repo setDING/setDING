@@ -4909,6 +4909,18 @@ abstract class AppLocalizations {
   /// **'Bitte melde dich an.'**
   String get accountErrorSignedOut;
 
+  /// No description provided for @setDuplicate.
+  ///
+  /// In de, this message translates to:
+  /// **'Duplizieren'**
+  String get setDuplicate;
+
+  /// No description provided for @setCopyName.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} (Kopie)'**
+  String setCopyName(String name);
+
   /// No description provided for @copyToBand.
   ///
   /// In de, this message translates to:

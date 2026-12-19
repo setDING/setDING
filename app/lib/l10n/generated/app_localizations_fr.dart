@@ -2877,6 +2877,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get accountErrorSignedOut => 'Connecte-toi.';
 
   @override
+  String get setDuplicate => 'Dupliquer';
+
+  @override
+  String setCopyName(String name) {
+    return '$name (copie)';
+  }
+
+  @override
   String get copyToBand => 'Copier dans un groupe';
 
   @override

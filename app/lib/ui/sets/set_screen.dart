@@ -46,6 +46,7 @@ import 'notify_lineup.dart';
 import 'set_item_label.dart';
 import 'set_list.dart';
 import 'sets_screen.dart';
+import 'sets_tab_providers.dart';
 import 'song_picker.dart';
 import '../widgets/menu_action.dart';
 import '../routes.dart';
@@ -188,6 +189,23 @@ class _SetScreenState extends ConsumerState<SetScreen> {
     );
   }
 
+  /// Copies [set] as a new set of the band (#1839), lets the admin change
+  /// its name, date and venue, and opens it in place of this one.
+  Future<void> _duplicate(SetlistEntry set) async {
+    final l10n = AppLocalizations.of(context);
+    final repo = _repo;
+    final id = await repo.duplicateSet(
+      set.id,
+      name: l10n.setCopyName(set.name),
+    );
+    final copy = await repo.getSet(id);
+    if (copy == null || !mounted) return;
+    await showSetDialog(context, ref, existing: copy);
+    if (!mounted) return;
+    ref.read(selectedSetProvider.notifier).select(id);
+    if (!widget.embedded) context.pushReplacement(AppPaths.set(id));
+  }
+
   Future<void> _delete(SetlistEntry set) async {
     final l10n = AppLocalizations.of(context);
     final ok = await confirm(
@@ -308,6 +326,7 @@ class _SetScreenState extends ConsumerState<SetScreen> {
                       (date) => formatGigDate(context, date),
                     ),
                     'export' => _export(set),
+                    'duplicate' => _duplicate(set),
                     'copyToBand' => copySetToBand(context, ref, set.id),
                     'shareLink' => shareRecordLink(
                       context,
@@ -342,6 +361,13 @@ class _SetScreenState extends ConsumerState<SetScreen> {
                       icon: Icons.file_download_outlined,
                       label: l10n.exportMenu,
                     ),
+                    if (canEdit)
+                      MenuAction(
+                        key: const Key('set-duplicate-menu'),
+                        value: 'duplicate',
+                        icon: Icons.control_point_duplicate_outlined,
+                        label: l10n.setDuplicate,
+                      ),
                     MenuAction(
                       value: 'copyToBand',
                       icon: Icons.copy_all_outlined,

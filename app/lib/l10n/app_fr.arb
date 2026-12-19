@@ -836,6 +836,8 @@
   "bandErrorLastAdmin": "Un groupe a besoin d'au moins un admin.",
   "bandErrorNotAllowed": "Non autorisé, ou le groupe n'existe plus.",
   "accountErrorSignedOut": "Connecte-toi.",
+  "setDuplicate": "Dupliquer",
+  "setCopyName": "{name} (copie)",
   "copyToBand": "Copier dans un groupe",
   "copyToBandTitle": "Copier dans quel groupe ?",
   "copyToBandNoTarget": "Il n'y a aucun autre groupe dans lequel tu peux copier.",
