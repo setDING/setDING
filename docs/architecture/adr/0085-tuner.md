@@ -1,4 +1,4 @@
-# ADR-0085: Tuner for guitar and bass with the microphone
+# ADR-0085: Tuner with the microphone
 
 - **Status:** Accepted
 - **Date:** 2026-12-16
@@ -18,6 +18,9 @@ What exists today:
   permission (ADR-0067).
 - The settings know the instrument and whether the bass has 4 or 5 strings (#940).
 
+After the first version the owner asked for ukulele and violin, common alternative
+tunings and tunings of one's own, stored under a name and picked from a menu (#1835).
+
 Low notes are the hard part. The low B of a 5-string bass is 30.87 Hz: one period
 lasts 32 ms, and the small microphone of a phone picks up the fundamental only
 weakly. The overtones carry most of the signal.
@@ -27,14 +30,42 @@ weakly. The overtones carry most of the signal.
 ### Scope
 
 - A **chromatic** tuner: note name and deviation in cents for any note, **plus the
-  strings** of guitar (E A D G B E) and bass (E A D G, or B E A D G with 5 strings)
-  in standard tuning. The nearest string is found automatically.
-- The instrument setting preselects guitar or bass. Other instruments start
-  chromatic.
+  strings of a tuning**. The nearest string is found automatically.
 - The **reference pitch** A4 is adjustable, 440 Hz by default.
 - Note names follow the B/H notation setting.
 - The tuner opens **from the overview only** (ADR-0045). Live mode is unchanged.
-- Not included: other tunings, a tuning stored per song, reference tones.
+- Not included: a tuning stored per song (such as an `x_tuning` directive),
+  reference tones.
+
+### Tunings
+
+A tuning is a name and a list of notes, one per string, the lowest first. The
+detection does not care where a tuning comes from.
+
+- **Built-in tunings:**
+
+  | Instrument | Tunings |
+  |---|---|
+  | Guitar | standard (E A D G B E), Drop D (D A D G B E), half a step down (Eb Ab Db Gb Bb Eb), DADGAD (D A D G A D), Open G (D G D G B D) |
+  | Bass, 4 strings | standard (E A D G), half a step down (Eb Ab Db Gb) |
+  | Bass, 5 strings | standard (B E A D G), half a step down (Bb Eb Ab Db Gb) |
+  | Ukulele | G C E A with a high G (re-entrant) |
+  | Violin | G D A E |
+
+  Other variants, such as a ukulele with a low G or a baritone ukulele, are custom
+  tunings.
+- **Custom tunings:** a name and **1 to 12 strings**, each a note with its octave.
+  A custom tuning starts empty or as a copy of a built-in one, and can be renamed,
+  changed and deleted. Custom tunings are a **personal setting** (ADR-0027): synced
+  across the user's devices, never seen by other band members. They need no new
+  server collection or permission. An invalid stored entry is dropped, not the
+  whole settings.
+- **Selection:** a dropdown menu in the tuner lists chromatic, the built-in tunings,
+  the custom tunings and an entry to edit them.
+- **Preselection:** the tuner remembers the **last tuning chosen** (a personal
+  setting). Without one, or when it was deleted, it takes the standard tuning of
+  the instrument setting (guitar, bass with 4 or 5 strings, ukulele, violin); other
+  instruments start chromatic.
 
 ### Audio input
 
@@ -76,6 +107,9 @@ weakly. The overtones carry most of the signal.
 | `mic_stream` | Simple stream | GPL, not allowed with our licence; no Windows, Linux or web |
 | `flutter_audio_capture` | MIT licence | No Windows, macOS or web |
 | `pitch_detector_dart` for the detection | Less own code | No release since April 2024; behaviour for the low B not under our control |
+| Strings of guitar and bass in standard tuning only (the first version) | Smallest scope | Ukulele, violin and alternative tunings need a second app again (#1835) |
+| Custom tunings on the device only | No sync | Has to be entered again on every device |
+| Custom tunings shared per band | One definition for the whole band | Needs a new collection, server rules and permissions; tunings are personal |
 | Reference tones only, tuning by ear | No microphone, no permission | Does not replace a tuner app |
 | No tuner | No work, narrower app | A second app stays necessary |
 
@@ -87,7 +121,9 @@ weakly. The overtones carry most of the signal.
   the better choice there; the website says so.
 - Synthetic signals do not replace real instruments: each release that changes the
   detection is checked by hand with a guitar and a bass.
-- Other tunings or a tuning per song can build on this later.
+- The violin's E string (E5) is at the upper end of the 1-cent target; it has a
+  test of its own.
+- A tuning per song can build on the tunings later.
 
 ## Decision log
 
@@ -102,6 +138,13 @@ weakly. The overtones carry most of the signal.
 - 2026-12-16: On iOS the tuner gives the audio session back when it stops (#1828):
   `record` leaves the whole app in *play and record*, where the click (ADR-0026)
   probably no longer reaches Bluetooth in-ears.
+
+- 2026-12-19: Scope extended (#1835), owner decisions: ukulele (high G only) and
+  violin; built-in alternative tunings Drop D, half a step down (guitar and bass),
+  DADGAD and Open G; custom tunings with a name and 1 to 12 strings as a synced
+  personal setting; a dropdown menu instead of the chips; the tuner remembers the
+  last tuning chosen.
+- 2026-12-19: Extension accepted by the owner (#1835).
 
 ## Open points
 
