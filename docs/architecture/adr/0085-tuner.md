@@ -143,7 +143,8 @@ detection does not care where a tuning comes from.
   violin; built-in alternative tunings Drop D, half a step down (guitar and bass),
   DADGAD and Open G; custom tunings with a name and 1 to 12 strings as a synced
   personal setting; a dropdown menu instead of the chips; the tuner remembers the
-  last tuning chosen. Proposed, awaiting the owner's acceptance.
+  last tuning chosen.
+- 2026-12-19: Extension accepted by the owner (#1835).
 
 ## Open points
 
