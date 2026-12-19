@@ -8172,6 +8172,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tunerReferenceHigher => 'Subir o tom de referência';
 
   @override
+  String tunerReferenceRange(int min, int max) {
+    return 'Introduz um número inteiro de $min a $max Hz.';
+  }
+
+  @override
   String get tunerMicrophoneDenied =>
       'O setDING não pode usar o microfone. Permite-o nas definições do dispositivo para que o afinador ouça a corda.';
 

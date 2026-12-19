@@ -2112,6 +2112,7 @@
   "tunerReferencePitch": "Tom de referência (lá)",
   "tunerReferenceLower": "Baixar o tom de referência",
   "tunerReferenceHigher": "Subir o tom de referência",
+  "tunerReferenceRange": "Introduz um número inteiro de {min} a {max} Hz.",
   "tunerMicrophoneDenied": "O setDING não pode usar o microfone. Permite-o nas definições do dispositivo para que o afinador ouça a corda.",
   "tunerMicrophoneUnavailable": "O microfone não está disponível.",
   "tunerRetry": "Tentar novamente"

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -49,6 +50,9 @@ Future<bool> confirm(
 
 /// Asks for a single line or multi-line text. [maxLength] limits it with a
 /// counter; [suggestions] are chips below the field that fill it in.
+/// [digitsOnly] asks for a whole number with the number keyboard, [suffix]
+/// follows it (a unit such as "Hz"), and [validate] returns the error shown
+/// under the field instead of closing the dialog.
 Future<String?> askText(
   BuildContext context, {
   required String title,
@@ -59,6 +63,9 @@ Future<String?> askText(
   bool allowEmpty = false,
   int? maxLength,
   List<String> suggestions = const [],
+  bool digitsOnly = false,
+  String? suffix,
+  String? Function(String text)? validate,
 }) {
   return showDialog<String>(
     context: context,
@@ -71,6 +78,9 @@ Future<String?> askText(
       allowEmpty: allowEmpty,
       maxLength: maxLength,
       suggestions: suggestions,
+      digitsOnly: digitsOnly,
+      suffix: suffix,
+      validate: validate,
     ),
   );
 }
@@ -85,6 +95,9 @@ class _TextDialog extends StatefulWidget {
     required this.allowEmpty,
     this.maxLength,
     this.suggestions = const [],
+    this.digitsOnly = false,
+    this.suffix,
+    this.validate,
   });
 
   final String title;
@@ -95,13 +108,22 @@ class _TextDialog extends StatefulWidget {
   final bool allowEmpty;
   final int? maxLength;
   final List<String> suggestions;
+  final bool digitsOnly;
+  final String? suffix;
+  final String? Function(String text)? validate;
 
   @override
   State<_TextDialog> createState() => _TextDialogState();
 }
 
 class _TextDialogState extends State<_TextDialog> {
-  late final _controller = TextEditingController(text: widget.initial);
+  late final _controller = TextEditingController(text: widget.initial)
+    // A number is usually replaced as a whole.
+    ..selection = TextSelection(
+      baseOffset: widget.digitsOnly ? 0 : widget.initial.length,
+      extentOffset: widget.initial.length,
+    );
+  String? _error;
 
   @override
   void dispose() {
@@ -112,6 +134,11 @@ class _TextDialogState extends State<_TextDialog> {
   void _submit() {
     final text = _controller.text.trim();
     if (text.isEmpty && !widget.allowEmpty) return;
+    final error = widget.validate?.call(text);
+    if (error != null) {
+      setState(() => _error = error);
+      return;
+    }
     Navigator.pop(context, text);
   }
 
@@ -136,9 +163,18 @@ class _TextDialogState extends State<_TextDialog> {
                   ? TextInputAction.newline
                   : TextInputAction.done,
               onSubmitted: widget.multiline ? null : (_) => _submit(),
+              onChanged: _error == null
+                  ? null
+                  : (_) => setState(() => _error = null),
+              keyboardType: widget.digitsOnly ? TextInputType.number : null,
+              inputFormatters: widget.digitsOnly
+                  ? [FilteringTextInputFormatter.digitsOnly]
+                  : null,
               decoration: InputDecoration(
                 labelText: widget.label,
                 hintText: widget.hint,
+                suffixText: widget.suffix,
+                errorText: _error,
               ),
             ),
             if (widget.suggestions.isNotEmpty) ...[

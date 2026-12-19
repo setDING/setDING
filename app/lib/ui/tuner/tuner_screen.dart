@@ -12,7 +12,7 @@ import '../../platform/stage_wake_lock.dart';
 import '../../settings/settings.dart';
 import '../../util/log.dart';
 import '../theme.dart' show StatusColors;
-import '../widgets/dialogs.dart' show EmptyState;
+import '../widgets/dialogs.dart' show EmptyState, askText;
 import '../widgets/page_width.dart';
 
 /// The name of a MIDI [note] without its octave, in the notation of the
@@ -403,6 +403,28 @@ class _ReferencePitch extends StatelessWidget {
   final int value;
   final ValueChanged<int> onChanged;
 
+  /// Asks for the reference pitch with the keyboard.
+  Future<void> _type(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    const min = AppSettings.minTunerReferencePitch;
+    const max = AppSettings.maxTunerReferencePitch;
+    final text = await askText(
+      context,
+      title: l10n.tunerReferencePitch,
+      initial: '$value',
+      suffix: 'Hz',
+      digitsOnly: true,
+      validate: (text) {
+        final hz = int.tryParse(text);
+        return hz == null || hz < min || hz > max
+            ? l10n.tunerReferenceRange(min, max)
+            : null;
+      },
+    );
+    final hz = text == null ? null : int.tryParse(text);
+    if (hz != null && hz != value) onChanged(hz);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -417,7 +439,11 @@ class _ReferencePitch extends StatelessWidget {
               ? null
               : () => onChanged(value - 1),
         ),
-        Text('$value Hz', key: const Key('tuner-reference')),
+        TextButton(
+          key: const Key('tuner-reference'),
+          onPressed: () => _type(context),
+          child: Text('$value Hz'),
+        ),
         IconButton(
           key: const Key('tuner-reference-up'),
           icon: const Icon(Icons.add),

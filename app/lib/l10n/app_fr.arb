@@ -2112,6 +2112,7 @@
   "tunerReferencePitch": "Diapason (la)",
   "tunerReferenceLower": "Baisser le diapason",
   "tunerReferenceHigher": "Monter le diapason",
+  "tunerReferenceRange": "Saisis un nombre entier de {min} à {max} Hz.",
   "tunerMicrophoneDenied": "setDING n'a pas accès au microphone. Autorise-le dans les réglages de l'appareil pour que l'accordeur entende la corde.",
   "tunerMicrophoneUnavailable": "Le microphone n'est pas disponible.",
   "tunerRetry": "Réessayer"

@@ -8199,6 +8199,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tunerReferenceHigher => 'Kammerton höher';
 
   @override
+  String tunerReferenceRange(int min, int max) {
+    return 'Gib eine ganze Zahl von $min bis $max Hz ein.';
+  }
+
+  @override
   String get tunerMicrophoneDenied =>
       'setDING darf das Mikrofon nicht verwenden. Erlaube es in den Einstellungen des Geräts, damit das Stimmgerät die Saite hört.';
 

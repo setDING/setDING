@@ -1,7 +1,8 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:setding/audio/microphone.dart';
+import 'package:setding/settings/settings.dart';
 import 'package:setding/ui/overview/overview_screen.dart';
 import 'package:setding/ui/tuner/tuner_screen.dart';
 
@@ -100,6 +101,58 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('441 Hz'), findsOneWidget);
     expect(hint(tester), '4 cents too low');
+    await app.dispose(tester);
+  });
+
+  testWidgets('the reference pitch can be typed, within 415 to 466 Hz', (
+    tester,
+  ) async {
+    final app = await open(tester, prefs: {'instrument': 'guitar'});
+    await tester.tap(find.byKey(const ValueKey('tuner-mode-chromatic')));
+    await tester.pumpAndSettle();
+    await play(tester, app, 432);
+    await tester.tap(find.byKey(const Key('tuner-reference')));
+    await tester.pumpAndSettle();
+    final field = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextField),
+    );
+    expect(tester.widget<TextField>(field).controller!.text, '440');
+    await tester.enterText(field, '467');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Enter a whole number from 415 to 466 Hz.'),
+      findsOneWidget,
+    );
+    await tester.enterText(field, '4x3');
+    expect(tester.widget<TextField>(field).controller!.text, '43');
+    await tester.enterText(field, '432');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('432 Hz'), findsOneWidget);
+    expect(note(tester), 'A4');
+    expect(hint(tester), 'In tune');
+    expect(
+      ProviderScope.containerOf(tester.element(find.byType(TunerScreen)))
+          .read(settingsProvider)
+          .tunerReferencePitch,
+      432,
+    );
+
+    await tester.tap(find.byKey(const Key('tuner-reference')));
+    await tester.pumpAndSettle();
+    await tester.enterText(field, '415');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('415 Hz'), findsOneWidget);
+    expect(
+      tester
+          .widget<IconButton>(find.byKey(const Key('tuner-reference-down')))
+          .onPressed,
+      isNull,
+    );
     await app.dispose(tester);
   });
 

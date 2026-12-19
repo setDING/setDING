@@ -4530,6 +4530,7 @@
   "tunerReferencePitch": "Reference pitch A",
   "tunerReferenceLower": "Lower reference pitch",
   "tunerReferenceHigher": "Higher reference pitch",
+  "tunerReferenceRange": "Enter a whole number from {min} to {max} Hz.",
   "tunerMicrophoneDenied": "setDING may not use the microphone. Allow it in the settings of your device so the tuner can hear the string.",
   "tunerMicrophoneUnavailable": "The microphone is not available.",
   "tunerRetry": "Try again"

@@ -118,6 +118,18 @@ void main() {
       expect(odd.fontSize, AppSettings.maxFontSize);
       expect(odd.bassStrings, 4);
       expect(odd.tunerReferencePitch, 440);
+      // The range of the reference pitch (ADR-0085, #1834).
+      for (final (hz, read) in [
+        (414, 440),
+        (415, 415),
+        (466, 466),
+        (467, 440),
+      ]) {
+        expect(
+          AppSettings.fromJson({'tunerReferencePitch': hz}).tunerReferencePitch,
+          read,
+        );
+      }
     });
 
     test('the chord view keeps the Nashville flag of older versions in step '

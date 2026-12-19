@@ -5436,6 +5436,18 @@
   "tunerReferencePitch": "Kammerton A",
   "tunerReferenceLower": "Kammerton tiefer",
   "tunerReferenceHigher": "Kammerton höher",
+  "tunerReferenceRange": "Gib eine ganze Zahl von {min} bis {max} Hz ein.",
+  "@tunerReferenceRange": {
+    "description": "Tuner (ADR-0085): error when the typed reference pitch is outside the range.",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "tunerMicrophoneDenied": "setDING darf das Mikrofon nicht verwenden. Erlaube es in den Einstellungen des Geräts, damit das Stimmgerät die Saite hört.",
   "tunerMicrophoneUnavailable": "Das Mikrofon ist nicht verfügbar.",
   "tunerRetry": "Erneut versuchen"
