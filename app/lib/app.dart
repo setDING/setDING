@@ -15,6 +15,7 @@ import 'sync/auth_providers.dart';
 import 'sync/sync_controller.dart';
 import 'ui/account/person_name_form.dart';
 import 'ui/deep_links.dart';
+import 'ui/first_day_of_week.dart';
 import 'ui/routes.dart';
 import 'ui/start_screen.dart';
 import 'ui/theme.dart';
@@ -108,6 +109,9 @@ class _SetdingAppState extends ConsumerState<SetdingApp> {
     final themeMode = ref.watch(settingsProvider.select((s) => s.themeMode));
     final accent = ref.watch(settingsProvider.select((s) => s.accent));
     final locale = ref.watch(settingsProvider.select((s) => s.locale));
+    final firstDay = ref.watch(
+      settingsProvider.select((s) => s.firstDayOfWeek),
+    );
     // Keeps the sync running while the app is open (ADR-0004).
     ref.watch(syncControllerProvider);
     // Keeps the keyboard connected from app start (ADR-0039), without
@@ -133,8 +137,10 @@ class _SetdingAppState extends ConsumerState<SetdingApp> {
           themeMode: themeMode,
           locale: locale,
           supportedLocales: supportedUiLocales,
-          localizationsDelegates: const [
+          localizationsDelegates: [
             AppLocalizations.delegate,
+            // Before the global one, which it changes (#1837).
+            FirstDayOfWeekLocalizationsDelegate(firstDay),
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,

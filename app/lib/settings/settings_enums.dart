@@ -6,6 +6,16 @@ import 'package:chordpro/chordpro.dart' show Subdivision;
 /// UI language setting (ADR-0008).
 enum LanguageMode { system, de, en, it, fr, es, pt }
 
+/// First day of the week in the calendars of the app (#1837).
+enum FirstDayOfWeek {
+  /// As the language of the app has it.
+  auto,
+
+  monday,
+
+  sunday,
+}
+
 /// What is shown of a song.
 enum DisplayMode { lyricsAndChords, lyricsOnly }
 

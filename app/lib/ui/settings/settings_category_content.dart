@@ -139,6 +139,19 @@ class SettingsCategoryContent extends ConsumerWidget {
                 onChanged: (v) =>
                     notifier.update((s) => s.copyWith(themeMode: v)),
               ),
+              SettingsChoice(
+                tileKey: const Key('settings-first-day-of-week'),
+                icon: Icons.calendar_view_week_outlined,
+                title: l10n.settingsFirstDayOfWeek,
+                value: s.firstDayOfWeek,
+                options: {
+                  FirstDayOfWeek.auto: l10n.firstDayOfWeekAuto,
+                  FirstDayOfWeek.monday: l10n.firstDayOfWeekMonday,
+                  FirstDayOfWeek.sunday: l10n.firstDayOfWeekSunday,
+                },
+                onChanged: (v) =>
+                    notifier.update((s) => s.copyWith(firstDayOfWeek: v)),
+              ),
               AccentTile(
                 value: s.accent,
                 onChanged: (v) => notifier.update((s) => s.copyWith(accent: v)),

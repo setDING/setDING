@@ -21,6 +21,8 @@ const settingSyncScopes = <String, SettingSyncScope>{
   'displayMode': SettingSyncScope.personal,
   'themeMode': SettingSyncScope.personal,
   'accent': SettingSyncScope.personal,
+  // How the person reads a calendar (#1837).
+  'firstDayOfWeek': SettingSyncScope.personal,
   'setProgress': SettingSyncScope.personal,
   'chorusRepeat': SettingSyncScope.personal,
   'instrument': SettingSyncScope.personal,
@@ -130,6 +132,7 @@ extension on AppSettings {
     'displayMode': displayMode.name,
     'themeMode': themeMode.name,
     'accent': accent.name,
+    'firstDayOfWeek': firstDayOfWeek.name,
     'columns': columns.name,
     'pageTurn': pageTurn.name,
     'liveAppearance': liveAppearance.name,
@@ -251,6 +254,11 @@ AppSettings decodeSettings(Map<String, Object?> json) {
     displayMode: pick(DisplayMode.values, 'displayMode', d.displayMode),
     themeMode: pick(ThemeMode.values, 'themeMode', d.themeMode),
     accent: pick(AccentColor.values, 'accent', d.accent),
+    firstDayOfWeek: pick(
+      FirstDayOfWeek.values,
+      'firstDayOfWeek',
+      d.firstDayOfWeek,
+    ),
     columns: pick(ColumnMode.values, 'columns', d.columns),
     pageTurn: pick(PageTurnMode.values, 'pageTurn', d.pageTurn),
     liveAppearance: pick(
