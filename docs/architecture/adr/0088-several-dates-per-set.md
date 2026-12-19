@@ -1,6 +1,6 @@
 # ADR-0088: Several dates for one set
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-19
 
 ## Context
@@ -90,6 +90,7 @@ Decisions taken with the owner (#1840):
 - 2026-12-19: Proposed (#1840), with the owner's choices: several dates with
   an optional time each, every date counts as a play, one card per set in the
   sets list.
+- 2026-12-19: Accepted by the owner (#1840).
 
 ## Open points
 
