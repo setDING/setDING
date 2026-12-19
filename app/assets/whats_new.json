@@ -1,4 +1,20 @@
 {
+  "0.31.0-beta.1": {
+    "de": [
+      "Vorabversion von 0.31.0 zum Testen.",
+      "Ein Set kann mehrere Termine haben, zum Beispiel den Gottesdienst um 9:30 und um 11:00: «Termin hinzufügen» im Set-Dialog. Jeder Termin kann eine Uhrzeit haben.",
+      "Im ⋮-Menü eines Sets lässt es sich duplizieren.",
+      "Das Stimmgerät kennt Ukulele, Geige, weitere Stimmungen und eigene Stimmungen; den Kammerton tippst du direkt ein.",
+      "Unter Einstellungen → Allgemein wählst du, ob die Woche im Kalender am Montag oder Sonntag beginnt. Notizen zeichnest du neu standardmässig mit dem Finger."
+    ],
+    "en": [
+      "Pre-release of 0.31.0 for testing.",
+      "A set can have several dates, for example the 9:30 and the 11:00 service: “Add date” in the set dialog. Each date can have a time of day.",
+      "The ⋮ menu of a set duplicates it.",
+      "The tuner knows ukulele, violin, more tunings and your own tunings; you type the reference pitch directly.",
+      "Under Settings → General you choose whether the calendar week starts on Monday or Sunday. Notes are now drawn with a finger by default."
+    ]
+  },
   "0.30.0": {
     "de": [
       "Stimmgerät: Auf der Übersicht stimmst du Gitarre und Bass über das Mikrofon. «Chromatisch» zeigt jeden Ton und passt für alle anderen Instrumente.",
