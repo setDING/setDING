@@ -33,15 +33,15 @@ dependencies:
   http: ^1.7.0
   http_parser: ^4.1.3
   intl: ^0.20.3
-  jni: ^1.2.1
-  jni_flutter: ^1.1.0
+  jni: ^1.3.0
+  jni_flutter: ^1.1.1
   material_ui: ^1.14.0
   open_filex: ^5.0.0
   package_info_plus: ^10.2.2
   path: ^1.9.1
-  path_provider: ^2.1.6
-  pdf: ^3.13.1
-  pdfrx: ^3.7.0
+  path_provider: ^2.1.7
+  pdf: ^3.14.0
+  pdfrx: ^3.7.1
   # Pinned like the server (PB_VERSION, ADR-0004); update deliberately.
   pocketbase: 0.26.0
   qr_flutter: ^4.1.0
