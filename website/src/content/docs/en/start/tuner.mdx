@@ -1,6 +1,6 @@
 ---
 title: Tuner
-description: Tune your guitar or bass with setDING and the microphone of your device.
+description: Tune your guitar, bass, ukulele or violin with setDING and the microphone of your device, also in tunings of your own.
 sidebar:
   order: 4
 ---
@@ -8,22 +8,55 @@ sidebar:
 import { Image } from 'astro:assets';
 import tuner from '../../../../../../docs/screenshots/tuner.png';
 import tunerReference from '../../../../../../docs/screenshots/tuner_reference.png';
+import tunings from '../../../../../../docs/screenshots/tuner_tunings.png';
+import editor from '../../../../../../docs/screenshots/tuner_tuning_editor.png';
 
-The **Tuner** tunes your guitar or bass with the microphone of your device. You open
-it on the **Overview**. The first time, your device asks whether setDING may use the
+The **Tuner** tunes your guitar, bass, ukulele or violin with the microphone of your
+device. You open it on the **Overview**. The first time, your device asks whether setDING may use the
 microphone.
 
 <Image src={tuner} alt="The tuner: the A string of a 5-string bass is in tune, the needle stands in the green middle" />
 
-1. Choose **Guitar** or **Bass** with 4 or 5 strings. Your instrument from the
-   settings is already selected. **Chromatic** shows any note and suits all other
-   instruments.
+1. Choose how your instrument is tuned under **Tuning**. The first time, the standard
+   tuning of your instrument from the settings is selected, after that the tuning you
+   used last. **Chromatic** shows any note and suits all other instruments.
 2. Play a single string and let it ring. setDING finds out by itself which one it is.
 3. Turn the peg until the needle stands in the green middle and **In tune** appears.
    Left of the middle the string is too low, right of it too high.
 
-The strings are in standard tuning: E A D G B E for the guitar, E A D G for the bass,
-plus the low B with 5 strings. For another tuning such as drop D, use **Chromatic**.
+## Tunings
+
+<Image src={tunings} alt="The menu of tunings: guitar, bass, ukulele, violin, an own tuning and at the end Edit own tunings" />
+
+These tunings are built in:
+
+| Instrument | Tunings |
+|---|---|
+| Guitar | Standard (E A D G B E), Drop D (D A D G B E), Half step down (every string a half step lower), DADGAD, Open G (D G D G B D) |
+| Bass, 4 strings | Standard (E A D G), Half step down |
+| Bass, 5 strings | Standard (B E A D G), Half step down |
+| Ukulele | G C E A with a high G |
+| Violin | G D A E |
+
+## Own tunings
+
+If your tuning is missing, say a ukulele with a low G, a 12-string guitar or a
+mandolin, create it yourself:
+
+1. Under **Tuning**, choose **Edit own tunings …** at the very end.
+2. Tap **New tuning** and give it a **Name**.
+3. Under **Start from**, pick a tuning that already fits, or start **Empty**.
+4. Set the note and the octave of each string. **Add string** adds up to 12 strings,
+   the minus removes one.
+5. Tap **Save**. The tuning can now be chosen under **Tuning**.
+
+<Image src={editor} alt="Editing an own tuning: a ukulele with a low G, the first string is G in octave 3" />
+
+Tap a tuning to change it. Its ⋮ menu deletes it; right after, you can still **Undo**
+that.
+
+Only you see your own tunings. They apply on all your devices where you are signed in
+with your account.
 
 If you do not play at 440 Hz, set the **Reference pitch A** between 415 and 466 Hz:
 with − and + by 1 Hz at a time, or tap the value and type it, for example 432 or 443.

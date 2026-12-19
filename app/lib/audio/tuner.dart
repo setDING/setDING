@@ -1,35 +1,154 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show immutable, listEquals;
+
 import 'pitch_detector.dart';
 
-/// What the tuner listens for (ADR-0085).
-enum TunerMode {
-  /// Any note.
-  chromatic([]),
+/// What the tuner listens for (ADR-0085): any note ([chromatic]), or the
+/// strings of a tuning.
+@immutable
+class Tuning {
+  const Tuning({required this.id, required this.strings, this.name = ''});
 
-  /// E A D G B E.
-  guitar([40, 45, 50, 55, 59, 64]),
+  /// Stable key, stored as the last tuning chosen: the name of a built-in
+  /// tuning, or `custom-` and a random id.
+  final String id;
 
-  /// E A D G.
-  bass([28, 33, 38, 43]),
-
-  /// B E A D G.
-  bass5([23, 28, 33, 38, 43]);
-
-  const TunerMode(this.strings);
-
-  /// The strings in standard tuning as MIDI notes (69 = A4), the lowest
-  /// first; empty for [chromatic].
+  /// The strings as MIDI notes (69 = A4), in the order of the instrument,
+  /// the thickest first; empty for [chromatic].
   final List<int> strings;
 
-  /// The mode for the instrument of the settings.
-  static TunerMode of(String instrument, {required int bassStrings}) =>
+  /// The name the user gave a custom tuning; empty for a built-in one,
+  /// whose name is translated.
+  final String name;
+
+  bool get isCustom => id.startsWith(customPrefix);
+
+  static const customPrefix = 'custom-';
+
+  /// Strings a custom tuning can have.
+  static const maxStrings = 12;
+
+  /// Notes a string can have: C0 to B8.
+  static const lowestNote = 12;
+  static const highestNote = 119;
+
+  /// Characters of the name of a custom tuning.
+  static const maxNameLength = 40;
+
+  static const chromatic = Tuning(id: 'chromatic', strings: []);
+  static const guitar = Tuning(id: 'guitar', strings: [40, 45, 50, 55, 59, 64]);
+  static const guitarDropD = Tuning(
+    id: 'guitarDropD',
+    strings: [38, 45, 50, 55, 59, 64],
+  );
+  static const guitarHalfStepDown = Tuning(
+    id: 'guitarHalfStepDown',
+    strings: [39, 44, 49, 54, 58, 63],
+  );
+  static const guitarDadgad = Tuning(
+    id: 'guitarDadgad',
+    strings: [38, 45, 50, 55, 57, 62],
+  );
+  static const guitarOpenG = Tuning(
+    id: 'guitarOpenG',
+    strings: [38, 43, 50, 55, 59, 62],
+  );
+  static const bass = Tuning(id: 'bass', strings: [28, 33, 38, 43]);
+  static const bassHalfStepDown = Tuning(
+    id: 'bassHalfStepDown',
+    strings: [27, 32, 37, 42],
+  );
+  static const bass5 = Tuning(id: 'bass5', strings: [23, 28, 33, 38, 43]);
+  static const bass5HalfStepDown = Tuning(
+    id: 'bass5HalfStepDown',
+    strings: [22, 27, 32, 37, 42],
+  );
+
+  /// G C E A with a high G (re-entrant).
+  static const ukulele = Tuning(id: 'ukulele', strings: [67, 60, 64, 69]);
+  static const violin = Tuning(id: 'violin', strings: [55, 62, 69, 76]);
+
+  /// The built-in tunings in the order of the menu.
+  static const builtIn = [
+    chromatic,
+    guitar,
+    guitarDropD,
+    guitarHalfStepDown,
+    guitarDadgad,
+    guitarOpenG,
+    bass,
+    bassHalfStepDown,
+    bass5,
+    bass5HalfStepDown,
+    ukulele,
+    violin,
+  ];
+
+  /// The standard tuning of the instrument of the settings; chromatic for
+  /// an instrument without strings to tune.
+  static Tuning of(String instrument, {required int bassStrings}) =>
       switch (instrument) {
         'guitar' => guitar,
         'bass' => bassStrings == 5 ? bass5 : bass,
+        'ukulele' => ukulele,
+        'violin' => violin,
         _ => chromatic,
       };
+
+  /// The tuning with [id] among the built-in and the [custom] ones, or
+  /// null.
+  static Tuning? find(String id, List<Tuning> custom) {
+    for (final tuning in [...builtIn, ...custom]) {
+      if (tuning.id == id) return tuning;
+    }
+    return null;
+  }
+
+  /// Whether this can be stored as a custom tuning.
+  bool get isValidCustom =>
+      isCustom &&
+      id.length > customPrefix.length &&
+      name.trim().isNotEmpty &&
+      name.length <= maxNameLength &&
+      strings.isNotEmpty &&
+      strings.length <= maxStrings &&
+      strings.every((n) => n >= lowestNote && n <= highestNote);
+
+  Tuning copyWith({String? name, List<int>? strings}) =>
+      Tuning(id: id, name: name ?? this.name, strings: strings ?? this.strings);
+
+  Map<String, Object> toJson() => {'id': id, 'name': name, 'strings': strings};
+
+  /// A custom tuning from [json], or null when it is not a valid one.
+  static Tuning? fromJson(Object? json) {
+    if (json
+        case {
+          'id': final String id,
+          'name': final String name,
+          'strings': final List<Object?> strings,
+        }
+        when strings.every((s) => s is int)) {
+      final tuning = Tuning(
+        id: id,
+        name: name,
+        strings: List.unmodifiable(strings.cast<int>()),
+      );
+      return tuning.isValidCustom ? tuning : null;
+    }
+    return null;
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is Tuning &&
+      other.id == id &&
+      other.name == name &&
+      listEquals(other.strings, strings);
+
+  @override
+  int get hashCode => Object.hash(id, name, Object.hashAll(strings));
 }
 
 /// A note and how far the sound is from it.
@@ -60,13 +179,13 @@ class TunerReading {
 /// [frequency] as a note, with A4 at [referencePitch] Hz.
 TunerReading readPitch(
   double frequency, {
-  required TunerMode mode,
+  required Tuning tuning,
   required int referencePitch,
 }) {
   final pitch = 69 + 12 * math.log(frequency / referencePitch) / math.ln2;
-  final note = mode.strings.isEmpty
+  final note = tuning.strings.isEmpty
       ? pitch.round()
-      : mode.strings.reduce(
+      : tuning.strings.reduce(
           (a, b) => (b - pitch).abs() < (a - pitch).abs() ? b : a,
         );
   return TunerReading(

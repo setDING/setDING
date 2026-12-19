@@ -4537,5 +4537,54 @@
   "tunerReferenceRange": "Enter a whole number from {min} to {max} Hz.",
   "tunerMicrophoneDenied": "setDING may not use the microphone. Allow it in the settings of your device so the tuner can hear the string.",
   "tunerMicrophoneUnavailable": "The microphone is not available.",
-  "tunerRetry": "Try again"
+  "tunerRetry": "Try again",
+  "tunerTuning": "Tuning",
+  "tunerTuningOf": "{instrument}: {tuning}",
+  "@tunerTuningOf": {
+    "description": "Tuner tunings (ADR-0085, #1835).",
+    "placeholders": {
+      "instrument": {
+        "type": "String"
+      },
+      "tuning": {
+        "type": "String"
+      }
+    }
+  },
+  "tunerStandard": "Standard",
+  "tunerDropD": "Drop D",
+  "tunerHalfStepDown": "Half step down",
+  "tunerDadgad": "DADGAD",
+  "tunerOpenG": "Open G",
+  "tunerEditTunings": "Edit own tunings …",
+  "tunerTuningsTitle": "Own tunings",
+  "tunerTuningsHint": "Only you see your own tunings. You can pick them in the tuner on all your devices.",
+  "tunerTuningsEmpty": "You have no tunings of your own yet.",
+  "tunerNewTuning": "New tuning",
+  "tunerEditTuning": "Edit tuning",
+  "tunerTuningName": "Name",
+  "tunerTuningTemplate": "Start from",
+  "tunerTuningEmpty": "Empty",
+  "tunerString": "String {number}",
+  "@tunerString": {
+    "description": "Tuner tunings (ADR-0085, #1835).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "tunerNote": "Note",
+  "tunerOctave": "Octave",
+  "tunerAddString": "Add string",
+  "tunerRemoveString": "Remove string",
+  "tunerTuningDeleted": "“{name}” deleted",
+  "@tunerTuningDeleted": {
+    "description": "Tuner tunings (ADR-0085, #1835).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

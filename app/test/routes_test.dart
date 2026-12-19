@@ -271,6 +271,7 @@ void main() {
       AppPaths.closedOrganizations,
       AppPaths.recentChanges,
       AppPaths.tuner,
+      AppPaths.tunerTunings,
       AppPaths.join,
       AppPaths.signIn,
     ]) {

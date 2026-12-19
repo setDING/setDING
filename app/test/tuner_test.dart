@@ -64,7 +64,7 @@ void main() {
   });
 
   test('no octave errors on fading strings with a weak fundamental', () {
-    for (final note in {for (final mode in TunerMode.values) ...mode.strings}) {
+    for (final note in {for (final t in Tuning.builtIn) ...t.strings}) {
       for (final fundamental in [1.0, 0.3, 0.05, 0.0]) {
         final f = frequencyOf(note);
         final found = detector.detect(string(f, fundamental: fundamental));
@@ -75,7 +75,7 @@ void main() {
   });
 
   test('hears quiet strings in a noisy room', () {
-    for (final note in {for (final mode in TunerMode.values) ...mode.strings}) {
+    for (final note in {for (final t in Tuning.builtIn) ...t.strings}) {
       for (var seed = 0; seed < 5; seed++) {
         final f = frequencyOf(note);
         final tracker = PitchTracker(sampleRate: rate)
@@ -111,28 +111,132 @@ void main() {
   });
 
   test('reads the nearest note or string', () {
-    var r = readPitch(440, mode: TunerMode.chromatic, referencePitch: 440);
+    var r = readPitch(440, tuning: Tuning.chromatic, referencePitch: 440);
     expect((r.note, r.octave, r.inTune), (69, 4, true));
-    r = readPitch(440, mode: TunerMode.chromatic, referencePitch: 442);
+    r = readPitch(440, tuning: Tuning.chromatic, referencePitch: 442);
     expect(r.cents, closeTo(-7.85, 0.01));
     expect(r.inTune, isFalse);
     // A slack low E stays the E string, far too low.
     r = readPitch(
       frequencyOf(38.2),
-      mode: TunerMode.guitar,
+      tuning: Tuning.guitar,
       referencePitch: 440,
     );
     expect(r.note, 40);
     expect(r.cents, closeTo(-180, 0.1));
-    r = readPitch(30.87, mode: TunerMode.bass5, referencePitch: 440);
+    r = readPitch(30.87, tuning: Tuning.bass5, referencePitch: 440);
     expect((r.note, r.octave, r.inTune), (23, 0, true));
   });
 
   test('follows the instrument of the settings', () {
-    expect(TunerMode.of('guitar', bassStrings: 4), TunerMode.guitar);
-    expect(TunerMode.of('bass', bassStrings: 4), TunerMode.bass);
-    expect(TunerMode.of('bass', bassStrings: 5), TunerMode.bass5);
-    expect(TunerMode.of('drums', bassStrings: 5), TunerMode.chromatic);
+    expect(Tuning.of('guitar', bassStrings: 4), Tuning.guitar);
+    expect(Tuning.of('bass', bassStrings: 4), Tuning.bass);
+    expect(Tuning.of('bass', bassStrings: 5), Tuning.bass5);
+    expect(Tuning.of('ukulele', bassStrings: 5), Tuning.ukulele);
+    expect(Tuning.of('violin', bassStrings: 5), Tuning.violin);
+    expect(Tuning.of('drums', bassStrings: 5), Tuning.chromatic);
+  });
+
+  test('the built-in tunings have the notes of their names (#1835)', () {
+    String names(Tuning t) => [
+      for (final n in t.strings)
+        '${['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'][n % 12]}'
+            '${n ~/ 12 - 1}',
+    ].join(' ');
+    expect(names(Tuning.guitar), 'E2 A2 D3 G3 B3 E4');
+    expect(names(Tuning.guitarDropD), 'D2 A2 D3 G3 B3 E4');
+    expect(names(Tuning.guitarHalfStepDown), 'Eb2 Ab2 C#3 F#3 Bb3 Eb4');
+    expect(names(Tuning.guitarDadgad), 'D2 A2 D3 G3 A3 D4');
+    expect(names(Tuning.guitarOpenG), 'D2 G2 D3 G3 B3 D4');
+    expect(names(Tuning.bassHalfStepDown), 'Eb1 Ab1 C#2 F#2');
+    expect(names(Tuning.bass5HalfStepDown), 'Bb0 Eb1 Ab1 C#2 F#2');
+    expect(names(Tuning.ukulele), 'G4 C4 E4 A4');
+    expect(names(Tuning.violin), 'G3 D4 A4 E5');
+    expect({for (final t in Tuning.builtIn) t.id}, hasLength(12));
+    expect(Tuning.builtIn.where((t) => t.isCustom), isEmpty);
+  });
+
+  test('finds each string of the new tunings in a played note (#1835)', () {
+    for (final tuning in Tuning.builtIn.skip(1)) {
+      for (final note in tuning.strings) {
+        for (final fundamental in [1.0, 0.3]) {
+          final f = frequencyOf(note + 0.1);
+          final found = detector.detect(string(f, fundamental: fundamental));
+          expect(found, isNotNull, reason: '${tuning.id} $note');
+          final r = readPitch(found!, tuning: tuning, referencePitch: 440);
+          expect(r.note, note, reason: '${tuning.id} $note');
+          expect(r.cents, closeTo(10, 1.5), reason: '${tuning.id} $note');
+        }
+      }
+    }
+  });
+
+  test("the violin's E string, at the top of the range, within 1 cent", () {
+    for (final off in [-0.3, 0.0, 0.2]) {
+      final f = frequencyOf(76 + off);
+      final found = detector.detect(string(f, decay: 0));
+      expect(cents(found!, f), closeTo(0, 1), reason: '$off');
+      final r = readPitch(found, tuning: Tuning.violin, referencePitch: 440);
+      expect(r.note, 76);
+    }
+  });
+
+  test('the high G of a ukulele is not taken for another string', () {
+    // Re-entrant: G4 sits between E4 and A4, not below C4.
+    for (final (frequency, note) in [
+      (392.0, 67),
+      (261.6, 60),
+      (329.6, 64),
+      (440.0, 69),
+    ]) {
+      final r = readPitch(
+        frequency,
+        tuning: Tuning.ukulele,
+        referencePitch: 440,
+      );
+      expect(r.note, note);
+      expect(r.inTune, isTrue);
+    }
+  });
+
+  test('a custom tuning is checked when read', () {
+    Map<String, Object?> json({
+      Object? id = 'custom-1',
+      Object? name = 'Low G',
+      Object? strings = const [55, 60, 64, 69],
+    }) => {'id': id, 'name': name, 'strings': strings};
+    final ok = Tuning.fromJson(json())!;
+    expect(
+      ok,
+      const Tuning(id: 'custom-1', name: 'Low G', strings: [55, 60, 64, 69]),
+    );
+    expect(Tuning.fromJson(ok.toJson()), ok);
+    for (final bad in [
+      json(id: 'guitar'),
+      json(id: 'custom-'),
+      json(id: 1),
+      json(name: ' '),
+      json(name: 'x' * 41),
+      json(strings: const []),
+      json(strings: List.filled(13, 40)),
+      json(strings: const [40, 11]),
+      json(strings: const [40, 120]),
+      json(strings: const [40, 'E']),
+      json(strings: 'E A D'),
+      'nothing',
+      null,
+    ]) {
+      expect(Tuning.fromJson(bad), isNull, reason: '$bad');
+    }
+    expect(Tuning.fromJson(json(strings: List.filled(12, 40))), isNotNull);
+  });
+
+  test('finds a tuning by its id', () {
+    const own = Tuning(id: 'custom-x', name: 'Mine', strings: [40]);
+    expect(Tuning.find('guitarDropD', const []), Tuning.guitarDropD);
+    expect(Tuning.find('custom-x', const [own]), own);
+    expect(Tuning.find('custom-x', const []), isNull);
+    expect(Tuning.find('', const [own]), isNull);
   });
 
   test('tracks the stream in chunks of any size, then forgets the note', () {

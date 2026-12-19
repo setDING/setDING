@@ -6,6 +6,7 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:setding/audio/tuner.dart';
 import 'package:setding/data/database.dart';
 import 'package:setding/data/outbox.dart';
 import 'package:setding/settings/settings.dart';
@@ -130,6 +131,94 @@ void main() {
           read,
         );
       }
+    });
+
+    test(
+      'custom tunings and the last tuning survive the JSON and the '
+      'stored preferences; a broken entry is dropped alone (#1835)',
+      () async {
+        const own = Tuning(
+          id: 'custom-a',
+          name: 'Ukulele, low G',
+          strings: [55, 60, 64, 69],
+        );
+        const s = AppSettings(tunerTuning: 'custom-a', customTunings: [own]);
+        final back = AppSettings.fromJson(s.toJson());
+        expect(back.customTunings, [own]);
+        expect(back.tunerTuning, 'custom-a');
+        expect(back.startTuning, own);
+        for (final key in ['tunerTuning', 'customTunings']) {
+          expect(
+            AppSettings.scopes[key],
+            SettingSyncScope.personal,
+            reason: key,
+          );
+        }
+
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        await AppSettings.writePrefs(prefs, s.toJson());
+        final stored = AppSettings.fromJson(
+          AppSettings.readPrefs(prefs, s.toJson().keys),
+        );
+        expect(stored.customTunings, [own]);
+
+        final mixed = AppSettings.fromJson({
+          'customTunings':
+              '[{"id":"custom-a","name":"Ukulele, low G","strings":[55,60,64,69]},'
+              '{"id":"custom-b","name":"","strings":[40]},'
+              '{"id":"custom-a","name":"Twice","strings":[40]},'
+              '{"id":"guitar","name":"Not mine","strings":[40]},'
+              '"text"]',
+        });
+        expect(mixed.customTunings, [own]);
+        expect(
+          AppSettings.fromJson(const {'customTunings': '[{'}).customTunings,
+          isEmpty,
+        );
+        expect(
+          AppSettings.fromJson(const {'customTunings': 3}).customTunings,
+          isEmpty,
+        );
+      },
+    );
+
+    test('the tuner starts with the last tuning, otherwise the standard '
+        'tuning of the instrument (#1835)', () {
+      expect(
+        const AppSettings(instrument: 'ukulele').startTuning,
+        Tuning.ukulele,
+      );
+      expect(
+        const AppSettings(instrument: 'violin').startTuning,
+        Tuning.violin,
+      );
+      expect(
+        const AppSettings(instrument: 'bass', bassStrings: 5).startTuning,
+        Tuning.bass5,
+      );
+      expect(
+        const AppSettings(
+          instrument: 'ukulele',
+          tunerTuning: 'guitarOpenG',
+        ).startTuning,
+        Tuning.guitarOpenG,
+      );
+      // A deleted custom tuning, or one of a newer app version.
+      expect(
+        const AppSettings(
+          instrument: 'violin',
+          tunerTuning: 'custom-gone',
+        ).startTuning,
+        Tuning.violin,
+      );
+      expect(
+        const AppSettings(
+          instrument: 'drums',
+          tunerTuning: 'banjo',
+        ).startTuning,
+        Tuning.chromatic,
+      );
     });
 
     test('the chord view keeps the Nashville flag of older versions in step '

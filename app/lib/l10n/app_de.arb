@@ -5454,5 +5454,54 @@
   },
   "tunerMicrophoneDenied": "setDING darf das Mikrofon nicht verwenden. Erlaube es in den Einstellungen des Geräts, damit das Stimmgerät die Saite hört.",
   "tunerMicrophoneUnavailable": "Das Mikrofon ist nicht verfügbar.",
-  "tunerRetry": "Erneut versuchen"
+  "tunerRetry": "Erneut versuchen",
+  "tunerTuning": "Stimmung",
+  "tunerTuningOf": "{instrument}: {tuning}",
+  "@tunerTuningOf": {
+    "description": "Tuner tunings (ADR-0085, #1835).",
+    "placeholders": {
+      "instrument": {
+        "type": "String"
+      },
+      "tuning": {
+        "type": "String"
+      }
+    }
+  },
+  "tunerStandard": "Standard",
+  "tunerDropD": "Drop D",
+  "tunerHalfStepDown": "Halbton tiefer",
+  "tunerDadgad": "DADGAD",
+  "tunerOpenG": "Open G",
+  "tunerEditTunings": "Eigene Stimmungen bearbeiten …",
+  "tunerTuningsTitle": "Eigene Stimmungen",
+  "tunerTuningsHint": "Deine eigenen Stimmungen siehst nur du. Sie stehen im Stimmgerät auf all deinen Geräten zur Auswahl.",
+  "tunerTuningsEmpty": "Du hast noch keine eigenen Stimmungen.",
+  "tunerNewTuning": "Neue Stimmung",
+  "tunerEditTuning": "Stimmung bearbeiten",
+  "tunerTuningName": "Name",
+  "tunerTuningTemplate": "Vorlage",
+  "tunerTuningEmpty": "Leer",
+  "tunerString": "Saite {number}",
+  "@tunerString": {
+    "description": "Tuner tunings (ADR-0085, #1835).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "tunerNote": "Ton",
+  "tunerOctave": "Oktave",
+  "tunerAddString": "Saite hinzufügen",
+  "tunerRemoveString": "Saite entfernen",
+  "tunerTuningDeleted": "«{name}» gelöscht",
+  "@tunerTuningDeleted": {
+    "description": "Tuner tunings (ADR-0085, #1835).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

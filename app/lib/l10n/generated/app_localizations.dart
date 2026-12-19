@@ -12463,6 +12463,138 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Erneut versuchen'**
   String get tunerRetry;
+
+  /// No description provided for @tunerTuning.
+  ///
+  /// In de, this message translates to:
+  /// **'Stimmung'**
+  String get tunerTuning;
+
+  /// Tuner tunings (ADR-0085, #1835).
+  ///
+  /// In de, this message translates to:
+  /// **'{instrument}: {tuning}'**
+  String tunerTuningOf(String instrument, String tuning);
+
+  /// No description provided for @tunerStandard.
+  ///
+  /// In de, this message translates to:
+  /// **'Standard'**
+  String get tunerStandard;
+
+  /// No description provided for @tunerDropD.
+  ///
+  /// In de, this message translates to:
+  /// **'Drop D'**
+  String get tunerDropD;
+
+  /// No description provided for @tunerHalfStepDown.
+  ///
+  /// In de, this message translates to:
+  /// **'Halbton tiefer'**
+  String get tunerHalfStepDown;
+
+  /// No description provided for @tunerDadgad.
+  ///
+  /// In de, this message translates to:
+  /// **'DADGAD'**
+  String get tunerDadgad;
+
+  /// No description provided for @tunerOpenG.
+  ///
+  /// In de, this message translates to:
+  /// **'Open G'**
+  String get tunerOpenG;
+
+  /// No description provided for @tunerEditTunings.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigene Stimmungen bearbeiten …'**
+  String get tunerEditTunings;
+
+  /// No description provided for @tunerTuningsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigene Stimmungen'**
+  String get tunerTuningsTitle;
+
+  /// No description provided for @tunerTuningsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine eigenen Stimmungen siehst nur du. Sie stehen im Stimmgerät auf all deinen Geräten zur Auswahl.'**
+  String get tunerTuningsHint;
+
+  /// No description provided for @tunerTuningsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Du hast noch keine eigenen Stimmungen.'**
+  String get tunerTuningsEmpty;
+
+  /// No description provided for @tunerNewTuning.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Stimmung'**
+  String get tunerNewTuning;
+
+  /// No description provided for @tunerEditTuning.
+  ///
+  /// In de, this message translates to:
+  /// **'Stimmung bearbeiten'**
+  String get tunerEditTuning;
+
+  /// No description provided for @tunerTuningName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name'**
+  String get tunerTuningName;
+
+  /// No description provided for @tunerTuningTemplate.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorlage'**
+  String get tunerTuningTemplate;
+
+  /// No description provided for @tunerTuningEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Leer'**
+  String get tunerTuningEmpty;
+
+  /// Tuner tunings (ADR-0085, #1835).
+  ///
+  /// In de, this message translates to:
+  /// **'Saite {number}'**
+  String tunerString(int number);
+
+  /// No description provided for @tunerNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Ton'**
+  String get tunerNote;
+
+  /// No description provided for @tunerOctave.
+  ///
+  /// In de, this message translates to:
+  /// **'Oktave'**
+  String get tunerOctave;
+
+  /// No description provided for @tunerAddString.
+  ///
+  /// In de, this message translates to:
+  /// **'Saite hinzufügen'**
+  String get tunerAddString;
+
+  /// No description provided for @tunerRemoveString.
+  ///
+  /// In de, this message translates to:
+  /// **'Saite entfernen'**
+  String get tunerRemoveString;
+
+  /// Tuner tunings (ADR-0085, #1835).
+  ///
+  /// In de, this message translates to:
+  /// **'«{name}» gelöscht'**
+  String tunerTuningDeleted(String name);
 }
 
 class _AppLocalizationsDelegate

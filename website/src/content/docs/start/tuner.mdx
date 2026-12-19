@@ -1,6 +1,6 @@
 ---
 title: Stimmgerät
-description: Gitarre und Bass mit setDING über das Mikrofon stimmen.
+description: Gitarre, Bass, Ukulele und Violine mit setDING über das Mikrofon stimmen, auch in eigenen Stimmungen.
 sidebar:
   order: 4
 ---
@@ -8,25 +8,61 @@ sidebar:
 import { Image } from 'astro:assets';
 import tuner from '../../../../../docs/screenshots/tuner_de.png';
 import tunerReference from '../../../../../docs/screenshots/tuner_reference_de.png';
+import tunings from '../../../../../docs/screenshots/tuner_tunings_de.png';
+import editor from '../../../../../docs/screenshots/tuner_tuning_editor_de.png';
 
-Mit dem **Stimmgerät** stimmst du Gitarre und Bass über das Mikrofon deines Geräts.
+Mit dem **Stimmgerät** stimmst du Gitarre, Bass, Ukulele und Violine über das Mikrofon
+deines Geräts.
 Du öffnest es auf der **Übersicht**. Beim ersten Mal fragt dein Gerät, ob setDING das
 Mikrofon verwenden darf.
 
 <Image src={tuner} alt="Das Stimmgerät: die A-Saite der Gitarre ist 22 Cent zu tief, der Zeiger steht links der grünen Mitte" />
 
-1. Wähle **Gitarre** oder **Bass** mit 4 oder 5 Saiten. Vorgewählt ist dein
-   Instrument aus den Einstellungen. **Chromatisch** zeigt jeden Ton und passt für
-   alle anderen Instrumente.
+1. Wähle unter **Stimmung**, wie dein Instrument gestimmt ist. Beim ersten Mal ist die
+   Standardstimmung deines Instruments aus den Einstellungen gewählt, danach die
+   Stimmung, die du zuletzt genommen hast. **Chromatisch** zeigt jeden Ton und passt
+   für alle anderen Instrumente.
 2. Spiele eine Saite einzeln an und lass sie klingen. setDING erkennt selbst, welche
    es ist.
 3. Drehe, bis der Zeiger in der grünen Mitte steht und **Stimmt** erscheint. Links der
    Mitte ist die Saite zu tief, rechts davon zu hoch.
 
-Die Saiten sind in Standardstimmung: E A D G H E für die Gitarre, E A D G für den Bass,
-mit 5 Saiten dazu das tiefe H. Ob der Ton H oder B heisst, richtet sich nach der
-Schreibweise der Akkorde in den Einstellungen. Für eine andere Stimmung wie Drop D
-nimm **Chromatisch**.
+Ob der Ton H oder B heisst, richtet sich nach der Schreibweise der Akkorde in den
+Einstellungen.
+
+## Stimmungen
+
+<Image src={tunings} alt="Das Menü der Stimmungen: Gitarre, Bass, Ukulele, Violine, eine eigene Stimmung und am Ende Eigene Stimmungen bearbeiten" />
+
+Diese Stimmungen sind schon dabei:
+
+| Instrument | Stimmungen |
+|---|---|
+| Gitarre | Standard (E A D G H E), Drop D (D A D G H E), Halbton tiefer (jede Saite einen Halbton tiefer), DADGAD, Open G (D G D G H D) |
+| Bass, 4 Saiten | Standard (E A D G), Halbton tiefer |
+| Bass, 5 Saiten | Standard (H E A D G), Halbton tiefer |
+| Ukulele | G C E A mit hohem G |
+| Violine | G D A E |
+
+## Eigene Stimmungen
+
+Fehlt deine Stimmung, etwa eine Ukulele mit tiefem G, eine 12-saitige Gitarre oder
+eine Mandoline, legst du sie selbst an:
+
+1. Wähle unter **Stimmung** ganz unten **Eigene Stimmungen bearbeiten …**.
+2. Tippe auf **Neue Stimmung** und gib ihr einen **Namen**.
+3. Nimm unter **Vorlage** eine Stimmung, die schon passt, oder fang **Leer** an.
+4. Stelle für jede Saite Ton und Oktave ein. Mit **Saite hinzufügen** kommen bis zu
+   12 Saiten dazu, mit dem Minus entfernst du eine.
+5. Tippe auf **Speichern**. Die Stimmung steht nun unter **Stimmung** zur Auswahl.
+
+<Image src={editor} alt="Eine eigene Stimmung bearbeiten: Ukulele mit tiefem G, die erste Saite ist G in Oktave 3" />
+
+Tippe auf eine Stimmung, um sie zu ändern. Im Menü ⋮ daneben löschst du sie; gleich
+danach kannst du das noch **Rückgängig** machen.
+
+Eigene Stimmungen siehst nur du. Sie gelten auf all deinen Geräten, auf denen du mit
+deinem Konto angemeldet bist.
 
 Spielt ihr nicht mit 440 Hz, stellst du den **Kammerton A** zwischen 415 und 466 Hz
 ein: mit − und + um je 1 Hz, oder du tippst auf den Wert und gibst ihn ein, zum

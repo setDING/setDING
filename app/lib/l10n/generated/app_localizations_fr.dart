@@ -8223,4 +8223,77 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tunerRetry => 'Réessayer';
+
+  @override
+  String get tunerTuning => 'Accordage';
+
+  @override
+  String tunerTuningOf(String instrument, String tuning) {
+    return '$instrument: $tuning';
+  }
+
+  @override
+  String get tunerStandard => 'Standard';
+
+  @override
+  String get tunerDropD => 'Drop D';
+
+  @override
+  String get tunerHalfStepDown => 'Un demi-ton plus bas';
+
+  @override
+  String get tunerDadgad => 'DADGAD';
+
+  @override
+  String get tunerOpenG => 'Open G';
+
+  @override
+  String get tunerEditTunings => 'Modifier mes accordages …';
+
+  @override
+  String get tunerTuningsTitle => 'Mes accordages';
+
+  @override
+  String get tunerTuningsHint =>
+      'Toi seul vois tes accordages. Tu peux les choisir dans l\'accordeur sur tous tes appareils.';
+
+  @override
+  String get tunerTuningsEmpty => 'Tu n\'as pas encore d\'accordage à toi.';
+
+  @override
+  String get tunerNewTuning => 'Nouvel accordage';
+
+  @override
+  String get tunerEditTuning => 'Modifier l\'accordage';
+
+  @override
+  String get tunerTuningName => 'Nom';
+
+  @override
+  String get tunerTuningTemplate => 'Modèle';
+
+  @override
+  String get tunerTuningEmpty => 'Vide';
+
+  @override
+  String tunerString(int number) {
+    return 'Corde $number';
+  }
+
+  @override
+  String get tunerNote => 'Note';
+
+  @override
+  String get tunerOctave => 'Octave';
+
+  @override
+  String get tunerAddString => 'Ajouter une corde';
+
+  @override
+  String get tunerRemoveString => 'Retirer la corde';
+
+  @override
+  String tunerTuningDeleted(String name) {
+    return '« $name » supprimé';
+  }
 }

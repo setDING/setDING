@@ -8224,4 +8224,77 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tunerRetry => 'Erneut versuchen';
+
+  @override
+  String get tunerTuning => 'Stimmung';
+
+  @override
+  String tunerTuningOf(String instrument, String tuning) {
+    return '$instrument: $tuning';
+  }
+
+  @override
+  String get tunerStandard => 'Standard';
+
+  @override
+  String get tunerDropD => 'Drop D';
+
+  @override
+  String get tunerHalfStepDown => 'Halbton tiefer';
+
+  @override
+  String get tunerDadgad => 'DADGAD';
+
+  @override
+  String get tunerOpenG => 'Open G';
+
+  @override
+  String get tunerEditTunings => 'Eigene Stimmungen bearbeiten …';
+
+  @override
+  String get tunerTuningsTitle => 'Eigene Stimmungen';
+
+  @override
+  String get tunerTuningsHint =>
+      'Deine eigenen Stimmungen siehst nur du. Sie stehen im Stimmgerät auf all deinen Geräten zur Auswahl.';
+
+  @override
+  String get tunerTuningsEmpty => 'Du hast noch keine eigenen Stimmungen.';
+
+  @override
+  String get tunerNewTuning => 'Neue Stimmung';
+
+  @override
+  String get tunerEditTuning => 'Stimmung bearbeiten';
+
+  @override
+  String get tunerTuningName => 'Name';
+
+  @override
+  String get tunerTuningTemplate => 'Vorlage';
+
+  @override
+  String get tunerTuningEmpty => 'Leer';
+
+  @override
+  String tunerString(int number) {
+    return 'Saite $number';
+  }
+
+  @override
+  String get tunerNote => 'Ton';
+
+  @override
+  String get tunerOctave => 'Oktave';
+
+  @override
+  String get tunerAddString => 'Saite hinzufügen';
+
+  @override
+  String get tunerRemoveString => 'Saite entfernen';
+
+  @override
+  String tunerTuningDeleted(String name) {
+    return '«$name» gelöscht';
+  }
 }

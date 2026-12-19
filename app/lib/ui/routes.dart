@@ -33,6 +33,7 @@ import 'songs/song_screen.dart';
 import 'songs/songs_screen.dart';
 import 'trash/trash_screen.dart';
 import 'tuner/tuner_screen.dart';
+import 'tuner/tunings_screen.dart';
 import 'widgets/logo.dart' show SplashScreen;
 
 /// The paths of the app's screens (ADR-0065). Screens are opened with
@@ -96,6 +97,9 @@ abstract final class AppPaths {
 
   /// The tuner (ADR-0085).
   static const tuner = '/tuner';
+
+  /// The user's own tunings of the tuner (ADR-0085).
+  static const tunerTunings = '/tuner/tunings';
 
   /// The welcome pages (ADR-0076).
   static const introduction = '/introduction';
@@ -381,7 +385,11 @@ class _Routes {
       (_, s) => _LibraryUsageRoute(libraryId: s.pathParameters['libraryId']!),
     ),
     _page('recent-changes', (_, _) => const RecentChangesScreen()),
-    _page('tuner', (_, _) => const TunerScreen()),
+    _page(
+      'tuner',
+      (_, _) => const TunerScreen(),
+      routes: [_page('tunings', (_, _) => const TuningsScreen())],
+    ),
     _page('introduction', (_, _) => const IntroductionScreen()),
     _page(
       'join',
