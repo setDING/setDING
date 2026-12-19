@@ -1147,6 +1147,24 @@ abstract class AppLocalizations {
   /// **'Datum entfernen'**
   String get clearDate;
 
+  /// No description provided for @noTime.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Uhrzeit'**
+  String get noTime;
+
+  /// No description provided for @pickTime.
+  ///
+  /// In de, this message translates to:
+  /// **'Uhrzeit wählen'**
+  String get pickTime;
+
+  /// No description provided for @clearTime.
+  ///
+  /// In de, this message translates to:
+  /// **'Uhrzeit entfernen'**
+  String get clearTime;
+
   /// No description provided for @itemCount.
   ///
   /// In de, this message translates to:

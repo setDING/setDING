@@ -23,7 +23,7 @@ import '../bands/band_switcher.dart';
 import '../bands/no_band_hint.dart';
 import '../home_tab.dart';
 import '../live/live_screen.dart';
-import '../sets/sets_screen.dart' show daysBetween, formatGigDate, openSet;
+import '../sets/sets_screen.dart' show daysBetween, formatSetDate, openSet;
 import '../songs/song_attention.dart';
 import '../widgets/app_shortcuts.dart' show routeOnTop;
 import '../widgets/app_info.dart';
@@ -323,7 +323,7 @@ class _SetCard extends ConsumerWidget {
         .length;
     final date = set.gigDate;
     final details = [
-      if (date != null) formatGigDate(context, date),
+      if (date != null) formatSetDate(context, date),
       if (upcoming && date != null) l10n.gigInDays(daysBetween(today, date)),
       ?set.venue,
       if (songs != null) l10n.overviewSongCount(songs),
@@ -731,7 +731,7 @@ class _MoreSetsCard extends ConsumerWidget {
             ),
             subtitle: Text(
               [
-                formatGigDate(context, summary.set.gigDate!),
+                formatSetDate(context, summary.set.gigDate!),
                 l10n.gigInDays(daysBetween(today, summary.set.gigDate!)),
                 ?summary.set.venue,
               ].join(' · '),
@@ -772,7 +772,7 @@ class _PlannedCard extends ConsumerWidget {
             subtitle: Text(
               [
                 g.bandName,
-                formatGigDate(context, g.set.gigDate!),
+                formatSetDate(context, g.set.gigDate!),
                 l10n.gigInDays(daysBetween(today, g.set.gigDate!)),
               ].join(' · '),
             ),
@@ -829,7 +829,7 @@ class _SubstituteGigsCard extends ConsumerWidget {
             subtitle: Text(
               [
                 g.bandName,
-                formatGigDate(context, g.set.gigDate!),
+                formatSetDate(context, g.set.gigDate!),
                 l10n.gigInDays(daysBetween(today, g.set.gigDate!)),
                 ?g.set.venue,
               ].join(' · '),
@@ -915,7 +915,7 @@ class _NotPlayedCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
             subtitle: Text(
-              l10n.songLastPlayed(formatGigDate(context, song.last!)),
+              l10n.songLastPlayed(formatSetDate(context, song.last!)),
             ),
             onTap: () => _openSong(context, song.songId),
           ),

@@ -354,7 +354,7 @@ class _SetCard extends ConsumerWidget {
         ? (ref.watch(problemSongCountsProvider).value?[set.id] ?? 0)
         : 0;
     final details = [
-      if (set.gigDate != null) formatGigDate(context, set.gigDate!),
+      if (set.gigDate != null) formatSetDate(context, set.gigDate!),
       if (set.venue != null) set.venue!,
       l10n.itemCount(summary.itemCount),
     ].join(' · ');
@@ -495,6 +495,21 @@ String formatGigDate(BuildContext context, DateTime date) =>
     DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag())
         .format(date);
 
+/// The date of a set with its time of day, when it has one (#1838), e.g.
+/// "20 Dec 2026, 09:30".
+String formatSetDate(BuildContext context, DateTime date) {
+  final day = formatGigDate(context, date);
+  if (!hasGigTime(date)) return day;
+  return '$day, ${formatGigTime(context, date)}';
+}
+
+/// The time of day of [date] as the device writes it.
+String formatGigTime(BuildContext context, DateTime date) =>
+    MaterialLocalizations.of(context).formatTimeOfDay(
+      TimeOfDay.fromDateTime(date),
+      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+    );
+
 /// Creates or edits a set. Returns the set ID, or null if cancelled.
 ///
 /// A new set offers [onImport] as a secondary action ("Import from file"):
@@ -524,6 +539,21 @@ class _SetDialogState extends ConsumerState<_SetDialog> {
   late final _venue = TextEditingController(text: widget.existing?.venue ?? '');
   late DateTime? _date = widget.existing?.gigDate;
 
+  /// The time of day of the gig (#1838); null for none.
+  late TimeOfDay? _time = switch (widget.existing?.gigDate) {
+    final d? when hasGigTime(d) => TimeOfDay.fromDateTime(d),
+    _ => null,
+  };
+
+  DateTime? get _gigDate => switch (_date) {
+    final d? => gigDateAt(
+      d,
+      hour: _time?.hour ?? 0,
+      minute: _time?.minute ?? 0,
+    ),
+    null => null,
+  };
+
   @override
   void dispose() {
     _name.dispose();
@@ -539,7 +569,7 @@ class _SetDialogState extends ConsumerState<_SetDialog> {
     if (existing == null) {
       final id = await repo.createSet(
         name: name,
-        gigDate: _date,
+        gigDate: _gigDate,
         venue: _venue.text,
       );
       if (mounted) Navigator.pop(context, id);
@@ -547,7 +577,7 @@ class _SetDialogState extends ConsumerState<_SetDialog> {
       await repo.updateSet(
         existing.id,
         name: name,
-        gigDate: _date,
+        gigDate: _gigDate,
         venue: _venue.text,
       );
       if (mounted) Navigator.pop(context, existing.id);
@@ -587,7 +617,10 @@ class _SetDialogState extends ConsumerState<_SetDialog> {
                   : IconButton(
                       tooltip: l10n.clearDate,
                       icon: const Icon(Icons.clear),
-                      onPressed: () => setState(() => _date = null),
+                      onPressed: () => setState(() {
+                        _date = null;
+                        _time = null;
+                      }),
                     ),
               onTap: () async {
                 final now = DateTime.now();
@@ -601,6 +634,34 @@ class _SetDialogState extends ConsumerState<_SetDialog> {
                 if (picked != null) setState(() => _date = picked);
               },
             ),
+            // The time only with a date, e.g. for several services on one
+            // day (#1838).
+            if (_date != null)
+              ListTile(
+                key: const Key('set-dialog-time'),
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.schedule),
+                title: Text(
+                  _time == null
+                      ? l10n.noTime
+                      : formatGigTime(context, _gigDate!),
+                ),
+                trailing: _time == null
+                    ? null
+                    : IconButton(
+                        tooltip: l10n.clearTime,
+                        icon: const Icon(Icons.clear),
+                        onPressed: () => setState(() => _time = null),
+                      ),
+                onTap: () async {
+                  final picked = await showTimePicker(
+                    context: context,
+                    initialTime: _time ?? const TimeOfDay(hour: 10, minute: 0),
+                    helpText: l10n.pickTime,
+                  );
+                  if (picked != null) setState(() => _time = picked);
+                },
+              ),
             if (widget.existing == null && widget.onImport != null)
               Align(
                 alignment: AlignmentDirectional.centerStart,

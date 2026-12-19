@@ -19,7 +19,7 @@ import '../widgets/dialogs.dart';
 import '../widgets/page_width.dart';
 import '../widgets/section_header.dart';
 import 'set_item_label.dart';
-import 'sets_screen.dart' show formatGigDate;
+import 'sets_screen.dart' show formatGigDate, formatSetDate;
 
 /// The sets of the other bands of [band]'s organization, read-only
 /// (ADR-0081): upcoming first, then the past ones, newest first, with a
@@ -142,7 +142,7 @@ class _OtherSetTile extends StatelessWidget {
       subtitle: Text(
         [
           band,
-          formatGigDate(context, set.gigDate),
+          formatSetDate(context, set.gigDate),
           ?set.venue,
           l10n.itemCount(set.items.length),
         ].join(' · '),
@@ -203,7 +203,7 @@ class OtherBandSetScreen extends ConsumerWidget {
                   child: Text(
                     [
                       bandName,
-                      formatGigDate(context, set.gigDate),
+                      formatSetDate(context, set.gigDate),
                       ?set.venue,
                     ].join(' · '),
                     style: theme.textTheme.titleSmall,
