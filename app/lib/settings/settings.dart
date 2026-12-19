@@ -2,6 +2,7 @@ import 'package:chordpro/chordpro.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../audio/tuner.dart' show Tuning;
 import '../data/database.dart' show NoteSpace, SongOverlay, VerseChords;
 import '../sync/sync_backend.dart' show defaultServerUrl;
 import '../data/person_name.dart' show NameFormat;
@@ -51,6 +52,8 @@ class AppSettings {
     this.instrument = 'guitar',
     this.bassStrings = 4,
     this.tunerReferencePitch = 440,
+    this.tunerTuning = '',
+    this.customTunings = const [],
     this.violinChords = ViolinChords.doubleStop,
     this.userName = '',
     this.diagrams = DiagramsPosition.off,
@@ -177,6 +180,19 @@ class AppSettings {
   final int tunerReferencePitch;
   static const minTunerReferencePitch = 415;
   static const maxTunerReferencePitch = 466;
+
+  /// The id of the tuning chosen last in the tuner ([Tuning.id]); empty,
+  /// or unknown, for the standard tuning of the [instrument] (ADR-0085).
+  final String tunerTuning;
+
+  /// The tunings the user defined for the tuner (ADR-0085).
+  final List<Tuning> customTunings;
+
+  /// The tuning the tuner starts with: the one chosen last, otherwise the
+  /// standard tuning of the [instrument].
+  Tuning get startTuning =>
+      Tuning.find(tunerTuning, customTunings) ??
+      Tuning.of(instrument, bassStrings: bassStrings);
 
   /// Choices for [bassStrings].
   static const bassStringCounts = [4, 5];
@@ -489,6 +505,8 @@ class AppSettings {
     String? instrument,
     int? bassStrings,
     int? tunerReferencePitch,
+    String? tunerTuning,
+    List<Tuning>? customTunings,
     ViolinChords? violinChords,
     String? userName,
     DiagramsPosition? diagrams,
@@ -567,6 +585,8 @@ class AppSettings {
     instrument: instrument ?? this.instrument,
     bassStrings: bassStrings ?? this.bassStrings,
     tunerReferencePitch: tunerReferencePitch ?? this.tunerReferencePitch,
+    tunerTuning: tunerTuning ?? this.tunerTuning,
+    customTunings: customTunings ?? this.customTunings,
     violinChords: violinChords ?? this.violinChords,
     userName: userName ?? this.userName,
     diagrams: diagrams ?? this.diagrams,

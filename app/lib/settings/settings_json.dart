@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 import 'package:chordpro/chordpro.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../audio/tuner.dart' show Tuning;
 import '../data/database.dart' show NoteSpace, VerseChords, chordViewOf;
 import '../projection/projection_state.dart';
 import 'settings.dart';
@@ -28,6 +31,9 @@ const settingSyncScopes = <String, SettingSyncScope>{
   'instrument': SettingSyncScope.personal,
   'bassStrings': SettingSyncScope.personal,
   'tunerReferencePitch': SettingSyncScope.personal,
+  // The tuner's last tuning and the user's own tunings (ADR-0085).
+  'tunerTuning': SettingSyncScope.personal,
+  'customTunings': SettingSyncScope.personal,
   'violinChords': SettingSyncScope.personal,
   'userName': SettingSyncScope.personal,
   'diagrams': SettingSyncScope.personal,
@@ -145,6 +151,9 @@ extension on AppSettings {
     'instrument': instrument,
     'bassStrings': bassStrings,
     'tunerReferencePitch': tunerReferencePitch,
+    'tunerTuning': tunerTuning,
+    // A JSON text: the stored preferences hold no lists.
+    'customTunings': jsonEncode([for (final t in customTunings) t.toJson()]),
     'violinChords': violinChords.name,
     'userName': userName,
     'diagrams': diagrams.name,
@@ -284,6 +293,8 @@ AppSettings decodeSettings(Map<String, Object?> json) {
         v,
       _ => d.tunerReferencePitch,
     },
+    tunerTuning: text('tunerTuning', d.tunerTuning),
+    customTunings: _customTunings(json['customTunings']),
     violinChords: pick(ViolinChords.values, 'violinChords', d.violinChords),
     userName: text('userName', d.userName),
     diagrams: pick(DiagramsPosition.values, 'diagrams', d.diagrams),
@@ -408,4 +419,23 @@ AppSettings decodeSettings(Map<String, Object?> json) {
       _ => d.songDisplay,
     },
   );
+}
+
+/// The custom tunings stored as a JSON text; an entry that is not a valid
+/// tuning, or repeats an id, is dropped instead of the whole list.
+List<Tuning> _customTunings(Object? value) {
+  if (value is! String) return const [];
+  Object? list;
+  try {
+    list = jsonDecode(value);
+  } on FormatException {
+    return const [];
+  }
+  if (list is! List) return const [];
+  final seen = <String>{};
+  return List.unmodifiable([
+    for (final entry in list)
+      if (Tuning.fromJson(entry) case final tuning?)
+        if (seen.add(tuning.id)) tuning,
+  ]);
 }

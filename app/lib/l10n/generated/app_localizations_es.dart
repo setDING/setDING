@@ -8213,4 +8213,77 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tunerRetry => 'Reintentar';
+
+  @override
+  String get tunerTuning => 'Afinación';
+
+  @override
+  String tunerTuningOf(String instrument, String tuning) {
+    return '$instrument: $tuning';
+  }
+
+  @override
+  String get tunerStandard => 'Estándar';
+
+  @override
+  String get tunerDropD => 'Drop D';
+
+  @override
+  String get tunerHalfStepDown => 'Medio tono abajo';
+
+  @override
+  String get tunerDadgad => 'DADGAD';
+
+  @override
+  String get tunerOpenG => 'Open G';
+
+  @override
+  String get tunerEditTunings => 'Editar mis afinaciones …';
+
+  @override
+  String get tunerTuningsTitle => 'Mis afinaciones';
+
+  @override
+  String get tunerTuningsHint =>
+      'Solo tú ves tus afinaciones. Puedes elegirlas en el afinador en todos tus dispositivos.';
+
+  @override
+  String get tunerTuningsEmpty => 'Aún no tienes afinaciones propias.';
+
+  @override
+  String get tunerNewTuning => 'Nueva afinación';
+
+  @override
+  String get tunerEditTuning => 'Editar afinación';
+
+  @override
+  String get tunerTuningName => 'Nombre';
+
+  @override
+  String get tunerTuningTemplate => 'Plantilla';
+
+  @override
+  String get tunerTuningEmpty => 'Vacía';
+
+  @override
+  String tunerString(int number) {
+    return 'Cuerda $number';
+  }
+
+  @override
+  String get tunerNote => 'Nota';
+
+  @override
+  String get tunerOctave => 'Octava';
+
+  @override
+  String get tunerAddString => 'Añadir cuerda';
+
+  @override
+  String get tunerRemoveString => 'Quitar cuerda';
+
+  @override
+  String tunerTuningDeleted(String name) {
+    return '«$name» eliminada';
+  }
 }

@@ -8166,4 +8166,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tunerRetry => 'Try again';
+
+  @override
+  String get tunerTuning => 'Tuning';
+
+  @override
+  String tunerTuningOf(String instrument, String tuning) {
+    return '$instrument: $tuning';
+  }
+
+  @override
+  String get tunerStandard => 'Standard';
+
+  @override
+  String get tunerDropD => 'Drop D';
+
+  @override
+  String get tunerHalfStepDown => 'Half step down';
+
+  @override
+  String get tunerDadgad => 'DADGAD';
+
+  @override
+  String get tunerOpenG => 'Open G';
+
+  @override
+  String get tunerEditTunings => 'Edit own tunings …';
+
+  @override
+  String get tunerTuningsTitle => 'Own tunings';
+
+  @override
+  String get tunerTuningsHint =>
+      'Only you see your own tunings. You can pick them in the tuner on all your devices.';
+
+  @override
+  String get tunerTuningsEmpty => 'You have no tunings of your own yet.';
+
+  @override
+  String get tunerNewTuning => 'New tuning';
+
+  @override
+  String get tunerEditTuning => 'Edit tuning';
+
+  @override
+  String get tunerTuningName => 'Name';
+
+  @override
+  String get tunerTuningTemplate => 'Start from';
+
+  @override
+  String get tunerTuningEmpty => 'Empty';
+
+  @override
+  String tunerString(int number) {
+    return 'String $number';
+  }
+
+  @override
+  String get tunerNote => 'Note';
+
+  @override
+  String get tunerOctave => 'Octave';
+
+  @override
+  String get tunerAddString => 'Add string';
+
+  @override
+  String get tunerRemoveString => 'Remove string';
+
+  @override
+  String tunerTuningDeleted(String name) {
+    return '“$name” deleted';
+  }
 }

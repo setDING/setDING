@@ -149,6 +149,12 @@ detection does not care where a tuning comes from.
   466 Hz (baroque to high historical pitch; 430 to 450 Hz was too narrow), stays
   in whole Hz, and is also typed: tapping the value opens a dialog with a number
   field (`askText` with `digitsOnly` and `validate`).
+- 2026-12-19: Extension implemented (#1835). Custom tunings are stored as one
+  JSON text (`customTunings`), since the stored preferences hold no lists; the
+  last tuning is its id (`tunerTuning`). Custom tunings are edited on a screen of
+  their own (`/tuner/tunings`); deleting one offers undo instead of a
+  confirmation (UI rules, section 6). Note names get the fallback fonts with ♭
+  and ♯, which Roboto lacks.
 
 ## Open points
 

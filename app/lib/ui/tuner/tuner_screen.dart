@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:chordpro/chordpro.dart' show ChordNotation;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../audio/microphone.dart';
@@ -11,6 +12,8 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../platform/stage_wake_lock.dart';
 import '../../settings/settings.dart';
 import '../../util/log.dart';
+import '../render/song_style.dart' show musicSignFallback;
+import '../routes.dart';
 import '../theme.dart' show StatusColors;
 import '../widgets/dialogs.dart' show EmptyState, askText;
 import '../widgets/page_width.dart';
@@ -35,8 +38,39 @@ String tunerNoteName(int note, ChordNotation notation) {
   ][note % 12];
 }
 
-/// The tuner for guitar and bass (ADR-0085). The microphone runs only while
-/// this screen is visible.
+/// For texts with note names: Roboto lacks ♭ and ♯ (#915).
+const tunerNoteStyle = TextStyle(fontFamilyFallback: musicSignFallback);
+
+/// The notes of [tuning] without their octaves, e.g. `D A D G B E`.
+String tuningNotes(Tuning tuning, ChordNotation notation) =>
+    [for (final n in tuning.strings) tunerNoteName(n, notation)].join(' ');
+
+/// The name of [tuning] in the menu: the name the user gave it, or the
+/// instrument and the tuning, e.g. "Guitar: Drop D".
+String tuningLabel(AppLocalizations l10n, Tuning tuning) {
+  if (tuning.isCustom) return tuning.name;
+  String of(String instrument, String name) =>
+      l10n.tunerTuningOf(instrument, name);
+  final bass4 = l10n.tunerBassStrings(4);
+  final bass5 = l10n.tunerBassStrings(5);
+  return switch (tuning.id) {
+    'guitar' => of(l10n.instrumentGuitar, l10n.tunerStandard),
+    'guitarDropD' => of(l10n.instrumentGuitar, l10n.tunerDropD),
+    'guitarHalfStepDown' => of(l10n.instrumentGuitar, l10n.tunerHalfStepDown),
+    'guitarDadgad' => of(l10n.instrumentGuitar, l10n.tunerDadgad),
+    'guitarOpenG' => of(l10n.instrumentGuitar, l10n.tunerOpenG),
+    'bass' => of(bass4, l10n.tunerStandard),
+    'bassHalfStepDown' => of(bass4, l10n.tunerHalfStepDown),
+    'bass5' => of(bass5, l10n.tunerStandard),
+    'bass5HalfStepDown' => of(bass5, l10n.tunerHalfStepDown),
+    'ukulele' => l10n.instrumentUkulele,
+    'violin' => l10n.instrumentViolin,
+    _ => l10n.tunerChromatic,
+  };
+}
+
+/// The tuner (ADR-0085). The microphone runs only while this screen is
+/// visible.
 class TunerScreen extends ConsumerStatefulWidget {
   const TunerScreen({super.key});
 
@@ -50,7 +84,10 @@ class _TunerScreenState extends ConsumerState<TunerScreen> {
   late final Microphone _microphone;
   late final StageWakeLock _wakeLock = ref.read(stageWakeLockProvider);
   late final AppLifecycleListener _lifecycle;
-  late TunerMode _mode;
+  late String _tuningId;
+
+  /// Rebuilds the menu after "edit" was picked, so it shows the tuning again.
+  var _menuVersion = 0;
 
   var _tracker = PitchTracker(sampleRate: Microphone.sampleRate);
   StreamSubscription<Uint8List>? _sound;
@@ -65,11 +102,7 @@ class _TunerScreenState extends ConsumerState<TunerScreen> {
   @override
   void initState() {
     super.initState();
-    final settings = ref.read(settingsProvider);
-    _mode = TunerMode.of(
-      settings.instrument,
-      bassStrings: settings.bassStrings,
-    );
+    _tuningId = ref.read(settingsProvider).startTuning.id;
     // Listened to, so the provider lives as long as the screen.
     _microphone = ref.listenManual(microphoneProvider, (_, _) {}).read();
     _lifecycle = AppLifecycleListener(
@@ -147,17 +180,38 @@ class _TunerScreenState extends ConsumerState<TunerScreen> {
     if (frequency != _frequency) setState(() => _frequency = frequency);
   }
 
+  Future<void> _choose(String id) async {
+    if (id != _editEntry) {
+      setState(() => _tuningId = id);
+      await ref
+          .read(settingsProvider.notifier)
+          .update((s) => s.copyWith(tunerTuning: id));
+      return;
+    }
+    setState(() => _menuVersion++);
+    await context.push(AppPaths.tunerTunings);
+  }
+
+  static const _editEntry = '';
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final (notation, reference) = ref.watch(
-      settingsProvider.select((s) => (s.notation, s.tunerReferencePitch)),
+    final (notation, reference, custom, start) = ref.watch(
+      settingsProvider.select(
+        (s) =>
+            (s.notation, s.tunerReferencePitch, s.customTunings, s.startTuning),
+      ),
     );
+    // A custom tuning deleted while the tuner is open gives the start one.
+    final tuning = Tuning.find(_tuningId, custom) ?? start;
     final problem = _problem;
     final frequency = _frequency;
     final reading = frequency == null
         ? null
-        : readPitch(frequency, mode: _mode, referencePitch: reference);
+        : readPitch(frequency, tuning: tuning, referencePitch: reference);
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final tunings = [...Tuning.builtIn, ...custom];
     return Scaffold(
       appBar: AppBar(title: Text(l10n.tunerTitle)),
       body: SafeArea(
@@ -166,34 +220,63 @@ class _TunerScreenState extends ConsumerState<TunerScreen> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final mode in TunerMode.values)
-                    ChoiceChip(
-                      key: ValueKey('tuner-mode-${mode.name}'),
-                      label: Text(switch (mode) {
-                        TunerMode.chromatic => l10n.tunerChromatic,
-                        TunerMode.guitar => l10n.instrumentGuitar,
-                        TunerMode.bass => l10n.tunerBassStrings(4),
-                        TunerMode.bass5 => l10n.tunerBassStrings(5),
-                      }),
-                      selected: mode == _mode,
-                      onSelected: (_) => setState(() => _mode = mode),
-                    ),
+              DropdownButtonFormField<String>(
+                key: ValueKey('tuner-tuning-$_menuVersion'),
+                initialValue: tuning.id,
+                decoration: InputDecoration(labelText: l10n.tunerTuning),
+                isExpanded: true,
+                menuMaxHeight: 640,
+                selectedItemBuilder: (_) => [
+                  for (final t in tunings)
+                    Text(tuningLabel(l10n, t), overflow: TextOverflow.ellipsis),
+                  Text(l10n.tunerEditTunings),
                 ],
+                items: [
+                  for (final t in tunings)
+                    DropdownMenuItem(
+                      key: ValueKey('tuner-tuning-${t.id}'),
+                      value: t.id,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              tuningLabel(l10n, t),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Text(
+                            tuningNotes(t, notation),
+                            style: tunerNoteStyle.copyWith(color: muted),
+                          ),
+                        ],
+                      ),
+                    ),
+                  DropdownMenuItem(
+                    key: const ValueKey('tuner-tuning-edit'),
+                    value: _editEntry,
+                    child: Row(
+                      children: [
+                        const Icon(Icons.edit_outlined),
+                        const SizedBox(width: 12),
+                        Expanded(child: Text(l10n.tunerEditTunings)),
+                      ],
+                    ),
+                  ),
+                ],
+                onChanged: (id) {
+                  if (id != null) unawaited(_choose(id));
+                },
               ),
               const SizedBox(height: 24),
               if (problem != null)
                 _Problem(problem: problem, onRetry: () => _listen(true))
               else ...[
                 _Display(reading: reading, notation: notation),
-                if (_mode.strings.isNotEmpty) ...[
+                if (tuning.strings.isNotEmpty) ...[
                   const SizedBox(height: 24),
                   _Strings(
-                    strings: _mode.strings,
+                    strings: tuning.strings,
                     reading: reading,
                     notation: notation,
                   ),
@@ -253,10 +336,12 @@ class _Display extends StatelessWidget {
                         ),
                       ],
                     ),
-                    style: theme.textTheme.displayLarge?.copyWith(
-                      color: _colorOf(context, reading),
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: theme.textTheme.displayLarge
+                        ?.merge(tunerNoteStyle)
+                        .copyWith(
+                          color: _colorOf(context, reading),
+                          fontWeight: FontWeight.w700,
+                        ),
                   ),
           ),
         ),
@@ -371,14 +456,17 @@ class _Strings extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+    // Up to 12 strings: on a phone they wrap into a second row.
+    return Wrap(
+      alignment: WrapAlignment.spaceEvenly,
+      spacing: 8,
+      runSpacing: 8,
       children: [
-        for (final string in strings)
+        for (final (i, string) in strings.indexed)
           Semantics(
             selected: string == reading?.note,
             child: CircleAvatar(
-              key: ValueKey('tuner-string-$string'),
+              key: ValueKey('tuner-string-$i'),
               backgroundColor: string != reading?.note
                   ? colors.surfaceContainerHighest
                   : reading!.inTune
@@ -389,7 +477,10 @@ class _Strings extends StatelessWidget {
                   : reading!.inTune
                   ? colors.surface
                   : colors.onPrimary,
-              child: Text(tunerNoteName(string, notation)),
+              child: Text(
+                tunerNoteName(string, notation),
+                style: tunerNoteStyle,
+              ),
             ),
           ),
       ],
