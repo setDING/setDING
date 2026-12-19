@@ -198,9 +198,9 @@ void main() {
           .whereType<Directory>()
           .map((d) => d.uri.pathSegments.where((s) => s.isNotEmpty).last)
           .toSet();
-      final known = (await pb.superuser.list('attachments'))
-          .map((a) => a['id'] as String)
-          .toSet();
+      final known = (await pb.superuser.list(
+        'attachments',
+      )).map((a) => a['id'] as String).toSet();
       expect(dirs.difference(known), isEmpty);
     });
 
