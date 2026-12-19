@@ -1,3 +1,5 @@
+import '../../data/set_dates.dart';
+
 import 'package:chordpro/chordpro.dart' as cp;
 
 import '../../data/database.dart';
@@ -71,6 +73,7 @@ SetList buildSetList(
   Map<String, BandArrangement> arrangements = const {},
   required cp.ChordNotation notation,
   required String Function(DateTime date) formatDate,
+  String Function(List<DateTime> dates)? formatDates,
   required String untitled,
   required String songMissing,
   required String Function(String? icon) markerName,
@@ -78,7 +81,9 @@ SetList buildSetList(
   String? lineup,
 }) {
   final details = [
-    if (set.gigDate case final date?) formatDate(date),
+    // Every date of the set (ADR-0088).
+    if (set.dates.isNotEmpty)
+      formatDates?.call(set.dates) ?? set.dates.map(formatDate).join('; '),
     if (set.venue case final venue? when venue.trim().isNotEmpty) venue.trim(),
   ];
   final rows = <SetListRow>[];

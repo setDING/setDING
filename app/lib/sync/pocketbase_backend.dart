@@ -341,6 +341,11 @@ class PocketBaseBackend extends PocketBaseSession
         'name': set.name,
         'gig_date':
             set.gigDate?.toUtc().toIso8601String().replaceFirst('T', ' ') ?? '',
+        // Always sent: a newer app keeps them sorted (ADR-0088 §2).
+        'extra_dates': [
+          for (final d in set.extraDates)
+            d.toUtc().toIso8601String().replaceFirst('T', ' '),
+        ],
         'venue': set.venue ?? '',
         // Only sent when set: an update without it keeps the stored one.
         'origin': ?set.origin,

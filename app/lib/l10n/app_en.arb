@@ -293,6 +293,7 @@
   "noDate": "No date",
   "pickDate": "Pick date",
   "clearDate": "Remove date",
+  "listAnd": "{items} and {last}",
   "noTime": "No time",
   "pickTime": "Pick time",
   "clearTime": "Remove time",

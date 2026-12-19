@@ -362,6 +362,12 @@ class ChangeRecorder {
   /// Whether [remote] looks different from [local] with the items
   /// [before]: name, date, venue, or the items and their order (the played
   /// marks of a gig do not count).
+  /// Whether [a] and [b] are the same moments in the same order.
+  static bool _sameDates(List<DateTime> a, List<DateTime> b) =>
+      a.length == b.length &&
+      [for (var i = 0; i < a.length; i++) a[i].isAtSameMomentAs(b[i])]
+          .every((same) => same);
+
   static bool _setDiffers(
     SetlistEntry local,
     List<SetItemEntry> before,
@@ -370,6 +376,7 @@ class ChangeRecorder {
   ) {
     if (local.name != remote.name ||
         local.gigDate != remote.gigDate ||
+        !_sameDates(local.extraDates, remote.extraDates) ||
         (local.venue ?? '') != (remote.venue ?? '')) {
       return true;
     }

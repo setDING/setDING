@@ -167,7 +167,14 @@ void downgradeToSchema60(Database raw) {
 /// Turns a current database back into schema 61: set markers without notes
 /// (ADR-0087, #1815).
 void downgradeToSchema61(Database raw) {
+  downgradeToSchema62(raw);
   raw.execute('ALTER TABLE set_items DROP COLUMN details');
+}
+
+/// Turns a current database back into schema 62: sets with one date only
+/// (ADR-0088, #1840).
+void downgradeToSchema62(Database raw) {
+  raw.execute('ALTER TABLE setlists DROP COLUMN extra_dates');
 }
 
 /// Turns a current database back into schema 56: attachments without an
@@ -2286,6 +2293,28 @@ void main() {
     await songs.saveOverlay(overlay.copyWith(cropPdf: const Value(false)));
     overlay = await songs.getOverlay(song);
     expect(overlay.cropPdf, isFalse);
+    await upgraded.close();
+  });
+
+  test('upgrades a schema 62 database: sets get no further dates '
+      '(ADR-0088, #1840)', () async {
+    final current = AppDatabase(NativeDatabase(file));
+    final storage = FileAttachmentStorage(dir);
+    final setId = await SetRepository(
+      current,
+      storage,
+    ).createSet(name: 'Service', gigDate: DateTime(2026, 12, 20, 9, 30));
+    await current.close();
+
+    final raw = sqlite3.open(file.path);
+    downgradeToSchema62(raw);
+    raw.execute('PRAGMA user_version = 62');
+    raw.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    final set = (await SetRepository(upgraded, storage).getSet(setId))!;
+    expect(set.gigDate, DateTime(2026, 12, 20, 9, 30));
+    expect(set.extraDates, isEmpty);
     await upgraded.close();
   });
 

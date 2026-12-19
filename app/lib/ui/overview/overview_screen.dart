@@ -1,3 +1,5 @@
+import '../../data/set_dates.dart';
+
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -23,7 +25,8 @@ import '../bands/band_switcher.dart';
 import '../bands/no_band_hint.dart';
 import '../home_tab.dart';
 import '../live/live_screen.dart';
-import '../sets/sets_screen.dart' show daysBetween, formatSetDate, openSet;
+import '../sets/sets_screen.dart'
+    show daysBetween, formatSetDate, formatSetDates, openSet;
 import '../songs/song_attention.dart';
 import '../widgets/app_shortcuts.dart' show routeOnTop;
 import '../widgets/app_info.dart';
@@ -321,9 +324,9 @@ class _SetCard extends ConsumerWidget {
     final songs = items
         ?.where((v) => v.item.type == SetItemType.song && v.song != null)
         .length;
-    final date = set.gigDate;
+    final date = set.nextDate(today);
     final details = [
-      if (date != null) formatSetDate(context, date),
+      if (set.gigDate != null) formatSetDates(context, set.dates),
       if (upcoming && date != null) l10n.gigInDays(daysBetween(today, date)),
       ?set.venue,
       if (songs != null) l10n.overviewSongCount(songs),
@@ -731,8 +734,10 @@ class _MoreSetsCard extends ConsumerWidget {
             ),
             subtitle: Text(
               [
-                formatSetDate(context, summary.set.gigDate!),
-                l10n.gigInDays(daysBetween(today, summary.set.gigDate!)),
+                formatSetDates(context, summary.set.dates),
+                l10n.gigInDays(
+                  daysBetween(today, summary.set.nextDate(today)!),
+                ),
                 ?summary.set.venue,
               ].join(' · '),
             ),
@@ -772,8 +777,8 @@ class _PlannedCard extends ConsumerWidget {
             subtitle: Text(
               [
                 g.bandName,
-                formatSetDate(context, g.set.gigDate!),
-                l10n.gigInDays(daysBetween(today, g.set.gigDate!)),
+                formatSetDates(context, g.set.dates),
+                l10n.gigInDays(daysBetween(today, g.set.nextDate(today)!)),
               ].join(' · '),
             ),
             onTap: () async {
@@ -829,8 +834,8 @@ class _SubstituteGigsCard extends ConsumerWidget {
             subtitle: Text(
               [
                 g.bandName,
-                formatSetDate(context, g.set.gigDate!),
-                l10n.gigInDays(daysBetween(today, g.set.gigDate!)),
+                formatSetDates(context, g.set.dates),
+                l10n.gigInDays(daysBetween(today, g.set.nextDate(today)!)),
                 ?g.set.venue,
               ].join(' · '),
             ),

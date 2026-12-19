@@ -11,6 +11,7 @@ import 'database.dart';
 import 'marker_icons.dart';
 import 'import_export.dart' show archiveExtension, safeFileName, sourceWithMeta;
 import 'outbox.dart';
+import 'set_dates.dart';
 import 'set_repository.dart';
 
 const _uuid = Uuid();
@@ -362,6 +363,7 @@ class SetArchiveService {
         'id': set.origin ?? set.id,
         'name': set.name,
         'gigDate': ?set.gigDate?.toIso8601String(),
+        if (set.extraDates.isNotEmpty) 'extraDates': writeExtraDates(set),
         'venue': ?set.venue,
         'items': [
           for (final i in items)
@@ -613,12 +615,14 @@ class SetArchiveService {
         setId,
         name: archive.name,
         gigDate: gigDate,
+        extraDates: readExtraDates(set['extraDates']),
         venue: venue,
       );
     } else {
       setId = await repo.createSet(
         name: await newSetName(archive, bandId, copyName: copyName),
         gigDate: gigDate,
+        extraDates: readExtraDates(set['extraDates']),
         venue: venue,
         origin: archive.setId.isEmpty ? null : archive.setId,
       );

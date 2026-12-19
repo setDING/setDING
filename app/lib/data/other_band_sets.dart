@@ -1,3 +1,5 @@
+import 'set_dates.dart';
+
 import 'dart:convert';
 
 import 'package:chordpro/chordpro.dart' as cp;
@@ -80,6 +82,7 @@ class OtherBandSet {
     required this.bandId,
     required this.name,
     required this.gigDate,
+    this.extraDates = const [],
     this.venue,
     this.items = const [],
   });
@@ -92,6 +95,10 @@ class OtherBandSet {
       bandId: json['band'] as String? ?? '',
       name: json['name'] as String? ?? '',
       gigDate: DateTime.tryParse(date)?.toLocal() ?? DateTime(2000),
+      extraDates: [
+        for (final d in json['extra_dates'] as List? ?? const [])
+          if (d is String) ?DateTime.tryParse(d)?.toLocal(),
+      ],
       venue: venue.isEmpty ? null : venue,
       items: [
         for (final i in json['items'] as List? ?? const [])
@@ -106,6 +113,19 @@ class OtherBandSet {
 
   /// The gig date; every set of another band has one (ADR-0081 §1).
   final DateTime gigDate;
+
+  /// The further dates of the set (ADR-0088, #1840).
+  final List<DateTime> extraDates;
+
+  /// Every date of the set, sorted.
+  List<DateTime> get dates => sortedGigDates([gigDate, ...extraDates]);
+
+  /// The first date on the day of [today] or later, or null.
+  DateTime? nextDate(DateTime today) {
+    final start = DateTime(today.year, today.month, today.day);
+    return dates.where((d) => !d.isBefore(start)).firstOrNull;
+  }
+
   final String? venue;
   final List<OtherBandSetItem> items;
 
@@ -114,6 +134,10 @@ class OtherBandSet {
     'band': bandId,
     'name': name,
     'gig_date': gigDate.toUtc().toIso8601String().replaceFirst('T', ' '),
+    'extra_dates': [
+      for (final d in extraDates)
+        d.toUtc().toIso8601String().replaceFirst('T', ' '),
+    ],
     'venue': venue ?? '',
     'items': [for (final i in items) i.toJson()],
   };
@@ -262,11 +286,12 @@ class OtherBandSets {
     final day = DateTime(today.year, today.month, today.day);
     final result = <String, List<OtherBandGig>>{};
     for (final set in sets) {
-      final date = DateTime(
-        set.gigDate.year,
-        set.gigDate.month,
-        set.gigDate.day,
-      );
+      // The date of the set nearest to today (ADR-0088).
+      final date = set.dates
+          .map((d) => DateTime(d.year, d.month, d.day))
+          .reduce(
+            (a, b) => b.difference(day).abs() < a.difference(day).abs() ? b : a,
+          );
       if (date.difference(day).abs() > otherBandGigWindow) continue;
       final name = band(set.bandId)?.name ?? '';
       final songs = {for (final i in set.items) ?i.songId};

@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../data/set_dates.dart';
 import '../../data/band_view.dart';
 import '../../data/database.dart';
 import '../../data/outbox.dart';
@@ -144,6 +145,12 @@ class SetSync {
             )..where((i) => i.setId.equals(remote.id))).get();
       await changes!.set(local, before, remote, songExists: songExists);
     }
+    final dates = remote.gigDate == null
+        ? (gigDate: null, extraDates: const <DateTime>[])
+        : splitGigDates([
+            remote.gigDate!.toLocal(),
+            for (final d in remote.extraDates) d.toLocal(),
+          ]);
     await db
         .into(db.setlists)
         .insertOnConflictUpdate(
@@ -151,7 +158,10 @@ class SetSync {
             id: remote.id,
             bandId: remote.bandId,
             name: remote.name,
-            gigDate: Value(remote.gigDate),
+            // Sorted again: an older app may have moved the first date
+            // after the further ones (ADR-0088 §2).
+            gigDate: Value(dates.gigDate),
+            extraDates: Value(dates.extraDates),
             venue: Value(remote.venue),
             origin: Value(remote.origin),
             revision: Value(remote.revision),
@@ -242,6 +252,7 @@ class SetSync {
       bandId: set.bandId,
       name: set.name,
       gigDate: set.gigDate,
+      extraDates: set.extraDates,
       venue: set.venue,
       origin: set.origin,
       items: [for (final i in items) RemoteSetItem.fromEntry(i)],

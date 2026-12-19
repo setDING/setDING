@@ -1,10 +1,12 @@
+import '../../data/set_dates.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/trash.dart';
 import '../../data/trash_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
-import '../sets/sets_screen.dart' show formatGigDate, formatSetDate;
+import '../sets/sets_screen.dart' show formatGigDate, formatSetDates;
 import '../theme.dart';
 import '../widgets/app_shortcuts.dart';
 import '../widgets/dialogs.dart';
@@ -164,9 +166,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                   _TrashEntry(
                     s.id,
                     s.name,
-                    s.gigDate == null
-                        ? null
-                        : formatSetDate(context, s.gigDate!),
+                    s.gigDate == null ? null : formatSetDates(context, s.dates),
                     s.deletedAt!,
                   ),
               ],

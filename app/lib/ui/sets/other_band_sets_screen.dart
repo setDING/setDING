@@ -19,7 +19,7 @@ import '../widgets/dialogs.dart';
 import '../widgets/page_width.dart';
 import '../widgets/section_header.dart';
 import 'set_item_label.dart';
-import 'sets_screen.dart' show formatGigDate, formatSetDate;
+import 'sets_screen.dart' show formatGigDate, formatSetDates;
 
 /// The sets of the other bands of [band]'s organization, read-only
 /// (ADR-0081): upcoming first, then the past ones, newest first, with a
@@ -61,11 +61,13 @@ class _OtherBandSetsScreenState extends ConsumerState<OtherBandSetsScreen> {
             for (final s in data.sets)
               if (bandId == null || s.bandId == bandId) s,
           ];
+          // Upcoming while one of its dates is (ADR-0088).
           final upcoming =
-              shown.where((s) => !s.gigDate.isBefore(today)).toList()
-                ..sort((a, b) => a.gigDate.compareTo(b.gigDate));
-          final past = shown.where((s) => s.gigDate.isBefore(today)).toList()
-            ..sort((a, b) => b.gigDate.compareTo(a.gigDate));
+              shown.where((s) => s.nextDate(today) != null).toList()..sort(
+                (a, b) => a.nextDate(today)!.compareTo(b.nextDate(today)!),
+              );
+          final past = shown.where((s) => s.nextDate(today) == null).toList()
+            ..sort((a, b) => b.dates.last.compareTo(a.dates.last));
           final bands = [...data.bands]
             ..sort(
               (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
@@ -142,7 +144,7 @@ class _OtherSetTile extends StatelessWidget {
       subtitle: Text(
         [
           band,
-          formatSetDate(context, set.gigDate),
+          formatSetDates(context, set.dates),
           ?set.venue,
           l10n.itemCount(set.items.length),
         ].join(' · '),
@@ -203,7 +205,7 @@ class OtherBandSetScreen extends ConsumerWidget {
                   child: Text(
                     [
                       bandName,
-                      formatSetDate(context, set.gigDate),
+                      formatSetDates(context, set.dates),
                       ?set.venue,
                     ].join(' · '),
                     style: theme.textTheme.titleSmall,

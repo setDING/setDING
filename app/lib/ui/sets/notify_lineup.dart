@@ -1,3 +1,5 @@
+import '../../data/set_dates.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,7 +24,8 @@ import 'lineup_view.dart';
   required String Function(DateTime date) formatDate,
 }) {
   final details = [
-    if (set.gigDate case final date?) formatDate(date),
+    // Every date of the set (ADR-0088).
+    if (set.dates.isNotEmpty) set.dates.map(formatDate).join('; '),
     if (set.venue case final venue? when venue.trim().isNotEmpty) venue.trim(),
   ].join(' · ');
   return (

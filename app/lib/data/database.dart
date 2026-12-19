@@ -61,7 +61,7 @@ class AppDatabase extends _$AppDatabase {
   String outboxUser = '';
 
   /// The schema version of this build.
-  static const currentSchemaVersion = 62;
+  static const currentSchemaVersion = 63;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -621,6 +621,11 @@ class AppDatabase extends _$AppDatabase {
       // newer apps as an unknown field.
       await _addColumn(m, setItems, setItems.details);
       await _moveMarkerDetails();
+    }
+    if (from < 63) {
+      // Several dates for one set (ADR-0088, #1840); the next sync fills
+      // them in.
+      await _addColumn(m, setlists, setlists.extraDates);
     }
   }
 

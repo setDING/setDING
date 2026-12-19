@@ -202,6 +202,7 @@
   "noDate": "Pas de date",
   "pickDate": "Choisir une date",
   "clearDate": "Retirer la date",
+  "listAnd": "{items} et {last}",
   "noTime": "Pas d'heure",
   "pickTime": "Choisir une heure",
   "clearTime": "Retirer l'heure",

@@ -1,3 +1,5 @@
+import '../../data/set_dates.dart';
+
 import 'package:chordpro/chordpro.dart' as cp;
 import 'package:drift/drift.dart' show Value;
 import 'package:material_ui/material_ui.dart';
@@ -115,6 +117,7 @@ class _SetScreenState extends ConsumerState<SetScreen> {
       arrangements: arrangements,
       notation: ref.read(settingsProvider).notation,
       formatDate: (date) => formatSetDate(context, date),
+      formatDates: (dates) => formatSetDates(context, dates),
       untitled: l10n.untitled,
       songMissing: l10n.songMissing,
       markerName: (icon) => markerIconName(l10n, icon),
@@ -262,15 +265,13 @@ class _SetScreenState extends ConsumerState<SetScreen> {
         final items =
             _pendingOrder ?? itemsValue.value ?? const <SetItemView>[];
         final details = [
-          if (set.gigDate != null) formatSetDate(context, set.gigDate!),
+          if (set.gigDate != null) formatSetDates(context, set.dates),
           if (set.venue != null) set.venue!,
         ].join(' · ');
         // Songs of an upcoming gig that are not checked yet or reported
         // (ADR-0060), so they are fixed before the gig.
         final now = DateTime.now();
-        final upcoming =
-            set.gigDate != null &&
-            !set.gigDate!.isBefore(DateTime(now.year, now.month, now.day));
+        final upcoming = set.nextDate(now) != null;
         final reviewSongs = upcoming
             ? (ref.watch(reviewSongCountsProvider).value?[set.id] ?? 0)
             : 0;

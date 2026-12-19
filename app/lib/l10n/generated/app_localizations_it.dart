@@ -662,6 +662,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get clearDate => 'Rimuovi data';
 
   @override
+  String listAnd(String items, String last) {
+    return '$items e $last';
+  }
+
+  @override
   String get noTime => 'Nessun orario';
 
   @override

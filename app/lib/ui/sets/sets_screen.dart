@@ -1,3 +1,5 @@
+import '../../data/set_dates.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -354,16 +356,16 @@ class _SetCard extends ConsumerWidget {
         ? (ref.watch(problemSongCountsProvider).value?[set.id] ?? 0)
         : 0;
     final details = [
-      if (set.gigDate != null) formatSetDate(context, set.gigDate!),
+      if (set.gigDate != null) formatSetDates(context, set.dates),
       if (set.venue != null) set.venue!,
       l10n.itemCount(summary.itemCount),
     ].join(' · ');
     // Songs of an upcoming gig not checked yet or reported (ADR-0060).
-    final reviewSongs = set.gigDate != null && !set.gigDate!.isBefore(_today())
+    final reviewSongs = set.nextDate(_today()) != null
         ? (ref.watch(reviewSongCountsProvider).value?[set.id] ?? 0)
         : 0;
     final next = nextGigFrom;
-    final date = set.gigDate;
+    final date = next == null ? set.gigDate : set.nextDate(next);
     // A lineup of its own and whether the user plays the set (ADR-0061).
     final lineup = ref.watch(setLineupProvider(set.id));
 
@@ -501,6 +503,29 @@ String formatSetDate(BuildContext context, DateTime date) {
   final day = formatGigDate(context, date);
   if (!hasGigTime(date)) return day;
   return '$day, ${formatGigTime(context, date)}';
+}
+
+/// Every date of a set (ADR-0088): each day once, its times listed, e.g.
+/// "20 Dec 2026, 9:30 AM and 11:00 AM"; days apart with "; ".
+String formatSetDates(BuildContext context, List<DateTime> dates) {
+  if (dates.length <= 1) {
+    return dates.isEmpty ? '' : formatSetDate(context, dates.single);
+  }
+  final l10n = AppLocalizations.of(context);
+  String and(List<String> parts) => parts.length == 1
+      ? parts.single
+      : l10n.listAnd(parts.sublist(0, parts.length - 1).join(', '), parts.last);
+  final days = <DateTime, List<DateTime>>{};
+  for (final d in dates) {
+    days.putIfAbsent(DateTime(d.year, d.month, d.day), () => []).add(d);
+  }
+  return [
+    for (final MapEntry(key: day, value: times) in days.entries)
+      times.length == 1
+          ? formatSetDate(context, times.single)
+          : '${formatGigDate(context, day)}, '
+                '${and([for (final t in times) formatGigTime(context, t)])}',
+  ].join('; ');
 }
 
 /// The time of day of [date] as the device writes it.

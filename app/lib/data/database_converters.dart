@@ -134,3 +134,29 @@ class DatesConverter extends TypeConverter<List<DateTime>, String> {
   String toSql(List<DateTime> value) =>
       jsonEncode([for (final d in value) d.millisecondsSinceEpoch]);
 }
+
+/// Dates as a JSON list of UTC ISO strings, read back as local times
+/// (the further dates of a set, ADR-0088); entries that are not dates are
+/// left out.
+class GigDatesConverter extends TypeConverter<List<DateTime>, String> {
+  const GigDatesConverter();
+
+  @override
+  List<DateTime> fromSql(String fromDb) {
+    try {
+      final json = jsonDecode(fromDb);
+      return json is List
+          ? [
+              for (final d in json)
+                if (d is String) ?DateTime.tryParse(d)?.toLocal(),
+            ]
+          : [];
+    } on FormatException {
+      return const [];
+    }
+  }
+
+  @override
+  String toSql(List<DateTime> value) =>
+      jsonEncode([for (final d in value) d.toUtc().toIso8601String()]);
+}

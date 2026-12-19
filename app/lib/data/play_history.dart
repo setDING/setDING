@@ -1,3 +1,5 @@
+import 'set_dates.dart';
+
 import 'package:chordpro/chordpro.dart' as cp;
 import 'package:drift/drift.dart';
 
@@ -261,8 +263,8 @@ class PlayHistoryRepository {
     );
   }
 
-  /// The plays of [songId] by [bandId], newest first; a set counts once,
-  /// with its first item of the song.
+  /// The plays of [songId] by [bandId], newest first; a set counts once
+  /// per past date (ADR-0088), with its first item of the song.
   Stream<SongPlays> watchSongPlays(
     String bandId,
     String songId, {
@@ -287,23 +289,32 @@ class PlayHistoryRepository {
         if (!seen.add(set.id)) continue;
         final item = row.readTable(i);
         final frozen = item.played;
-        plays.add(
-          SongPlay(
-            setId: set.id,
-            setName: set.name,
-            date: set.gigDate!,
-            values:
-                frozen ??
-                resolvePlayed(
-                  song: row.readTable(db.songs),
-                  arrangement: row.readTableOrNull(db.bandArrangements),
-                  item: item,
-                ),
-            approximate: frozen == null,
-          ),
-        );
+        final values =
+            frozen ??
+            resolvePlayed(
+              song: row.readTable(db.songs),
+              arrangement: row.readTableOrNull(db.bandArrangements),
+              item: item,
+            );
+        for (final date in set.datesBefore(now)) {
+          plays.add(
+            SongPlay(
+              setId: set.id,
+              setName: set.name,
+              date: date,
+              values: values,
+              approximate: frozen == null,
+            ),
+          );
+        }
       }
-      return SongPlays(plays, today: now);
+      // Newest first, also across the dates of one set (stable for ties).
+      final ordered = plays.indexed.toList()
+        ..sort((a, b) {
+          final c = b.$2.date.compareTo(a.$2.date);
+          return c != 0 ? c : a.$1.compareTo(b.$1);
+        });
+      return SongPlays([for (final (_, p) in ordered) p], today: now);
     });
   }
 
@@ -314,20 +325,33 @@ class PlayHistoryRepository {
   }) {
     final now = today ?? DateTime.now();
     final i = db.setItems, l = db.setlists;
-    final last = l.gigDate.max();
     final q = db.selectOnly(i).join([innerJoin(l, l.id.equalsExp(i.setId))])
-      ..addColumns([i.songId, last])
+      ..addColumns([i.songId, l.gigDate, l.extraDates])
       ..where(
         l.bandId.equals(bandId) &
             l.deleted.equals(false) &
             i.type.equalsValue(SetItemType.song) &
             i.songId.isNotNull() &
             l.gigDate.isSmallerThanValue(_startOf(now)),
-      )
-      ..groupBy([i.songId]);
-    return q.watch().map(
-      (rows) => {for (final r in rows) r.read(i.songId)!: ?r.read(last)},
-    );
+      );
+    // The last past date of each song's sets (ADR-0088).
+    return q.watch().map((rows) {
+      final last = <String, DateTime>{};
+      for (final r in rows) {
+        final dates = _pastDates(
+          r.read(l.gigDate),
+          r.readWithConverter(l.extraDates),
+          now,
+        );
+        if (dates.isEmpty) continue;
+        final song = r.read(i.songId)!;
+        final before = last[song];
+        if (before == null || dates.last.isAfter(before)) {
+          last[song] = dates.last;
+        }
+      }
+      return last;
+    });
   }
 
   /// The repertoire of [bandId]: every song of [libraryId] with how often
@@ -356,18 +380,24 @@ class PlayHistoryRepository {
               useColumns: false,
             ),
           ])
-          ..addColumns([l.id, l.gigDate])
+          ..addColumns([l.id, l.gigDate, l.extraDates])
           ..where(s.libraryId.equals(libraryId) & s.deleted.equals(false));
     return q.watch().map((rows) {
       final songs = <String, SongEntry>{};
-      final plays = <String, Map<String, DateTime>>{};
+      // Per song and set, its past dates: each one a play (ADR-0088).
+      final plays = <String, Map<String, List<DateTime>>>{};
       for (final row in rows) {
         final song = row.readTable(s);
         songs[song.id] = song;
         final setId = row.read(l.id);
-        final date = row.read(l.gigDate);
         final sets = plays.putIfAbsent(song.id, () => {});
-        if (setId != null && date != null) sets[setId] = date;
+        if (setId == null) continue;
+        final dates = _pastDates(
+          row.read(l.gigDate),
+          row.readWithConverter(l.extraDates) ?? const [],
+          now,
+        );
+        if (dates.isNotEmpty) sets[setId] = dates;
       }
       return Repertoire([
         for (final song in songs.values)
@@ -375,7 +405,7 @@ class PlayHistoryRepository {
             songId: song.id,
             title: song.title,
             artist: song.artist,
-            dates: plays[song.id]!.values.toList(),
+            dates: [for (final d in plays[song.id]!.values) ...d],
           ),
       ], today: now);
     });
@@ -596,4 +626,19 @@ class PlayHistoryRepository {
       (db.update(db.setItems)..where((i) => i.id.equals(itemId))).write(
         SetItemsCompanion(played: Value(values)),
       );
+}
+
+/// The dates of a set with the first date [gigDate] and the further ones
+/// [extraDates] before the day of [today], sorted (ADR-0088).
+List<DateTime> _pastDates(
+  DateTime? gigDate,
+  List<DateTime>? extraDates,
+  DateTime today,
+) {
+  if (gigDate == null) return const [];
+  final start = DateTime(today.year, today.month, today.day);
+  return [
+    for (final d in sortedGigDates([gigDate, ...?extraDates]))
+      if (d.isBefore(start)) d,
+  ];
 }

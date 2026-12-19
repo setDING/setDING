@@ -107,6 +107,10 @@ RemoteSet setlist(RecordModel r) {
     bandId: r.getStringValue('band'),
     name: r.getStringValue('name'),
     gigDate: date.isEmpty ? null : DateTime.parse(date),
+    extraDates: [
+      for (final d in r.getListValue<String>('extra_dates'))
+        ?DateTime.tryParse(d),
+    ],
     venue: venue.isEmpty ? null : venue,
     origin: nonEmptyOrNull(r.getStringValue('origin')),
     items: items is List

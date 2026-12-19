@@ -5078,6 +5078,16 @@ class $SetlistsTable extends Setlists
     defaultValue: const Constant('[]'),
   ).withConverter<List<String>>($SetlistsTable.$converterlineupContacts);
   @override
+  late final GeneratedColumnWithTypeConverter<List<DateTime>, String>
+  extraDates = GeneratedColumn<String>(
+    'extra_dates',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  ).withConverter<List<DateTime>>($SetlistsTable.$converterextraDates);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     bandId,
@@ -5094,6 +5104,7 @@ class $SetlistsTable extends Setlists
     lineup,
     lineupCustom,
     lineupContacts,
+    extraDates,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5266,6 +5277,12 @@ class $SetlistsTable extends Setlists
           data['${effectivePrefix}lineup_contacts'],
         )!,
       ),
+      extraDates: $SetlistsTable.$converterextraDates.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}extra_dates'],
+        )!,
+      ),
     );
   }
 
@@ -5278,6 +5295,8 @@ class $SetlistsTable extends Setlists
       const UserIdsConverter();
   static TypeConverter<List<String>, String> $converterlineupContacts =
       const UserIdsConverter();
+  static TypeConverter<List<DateTime>, String> $converterextraDates =
+      const GigDatesConverter();
 }
 
 class SetlistEntry extends DataClass implements Insertable<SetlistEntry> {
@@ -5319,6 +5338,10 @@ class SetlistEntry extends DataClass implements Insertable<SetlistEntry> {
   /// The people without an account in the lineup when [lineupCustom] is
   /// set (ADR-0064, schema 42): IDs of [Contacts].
   final List<String> lineupContacts;
+
+  /// The further dates of the set after [gigDate], the first one (ADR-0088,
+  /// #1840), sorted; empty for a set with one date or none.
+  final List<DateTime> extraDates;
   const SetlistEntry({
     required this.id,
     required this.bandId,
@@ -5335,6 +5358,7 @@ class SetlistEntry extends DataClass implements Insertable<SetlistEntry> {
     required this.lineup,
     required this.lineupCustom,
     required this.lineupContacts,
+    required this.extraDates,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5372,6 +5396,11 @@ class SetlistEntry extends DataClass implements Insertable<SetlistEntry> {
         $SetlistsTable.$converterlineupContacts.toSql(lineupContacts),
       );
     }
+    {
+      map['extra_dates'] = Variable<String>(
+        $SetlistsTable.$converterextraDates.toSql(extraDates),
+      );
+    }
     return map;
   }
 
@@ -5402,6 +5431,7 @@ class SetlistEntry extends DataClass implements Insertable<SetlistEntry> {
       lineup: Value(lineup),
       lineupCustom: Value(lineupCustom),
       lineupContacts: Value(lineupContacts),
+      extraDates: Value(extraDates),
     );
   }
 
@@ -5426,6 +5456,7 @@ class SetlistEntry extends DataClass implements Insertable<SetlistEntry> {
       lineup: serializer.fromJson<List<String>>(json['lineup']),
       lineupCustom: serializer.fromJson<bool>(json['lineupCustom']),
       lineupContacts: serializer.fromJson<List<String>>(json['lineupContacts']),
+      extraDates: serializer.fromJson<List<DateTime>>(json['extraDates']),
     );
   }
   @override
@@ -5447,6 +5478,7 @@ class SetlistEntry extends DataClass implements Insertable<SetlistEntry> {
       'lineup': serializer.toJson<List<String>>(lineup),
       'lineupCustom': serializer.toJson<bool>(lineupCustom),
       'lineupContacts': serializer.toJson<List<String>>(lineupContacts),
+      'extraDates': serializer.toJson<List<DateTime>>(extraDates),
     };
   }
 
@@ -5466,6 +5498,7 @@ class SetlistEntry extends DataClass implements Insertable<SetlistEntry> {
     List<String>? lineup,
     bool? lineupCustom,
     List<String>? lineupContacts,
+    List<DateTime>? extraDates,
   }) => SetlistEntry(
     id: id ?? this.id,
     bandId: bandId ?? this.bandId,
@@ -5482,6 +5515,7 @@ class SetlistEntry extends DataClass implements Insertable<SetlistEntry> {
     lineup: lineup ?? this.lineup,
     lineupCustom: lineupCustom ?? this.lineupCustom,
     lineupContacts: lineupContacts ?? this.lineupContacts,
+    extraDates: extraDates ?? this.extraDates,
   );
   SetlistEntry copyWithCompanion(SetlistsCompanion data) {
     return SetlistEntry(
@@ -5504,6 +5538,9 @@ class SetlistEntry extends DataClass implements Insertable<SetlistEntry> {
       lineupContacts: data.lineupContacts.present
           ? data.lineupContacts.value
           : this.lineupContacts,
+      extraDates: data.extraDates.present
+          ? data.extraDates.value
+          : this.extraDates,
     );
   }
 
@@ -5524,7 +5561,8 @@ class SetlistEntry extends DataClass implements Insertable<SetlistEntry> {
           ..write('purged: $purged, ')
           ..write('lineup: $lineup, ')
           ..write('lineupCustom: $lineupCustom, ')
-          ..write('lineupContacts: $lineupContacts')
+          ..write('lineupContacts: $lineupContacts, ')
+          ..write('extraDates: $extraDates')
           ..write(')'))
         .toString();
   }
@@ -5546,6 +5584,7 @@ class SetlistEntry extends DataClass implements Insertable<SetlistEntry> {
     lineup,
     lineupCustom,
     lineupContacts,
+    extraDates,
   );
   @override
   bool operator ==(Object other) =>
@@ -5565,7 +5604,8 @@ class SetlistEntry extends DataClass implements Insertable<SetlistEntry> {
           other.purged == this.purged &&
           other.lineup == this.lineup &&
           other.lineupCustom == this.lineupCustom &&
-          other.lineupContacts == this.lineupContacts);
+          other.lineupContacts == this.lineupContacts &&
+          other.extraDates == this.extraDates);
 }
 
 class SetlistsCompanion extends UpdateCompanion<SetlistEntry> {
@@ -5584,6 +5624,7 @@ class SetlistsCompanion extends UpdateCompanion<SetlistEntry> {
   final Value<List<String>> lineup;
   final Value<bool> lineupCustom;
   final Value<List<String>> lineupContacts;
+  final Value<List<DateTime>> extraDates;
   final Value<int> rowid;
   const SetlistsCompanion({
     this.id = const Value.absent(),
@@ -5601,6 +5642,7 @@ class SetlistsCompanion extends UpdateCompanion<SetlistEntry> {
     this.lineup = const Value.absent(),
     this.lineupCustom = const Value.absent(),
     this.lineupContacts = const Value.absent(),
+    this.extraDates = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SetlistsCompanion.insert({
@@ -5619,6 +5661,7 @@ class SetlistsCompanion extends UpdateCompanion<SetlistEntry> {
     this.lineup = const Value.absent(),
     this.lineupCustom = const Value.absent(),
     this.lineupContacts = const Value.absent(),
+    this.extraDates = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        bandId = Value(bandId),
@@ -5640,6 +5683,7 @@ class SetlistsCompanion extends UpdateCompanion<SetlistEntry> {
     Expression<String>? lineup,
     Expression<bool>? lineupCustom,
     Expression<String>? lineupContacts,
+    Expression<String>? extraDates,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5658,6 +5702,7 @@ class SetlistsCompanion extends UpdateCompanion<SetlistEntry> {
       if (lineup != null) 'lineup': lineup,
       if (lineupCustom != null) 'lineup_custom': lineupCustom,
       if (lineupContacts != null) 'lineup_contacts': lineupContacts,
+      if (extraDates != null) 'extra_dates': extraDates,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5678,6 +5723,7 @@ class SetlistsCompanion extends UpdateCompanion<SetlistEntry> {
     Value<List<String>>? lineup,
     Value<bool>? lineupCustom,
     Value<List<String>>? lineupContacts,
+    Value<List<DateTime>>? extraDates,
     Value<int>? rowid,
   }) {
     return SetlistsCompanion(
@@ -5696,6 +5742,7 @@ class SetlistsCompanion extends UpdateCompanion<SetlistEntry> {
       lineup: lineup ?? this.lineup,
       lineupCustom: lineupCustom ?? this.lineupCustom,
       lineupContacts: lineupContacts ?? this.lineupContacts,
+      extraDates: extraDates ?? this.extraDates,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5752,6 +5799,11 @@ class SetlistsCompanion extends UpdateCompanion<SetlistEntry> {
         $SetlistsTable.$converterlineupContacts.toSql(lineupContacts.value),
       );
     }
+    if (extraDates.present) {
+      map['extra_dates'] = Variable<String>(
+        $SetlistsTable.$converterextraDates.toSql(extraDates.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5776,6 +5828,7 @@ class SetlistsCompanion extends UpdateCompanion<SetlistEntry> {
           ..write('lineup: $lineup, ')
           ..write('lineupCustom: $lineupCustom, ')
           ..write('lineupContacts: $lineupContacts, ')
+          ..write('extraDates: $extraDates, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -17244,6 +17297,7 @@ typedef $$SetlistsTableCreateCompanionBuilder = SetlistsCompanion Function({
   Value<List<String>> lineup,
   Value<bool> lineupCustom,
   Value<List<String>> lineupContacts,
+  Value<List<DateTime>> extraDates,
   Value<int> rowid,
 });
 typedef $$SetlistsTableUpdateCompanionBuilder = SetlistsCompanion Function({
@@ -17262,6 +17316,7 @@ typedef $$SetlistsTableUpdateCompanionBuilder = SetlistsCompanion Function({
   Value<List<String>> lineup,
   Value<bool> lineupCustom,
   Value<List<String>> lineupContacts,
+  Value<List<DateTime>> extraDates,
   Value<int> rowid,
 });
 
@@ -17383,6 +17438,12 @@ class $$SetlistsTableFilterComposer
   ColumnWithTypeConverterFilters<List<String>, List<String>, String>
   get lineupContacts => $composableBuilder(
     column: $table.lineupContacts,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<DateTime>, List<DateTime>, String>
+  get extraDates => $composableBuilder(
+    column: $table.extraDates,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
@@ -17514,6 +17575,11 @@ class $$SetlistsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get extraDates => $composableBuilder(
+    column: $table.extraDates,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$BandsTableOrderingComposer get bandId {
     final $$BandsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -17591,6 +17657,12 @@ class $$SetlistsTableAnnotationComposer
   GeneratedColumnWithTypeConverter<List<String>, String> get lineupContacts =>
       $composableBuilder(
         column: $table.lineupContacts,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<List<DateTime>, String> get extraDates =>
+      $composableBuilder(
+        column: $table.extraDates,
         builder: (column) => column,
       );
 
@@ -17686,6 +17758,7 @@ class $$SetlistsTableTableManager
                 Value<List<String>> lineup = const Value.absent(),
                 Value<bool> lineupCustom = const Value.absent(),
                 Value<List<String>> lineupContacts = const Value.absent(),
+                Value<List<DateTime>> extraDates = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SetlistsCompanion(
                 id: id,
@@ -17703,6 +17776,7 @@ class $$SetlistsTableTableManager
                 lineup: lineup,
                 lineupCustom: lineupCustom,
                 lineupContacts: lineupContacts,
+                extraDates: extraDates,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -17722,6 +17796,7 @@ class $$SetlistsTableTableManager
                 Value<List<String>> lineup = const Value.absent(),
                 Value<bool> lineupCustom = const Value.absent(),
                 Value<List<String>> lineupContacts = const Value.absent(),
+                Value<List<DateTime>> extraDates = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SetlistsCompanion.insert(
                 id: id,
@@ -17739,6 +17814,7 @@ class $$SetlistsTableTableManager
                 lineup: lineup,
                 lineupCustom: lineupCustom,
                 lineupContacts: lineupContacts,
+                extraDates: extraDates,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
