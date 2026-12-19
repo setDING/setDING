@@ -294,6 +294,8 @@
   "pickDate": "Pick date",
   "clearDate": "Remove date",
   "listAnd": "{items} and {last}",
+  "addSetDate": "Add date",
+  "removeSetDate": "Remove this date",
   "noTime": "No time",
   "pickTime": "Pick time",
   "clearTime": "Remove time",

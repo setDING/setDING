@@ -338,6 +338,7 @@ void main() {
       purged: false,
       lineup: lineup ?? const [],
       lineupContacts: const [],
+      extraDates: const [],
       lineupCustom: lineup != null,
     );
     MembershipEntry member(String id, String name) => MembershipEntry(

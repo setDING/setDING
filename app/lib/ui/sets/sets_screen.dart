@@ -559,25 +559,34 @@ class _SetDialog extends ConsumerStatefulWidget {
   ConsumerState<_SetDialog> createState() => _SetDialogState();
 }
 
+/// One date of a set in the dialog: the day and the optional time of day.
+class _GigDate {
+  _GigDate(this.day, [this.time]);
+
+  factory _GigDate.of(DateTime date) =>
+      _GigDate(date, hasGigTime(date) ? TimeOfDay.fromDateTime(date) : null);
+
+  DateTime day;
+  TimeOfDay? time;
+
+  DateTime get value =>
+      gigDateAt(day, hour: time?.hour ?? 0, minute: time?.minute ?? 0);
+}
+
+/// At most this many dates per set; the server takes 20 further ones
+/// (ADR-0088).
+const _maxSetDates = 21;
+
 class _SetDialogState extends ConsumerState<_SetDialog> {
   late final _name = TextEditingController(text: widget.existing?.name ?? '');
   late final _venue = TextEditingController(text: widget.existing?.venue ?? '');
-  late DateTime? _date = widget.existing?.gigDate;
 
-  /// The time of day of the gig (#1838); null for none.
-  late TimeOfDay? _time = switch (widget.existing?.gigDate) {
-    final d? when hasGigTime(d) => TimeOfDay.fromDateTime(d),
-    _ => null,
-  };
-
-  DateTime? get _gigDate => switch (_date) {
-    final d? => gigDateAt(
-      d,
-      hour: _time?.hour ?? 0,
-      minute: _time?.minute ?? 0,
-    ),
-    null => null,
-  };
+  /// The dates of the set (ADR-0088), the first one first; empty for none.
+  /// Each has an optional time of day (#1838).
+  late final _dates = [
+    for (final d in widget.existing?.dates ?? const <DateTime>[])
+      _GigDate.of(d),
+  ];
 
   @override
   void dispose() {
@@ -591,10 +600,14 @@ class _SetDialogState extends ConsumerState<_SetDialog> {
     if (name.isEmpty) return;
     final repo = ref.read(setRepositoryProvider);
     final existing = widget.existing;
+    final dates = [for (final d in _dates) d.value];
+    final gigDate = dates.firstOrNull;
+    final extraDates = dates.skip(1).toList();
     if (existing == null) {
       final id = await repo.createSet(
         name: name,
-        gigDate: _gigDate,
+        gigDate: gigDate,
+        extraDates: extraDates,
         venue: _venue.text,
       );
       if (mounted) Navigator.pop(context, id);
@@ -602,11 +615,76 @@ class _SetDialogState extends ConsumerState<_SetDialog> {
       await repo.updateSet(
         existing.id,
         name: name,
-        gigDate: _gigDate,
+        gigDate: gigDate,
+        extraDates: extraDates,
         venue: _venue.text,
       );
       if (mounted) Navigator.pop(context, existing.id);
     }
+  }
+
+  Future<DateTime?> _pickDay(DateTime? initial) {
+    final now = DateTime.now();
+    return showDatePicker(
+      context: context,
+      initialDate: initial ?? now,
+      firstDate: DateTime(now.year - 10),
+      lastDate: DateTime(now.year + 10),
+      helpText: AppLocalizations.of(context).pickDate,
+    );
+  }
+
+  /// The tiles of the date at [index]: its day and its time of day.
+  List<Widget> _dateTiles(BuildContext context, int index) {
+    final l10n = AppLocalizations.of(context);
+    final date = _dates[index];
+    final first = index == 0;
+    return [
+      ListTile(
+        key: first ? null : ValueKey('set-dialog-date-$index'),
+        contentPadding: EdgeInsets.zero,
+        leading: Icon(first ? Icons.event : Icons.event_repeat),
+        title: Text(formatGigDate(context, date.day)),
+        trailing: IconButton(
+          tooltip: first && _dates.length == 1
+              ? l10n.clearDate
+              : l10n.removeSetDate,
+          icon: const Icon(Icons.clear),
+          // Removing the first date moves the next one up (ADR-0088).
+          onPressed: () => setState(() => _dates.removeAt(index)),
+        ),
+        onTap: () async {
+          final picked = await _pickDay(date.day);
+          if (picked != null) setState(() => date.day = picked);
+        },
+      ),
+      // The time of day, e.g. for several services on one day (#1838).
+      ListTile(
+        key: first
+            ? const Key('set-dialog-time')
+            : ValueKey('set-dialog-time-$index'),
+        contentPadding: const EdgeInsetsDirectional.only(start: 40),
+        leading: const Icon(Icons.schedule),
+        title: Text(
+          date.time == null ? l10n.noTime : formatGigTime(context, date.value),
+        ),
+        trailing: date.time == null
+            ? null
+            : IconButton(
+                tooltip: l10n.clearTime,
+                icon: const Icon(Icons.clear),
+                onPressed: () => setState(() => date.time = null),
+              ),
+        onTap: () async {
+          final picked = await showTimePicker(
+            context: context,
+            initialTime: date.time ?? const TimeOfDay(hour: 10, minute: 0),
+            helpText: l10n.pickTime,
+          );
+          if (picked != null) setState(() => date.time = picked);
+        },
+      ),
+    ];
   }
 
   @override
@@ -616,91 +694,62 @@ class _SetDialogState extends ConsumerState<_SetDialog> {
       title: Text(widget.existing == null ? l10n.newSet : l10n.editSet),
       content: SizedBox(
         width: 420,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: _name,
-              autofocus: true,
-              decoration: InputDecoration(labelText: l10n.setName),
-              textInputAction: TextInputAction.next,
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _venue,
-              decoration: InputDecoration(labelText: l10n.venue),
-            ),
-            const SizedBox(height: 8),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.event),
-              title: Text(
-                _date == null ? l10n.noDate : formatGigDate(context, _date!),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: _name,
+                autofocus: true,
+                decoration: InputDecoration(labelText: l10n.setName),
+                textInputAction: TextInputAction.next,
               ),
-              trailing: _date == null
-                  ? null
-                  : IconButton(
-                      tooltip: l10n.clearDate,
-                      icon: const Icon(Icons.clear),
-                      onPressed: () => setState(() {
-                        _date = null;
-                        _time = null;
-                      }),
-                    ),
-              onTap: () async {
-                final now = DateTime.now();
-                final picked = await showDatePicker(
-                  context: context,
-                  initialDate: _date ?? now,
-                  firstDate: DateTime(now.year - 10),
-                  lastDate: DateTime(now.year + 10),
-                  helpText: l10n.pickDate,
-                );
-                if (picked != null) setState(() => _date = picked);
-              },
-            ),
-            // The time only with a date, e.g. for several services on one
-            // day (#1838).
-            if (_date != null)
-              ListTile(
-                key: const Key('set-dialog-time'),
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.schedule),
-                title: Text(
-                  _time == null
-                      ? l10n.noTime
-                      : formatGigTime(context, _gigDate!),
-                ),
-                trailing: _time == null
-                    ? null
-                    : IconButton(
-                        tooltip: l10n.clearTime,
-                        icon: const Icon(Icons.clear),
-                        onPressed: () => setState(() => _time = null),
-                      ),
-                onTap: () async {
-                  final picked = await showTimePicker(
-                    context: context,
-                    initialTime: _time ?? const TimeOfDay(hour: 10, minute: 0),
-                    helpText: l10n.pickTime,
-                  );
-                  if (picked != null) setState(() => _time = picked);
-                },
+              const SizedBox(height: 8),
+              TextField(
+                controller: _venue,
+                decoration: InputDecoration(labelText: l10n.venue),
               ),
-            if (widget.existing == null && widget.onImport != null)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  key: const Key('set-dialog-import'),
-                  icon: const Icon(Icons.file_open_outlined),
-                  label: Text(l10n.setImportFromFile),
-                  onPressed: () {
-                    Navigator.pop(context);
-                    widget.onImport!();
+              const SizedBox(height: 8),
+              if (_dates.isEmpty)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.event),
+                  title: Text(l10n.noDate),
+                  onTap: () async {
+                    final picked = await _pickDay(null);
+                    if (picked != null) {
+                      setState(() => _dates.add(_GigDate(picked)));
+                    }
                   },
                 ),
-              ),
-          ],
+              for (var i = 0; i < _dates.length; i++) ..._dateTiles(context, i),
+              // Further dates, e.g. a second service (ADR-0088, #1840).
+              if (_dates.isNotEmpty && _dates.length < _maxSetDates)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    key: const Key('set-dialog-add-date'),
+                    icon: const Icon(Icons.add),
+                    label: Text(l10n.addSetDate),
+                    onPressed: () =>
+                        setState(() => _dates.add(_GigDate(_dates.last.day))),
+                  ),
+                ),
+              if (widget.existing == null && widget.onImport != null)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    key: const Key('set-dialog-import'),
+                    icon: const Icon(Icons.file_open_outlined),
+                    label: Text(l10n.setImportFromFile),
+                    onPressed: () {
+                      Navigator.pop(context);
+                      widget.onImport!();
+                    },
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
       actions: [

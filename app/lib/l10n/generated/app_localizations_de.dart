@@ -668,6 +668,12 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get addSetDate => 'Termin hinzufügen';
+
+  @override
+  String get removeSetDate => 'Diesen Termin entfernen';
+
+  @override
   String get noTime => 'Keine Uhrzeit';
 
   @override

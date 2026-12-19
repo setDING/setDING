@@ -404,6 +404,8 @@
       }
     }
   },
+  "addSetDate": "Termin hinzufügen",
+  "removeSetDate": "Diesen Termin entfernen",
   "noTime": "Keine Uhrzeit",
   "pickTime": "Uhrzeit wählen",
   "clearTime": "Uhrzeit entfernen",

@@ -667,6 +667,12 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get addSetDate => 'Añadir fecha';
+
+  @override
+  String get removeSetDate => 'Quitar esta fecha';
+
+  @override
   String get noTime => 'Sin hora';
 
   @override

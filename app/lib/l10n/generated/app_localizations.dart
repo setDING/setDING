@@ -1153,6 +1153,18 @@ abstract class AppLocalizations {
   /// **'{items} und {last}'**
   String listAnd(String items, String last);
 
+  /// No description provided for @addSetDate.
+  ///
+  /// In de, this message translates to:
+  /// **'Termin hinzufügen'**
+  String get addSetDate;
+
+  /// No description provided for @removeSetDate.
+  ///
+  /// In de, this message translates to:
+  /// **'Diesen Termin entfernen'**
+  String get removeSetDate;
+
   /// No description provided for @noTime.
   ///
   /// In de, this message translates to:

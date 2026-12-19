@@ -203,6 +203,8 @@
   "pickDate": "Scegli data",
   "clearDate": "Rimuovi data",
   "listAnd": "{items} e {last}",
+  "addSetDate": "Aggiungi data",
+  "removeSetDate": "Rimuovi questa data",
   "noTime": "Nessun orario",
   "pickTime": "Scegli orario",
   "clearTime": "Rimuovi orario",

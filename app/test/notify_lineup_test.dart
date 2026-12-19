@@ -35,6 +35,7 @@ void main() {
     purged: false,
     lineup: const ['ann', 'cleo'],
     lineupContacts: const [],
+    extraDates: const [],
     lineupCustom: true,
   );
   const lineup = SetLineup(

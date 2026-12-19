@@ -425,6 +425,7 @@ void main() {
           purged: false,
           lineup: lineup ?? const [],
           lineupContacts: const [],
+          extraDates: const [],
           lineupCustom: lineup != null,
         );
 
