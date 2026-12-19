@@ -12416,6 +12416,12 @@ abstract class AppLocalizations {
   /// **'Kammerton höher'**
   String get tunerReferenceHigher;
 
+  /// Tuner (ADR-0085): error when the typed reference pitch is outside the range.
+  ///
+  /// In de, this message translates to:
+  /// **'Gib eine ganze Zahl von {min} bis {max} Hz ein.'**
+  String tunerReferenceRange(int min, int max);
+
   /// No description provided for @tunerMicrophoneDenied.
   ///
   /// In de, this message translates to:

@@ -171,8 +171,8 @@ class AppSettings {
 
   /// The frequency of A4 the tuner aims at, in Hz (ADR-0085).
   final int tunerReferencePitch;
-  static const minTunerReferencePitch = 430;
-  static const maxTunerReferencePitch = 450;
+  static const minTunerReferencePitch = 415;
+  static const maxTunerReferencePitch = 466;
 
   /// Choices for [bassStrings].
   static const bassStringCounts = [4, 5];

@@ -31,7 +31,8 @@ weakly. The overtones carry most of the signal.
 
 - A **chromatic** tuner: note name and deviation in cents for any note, **plus the
   strings of a tuning**. The nearest string is found automatically.
-- The **reference pitch** A4 is adjustable, 440 Hz by default.
+- The **reference pitch** A4 is adjustable, 440 Hz by default, from 415 to
+  466 Hz in whole Hz: with −/+ or typed in a dialog.
 - Note names follow the B/H notation setting.
 - The tuner opens **from the overview only** (ADR-0045). Live mode is unchanged.
 - Not included: a tuning stored per song (such as an `x_tuning` directive),
@@ -138,13 +139,16 @@ detection does not care where a tuning comes from.
 - 2026-12-16: On iOS the tuner gives the audio session back when it stops (#1828):
   `record` leaves the whole app in *play and record*, where the click (ADR-0026)
   probably no longer reaches Bluetooth in-ears.
-
 - 2026-12-19: Scope extended (#1835), owner decisions: ukulele (high G only) and
   violin; built-in alternative tunings Drop D, half a step down (guitar and bass),
   DADGAD and Open G; custom tunings with a name and 1 to 12 strings as a synced
   personal setting; a dropdown menu instead of the chips; the tuner remembers the
   last tuning chosen.
 - 2026-12-19: Extension accepted by the owner (#1835).
+- 2026-12-19: Owner decisions (#1834): the reference pitch ranges from 415 to
+  466 Hz (baroque to high historical pitch; 430 to 450 Hz was too narrow), stays
+  in whole Hz, and is also typed: tapping the value opens a dialog with a number
+  field (`askText` with `digitsOnly` and `validate`).
 
 ## Open points
 

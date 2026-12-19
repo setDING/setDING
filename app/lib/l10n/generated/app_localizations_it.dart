@@ -8186,6 +8186,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get tunerReferenceHigher => 'Alza il diapason';
 
   @override
+  String tunerReferenceRange(int min, int max) {
+    return 'Inserisci un numero intero da $min a $max Hz.';
+  }
+
+  @override
   String get tunerMicrophoneDenied =>
       'setDING non può usare il microfono. Consentilo nelle impostazioni del dispositivo, così l\'accordatore sente la corda.';
 

@@ -196,7 +196,9 @@ the others are checked in review.
 - An own dialog that confirms a destructive action uses
   **`destructiveButtonStyle(context)`** for its confirming button.
 - **Text input** with `askText()`; `maxLength` limits it with a counter and
-  `suggestions` offers chips that fill the field (the label of a song version). Dialogs are at most about 420 wide for a form.
+  `suggestions` offers chips that fill the field (the label of a song version);
+  `digitsOnly`, `suffix` and `validate` ask for a whole number with a unit and show
+  why a value is not allowed (the reference pitch of the tuner). Dialogs are at most about 420 wide for a form.
 - **Deleting:**
   - one's own or the library's songs, sets, annotations and keyboard programs go to
     the trash or can be restored: confirm (if more than one tap away from undoing),

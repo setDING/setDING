@@ -8141,6 +8141,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tunerReferenceHigher => 'Higher reference pitch';
 
   @override
+  String tunerReferenceRange(int min, int max) {
+    return 'Enter a whole number from $min to $max Hz.';
+  }
+
+  @override
   String get tunerMicrophoneDenied =>
       'setDING may not use the microphone. Allow it in the settings of your device so the tuner can hear the string.';
 
