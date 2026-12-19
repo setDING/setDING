@@ -10,7 +10,7 @@ import '../../data/play_history_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../settings/settings.dart';
 import '../render/song_header.dart';
-import '../sets/sets_screen.dart' show formatGigDate;
+import '../sets/sets_screen.dart' show formatGigDate, formatSetDate;
 import '../widgets/scope_info.dart';
 import '../widgets/side_panel.dart';
 import 'band_arrangement_panel.dart' show ArrangementBandChoice;
@@ -84,7 +84,7 @@ class _PlayHistoryPanelState extends ConsumerState<PlayHistoryPanel> {
               _Figure('${plays.total}', l10n.playHistoryTotal),
               _Figure('${plays.lastYear}', l10n.playHistoryLastYear),
               _Figure(
-                formatGigDate(context, plays.last!.date),
+                formatSetDate(context, plays.last!.date),
                 l10n.playHistoryLast,
               ),
             ],
@@ -104,7 +104,7 @@ class _PlayHistoryPanelState extends ConsumerState<PlayHistoryPanel> {
             ),
           const SizedBox(height: 8),
           Text(
-            l10n.playHistoryFirst(formatGigDate(context, plays.first!.date)),
+            l10n.playHistoryFirst(formatSetDate(context, plays.first!.date)),
             style: secondary,
           ),
           if (bandKey != null && shown.any(differs))
@@ -170,7 +170,7 @@ class _OtherBands extends ConsumerWidget {
                     child: Text(p.bandName, overflow: TextOverflow.ellipsis),
                   ),
                   Text(
-                    formatGigDate(context, p.lastPlayed),
+                    formatSetDate(context, p.lastPlayed),
                     style: theme.textTheme.bodySmall,
                   ),
                   if (p.playedKey case final key?)
@@ -268,7 +268,7 @@ class _PlayTile extends StatelessWidget {
               SizedBox(
                 width: 96,
                 child: Text(
-                  formatGigDate(context, play.date),
+                  formatSetDate(context, play.date),
                   style: theme.textTheme.bodySmall,
                 ),
               ),

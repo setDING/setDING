@@ -663,6 +663,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get clearDate => 'Datum entfernen';
 
   @override
+  String get noTime => 'Keine Uhrzeit';
+
+  @override
+  String get pickTime => 'Uhrzeit wählen';
+
+  @override
+  String get clearTime => 'Uhrzeit entfernen';
+
+  @override
   String itemCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

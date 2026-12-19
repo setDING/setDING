@@ -14,7 +14,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../settings/settings.dart';
 import '../songs/song_language.dart';
 import '../songs/song_list.dart';
-import 'sets_screen.dart' show formatGigDate;
+import 'sets_screen.dart' show formatSetDate;
 import '../widgets/dialogs.dart';
 
 /// Lets the user select several songs. Returns their IDs in selection order.
@@ -202,7 +202,7 @@ class _SongPickerState extends ConsumerState<_SongPicker> {
                         ? null
                         : switch (lastPlayed[song.id]) {
                             final date? => l10n.songLastPlayed(
-                              formatGigDate(context, date),
+                              formatSetDate(context, date),
                             ),
                             null => l10n.songNeverPlayed,
                           },

@@ -151,6 +151,15 @@ typedef SetGroups = ({
 /// Groups [sets] into upcoming, undated and past sets. A gig on [today]
 /// counts as upcoming, as for the song list's upcoming-gig icon
 /// ([SetRepository.watchUpcomingGigs]).
+/// Whether the gig date of a set has a time of day (#1838): a set without
+/// one is stored at local midnight, so a gig at 00:00 shows no time.
+bool hasGigTime(DateTime date) => date.hour != 0 || date.minute != 0;
+
+/// The day of [date] at [hour]:[minute] local time; at local midnight
+/// for a set without a time of day.
+DateTime gigDateAt(DateTime date, {int hour = 0, int minute = 0}) =>
+    DateTime(date.year, date.month, date.day, hour, minute);
+
 SetGroups groupSets(List<SetSummary> sets, DateTime today) {
   final start = DateTime(today.year, today.month, today.day);
   int byName(SetSummary a, SetSummary b) =>

@@ -227,6 +227,36 @@ void main() {
     });
   }
 
+  // The set dialog with a date and a time of day (#1838), e.g. for the
+  // second of two services on a Sunday.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('set dialog time $lang', (tester) async {
+      useTabletSize(tester, landscape: false);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      final id = (await tester.runAsync(
+        () => app.sets.createSet(
+          name: lang == 'de' ? 'Gottesdienst' : 'Sunday service',
+          venue: lang == 'de' ? 'Kirche' : 'Church',
+          gigDate: DateTime(2027, 1, 3, 11),
+        ),
+      ))!;
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: SetScreen(setId: id)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('edit-set')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('set-dialog-time')), findsOneWidget);
+      await shot(tester, '${lang}_2d1_set_dialog_time');
+      await app.dispose(tester);
+    });
+  }
+
   // Importing a set from the "New set" dialog (#882).
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('new set dialog import $lang', (tester) async {

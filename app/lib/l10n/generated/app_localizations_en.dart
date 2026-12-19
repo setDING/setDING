@@ -660,6 +660,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearDate => 'Remove date';
 
   @override
+  String get noTime => 'No time';
+
+  @override
+  String get pickTime => 'Pick time';
+
+  @override
+  String get clearTime => 'Remove time';
+
+  @override
   String itemCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

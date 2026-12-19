@@ -14,7 +14,7 @@ import '../../data/set_repository.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../settings/settings.dart';
 import '../render/song_header.dart';
-import '../sets/sets_screen.dart' show formatGigDate;
+import '../sets/sets_screen.dart' show formatSetDate;
 import '../widgets/dialogs.dart';
 import 'chordpro_problems_badge.dart';
 import 'song_attention.dart';
@@ -294,7 +294,7 @@ class SongTile extends ConsumerWidget {
                     child: Tooltip(
                       message: l10n.upcomingGigTooltip(
                         gig.setName,
-                        formatGigDate(context, gig.date),
+                        formatSetDate(context, gig.date),
                       ),
                       child: Row(
                         key: const ValueKey('song-next-gig'),
@@ -308,7 +308,7 @@ class SongTile extends ConsumerWidget {
                           Expanded(
                             child: Text(
                               '${gig.setName} · '
-                              '${formatGigDate(context, gig.date)}',
+                              '${formatSetDate(context, gig.date)}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -329,7 +329,7 @@ class SongTile extends ConsumerWidget {
                           l10n.otherBandGigTooltip(
                             g.bandName,
                             g.setName,
-                            formatGigDate(context, g.date),
+                            formatSetDate(context, g.date),
                           ),
                       ].join('\n'),
                       child: Row(
@@ -345,7 +345,7 @@ class SongTile extends ConsumerWidget {
                             child: Text(
                               [
                                 gig.bandName,
-                                formatGigDate(context, gig.date),
+                                formatSetDate(context, gig.date),
                                 if (otherGigs.length > 1)
                                   '+${otherGigs.length - 1}',
                               ].join(' · '),

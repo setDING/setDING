@@ -114,7 +114,7 @@ class _SetScreenState extends ConsumerState<SetScreen> {
       items,
       arrangements: arrangements,
       notation: ref.read(settingsProvider).notation,
-      formatDate: (date) => formatGigDate(context, date),
+      formatDate: (date) => formatSetDate(context, date),
       untitled: l10n.untitled,
       songMissing: l10n.songMissing,
       markerName: (icon) => markerIconName(l10n, icon),
@@ -262,7 +262,7 @@ class _SetScreenState extends ConsumerState<SetScreen> {
         final items =
             _pendingOrder ?? itemsValue.value ?? const <SetItemView>[];
         final details = [
-          if (set.gigDate != null) formatGigDate(context, set.gigDate!),
+          if (set.gigDate != null) formatSetDate(context, set.gigDate!),
           if (set.venue != null) set.venue!,
         ].join(' · ');
         // Songs of an upcoming gig that are not checked yet or reported
@@ -323,7 +323,7 @@ class _SetScreenState extends ConsumerState<SetScreen> {
                       context,
                       ref,
                       set,
-                      (date) => formatGigDate(context, date),
+                      (date) => formatSetDate(context, date),
                     ),
                     'export' => _export(set),
                     'duplicate' => _duplicate(set),
@@ -939,7 +939,7 @@ class _SetItemTile extends ConsumerWidget {
                               )
                               .value,
                           notation: notation,
-                          formatDate: (d) => formatGigDate(context, d),
+                          formatDate: (d) => formatSetDate(context, d),
                         ),
                         onChanged: (value) =>
                             repo.setItemTranspose(item.id, value),

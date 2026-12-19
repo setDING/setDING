@@ -662,6 +662,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clearDate => 'Remover data';
 
   @override
+  String get noTime => 'Sem hora';
+
+  @override
+  String get pickTime => 'Escolher hora';
+
+  @override
+  String get clearTime => 'Remover hora';
+
+  @override
   String itemCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
