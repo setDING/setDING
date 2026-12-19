@@ -374,6 +374,55 @@ class SetRepository {
     return newId;
   }
 
+  /// Copies the set [id] as a new set of the same band named [name] (#1839),
+  /// e.g. to play it in a second service: date, venue, lineup and every
+  /// item with its key, sequence, notes and markers. Not copied: the
+  /// values frozen once the gig date is reached (ADR-0046), which belong to
+  /// the gig that was played, and the origin of an imported or copied set.
+  /// Returns the new set's ID.
+  Future<String> duplicateSet(String id, {required String name}) async {
+    final newId = _uuid.v4();
+    await db.transaction(() async {
+      final set = await (db.select(
+        db.setlists,
+      )..where((s) => s.id.equals(id))).getSingle();
+      await db
+          .into(db.setlists)
+          .insert(
+            SetlistsCompanion.insert(
+              id: newId,
+              bandId: set.bandId,
+              name: name.trim(),
+              gigDate: Value(set.gigDate),
+              venue: Value(set.venue),
+              lineup: Value(set.lineup),
+              lineupContacts: Value(set.lineupContacts),
+              lineupCustom: Value(set.lineupCustom),
+              updatedAt: DateTime.now(),
+              updatedBy: Value(_editorIn(set.bandId)),
+            ),
+          );
+      final items =
+          await (db.select(db.setItems)
+                ..where((i) => i.setId.equals(id))
+                ..orderBy([(i) => OrderingTerm.asc(i.position)]))
+              .get();
+      for (final item in items) {
+        await db
+            .into(db.setItems)
+            .insert(
+              item.copyWith(
+                id: _uuid.v4(),
+                setId: newId,
+                played: const Value(null),
+              ),
+            );
+      }
+      await markDirty(db, SyncCollection.setlists, newId, scope: set.bandId);
+    });
+    return newId;
+  }
+
   Future<void> updateSet(
     String id, {
     required String name,

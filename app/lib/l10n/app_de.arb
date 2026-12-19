@@ -1421,6 +1421,15 @@
   "bandErrorLastAdmin": "Eine Band braucht mindestens einen Admin.",
   "bandErrorNotAllowed": "Dazu fehlt die Berechtigung, oder die Band gibt es nicht mehr.",
   "accountErrorSignedOut": "Bitte melde dich an.",
+  "setDuplicate": "Duplizieren",
+  "setCopyName": "{name} (Kopie)",
+  "@setCopyName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "copyToBand": "In Band kopieren",
   "copyToBandTitle": "In welche Band kopieren?",
   "copyToBandNoTarget": "Es gibt keine andere Band, in die du kopieren darfst.",

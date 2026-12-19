@@ -2868,6 +2868,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get accountErrorSignedOut => 'Bitte melde dich an.';
 
   @override
+  String get setDuplicate => 'Duplizieren';
+
+  @override
+  String setCopyName(String name) {
+    return '$name (Kopie)';
+  }
+
+  @override
   String get copyToBand => 'In Band kopieren';
 
   @override

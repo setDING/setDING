@@ -2850,6 +2850,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountErrorSignedOut => 'Please sign in.';
 
   @override
+  String get setDuplicate => 'Duplicate';
+
+  @override
+  String setCopyName(String name) {
+    return '$name (copy)';
+  }
+
+  @override
   String get copyToBand => 'Copy to band';
 
   @override

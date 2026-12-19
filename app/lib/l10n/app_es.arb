@@ -836,6 +836,8 @@
   "bandErrorLastAdmin": "Una banda necesita al menos un admin.",
   "bandErrorNotAllowed": "No permitido, o la banda ya no existe.",
   "accountErrorSignedOut": "Inicia sesión.",
+  "setDuplicate": "Duplicar",
+  "setCopyName": "{name} (copia)",
   "copyToBand": "Copiar a una banda",
   "copyToBandTitle": "¿Copiar a qué banda?",
   "copyToBandNoTarget": "No hay ninguna otra banda a la que puedas copiar.",

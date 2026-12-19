@@ -1183,6 +1183,8 @@
   "bandErrorLastAdmin": "A band needs at least one admin.",
   "bandErrorNotAllowed": "Not allowed, or the band no longer exists.",
   "accountErrorSignedOut": "Please sign in.",
+  "setDuplicate": "Duplicate",
+  "setCopyName": "{name} (copy)",
   "copyToBand": "Copy to band",
   "copyToBandTitle": "Copy to which band?",
   "copyToBandNoTarget": "There is no other band you may copy to.",

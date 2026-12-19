@@ -2866,6 +2866,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get accountErrorSignedOut => 'Inicia sessão.';
 
   @override
+  String get setDuplicate => 'Duplicar';
+
+  @override
+  String setCopyName(String name) {
+    return '$name (cópia)';
+  }
+
+  @override
   String get copyToBand => 'Copiar para banda';
 
   @override
