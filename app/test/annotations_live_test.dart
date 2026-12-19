@@ -64,7 +64,10 @@ void main() {
 
   testWidgets('a stylus draws; fingers and pedals still turn', (tester) async {
     useTabletSize(tester);
-    final app = await TestApp.create(prefs: {'language': 'en'});
+    // Stylus only: fingers turn pages (the default since #1842 is on).
+    final app = await TestApp.create(
+      prefs: {'language': 'en', 'annotationFinger': false},
+    );
     final items = await createSongs(tester, app, sources);
     await tester.pumpWidget(app.build(home: LiveScreen(items: items)));
     await tester.pumpAndSettle();
@@ -518,7 +521,10 @@ void main() {
     tester,
   ) async {
     useTabletSize(tester);
-    final app = await TestApp.create(prefs: {'language': 'en'});
+    // Stylus only: fingers turn pages (the default since #1842 is on).
+    final app = await TestApp.create(
+      prefs: {'language': 'en', 'annotationFinger': false},
+    );
     final items = await createSongs(tester, app, sources);
     await tester.pumpWidget(app.build(home: LiveScreen(items: items)));
     await tester.pumpAndSettle();
@@ -550,11 +556,9 @@ void main() {
     await app.dispose(tester);
   });
 
-  testWidgets('fingers draw only when the setting allows it', (tester) async {
+  testWidgets('fingers draw by default (#1842)', (tester) async {
     useTabletSize(tester);
-    final app = await TestApp.create(
-      prefs: {'language': 'en', 'annotationFinger': true},
-    );
+    final app = await TestApp.create(prefs: {'language': 'en'});
     final items = await createSongs(tester, app, sources);
     await tester.pumpWidget(app.build(home: LiveScreen(items: items)));
     await tester.pumpAndSettle();

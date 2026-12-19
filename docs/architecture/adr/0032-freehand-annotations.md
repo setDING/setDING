@@ -176,8 +176,9 @@ copies the current owner's annotations with the song.
   turning.
 - **Stylus first**: in drawing mode with a stylus, only the stylus draws and
   fingers keep turning pages (palm rejection by pointer kind). A setting
-  "draw with finger" exists for devices without a stylus; the web client
-  draws with the mouse.
+  "draw with finger" exists for devices without a stylus and is on by
+  default (#1842); stylus users switch it off. The web client draws with
+  the mouse.
 - **Tools**: pen (pressure-sensitive width with a stylus), highlighter
   (translucent, drawn behind the text), **stroke eraser** (removes the whole
   stroke it touches) and **partial eraser** (splits strokes), **lasso** to
@@ -356,6 +357,10 @@ release (ADR-0028); no minimum client version change (ADR-0029).
   a finger that already draws still joins the pinch; the zoom wraps the page
   area of live mode, so ChordPro and PDF pages zoom alike and the stored
   strokes, the layout fingerprint and the sync are unchanged.
+- 2026-12-19: Owner request (#1842): **"draw with finger" is on by
+  default**, so drawing works at once on devices without a stylus; with a
+  stylus it is switched off for palm rejection. Settings saved before keep
+  their stored value.
 
 ## Open points
 

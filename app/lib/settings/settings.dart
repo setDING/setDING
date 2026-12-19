@@ -76,7 +76,7 @@ class AppSettings {
     this.showAnnotations = true,
     this.showOutsideSequence = true,
     this.repeatedChorusOnce = false,
-    this.annotationFinger = false,
+    this.annotationFinger = true,
     this.spaceStartsBeat = false,
     this.liveClock = false,
     this.liveClockFormat = ClockFormat.system,

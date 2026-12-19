@@ -185,6 +185,15 @@ void main() {
       );
     });
 
+    // #1842: fingers draw annotations unless switched off.
+    test('fingers draw annotations unless switched off', () {
+      expect(const AppSettings().annotationFinger, isTrue);
+      expect(AppSettings.fromJson({}).annotationFinger, isTrue);
+      const off = AppSettings(annotationFinger: false);
+      expect(AppSettings.fromJson(off.toJson()).annotationFinger, isFalse);
+      expect(AppSettings.scopes['annotationFinger'], SettingSyncScope.device);
+    });
+
     test('parts outside the sequence are shown unless switched off', () {
       expect(const AppSettings().showOutsideSequence, isTrue);
       expect(AppSettings.fromJson({}).showOutsideSequence, isTrue);
