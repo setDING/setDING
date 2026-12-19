@@ -1340,6 +1340,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeDark => 'Dark';
 
   @override
+  String get settingsFirstDayOfWeek => 'First day of the week';
+
+  @override
+  String get firstDayOfWeekAuto => 'As language';
+
+  @override
+  String get firstDayOfWeekMonday => 'Monday';
+
+  @override
+  String get firstDayOfWeekSunday => 'Sunday';
+
+  @override
   String get settingsAccent => 'Accent colour';
 
   @override

@@ -37,6 +37,7 @@ List<SettingsSearchEntry> settingsSearchEntries(AppLocalizations l10n) {
   return [
     e(general, l10n.settingsLanguage),
     e(general, l10n.settingsTheme),
+    e(general, l10n.settingsFirstDayOfWeek),
     e(general, l10n.settingsAccent),
     e(general, l10n.settingsEditorTypingAids),
     e(general, l10n.settingsDeveloperMode),

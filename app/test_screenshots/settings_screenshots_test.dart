@@ -1116,6 +1116,42 @@ void main() {
     });
   }
 
+  // The first day of the week of the calendars (#1837), set to the day the
+  // language does not start with.
+  for (final (lang, dark, day) in [
+    ('de', false, 'sunday'),
+    ('en', true, 'monday'),
+  ]) {
+    screenshotTest('settings first day of week $lang', (tester) async {
+      tester.view.physicalSize = const Size(420, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final app = await TestApp.create(
+        prefs: {
+          'language': lang,
+          'themeMode': dark ? 'dark' : 'light',
+          'firstDayOfWeek': day,
+        },
+      );
+      await tester.pumpWidget(
+        RepaintBoundary(key: UniqueKey(), child: app.build()),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('nav-settings')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('settings-category-general')));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('settings-first-day-of-week')),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_18c_settings_first_day_of_week');
+      await app.dispose(tester);
+    });
+  }
+
   // The paired page turner in the live settings (ADR-0057, #913), connected.
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('settings page turner $lang', (tester) async {

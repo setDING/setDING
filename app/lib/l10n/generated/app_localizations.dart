@@ -2329,6 +2329,30 @@ abstract class AppLocalizations {
   /// **'Dunkel'**
   String get themeDark;
 
+  /// No description provided for @settingsFirstDayOfWeek.
+  ///
+  /// In de, this message translates to:
+  /// **'Erster Wochentag'**
+  String get settingsFirstDayOfWeek;
+
+  /// No description provided for @firstDayOfWeekAuto.
+  ///
+  /// In de, this message translates to:
+  /// **'Wie Sprache'**
+  String get firstDayOfWeekAuto;
+
+  /// No description provided for @firstDayOfWeekMonday.
+  ///
+  /// In de, this message translates to:
+  /// **'Montag'**
+  String get firstDayOfWeekMonday;
+
+  /// No description provided for @firstDayOfWeekSunday.
+  ///
+  /// In de, this message translates to:
+  /// **'Sonntag'**
+  String get firstDayOfWeekSunday;
+
   /// No description provided for @settingsAccent.
   ///
   /// In de, this message translates to:

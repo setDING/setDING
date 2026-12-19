@@ -37,6 +37,7 @@ class AppSettings {
     this.displayMode = DisplayMode.lyricsAndChords,
     this.themeMode = ThemeMode.system,
     this.accent = AccentColor.brand,
+    this.firstDayOfWeek = FirstDayOfWeek.auto,
     this.columns = ColumnMode.auto,
     this.pageTurn = PageTurnMode.full,
     this.liveAppearance = LiveAppearance.app,
@@ -128,6 +129,9 @@ class AppSettings {
 
   /// Accent colour of the app theme and of live mode.
   final AccentColor accent;
+
+  /// First day of the week in the calendars of the app (#1837).
+  final FirstDayOfWeek firstDayOfWeek;
   final ColumnMode columns;
   final PageTurnMode pageTurn;
 
@@ -471,6 +475,7 @@ class AppSettings {
     DisplayMode? displayMode,
     ThemeMode? themeMode,
     AccentColor? accent,
+    FirstDayOfWeek? firstDayOfWeek,
     ColumnMode? columns,
     PageTurnMode? pageTurn,
     LiveAppearance? liveAppearance,
@@ -549,6 +554,7 @@ class AppSettings {
     displayMode: displayMode ?? this.displayMode,
     themeMode: themeMode ?? this.themeMode,
     accent: accent ?? this.accent,
+    firstDayOfWeek: firstDayOfWeek ?? this.firstDayOfWeek,
     columns: columns ?? this.columns,
     pageTurn: pageTurn ?? this.pageTurn,
     liveAppearance: liveAppearance ?? this.liveAppearance,
