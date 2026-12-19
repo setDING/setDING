@@ -145,6 +145,7 @@ map=(
   sequence_dialog_suggestion 47d_sequence_dialog_suggestion
   editor_invalid_key 48_editor_invalid_key
   editor_unknown_chord 48c_editor_unknown_chord
+  editor_chord_problem 48e_editor_chord_problem
   editor_key_mismatch 48d_editor_key_mismatch
   editor_preview_key 48b_editor_preview_key
   import_dialog 47a_import_dialog

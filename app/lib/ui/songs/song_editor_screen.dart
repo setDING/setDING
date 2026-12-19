@@ -14,7 +14,9 @@ import '../widgets/docs_link.dart';
 import '../widgets/sequence_dialog.dart';
 import 'auto_close_formatter.dart';
 import 'chordpro_editing_controller.dart';
+import 'chordpro_problem_text.dart';
 import 'editor_autocomplete.dart';
+import 'editor_problems.dart';
 import 'editor_search.dart';
 import 'editor_toolbar.dart';
 import 'line_number_gutter.dart';
@@ -223,7 +225,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
   Future<void> _save() async {
     final repo = ref.read(songRepositoryProvider);
     final source = _controller.text;
-    final problems = validateChordPro(source, tokens: _controller.tokens);
+    final problems = _controller.problems;
     if (problems.isNotEmpty && !await _confirmProblems(problems)) return;
     if (!mounted) return;
     if (widget.songId == null) {
@@ -242,44 +244,18 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     }
   }
 
+  String _describeProblem(ChordProProblem problem) => chordProProblemText(
+    AppLocalizations.of(context),
+    problem,
+    source: _controller.text,
+    notation: ref.read(settingsProvider).notation,
+  );
+
   /// Warns about problems in the source (#109). Returns whether to save
   /// anyway; otherwise the first problem is selected in the editor.
   Future<bool> _confirmProblems(List<ChordProProblem> problems) async {
     final l10n = AppLocalizations.of(context);
     const shown = 5;
-    final notation = ref.read(settingsProvider).notation;
-    String fittingKeys(KeyGuess guess) => [
-      guess.key.format(notation),
-      ?guess.alternative?.format(notation),
-    ].join(' / ');
-    String describe(ChordProProblem p) => switch (p.kind) {
-      ChordProProblemKind.unclosedDirective => l10n.problemUnclosedDirective(
-        p.line,
-      ),
-      ChordProProblemKind.unclosedChord => l10n.problemUnclosedChord(p.line),
-      ChordProProblemKind.unclosedEnvironment =>
-        l10n.problemUnclosedEnvironment(p.line),
-      ChordProProblemKind.textAfterDirective => l10n.problemTextAfterDirective(
-        p.line,
-      ),
-      ChordProProblemKind.invalidKey => l10n.problemInvalidKey(p.line),
-      ChordProProblemKind.unknownChord => l10n.problemUnknownChord(
-        p.line,
-        _controller.text.substring(p.start, p.end),
-      ),
-      ChordProProblemKind.keyMismatch when p.capo > 0 =>
-        l10n.problemKeyMismatchCapo(
-          p.line,
-          p.statedKey!.format(notation),
-          p.capo,
-          fittingKeys(p.fittingKeys!),
-        ),
-      ChordProProblemKind.keyMismatch => l10n.problemKeyMismatch(
-        p.line,
-        p.statedKey!.format(notation),
-        fittingKeys(p.fittingKeys!),
-      ),
-    };
     final fixable = problems.any(canFixChordProProblem);
     final action = await showDialog<_ProblemAction>(
       context: context,
@@ -292,7 +268,8 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
           children: [
             Text(l10n.invalidChordProMessage),
             const SizedBox(height: 8),
-            for (final p in problems.take(shown)) Text('• ${describe(p)}'),
+            for (final p in problems.take(shown))
+              Text('• ${_describeProblem(p)}'),
             if (problems.length > shown)
               Text(l10n.moreProblems(problems.length - shown)),
           ],
@@ -926,32 +903,38 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
                   controller: _controller,
                   focusNode: _focus,
                   fieldKey: _fieldKey,
-                  child: SectionBackgrounds(
+                  child: EditorProblemHover(
                     fieldKey: _fieldKey,
                     controller: _controller,
                     scrollController: _scroll,
-                    child: SelectionDragDrop(
+                    describe: _describeProblem,
+                    child: SectionBackgrounds(
                       fieldKey: _fieldKey,
                       controller: _controller,
                       scrollController: _scroll,
-                      focusNode: _focus,
-                      child: TextField(
-                        key: _fieldKey,
-                        focusNode: _focus,
+                      child: SelectionDragDrop(
+                        fieldKey: _fieldKey,
                         controller: _controller,
                         scrollController: _scroll,
-                        undoController: _undo,
-                        expands: true,
-                        maxLines: null,
-                        keyboardType: TextInputType.multiline,
-                        inputFormatters: [
-                          if (typingAids) const AutoCloseFormatter(),
-                        ],
-                        textAlignVertical: TextAlignVertical.top,
-                        style: editorTextStyle,
-                        decoration: const InputDecoration(
-                          border: InputBorder.none,
-                          contentPadding: EdgeInsets.fromLTRB(4, 16, 16, 16),
+                        focusNode: _focus,
+                        child: TextField(
+                          key: _fieldKey,
+                          focusNode: _focus,
+                          controller: _controller,
+                          scrollController: _scroll,
+                          undoController: _undo,
+                          expands: true,
+                          maxLines: null,
+                          keyboardType: TextInputType.multiline,
+                          inputFormatters: [
+                            if (typingAids) const AutoCloseFormatter(),
+                          ],
+                          textAlignVertical: TextAlignVertical.top,
+                          style: editorTextStyle,
+                          decoration: const InputDecoration(
+                            border: InputBorder.none,
+                            contentPadding: EdgeInsets.fromLTRB(4, 16, 16, 16),
+                          ),
                         ),
                       ),
                     ),
@@ -960,6 +943,11 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
               ),
             ],
           ),
+        ),
+        EditorProblemLine(
+          fieldKey: _fieldKey,
+          controller: _controller,
+          describe: _describeProblem,
         ),
       ],
     );
