@@ -71,6 +71,7 @@ A user can be a member of several organizations and bands; roles are defined per
 | Tuner | A **microphone tuner**, opened from the overview: chromatic with the deviation in cents, plus the strings of a tuning (built-in for guitar, bass, ukulele and violin, including Drop D, half a step down, DADGAD and Open G; custom tunings with 1 to 12 strings as a synced personal setting; a dropdown menu remembers the last one; extension accepted and implemented, #1835); reference pitch 415–466 Hz, with −/+ or typed (#1834); audio input with `record`, own pitch detection in Dart; audio is analysed on the device only, never stored or sent; accepted, implemented (#1804) | [ADR-0085](adr/0085-tuner.md) |
 | ProPresenter playlist | **Proposed:** a set becomes a **new playlist in ProPresenter** through its network API in the local network, songs matched by title with the presentations already there; so far a prototype in the developer mode that tests on site what ProPresenter accepts (#1806) | [ADR-0086](adr/0086-propresenter-playlist.md) |
 | Marker notes | A set marker gets an optional **multi-line notes field** (plain text, up to 5000 characters, typed or pasted, no file import) next to its short title, e.g. for a reading between two songs; read by the whole band on the marker's page in live mode; not printed, never projected, not shown to other bands; stored as `details` in the set item JSON; accepted (#1813) | [ADR-0087](adr/0087-marker-notes.md) |
+| Several dates per set | **Proposed:** one set for several services (e.g. Sunday 9:30 and 11:00): `gig_date` stays the **first** date, a new JSON field `extra_dates` holds the others, each with an optional time; the client keeps them sorted, old clients and the server routes keep working on the first date; every date counts as a play; the sets list shows the set once with all its dates | [ADR-0088](adr/0088-several-dates-per-set.md) |
 | Localization | UI in **German (Swiss, `de-CH`), English, French, Italian, Spanish and Portuguese**, selectable in the settings | [ADR-0008](adr/0008-localization.md) |
 | Sheet music | **PDF attachments** per song, synced and available offline, shown in live mode with their white margin cut off automatically (#1578; kept per song and person if wanted); images for `{image}` synced the same way (#1227) | [ADR-0009](adr/0009-pdf-attachments.md) |
 | Chord display style | Suffix parsed into quality, extension and alterations; **device setting** *As written* / *Standard* / *Jazz* plus optional superscript, combinable with B/H and Nashville; source unchanged | [ADR-0022](adr/0022-chord-display-style.md) |
@@ -164,7 +165,7 @@ erDiagram
     USER { uuid id string first_name string last_name string nickname string name string email string locale }
     MEMBERSHIP { uuid band_id uuid user_id enum role "admin (leader)|planner|member" }
     SONG { uuid id string chordpro_source string title string artist string key int tempo uuid work_id string language string version_label int revision timestamp updated_at bool deleted timestamp deleted_at bool purged uuid created_by uuid updated_by string review_state "|to_review" string review_reason uuid reviewed_by timestamp reviewed_at }
-    SETLIST { uuid id string name date gig_date string venue json lineup json lineup_contacts bool lineup_custom int revision bool deleted timestamp deleted_at bool purged uuid updated_by }
+    SETLIST { uuid id string name date gig_date json extra_dates string venue json lineup json lineup_contacts bool lineup_custom int revision bool deleted timestamp deleted_at bool purged uuid updated_by }
     SET_ITEM { uuid id uuid set_id uuid song_id int position int transpose string sequence string note string type "song|marker" string icon string details json played }
     PERSONAL_OVERLAY { uuid user_id uuid song_id int transpose int capo float font_scale string notes bool nashville string live_view "chordpro|attachment_id" bool hide_annotations string verse_chords "all|first|stacked, null = device setting" bool stacked_choruses "null = device setting" bool diagrams "null = device setting and song" bool crop_pdf "PDF margin in live mode, null = cut off" json midi string click_grouping string click_subdivision "off|eighths|sixteenths|triplets" bool click_accent "null = personal setting" string note_space "none|small|large, null = personal setting" }
     ANNOTATION { uuid id uuid user_id uuid song_id string target json stroke int updated_at int pending }
@@ -280,6 +281,7 @@ details are in the ADRs of the solution strategy (section 3) and in
 | **Tuner** | ADR-0085 accepted (#1804): microphone tuner for guitar and bass on the overview, implemented with it; open: a check on iOS. Ukulele, violin, alternative and custom tunings implemented (#1835) |
 | **ProPresenter playlist** | ADR-0086 proposed (#1806): a set as a playlist in ProPresenter through its network API; prototype in the developer mode, to be tried on site before the decision |
 | **Marker notes** | ADR-0087 accepted (#1813): longer texts on a set marker, shown in live mode; implementation: data #1815 (done), dialog and set editor #1816 (done), live mode #1817 (done) |
+| **Several dates per set** | ADR-0088 proposed (#1840): one set with several dates, each with an optional time; implementation after acceptance |
 | **Later** | Configurable page turner key mapping, band annotations shared with the band (follow-up of ADR-0032), MIDI program change per song in live mode (ADR-0039, accepted: prototype #512, data #561, settings and connection #562, sending in live mode #564; the song's program field #563, manual test with the Nord on Android passed #558; the manual test with a Nord on Windows, Linux and Chrome open), keyboard programs per device profile with a Yamaha Motif XF profile (ADR-0042, accepted: Motif XF profile #591, storage per profile #593; the manual test on a Motif XF8 open), MIDI page turning |
 
 ### MVP status (2026-11-14)
@@ -421,6 +423,7 @@ See "Open points" in the individual ADRs. The most important:
 79. Can a musician tune a guitar or bass with setDING alone? → ADR-0085 (accepted, #1804): a microphone tuner on the overview, chromatic plus the strings in standard tuning. Implemented (#1804). Open: the audio session on iOS. Ukulele, violin, alternative and custom tunings implemented (#1835)
 80. Can a set become a playlist in ProPresenter? → ADR-0086 (proposed, #1806): through its network API, with the presentations already in its libraries. Open: what a real ProPresenter accepts, tested with the prototype
 81. Where does a text that is read between two songs go? → ADR-0087 (accepted, #1813): in a notes field of the set marker, separate from its short title and from the notes of songs, no file import
+82. How does a church play one set in several services without keeping copies? → ADR-0088 (proposed, #1840): several dates per set, `gig_date` plus `extra_dates`, every date a play
 
 ## 10. ADR index
 
@@ -512,5 +515,6 @@ See "Open points" in the individual ADRs. The most important:
 | [0085](adr/0085-tuner.md) | Tuner with the microphone | Accepted |
 | [0086](adr/0086-propresenter-playlist.md) | Set as a playlist in ProPresenter | Proposed |
 | [0087](adr/0087-marker-notes.md) | Notes on set markers | Accepted |
+| [0088](adr/0088-several-dates-per-set.md) | Several dates for one set | Proposed |
 
 New ADRs are based on the template [`adr/template.md`](adr/template.md). Documentation and ADRs are written in English.
