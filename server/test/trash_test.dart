@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:test/test.dart';
 
 import 'support/fixtures.dart';
+
 import 'package:setding_server/pocketbase_harness.dart';
 
 final _pdf = utf8.encode(
@@ -221,9 +222,9 @@ void main() {
       expect(stored.json['deleted'], isTrue);
       expect(stored.json['file'], '');
       expect(
-        Directory(
-          '${pb.dataDir}/storage/${upload.json['collectionId']}/$id',
-        ).listSync(recursive: true).whereType<File>(),
+        Directory('${pb.dataDir}/storage/${upload.json['collectionId']}/$id')
+            .listSync(recursive: true)
+            .whereType<File>(),
         isEmpty,
       );
       // The song stays in the library.

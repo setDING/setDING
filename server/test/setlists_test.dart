@@ -57,6 +57,93 @@ void main() {
     expect(seen.json['origin'], origin);
   });
 
+  group('several dates (ADR-0088, #1840)', () {
+    test('further dates are stored as PocketBase dates and kept by updates '
+        'without them', () async {
+      final f = await BandFixture.create(pb);
+      final created = await f.admin.post('setlists', {
+        'band': f.id,
+        'name': 'Services',
+        'gig_date': '2026-12-20 08:30:00.000Z',
+        'extra_dates': ['2026-12-20T10:00:00Z'],
+      });
+      created.expectStatus(200);
+      final id = created.json['id'] as String;
+      expect(created.json['extra_dates'], ['2026-12-20 10:00:00.000Z']);
+      // Apps before the field send updates without it.
+      (await f.admin.patch('setlists', id, {
+        'name': 'Renamed',
+      })).expectStatus(200);
+      final seen = await f.member.view('setlists', id);
+      expect(seen.json['extra_dates'], ['2026-12-20 10:00:00.000Z']);
+    });
+
+    test('a set without a gig date has no further dates', () async {
+      final f = await BandFixture.create(pb);
+      final created = await f.admin.post('setlists', {
+        'band': f.id,
+        'name': 'Undated',
+        'extra_dates': ['2026-12-20 10:00:00.000Z'],
+      });
+      created.expectStatus(200);
+      expect(created.json['extra_dates'], <Object?>[]);
+      final id = created.json['id'] as String;
+      (await f.admin.patch('setlists', id, {
+        'gig_date': '2026-12-20 08:30:00.000Z',
+        'extra_dates': ['2026-12-20 10:00:00.000Z'],
+      })).expectStatus(200);
+      final cleared = await f.admin.patch('setlists', id, {'gig_date': ''});
+      cleared.expectStatus(200);
+      expect(cleared.json['extra_dates'], <Object?>[]);
+    });
+
+    test('invalid further dates are refused and change nothing', () async {
+      final f = await BandFixture.create(pb);
+      final created = await f.admin.post('setlists', {
+        'band': f.id,
+        'name': 'Services',
+        'gig_date': '2026-12-20 08:30:00.000Z',
+        'extra_dates': ['2026-12-20 10:00:00.000Z'],
+      });
+      created.expectStatus(200);
+      final id = created.json['id'] as String;
+      for (final bad in <Object>[
+        'not a list',
+        ['someday'],
+        [42],
+        [
+          for (var i = 0; i < 21; i++)
+            '2027-01-${(i % 28 + 1).toString().padLeft(2, '0')} 10:00:00.000Z',
+        ],
+      ]) {
+        final r = await f.admin.patch('setlists', id, {'extra_dates': bad});
+        expect(r.status, 400, reason: '$bad');
+      }
+      final seen = await f.admin.view('setlists', id);
+      expect(seen.json['extra_dates'], ['2026-12-20 10:00:00.000Z']);
+    });
+
+    test(
+      'band members who may not edit sets cannot change the dates',
+      () async {
+        final f = await BandFixture.create(pb);
+        final created = await f.admin.post('setlists', {
+          'band': f.id,
+          'name': 'Services',
+          'gig_date': '2026-12-20 08:30:00.000Z',
+        });
+        created.expectStatus(200);
+        final id = created.json['id'] as String;
+        final r = await f.member.patch('setlists', id, {
+          'extra_dates': ['2026-12-20 10:00:00.000Z'],
+        });
+        expect(r.status, anyOf(400, 403, 404));
+        final seen = await f.admin.view('setlists', id);
+        expect(seen.json['extra_dates'], <Object?>[]);
+      },
+    );
+  });
+
   test('sets use last writer wins (no base revision needed)', () async {
     final f = await BandFixture.create(pb);
     final second = await pb.signUp();

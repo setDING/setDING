@@ -119,11 +119,14 @@ function orgSets(e) {
       if (ownBands[band.id]) continue;
       const found = e.app.findRecordsByFilter(
         "setlists",
-        "band = {:band} && deleted = false && gig_date != '' && gig_date >= {:from}",
+        "band = {:band} && deleted = false && gig_date != ''",
         "-gig_date",
         0,
         0,
-        { band: band.id, from: from },
+        { band: band.id },
+      ).filter((set) =>
+        // In the window when any of its dates is (ADR-0088, #1840).
+        require(`${__hooks}/lib/set_dates.js`).allDates(set).some((d) => d >= from),
       );
       if (found.length === 0) continue;
       bands.push({ id: band.id, name: band.getString("name"), organization: orgId });
@@ -136,6 +139,7 @@ function orgSets(e) {
           band: band.id,
           name: set.getString("name"),
           gig_date: set.getString("gig_date"),
+          extra_dates: require(`${__hooks}/lib/set_dates.js`).extraDates(set),
           venue: set.getString("venue"),
           items: setItems,
         });

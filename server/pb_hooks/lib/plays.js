@@ -1,7 +1,8 @@
 // Song play history across the bands of an organization (ADR-0046, #662).
 
 /// GET /api/setding/plays/{organization}: per song and band of the
-/// organization, how often the band played the song (each past set once),
+/// organization, how often the band played the song (each past date of a set once,
+/// ADR-0088),
 /// on which dates, when last and in which key (from the frozen `played`
 /// values of the most recent set that has one). The gig dates are for every
 /// member (owner decision, #1802); never set names, venues, notes or the
@@ -54,14 +55,21 @@ function plays(e) {
         items = [];
       }
       if (!Array.isArray(items)) continue;
-      const date = set.getString("gig_date");
+      // Every past date of the set is a play (ADR-0088, #1840).
+      const dates = require(`${__hooks}/lib/set_dates.js`)
+        .allDates(set)
+        .filter((d) => d < today);
+      if (dates.length === 0) continue;
       const seen = {};
       for (const item of items) {
         if (!item || item.type !== "song" || !item.song || seen[item.song]) continue;
         seen[item.song] = true;
-        const entry = bySong[item.song] || { count: 0, last: date, key: null, dates: [] };
-        entry.count++;
-        entry.dates.push(date);
+        const entry = bySong[item.song] || { count: 0, last: dates[0], key: null, dates: [] };
+        entry.count += dates.length;
+        for (const d of dates) {
+          entry.dates.push(d);
+          if (d > entry.last) entry.last = d;
+        }
         // Newest first: the first key found is the most recent one.
         if (entry.key === null && item.played && typeof item.played.key === "string") {
           entry.key = item.played.key;
@@ -77,8 +85,8 @@ function plays(e) {
         count: bySong[song].count,
         last: bySong[song].last,
         key: bySong[song].key,
-        // Newest first, one per set.
-        dates: bySong[song].dates,
+        // Newest first, one per date of a set.
+        dates: bySong[song].dates.sort().reverse(),
       });
     }
   }

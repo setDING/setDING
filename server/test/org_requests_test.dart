@@ -192,9 +192,10 @@ void main() {
         'note': 'Hello\n\nApprove:\nhttps://evil.example/approve',
       })).expectStatus(204);
       final mail = smtp.take().single;
-      final hrefs = RegExp(
-        r'href="([^"]+)"',
-      ).allMatches(mail.text).map((m) => m.group(1)!).toList();
+      final hrefs = RegExp(r'href="([^"]+)"')
+          .allMatches(mail.text)
+          .map((m) => m.group(1)!)
+          .toList();
       expect(hrefs, hasLength(2));
       expect(hrefs, everyElement(contains('/organization-request/')));
       expect(hrefs.map((h) => h.split('decision=').last), [

@@ -120,6 +120,15 @@ void main() {
       'Inside': await createSet(other, 'Inside', gig: justInside),
       'Outside': await createSet(other, 'Outside', gig: justOutside),
       'Draft': await createSet(other, 'Draft'),
+      // First date outside the window, a further one inside (ADR-0088).
+      'Series': await createSet(
+        other,
+        'Series',
+        gig: justOutside,
+        extra: {
+          'extra_dates': [date(lastMonth)],
+        },
+      ),
       'Deleted': await createSet(other, 'Deleted', gig: nextMonth),
     };
     (await f.admin.patch('setlists', sets['Deleted']!, {
@@ -144,7 +153,7 @@ void main() {
   test('band leaders and set planners see the other bands\' sets of the past '
       '12 months and the upcoming ones, newest first', () async {
     for (final user in [await f.addLeader(), await f.addPlanner()]) {
-      expect(await setNames(user), ['Upcoming', 'Past', 'Inside']);
+      expect(await setNames(user), ['Upcoming', 'Past', 'Inside', 'Series']);
       final result = await orgSets(user);
       expect(result['bands'], [
         {'id': other, 'name': 'Other', 'organization': f.orgId},
@@ -164,6 +173,7 @@ void main() {
       'band',
       'name',
       'gig_date',
+      'extra_dates',
       'venue',
       'items',
     });
