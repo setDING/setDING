@@ -22,6 +22,19 @@ class ChordProEditingController extends TextEditingController {
     return _tokens;
   }
 
+  String? _validated;
+  List<ChordProProblem> _problems = const [];
+
+  /// Places that probably do not show as intended, marked in the text and
+  /// explained by `EditorProblemHover` and `EditorProblemLine` (#1854).
+  List<ChordProProblem> get problems {
+    if (_validated != text) {
+      _validated = text;
+      _problems = validateChordPro(text, tokens: tokens);
+    }
+    return _problems;
+  }
+
   List<(int, int)> _searchMatches = const [];
   int? _currentMatch;
 
@@ -187,6 +200,26 @@ class ChordProEditingController extends TextEditingController {
     for (final grid in ccliGrids) {
       overlays.add((grid.linesStart, grid.linesEnd, gridHint));
     }
+    // Problems the token styles do not show: an environment without its end
+    // and a {key} that is none or does not fit the chords (#1854).
+    final problemStyle = TextStyle(
+      decoration: TextDecoration.underline,
+      decorationStyle: TextDecorationStyle.wavy,
+      decorationColor: scheme.error,
+    );
+    for (final problem in problems) {
+      switch (problem.kind) {
+        case ChordProProblemKind.unclosedEnvironment ||
+            ChordProProblemKind.invalidKey ||
+            ChordProProblemKind.keyMismatch:
+          overlays.add((problem.start, problem.end, problemStyle));
+        case ChordProProblemKind.unclosedDirective ||
+            ChordProProblemKind.unclosedChord ||
+            ChordProProblemKind.textAfterDirective ||
+            ChordProProblemKind.unknownChord:
+          break;
+      }
+    }
     final dark = scheme.brightness == Brightness.dark;
     final matchStyle = TextStyle(
       backgroundColor: dark ? _matchDark : _matchLight,
@@ -275,11 +308,12 @@ TextStyle? chordProTokenStyle(SourceTokenKind kind, ColorScheme scheme) {
       );
     case SourceTokenKind.unknownChord:
       return TextStyle(
-        color: scheme.primary,
+        color: scheme.onErrorContainer,
+        backgroundColor: scheme.errorContainer,
         fontWeight: FontWeight.bold,
         decoration: TextDecoration.underline,
         decorationStyle: TextDecorationStyle.wavy,
-        decorationColor: scheme.error.withValues(alpha: 0.6),
+        decorationColor: scheme.error,
       );
     case SourceTokenKind.sectionDirective:
       return TextStyle(color: scheme.tertiary, fontWeight: FontWeight.bold);

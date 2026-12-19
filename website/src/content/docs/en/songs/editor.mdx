@@ -25,6 +25,7 @@ import songDetailsTags from '../../../../../../docs/screenshots/song_details_tag
 import sequenceDialogSuggestion from '../../../../../../docs/screenshots/sequence_dialog_suggestion.png';
 import editorInvalidKey from '../../../../../../docs/screenshots/editor_invalid_key.png';
 import editorUnknownChord from '../../../../../../docs/screenshots/editor_unknown_chord.png';
+import editorChordProblem from '../../../../../../docs/screenshots/editor_chord_problem.png';
 import editorKeyMismatch from '../../../../../../docs/screenshots/editor_key_mismatch.png';
 import editorPreviewKey from '../../../../../../docs/screenshots/editor_preview_key.png';
 import editorPhone from '../../../../../../docs/screenshots/editor_phone.png';
@@ -318,12 +319,19 @@ the song then has no key for transposing and the chord views. A song without
 <Image src={editorInvalidKey} alt="Check the ChordPro? with line 2: the key directive names no key" />
 
 So is a chord setDING does not understand, such as `[AB]` written instead of `[Ab]`:
-transposing and the chord views would show it unchanged. The editor underlines it
-with a wavy line, and the song carries the warning badge in the song list. Special
+transposing and the chord views would show it unchanged. The song carries
+the warning badge in the song list. Special
 chords such as `[N.C.]`, annotations such as `[*Riff]` and chords you name yourself
 with `{define}` are fine.
 
 <Image src={editorUnknownChord} alt="Check the ChordPro? with line 4: setDING does not understand the chord [AB]" />
+
+You see such places while you write: a chord setDING does not understand has a red
+background in the text, the other places are underlined in red. Move the mouse over one
+and setDING explains what is wrong. On a tablet or phone, tap the place: the explanation
+then appears below the text.
+
+<Image src={editorChordProblem} alt="The editor with the chord [AB] on a red background and the explanation below it: setDING does not understand the chord [AB]" />
 
 setDING also checks whether `{key}` fits the chords. If the chords clearly belong to
 another key, e.g. `{key: Ab}` over chords in G, the song was probably transposed

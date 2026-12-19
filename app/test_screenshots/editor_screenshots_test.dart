@@ -1,10 +1,12 @@
 // Screenshots of the song editor hints and the import report.
 // See screenshot_support.dart.
 import 'dart:convert';
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:setding/data/import_export.dart';
 import 'package:setding/ui/songs/import_dialog.dart';
 import 'package:setding/data/demo_song.dart';
+import 'package:setding/ui/songs/editor_problems.dart';
 import 'package:setding/ui/songs/song_editor_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -154,6 +156,45 @@ void main() {
         findsOne,
       );
       await shot(tester, '${lang}_48c_editor_unknown_chord');
+      await app.dispose(tester);
+    });
+  }
+
+  // The explanation of a marked chord under the mouse (#1854).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('chord problem $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      const source =
+          '{title: Amazing Grace}\n{key: Ab}\n\n'
+          'A[Ab]mazing [AB]grace, how [Db]sweet the [Ab]sound\n'
+          'That [Ab]saved a [Fm]wretch like [Eb]me';
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: SongEditorScreen(initialSource: source)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final editable = tester
+          .state<EditableTextState>(find.byType(EditableText))
+          .renderEditable;
+      final at = source.indexOf('[AB]');
+      final box = editable
+          .getBoxesForSelection(
+            TextSelection(baseOffset: at, extentOffset: at + 4),
+          )
+          .first;
+      final mouse = TestPointer(1, PointerDeviceKind.mouse);
+      await tester.sendEventToBinding(
+        mouse.hover(editable.localToGlobal(box.toRect().center)),
+      );
+      await tester.pump(EditorProblemHover.delay);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('[AB]'), findsWidgets);
+      await shot(tester, '${lang}_48e_editor_chord_problem');
       await app.dispose(tester);
     });
   }
