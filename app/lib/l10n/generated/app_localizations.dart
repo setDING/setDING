@@ -1147,6 +1147,24 @@ abstract class AppLocalizations {
   /// **'Datum entfernen'**
   String get clearDate;
 
+  /// The last two items of a list, e.g. times of day: "9:30 und 11:00"; items holds the others, joined with commas.
+  ///
+  /// In de, this message translates to:
+  /// **'{items} und {last}'**
+  String listAnd(String items, String last);
+
+  /// No description provided for @addSetDate.
+  ///
+  /// In de, this message translates to:
+  /// **'Termin hinzufügen'**
+  String get addSetDate;
+
+  /// No description provided for @removeSetDate.
+  ///
+  /// In de, this message translates to:
+  /// **'Diesen Termin entfernen'**
+  String get removeSetDate;
+
   /// No description provided for @noTime.
   ///
   /// In de, this message translates to:

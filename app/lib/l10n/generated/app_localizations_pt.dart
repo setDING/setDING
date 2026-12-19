@@ -662,6 +662,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clearDate => 'Remover data';
 
   @override
+  String listAnd(String items, String last) {
+    return '$items e $last';
+  }
+
+  @override
+  String get addSetDate => 'Adicionar data';
+
+  @override
+  String get removeSetDate => 'Remover esta data';
+
+  @override
   String get noTime => 'Sem hora';
 
   @override

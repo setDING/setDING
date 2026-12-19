@@ -46,6 +46,7 @@ class RemoteSet {
     required this.bandId,
     required this.name,
     this.gigDate,
+    this.extraDates = const [],
     this.venue,
     this.origin,
     this.items = const [],
@@ -63,6 +64,9 @@ class RemoteSet {
   final String bandId;
   final String name;
   final DateTime? gigDate;
+
+  /// The further dates after [gigDate] (ADR-0088, #1840).
+  final List<DateTime> extraDates;
   final String? venue;
 
   /// The people who play the set (user IDs) when [lineupCustom] is set;

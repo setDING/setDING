@@ -176,6 +176,7 @@ the item JSON of `setlists.items` (ADR-0015) and in local columns:
   a role). The device stores them in `org_plays.play_dates` (schema 61). Additive:
   older clients ignore the field, and without it (an older server) the view asks
   for a sync.
+- 2026-12-19: A set with several dates (**ADR-0088**, #1840) is a play on each of its past dates, on the device and in the server route `plays`; its `played` values are frozen once, on its first date, and hold for all of them.
 
 ## Open points
 

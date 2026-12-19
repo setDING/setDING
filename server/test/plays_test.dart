@@ -120,6 +120,40 @@ void main() {
     ], everyElement(f.id));
   });
 
+  test('every past date of a set with several dates is a play '
+      '(ADR-0088, #1840)', () async {
+    final f = await BandFixture.create(pb);
+    final a = (await f.createSong(f.admin, title: 'A'))['id'] as String;
+    (await f.admin.post('setlists', {
+      'id': uuid(),
+      'band': f.id,
+      'name': 'Two services',
+      'gig_date': '2026-04-05 07:30:00.000Z',
+      'extra_dates': ['2026-04-05 09:00:00.000Z', '2099-04-05 09:00:00.000Z'],
+      'items': [song(a, key: 'G')],
+    })).expectStatus(200);
+    (await f.admin.post('setlists', {
+      'id': uuid(),
+      'band': f.id,
+      'name': 'Earlier',
+      'gig_date': '2026-04-01 00:00:00.000Z',
+      'items': [song(a)],
+    })).expectStatus(200);
+
+    final r = await f.member.send('GET', path(f.orgId));
+    r.expectStatus(200);
+    final play = (r.json['plays'] as List).cast<Map<String, dynamic>>().single;
+    // Two past services and the earlier set; the date in 2099 is upcoming.
+    expect(play['count'], 3);
+    expect(play['last'], startsWith('2026-04-05 09:00'));
+    expect(play['dates'], [
+      startsWith('2026-04-05 09:00'),
+      startsWith('2026-04-05 07:30'),
+      startsWith('2026-04-01'),
+    ]);
+    expect(play['key'], 'G');
+  });
+
   test('people outside the organization get nothing', () async {
     final f = await BandFixture.create(pb);
     final g = await BandFixture.create(pb);

@@ -15,6 +15,7 @@ import 'database.dart';
 import 'demo_song.dart' show demoSongSource;
 import 'marker_icons.dart';
 import 'outbox.dart';
+import 'set_dates.dart';
 import 'set_repository.dart';
 import 'song_repository.dart';
 
@@ -217,6 +218,7 @@ extension BackupImport on BackupService {
       final setId = await repo.createSet(
         name: s['name'] as String? ?? '',
         gigDate: gigDate,
+        extraDates: readExtraDates(s['extraDates']),
         venue: s['venue'] as String?,
       );
       await _insertItems(s, setId: setId, band: band, songMap: songMap);
@@ -526,6 +528,7 @@ extension BackupImport on BackupService {
           ),
           name: s['name'] as String? ?? '',
           gigDate: DateTime.tryParse(s['gigDate'] as String? ?? ''),
+          extraDates: readExtraDates(s['extraDates']),
           venue: s['venue'] as String?,
         );
         await _insertItems(

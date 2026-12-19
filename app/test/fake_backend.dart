@@ -947,6 +947,7 @@ class FakeSyncBackend implements SyncBackend {
             bandId: set.bandId,
             name: set.name,
             gigDate: set.gigDate,
+            extraDates: set.extraDates,
             venue: set.venue,
             items: set.items,
             deleted: set.deleted,
@@ -1539,6 +1540,8 @@ class FakeSyncBackend implements SyncBackend {
       bandId: set.bandId,
       name: set.name,
       gigDate: set.gigDate,
+      // Cleared without a gig date, as the server does (ADR-0088).
+      extraDates: set.gigDate == null ? const [] : set.extraDates,
       venue: set.venue,
       origin: set.origin ?? sets[set.id]?.origin,
       items: set.items,

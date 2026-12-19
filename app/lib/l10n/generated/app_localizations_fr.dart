@@ -665,6 +665,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get clearDate => 'Retirer la date';
 
   @override
+  String listAnd(String items, String last) {
+    return '$items et $last';
+  }
+
+  @override
+  String get addSetDate => 'Ajouter une date';
+
+  @override
+  String get removeSetDate => 'Retirer cette date';
+
+  @override
   String get noTime => 'Pas d\'heure';
 
   @override

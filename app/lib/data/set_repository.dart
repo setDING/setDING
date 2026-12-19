@@ -2,6 +2,8 @@ import 'package:chordpro/chordpro.dart' as cp;
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'set_dates.dart';
+
 import 'attachment_storage.dart';
 import 'arrangement_repository.dart';
 import 'database.dart';
@@ -58,6 +60,23 @@ Future<int> countBandSets(AppDatabase db, String bandId) {
       .getSingle();
 }
 
+/// Sets that may have a date from [start] on: the first one, or any
+/// further one (ADR-0088); [SetDates.nextDate] decides.
+Expression<bool> mayBeUpcoming($SetlistsTable l, DateTime start) =>
+    l.gigDate.isBiggerOrEqualValue(start) | l.extraDates.equals('[]').not();
+
+/// [gigs] with a date from [start] on, next one first, then by name.
+List<SubstituteGig> byNextDate(List<SubstituteGig> gigs, DateTime start) {
+  final upcoming = [
+    for (final g in gigs)
+      if (g.set.nextDate(start) != null) g,
+  ];
+  return upcoming..sort((a, b) {
+    final c = a.set.nextDate(start)!.compareTo(b.set.nextDate(start)!);
+    return c != 0 ? c : a.set.name.compareTo(b.set.name);
+  });
+}
+
 /// The sets with a gig date from [today] on in the bands [userId] sees
 /// only as a substitute (ADR-0061), next gig first: the sets of those
 /// bands whose lineup has the user. Other sets of such a band can be on
@@ -83,12 +102,11 @@ Stream<List<SubstituteGig>> watchSubstituteGigs(
           b.deleted.equals(false) &
               l.deleted.equals(false) &
               l.lineupCustom.equals(true) &
-              l.gigDate.isBiggerOrEqualValue(start),
+              mayBeUpcoming(l, start),
         )
-        ..groupBy([l.id])
-        ..orderBy([OrderingTerm.asc(l.gigDate), OrderingTerm.asc(l.name)]);
+        ..groupBy([l.id]);
   return q.watch().map(
-    (rows) => [
+    (rows) => byNextDate([
       for (final row in rows)
         if (row.readTable(l).lineup.contains(userId))
           (
@@ -96,7 +114,7 @@ Stream<List<SubstituteGig>> watchSubstituteGigs(
             bandId: row.readTable(b).id,
             bandName: row.readTable(b).name,
           ),
-    ],
+    ], start),
   );
 }
 
@@ -116,11 +134,10 @@ Stream<List<SubstituteGig>> watchPlannedGigs(
       b.deleted.equals(false) &
           l.deleted.equals(false) &
           l.lineupCustom.equals(true) &
-          l.gigDate.isBiggerOrEqualValue(start),
-    )
-    ..orderBy([OrderingTerm.asc(l.gigDate), OrderingTerm.asc(l.name)]);
+          mayBeUpcoming(l, start),
+    );
   return q.watch().map(
-    (rows) => [
+    (rows) => byNextDate([
       for (final row in rows)
         if (row.readTable(l).lineup.contains(userId))
           (
@@ -128,7 +145,7 @@ Stream<List<SubstituteGig>> watchPlannedGigs(
             bandId: row.readTable(b).id,
             bandName: row.readTable(b).name,
           ),
-    ],
+    ], start),
   );
 }
 
@@ -166,21 +183,22 @@ SetGroups groupSets(List<SetSummary> sets, DateTime today) {
       a.set.name.toLowerCase().compareTo(b.set.name.toLowerCase());
   final upcoming = <SetSummary>[], undated = <SetSummary>[];
   final past = <SetSummary>[];
+  // A set with several dates (ADR-0088) is upcoming while one of them
+  // is, sorted by that next date; a past one by its last date.
   for (final s in sets) {
-    final date = s.set.gigDate;
-    (date == null
+    (s.set.gigDate == null
             ? undated
-            : date.isBefore(start)
+            : s.set.nextDate(start) == null
             ? past
             : upcoming)
         .add(s);
   }
   upcoming.sort((a, b) {
-    final c = a.set.gigDate!.compareTo(b.set.gigDate!);
+    final c = a.set.nextDate(start)!.compareTo(b.set.nextDate(start)!);
     return c != 0 ? c : byName(a, b);
   });
   past.sort((a, b) {
-    final c = b.set.gigDate!.compareTo(a.set.gigDate!);
+    final c = b.set.lastDate!.compareTo(a.set.lastDate!);
     return c != 0 ? c : byName(a, b);
   });
   undated.sort(byName);
@@ -237,18 +255,26 @@ class SetRepository {
       ..where(
         l.bandId.equals(bandId) &
             l.deleted.equals(false) &
-            l.gigDate.isBiggerOrEqualValue(start) &
+            // A further date may be upcoming (ADR-0088).
+            mayBeUpcoming(l, start) &
             i.songId.isNotNull(),
-      )
-      ..orderBy([OrderingTerm.asc(l.gigDate), OrderingTerm.asc(l.name)]);
+      );
     return q.watch().map((rows) {
+      final found =
+          [
+            for (final row in rows)
+              if (row.readTable(l) case final set
+                  when isPlanned(set) && set.nextDate(start) != null)
+                (set: set, song: row.readTable(i).songId!),
+          ]..sort((a, b) {
+            final c = a.set.nextDate(start)!.compareTo(b.set.nextDate(start)!);
+            return c != 0 ? c : a.set.name.compareTo(b.set.name);
+          });
       final gigs = <String, UpcomingGig>{};
-      for (final row in rows) {
-        final set = row.readTable(l);
-        if (!isPlanned(set)) continue;
+      for (final f in found) {
         gigs.putIfAbsent(
-          row.readTable(i).songId!,
-          () => (setName: set.name, date: set.gigDate!),
+          f.song,
+          () => (setName: f.set.name, date: f.set.nextDate(start)!),
         );
       }
       return gigs;
@@ -302,11 +328,13 @@ class SetRepository {
   Future<String> createSet({
     required String name,
     DateTime? gigDate,
+    List<DateTime> extraDates = const [],
     String? venue,
     String? origin,
     String? id,
   }) async {
     final newId = id ?? _uuid.v4();
+    final dates = _split(gigDate, extraDates);
     await db.transaction(() async {
       await db
           .into(db.setlists)
@@ -315,7 +343,8 @@ class SetRepository {
               id: newId,
               bandId: bandId,
               name: name.trim(),
-              gigDate: Value(gigDate),
+              gigDate: Value(dates.gigDate),
+              extraDates: Value(dates.extraDates),
               venue: Value(blankToNull(venue)),
               origin: Value(origin),
               updatedAt: DateTime.now(),
@@ -403,6 +432,7 @@ class SetRepository {
               bandId: set.bandId,
               name: name.trim(),
               gigDate: Value(set.gigDate),
+              extraDates: Value(set.extraDates),
               venue: Value(set.venue),
               lineup: Value(set.lineup),
               lineupContacts: Value(set.lineupContacts),
@@ -432,16 +462,28 @@ class SetRepository {
     return newId;
   }
 
+  /// The dates of a set as stored (ADR-0088 §2): the earliest of
+  /// [gigDate] and [extraDates] first, none without [gigDate].
+  static ({DateTime? gigDate, List<DateTime> extraDates}) _split(
+    DateTime? gigDate,
+    List<DateTime> extraDates,
+  ) => gigDate == null
+      ? (gigDate: null, extraDates: const [])
+      : splitGigDates([gigDate, ...extraDates]);
+
   Future<void> updateSet(
     String id, {
     required String name,
     DateTime? gigDate,
+    List<DateTime> extraDates = const [],
     String? venue,
   }) => db.transaction(() async {
+    final dates = _split(gigDate, extraDates);
     await (db.update(db.setlists)..where((s) => s.id.equals(id))).write(
       SetlistsCompanion(
         name: Value(name.trim()),
-        gigDate: Value(gigDate),
+        gigDate: Value(dates.gigDate),
+        extraDates: Value(dates.extraDates),
         venue: Value(blankToNull(venue)),
         updatedAt: Value(DateTime.now()),
       ),

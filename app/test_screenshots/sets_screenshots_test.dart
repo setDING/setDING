@@ -227,8 +227,8 @@ void main() {
     });
   }
 
-  // The set dialog with a date and a time of day (#1838), e.g. for the
-  // second of two services on a Sunday.
+  // The set dialog with a date and a time of day (#1838) and a second date
+  // (ADR-0088, #1840): two services on a Sunday.
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('set dialog time $lang', (tester) async {
       useTabletSize(tester, landscape: false);
@@ -239,7 +239,8 @@ void main() {
         () => app.sets.createSet(
           name: lang == 'de' ? 'Gottesdienst' : 'Sunday service',
           venue: lang == 'de' ? 'Kirche' : 'Church',
-          gigDate: DateTime(2027, 1, 3, 11),
+          gigDate: DateTime(2027, 1, 3, 9, 30),
+          extraDates: [DateTime(2027, 1, 3, 11)],
         ),
       ))!;
       await tester.pumpWidget(

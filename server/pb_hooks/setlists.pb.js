@@ -45,3 +45,12 @@ onRecordUpdateRequest((e) => {
   }
   e.next();
 }, "setlists");
+
+// Several dates for one set (ADR-0088, #1840): checks `extra_dates`.
+onRecordCreateRequest((e) => {
+  require(`${__hooks}/lib/set_dates.js`).validate(e);
+}, "setlists");
+
+onRecordUpdateRequest((e) => {
+  require(`${__hooks}/lib/set_dates.js`).validate(e);
+}, "setlists");

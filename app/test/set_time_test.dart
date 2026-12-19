@@ -49,6 +49,7 @@ void main() {
           lineup: const [],
           lineupCustom: false,
           lineupContacts: const [],
+          extraDates: const [],
         ),
         0,
       );

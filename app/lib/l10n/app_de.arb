@@ -392,6 +392,20 @@
   "noDate": "Kein Datum",
   "pickDate": "Datum wählen",
   "clearDate": "Datum entfernen",
+  "listAnd": "{items} und {last}",
+  "@listAnd": {
+    "description": "The last two items of a list, e.g. times of day: \"9:30 und 11:00\"; items holds the others, joined with commas.",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "addSetDate": "Termin hinzufügen",
+  "removeSetDate": "Diesen Termin entfernen",
   "noTime": "Keine Uhrzeit",
   "pickTime": "Uhrzeit wählen",
   "clearTime": "Uhrzeit entfernen",

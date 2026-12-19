@@ -91,6 +91,7 @@ Decisions taken with the owner (#1840):
   an optional time each, every date counts as a play, one card per set in the
   sets list.
 - 2026-12-19: Accepted by the owner (#1840).
+- 2026-12-19: Implemented (#1840): migration `1798500000_set_extra_dates.js` and `pb_hooks/lib/set_dates.js` on the server (validation, the routes `plays` and `org-sets`), local schema 63 (`setlists.extra_dates`), `app/lib/data/set_dates.dart` for the dates of a set, *Add date* in the set dialog. Every past date is a play also in the song's play history on the device; a set whose first date is past but a further one upcoming counts as upcoming everywhere (sets tab, overview, the upcoming-gig hint, substitute and planned gigs).
 
 ## Open points
 

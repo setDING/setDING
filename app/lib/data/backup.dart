@@ -1,3 +1,5 @@
+import 'set_dates.dart';
+
 import 'dart:convert';
 import 'dart:typed_data' show BytesBuilder;
 
@@ -235,6 +237,7 @@ class BackupService {
         'bandId': set.bandId,
         'name': set.name,
         'gigDate': ?set.gigDate?.toIso8601String(),
+        if (set.extraDates.isNotEmpty) 'extraDates': writeExtraDates(set),
         'venue': ?set.venue,
         'items': [
           for (final i in items)

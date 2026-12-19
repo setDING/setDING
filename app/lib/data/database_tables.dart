@@ -428,6 +428,11 @@ class Setlists extends Table {
   TextColumn get lineupContacts =>
       text().map(const UserIdsConverter()).withDefault(const Constant('[]'))();
 
+  /// The further dates of the set after [gigDate], the first one (ADR-0088,
+  /// #1840), sorted; empty for a set with one date or none.
+  TextColumn get extraDates =>
+      text().map(const GigDatesConverter()).withDefault(const Constant('[]'))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
