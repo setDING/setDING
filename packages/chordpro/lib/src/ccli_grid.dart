@@ -17,6 +17,9 @@
 /// | Am7(4) . . . | D7sus . . . :|
 /// {end_of_grid}
 /// ```
+///
+/// A verse, chorus or bridge that holds only bar lines becomes a grid
+/// section as a whole and keeps its label (#1852).
 library;
 
 import 'directive.dart';
@@ -28,17 +31,21 @@ class CcliGrid {
     required this.start,
     required this.end,
     required this.linesStart,
+    required this.linesEnd,
     required this.line,
     required this.replacement,
   });
 
   /// Range in the source that [replacement] replaces: the bar lines and,
-  /// when it becomes the grid label, the comment before them.
+  /// when it becomes the grid label, the comment before them, or the whole
+  /// section that holds nothing else.
   final int start;
   final int end;
 
-  /// Start of the first bar line (after the comment, if any).
+  /// Range of the bar lines alone, without the comment before them or the
+  /// directives of their section.
   final int linesStart;
+  final int linesEnd;
 
   /// Line number of the first bar line, starting at 1.
   final int line;
@@ -157,12 +164,76 @@ String _gridSection(List<_Row> rows, String? label, String nl) {
   ].join(nl);
 }
 
-/// The blocks of CCLI bar lines in [source], in source order. Lines inside
+/// Sections that become a grid when they hold only bar lines, with the
+/// label of one that has none: a section without a label is named after its
+/// environment, also in the song sequence.
+const _convertibleSections = {
+  'verse': 'Verse',
+  'chorus': 'Chorus',
+  'bridge': 'Bridge',
+};
+
+/// A line of the source: start, end (without line break) and text.
+typedef _Line = (int, int, String);
+
+/// The grid for the section [environment] that [start] opens in line
+/// [first], or null if it holds anything but bar lines and blank lines, is
+/// not closed, or has a selector or attributes the grid would lose.
+CcliGrid? _sectionGrid(
+  List<_Line> lines,
+  int first,
+  Directive start,
+  String environment,
+  String nl,
+) {
+  final defaultLabel = _convertibleSections[environment];
+  if (defaultLabel == null || start.selector != null) return null;
+  if (start.attributes.keys.any((key) => key != 'label')) return null;
+  final rows = <_Row>[];
+  int? firstRow;
+  var lastRow = first;
+  for (var i = first + 1; i < lines.length; i++) {
+    final text = lines[i].$3.trim();
+    if (text.isEmpty) continue;
+    if (_gridTokens(text) case final tokens?) {
+      rows.add(_row(tokens));
+      firstRow ??= i;
+      lastRow = i;
+      continue;
+    }
+    final end = text.startsWith('{') ? parseDirective(text) : null;
+    if (end == null || firstRow == null || end.selector != null) return null;
+    if (end.name != 'end_of_$environment' &&
+        shortSectionEnds[end.name] != environment) {
+      return null;
+    }
+    // The label as written: `\n` in it stays a line break.
+    final label = (start.attributes['label'] ?? start.plainArgument).trim();
+    return CcliGrid(
+      start: lines[first].$1,
+      end: lines[i].$2,
+      linesStart: lines[firstRow].$1,
+      linesEnd: lines[lastRow].$2,
+      line: firstRow + 1,
+      replacement: _gridSection(rows, label.isEmpty ? defaultLabel : label, nl),
+    );
+  }
+  return null;
+}
+
+/// Whether a `{chorus}` in [lines] repeats a chorus.
+bool _recallsChorus(List<_Line> lines) => lines.any((line) {
+  final text = line.$3.trim();
+  return text.startsWith('{') && parseDirective(text)?.name == 'chorus';
+});
+
+/// The blocks of CCLI bar lines in [source], in source order. In a verse,
+/// chorus or bridge they count only when the section holds nothing else,
+/// and a chorus not when `{chorus}` recalls it; lines inside other
 /// environments such as `{start_of_grid}` are left alone.
 List<CcliGrid> findCcliGrids(String source) {
   final nl = source.contains('\r\n') ? '\r\n' : '\n';
-  // Each line: start offset, end offset (without line break) and text.
-  final lines = <(int, int, String)>[];
+  final lines = <_Line>[];
   var offset = 0;
   while (true) {
     var end = source.indexOf('\n', offset);
@@ -190,6 +261,13 @@ List<CcliGrid> findCcliGrids(String source) {
             environment = name.substring(9);
           } else if (shortSectionStarts[name] case final env?) {
             environment = env;
+          }
+          if (environment != null) {
+            final grid = _sectionGrid(lines, i, d, environment, nl);
+            if (grid != null &&
+                (environment != 'chorus' || !_recallsChorus(lines))) {
+              grids.add(grid);
+            }
           }
         } else if (name == 'end_of_$environment' ||
             shortSectionEnds[name] == environment) {
@@ -236,6 +314,7 @@ List<CcliGrid> findCcliGrids(String source) {
         start: start,
         end: lastLine.$2,
         linesStart: lines[first].$1,
+        linesEnd: lastLine.$2,
         line: first + 1,
         replacement: _gridSection(rows, label, nl),
       ),

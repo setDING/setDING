@@ -185,7 +185,7 @@ class ChordProEditingController extends TextEditingController {
       decorationColor: scheme.tertiary,
     );
     for (final grid in ccliGrids) {
-      overlays.add((grid.linesStart, grid.end, gridHint));
+      overlays.add((grid.linesStart, grid.linesEnd, gridHint));
     }
     final dark = scheme.brightness == Brightness.dark;
     final matchStyle = TextStyle(
