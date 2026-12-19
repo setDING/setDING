@@ -21,7 +21,7 @@ void main() {
   Future<TestApp> open(WidgetTester tester, {bool finger = false}) async {
     useTabletSize(tester);
     final app = await TestApp.create(
-      prefs: {'language': 'en', if (finger) 'annotationFinger': true},
+      prefs: {'language': 'en', 'annotationFinger': finger},
     );
     final items = (await tester.runAsync(() async {
       final items = <LiveItem>[];
