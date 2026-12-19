@@ -8,6 +8,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.31.0-beta.1] - 2026-12-19
+
+Pre-release of 0.31.0 for testing (installed with Obtainium with *Include prereleases*; not on Google Play). The tuner knows ukulele, violin, alternative and your own tunings, a set can be duplicated and have a time of day and several dates, the calendar's first day of the week is a setting, and fingers draw annotations by default.
+
+### Added
+
+- **More tunings:** the tuner has a menu of tunings: chromatic, guitar (standard, Drop D, half step down, DADGAD, Open G), bass with 4 and 5 strings, ukulele and violin. Your own tunings have a name and 1 to 12 strings, can start from a built-in one and sync between your devices; the tuner remembers the last tuning chosen ([ADR-0085](docs/architecture/adr/0085-tuner.md), [#1845](https://github.com/setDING/setDING/pull/1845))
+- **Several dates for one set:** *Add date* in the set dialog plays the same set more than once, e.g. in the 9:30 and the 11:00 service or on several Sundays. The set is listed once with all its dates and stays upcoming while one of them is, and every past date counts as a play in the play history. Older versions of the app show only the first date ([ADR-0088](docs/architecture/adr/0088-several-dates-per-set.md), [#1849](https://github.com/setDING/setDING/pull/1849))
+- **Time of day for a set:** a set with a date can have an optional time, shown next to the date everywhere; sets of the same day are ordered by it ([ADR-0015](docs/architecture/adr/0015-server-data-model.md), [#1847](https://github.com/setDING/setDING/pull/1847))
+- **Duplicate a set:** the ⋮ menu of a set copies it with its songs, markers, lineup, date and venue, under a new name ([#1846](https://github.com/setDING/setDING/pull/1846))
+- **First day of the week:** under *Settings → General* the calendar starts its weeks on Monday or Sunday, or as the app language does (*As language*); a personal setting that syncs between your devices ([ADR-0027](docs/architecture/adr/0027-personal-settings-sync.md), [#1843](https://github.com/setDING/setDING/pull/1843))
+
+### Changed
+
+- **Reference pitch of the tuner:** tapping the pitch opens a field to type it; the range grows to 415–466 Hz ([ADR-0085](docs/architecture/adr/0085-tuner.md), [#1841](https://github.com/setDING/setDING/pull/1841))
+- **Drawing with a finger:** *Draw annotations with a finger* is now on by default, so drawing works at once on devices without a stylus. Stylus users switch it off to keep turning pages with their fingers; settings saved before keep their value ([ADR-0032](docs/architecture/adr/0032-freehand-annotations.md), [#1844](https://github.com/setDING/setDING/pull/1844))
+
 ## [0.30.0] - 2026-12-16
 
 Everything since 0.29.0, including what the pre-releases 0.30.0-beta.1 and 0.30.0-beta.2 tried. The app has a tuner for guitar and bass, markers in a set can hold a longer text that live mode shows in large type, the play statistics cover any period, band or the whole organization, the click is louder, two fingers zoom the page while drawing, and the link in the mail to reset a password works.
@@ -1052,6 +1069,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.31.0-beta.1]: https://github.com/setDING/setDING/compare/v0.30.0...v0.31.0-beta.1
 [0.30.0]: https://github.com/setDING/setDING/compare/v0.29.0...v0.30.0
 [0.30.0-beta.2]: https://github.com/setDING/setDING/compare/v0.30.0-beta.1...v0.30.0-beta.2
 [0.30.0-beta.1]: https://github.com/setDING/setDING/compare/v0.29.0...v0.30.0-beta.1
