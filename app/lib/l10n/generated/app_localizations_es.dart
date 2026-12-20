@@ -601,6 +601,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get discardChangesMessage => 'Tus cambios aún no se han guardado.';
 
   @override
+  String get editorOutline => 'Esquema';
+
+  @override
+  String get editorOutlineEmpty =>
+      'La canción aún no tiene secciones. Inserta una con «Sección» en la barra.';
+
+  @override
+  String get editorOutlineDuplicate => 'Duplicar sección';
+
+  @override
+  String get editorOutlineMove => 'Arrastra para mover';
+
+  @override
   String get copyChords => 'Copiar acordes';
 
   @override

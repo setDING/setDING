@@ -22,6 +22,7 @@ import 'chordpro_problem_text.dart';
 import 'editor_autocomplete.dart';
 import 'editor_problems.dart';
 import 'editor_search.dart';
+import 'editor_outline_panel.dart';
 import 'editor_toolbar.dart';
 import 'line_number_gutter.dart';
 import 'section_backgrounds.dart';
@@ -105,6 +106,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
   late Song _preview;
   final _focus = FocusNode();
   final _fieldKey = GlobalKey();
+  final _scaffold = GlobalKey<ScaffoldState>();
   final _scroll = ScrollController();
   final _undo = UndoHistoryController();
 
@@ -551,6 +553,11 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     }
     final selected = text.substring(start, end);
     var before = snippet.before;
+    // A new verse continues the numbers of the others (#1867).
+    if (before == '{start_of_verse}\n') {
+      final label = nextVerseLabel(text);
+      if (label != null) before = '{start_of_verse: label="$label"}\n';
+    }
     var after = snippet.after;
     if (snippet.block) {
       // Blocks start on a line of their own.
@@ -828,6 +835,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
       onInsert: _insert,
       onDetails: _editDetails,
       onCommand: _command,
+      onOutline: () => _scaffold.currentState?.openEndDrawer(),
       onCopyChords: _copyChords,
       undoController: _undo,
       onSearch: _openSearch,
@@ -984,6 +992,17 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
             ?command.activator: () => _command(command),
         },
         child: Scaffold(
+          key: _scaffold,
+          endDrawerEnableOpenDragGesture: false,
+          endDrawer: EditorOutlinePanel(
+            controller: _controller,
+            onJump: (offset) {
+              _scaffold.currentState?.closeEndDrawer();
+              _controller.selection = TextSelection.collapsed(offset: offset);
+              _focus.requestFocus();
+            },
+            onEdit: _applyEdit,
+          ),
           appBar: AppBar(
             title: Text(
               _songId == null ? l10n.editorTitleNew : l10n.editorTitleEdit,

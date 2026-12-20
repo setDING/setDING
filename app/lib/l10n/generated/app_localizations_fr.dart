@@ -604,6 +604,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'Tes modifications n\'ont pas encore été enregistrées.';
 
   @override
+  String get editorOutline => 'Plan';
+
+  @override
+  String get editorOutlineEmpty =>
+      'Le morceau n\'a pas encore de sections. Insères-en une avec « Section » dans la barre.';
+
+  @override
+  String get editorOutlineDuplicate => 'Dupliquer la section';
+
+  @override
+  String get editorOutlineMove => 'Glisser pour déplacer';
+
+  @override
   String get copyChords => 'Reprendre les accords';
 
   @override

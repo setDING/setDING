@@ -474,6 +474,7 @@ class EditorToolbar extends StatelessWidget {
     required this.onInsert,
     required this.onDetails,
     required this.onCommand,
+    required this.onOutline,
     required this.onCopyChords,
     required this.undoController,
     required this.onSearch,
@@ -491,6 +492,9 @@ class EditorToolbar extends StatelessWidget {
 
   /// Runs a line or chord command.
   final ValueChanged<EditorCommand> onCommand;
+
+  /// Opens the list of the sections (#1867).
+  final VoidCallback onOutline;
 
   /// Takes the chords of a section over to others (#1866).
   final VoidCallback onCopyChords;
@@ -728,6 +732,12 @@ class EditorToolbar extends StatelessWidget {
       ),
       const Divider(height: 8),
     ],
+    MenuItemButton(
+      key: const ValueKey('editor-outline'),
+      leadingIcon: const Icon(Icons.toc, size: 20),
+      onPressed: onOutline,
+      child: Text(l10n.editorOutline),
+    ),
     MenuItemButton(
       key: const ValueKey('editor-copy-chords'),
       leadingIcon: const Icon(Icons.copy_all_outlined, size: 20),

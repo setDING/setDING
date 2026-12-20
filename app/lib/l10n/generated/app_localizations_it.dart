@@ -601,6 +601,19 @@ class AppLocalizationsIt extends AppLocalizations {
       'Le tue modifiche non sono ancora state salvate.';
 
   @override
+  String get editorOutline => 'Struttura';
+
+  @override
+  String get editorOutlineEmpty =>
+      'Il brano non ha ancora sezioni. Inseriscine una con «Sezione» nella barra.';
+
+  @override
+  String get editorOutlineDuplicate => 'Duplica sezione';
+
+  @override
+  String get editorOutlineMove => 'Trascina per spostare';
+
+  @override
   String get copyChords => 'Copia accordi';
 
   @override

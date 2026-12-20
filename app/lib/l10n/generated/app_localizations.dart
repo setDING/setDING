@@ -1027,6 +1027,30 @@ abstract class AppLocalizations {
   /// **'Deine Änderungen wurden noch nicht gespeichert.'**
   String get discardChangesMessage;
 
+  /// No description provided for @editorOutline.
+  ///
+  /// In de, this message translates to:
+  /// **'Gliederung'**
+  String get editorOutline;
+
+  /// No description provided for @editorOutlineEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Song hat noch keine Abschnitte. Mit «Abschnitt» in der Leiste fügst du einen ein.'**
+  String get editorOutlineEmpty;
+
+  /// No description provided for @editorOutlineDuplicate.
+  ///
+  /// In de, this message translates to:
+  /// **'Abschnitt duplizieren'**
+  String get editorOutlineDuplicate;
+
+  /// No description provided for @editorOutlineMove.
+  ///
+  /// In de, this message translates to:
+  /// **'Ziehen zum Verschieben'**
+  String get editorOutlineMove;
+
   /// No description provided for @copyChords.
   ///
   /// In de, this message translates to:

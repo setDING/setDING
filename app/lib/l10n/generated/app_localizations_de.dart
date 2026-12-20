@@ -602,6 +602,19 @@ class AppLocalizationsDe extends AppLocalizations {
       'Deine Änderungen wurden noch nicht gespeichert.';
 
   @override
+  String get editorOutline => 'Gliederung';
+
+  @override
+  String get editorOutlineEmpty =>
+      'Der Song hat noch keine Abschnitte. Mit «Abschnitt» in der Leiste fügst du einen ein.';
+
+  @override
+  String get editorOutlineDuplicate => 'Abschnitt duplizieren';
+
+  @override
+  String get editorOutlineMove => 'Ziehen zum Verschieben';
+
+  @override
   String get copyChords => 'Akkorde übernehmen';
 
   @override

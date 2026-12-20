@@ -35,6 +35,7 @@ export 'src/markup.dart';
 export 'src/metadata.dart';
 export 'src/meter.dart';
 export 'src/notation.dart';
+export 'src/outline.dart';
 export 'src/parser.dart' hide copySourceLine;
 export 'src/section_labels.dart';
 export 'src/section_heading.dart'
