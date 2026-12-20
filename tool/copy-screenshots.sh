@@ -118,6 +118,7 @@ map=(
   editor_chorus_labels 33_editor_chorus_labels
   editor_tags 33b_editor_tags
   editor_save 32_editor_save
+  editor_chord_mode 32f_editor_chord_mode
   editor_improvements 24h_editor_improvements
   editor_no_preview 32e_editor_no_preview
   editor_follow 32d_editor_follow

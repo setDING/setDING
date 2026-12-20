@@ -601,6 +601,35 @@ class AppLocalizationsPt extends AppLocalizations {
       'As tuas alterações ainda não foram guardadas.';
 
   @override
+  String get chordMode => 'Editar acordes';
+
+  @override
+  String get chordModeTooltip =>
+      'Colocar, alterar e mover acordes tocando na pré-visualização';
+
+  @override
+  String get chordModeHint => 'Toca numa sílaba ou num acorde.';
+
+  @override
+  String get chordModeSet => 'Escolhe um acorde para esta sílaba';
+
+  @override
+  String get chordModeChange =>
+      'Altera o acorde ou arrasta-o na pré-visualização';
+
+  @override
+  String get chordModeOther => 'Outro acorde';
+
+  @override
+  String get chordModeInvalid => 'Isto não é um acorde, p. ex. Am7 ou D/F#.';
+
+  @override
+  String get chordModeRemove => 'Eliminar acorde';
+
+  @override
+  String get chordModeDone => 'Terminar de editar acordes';
+
+  @override
   String get nudgeChordLeft => 'Um caractere para a esquerda';
 
   @override

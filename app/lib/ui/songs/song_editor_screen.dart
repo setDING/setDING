@@ -15,6 +15,7 @@ import '../introduction/introduction.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/docs_link.dart';
 import 'auto_close_formatter.dart';
+import 'chord_mode.dart';
 import 'chordpro_editing_controller.dart';
 import 'chordpro_problem_text.dart';
 import 'editor_autocomplete.dart';
@@ -165,13 +166,73 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     }
     _previewDebounce?.cancel();
     _previewDebounce = Timer(editorPreviewDelay, () {
-      if (!mounted) return;
-      final source = _controller.text;
-      setState(() {
+      if (mounted) _refreshPreview();
+    });
+  }
+
+  /// Shows the text in the preview now. The selected place of the chord mode
+  /// is one in the text shown, so a change of the text ends it.
+  void _refreshPreview({ChordSpot? spot}) {
+    _previewDebounce?.cancel();
+    final source = _controller.text;
+    setState(() {
+      if (source != _previewSource) {
         _previewSource = source;
         _preview = _parse(source);
-      });
+      }
+      _chordSpot = spot;
     });
+  }
+
+  /// Taps in the preview set and change chords instead of showing their
+  /// source (#1865).
+  bool _chordMode = false;
+  ChordSpot? _chordSpot;
+
+  void _toggleChordMode() {
+    _chordMode = !_chordMode;
+    // The undo history starts with the first valid selection: now, so that
+    // the first chord can be undone.
+    if (_chordMode && !_controller.selection.isValid) {
+      _controller.selection = const TextSelection.collapsed(offset: 0);
+    }
+    _refreshPreview();
+  }
+
+  void _selectChordSpot(ChordSpot? spot) {
+    // Typed a moment ago: the tap was on the text before.
+    if (_controller.text != _previewSource) return _refreshPreview();
+    setState(() => _chordSpot = spot);
+    // The cursor shows the place in the text too.
+    if (spot != null) {
+      _controller.selection = TextSelection.collapsed(offset: spot.end);
+    }
+  }
+
+  /// Takes over a change of one chord, as one step to undo.
+  void _editChord((String, ChordSpot)? Function(String text) change) {
+    if (_controller.text != _previewSource) return _refreshPreview();
+    final changed = change(_controller.text);
+    if (changed == null) return;
+    final (text, spot) = changed;
+    _controller.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: spot.end),
+    );
+    _refreshPreview(spot: spot);
+  }
+
+  (String, ChordSpot)? _nudgeChord(
+    String text,
+    ChordSpot spot, {
+    required bool right,
+  }) {
+    // A place inside the brackets means this chord, not one next to it.
+    final inside = spot.start + 1;
+    final edit = moveChords(text, inside, inside, right: right);
+    if (edit == null) return null;
+    final start = edit.base - 1;
+    return (edit.text, ChordSpot(start, start + spot.end - spot.start));
   }
 
   late final AppLifecycleListener _lifecycle;
@@ -834,12 +895,44 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
         ),
       ],
     );
-    final preview = SongEditorPreview(
-      song: _preview,
-      onTap: _jumpToSource,
-      cursorLine: _cursorLine,
-      transpose: _previewTranspose,
-      onTransposeChanged: (value) => setState(() => _previewTranspose = value),
+    final preview = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: SongEditorPreview(
+            song: _preview,
+            onTap: _jumpToSource,
+            cursorLine: _cursorLine,
+            transpose: _previewTranspose,
+            onTransposeChanged: (value) =>
+                setState(() => _previewTranspose = value),
+            chordMode: !_chordMode
+                ? null
+                : ChordMode(
+                    source: _previewSource,
+                    spot: _chordSpot,
+                    onSelect: _selectChordSpot,
+                    onMove: (from, to) =>
+                        _editChord((text) => moveChordTo(text, from, to)),
+                  ),
+            onToggleChordMode: _toggleChordMode,
+          ),
+        ),
+        if (_chordMode)
+          ChordBar(
+            source: _previewSource,
+            spot: _chordSpot,
+            notation: ref.watch(settingsProvider.select((s) => s.notation)),
+            onSet: (name) =>
+                _editChord((text) => setChord(text, _chordSpot!, name)),
+            onRemove: () =>
+                _editChord((text) => removeChord(text, _chordSpot!)),
+            onNudge: ({required right}) => _editChord(
+              (text) => _nudgeChord(text, _chordSpot!, right: right),
+            ),
+            onDone: _toggleChordMode,
+          ),
+      ],
     );
 
     return PopScope(

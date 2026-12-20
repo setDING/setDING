@@ -601,6 +601,35 @@ class AppLocalizationsIt extends AppLocalizations {
       'Le tue modifiche non sono ancora state salvate.';
 
   @override
+  String get chordMode => 'Modifica accordi';
+
+  @override
+  String get chordModeTooltip =>
+      'Inserisci, cambia e sposta gli accordi toccando l\'anteprima';
+
+  @override
+  String get chordModeHint => 'Tocca una sillaba o un accordo.';
+
+  @override
+  String get chordModeSet => 'Scegli un accordo per questa sillaba';
+
+  @override
+  String get chordModeChange =>
+      'Cambia l\'accordo o trascinalo nell\'anteprima';
+
+  @override
+  String get chordModeOther => 'Altro accordo';
+
+  @override
+  String get chordModeInvalid => 'Non è un accordo, ad es. Am7 o D/F#.';
+
+  @override
+  String get chordModeRemove => 'Elimina accordo';
+
+  @override
+  String get chordModeDone => 'Termina la modifica degli accordi';
+
+  @override
   String get nudgeChordLeft => 'Un carattere a sinistra';
 
   @override

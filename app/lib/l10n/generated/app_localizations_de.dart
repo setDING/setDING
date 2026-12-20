@@ -602,6 +602,34 @@ class AppLocalizationsDe extends AppLocalizations {
       'Deine Änderungen wurden noch nicht gespeichert.';
 
   @override
+  String get chordMode => 'Akkorde bearbeiten';
+
+  @override
+  String get chordModeTooltip =>
+      'Akkorde in der Vorschau durch Tippen setzen, ändern und verschieben';
+
+  @override
+  String get chordModeHint => 'Tippe auf eine Silbe oder einen Akkord.';
+
+  @override
+  String get chordModeSet => 'Akkord für diese Silbe wählen';
+
+  @override
+  String get chordModeChange => 'Akkord ändern, oder in der Vorschau ziehen';
+
+  @override
+  String get chordModeOther => 'Anderer Akkord';
+
+  @override
+  String get chordModeInvalid => 'Das ist kein Akkord, z. B. Am7 oder D/F#.';
+
+  @override
+  String get chordModeRemove => 'Akkord löschen';
+
+  @override
+  String get chordModeDone => 'Akkorde bearbeiten beenden';
+
+  @override
   String get nudgeChordLeft => 'Ein Zeichen nach links';
 
   @override

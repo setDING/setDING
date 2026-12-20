@@ -1027,6 +1027,60 @@ abstract class AppLocalizations {
   /// **'Deine Änderungen wurden noch nicht gespeichert.'**
   String get discardChangesMessage;
 
+  /// No description provided for @chordMode.
+  ///
+  /// In de, this message translates to:
+  /// **'Akkorde bearbeiten'**
+  String get chordMode;
+
+  /// No description provided for @chordModeTooltip.
+  ///
+  /// In de, this message translates to:
+  /// **'Akkorde in der Vorschau durch Tippen setzen, ändern und verschieben'**
+  String get chordModeTooltip;
+
+  /// No description provided for @chordModeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Tippe auf eine Silbe oder einen Akkord.'**
+  String get chordModeHint;
+
+  /// No description provided for @chordModeSet.
+  ///
+  /// In de, this message translates to:
+  /// **'Akkord für diese Silbe wählen'**
+  String get chordModeSet;
+
+  /// No description provided for @chordModeChange.
+  ///
+  /// In de, this message translates to:
+  /// **'Akkord ändern, oder in der Vorschau ziehen'**
+  String get chordModeChange;
+
+  /// No description provided for @chordModeOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Anderer Akkord'**
+  String get chordModeOther;
+
+  /// No description provided for @chordModeInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Das ist kein Akkord, z. B. Am7 oder D/F#.'**
+  String get chordModeInvalid;
+
+  /// No description provided for @chordModeRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Akkord löschen'**
+  String get chordModeRemove;
+
+  /// No description provided for @chordModeDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Akkorde bearbeiten beenden'**
+  String get chordModeDone;
+
   /// No description provided for @nudgeChordLeft.
   ///
   /// In de, this message translates to:

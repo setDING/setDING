@@ -600,6 +600,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discardChangesMessage => 'Your changes have not been saved yet.';
 
   @override
+  String get chordMode => 'Edit chords';
+
+  @override
+  String get chordModeTooltip =>
+      'Set, change and move chords by tapping the preview';
+
+  @override
+  String get chordModeHint => 'Tap a syllable or a chord.';
+
+  @override
+  String get chordModeSet => 'Choose a chord for this syllable';
+
+  @override
+  String get chordModeChange => 'Change the chord, or drag it in the preview';
+
+  @override
+  String get chordModeOther => 'Other chord';
+
+  @override
+  String get chordModeInvalid => 'This is not a chord, e.g. Am7 or D/F#.';
+
+  @override
+  String get chordModeRemove => 'Delete chord';
+
+  @override
+  String get chordModeDone => 'Stop editing chords';
+
+  @override
   String get nudgeChordLeft => 'One character left';
 
   @override
