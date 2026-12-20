@@ -6,7 +6,8 @@ import 'line_number_gutter.dart';
 /// Paints a full-width background behind every section environment of the
 /// ChordPro editor (#371), coloured by its type, with a bar on the left,
 /// so the blocks are easy to tell apart. Positioned by the editor's own
-/// text layout, like the line numbers.
+/// text layout, like the line numbers. The line of the cursor stands out on
+/// top of it (#1888).
 class SectionBackgrounds extends StatefulWidget {
   const SectionBackgrounds({
     super.key,
@@ -74,6 +75,9 @@ class SectionBackgroundPainter extends CustomPainter {
   /// The rectangles painted for the sections, as (rect, type); for tests.
   List<(Rect, String)> lastPainted = const [];
 
+  /// The rectangle painted for the line of the cursor; for tests.
+  Rect? lastCursorLine;
+
   @override
   void paint(Canvas canvas, Size size) {
     final editable = findRenderEditable(fieldKey);
@@ -113,6 +117,13 @@ class SectionBackgroundPainter extends CustomPainter {
           Paint()..color = colour.withValues(alpha: 0.6),
         );
       painted.add((rect, section.type));
+    }
+    lastCursorLine = null;
+    if (cursorLineRows(editable, controller.selection, box)
+        case (final top, final bottom)?) {
+      final rect = Rect.fromLTRB(0, top, size.width, bottom);
+      canvas.drawRect(rect, Paint()..color = cursorLineColour(scheme));
+      lastCursorLine = rect;
     }
     canvas.restore();
     lastPainted = painted;
