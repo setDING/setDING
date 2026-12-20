@@ -601,6 +601,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get discardChangesMessage => 'Tus cambios aún no se han guardado.';
 
   @override
+  String get editorProblems => 'Problemas en el texto';
+
+  @override
+  String get editorProblemsHint =>
+      'Estos lugares probablemente no se muestran como se desea. Toca uno para ir allí.';
+
+  @override
+  String get editorProblemsNone => 'No se han encontrado problemas.';
+
+  @override
   String get editorOutline => 'Esquema';
 
   @override

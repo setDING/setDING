@@ -601,6 +601,16 @@ class AppLocalizationsPt extends AppLocalizations {
       'As tuas alterações ainda não foram guardadas.';
 
   @override
+  String get editorProblems => 'Problemas no texto';
+
+  @override
+  String get editorProblemsHint =>
+      'Estes pontos provavelmente não aparecem como pretendido. Toca num para ires até lá.';
+
+  @override
+  String get editorProblemsNone => 'Nenhum problema encontrado.';
+
+  @override
   String get editorOutline => 'Estrutura';
 
   @override

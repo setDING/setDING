@@ -602,6 +602,16 @@ class AppLocalizationsDe extends AppLocalizations {
       'Deine Änderungen wurden noch nicht gespeichert.';
 
   @override
+  String get editorProblems => 'Probleme im Text';
+
+  @override
+  String get editorProblemsHint =>
+      'Diese Stellen werden wahrscheinlich nicht wie gewünscht angezeigt. Tippe auf eine, um dorthin zu springen.';
+
+  @override
+  String get editorProblemsNone => 'Keine Probleme gefunden.';
+
+  @override
   String get editorOutline => 'Gliederung';
 
   @override

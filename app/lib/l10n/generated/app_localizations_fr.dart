@@ -604,6 +604,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'Tes modifications n\'ont pas encore été enregistrées.';
 
   @override
+  String get editorProblems => 'Problèmes dans le texte';
+
+  @override
+  String get editorProblemsHint =>
+      'Ces endroits ne s\'affichent probablement pas comme prévu. Touche-en un pour y aller.';
+
+  @override
+  String get editorProblemsNone => 'Aucun problème trouvé.';
+
+  @override
   String get editorOutline => 'Plan';
 
   @override

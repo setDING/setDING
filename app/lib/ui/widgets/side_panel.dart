@@ -88,6 +88,7 @@ class BadgedIconButton extends StatelessWidget {
     required this.onPressed,
     this.active = false,
     this.count,
+    this.color,
   });
 
   final IconData icon;
@@ -98,6 +99,9 @@ class BadgedIconButton extends StatelessWidget {
   /// Shown in the badge instead of a dot.
   final int? count;
 
+  /// Colour of the icon, e.g. for a warning.
+  final Color? color;
+
   @override
   Widget build(BuildContext context) => IconButton(
     tooltip: tooltip,
@@ -105,7 +109,7 @@ class BadgedIconButton extends StatelessWidget {
     icon: Badge(
       isLabelVisible: active || (count ?? 0) > 0,
       label: count != null && count! > 0 ? Text('$count') : null,
-      child: Icon(icon),
+      child: Icon(icon, color: color),
     ),
   );
 }

@@ -35,6 +35,8 @@ import editorImprovements from '../../../../../docs/screenshots/editor_improveme
 import editorChordMode from '../../../../../docs/screenshots/editor_chord_mode_de.png';
 import editorCopyChords from '../../../../../docs/screenshots/editor_copy_chords_de.png';
 import editorOutline from '../../../../../docs/screenshots/editor_outline_de.png';
+import editorProblems from '../../../../../docs/screenshots/editor_problems_de.png';
+import editorProblemList from '../../../../../docs/screenshots/editor_problem_list_de.png';
 import editorPhone from '../../../../../docs/screenshots/editor_phone_de.png';
 
 Songs sind in [ChordPro](https://www.chordpro.org/) geschrieben, dem offenen Format
@@ -433,6 +435,14 @@ Maus darüber, erklärt setDING, was nicht stimmt. Auf dem Tablet oder Telefon t
 die Stelle an: Die Erklärung steht dann unter dem Text.
 
 <Image src={editorChordProblem} alt="Der Editor mit dem rot hinterlegten Akkord [AB] und der Erklärung darunter: Den Akkord [AB] versteht setDING nicht" />
+
+Solange der Text solche Stellen hat, steht oben rechts ein Warndreieck mit ihrer Anzahl.
+Ein Tipp darauf listet alle mit der Erklärung auf; ein Tipp auf eine springt zur Stelle im
+Text. **Automatisch korrigieren** behebt jene mit eindeutiger Korrektur.
+
+<Image src={editorProblems} alt="Der Editor mit zwei Problemen: oben rechts ein Warndreieck mit der Zahl 2" />
+
+<Image src={editorProblemList} alt="Das Panel Probleme im Text mit beiden Problemen und ihren Zeilen" />
 
 setDING prüft auch, ob `{key}` zu den Akkorden passt. Gehören die Akkorde klar zu
 einer anderen Tonart, etwa `{key: Ab}` über Akkorden in G, wurde der Song
