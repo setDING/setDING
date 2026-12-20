@@ -68,6 +68,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(row(EditorImprovement.songSelectDirectives), findsOneWidget);
     expect(row(EditorImprovement.commentHeadings), findsOneWidget);
+    // A line above each of the five entries separates them.
+    expect(
+      find.descendant(
+        of: find.byType(EditorImprovementBar),
+        matching: find.byType(Divider),
+      ),
+      findsNWidgets(5),
+    );
 
     await tester.tap(
       find.descendant(
