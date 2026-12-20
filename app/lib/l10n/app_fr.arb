@@ -182,6 +182,7 @@
   "editorChordButton": "Accord",
   "discardChangesTitle": "Abandonner les modifications ?",
   "discardChangesMessage": "Tes modifications n'ont pas encore été enregistrées.",
+  "editorSettings": "Réglages de l'éditeur",
   "settingsEditorFontSize": "Taille du texte dans l'éditeur",
   "transposeText": "Transposer",
   "transposeAction": "Transposer",

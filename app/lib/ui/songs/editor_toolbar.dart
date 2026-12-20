@@ -480,6 +480,7 @@ class EditorToolbar extends StatelessWidget {
     required this.undoController,
     required this.onSearch,
     required this.onReplace,
+    required this.onSettings,
     required this.previewShown,
     required this.onTogglePreview,
     this.editing = true,
@@ -509,6 +510,9 @@ class EditorToolbar extends StatelessWidget {
   /// Opens the search bar (#368).
   final VoidCallback onSearch;
   final VoidCallback onReplace;
+
+  /// Opens the settings of the editor (#1893).
+  final VoidCallback onSettings;
 
   final bool previewShown;
   final VoidCallback onTogglePreview;
@@ -778,6 +782,12 @@ class EditorToolbar extends StatelessWidget {
       shortcut: replaceShortcut,
       onPressed: onReplace,
       child: Text(l10n.replace),
+    ),
+    MenuItemButton(
+      key: const ValueKey('editor-settings'),
+      leadingIcon: const Icon(Icons.tune, size: 20),
+      onPressed: onSettings,
+      child: Text(l10n.editorSettings),
     ),
   ];
 }

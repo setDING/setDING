@@ -118,6 +118,7 @@ Notation alternatives:
 - 2026-12-20: The editor transposes the source for good (#1869, `transposeSource` in the `chordpro` package): the whole song with `{key}`, or the selection, as one undo step. Tabs, notation and chord definitions stay. Chosen keys of sets, bands and persons are offsets to the written key (ADR-0025), so they shift along; the dialog says so.
 - 2026-12-20: Chords can stand in the gap between two words (#1887, owner feedback), in the chord mode, with the arrows and when copying: `chordStops(gaps: true)`. Such a chord is written with a space on both sides (`Grössi [G] dini`); taking it away takes its extra space along.
 - 2026-12-20: The line of the cursor is highlighted in the text too, with its line number (#1888, owner feedback); not while text is selected.
+- 2026-12-20: The settings of the editor (font size, closing brackets and sections) also open inside the editor, in a side panel next to the text (#1893, owner feedback), from the same widget as in the settings.
 
 ## Open points
 
