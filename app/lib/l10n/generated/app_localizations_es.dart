@@ -601,6 +601,38 @@ class AppLocalizationsEs extends AppLocalizations {
   String get discardChangesMessage => 'Tus cambios aún no se han guardado.';
 
   @override
+  String get transposeText => 'Transportar';
+
+  @override
+  String get transposeAction => 'Transportar';
+
+  @override
+  String get transposeSelection => 'Selección';
+
+  @override
+  String get transposeSong => 'Toda la canción';
+
+  @override
+  String get transposeKey => 'Nueva tonalidad';
+
+  @override
+  String get transposeUp => 'Un semitono más alto';
+
+  @override
+  String get transposeDown => 'Un semitono más bajo';
+
+  @override
+  String get transposeHint =>
+      'Cambia los acordes y la tonalidad en el texto, es decir, para todos. Las tablaturas y partituras se quedan como están.';
+
+  @override
+  String get transposeHintSets =>
+      'Las tonalidades elegidas en los sets, para la banda o para ti se desplazan también.';
+
+  @override
+  String get transposeNone => 'Aquí no hay acordes que transportar.';
+
+  @override
   String get editorStartHint => 'Empieza a escribir o comienza así:';
 
   @override

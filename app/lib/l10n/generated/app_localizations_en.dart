@@ -600,6 +600,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discardChangesMessage => 'Your changes have not been saved yet.';
 
   @override
+  String get transposeText => 'Transpose';
+
+  @override
+  String get transposeAction => 'Transpose';
+
+  @override
+  String get transposeSelection => 'Selection';
+
+  @override
+  String get transposeSong => 'Whole song';
+
+  @override
+  String get transposeKey => 'New key';
+
+  @override
+  String get transposeUp => 'A semitone up';
+
+  @override
+  String get transposeDown => 'A semitone down';
+
+  @override
+  String get transposeHint =>
+      'Changes the chords and the key in the text, so for everyone. Tabs and sheet music stay as they are.';
+
+  @override
+  String get transposeHintSets =>
+      'Keys chosen in sets, for the band or for yourself shift along.';
+
+  @override
+  String get transposeNone => 'There are no chords to transpose here.';
+
+  @override
   String get editorStartHint => 'Just start typing, or begin like this:';
 
   @override

@@ -371,6 +371,35 @@ void main() {
     });
   }
 
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('editor transpose $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      const source = demoSongSource;
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: const SongEditorScreen(initialSource: source)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final field = tester.widget<TextField>(find.byType(TextField).first);
+      field.controller!.selection = const TextSelection.collapsed(offset: 0);
+      await tester.tap(find.byKey(const ValueKey('editor-menu-more')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('editor-transpose')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.add).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.add).last);
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_32l_editor_transpose');
+      await app.dispose(tester);
+    });
+  }
+
   // An empty or invalid {key} in the save warning (#933).
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('invalid key $lang', (tester) async {

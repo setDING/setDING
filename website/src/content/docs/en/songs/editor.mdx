@@ -38,6 +38,7 @@ import editorOutline from '../../../../../../docs/screenshots/editor_outline.png
 import editorProblems from '../../../../../../docs/screenshots/editor_problems.png';
 import editorProblemList from '../../../../../../docs/screenshots/editor_problem_list.png';
 import editorStart from '../../../../../../docs/screenshots/editor_start.png';
+import editorTranspose from '../../../../../../docs/screenshots/editor_transpose.png';
 import editorPhone from '../../../../../../docs/screenshots/editor_phone.png';
 
 Songs are written in [ChordPro](https://www.chordpro.org/), the open format for
@@ -254,6 +255,14 @@ differ in length, setDING places them as well as it can, so check the result. If
 section has chords already, the dialog says that they are replaced.
 
 <Image src={editorCopyChords} alt="The Copy chords dialog with verse 1 as the source and verse 2 ticked as the target" />
+
+**More → Transpose** changes the chords in the text for good, including `{key}`. Choose
+the new key, or go up and down by semitones. If you selected text, you can transpose only
+that, e.g. the last chorus. A key you chose in the preview is suggested. Tabs and sheet
+music stay as they are. To play a song in another key, you do not need this: choose the
+key in the song or the set, and the text stays as it is.
+
+<Image src={editorTranspose} alt="The Transpose dialog with the new key A and buttons for a semitone up and down" />
 
 **More → Convert** holds the conversions of the following sections: chords above lyrics,
 bar lines, long grid rows, comment headings and German labels.
