@@ -158,6 +158,11 @@ const sequenceAbbreviations = {
   SequencePart.outro: 'Outro',
 };
 
+/// Names of the outro that say "ending" (lower case). A part labelled so
+/// gets the code `End` instead of `Outro`, so the band finds the part it
+/// wrote in the song (#1907); it is still matched as the outro.
+const _endingNames = {'end', 'ending', 'schluss'};
+
 /// The parts that exist in [song] (its sections), in document order and
 /// without duplicates, as sequence items with short codes (`V1`, `PreC`, `C`).
 ///
@@ -197,7 +202,15 @@ String? suggestSequence(Song song) {
 /// The part of each section of [song] that is one (see [songParts]).
 Map<Section, SequenceItem> _sectionParts(Song song) {
   final found =
-      <({Section section, SequencePart part, int? number, String text})>[];
+      <
+        ({
+          Section section,
+          SequencePart part,
+          int? number,
+          String text,
+          bool ending,
+        })
+      >[];
   for (final section in song.sections) {
     final label = section.label?.split('\n').first.trim();
     final text = (label != null && label.isNotEmpty)
@@ -216,6 +229,11 @@ Map<Section, SequenceItem> _sectionParts(Song song) {
       part: item.part,
       number: item.number,
       text: text,
+      ending:
+          item.part == SequencePart.outro &&
+          _endingNames.contains(
+            _item.firstMatch(text)?.group(2)?.toLowerCase(),
+          ),
     ));
   }
   // Number unlabelled repeats of a part: Verse, Verse → V1, V2.
@@ -237,7 +255,8 @@ Map<Section, SequenceItem> _sectionParts(Song song) {
         }
         final code = f.part == SequencePart.other
             ? f.text
-            : '${sequenceAbbreviations[f.part]}${number ?? ''}';
+            : '${f.ending ? 'End' : sequenceAbbreviations[f.part]}'
+                  '${number ?? ''}';
         return SequenceItem(code: code, part: f.part, number: number);
       }(),
   };

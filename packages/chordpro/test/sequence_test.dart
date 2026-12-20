@@ -133,6 +133,20 @@ void main() {
       );
     });
 
+    test('an outro labelled Ending keeps the code End (#1907)', () {
+      const source =
+          '{start_of_verse: Verse 1}\na\n{end_of_verse}\n'
+          '{start_of_verse: label="Ending"}\na\n{end_of_verse}\n'
+          '{start_of_verse: Schluss}\na\n{end_of_verse}\n'
+          '{start_of_outro}\na\n{end_of_outro}';
+      expect(codes(source), ['V1', 'End1', 'End2', 'Outro3']);
+      expect(codes('{start_of_verse: label="Ending"}\na\n{end_of_verse}'), [
+        'End',
+      ]);
+      final parts = songParts(parseChordPro(source));
+      expect(parts[1].part, SequencePart.outro);
+    });
+
     test('tab and grid without label are no parts', () {
       expect(codes('{sot}\ne|--|\n{eot}\n{sog}\n| C |\n{eog}'), isEmpty);
     });
