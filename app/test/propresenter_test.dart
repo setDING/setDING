@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:setding/data/marker_icons.dart';
 import 'package:setding/propresenter/propresenter_client.dart';
 import 'package:setding/propresenter/propresenter_playlist.dart';
+import 'package:setding/settings/settings.dart';
 import 'package:setding/ui/settings/propresenter_test_screen.dart';
 import 'package:setding/ui/settings_screen.dart';
 
@@ -31,6 +32,7 @@ class FakeProPresenter {
   final requests = <String>[];
   final sentItems = <List<Object?>>[];
   final plainHttpAllowed = <Object?>[];
+  String? createdName;
 
   late final client = MockClient((request) async {
     requests.add('${request.method} ${request.url.path}');
@@ -70,6 +72,7 @@ class FakeProPresenter {
           ],
         });
       case ('POST', ['v1', 'playlists']):
+        createdName = (jsonDecode(request.body) as Map)['name'] as String;
         playlists['new'] = [];
         return json({
           'id': {'uuid': 'new', 'name': 'x', 'index': 1},
@@ -157,6 +160,41 @@ void main() {
 
     test('a title without letters matches nothing', () {
       expect(findPresentation('???', [p('!!!')]), isNull);
+    });
+  });
+
+  // #1858
+  group('playlist name', () {
+    final date = DateTime(2026, 2, 4, 9, 30);
+
+    test('fills in the date and the name of the set', () {
+      expect(
+        playlistName('{yyyy}-{mm}-{dd}-{name}', 'Advent', date),
+        '2026-02-04-Advent',
+      );
+      expect(playlistName('{NAME} {dd}.{mm}.{yy}', 'A', date), 'A 04.02.26');
+    });
+
+    test('is the name of the set when the date is missing', () {
+      expect(playlistName('{yyyy}-{name}', 'Advent', null), 'Advent');
+      expect(playlistName('Band {name}', 'Advent', null), 'Band Advent');
+    });
+
+    test('the pattern is a personal setting', () {
+      const s = AppSettings(proPresenterPlaylistName: '{yy} {name}');
+      expect(
+        AppSettings.fromJson(s.toJson()).proPresenterPlaylistName,
+        '{yy} {name}',
+      );
+      expect(
+        AppSettings.scopes['proPresenterPlaylistName'],
+        SettingSyncScope.personal,
+      );
+    });
+
+    test('none without a pattern; other braces stay', () {
+      expect(playlistName(' ', 'Advent', date), isNull);
+      expect(playlistName('{x} {name}', '{dd}', date), '{x} {dd}');
     });
   });
 
@@ -341,11 +379,17 @@ void main() {
   });
 
   group('screen', () {
-    Future<(TestApp, FakeProPresenter)> open(WidgetTester tester) async {
+    Future<(TestApp, FakeProPresenter)> open(
+      WidgetTester tester, {
+      DateTime? date,
+    }) async {
       useTabletSize(tester);
       tester.view.physicalSize = const Size(1280, 4000);
       final app = await TestApp.create(prefs: {'language': 'en'});
-      final set = await app.sets.createSet(name: 'Sunday service');
+      final set = await app.sets.createSet(
+        name: 'Sunday service',
+        gigDate: date,
+      );
       final song = await app.songs.createSong(source: '{title: Amazing Grace}');
       final other = await app.songs.createSong(source: '{title: Unknown}');
       await app.sets.addMarker(set, MarkerIcons.announcement, 'Welcome');
@@ -393,6 +437,34 @@ void main() {
       expect(find.text('3 of 3 items accepted'), findsOneWidget);
       expect(find.text('Accepted'), findsNWidgets(4));
       expect(pro.playlists['new'], hasLength(3));
+      await app.dispose(tester);
+    });
+
+    testWidgets('names the playlist by the pattern (#1858)', (tester) async {
+      final (app, pro) = await open(tester, date: DateTime(2026, 12, 24));
+      await connect(tester, '192.168.1.50');
+      await tester.tap(find.byKey(const Key('propresenter-set')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sunday service').last);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('setDING Test – Sunday'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('propresenter-playlist-name')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextField),
+        ),
+        '{yyyy}-{mm}-{dd}-{name}',
+      );
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('2026-12-24-Sunday service'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('propresenter-run')));
+      await tester.pumpAndSettle();
+      expect(pro.createdName, '2026-12-24-Sunday service');
       await app.dispose(tester);
     });
 

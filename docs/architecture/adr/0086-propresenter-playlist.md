@@ -37,6 +37,9 @@ Most of the band's songs are already in the ProPresenter library.
    where placeholders are refused. Headers and placeholders get a generated UUID. Items
    ProPresenter refuses are left out: a partly filled playlist is wanted, as it still
    saves most of the work (owner, 2026-12-20).
+   The playlist is named by a pattern with the placeholders `{yyyy}`, `{yy}`, `{mm}`,
+   `{dd}` and `{name}`, e.g. `{yyyy}-{mm}-{dd}-{name}`: the next date of the set, or the
+   plain set name if it has none. The pattern is a personal setting (ADR-0027).
 3. **Local network only.** Plain HTTP is allowed for these requests alone (zone value
    `flutter.io.allow_http`), not app-wide, and only to local addresses.
 4. **Prototype first.** A test page in the developer mode (*ProPresenter test*) tries
@@ -65,12 +68,15 @@ Most of the band's songs are already in the ProPresenter library.
 - 2026-12-20: First test with a real ProPresenter (see *Context*): songs are accepted,
   but the playlist stayed empty because headers and placeholders were sent without a
   UUID. The prototype sends one now and leaves out refused items (#1856).
+- 2026-12-20: Naming pattern for the playlist (owner request, #1858). Personal while this
+  is a prototype, so that it needs no server field (owner decision).
 
 ## Open points
 
 - Whether ProPresenter accepts headers and placeholders with a generated UUID, and a
   presentation with `presentation_info` and its arrangement (second test with the
   prototype).
+- Should the naming pattern belong to the band once the feature is finished?
 - Other versions than 22.1, and macOS.
 - Remembering a match made by hand, and the address of ProPresenter.
 - Arrangements: can the song's sequence choose an arrangement of the presentation?

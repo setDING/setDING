@@ -103,6 +103,8 @@ const settingSyncScopes = <String, SettingSyncScope>{
   'showLocalLibrary': SettingSyncScope.device,
   // Opening a song after the import (#1027): a habit of the person.
   'openAfterImport': SettingSyncScope.personal,
+  // How the person names playlists in ProPresenter (ADR-0086, #1858).
+  'proPresenterPlaylistName': SettingSyncScope.personal,
   'midiOutputName': SettingSyncScope.device,
   'midiProfile': SettingSyncScope.device,
   'midiChannel': SettingSyncScope.device,
@@ -196,6 +198,7 @@ extension on AppSettings {
     'midiEnabled': midiEnabled,
     'showLocalLibrary': showLocalLibrary,
     'openAfterImport': openAfterImport,
+    'proPresenterPlaylistName': proPresenterPlaylistName,
     'midiOutputName': midiOutputName,
     'midiProfile': midiProfile.name,
     'midiChannel': midiChannel,
@@ -371,6 +374,10 @@ AppSettings decodeSettings(Map<String, Object?> json) {
     midiEnabled: flag('midiEnabled', d.midiEnabled),
     showLocalLibrary: flag('showLocalLibrary', d.showLocalLibrary),
     openAfterImport: flag('openAfterImport', d.openAfterImport),
+    proPresenterPlaylistName: text(
+      'proPresenterPlaylistName',
+      d.proPresenterPlaylistName,
+    ),
     midiOutputName: text('midiOutputName', d.midiOutputName),
     midiProfile: pick(MidiProfileKind.values, 'midiProfile', d.midiProfile),
     midiChannel: (number('midiChannel')?.toInt() ?? d.midiChannel).clamp(1, 16),

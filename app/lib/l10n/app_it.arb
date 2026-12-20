@@ -2105,6 +2105,8 @@
   "proPresenterTestSet": "Set",
   "proPresenterTestNoSets": "Questa band non ha ancora un set. Creane prima uno.",
   "proPresenterTestSongMissing": "Non trovato in ProPresenter, diventa un segnaposto",
+  "proPresenterPlaylistName": "Nome della playlist",
+  "proPresenterPlaylistNameHint": "Segnaposto: {placeholders}",
   "proPresenterTestRun": "Crea playlist di prova",
   "proPresenterTestResult": "Risultato",
   "proPresenterTestStored": "{stored} elementi su {sent} accettati",

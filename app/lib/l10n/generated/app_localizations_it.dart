@@ -8157,6 +8157,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'Non trovato in ProPresenter, diventa un segnaposto';
 
   @override
+  String get proPresenterPlaylistName => 'Nome della playlist';
+
+  @override
+  String proPresenterPlaylistNameHint(String placeholders) {
+    return 'Segnaposto: $placeholders';
+  }
+
+  @override
   String get proPresenterTestRun => 'Crea playlist di prova';
 
   @override

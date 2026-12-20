@@ -8168,6 +8168,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Introuvable dans ProPresenter, devient un espace réservé';
 
   @override
+  String get proPresenterPlaylistName => 'Nom de la playlist';
+
+  @override
+  String proPresenterPlaylistNameHint(String placeholders) {
+    return 'Variables : $placeholders';
+  }
+
+  @override
   String get proPresenterTestRun => 'Créer la playlist de test';
 
   @override

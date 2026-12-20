@@ -8170,6 +8170,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nicht in ProPresenter gefunden, wird ein Platzhalter';
 
   @override
+  String get proPresenterPlaylistName => 'Name der Playlist';
+
+  @override
+  String proPresenterPlaylistNameHint(String placeholders) {
+    return 'Platzhalter: $placeholders';
+  }
+
+  @override
   String get proPresenterTestRun => 'Test-Playlist anlegen';
 
   @override

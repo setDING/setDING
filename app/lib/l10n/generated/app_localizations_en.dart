@@ -8112,6 +8112,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Not found in ProPresenter, becomes a placeholder';
 
   @override
+  String get proPresenterPlaylistName => 'Playlist name';
+
+  @override
+  String proPresenterPlaylistNameHint(String placeholders) {
+    return 'Placeholders: $placeholders';
+  }
+
+  @override
   String get proPresenterTestRun => 'Create test playlist';
 
   @override
