@@ -8,6 +8,7 @@ import 'package:setding/data/arrangement_repository.dart';
 import 'package:setding/data/attachment_storage_io.dart';
 import 'package:setding/data/database.dart';
 import 'package:setding/data/play_history.dart';
+import 'package:setding/data/set_dates.dart';
 import 'package:setding/data/set_repository.dart';
 import 'package:setding/data/song_repository.dart';
 
@@ -139,6 +140,101 @@ void main() {
       expect((await plays(other)).total, 2);
     },
   );
+
+  test('a gig today with a time counts two hours after its start, one '
+      'without a time the next day (#1902)', () async {
+    final song = await songs.createSong(source: '{title: S}');
+    final at = DateTime(today.year, today.month, today.day);
+    await gig('Morning', at.add(const Duration(hours: 12, minutes: 30)), [
+      song,
+    ]);
+    await gig('Exactly', at.add(const Duration(hours: 13)), [song]);
+    await gig('Still on', at.add(const Duration(hours: 13, minutes: 1)), [
+      song,
+    ]);
+    await gig('No time', at, [song]);
+
+    expect((await plays(song)).plays.map((p) => p.setName), [
+      'Exactly',
+      'Morning',
+    ]);
+    expect(
+      (await history.watchLastPlayed(localBandId, today: today).first)[song],
+      at.add(const Duration(hours: 13)),
+    );
+    final r = await history
+        .watchRepertoire(localBandId, localBandId, today: today)
+        .first;
+    expect(r.songs.single.total, 2);
+
+    // The next day, every date of today is played.
+    final tomorrow = at.add(const Duration(days: 1));
+    expect(
+      (await history.watchSongPlays(localBandId, song, today: tomorrow).first)
+          .total,
+      4,
+    );
+  });
+
+  test('a further date with a time counts two hours after its start '
+      '(#1902)', () async {
+    final at = DateTime(today.year, today.month, today.day);
+    final id = await sets.createSet(
+      name: 'Services',
+      gigDate: at.add(const Duration(hours: 9)),
+      extraDates: [at.add(const Duration(hours: 14))],
+    );
+    final set = (await sets.getSet(id))!;
+    expect(set.playedDates(today), [at.add(const Duration(hours: 9))]);
+    expect(set.playedDates(at.add(const Duration(hours: 16))), set.dates);
+  });
+
+  test('plays of other bands count by the same rule on this device '
+      '(#1902)', () async {
+    final song = await songs.createSong(source: '{title: S}');
+    final unplayed = await songs.createSong(source: '{title: Soon}');
+    final at = DateTime(today.year, today.month, today.day);
+    Future<void> orgPlay(String songId, String band, List<DateTime> dates) => db
+        .into(db.orgPlays)
+        .insert(
+          OrgPlaysCompanion.insert(
+            organizationId: localBandId,
+            songId: songId,
+            bandId: band,
+            bandName: band,
+            playCount: dates.length,
+            lastPlayed: dates.reduce((a, b) => b.isAfter(a) ? b : a),
+            playDates: Value(dates),
+          ),
+        );
+    // The server sends every date that has started.
+    await orgPlay(song, 'b1', [
+      daysAgo(3),
+      at.add(const Duration(hours: 10)),
+      at.add(const Duration(hours: 14)),
+    ]);
+    await orgPlay(song, 'b2', [at]);
+    await orgPlay(unplayed, 'b1', [at.add(const Duration(hours: 14))]);
+
+    final org = await history
+        .watchOrgRepertoire(localBandId, today: today)
+        .first;
+    final byTitle = {for (final s in org.songs) s.title: s};
+    expect(byTitle['S']!.total, 2);
+    expect(byTitle['S']!.last, at.add(const Duration(hours: 10)));
+    expect(byTitle['Soon']!.total, 0);
+
+    final others = await history.watchOtherBands(song, today: today).first;
+    expect(
+      [for (final p in others) (p.bandId, p.playCount, p.lastPlayed)],
+      [('b1', 2, at.add(const Duration(hours: 10)))],
+    );
+
+    final usage = await history
+        .watchLibraryUsage(localBandId, today: today)
+        .first;
+    expect([for (final s in usage.unplayed) s.title], ['Soon']);
+  });
 
   test('freezes the sets whose gig day has come, within the window', () async {
     final song = await songs.createSong(source: '{title: S}\n{key: D}');

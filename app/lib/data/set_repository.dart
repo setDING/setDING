@@ -4,6 +4,8 @@ import 'package:uuid/uuid.dart';
 
 import 'set_dates.dart';
 
+export 'set_dates.dart' show hasGigTime;
+
 import 'attachment_storage.dart';
 import 'arrangement_repository.dart';
 import 'database.dart';
@@ -157,6 +159,11 @@ class SetSummary {
   final int itemCount;
 }
 
+/// The day of [date] at [hour]:[minute] local time; at local midnight
+/// for a set without a time of day.
+DateTime gigDateAt(DateTime date, {int hour = 0, int minute = 0}) =>
+    DateTime(date.year, date.month, date.day, hour, minute);
+
 /// The sets of the sets tab by gig date (#265): [upcoming] from [today] on,
 /// next gig first; [undated] by name; [past] most recent first.
 typedef SetGroups = ({
@@ -168,15 +175,6 @@ typedef SetGroups = ({
 /// Groups [sets] into upcoming, undated and past sets. A gig on [today]
 /// counts as upcoming, as for the song list's upcoming-gig icon
 /// ([SetRepository.watchUpcomingGigs]).
-/// Whether the gig date of a set has a time of day (#1838): a set without
-/// one is stored at local midnight, so a gig at 00:00 shows no time.
-bool hasGigTime(DateTime date) => date.hour != 0 || date.minute != 0;
-
-/// The day of [date] at [hour]:[minute] local time; at local midnight
-/// for a set without a time of day.
-DateTime gigDateAt(DateTime date, {int hour = 0, int minute = 0}) =>
-    DateTime(date.year, date.month, date.day, hour, minute);
-
 SetGroups groupSets(List<SetSummary> sets, DateTime today) {
   final start = DateTime(today.year, today.month, today.day);
   int byName(SetSummary a, SetSummary b) =>

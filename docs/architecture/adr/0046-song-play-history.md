@@ -27,8 +27,12 @@ number of gigs and venues are not needed.
 
 ### What counts as a play
 
-A **play** is a song item in a non-deleted set of a band whose `gig_date` is
-**before today** (a gig today is still upcoming, as in the sets tab). A song that
+A **play** is a song item in a non-deleted set of a band whose `gig_date` has
+been **played**: two hours after its start for a date with a time of day (about
+an hour of service and an hour to spare), from the next day on for a date without
+a time (#1902). The server route `plays` sends every date that has started; the
+app applies the rule on the device, because only it knows the local time zone of a
+date without a time (stored at local midnight). A song that
 appears twice in one set counts once. Sets without a gig date do not count. There
 is no marking of skipped songs.
 
@@ -177,6 +181,7 @@ the item JSON of `setlists.items` (ADR-0015) and in local columns:
   older clients ignore the field, and without it (an older server) the view asks
   for a sync.
 - 2026-12-19: A set with several dates (**ADR-0088**, #1840) is a play on each of its past dates, on the device and in the server route `plays`; its `played` values are frozen once, on its first date, and hold for all of them.
+- 2026-12-20: A date with a time of day counts as played two hours after its start, one without a time from the next day on, as before (owner, #1902). The server route `plays` sends every started date and the app filters them by this rule; the freezing of `played` on the gig day is unchanged.
 
 ## Open points
 

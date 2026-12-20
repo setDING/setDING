@@ -1,8 +1,8 @@
 // Song play history across the bands of an organization (ADR-0046, #662).
 
 /// GET /api/setding/plays/{organization}: per song and band of the
-/// organization, how often the band played the song (each past date of a set once,
-/// ADR-0088),
+/// organization, how often the band played the song (each started date of a set
+/// once, ADR-0088),
 /// on which dates, when last and in which key (from the frozen `played`
 /// values of the most recent set that has one). The gig dates are for every
 /// member (owner decision, #1802); never set names, venues, notes or the
@@ -26,8 +26,10 @@ function plays(e) {
     ) > 0;
   if (!member) throw new NotFoundError("The requested resource wasn't found.");
 
-  // A gig today is still upcoming, as in the app.
-  const today = new Date().toISOString().slice(0, 10) + " 00:00:00.000Z";
+  // Every date that has started (#1902): the app counts a date with a time
+  // of day two hours after its start and one without a time (stored at local
+  // midnight) the next day, as only it knows the local time zone.
+  const now = new Date().toISOString().replace("T", " ");
   const bands = e.app.findRecordsByFilter(
     "bands",
     "organization = {:org} && deleted = false",
@@ -40,11 +42,11 @@ function plays(e) {
   for (const band of bands) {
     const sets = e.app.findRecordsByFilter(
       "setlists",
-      "band = {:band} && deleted = false && gig_date != '' && gig_date < {:today}",
+      "band = {:band} && deleted = false && gig_date != '' && gig_date <= {:now}",
       "-gig_date",
       0,
       0,
-      { band: band.id, today: today },
+      { band: band.id, now: now },
     );
     const bySong = {};
     for (const set of sets) {
@@ -55,10 +57,10 @@ function plays(e) {
         items = [];
       }
       if (!Array.isArray(items)) continue;
-      // Every past date of the set is a play (ADR-0088, #1840).
+      // Every started date of the set (ADR-0088, #1840, #1902).
       const dates = require(`${__hooks}/lib/set_dates.js`)
         .allDates(set)
-        .filter((d) => d < today);
+        .filter((d) => d <= now);
       if (dates.length === 0) continue;
       const seen = {};
       for (const item of items) {

@@ -23,15 +23,31 @@ extension SetDates on SetlistEntry {
   /// The last date of the set, or null without one.
   DateTime? get lastDate => dates.isEmpty ? null : dates.last;
 
-  /// The dates before the day of [today]: the plays of the set (ADR-0046).
-  List<DateTime> datesBefore(DateTime today) {
-    final start = DateTime(today.year, today.month, today.day);
-    return [
-      for (final d in dates)
-        if (d.isBefore(start)) d,
-    ];
-  }
+  /// The dates played by [now]: the plays of the set (ADR-0046,
+  /// [isPlayedAt]).
+  List<DateTime> playedDates(DateTime now) => [
+    for (final d in dates)
+      if (isPlayedAt(d, now)) d,
+  ];
 }
+
+/// Whether the gig date of a set has a time of day (#1838): a set without
+/// one is stored at local midnight, so a gig at 00:00 shows no time.
+bool hasGigTime(DateTime date) => date.hour != 0 || date.minute != 0;
+
+/// How long after its start time a gig counts as played (#1902): about an
+/// hour of service and an hour to spare.
+const playedAfterStart = Duration(hours: 2);
+
+/// The moment from which [date] of a set counts as played (ADR-0046,
+/// #1902): [playedAfterStart] after its time of day, or the next day for a
+/// date without a time.
+DateTime playedFrom(DateTime date) => hasGigTime(date)
+    ? date.add(playedAfterStart)
+    : DateTime(date.year, date.month, date.day + 1);
+
+/// Whether [date] of a set is a play at [now] ([playedFrom]).
+bool isPlayedAt(DateTime date, DateTime now) => !now.isBefore(playedFrom(date));
 
 /// [dates] sorted, each moment once.
 List<DateTime> sortedGigDates(Iterable<DateTime> dates) {
