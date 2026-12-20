@@ -85,6 +85,73 @@ void main() {
     });
   }
 
+  // The index bar beside the song list (#1901): a finger on M shows the
+  // letter in a bubble, and the list has jumped to the songs with M.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('song list index bar $lang', (tester) async {
+      useTabletSize(tester, landscape: false);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      await tester.runAsync(() async {
+        for (final (title, artist, key) in [
+          ('Abendlied', 'Hausband', 'E'),
+          ('Amazing Grace', 'Traditional', 'G'),
+          ('Blue Monday Groove', 'House Band', 'Bb'),
+          ('Country Roads', 'Ann Trainor', 'A'),
+          ('Dancing Queen Shuffle', 'House Band', 'A'),
+          ('Ännchen von Tharau', 'Volkslied', 'D'),
+          ('Evening Song', 'Hausband', 'F'),
+          ('Freedom Train', 'Ann Trainor', 'C'),
+          ('Golden Hour', 'House Band', 'D'),
+          ('Hallelujah Road', 'Traditional', 'C'),
+          ('Island Breeze', 'House Band', 'G'),
+          ('Jolly Fellows', 'Volkslied', 'F'),
+          ('Kingdom Come', 'Ann Trainor', 'Em'),
+          ('Late Train Home', 'setDING Example', 'G'),
+          ('Long Way Down', 'House Band', 'Am'),
+          ('Midnight Blues', 'House Band', 'E'),
+          ('Morning Light', 'House Band', 'D'),
+          ('Mountain Song', 'Volkslied', 'G'),
+          ('My Little Town', 'Ann Trainor', 'C'),
+          ('Night Train', 'House Band', 'Dm'),
+          ('Ocean Drive', 'Ann Trainor', 'Bb'),
+          ('Open Road', 'House Band', 'A'),
+          ('Promised Land', 'Traditional', 'E'),
+          ('Quiet River', 'Hausband', 'D'),
+          ('Rainy Day', 'House Band', 'G'),
+          ('Silent Night', 'Traditional', 'Bb'),
+          ('Sunday Morning', 'Ann Trainor', 'F'),
+          ('Take Me Home', 'House Band', 'C'),
+          ('Under the Bridge', 'Hausband', 'E'),
+          ('Wonderful World', 'Traditional', 'F'),
+          ('Yellow Moon', 'House Band', 'G'),
+        ]) {
+          await app.songs.createSong(
+            source:
+                '{title: $title}\n{artist: $artist}\n{key: $key}\n'
+                '{x_sequence: V, C, V, C}\n',
+          );
+        }
+      });
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: const SongsScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final bar = find.byKey(const ValueKey('song-index-bar'));
+      final letter = find.descendant(of: bar, matching: find.text('M'));
+      final gesture = await tester.startGesture(tester.getCenter(letter));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('song-index-bubble')), findsOneWidget);
+      await shot(tester, '${lang}_3d_songs_index');
+      await gesture.up();
+      await app.dispose(tester);
+    });
+  }
+
   // The conversions in the song view (#1415): what can be converted and
   // the button that converts it, for someone who may edit the song.
   for (final (lang, dark) in [('de', false), ('en', true)]) {

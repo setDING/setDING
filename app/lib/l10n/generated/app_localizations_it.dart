@@ -73,6 +73,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get searchClear => 'Cancella ricerca';
 
   @override
+  String songIndexJump(String section) {
+    return 'Vai a $section';
+  }
+
+  @override
   String get newSong => 'Nuovo brano';
 
   @override

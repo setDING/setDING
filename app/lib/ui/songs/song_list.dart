@@ -8,6 +8,7 @@ import 'dart:async';
 
 import 'package:chordpro/chordpro.dart' as cp;
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 
 import '../../data/song_repository.dart';
 import '../../data/text.dart';
@@ -24,8 +25,9 @@ const songSearchDelay = Duration(milliseconds: 250);
 
 /// The songs of a list in their [sections] (see [songSection]), one
 /// column, or two from [songListTwoColumnWidth] (#251): the song list and
-/// the song picker of a set (#884).
-class SongListView extends StatelessWidget {
+/// the song picker of a set (#884). With two or more sections an index bar
+/// at the side jumps to a section (#1901).
+class SongListView extends StatefulWidget {
   const SongListView({
     super.key,
     required this.sections,
@@ -43,34 +45,352 @@ class SongListView extends StatelessWidget {
   final double bottomPadding;
 
   @override
+  State<SongListView> createState() => _SongListViewState();
+}
+
+class _SongListViewState extends State<SongListView> {
+  final _scroll = ScrollController();
+
+  /// The rows that are laid out now, so that a jump can find its row
+  /// (the rows have different heights, so their offsets are not known).
+  final _built = <int, BuildContext>{};
+
+  /// Counts the jumps, so that a newer one stops an older one.
+  var _jump = 0;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Scrolls row [target] of [rowCount] to the top: from the row nearest
+  /// to it that is laid out, by the average row height, until the row
+  /// itself is laid out, then exactly.
+  void _jumpTo(int target, int rowCount) {
+    final jump = ++_jump;
+    void step(int left) {
+      if (jump != _jump || !mounted || !_scroll.hasClients) return;
+      if (_built[target] case final row? when row.mounted) {
+        unawaited(
+          Scrollable.ensureVisible(
+            row,
+            alignmentPolicy: ScrollPositionAlignmentPolicy.explicit,
+          ),
+        );
+        return;
+      }
+      if (left == 0) return;
+      final position = _scroll.position;
+      final average =
+          (position.maxScrollExtent + position.viewportDimension) / rowCount;
+      var offset = target * average;
+      int? nearest;
+      for (final MapEntry(key: row, value: context) in _built.entries) {
+        if (!context.mounted) continue;
+        if (nearest == null ||
+            (row - target).abs() < (nearest - target).abs()) {
+          nearest = row;
+        }
+      }
+      if (nearest != null) {
+        final render = _built[nearest]!.findRenderObject();
+        if (render != null && render.attached) {
+          final viewport = RenderAbstractViewport.of(render);
+          offset =
+              viewport.getOffsetToReveal(render, 0).offset +
+              (target - nearest) * average;
+        }
+      }
+      position.jumpTo(
+        offset.clamp(position.minScrollExtent, position.maxScrollExtent),
+      );
+      WidgetsBinding.instance.addPostFrameCallback((_) => step(left - 1));
+      WidgetsBinding.instance.scheduleFrame();
+    }
+
+    step(10);
+  }
+
+  @override
   Widget build(BuildContext context) => BreakpointBuilder(
     select: (constraints) =>
         constraints.maxWidth >= songListTwoColumnWidth ? 2 : 1,
     builder: (context, columns) {
-      final rows = songListRows(sections, columns);
-      return ListView.builder(
+      final rows = songListRows(widget.sections, columns);
+      final list = ListView.builder(
+        controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.only(bottom: bottomPadding),
+        padding: EdgeInsets.only(bottom: widget.bottomPadding),
         itemCount: rows.length,
-        itemBuilder: (context, r) {
-          final row = rows[r];
-          if (row.header case final header?) return SongSectionHeader(header);
-          if (columns == 1) return tile(row.songs.single);
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var c = 0; c < columns; c++)
-                Expanded(
-                  child: c < row.songs.length
-                      ? tile(row.songs[c])
-                      : const SizedBox.shrink(),
-                ),
-            ],
-          );
-        },
+        itemBuilder: (context, r) =>
+            _BuiltRow(row: r, built: _built, child: _row(rows[r], columns)),
+      );
+      final entries = [
+        for (final (r, row) in rows.indexed)
+          if (row.header case final header?) (label: header, row: r),
+      ];
+      if (entries.length < 2) return list;
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: list),
+          // Ends where the room for a floating button starts.
+          Padding(
+            padding: EdgeInsets.only(bottom: widget.bottomPadding),
+            child: SongIndexBar(
+              entries: entries,
+              onSelect: (row) => _jumpTo(row, rows.length),
+            ),
+          ),
+        ],
       );
     },
   );
+
+  Widget _row(SongListRow row, int columns) {
+    if (row.header case final header?) return SongSectionHeader(header);
+    if (columns == 1) return widget.tile(row.songs.single);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var c = 0; c < columns; c++)
+          Expanded(
+            child: c < row.songs.length
+                ? widget.tile(row.songs[c])
+                : const SizedBox.shrink(),
+          ),
+      ],
+    );
+  }
+}
+
+/// A row of the song list that is in [built] while it is laid out.
+class _BuiltRow extends StatefulWidget {
+  const _BuiltRow({
+    required this.row,
+    required this.built,
+    required this.child,
+  });
+
+  final int row;
+  final Map<int, BuildContext> built;
+  final Widget child;
+
+  @override
+  State<_BuiltRow> createState() => _BuiltRowState();
+}
+
+class _BuiltRowState extends State<_BuiltRow> {
+  @override
+  void initState() {
+    super.initState();
+    widget.built[widget.row] = context;
+  }
+
+  @override
+  void didUpdateWidget(_BuiltRow old) {
+    super.didUpdateWidget(old);
+    if (old.row != widget.row) {
+      if (identical(old.built[old.row], context)) old.built.remove(old.row);
+      widget.built[widget.row] = context;
+    }
+  }
+
+  @override
+  void dispose() {
+    if (identical(widget.built[widget.row], context)) {
+      widget.built.remove(widget.row);
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// An entry of the [SongIndexBar]: a section [label] and the [row] of the
+/// song list where it starts.
+typedef SongIndexEntry = ({String label, int row});
+
+/// The entries of the index bar for the [sections] of a song list, at most
+/// [max]: the sections themselves, or, when there are more (e.g. artists),
+/// their first letters (see [songSection]), each at its first section.
+List<SongIndexEntry> songIndexEntries(List<SongIndexEntry> sections, int max) {
+  if (sections.length <= max) return sections;
+  final initials = <SongIndexEntry>[];
+  for (final section in sections) {
+    final initial = _initial(section.label);
+    if (initials.isEmpty || initials.last.label != initial) {
+      initials.add((label: initial, row: section.row));
+    }
+  }
+  return initials;
+}
+
+/// The index bar beside the song list (#1901), like the alphabet of a
+/// contact list: a tap on an entry or a drag along the bar jumps to its
+/// section, and a bubble shows the entry under the finger.
+class SongIndexBar extends StatefulWidget {
+  const SongIndexBar({
+    super.key,
+    required this.entries,
+    required this.onSelect,
+  });
+
+  /// The sections of the list, in their order.
+  final List<SongIndexEntry> entries;
+
+  /// Called with the row of the chosen entry.
+  final ValueChanged<int> onSelect;
+
+  /// The width of the bar.
+  static const width = 28.0;
+
+  /// The least height of an entry with its label.
+  static const entryHeight = 16.0;
+
+  @override
+  State<SongIndexBar> createState() => _SongIndexBarState();
+}
+
+class _SongIndexBarState extends State<SongIndexBar> {
+  /// The entry under the finger, null while the bar is not touched.
+  int? _active;
+
+  /// Where the finger is, from the top of the bar.
+  double _y = 0;
+
+  void _touch(double y, double height, List<SongIndexEntry> entries) {
+    final i = (y / height * entries.length).floor().clamp(
+      0,
+      entries.length - 1,
+    );
+    setState(() => _y = y.clamp(0, height));
+    if (i == _active) return;
+    setState(() => _active = i);
+    widget.onSelect(entries[i].row);
+  }
+
+  void _release() => setState(() => _active = null);
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final height = constraints.maxHeight;
+        final max = (height / SongIndexBar.entryHeight).floor();
+        final entries = songIndexEntries(widget.entries, max);
+        // Too many letters for the height: every n-th shows its label, the
+        // others a dot, and all can still be reached by dragging.
+        final every = max <= 0 ? entries.length : (entries.length / max).ceil();
+        final active = _active == null || _active! >= entries.length
+            ? null
+            : _active;
+        return SizedBox(
+          key: const ValueKey('song-index-bar'),
+          width: SongIndexBar.width,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              // Raw pointer events, so that the bubble shows at once on
+              // a touch; the drag recognizer only keeps the drag from the
+              // widgets around (e.g. a swipe between tabs).
+              Listener(
+                behavior: HitTestBehavior.opaque,
+                onPointerDown: (e) =>
+                    _touch(e.localPosition.dy, height, entries),
+                onPointerMove: (e) =>
+                    _touch(e.localPosition.dy, height, entries),
+                onPointerUp: (_) => _release(),
+                onPointerCancel: (_) => _release(),
+                child: GestureDetector(
+                  onVerticalDragUpdate: (_) {},
+                  child: Column(
+                    children: [
+                      for (final (i, entry) in entries.indexed)
+                        Expanded(
+                          child: Semantics(
+                            button: true,
+                            label: l10n.songIndexJump(entry.label),
+                            excludeSemantics: true,
+                            onTap: () => widget.onSelect(entry.row),
+                            child: Center(
+                              child: Text(
+                                i % every == 0 ? entry.label : '•',
+                                maxLines: 1,
+                                overflow: TextOverflow.clip,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: i == active
+                                      ? scheme.primary
+                                      : scheme.onSurfaceVariant,
+                                  fontWeight: i == active
+                                      ? FontWeight.bold
+                                      : null,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              if (active != null)
+                Positioned(
+                  right: SongIndexBar.width + 8,
+                  top: (_y - 32).clamp(0, (height - 64).clamp(0, height)),
+                  child: _IndexBubble(entries[active].label),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The bubble beside the index bar with the entry under the finger.
+class _IndexBubble extends StatelessWidget {
+  const _IndexBubble(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return IgnorePointer(
+      child: Material(
+        key: const ValueKey('song-index-bubble'),
+        color: scheme.primaryContainer,
+        elevation: 4,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(32)),
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 64, minHeight: 64),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  color: scheme.onPrimaryContainer,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// The search field above a song list (#886): applies the text after
