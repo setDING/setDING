@@ -601,6 +601,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get discardChangesMessage => 'Tus cambios aún no se han guardado.';
 
   @override
+  String get nudgeChordLeft => 'Un carácter a la izquierda';
+
+  @override
+  String get nudgeChordRight => 'Un carácter a la derecha';
+
+  @override
   String editorImprovements(int count) {
     return '$count mejoras posibles';
   }

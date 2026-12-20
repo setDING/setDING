@@ -372,6 +372,8 @@
   },
   "discardChangesTitle": "Änderungen verwerfen?",
   "discardChangesMessage": "Deine Änderungen wurden noch nicht gespeichert.",
+  "nudgeChordLeft": "Ein Zeichen nach links",
+  "nudgeChordRight": "Ein Zeichen nach rechts",
   "editorImprovements": "{count} Verbesserungen möglich",
   "@editorImprovements": {"placeholders": {"count": {"type": "int"}}},
   "editorImprovementsApplyAll": "Alle anwenden",

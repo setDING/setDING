@@ -85,6 +85,8 @@ enum EditorCommand {
   moveLinesDown(Icons.move_down),
   moveChordLeft(Icons.chevron_left),
   moveChordRight(Icons.chevron_right),
+  nudgeChordLeft(Icons.west),
+  nudgeChordRight(Icons.east),
   duplicateLines(Icons.content_copy),
   deleteLines(Icons.delete_sweep_outlined),
   toggleComment(Icons.tag),
@@ -100,7 +102,10 @@ enum EditorCommand {
 
   /// The submenu of *More* that lists the command.
   EditorCommandMenu get menu => switch (this) {
-    moveChordLeft || moveChordRight => EditorCommandMenu.chords,
+    moveChordLeft ||
+    moveChordRight ||
+    nudgeChordLeft ||
+    nudgeChordRight => EditorCommandMenu.chords,
     moveLinesUp ||
     moveLinesDown ||
     duplicateLines ||
@@ -118,6 +123,8 @@ enum EditorCommand {
     moveLinesDown => l10n.moveLinesDown,
     moveChordLeft => l10n.moveChordLeft,
     moveChordRight => l10n.moveChordRight,
+    nudgeChordLeft => l10n.nudgeChordLeft,
+    nudgeChordRight => l10n.nudgeChordRight,
     duplicateLines => l10n.duplicateLines,
     deleteLines => l10n.deleteLines,
     toggleComment => l10n.toggleComment,
@@ -130,7 +137,8 @@ enum EditorCommand {
 
   /// The shortcut shown in menus and tooltips. Alt+↑/↓ as in common code
   /// editors; chords move with Alt+←/→, on Apple with Ctrl+Option+←/→
-  /// because Option+←/→ moves the cursor by word there.
+  /// because Option+←/→ moves the cursor by word there. With Shift they
+  /// move by one character instead of a syllable (#1864).
   SingleActivator? get shortcut => switch (this) {
     moveLinesUp => const SingleActivator(LogicalKeyboardKey.arrowUp, alt: true),
     moveLinesDown => const SingleActivator(
@@ -145,6 +153,18 @@ enum EditorCommand {
     moveChordRight => SingleActivator(
       LogicalKeyboardKey.arrowRight,
       alt: true,
+      control: _useMeta,
+    ),
+    nudgeChordLeft => SingleActivator(
+      LogicalKeyboardKey.arrowLeft,
+      alt: true,
+      shift: true,
+      control: _useMeta,
+    ),
+    nudgeChordRight => SingleActivator(
+      LogicalKeyboardKey.arrowRight,
+      alt: true,
+      shift: true,
       control: _useMeta,
     ),
     duplicateLines => _key(LogicalKeyboardKey.keyD),

@@ -1027,6 +1027,18 @@ abstract class AppLocalizations {
   /// **'Deine Änderungen wurden noch nicht gespeichert.'**
   String get discardChangesMessage;
 
+  /// No description provided for @nudgeChordLeft.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein Zeichen nach links'**
+  String get nudgeChordLeft;
+
+  /// No description provided for @nudgeChordRight.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein Zeichen nach rechts'**
+  String get nudgeChordRight;
+
   /// No description provided for @editorImprovements.
   ///
   /// In de, this message translates to:

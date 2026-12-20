@@ -603,18 +603,21 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     final edit = switch (command) {
       EditorCommand.moveLinesUp => moveLines(text, base, extent, up: true),
       EditorCommand.moveLinesDown => moveLines(text, base, extent, up: false),
-      EditorCommand.moveChordLeft => moveChords(
+      EditorCommand.moveChordLeft || EditorCommand.nudgeChordLeft => moveChords(
         text,
         base,
         extent,
         right: false,
+        fine: command == EditorCommand.nudgeChordLeft,
         tokens: _controller.tokens,
       ),
-      EditorCommand.moveChordRight => moveChords(
+      EditorCommand.moveChordRight ||
+      EditorCommand.nudgeChordRight => moveChords(
         text,
         base,
         extent,
         right: true,
+        fine: command == EditorCommand.nudgeChordRight,
         tokens: _controller.tokens,
       ),
       EditorCommand.duplicateLines => duplicateLines(text, base, extent),

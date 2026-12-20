@@ -182,6 +182,8 @@
   "editorChordButton": "Accordo",
   "discardChangesTitle": "Scartare le modifiche?",
   "discardChangesMessage": "Le tue modifiche non sono ancora state salvate.",
+  "nudgeChordLeft": "Un carattere a sinistra",
+  "nudgeChordRight": "Un carattere a destra",
   "editorImprovements": "{count} miglioramenti possibili",
   "editorImprovementsApplyAll": "Applica tutti",
   "editorImprovementsShowList": "Mostra i miglioramenti",
