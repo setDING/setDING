@@ -346,7 +346,7 @@ class _ProPresenterTestScreenState
           r.complete ? Icons.check_circle_outline : Icons.error_outline,
           color: r.complete ? ok : refused,
         ),
-        title: Text(l10n.proPresenterTestStored(r.stored, r.sent)),
+        title: Text(l10n.proPresenterTestStored(r.stored, r.total)),
         subtitle: Text(l10n.proPresenterTestLook(r.playlistName)),
       ),
       for (final MapEntry(key: kind, value: accepted) in r.accepted.entries)

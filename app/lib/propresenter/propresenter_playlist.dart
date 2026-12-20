@@ -1,5 +1,9 @@
+import 'package:uuid/uuid.dart';
+
 import '../data/text.dart';
 import 'propresenter_client.dart';
+
+const _uuid = Uuid();
 
 /// An entry of a set on its way to a ProPresenter playlist.
 class PlaylistEntry {
@@ -50,18 +54,22 @@ enum PlaylistItemKind {
   presentation,
 
   /// The same with `presentation_info` and `target_uuid`, as the schema
-  /// describes it.
+  /// describes it; it names the arrangement.
   presentationInfo,
   placeholder,
 }
 
+/// The item [name] for a playlist. A header or placeholder gets a UUID of its
+/// own, as ProPresenter refuses one without (#1856). [info] is the
+/// `presentation_info` of a stored item, to send its arrangement again.
 Map<String, Object?> playlistItem(
   PlaylistItemKind kind,
   String name,
   int index, {
   String? presentation,
+  Map<String, Object?>? info,
 }) => {
-  'id': {'uuid': presentation, 'name': name, 'index': index},
+  'id': {'uuid': presentation ?? _uuid.v4(), 'name': name, 'index': index},
   'type': switch (kind) {
     PlaylistItemKind.header => 'header',
     PlaylistItemKind.placeholder => 'placeholder',
@@ -72,7 +80,11 @@ Map<String, Object?> playlistItem(
   if (kind == PlaylistItemKind.header)
     'header_color': {'red': 0, 'green': 0.54, 'blue': 0.87, 'alpha': 1},
   if (kind == PlaylistItemKind.presentationInfo) ...{
-    'presentation_info': {'presentation_uuid': presentation},
+    'presentation_info': {
+      'arrangement_name': '',
+      ...?info,
+      'presentation_uuid': presentation,
+    },
     'target_uuid': presentation,
   },
 };
@@ -82,7 +94,7 @@ class PlaylistTestResult {
   const PlaylistTestResult({
     required this.playlistName,
     required this.accepted,
-    required this.sent,
+    required this.total,
     required this.stored,
   });
 
@@ -91,18 +103,19 @@ class PlaylistTestResult {
   /// Per kind tried whether ProPresenter stored it.
   final Map<PlaylistItemKind, bool> accepted;
 
-  /// Items sent last and how many of them the playlist has.
-  final int sent;
+  /// Entries of the set and how many of them the playlist has.
+  final int total;
   final int stored;
 
-  bool get complete => sent > 0 && sent == stored;
+  bool get complete => total > 0 && total == stored;
 }
 
 /// Tries every kind of playlist item on its own in a **new** playlist, then
 /// fills that playlist with [entries] in the kinds ProPresenter accepted. A
 /// song without a presentation becomes a placeholder, or a header where
-/// placeholders are refused. Throws [ProPresenterException] when the
-/// playlist cannot be created or read.
+/// placeholders are refused. Refused entries are left out, as one bad item
+/// makes ProPresenter refuse the whole list (#1856). Throws
+/// [ProPresenterException] when the playlist cannot be created or read.
 Future<PlaylistTestResult> runPlaylistTest(
   ProPresenterClient client,
   String playlistName,
@@ -120,8 +133,11 @@ Future<PlaylistTestResult> runPlaylistTest(
 
   final uuid = await client.createPlaylist(playlistName);
 
-  /// Whether the playlist has exactly the types of [items] afterwards: an
-  /// item can also be dropped without an error.
+  /// The arrangement ProPresenter gave the presentation it stored.
+  Map<String, Object?>? info;
+
+  /// How many of [items] the playlist has afterwards, by type: an item can
+  /// also be dropped without an error.
   Future<int> store(List<Map<String, Object?>> items) async {
     try {
       await client.setPlaylist(uuid, items);
@@ -134,6 +150,9 @@ Future<PlaylistTestResult> runPlaylistTest(
     var same = 0;
     for (var i = 0; i < items.length && i < stored.length; i++) {
       if (stored[i]['type'] == items[i]['type']) same++;
+      if (stored[i]['presentation_info'] case final Map<Object?, Object?> i) {
+        info ??= i.cast<String, Object?>();
+      }
     }
     return same;
   }
@@ -153,28 +172,33 @@ Future<PlaylistTestResult> runPlaylistTest(
             needsSong ? found!.name : 'setDING ${kind.name}',
             0,
             presentation: needsSong ? found!.uuid : null,
+            info: info,
           ),
         ]) ==
         1;
   }
 
   bool ok(PlaylistItemKind kind) => accepted[kind] ?? false;
-  final song = ok(PlaylistItemKind.presentation)
-      ? PlaylistItemKind.presentation
-      : ok(PlaylistItemKind.presentationInfo)
+  // With both refused, the song tried may be the bad one: try the others.
+  final song =
+      !ok(PlaylistItemKind.presentation) &&
+          ok(PlaylistItemKind.presentationInfo)
       ? PlaylistItemKind.presentationInfo
-      : null;
+      : PlaylistItemKind.presentation;
   final missing = ok(PlaylistItemKind.placeholder)
       ? PlaylistItemKind.placeholder
-      : PlaylistItemKind.header;
+      : ok(PlaylistItemKind.header)
+      ? PlaylistItemKind.header
+      : null;
   final items = <Map<String, Object?>>[];
   for (final e in entries) {
     final presentation = e.presentation;
     final kind = !e.isSong
-        ? PlaylistItemKind.header
-        : presentation != null && song != null
+        ? (ok(PlaylistItemKind.header) ? PlaylistItemKind.header : null)
+        : presentation != null
         ? song
         : missing;
+    if (kind == null) continue;
     items.add(
       playlistItem(
         kind,
@@ -184,10 +208,28 @@ Future<PlaylistTestResult> runPlaylistTest(
       ),
     );
   }
+  var stored = await store(items);
+  if (stored < items.length) {
+    // One by one, so that a single bad item does not keep the others out.
+    final kept = <Map<String, Object?>>[];
+    for (final item in items) {
+      final id = item['id']! as Map<String, Object?>;
+      final next = [
+        ...kept,
+        {
+          ...item,
+          'id': {...id, 'index': kept.length},
+        },
+      ];
+      if (await store(next) == next.length) kept.add(next.last);
+    }
+    // Once more, as the last attempt may have been refused.
+    stored = await store(kept);
+  }
   return PlaylistTestResult(
     playlistName: playlistName,
     accepted: accepted,
-    sent: items.length,
-    stored: await store(items),
+    total: entries.length,
+    stored: stored,
   );
 }

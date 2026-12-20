@@ -21,11 +21,15 @@ class FakeProPresenter {
   /// Item types it drops without an error.
   Set<String> dropped = {};
 
+  /// Names of items it answers with an error.
+  Set<String> refusedNames = {};
+
   /// Presentations need `presentation_info`.
   bool needsInfo = false;
 
   final playlists = <String, List<Object?>>{'sunday': []};
   final requests = <String>[];
+  final sentItems = <List<Object?>>[];
   final plainHttpAllowed = <Object?>[];
 
   late final client = MockClient((request) async {
@@ -73,8 +77,18 @@ class FakeProPresenter {
         });
       case ('PUT', ['v1', 'playlist', final id]):
         final items = jsonDecode(request.body) as List;
+        sentItems.add(items);
         for (final i in items.cast<Map<String, Object?>>()) {
+          // As ProPresenter 22.1 does: one bad item refuses the whole list.
+          final info = i['presentation_info'];
+          if ((i['id'] as Map)['uuid'] is! String) {
+            return http.Response('invalid type: null, expected a string', 400);
+          }
+          if (info is Map && info['arrangement_name'] is! String) {
+            return http.Response('missing field `arrangement_name`', 400);
+          }
           if (refused.contains(i['type']) ||
+              refusedNames.contains((i['id'] as Map)['name']) ||
               (needsInfo &&
                   i['type'] == 'presentation' &&
                   i['presentation_info'] == null)) {
@@ -83,7 +97,16 @@ class FakeProPresenter {
         }
         playlists[id] = [
           for (final i in items)
-            if (!dropped.contains((i as Map)['type'])) i,
+            if (!dropped.contains((i as Map)['type']))
+              {
+                ...i,
+                if (i['type'] == 'presentation')
+                  'presentation_info': {
+                    'presentation_uuid': (i['id'] as Map)['uuid'],
+                    'arrangement_name': 'Standard',
+                    'arrangement_uuid': 'A1',
+                  },
+              },
         ];
         return http.Response('', 204);
       case ('GET', ['v1', 'playlist', final id]):
@@ -155,15 +178,16 @@ void main() {
       PlaylistEntry.song('Unknown', null),
     ];
 
-    Future<PlaylistTestResult> run() => runPlaylistTest(
-      ProPresenterClient(
-        pro.client,
-        Uri.parse('http://192.168.1.50:50001'),
-        onLog: log.add,
-      ),
-      'Test',
-      entries,
-    );
+    Future<PlaylistTestResult> run([List<PlaylistEntry> set = entries]) =>
+        runPlaylistTest(
+          ProPresenterClient(
+            pro.client,
+            Uri.parse('http://192.168.1.50:50001'),
+            onLog: log.add,
+          ),
+          'Test',
+          set,
+        );
 
     List<Object?> types() => [
       for (final i in pro.playlists['new']!) (i as Map)['type'],
@@ -210,11 +234,90 @@ void main() {
       expect(result.complete, isTrue);
     });
 
-    test('reports a playlist that stays incomplete', () async {
+    // Regression test for #1856: a null UUID made ProPresenter refuse them.
+    test('headers and placeholders have a UUID of their own', () async {
+      await run();
+      final ids = [
+        for (final i in pro.playlists['new']!)
+          ((i! as Map)['id'] as Map)['uuid'],
+      ];
+      expect(ids, everyElement(isA<String>()));
+      expect(ids.toSet(), hasLength(3));
+    });
+
+    // Regression test for #1856: the arrangement was missing.
+    test('the second way to write a song names its arrangement', () async {
+      final result = await run();
+      expect(result.accepted[PlaylistItemKind.presentationInfo], isTrue);
+      final infos = [
+        for (final items in pro.sentItems)
+          for (final i in items) ?(i! as Map)['presentation_info'],
+      ];
+      expect(infos, [
+        {
+          'presentation_uuid': 'P1',
+          'arrangement_name': 'Standard',
+          'arrangement_uuid': 'A1',
+        },
+      ]);
+    });
+
+    // Regression test for #1856: one refused header left the playlist empty.
+    test('stores the songs even when headers are refused', () async {
       pro.refused = {'header'};
       final result = await run();
+      expect(types(), ['presentation', 'placeholder']);
       expect(result.complete, isFalse);
-      expect((result.sent, result.stored), (3, 0));
+      expect((result.total, result.stored), (3, 2));
+    });
+
+    // Regression test for #1856: one bad song must not keep the others out.
+    test('leaves out a single refused song and keeps the others', () async {
+      pro.refusedNames = {'Broken'};
+      final result = await run([
+        entries.first,
+        entries[1],
+        const PlaylistEntry.song('Broken', (
+          uuid: 'P9',
+          name: 'Broken',
+          index: 1,
+        )),
+        const PlaylistEntry.song('Grosser Gott', (
+          uuid: 'P2',
+          name: 'Grosser Gott (Franz)',
+          index: 2,
+        )),
+      ]);
+      expect((result.total, result.stored), (4, 3));
+      expect(
+        [for (final i in pro.playlists['new']!) (i! as Map)['id']],
+        [
+          containsPair('index', 0),
+          {'uuid': 'P1', 'name': 'Amazing Grace', 'index': 1},
+          {'uuid': 'P2', 'name': 'Grosser Gott', 'index': 2},
+        ],
+      );
+    });
+
+    test('a refused first song does not keep the others out', () async {
+      pro.refusedNames = {'Amazing Grace'};
+      final result = await run([
+        entries[1],
+        const PlaylistEntry.song('Grosser Gott', (
+          uuid: 'P2',
+          name: 'Grosser Gott (Franz)',
+          index: 1,
+        )),
+      ]);
+      expect((result.total, result.stored), (2, 1));
+      expect(types(), ['presentation']);
+    });
+
+    test('stores the songs alone when nothing else is accepted', () async {
+      pro.refused = {'header', 'placeholder'};
+      final result = await run();
+      expect(types(), ['presentation']);
+      expect((result.total, result.stored), (3, 1));
     });
 
     test('allows plain HTTP and logs no lyrics', () async {
