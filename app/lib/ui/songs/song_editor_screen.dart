@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:chordpro/chordpro.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/database.dart' show SongDraft;
@@ -24,6 +25,7 @@ import 'editor_problem_list.dart';
 import 'editor_problems.dart';
 import 'editor_search.dart';
 import 'editor_outline_panel.dart';
+import 'editor_start.dart';
 import 'editor_toolbar.dart';
 import 'line_number_gutter.dart';
 import 'section_backgrounds.dart';
@@ -119,9 +121,13 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
   void initState() {
     super.initState();
     SongEditorScreen._open = this;
-    _saved =
-        widget.initialSource ?? (widget.songId == null ? newSongTemplate : '');
+    _saved = widget.initialSource ?? '';
     _controller = ChordProEditingController(text: _saved);
+    // The undo history starts with the first valid selection: for a new song
+    // now, so that undo leads back to the empty text (#1868).
+    if (_saved.isEmpty) {
+      _controller.selection = const TextSelection.collapsed(offset: 0);
+    }
     _preview = _parse(_saved);
     _previewSource = _saved;
     _controller.addListener(_onChanged);
@@ -299,7 +305,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     if (!mounted) return;
     if (draft != null && draft.source != _saved) {
       final l10n = AppLocalizations.of(context);
-      final changed = draft.baseSource != _saved;
+      final changed = _songId != null && draft.baseSource != _saved;
       final restore = await showDialog<bool>(
         context: context,
         barrierDismissible: false,
@@ -405,7 +411,44 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     super.dispose();
   }
 
-  bool get _dirty => _controller.text != _saved;
+  /// A new song without any text has nothing to lose.
+  bool get _dirty =>
+      _controller.text != _saved && !(_songId == null && _isBlank);
+
+  bool get _isBlank => _controller.text.trim().isEmpty;
+
+  /// Starts a new song with the text of the clipboard (#1868).
+  Future<void> _startWithClipboard() async {
+    String? text;
+    try {
+      text = (await Clipboard.getData(Clipboard.kTextPlain))?.text;
+    } on Exception catch (e) {
+      // E.g. a browser that does not let the page read it.
+      debugPrint('Clipboard not read: $e');
+    }
+    if (!mounted || !_isBlank) return;
+    final song = songFromText(text ?? '');
+    if (song.isEmpty) {
+      showMessage(context, AppLocalizations.of(context).editorStartNoText);
+      _focus.requestFocus();
+      return;
+    }
+    _start(song);
+  }
+
+  /// The template is no change of the author, so leaving does not ask.
+  void _startWithTemplate() {
+    _saved = newSongTemplate;
+    _start(newSongTemplate);
+  }
+
+  /// Puts [source] in with the cursor where the title belongs.
+  void _start(String source) {
+    const title = '{title: }';
+    final cursor = source.startsWith(title) ? title.length - 1 : 0;
+    _lastText = source;
+    _applyEdit(SourceEdit(source, cursor, cursor));
+  }
 
   /// [_dirty] for the save button; notifies only when it flips, not on
   /// every controller notification (cursor, search matches).
@@ -906,48 +949,69 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
                 focusNode: _focus,
               ),
               Expanded(
-                child: EditorAutocomplete(
-                  typingAids: typingAids,
-                  tags: ref.watch(tagsProvider).value ?? const [],
-                  controller: _controller,
-                  focusNode: _focus,
-                  fieldKey: _fieldKey,
-                  child: EditorProblemHover(
-                    fieldKey: _fieldKey,
-                    controller: _controller,
-                    scrollController: _scroll,
-                    describe: _describeProblem,
-                    child: SectionBackgrounds(
-                      fieldKey: _fieldKey,
-                      controller: _controller,
-                      scrollController: _scroll,
-                      child: SelectionDragDrop(
-                        fieldKey: _fieldKey,
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: EditorAutocomplete(
+                        typingAids: typingAids,
+                        tags: ref.watch(tagsProvider).value ?? const [],
                         controller: _controller,
-                        scrollController: _scroll,
                         focusNode: _focus,
-                        child: TextField(
-                          key: _fieldKey,
-                          focusNode: _focus,
+                        fieldKey: _fieldKey,
+                        child: EditorProblemHover(
+                          fieldKey: _fieldKey,
                           controller: _controller,
                           scrollController: _scroll,
-                          undoController: _undo,
-                          expands: true,
-                          maxLines: null,
-                          keyboardType: TextInputType.multiline,
-                          inputFormatters: [
-                            if (typingAids) const AutoCloseFormatter(),
-                          ],
-                          textAlignVertical: TextAlignVertical.top,
-                          style: editorTextStyle,
-                          decoration: const InputDecoration(
-                            border: InputBorder.none,
-                            contentPadding: EdgeInsets.fromLTRB(4, 16, 16, 16),
+                          describe: _describeProblem,
+                          child: SectionBackgrounds(
+                            fieldKey: _fieldKey,
+                            controller: _controller,
+                            scrollController: _scroll,
+                            child: SelectionDragDrop(
+                              fieldKey: _fieldKey,
+                              controller: _controller,
+                              scrollController: _scroll,
+                              focusNode: _focus,
+                              child: TextField(
+                                key: _fieldKey,
+                                focusNode: _focus,
+                                controller: _controller,
+                                scrollController: _scroll,
+                                undoController: _undo,
+                                expands: true,
+                                maxLines: null,
+                                keyboardType: TextInputType.multiline,
+                                inputFormatters: [
+                                  if (typingAids) const AutoCloseFormatter(),
+                                ],
+                                textAlignVertical: TextAlignVertical.top,
+                                style: editorTextStyle,
+                                decoration: const InputDecoration(
+                                  border: InputBorder.none,
+                                  contentPadding: EdgeInsets.fromLTRB(
+                                    4,
+                                    16,
+                                    16,
+                                    16,
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
+                    if (_songId == null)
+                      ValueListenableBuilder(
+                        valueListenable: _controller,
+                        builder: (context, value, _) => value.text.isEmpty
+                            ? EditorStart(
+                                onPaste: _startWithClipboard,
+                                onTemplate: _startWithTemplate,
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                  ],
                 ),
               ),
             ],

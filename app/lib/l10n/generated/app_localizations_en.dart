@@ -600,6 +600,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discardChangesMessage => 'Your changes have not been saved yet.';
 
   @override
+  String get editorStartHint => 'Just start typing, or begin like this:';
+
+  @override
+  String get editorStartPaste => 'Paste text';
+
+  @override
+  String get editorStartPasteHint =>
+      'From the clipboard. Chords above the lyrics and sections such as “Verse 1” are recognised.';
+
+  @override
+  String get editorStartTemplate => 'Start with a template';
+
+  @override
+  String get editorStartTemplateHint =>
+      'Title, artist, key, a verse and a chorus to fill in.';
+
+  @override
+  String get editorStartNoText =>
+      'The clipboard has no text, or setDING may not read it. Paste it with Ctrl+V or a long press.';
+
+  @override
   String get editorProblems => 'Problems in the text';
 
   @override

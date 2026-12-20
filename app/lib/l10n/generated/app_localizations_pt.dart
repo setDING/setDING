@@ -601,6 +601,27 @@ class AppLocalizationsPt extends AppLocalizations {
       'As tuas alterações ainda não foram guardadas.';
 
   @override
+  String get editorStartHint => 'Começa a escrever ou inicia assim:';
+
+  @override
+  String get editorStartPaste => 'Colar texto';
+
+  @override
+  String get editorStartPasteHint =>
+      'Da área de transferência. Os acordes por cima da letra e as secções como «Verse 1» são reconhecidos.';
+
+  @override
+  String get editorStartTemplate => 'Começar com um modelo';
+
+  @override
+  String get editorStartTemplateHint =>
+      'Título, artista, tom, um verso e um refrão para preencher.';
+
+  @override
+  String get editorStartNoText =>
+      'A área de transferência não tem texto, ou o setDING não a pode ler. Cola-o com Ctrl+V ou um toque longo.';
+
+  @override
   String get editorProblems => 'Problemas no texto';
 
   @override
