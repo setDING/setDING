@@ -6004,14 +6004,80 @@ abstract class AppLocalizations {
   /// No description provided for @conflictCompare.
   ///
   /// In de, this message translates to:
-  /// **'Server-Version ansehen'**
+  /// **'Versionen vergleichen'**
   String get conflictCompare;
+
+  /// No description provided for @conflictMyVersion.
+  ///
+  /// In de, this message translates to:
+  /// **'Meine Version'**
+  String get conflictMyVersion;
 
   /// No description provided for @conflictServerVersion.
   ///
   /// In de, this message translates to:
   /// **'Version auf dem Server'**
   String get conflictServerVersion;
+
+  /// No description provided for @conflictChangedAt.
+  ///
+  /// In de, this message translates to:
+  /// **'Zuletzt geändert: {date}'**
+  String conflictChangedAt(String date);
+
+  /// No description provided for @conflictChangedBy.
+  ///
+  /// In de, this message translates to:
+  /// **'Zuletzt geändert von {name}'**
+  String conflictChangedBy(String name);
+
+  /// No description provided for @conflictChangedByYou.
+  ///
+  /// In de, this message translates to:
+  /// **'Zuletzt geändert von dir auf einem anderen Gerät'**
+  String get conflictChangedByYou;
+
+  /// No description provided for @conflictDifferences.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Unterschied} other{{count} Unterschiede}}'**
+  String conflictDifferences(int count);
+
+  /// No description provided for @conflictSameText.
+  ///
+  /// In de, this message translates to:
+  /// **'Beide Versionen haben denselben Text.'**
+  String get conflictSameText;
+
+  /// No description provided for @conflictSameLines.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 gleiche Zeile anzeigen} other{{count} gleiche Zeilen anzeigen}}'**
+  String conflictSameLines(int count);
+
+  /// No description provided for @conflictLineChanged.
+  ///
+  /// In de, this message translates to:
+  /// **'Geändert'**
+  String get conflictLineChanged;
+
+  /// No description provided for @conflictLineOnly.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur in dieser Version'**
+  String get conflictLineOnly;
+
+  /// No description provided for @conflictLineMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Fehlt in dieser Version'**
+  String get conflictLineMissing;
+
+  /// No description provided for @conflictNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieser Song hat keinen offenen Sync-Konflikt.'**
+  String get conflictNone;
 
   /// No description provided for @conflictKeptBoth.
   ///

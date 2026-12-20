@@ -35,6 +35,8 @@ import createVersion from '../../../../../../docs/screenshots/create_version.png
 import songsTrash from '../../../../../../docs/screenshots/songs_trash.png';
 import songsTrashMenu from '../../../../../../docs/screenshots/songs_trash_menu.png';
 import songsTrashPdf from '../../../../../../docs/screenshots/songs_trash_pdf.png';
+import songConflict from '../../../../../../docs/screenshots/song_conflict.png';
+import songConflictPhone from '../../../../../../docs/screenshots/song_conflict_phone.png';
 
 All songs belong to the organization; all its bands share the same song library.
 **Songs** shows them.
@@ -419,9 +421,23 @@ song.
 ## Conflicts
 
 If two people changed the same song at the same time, one of them offline, the song
-says **This song was changed on the server and on this device.** Compare with
-**Show server version**, then decide: **Keep mine**, **Use server version** or
-**Keep both** (your version becomes a song of its own).
+says **This song was changed on the server and on this device.** **Compare versions**
+shows the ChordPro text of both versions side by side: yours on the left with the time
+of its last change, the one on the server on the right with the person who changed it
+last (if setDING knows).
+
+<Image src={songConflict} alt="Compare versions: My version on the left, the server version on the right, last changed by Ben; changed lines have a pencil and underlined words, a line only on the server has a plus" />
+
+- A **pencil** marks a changed line; what differs in it is bold and underlined.
+- A **plus** marks a line that only this version has.
+- Long equal passages are folded; a tap shows them.
+
+On a phone, the two versions stand one above the other at each difference:
+
+<Image src={songConflictPhone} alt="Compare versions on a phone: at each difference My version stands above the server version, with the buttons to decide below" />
+
+Then decide, in the comparison or right at the song: **Keep mine**, **Use server
+version** or **Keep both** (your version becomes a song of its own).
 
 ## Back up the library
 

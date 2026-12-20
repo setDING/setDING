@@ -303,6 +303,7 @@ class SongSync {
               revision: remote.revision,
               deleted: Value(remote.deleted),
               detectedAt: DateTime.now(),
+              updatedBy: Value(remote.updatedBy),
             ),
           );
       return !knownConflict;
@@ -514,6 +515,7 @@ class SongSync {
                   revision: server.revision,
                   deleted: Value(server.deleted),
                   detectedAt: DateTime.now(),
+                  updatedBy: Value(server.updatedBy),
                 ),
               );
         }

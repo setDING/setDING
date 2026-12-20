@@ -62,7 +62,7 @@ class AppDatabase extends _$AppDatabase {
   String outboxUser = '';
 
   /// The schema version of this build.
-  static const currentSchemaVersion = 64;
+  static const currentSchemaVersion = 65;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -631,6 +631,10 @@ class AppDatabase extends _$AppDatabase {
     if (from < 64) {
       // Unsaved ChordPro text of the editor (ADR-0003, #1860).
       await m.createTable(songDrafts);
+    }
+    if (from < 65) {
+      // Who changed the song of a conflict on the server (#1895).
+      await _addColumn(m, songConflicts, songConflicts.updatedBy);
     }
   }
 

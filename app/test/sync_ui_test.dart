@@ -107,10 +107,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('conflict-banner')), findsOneWidget);
-    await tester.tap(find.text('Show server version'));
+    await tester.tap(find.text('Compare versions'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('theirs'), findsOneWidget);
-    await tester.tap(find.text('Close'));
+    expect(find.textContaining('theirs', findRichText: true), findsOneWidget);
+    await tester.pageBack();
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('conflict-take-server')));

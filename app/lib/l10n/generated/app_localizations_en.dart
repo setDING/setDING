@@ -3533,10 +3533,63 @@ class AppLocalizationsEn extends AppLocalizations {
   String get conflictKeepBoth => 'Keep both';
 
   @override
-  String get conflictCompare => 'Show server version';
+  String get conflictCompare => 'Compare versions';
+
+  @override
+  String get conflictMyVersion => 'My version';
 
   @override
   String get conflictServerVersion => 'Server version';
+
+  @override
+  String conflictChangedAt(String date) {
+    return 'Last changed: $date';
+  }
+
+  @override
+  String conflictChangedBy(String name) {
+    return 'Last changed by $name';
+  }
+
+  @override
+  String get conflictChangedByYou => 'Last changed by you on another device';
+
+  @override
+  String conflictDifferences(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count differences',
+      one: '1 difference',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get conflictSameText => 'Both versions have the same text.';
+
+  @override
+  String conflictSameLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count equal lines',
+      one: 'Show 1 equal line',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get conflictLineChanged => 'Changed';
+
+  @override
+  String get conflictLineOnly => 'Only in this version';
+
+  @override
+  String get conflictLineMissing => 'Missing in this version';
+
+  @override
+  String get conflictNone => 'This song has no open sync conflict.';
 
   @override
   String get conflictKeptBoth => 'Your version was saved as a separate song.';

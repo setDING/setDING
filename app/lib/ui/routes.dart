@@ -27,6 +27,7 @@ import 'settings/midi_test_screen.dart';
 import 'settings/propresenter_test_screen.dart';
 import 'settings/song_display_settings.dart' show SongDisplayEditorScreen;
 import 'settings_screen.dart';
+import 'songs/conflict_screen.dart';
 import 'songs/library_usage_screen.dart';
 import 'songs/song_editor_screen.dart';
 import 'songs/song_screen.dart';
@@ -68,6 +69,9 @@ abstract final class AppPaths {
   static const songNew = '/songs/new';
   static String song(String songId) => '/songs/$songId';
   static String songEdit(String songId) => '/songs/$songId/edit';
+
+  /// Both versions of a song with a sync conflict (ADR-0004).
+  static String songConflict(String songId) => '/songs/$songId/conflict';
 
   /// Live mode of a song by itself, with [attachmentId] showing that PDF.
   static String songLive(String songId, {String? attachmentId}) => Uri(
@@ -476,6 +480,13 @@ class _Routes {
             selectFirstProblem: extra['problem'] == true,
           );
         }, onExit: (_, _) => SongEditorScreen.mayLeaveOpenEditor()),
+        _page(
+          'conflict',
+          (_, s) => LinkedRecord.song(
+            id: s.pathParameters['songId']!,
+            child: ConflictScreen(songId: s.pathParameters['songId']!),
+          ),
+        ),
         _page(
           'live',
           (_, s) => LiveRoute(

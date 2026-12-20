@@ -3557,10 +3557,64 @@ class AppLocalizationsDe extends AppLocalizations {
   String get conflictKeepBoth => 'Beide behalten';
 
   @override
-  String get conflictCompare => 'Server-Version ansehen';
+  String get conflictCompare => 'Versionen vergleichen';
+
+  @override
+  String get conflictMyVersion => 'Meine Version';
 
   @override
   String get conflictServerVersion => 'Version auf dem Server';
+
+  @override
+  String conflictChangedAt(String date) {
+    return 'Zuletzt geändert: $date';
+  }
+
+  @override
+  String conflictChangedBy(String name) {
+    return 'Zuletzt geändert von $name';
+  }
+
+  @override
+  String get conflictChangedByYou =>
+      'Zuletzt geändert von dir auf einem anderen Gerät';
+
+  @override
+  String conflictDifferences(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Unterschiede',
+      one: '1 Unterschied',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get conflictSameText => 'Beide Versionen haben denselben Text.';
+
+  @override
+  String conflictSameLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gleiche Zeilen anzeigen',
+      one: '1 gleiche Zeile anzeigen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get conflictLineChanged => 'Geändert';
+
+  @override
+  String get conflictLineOnly => 'Nur in dieser Version';
+
+  @override
+  String get conflictLineMissing => 'Fehlt in dieser Version';
+
+  @override
+  String get conflictNone => 'Dieser Song hat keinen offenen Sync-Konflikt.';
 
   @override
   String get conflictKeptBoth =>

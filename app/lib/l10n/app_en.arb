@@ -1524,8 +1524,47 @@
   "conflictKeepMine": "Keep mine",
   "conflictTakeServer": "Use server version",
   "conflictKeepBoth": "Keep both",
-  "conflictCompare": "Show server version",
+  "conflictCompare": "Compare versions",
+  "conflictMyVersion": "My version",
   "conflictServerVersion": "Server version",
+  "conflictChangedAt": "Last changed: {date}",
+  "@conflictChangedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "conflictChangedBy": "Last changed by {name}",
+  "@conflictChangedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "conflictChangedByYou": "Last changed by you on another device",
+  "conflictDifferences": "{count, plural, =1{1 difference} other{{count} differences}}",
+  "@conflictDifferences": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "conflictSameText": "Both versions have the same text.",
+  "conflictSameLines": "{count, plural, =1{Show 1 equal line} other{Show {count} equal lines}}",
+  "@conflictSameLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "conflictLineChanged": "Changed",
+  "conflictLineOnly": "Only in this version",
+  "conflictLineMissing": "Missing in this version",
+  "conflictNone": "This song has no open sync conflict.",
   "conflictKeptBoth": "Your version was saved as a separate song.",
   "accountErrorConflict": "The song was changed on the server in the meantime.",
   "pdfMissing": "The PDF is not on this device yet. It is downloaded with the next sync.",
