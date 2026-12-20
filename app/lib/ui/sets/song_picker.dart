@@ -17,7 +17,8 @@ import '../songs/song_list.dart';
 import 'sets_screen.dart' show formatSetDate;
 import '../widgets/dialogs.dart';
 
-/// Lets the user select several songs. Returns their IDs in selection order.
+/// Lets the user select several songs. Returns their IDs in selection order;
+/// a song chosen more than once is in it more than once (#1903).
 /// With [bandId], each song says when that band last played it (ADR-0046).
 Future<List<String>> pickSongs(BuildContext context, {String? bandId}) async =>
     await Navigator.push<List<String>>(
@@ -189,7 +190,13 @@ class _SongPickerState extends ConsumerState<_SongPicker> {
                 ];
                 Widget tile(int i) {
                   final song = list[i];
-                  final index = _selected.indexOf(song.id);
+                  // Every place of the song in the selection: a song can be
+                  // played twice in a set (#1903).
+                  final places = [
+                    for (var i = 0; i < _selected.length; i++)
+                      if (_selected[i] == song.id) i + 1,
+                  ];
+                  final picked = places.isNotEmpty;
                   return SongTile(
                     song: song,
                     reported: reported.contains(song.id),
@@ -212,21 +219,38 @@ class _SongPickerState extends ConsumerState<_SongPicker> {
                         ? null
                         : Badge(
                             key: ValueKey('song-pick-order-${song.id}'),
-                            isLabelVisible: index >= 0,
+                            isLabelVisible: picked,
                             // Not the error colour of a badge: nothing is
                             // wrong, it is the current choice.
                             backgroundColor: Theme.of(context)
                                 .colorScheme
                                 .primary,
                             textColor: Theme.of(context).colorScheme.onPrimary,
-                            label: Text('${index + 1}'),
-                            offset: const Offset(-4, 4),
+                            label: Text(places.join(', ')),
+                            // Several places grow from the start of the
+                            // checkbox, not into the key next to it.
+                            alignment: places.length > 1
+                                ? AlignmentDirectional.topStart
+                                : null,
+                            offset: places.length > 1
+                                ? const Offset(0, 4)
+                                : const Offset(-4, 4),
                             child: Checkbox(
-                              value: index >= 0,
+                              value: picked,
                               onChanged: (_) => _toggle(song.id),
                             ),
                           ),
-                    trailing: const SizedBox.shrink(),
+                    // A chosen song can be added once more, e.g. as the
+                    // last song of the set again (#1903).
+                    trailing: widget.single || !picked
+                        ? const SizedBox.shrink()
+                        : IconButton(
+                            key: ValueKey('song-pick-again-${song.id}'),
+                            tooltip: l10n.pickSongAgain,
+                            icon: const Icon(Icons.add),
+                            onPressed: () =>
+                                setState(() => _selected.add(song.id)),
+                          ),
                     onTap: widget.single
                         ? () => Navigator.pop(context, [song.id])
                         : () => _toggle(song.id),
@@ -246,7 +270,13 @@ class _SongPickerState extends ConsumerState<_SongPicker> {
     );
   }
 
+  /// Chooses a song, or takes back its last place in the selection.
   void _toggle(String id) => setState(() {
-    if (!_selected.remove(id)) _selected.add(id);
+    final last = _selected.lastIndexOf(id);
+    if (last >= 0) {
+      _selected.removeAt(last);
+    } else {
+      _selected.add(id);
+    }
   });
 }

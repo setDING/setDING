@@ -70,4 +70,63 @@ void main() {
     expect(picked, hasLength(2));
     await app.dispose(tester);
   });
+
+  // #1903: a song played twice in a set is chosen twice in one go.
+  testWidgets('a chosen song can be added once more', (tester) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    final ids = (await tester.runAsync(() async {
+      return {
+        for (final title in ['Washed', 'Misty', 'Moondance'])
+          title: await app.songs.createSong(source: '{title: $title}\n[C]La'),
+      };
+    }))!;
+    List<String>? picked;
+    await tester.pumpWidget(
+      app.build(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async => picked = await pickSongs(context),
+            child: const Text('Pick'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pick'));
+    await tester.pumpAndSettle();
+
+    Finder again(String title) =>
+        find.byKey(ValueKey('song-pick-again-${ids[title]}'));
+    // Only a chosen song offers to be added again.
+    expect(again('Washed'), findsNothing);
+    await tester.tap(find.text('Washed'));
+    await tester.pump();
+    await tester.tap(find.text('Misty'));
+    await tester.pump();
+    await tester.tap(find.text('Moondance'));
+    await tester.pump();
+    await tester.tap(again('Washed'));
+    await tester.pumpAndSettle();
+    expect(find.text('1, 4'), findsOne);
+    expect(find.text('4 selected'), findsOne);
+
+    // Unchoosing takes back the last place only.
+    await tester.tap(again('Misty'));
+    await tester.pump();
+    expect(find.text('2, 5'), findsOne);
+    await tester.tap(find.text('Misty'));
+    await tester.pump();
+    expect(find.text('2'), findsOne);
+
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    expect(picked, [
+      ids['Washed'],
+      ids['Misty'],
+      ids['Moondance'],
+      ids['Washed'],
+    ]);
+    await app.dispose(tester);
+  });
 }

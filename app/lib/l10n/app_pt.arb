@@ -2249,5 +2249,6 @@
   "tunerOctave": "Oitava",
   "tunerAddString": "Adicionar corda",
   "tunerRemoveString": "Remover corda",
-  "tunerTuningDeleted": "«{name}» eliminada"
+  "tunerTuningDeleted": "«{name}» eliminada",
+  "pickSongAgain": "Adicionar outra vez"
 }

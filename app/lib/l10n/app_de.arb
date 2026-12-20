@@ -5646,5 +5646,9 @@
         "type": "String"
       }
     }
+  },
+  "pickSongAgain": "Nochmals hinzufügen",
+  "@pickSongAgain": {
+    "description": "Tooltip of the + button in the song picker of a set that adds a chosen song once more (#1903)."
   }
 }

@@ -4710,5 +4710,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "pickSongAgain": "Add again"
 }

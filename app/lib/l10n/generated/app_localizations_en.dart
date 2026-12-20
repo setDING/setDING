@@ -8523,4 +8523,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String tunerTuningDeleted(String name) {
     return '“$name” deleted';
   }
+
+  @override
+  String get pickSongAgain => 'Add again';
 }
