@@ -1,4 +1,20 @@
 {
+  "0.31.0-beta.3": {
+    "de": [
+      "Dritte Vorabversion von 0.31.0 zum Testen.",
+      "Eine Buchstabenleiste am rechten Rand der Songliste springt zu einem Buchstaben, einem Interpreten oder einer Tonart.",
+      "Tempo und Tags stehen in der Songliste auf einer eigenen Zeile, die Tags als kleine Chips.",
+      "Im Song-Auswähler eines Sets fügt das «+» einen Song ein zweites Mal hinzu.",
+      "Strophen, die sich um eine Zeile oder einen Akkord unterscheiden, werden trotzdem übereinander gestapelt."
+    ],
+    "en": [
+      "Third pre-release of 0.31.0 for testing.",
+      "An alphabet bar at the right edge of the song list jumps to a letter, artist or key.",
+      "Tempo and tags have a line of their own in the song list, the tags as small chips.",
+      "In the song picker of a set, the “+” adds a song a second time.",
+      "Verses that differ by a line or a chord are still stacked on top of each other."
+    ]
+  },
   "0.31.0-beta.2": {
     "de": [
       "Zweite Vorabversion von 0.31.0 zum Testen, mit einem überarbeiteten ChordPro-Editor.",

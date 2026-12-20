@@ -8,6 +8,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.31.0-beta.3] - 2026-12-20
+
+Third pre-release of 0.31.0 for testing (installed with Obtainium with *Include prereleases*; not on Google Play). The song list has an alphabet bar to jump through it and shows tempo and tags on a line of their own, a song can be added twice to a set, verses that differ by a line or a chord are still stacked, and a gig counts as played two hours after it starts.
+
+### Added
+
+- **Alphabet bar in the song list:** a bar at the right edge lists the letters, artists or keys of the list; a tap or a drag jumps there. The song picker of a set has it too ([ADR-0051](docs/architecture/adr/0051-ui-design-rules.md), [#1905](https://github.com/setDING/setDING/pull/1905))
+- **Add a song twice to a set:** in the song picker a chosen song has a **+** to add it once more; the badge shows all its places in the set ([#1910](https://github.com/setDING/setDING/pull/1910))
+
+### Changed
+
+- **Stacked verses with differences:** verses and choruses are stacked even when one has an extra line at the end or an extra chord; such a chord is shown in parentheses with the numbers of the verses that play it, in the song view and in the PDF ([ADR-0040](docs/architecture/adr/0040-stacked-verses.md), [#1914](https://github.com/setDING/setDING/pull/1914))
+- **Tempo and tags in the song tile:** they have a line of their own below the artist, the tempo with a speed icon and the tags as small chips ([#1918](https://github.com/setDING/setDING/pull/1918), [#1922](https://github.com/setDING/setDING/pull/1922))
+- **Sections of the song list** start with a thin divider, so a new letter stands out ([#1921](https://github.com/setDING/setDING/pull/1921))
+- **Play statistics:** a set with a time of day counts as played two hours after its start, not only the next day ([ADR-0046](docs/architecture/adr/0046-song-play-history.md), [#1906](https://github.com/setDING/setDING/pull/1906))
+- **Sequence editor:** equal parts that end up next to each other merge into one entry with a repeat, e.g. `V, V` becomes `V x2` ([#1920](https://github.com/setDING/setDING/pull/1920))
+
+### Fixed
+
+- **Repeats in the sequence:** the × of an entry like `C x2` removes one repeat instead of the whole entry ([#1911](https://github.com/setDING/setDING/pull/1911))
+- **Ending in the sequence:** a section labelled *Ending*, *End* or *Schluss* gets the code `End` instead of `Outro` ([#1912](https://github.com/setDING/setDING/pull/1912))
+- **Editor font size:** the settings say that it applies to this device only ([#1900](https://github.com/setDING/setDING/pull/1900))
+
 ## [0.31.0-beta.2] - 2026-12-20
 
 Second pre-release of 0.31.0 for testing (installed with Obtainium with *Include prereleases*; not on Google Play). The ChordPro editor is reworked: chords are set by tapping the preview, a warning triangle lists problems, an outline moves sections, chords are copied from verse to verse, its font size is adjustable, and a new song starts by pasting text. In a sync conflict you compare both versions of a song.
@@ -1098,6 +1121,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.31.0-beta.3]: https://github.com/setDING/setDING/compare/v0.31.0-beta.2...v0.31.0-beta.3
 [0.31.0-beta.2]: https://github.com/setDING/setDING/compare/v0.31.0-beta.1...v0.31.0-beta.2
 [0.31.0-beta.1]: https://github.com/setDING/setDING/compare/v0.30.0...v0.31.0-beta.1
 [0.30.0]: https://github.com/setDING/setDING/compare/v0.29.0...v0.30.0
