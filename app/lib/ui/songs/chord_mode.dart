@@ -182,7 +182,7 @@ class _ChordModeLayerState extends State<ChordModeLayer> {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
-                      vertical: 6,
+                      vertical: 8,
                     ),
                     child: Text(
                       name,
