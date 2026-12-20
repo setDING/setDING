@@ -604,6 +604,20 @@ class AppLocalizationsFr extends AppLocalizations {
       'Tes modifications n\'ont pas encore été enregistrées.';
 
   @override
+  String editorImprovements(int count) {
+    return '$count améliorations possibles';
+  }
+
+  @override
+  String get editorImprovementsApplyAll => 'Tout appliquer';
+
+  @override
+  String get editorImprovementsShowList => 'Afficher les améliorations';
+
+  @override
+  String get editorImprovementsHideList => 'Fermer la liste';
+
+  @override
   String get editorSection => 'Section';
 
   @override

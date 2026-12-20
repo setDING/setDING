@@ -601,6 +601,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get discardChangesMessage => 'Tus cambios aún no se han guardado.';
 
   @override
+  String editorImprovements(int count) {
+    return '$count mejoras posibles';
+  }
+
+  @override
+  String get editorImprovementsApplyAll => 'Aplicar todas';
+
+  @override
+  String get editorImprovementsShowList => 'Mostrar las mejoras';
+
+  @override
+  String get editorImprovementsHideList => 'Cerrar la lista';
+
+  @override
   String get editorSection => 'Sección';
 
   @override

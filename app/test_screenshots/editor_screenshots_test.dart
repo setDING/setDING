@@ -17,6 +17,19 @@ import '../test/test_app.dart';
 
 import 'screenshot_support.dart';
 
+/// Expects the improvement with the key [name] in the bar above the text
+/// and opens its list when the song has several (#1863).
+Future<void> _expectImprovement(WidgetTester tester, String name) async {
+  final bar = find.byKey(const ValueKey('improvements'));
+  if (bar.evaluate().isNotEmpty) {
+    await tester.tap(
+      find.descendant(of: bar, matching: find.byIcon(Icons.expand_more)),
+    );
+    await tester.pumpAndSettle();
+  }
+  expect(find.byKey(ValueKey(name)), findsOneWidget);
+}
+
 void main() {
   setUpScreenshots();
 
@@ -191,6 +204,39 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('editor-menu-convert')));
       await tester.pumpAndSettle();
       await shot(tester, '${lang}_32e_editor_no_preview');
+      await app.dispose(tester);
+    });
+  }
+
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('editor improvements $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      const source =
+          '{title: Amazing Grace}\n{key: G}\n{ccli: 22025}\n\n'
+          '{comment: Vers 1}\nA[G]mazing [G7]grace, how [C]sweet the [G]sound\n\n'
+          '{start_of_chorus: Refrain}\nI [G]once was [G7]lost, but [C]now am [G]found\n'
+          '{end_of_chorus}\n';
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: const SongEditorScreen(initialSource: source)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final field = tester.widget<TextField>(find.byType(TextField).first);
+      field.controller!.selection = const TextSelection.collapsed(offset: 0);
+      await tester.tap(
+        find.byTooltip(
+          lang == 'de'
+              ? 'Verbesserungen einzeln anzeigen'
+              : 'Show the improvements',
+        ),
+      );
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_24h_editor_improvements');
       await app.dispose(tester);
     });
   }
@@ -411,7 +457,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(TagSpellingHint), findsOneWidget);
+      await _expectImprovement(tester, 'improvement-tagSpelling');
       await shot(tester, '${lang}_24g_editor_tag_spelling');
       await app.dispose(tester);
     });
@@ -516,7 +562,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(CcliFooterHint), findsOneWidget);
+      await _expectImprovement(tester, 'improvement-ccliFooter');
       await shot(tester, '${lang}_24c_editor_ccli_footer');
       await app.dispose(tester);
     });
@@ -541,7 +587,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(CommentHeadingHint), findsOneWidget);
+      await _expectImprovement(tester, 'improvement-commentHeadings');
       await shot(tester, '${lang}_24d_editor_headings');
       await app.dispose(tester);
     });
@@ -565,7 +611,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(GermanLabelHint), findsOneWidget);
+      await _expectImprovement(tester, 'improvement-germanLabels');
       await shot(tester, '${lang}_24e_editor_english_labels');
       await app.dispose(tester);
     });
@@ -588,7 +634,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(LongGridRowHint), findsOneWidget);
+      await _expectImprovement(tester, 'improvement-longGridRows');
       await shot(tester, '${lang}_24f_editor_grid_rows');
       await app.dispose(tester);
     });
@@ -611,7 +657,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(LegacyLabelHint), findsOneWidget);
+      await _expectImprovement(tester, 'improvement-legacyLabels');
       await shot(tester, '${lang}_23_editor_labels');
 
       // CCLI bar lines (#481): the hint that converts them to chord grids.
@@ -626,8 +672,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(CcliGridHint), findsOneWidget);
-      expect(find.byType(LegacyLabelHint), findsNothing);
+      await _expectImprovement(tester, 'improvement-ccliGrids');
+      expect(
+        find.byKey(const ValueKey('improvement-legacyLabels')),
+        findsNothing,
+      );
       await shot(tester, '${lang}_24_editor_ccli');
 
       // SongSelect directives outside the specification (#777): the hint
@@ -641,7 +690,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(SongSelectDirectiveHint), findsOneWidget);
+      await _expectImprovement(tester, 'improvement-songSelectDirectives');
       await shot(tester, '${lang}_24b_editor_songselect');
 
       // Typing aids (#747): Enter after a section start adds its end, a

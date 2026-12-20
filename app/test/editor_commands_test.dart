@@ -289,13 +289,13 @@ void convertTests() {
       );
       await tester.tap(
         find.descendant(
-          of: find.byType(CcliGridHint),
+          of: find.byKey(const ValueKey('improvement-ccliGrids')),
           matching: find.widgetWithText(TextButton, 'Convert'),
         ),
       );
       await tester.pumpAndSettle();
       expect(controller.text, converted);
-      expect(find.byType(CcliGridHint), findsNothing);
+      expect(find.byKey(const ValueKey('improvement-ccliGrids')), findsNothing);
       await app.dispose(tester);
     });
 
@@ -303,7 +303,7 @@ void convertTests() {
       final (app, controller) = await pump(tester);
       await tester.tap(find.byTooltip('Hide hint'));
       await tester.pumpAndSettle();
-      expect(find.byType(CcliGridHint), findsNothing);
+      expect(find.byKey(const ValueKey('improvement-ccliGrids')), findsNothing);
       expect(controller.text, source);
       await app.dispose(tester);
     });

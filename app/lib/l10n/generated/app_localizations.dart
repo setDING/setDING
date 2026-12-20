@@ -1027,6 +1027,30 @@ abstract class AppLocalizations {
   /// **'Deine Änderungen wurden noch nicht gespeichert.'**
   String get discardChangesMessage;
 
+  /// No description provided for @editorImprovements.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} Verbesserungen möglich'**
+  String editorImprovements(int count);
+
+  /// No description provided for @editorImprovementsApplyAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle anwenden'**
+  String get editorImprovementsApplyAll;
+
+  /// No description provided for @editorImprovementsShowList.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbesserungen einzeln anzeigen'**
+  String get editorImprovementsShowList;
+
+  /// No description provided for @editorImprovementsHideList.
+  ///
+  /// In de, this message translates to:
+  /// **'Liste schliessen'**
+  String get editorImprovementsHideList;
+
   /// No description provided for @editorSection.
   ///
   /// In de, this message translates to:
