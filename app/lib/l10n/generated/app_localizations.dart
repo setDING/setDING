@@ -223,6 +223,12 @@ abstract class AppLocalizations {
   /// **'Suche leeren'**
   String get searchClear;
 
+  /// Screen reader label of an entry of the index bar beside the song list (#1901).
+  ///
+  /// In de, this message translates to:
+  /// **'Zu {section} springen'**
+  String songIndexJump(String section);
+
   /// No description provided for @newSong.
   ///
   /// In de, this message translates to:

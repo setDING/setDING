@@ -27,6 +27,15 @@
   "songsEmpty": "Noch keine Songs. Erstelle einen neuen Song oder importiere ChordPro-Dateien.",
   "searchSongs": "Songs suchen",
   "searchClear": "Suche leeren",
+  "songIndexJump": "Zu {section} springen",
+  "@songIndexJump": {
+    "description": "Screen reader label of an entry of the index bar beside the song list (#1901).",
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
   "newSong": "Neuer Song",
   "newPdfSong": "Neuer PDF-Song",
   "importFiles": "Dateien importieren",

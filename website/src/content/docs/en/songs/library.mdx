@@ -9,6 +9,7 @@ import { Image } from 'astro:assets';
 import replaceChoice from '../../../../../../docs/screenshots/backup_replace_choice.png';
 import replace from '../../../../../../docs/screenshots/backup_replace.png';
 import songs from '../../../../../../docs/screenshots/songs.png';
+import songsIndex from '../../../../../../docs/screenshots/songs_index.png';
 import importLabels from '../../../../../../docs/screenshots/import_labels.png';
 import importKeys from '../../../../../../docs/screenshots/import_keys.png';
 import importDialog from '../../../../../../docs/screenshots/import_dialog.png';
@@ -57,6 +58,10 @@ Everybody else sees and plays the songs and adjusts them
 - **Search songs** finds songs by title and artist, and also by their lyrics
   (**Found in the lyrics**).
 - **Sort** by **Title**, **Artist**, **Key** or **Recently edited**.
+- The alphabet runs down the right edge of the list (the artists or keys when
+  sorted by artist or key). Tap a letter or slide your finger along it to jump
+  straight to its songs; a bubble shows the letter under your finger. The song
+  picker of a set has it too.
 - If songs have tags (e.g. "Christmas"), **Tags** above the list filters by them.
   You can tick several tags; the list then shows the songs with any of the chosen
   tags. Tick **Only songs with all chosen tags** at the end of the menu to see only
@@ -72,6 +77,8 @@ it is sheet music (PDF) only and whether the selected band has an arrangement fo
 If you are in several organizations, switch at the top with **Switch song library**.
 
 <Image src={songs} alt="The song list with key, artist and the next gig of each song" />
+
+<Image src={songsIndex} alt="The song list with the alphabet at the right edge; the finger is on M, a bubble shows M and the list has jumped to the songs with M" />
 
 <Image src={songsTags} alt="The Tags menu with All, Without tags, the ticked tags Advent & Christmas and Communion and the switch Only songs with all chosen tags; the filter shows Advent & Christmas +1" />
 

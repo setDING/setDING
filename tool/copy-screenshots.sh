@@ -99,6 +99,7 @@ map=(
   editor_labels 23_editor_labels
   import_labels 23b_import_labels
   songs_selected 3c_songs_selected
+  songs_index 3d_songs_index
   editor_ccli 24_editor_ccli
   editor_songselect 24b_editor_songselect
   editor_ccli_footer 24c_editor_ccli_footer
