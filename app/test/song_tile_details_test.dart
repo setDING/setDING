@@ -58,6 +58,27 @@ void main() {
     );
   });
 
+  testWidgets('tempo and tags are on a line below the artist', (tester) async {
+    await openSongs(tester, [
+      '{title: Carol}\n{artist: Choir}\n{tempo: 52}\n{tag: Advent}\n[C]Sing',
+      '{title: Hymn}\n{tempo: 80}\n{tag: Live}\n[C]Sing',
+    ]);
+    final artist = tester.getRect(find.text('Choir'));
+    final tempo = find.byKey(const ValueKey('song-tile-tempo'));
+    expect(
+      tester.getRect(tempo.first).top,
+      greaterThanOrEqualTo(artist.bottom),
+    );
+    expect(
+      tester.getRect(find.byKey(const ValueKey('song-tile-tag-Advent'))).top,
+      greaterThanOrEqualTo(artist.bottom),
+    );
+    // Without an artist, tempo and tags come right below the title.
+    final title = tester.getRect(find.text('Hymn'));
+    final hymnTempo = tester.getRect(tempo.last);
+    expect(hymnTempo.top - title.bottom, lessThan(4));
+  });
+
   testWidgets('a song without tempo and tags shows neither', (tester) async {
     await openSongs(tester, ['{title: Plain}\n{artist: Solo}\n[C]Sing']);
     expect(find.text('Solo'), findsOneWidget);
