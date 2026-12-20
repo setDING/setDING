@@ -34,6 +34,7 @@ import editorNoPreview from '../../../../../../docs/screenshots/editor_no_previe
 import editorImprovements from '../../../../../../docs/screenshots/editor_improvements.png';
 import editorChordMode from '../../../../../../docs/screenshots/editor_chord_mode.png';
 import editorCopyChords from '../../../../../../docs/screenshots/editor_copy_chords.png';
+import editorOutline from '../../../../../../docs/screenshots/editor_outline.png';
 import editorPhone from '../../../../../../docs/screenshots/editor_phone.png';
 
 Songs are written in [ChordPro](https://www.chordpro.org/), the open format for
@@ -209,6 +210,21 @@ aids off in the settings under [General](/en/settings/general/) with **Close bra
 and sections automatically**.
 
 <Image src={editorAutoClose} alt="The editor with a chorus section whose end was added automatically; on the empty line between them, a pair of chord brackets with the cursor" />
+
+## Outline
+
+**More → Outline** lists the sections of the song with their first line:
+
+- A tap goes to the section in the text.
+- Drag the handle to move a section with everything that belongs to it, e.g. a comment
+  right above it.
+- The copy button duplicates a section below itself. A copy of **Verse 1** gets the next
+  free number.
+
+Every step can be undone. If the verses have numbers, a new verse from the **Section**
+menu continues them: after **Verse 2** comes **Verse 3**.
+
+<Image src={editorOutline} alt="The outline panel with the sections of a song, each with a button to duplicate it and a handle to move it" />
 
 ## Edit lines
 

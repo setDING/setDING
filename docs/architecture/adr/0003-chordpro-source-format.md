@@ -112,6 +112,7 @@ Notation alternatives:
 - 2026-12-20: Chords move to the next syllable or word instead of by one character (#1864): `chordStops` in the `chordpro` package finds them by vowels and consonants, without a dictionary or language; a chord does not jump over another. Alt+Shift+←/→ (Ctrl+Option+Shift on Apple) and *One character left/right* keep the exact movement.
 - 2026-12-20: The preview gets a chord mode (#1865, owner decision; replaces "a WYSIWYG editor is not needed" for chords): a tap on a syllable or chord selects it, the chord bar sets, changes or deletes the chord, dragging moves it, always to a syllable or word (`chordStops`). The bar lists the song's chords by use, then those of its key; the suggestions while typing stay alphabetical (#527). A chord dropped on another replaces it. The mode shows the key of the text.
 - 2026-12-20: The editor copies the chords of a section to others (#1866, `copyChords` in the `chordpro` package): line by line onto the same syllable, the same word or the same part of the line, whichever the two lines allow. Existing chords are replaced after the dialog said so; annotations stay.
+- 2026-12-20: The editor has an outline (#1867, `sourceOutline` in the `chordpro` package): a side panel lists sections and repeated choruses to jump to, move and duplicate them, each one undo step. Lines right above a section move with it, the empty lines between sections stay in place. A duplicated or new verse gets the next number when the verses are numbered.
 
 ## Open points
 
