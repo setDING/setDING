@@ -1027,6 +1027,42 @@ abstract class AppLocalizations {
   /// **'Deine Änderungen wurden noch nicht gespeichert.'**
   String get discardChangesMessage;
 
+  /// No description provided for @editorStartHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Schreib einfach los oder beginne so:'**
+  String get editorStartHint;
+
+  /// No description provided for @editorStartPaste.
+  ///
+  /// In de, this message translates to:
+  /// **'Text einfügen'**
+  String get editorStartPaste;
+
+  /// No description provided for @editorStartPasteHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus der Zwischenablage. Akkorde über dem Text und Abschnitte wie «Vers 1» werden erkannt.'**
+  String get editorStartPasteHint;
+
+  /// No description provided for @editorStartTemplate.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit Vorlage beginnen'**
+  String get editorStartTemplate;
+
+  /// No description provided for @editorStartTemplateHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Titel, Interpret, Tonart, ein Vers und ein Refrain zum Ausfüllen.'**
+  String get editorStartTemplateHint;
+
+  /// No description provided for @editorStartNoText.
+  ///
+  /// In de, this message translates to:
+  /// **'In der Zwischenablage ist kein Text, oder setDING darf ihn nicht lesen. Füge ihn mit Ctrl+V oder langem Tippen ein.'**
+  String get editorStartNoText;
+
   /// No description provided for @editorProblems.
   ///
   /// In de, this message translates to:

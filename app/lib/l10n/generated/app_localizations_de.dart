@@ -602,6 +602,27 @@ class AppLocalizationsDe extends AppLocalizations {
       'Deine Änderungen wurden noch nicht gespeichert.';
 
   @override
+  String get editorStartHint => 'Schreib einfach los oder beginne so:';
+
+  @override
+  String get editorStartPaste => 'Text einfügen';
+
+  @override
+  String get editorStartPasteHint =>
+      'Aus der Zwischenablage. Akkorde über dem Text und Abschnitte wie «Vers 1» werden erkannt.';
+
+  @override
+  String get editorStartTemplate => 'Mit Vorlage beginnen';
+
+  @override
+  String get editorStartTemplateHint =>
+      'Titel, Interpret, Tonart, ein Vers und ein Refrain zum Ausfüllen.';
+
+  @override
+  String get editorStartNoText =>
+      'In der Zwischenablage ist kein Text, oder setDING darf ihn nicht lesen. Füge ihn mit Ctrl+V oder langem Tippen ein.';
+
+  @override
   String get editorProblems => 'Probleme im Text';
 
   @override

@@ -601,6 +601,27 @@ class AppLocalizationsIt extends AppLocalizations {
       'Le tue modifiche non sono ancora state salvate.';
 
   @override
+  String get editorStartHint => 'Inizia a scrivere oppure comincia così:';
+
+  @override
+  String get editorStartPaste => 'Incolla testo';
+
+  @override
+  String get editorStartPasteHint =>
+      'Dagli appunti. Gli accordi sopra il testo e le sezioni come «Verse 1» vengono riconosciuti.';
+
+  @override
+  String get editorStartTemplate => 'Inizia con un modello';
+
+  @override
+  String get editorStartTemplateHint =>
+      'Titolo, artista, tonalità, una strofa e un ritornello da compilare.';
+
+  @override
+  String get editorStartNoText =>
+      'Negli appunti non c\'è testo, oppure setDING non può leggerlo. Incollalo con Ctrl+V o una pressione prolungata.';
+
+  @override
   String get editorProblems => 'Problemi nel testo';
 
   @override

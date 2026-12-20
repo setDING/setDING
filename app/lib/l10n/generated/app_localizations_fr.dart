@@ -604,6 +604,27 @@ class AppLocalizationsFr extends AppLocalizations {
       'Tes modifications n\'ont pas encore été enregistrées.';
 
   @override
+  String get editorStartHint => 'Commence à écrire, ou démarre ainsi :';
+
+  @override
+  String get editorStartPaste => 'Coller du texte';
+
+  @override
+  String get editorStartPasteHint =>
+      'Depuis le presse-papiers. Les accords au-dessus des paroles et les sections comme « Verse 1 » sont reconnus.';
+
+  @override
+  String get editorStartTemplate => 'Commencer avec un modèle';
+
+  @override
+  String get editorStartTemplateHint =>
+      'Titre, artiste, tonalité, un couplet et un refrain à remplir.';
+
+  @override
+  String get editorStartNoText =>
+      'Le presse-papiers ne contient pas de texte, ou setDING ne peut pas le lire. Colle-le avec Ctrl+V ou un appui long.';
+
+  @override
   String get editorProblems => 'Problèmes dans le texte';
 
   @override

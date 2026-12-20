@@ -601,6 +601,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get discardChangesMessage => 'Tus cambios aún no se han guardado.';
 
   @override
+  String get editorStartHint => 'Empieza a escribir o comienza así:';
+
+  @override
+  String get editorStartPaste => 'Pegar texto';
+
+  @override
+  String get editorStartPasteHint =>
+      'Desde el portapapeles. Se reconocen los acordes sobre la letra y las secciones como «Verse 1».';
+
+  @override
+  String get editorStartTemplate => 'Empezar con una plantilla';
+
+  @override
+  String get editorStartTemplateHint =>
+      'Título, artista, tonalidad, una estrofa y un estribillo para rellenar.';
+
+  @override
+  String get editorStartNoText =>
+      'No hay texto en el portapapeles o setDING no puede leerlo. Pégalo con Ctrl+V o con una pulsación larga.';
+
+  @override
   String get editorProblems => 'Problemas en el texto';
 
   @override
