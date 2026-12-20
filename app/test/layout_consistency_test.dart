@@ -44,12 +44,19 @@ void main() {
         '{c: Outro}\n[C] [G]\n',
   };
   // Stacked verses (#521): parsed and then stacked, see below.
-  const stacked = {'stacked'};
+  const stacked = {'stacked', 'stacked-partial'};
   songs['stacked'] =
       '{title: Stacked}\n{sov: Verse 1}\nUp [G]First [D]line of [Em]one\n'
       '[C] [D]\n[G]Second\n{eov}\n{soc}\n[C]Chorus\n{eoc}\n'
       '{sov: Verse 2}\nUp [G]Another [D]line of [Em]two\n[C] [D]\n'
       '[G]Second\n{eov}\n{sov: Verse 3}\nThird a\nThird b\n{eov}\n';
+  // Verses that differ a little (#1913): a chord only verse 2 has, marked
+  // `(A/C#)₂.`, and a line only verse 2 has.
+  const partial = 'stacked-partial';
+  songs[partial] =
+      '{title: Partial}\n{sov: Verse 1}\nUp in the [D]sky [Em]one\n'
+      '[G]Second\n{eov}\n{sov: Verse 2}\nUp [A/C#]there in [D]sky '
+      '[Em]two\n[G]Second two\n[C]Extra [D]line\n{eov}\n';
   // Every preset changes labels, bars, indents, tints and chord sizes.
   final displays = [
     for (final p in SongDisplayPreset.values)

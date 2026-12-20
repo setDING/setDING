@@ -39,6 +39,13 @@ one layout measurement used to fit songs to pages (ADR-0007).
    stacked. Other sections between the verses stay where they are. A verse
    with the same lyrics as an earlier one of its group adds no row and is
    left out with the group (#953).
+   **Small differences (#1913):** lyric lines match when their chords are
+   the same or one line's chords are in the same order in the other's and
+   are at least half of them; the stacked chord line holds every chord. A
+   section may have more lines than the others at its end (also the
+   leader); a verse without chords may stop early. Conflicting chords at
+   the same place, a line without chords against one with chords, and
+   other line kinds at the same place still keep the sections apart.
 4. **Placement.** A group is shown in place of its first verse as one
    section, labelled `Verse 1–3` when the first and last label end in a
    number, otherwise with the first verse's label. The later verses of the
@@ -46,14 +53,20 @@ one layout measurement used to fit songs to pages (ADR-0007).
 5. **New line type `StackedLine`.** The stacked section holds `StackedLine`s:
    the chords of each column and a `StackedRow` per verse with the verse's
    number (from its label, else its position), its own `LyricLine` and the
-   text under each chord (none for a verse without chords). Lines of chords
+   text under each chord (none for a verse without chords; empty under a
+   chord the verse does not have). A `StackedLine` has rows only for the
+   verses that have the line, and per column the verses that have its
+   chord when not all rows with chords do (`only`, #1913). Lines of chords
    only and empty lines stay single lines. `StackedLine` is never parsed from
    ChordPro.
 6. **Rendering.** A column of verse numbers, the chords once, and the verses
    with chords as rows in columns as wide as their widest cell, so words
    under a chord line up; a hyphen joins the syllables of a word split by a
    chord (#532). The columns wrap together. Verses without chords
-   follow with their text in one piece. The layout measurement mirrors this.
+   follow with their text in one piece. A chord only some verses have is
+   shown in parentheses with the numbers of those verses subscript and
+   small in the style of the row numbers, `(A/C#)₂.` or `(G)₁,₃.` (#1913),
+   in the song view and the song PDF. The layout measurement mirrors this.
 7. **Annotations.** Each row is marked as its verse's source line (on its
    verse number), so freehand annotations follow their line into the block;
    the layout fingerprint records the choice, so strokes drawn on another
@@ -148,6 +161,13 @@ one layout measurement used to fit songs to pages (ADR-0007).
 - 2026-12-05: Owner decision (#1547): the song PDF prints the hyphen of
   stacked rows too (#532), centred in the rest of the column, its width
   counting towards the column width.
+- 2026-12-20: Owner request (#1913): sections that differ a little are
+  stacked, so songs need no placeholder lines or chords that are wrong in
+  the plain view (decision 3, 5, 6): extra lines at the end, and extra
+  chords when one line's chords are in the same order in the other's (at
+  least half of them; the limit is the agent's proposal). The owner chose
+  the mark of such a chord: in parentheses with the verse numbers
+  subscript and with a full stop like the row numbers, `(A/C#)₂.`.
 
 ## Open points
 

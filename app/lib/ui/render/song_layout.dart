@@ -393,13 +393,21 @@ BlockMetrics _measure(
         var lineWidth = label;
         for (final i in stackedColumns(l)) {
           final token = l.chords[i];
+          final chordStyle = token == null
+              ? chord
+              : applyMarkupStyle(chord, chordMarkupStyle(token));
+          final mark = stackedChordMark(l, i);
           var w = token == null
               ? 0.0
               : chordPartsWidth(
-                      formatter.formatParts(token),
-                      applyMarkupStyle(chord, chordMarkupStyle(token)),
+                      stackedChordParts(l, i, formatter),
+                      chordStyle,
                       width,
                     ) +
+                    // The verses of a chord only some of them have (#1913).
+                    (mark == null
+                        ? 0
+                        : width(mark, stackedMarkStyle(chordStyle, null))) +
                     SongSpacing.chordGap * size;
           for (final row in chorded) {
             final cell = row.cells![i];

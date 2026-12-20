@@ -928,7 +928,7 @@ class _StackedLines extends StatelessWidget {
                   children: [
                     for (final i in stackedColumns(line))
                       _column(size, chorded.any((r) => r.splitsWord(i)), [
-                        _chord(line.chords[i], size),
+                        _chord(i, labelStyle),
                         for (final row in chorded)
                           row.splitsWord(i)
                               ? _syllable(text(row.cells![i]), size)
@@ -977,16 +977,38 @@ class _StackedLines extends StatelessWidget {
     ],
   );
 
-  Widget _chord(ChordToken? chord, double size) {
+  /// The chord of column [i]; one only some verses have in parentheses
+  /// with their numbers below it, in the style of the row numbers (#1913).
+  Widget _chord(int i, TextStyle labelStyle) {
+    final chord = line.chords[i];
     if (chord == null) {
       return ChordText(const [ChordPart(' ')], style: chordStyle);
     }
+    final size = lyricStyle.fontSize ?? 14;
+    final style = applyMarkupStyle(chordStyle, chordMarkupStyle(chord));
+    final text = ChordText(stackedChordParts(line, i, formatter), style: style);
+    final mark = stackedChordMark(line, i);
+    final chordSize = style.fontSize ?? size;
     return Padding(
       padding: EdgeInsets.only(right: size * SongSpacing.chordGap),
-      child: ChordText(
-        formatter.formatParts(chord),
-        style: applyMarkupStyle(chordStyle, chordMarkupStyle(chord)),
-      ),
+      child: mark == null
+          ? text
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                text,
+                Transform.translate(
+                  offset: Offset(0, chordSize * SongSpacing.stackedMarkDrop),
+                  child: Text(
+                    mark,
+                    style: stackedMarkStyle(style, labelStyle.color),
+                    softWrap: false,
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }

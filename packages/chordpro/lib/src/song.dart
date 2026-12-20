@@ -207,13 +207,20 @@ class LyricLine extends Line {
 /// with its words under the same chords. Never parsed from ChordPro; built
 /// for a person's display only.
 class StackedLine extends Line {
-  StackedLine(this.chords, this.rows);
+  StackedLine(this.chords, this.rows, [List<List<int>?>? only])
+    : only = only ?? List.filled(chords.length, null);
 
   /// The chord of each column; null for the text before the first chord.
   final List<ChordToken?> chords;
 
-  /// One row per verse, in verse order.
+  /// One row per verse, in verse order; only the verses that have this
+  /// line (#1913: a verse may have more lines than another).
   final List<StackedRow> rows;
+
+  /// For each column, the numbers of the verses whose line has its chord
+  /// when not every row with chords has it (#1913, e.g. a chord only the
+  /// second chorus has, shown as `(A/C#)₂`); null when every row has it.
+  final List<List<int>?> only;
 }
 
 /// A verse's line in a [StackedLine].
@@ -226,17 +233,22 @@ class StackedRow {
   /// The verse's own line (for its source line and text).
   final LyricLine line;
 
-  /// The text under each chord of [StackedLine.chords] (markup included);
-  /// null for a verse without chords, whose text stays in one piece.
+  /// The text under each chord of [StackedLine.chords] (markup included),
+  /// empty under a chord this verse does not have (#1913); null for a
+  /// verse without chords, whose text stays in one piece.
   final List<String>? cells;
 
   /// Whether a chord splits a word of this verse after cell [i]: the cell
-  /// ends and the next one begins without a space, e.g. `A[G]mazing`
-  /// (#532). Shown with a hyphen between the syllables.
+  /// ends and the next one that is not empty begins without a space, e.g.
+  /// `A[G]mazing` (#532). Shown with a hyphen between the syllables.
   bool splitsWord(int i) {
     final c = cells;
     if (c == null || i + 1 >= c.length) return false;
-    final before = stripMarkup(c[i]), after = stripMarkup(c[i + 1]);
+    final before = stripMarkup(c[i]);
+    final after = c
+        .skip(i + 1)
+        .map(stripMarkup)
+        .firstWhere((t) => t.isNotEmpty, orElse: () => '');
     return before.isNotEmpty &&
         after.isNotEmpty &&
         !_space.hasMatch(before[before.length - 1]) &&

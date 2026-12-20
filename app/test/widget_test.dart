@@ -1387,6 +1387,48 @@ void main() {
       await app.dispose(tester);
     });
 
+    testWidgets('a chord only one stacked chorus has is marked (#1913)', (
+      tester,
+    ) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(prefs: {'language': 'en'});
+      final id = await tester.runAsync(() async {
+        final id = await app.songs.createSong(
+          source:
+              '{title: X}\n{soc: Chorus 1}\nUnd de Himmel [D2]singt\n{eoc}\n'
+              '{sov}\n[A]Verse\n{eov}\n'
+              '{soc: Chorus 2}\nUnd dis [A/C#]Volk singt [D2]dir\n{eoc}',
+        );
+        final overlay = await app.songs.getOverlay(id);
+        await app.songs.saveOverlay(
+          overlay.copyWith(stackedChoruses: const Value(true)),
+        );
+        return id;
+      });
+      await tester.pumpWidget(app.build(home: SongScreen(songId: id!)));
+      await tester.pumpAndSettle();
+      // The chord in parentheses, the verse below it like the row numbers.
+      final chord = tester.getRect(find.text('(A/C#)'));
+      final marks = find.text('2.');
+      // The number of row 2 and, higher up, the mark.
+      expect(marks, findsNWidgets(2));
+      final markRect = [for (var i = 0; i < 2; i++) tester.getRect(marks.at(i))]
+          .reduce((a, b) => a.top < b.top ? a : b);
+      expect(markRect.left, closeTo(chord.right, 1));
+      expect(markRect.bottom, greaterThan(chord.bottom));
+      expect(markRect.height, lessThan(chord.height));
+      // Chorus 1 leaves the cell under the chord empty.
+      expect(
+        tester.getRect(find.text('Volk singt ')).left,
+        closeTo(chord.left, 1),
+      );
+      expect(
+        tester.getRect(find.text('singt')).left,
+        tester.getRect(find.text('dir')).left,
+      );
+      await app.dispose(tester);
+    });
+
     testWidgets('stacked verses join the syllables of a split word', (
       tester,
     ) async {
