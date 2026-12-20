@@ -125,6 +125,12 @@ void main() {
       tester,
     ) async {
       useTabletSize(tester);
+      // Tall enough that the list builds every song: the test compares
+      // the tiles that are built (#1919).
+      tester.view.physicalSize = Size(
+        tester.view.physicalSize.width,
+        tester.view.physicalSize.height * 2,
+      );
       final app = await TestApp.create(prefs: {'language': 'en'});
       final set = (await tester.runAsync(() async {
         final ids = <String>[];
