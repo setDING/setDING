@@ -601,6 +601,9 @@ class AppLocalizationsIt extends AppLocalizations {
       'Le tue modifiche non sono ancora state salvate.';
 
   @override
+  String get settingsEditorFontSizeHint => 'Vale solo su questo dispositivo.';
+
+  @override
   String get editorSettings => 'Impostazioni dell\'editor';
 
   @override

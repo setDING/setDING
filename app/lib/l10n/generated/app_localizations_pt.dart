@@ -601,6 +601,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'As tuas alterações ainda não foram guardadas.';
 
   @override
+  String get settingsEditorFontSizeHint => 'Aplica-se só a este dispositivo.';
+
+  @override
   String get editorSettings => 'Definições do editor';
 
   @override

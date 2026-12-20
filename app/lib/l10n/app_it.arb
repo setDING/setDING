@@ -182,6 +182,7 @@
   "editorChordButton": "Accordo",
   "discardChangesTitle": "Scartare le modifiche?",
   "discardChangesMessage": "Le tue modifiche non sono ancora state salvate.",
+  "settingsEditorFontSizeHint": "Vale solo su questo dispositivo.",
   "editorSettings": "Impostazioni dell'editor",
   "settingsEditorFontSize": "Dimensione del testo nell'editor",
   "transposeText": "Trasponi",
