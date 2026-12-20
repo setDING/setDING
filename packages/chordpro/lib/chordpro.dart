@@ -14,6 +14,7 @@ export 'src/chords_over_lyrics.dart';
 export 'src/comment_headings.dart';
 export 'src/conversions.dart';
 export 'src/completion.dart';
+export 'src/copy_chords.dart';
 export 'src/diagrams.dart';
 export 'src/chord_edit.dart';
 export 'src/chord_stops.dart';

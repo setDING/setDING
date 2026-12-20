@@ -17,6 +17,7 @@ import '../widgets/docs_link.dart';
 import 'auto_close_formatter.dart';
 import 'chord_mode.dart';
 import 'chordpro_editing_controller.dart';
+import 'copy_chords_dialog.dart';
 import 'chordpro_problem_text.dart';
 import 'editor_autocomplete.dart';
 import 'editor_problems.dart';
@@ -718,6 +719,33 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     _focus.requestFocus();
   }
 
+  /// Takes the chords of a section over to others (#1866).
+  Future<void> _copyChords() async {
+    final text = _controller.text;
+    final l10n = AppLocalizations.of(context);
+    if (!canCopyChords(text)) return showMessage(context, l10n.copyChordsNone);
+    final sel = _controller.selection;
+    final edit = await askCopyChords(
+      context,
+      text,
+      cursor: sel.isValid ? sel.extentOffset : 0,
+    );
+    if (!mounted || edit == null) return;
+    _applyEdit(edit);
+  }
+
+  /// Takes [edit] over as one step to undo.
+  void _applyEdit(SourceEdit edit) {
+    _controller.value = TextEditingValue(
+      text: edit.text,
+      selection: TextSelection(
+        baseOffset: edit.base,
+        extentOffset: edit.extent,
+      ),
+    );
+    _focus.requestFocus();
+  }
+
   /// Applies the conversions of the bar above the text, as one step to undo.
   void _improve(List<EditorImprovement> improvements) {
     final before = _controller.text;
@@ -800,6 +828,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
       onInsert: _insert,
       onDetails: _editDetails,
       onCommand: _command,
+      onCopyChords: _copyChords,
       undoController: _undo,
       onSearch: _openSearch,
       onReplace: () => _openSearch(replace: true),

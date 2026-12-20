@@ -604,6 +604,33 @@ class AppLocalizationsFr extends AppLocalizations {
       'Tes modifications n\'ont pas encore été enregistrées.';
 
   @override
+  String get copyChords => 'Reprendre les accords';
+
+  @override
+  String get copyChordsFrom => 'De';
+
+  @override
+  String get copyChordsTo => 'Vers';
+
+  @override
+  String get copyChordsAction => 'Reprendre';
+
+  @override
+  String get copyChordsHas => 'A déjà des accords';
+
+  @override
+  String get copyChordsHint =>
+      'Ligne par ligne, sur les syllabes correspondantes. Vérifie ensuite si les accords sont justes.';
+
+  @override
+  String get copyChordsReplaces =>
+      'Une section choisie a déjà des accords. Ils seront remplacés.';
+
+  @override
+  String get copyChordsNone =>
+      'Pour cela, le morceau doit avoir deux sections avec paroles, dont une avec des accords.';
+
+  @override
   String get chordMode => 'Modifier les accords';
 
   @override

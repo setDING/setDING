@@ -601,6 +601,33 @@ class AppLocalizationsEs extends AppLocalizations {
   String get discardChangesMessage => 'Tus cambios aún no se han guardado.';
 
   @override
+  String get copyChords => 'Copiar acordes';
+
+  @override
+  String get copyChordsFrom => 'De';
+
+  @override
+  String get copyChordsTo => 'A';
+
+  @override
+  String get copyChordsAction => 'Copiar';
+
+  @override
+  String get copyChordsHas => 'Ya tiene acordes';
+
+  @override
+  String get copyChordsHint =>
+      'Línea por línea, en las sílabas correspondientes. Comprueba después si los acordes son correctos.';
+
+  @override
+  String get copyChordsReplaces =>
+      'Una sección elegida ya tiene acordes. Se reemplazan.';
+
+  @override
+  String get copyChordsNone =>
+      'Para ello, la canción necesita dos secciones con letra, una de ellas con acordes.';
+
+  @override
   String get chordMode => 'Editar acordes';
 
   @override

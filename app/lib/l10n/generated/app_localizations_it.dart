@@ -601,6 +601,33 @@ class AppLocalizationsIt extends AppLocalizations {
       'Le tue modifiche non sono ancora state salvate.';
 
   @override
+  String get copyChords => 'Copia accordi';
+
+  @override
+  String get copyChordsFrom => 'Da';
+
+  @override
+  String get copyChordsTo => 'A';
+
+  @override
+  String get copyChordsAction => 'Copia';
+
+  @override
+  String get copyChordsHas => 'Ha già accordi';
+
+  @override
+  String get copyChordsHint =>
+      'Riga per riga, sulle sillabe corrispondenti. Controlla poi che gli accordi siano giusti.';
+
+  @override
+  String get copyChordsReplaces =>
+      'Una sezione scelta ha già accordi. Vengono sostituiti.';
+
+  @override
+  String get copyChordsNone =>
+      'Per questo il brano ha bisogno di due sezioni con testo, una delle quali con accordi.';
+
+  @override
   String get chordMode => 'Modifica accordi';
 
   @override
