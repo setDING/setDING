@@ -272,6 +272,45 @@ void main() {
     });
   }
 
+  // The song list with tempo and tags (#1915): the tempo behind a tempo
+  // icon, each tag as an outlined chip behind a tag icon.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('song list tags $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      final (christmas, communion, current, worship) = lang == 'de'
+          ? ('Advent & Weihnachten', 'Abendmahl', 'Aktuelle Songs', 'Anbetung')
+          : ('Advent & Christmas', 'Communion', 'Current songs', 'Worship');
+      await tester.runAsync(() async {
+        for (final (title, artist, key, tempo, tags) in [
+          ('Bread and Wine', 'Ann Trainor', 'E', 72, [communion, worship]),
+          ('Morning Light', 'Ann Trainor', 'D', 120, [current]),
+          ('Silent Snow', 'House Band', 'G', 66, [christmas, worship]),
+          ('Starlight Carol', 'The Choir', 'F', 92, [christmas, current]),
+          ('Train to Nowhere', 'House Band', 'E', 140, <String>[]),
+        ]) {
+          await app.songs.createSong(
+            source:
+                '{title: $title}\n{artist: $artist}\n{key: $key}\n'
+                '{tempo: $tempo}\n'
+                '${[for (final t in tags) '{tag: $t}\n'].join()}'
+                '[$key]Sing a song\n',
+          );
+        }
+      });
+      await tester.pumpWidget(
+        RepaintBoundary(key: UniqueKey(), child: app.build()),
+      );
+      await tester.pumpAndSettle();
+      await openTab(tester, HomeTab.songs);
+      expect(find.byKey(ValueKey('song-tile-tag-$worship')), findsNWidgets(2));
+      await shot(tester, '${lang}_42f_song_list_tags');
+      await app.dispose(tester);
+    });
+  }
+
   // Managing the tags of the library (#1552): every tag with its number
   // of songs, to rename, merge or remove.
   for (final (lang, dark) in [('de', false), ('en', true)]) {
