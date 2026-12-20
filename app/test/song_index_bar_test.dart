@@ -58,6 +58,19 @@ void main() {
     ]);
   });
 
+  testWidgets('a divider sets every section but the first apart (#1917)', (
+    tester,
+  ) async {
+    await pump(tester, ['A', 'A', 'B', 'C']);
+    Finder divider(String label) => find.descendant(
+      of: header(label),
+      matching: find.byKey(const Key('section-divider')),
+    );
+    expect(divider('A'), findsNothing);
+    expect(divider('B'), findsOneWidget);
+    expect(divider('C'), findsOneWidget);
+  });
+
   testWidgets('a tap on a letter jumps to its section', (tester) async {
     await pump(tester, sections);
     expect(find.byKey(const ValueKey('song-index-bar')), findsOneWidget);
