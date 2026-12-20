@@ -4,6 +4,7 @@
 
 import 'package:setding/data/marker_icons.dart';
 import 'package:setding/data/demo_song.dart';
+import 'package:setding/data/song_drafts.dart';
 import 'package:setding/ui/live/live_screen.dart';
 import 'package:setding/ui/sets/set_screen.dart';
 import 'package:setding/ui/sets/sets_screen.dart';
@@ -226,7 +227,7 @@ void tourScreenshots(String lang, bool dark) {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text(lang == 'de' ? 'Abschnitte' : 'Sections'));
+    await tester.tap(find.byKey(const ValueKey('editor-menu-sections')));
     await shot(tester, '${lang}_9_editor');
 
     // Syntax highlighting of every kind of ChordPro element.
@@ -312,6 +313,8 @@ void tourScreenshots(String lang, bool dark) {
     );
     await shot(tester, '${lang}_7b_live_phone');
     await app.prefs.setString('diagrams', 'off');
+    // The text typed above is kept as a draft of a new song (#1860).
+    await app.songs.deleteDraft(null);
     await tester.pumpWidget(
       RepaintBoundary(
         key: UniqueKey(),

@@ -29,13 +29,38 @@ void main() {
     return (app, field);
   }
 
-  Future<void> choose(WidgetTester tester, String group, String item) async {
-    await tester.tap(find.text(group));
+  /// Chooses [item] in the menu with the key `editor-menu-[menu]`, through
+  /// the submenu [sub] if given.
+  Future<void> choose(
+    WidgetTester tester,
+    String menu,
+    String item, {
+    String? sub,
+  }) async {
+    await tester.tap(find.byKey(ValueKey('editor-menu-$menu')));
     await tester.pumpAndSettle();
-    // Long menus scroll on a landscape tablet.
-    await tester.ensureVisible(find.text(item).last);
+    for (final label in [?sub, item]) {
+      // Long menus scroll on a landscape tablet.
+      await tester.ensureVisible(find.text(label).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label).last);
+      await tester.pumpAndSettle();
+    }
+  }
+
+  /// Opens the sequence dialog from the song details.
+  Future<void> openSequence(WidgetTester tester) async {
+    await tester.tap(find.byKey(const ValueKey('editor-details')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(item).last);
+    await tester.tap(find.byKey(const ValueKey('songDetail-x_sequence')));
+    await tester.pumpAndSettle();
+  }
+
+  /// Takes the sequence over and confirms the song details.
+  Future<void> saveSequence(WidgetTester tester) async {
+    await tester.tap(find.text('Save').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
   }
 
@@ -43,7 +68,7 @@ void main() {
     tester,
   ) async {
     final (app, field) = await pumpEditor(tester, '{title: T}\nla la');
-    await choose(tester, 'Sections', 'Pre-chorus');
+    await choose(tester, 'sections', 'Pre-chorus');
     expect(
       field.controller!.text,
       '{title: T}\nla la\n{start_of_verse: label="Pre-chorus"}\n\n{end_of_verse}\n',
@@ -60,19 +85,25 @@ void main() {
     tester,
   ) async {
     final (app, field) = await pumpEditor(tester, '');
-    await choose(tester, 'Sections', 'Refrain');
+    await choose(tester, 'sections', 'Refrain', sub: 'More sections');
     expect(
       field.controller!.text,
       '{start_of_chorus: label="Refrain"}\n\n{end_of_chorus}\n',
     );
     field.controller!.text = '';
-    await choose(tester, 'Sections', 'Breakdown');
+    await choose(tester, 'sections', 'Breakdown', sub: 'More sections');
     expect(
       field.controller!.text,
       '{start_of_verse: label="Breakdown"}\n\n{end_of_verse}\n',
     );
     final menu = EditorSnippets(lookupAppLocalizations(const Locale('en')));
-    final sections = menu.groups[1].items.nonNulls.map((s) => s.label);
+    final sections = [
+      for (final item in menu.sections.items.nonNulls) ...[
+        item.label,
+        if (item is EditorSnippetGroup)
+          for (final s in item.items.nonNulls) s.label,
+      ],
+    ];
     expect(
       sections,
       containsAll([
@@ -88,15 +119,6 @@ void main() {
     await app.dispose(tester);
   });
 
-  test('the song info menu offers no CCLI directive', () {
-    // {x_ccli} is no ChordPro directive; it only comes from imports.
-    final menu = EditorSnippets(lookupAppLocalizations(const Locale('en')));
-    final info = menu.groups.singleWhere((g) => g.label == 'Song info');
-    final inserted = info.items.nonNulls.map((s) => s.before);
-    expect(inserted, contains('{title: '));
-    expect(inserted.where((b) => b.contains('ccli')), isEmpty);
-  });
-
   testWidgets('a section wraps the selected lines', (tester) async {
     final (app, field) = await pumpEditor(tester, 'one\ntwo\n');
     field.controller!.selection = const TextSelection(
@@ -104,7 +126,7 @@ void main() {
       extentOffset: 8,
     );
     await tester.pump();
-    await choose(tester, 'Sections', 'Bridge');
+    await choose(tester, 'sections', 'Bridge');
     expect(
       field.controller!.text,
       '{start_of_bridge}\none\ntwo\n{end_of_bridge}\n',
@@ -122,7 +144,7 @@ void main() {
       extentOffset: 5,
     );
     await tester.pump();
-    await choose(tester, 'Sections', 'Chorus');
+    await choose(tester, 'sections', 'Chorus');
     expect(
       field.controller!.text,
       '{start_of_chorus}\none\ntwo\n{end_of_chorus}\nthree',
@@ -134,7 +156,7 @@ void main() {
     );
     await tester.pump();
     expect(field.controller!.text.substring(22, 26), 'two\n');
-    await choose(tester, 'Sections', 'Bridge');
+    await choose(tester, 'sections', 'Bridge');
     expect(
       field.controller!.text,
       '{start_of_chorus}\none\n{start_of_bridge}\ntwo\n{end_of_bridge}\n'
@@ -143,25 +165,49 @@ void main() {
     await app.dispose(tester);
   });
 
-  testWidgets('song info selects an existing directive', (tester) async {
+  testWidgets('every song info is edited in the song details (#1862)', (
+    tester,
+  ) async {
     const source = '{title: T}\n{key: G}\n[G]la';
     final (app, field) = await pumpEditor(tester, source);
-    await choose(tester, 'Song info', 'Key');
-    expect(field.controller!.text, source);
-    final sel = field.controller!.selection;
-    expect(source.substring(sel.start, sel.end), 'G');
+    final more = find.byKey(const ValueKey('songDetail-more'));
+    Finder input(String name) => find.byKey(ValueKey('songDetail-$name'));
+    await tester.tap(find.byKey(const ValueKey('editor-details')));
+    await tester.pumpAndSettle();
+    // The rarely used ones are folded away.
+    expect(input('composer'), findsNothing);
+    await tester.ensureVisible(more);
+    await tester.tap(more);
+    await tester.pumpAndSettle();
+    const values = {
+      'subtitle': 'Sub',
+      'composer': 'Bach',
+      'lyricist': 'Anon',
+      'copyright': 'Me',
+      'album': 'One',
+      'year': '1999',
+      'duration': '3:30',
+    };
+    for (final MapEntry(:key, :value) in values.entries) {
+      await tester.ensureVisible(input(key));
+      await tester.enterText(input(key), value);
+    }
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    final text = field.controller!.text;
+    for (final MapEntry(:key, :value) in values.entries) {
+      expect(text, contains('{$key: $value}'));
+    }
+    expect(text, startsWith('{title: T}'));
+    expect(text, endsWith('[G]la'));
 
-    await choose(tester, 'Song info', 'Tempo (BPM)');
-    // New metadata is added to the header, whatever is selected.
-    expect(field.controller!.text, '{title: T}\n{key: G}\n{tempo: }\n[G]la');
-    expect(field.controller!.selection.baseOffset, 28);
-    await app.dispose(tester);
-  });
-
-  testWidgets('song info without a header goes to the top', (tester) async {
-    final (app, field) = await pumpEditor(tester, '{start_of_verse}\nla');
-    await choose(tester, 'Song info', 'Artist');
-    expect(field.controller!.text, '{artist: }\n{start_of_verse}\nla');
+    // With one of them, they are shown at once.
+    await tester.tap(find.byKey(const ValueKey('editor-details')));
+    await tester.pumpAndSettle();
+    expect(input('composer'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(field.controller!.text, text);
     await app.dispose(tester);
   });
 
@@ -237,22 +283,24 @@ void main() {
         '{title: T}\n{sov}\na\n{eov}\n{soc}\nc\n{eoc}\n{sov}\nb\n{eov}\n'
         '{chorus}';
     final (app, field) = await pumpEditor(tester, source, cursor: 0);
-    await choose(tester, 'Song info', 'Song sequence');
+    await openSequence(tester);
     final suggestion = find.byKey(const ValueKey('sequence-suggestion'));
     expect(suggestion, findsOneWidget);
     // Cancel writes nothing.
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
+    // The sequence, then the song details.
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.text('Cancel').last);
+      await tester.pumpAndSettle();
+    }
     expect(field.controller!.text, source);
 
-    await choose(tester, 'Song info', 'Song sequence');
+    await openSequence(tester);
     await tester.tap(find.byKey(const ValueKey('sequence-suggestion-use')));
     await tester.pump();
     // Taken over as entries that can still be changed.
     expect(suggestion, findsNothing);
     expect(find.byKey(const ValueKey('sequence-entry')), findsNWidgets(4));
-    await tester.tap(find.text('Save').last);
-    await tester.pumpAndSettle();
+    await saveSequence(tester);
     expect(
       field.controller!.text,
       source.replaceFirst(
@@ -262,10 +310,13 @@ void main() {
     );
 
     // With a sequence there is no suggestion.
-    await choose(tester, 'Song info', 'Song sequence');
+    await openSequence(tester);
     expect(suggestion, findsNothing);
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
+    // The sequence, then the song details.
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.text('Cancel').last);
+      await tester.pumpAndSettle();
+    }
     await app.dispose(tester);
   });
 
@@ -276,7 +327,7 @@ void main() {
         '{title: T}\n{sov}\na\n{eov}\n{start_of_verse: Pre-Chorus}\nb\n'
         '{eov}\n{soc}\nc\n{eoc}';
     final (app, field) = await pumpEditor(tester, source, cursor: 0);
-    await choose(tester, 'Song info', 'Song sequence');
+    await openSequence(tester);
     await tester.tap(find.byKey(const ValueKey('sequence-part-V')));
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('sequence-part-PreC')));
@@ -285,8 +336,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('sequence-part-C')));
     await tester.pump();
-    await tester.tap(find.text('Save').last);
-    await tester.pumpAndSettle();
+    await saveSequence(tester);
     expect(
       field.controller!.text,
       source.replaceFirst(
@@ -296,12 +346,11 @@ void main() {
     );
 
     // Editing again replaces the directive; clearing removes it.
-    await choose(tester, 'Song info', 'Song sequence');
+    await openSequence(tester);
     expect(find.byKey(const ValueKey('sequence-entry')), findsNWidgets(3));
     await tester.tap(find.text('Clear'));
     await tester.pump();
-    await tester.tap(find.text('Save').last);
-    await tester.pumpAndSettle();
+    await saveSequence(tester);
     expect(field.controller!.text, source);
     await app.dispose(tester);
   });
@@ -314,7 +363,7 @@ void main() {
         '{start_of_verse: Pre-Chorus}\nb\n{eov}\n{soc}\nc\n{eoc}\n'
         '{sob}\nd\n{eob}';
     final (app, field) = await pumpEditor(tester, source, cursor: 0);
-    await choose(tester, 'Song info', 'Song sequence');
+    await openSequence(tester);
     final entries = find.byKey(const ValueKey('sequence-entry'));
     expect(entries, findsNWidgets(3));
     expect(
@@ -344,8 +393,7 @@ void main() {
     // A tap still appends.
     await tester.tap(find.byKey(const ValueKey('sequence-part-V')));
     await tester.pump();
-    await tester.tap(find.text('Save').last);
-    await tester.pumpAndSettle();
+    await saveSequence(tester);
     expect(
       field.controller!.text,
       source.replaceFirst('V, PC, C', 'V, B, PC, C, V'),
@@ -357,7 +405,7 @@ void main() {
   testWidgets('sequence chips start dragging after 250 ms', (tester) async {
     const source = '{title: T}\n{x_sequence: V}\n{sov}\na\n{eov}';
     final (app, _) = await pumpEditor(tester, source, cursor: 0);
-    await choose(tester, 'Song info', 'Song sequence');
+    await openSequence(tester);
     expect(sequenceDragDelay, const Duration(milliseconds: 250));
     // The raised chip that follows the pointer while dragging.
     final feedback = find.byWidgetPredicate(
@@ -384,7 +432,7 @@ void main() {
   ) async {
     const source = '{title: T}\n{sov}\na\n{eov}\n{soc}\nc\n{eoc}';
     final (app, field) = await pumpEditor(tester, source, cursor: 0);
-    await choose(tester, 'Song info', 'Song sequence');
+    await openSequence(tester);
     final area = find.byKey(const ValueKey('sequence-drop-area'));
     for (final code in ['C', 'V']) {
       final gesture = await tester.startGesture(
@@ -397,8 +445,7 @@ void main() {
       await tester.pump();
     }
     expect(find.byKey(const ValueKey('sequence-entry')), findsNWidgets(2));
-    await tester.tap(find.text('Save').last);
-    await tester.pumpAndSettle();
+    await saveSequence(tester);
     expect(
       field.controller!.text,
       source.replaceFirst('{title: T}\n', '{title: T}\n{x_sequence: C, V}\n'),
@@ -423,7 +470,7 @@ void main() {
   testWidgets('song details edit the metadata in a form', (tester) async {
     const source = '{t: Old}\n{key: G}\n{capo: 2}\n\n[G]la';
     final (app, field) = await pumpEditor(tester, source);
-    await tester.tap(find.text('Song details'));
+    await tester.tap(find.byKey(const ValueKey('editor-details')));
     await tester.pumpAndSettle();
 
     Finder input(String name) => find.byKey(ValueKey('songDetail-$name'));
@@ -464,14 +511,14 @@ void main() {
   ) async {
     const source = '{title: T}\nla';
     final (app, field) = await pumpEditor(tester, source);
-    await tester.tap(find.text('Song details'));
+    await tester.tap(find.byKey(const ValueKey('editor-details')));
     await tester.pumpAndSettle();
     await pick(tester, 'key', 'F#m');
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(field.controller!.text, source);
 
-    await tester.tap(find.text('Song details'));
+    await tester.tap(find.byKey(const ValueKey('editor-details')));
     await tester.pumpAndSettle();
     await pick(tester, 'key', 'F#m');
     await pick(tester, 'capo', 'Capo: 3 (Am)');
@@ -486,7 +533,7 @@ void main() {
   ) async {
     const source = '{title: T}\n[Am]La [F]la [C]la [G]la [Am]la';
     final (app, field) = await pumpEditor(tester, source);
-    await tester.tap(find.text('Song details'));
+    await tester.tap(find.byKey(const ValueKey('editor-details')));
     await tester.pumpAndSettle();
     expect(find.text('Suggested from the chords:'), findsOneWidget);
     // The best key and the relative major, nothing written yet.
@@ -523,7 +570,7 @@ void main() {
         '{title: T}\n[G]La [D]la',
       ]) {
         final (app, _) = await pumpEditor(tester, source);
-        await tester.tap(find.text('Song details'));
+        await tester.tap(find.byKey(const ValueKey('editor-details')));
         await tester.pumpAndSettle();
         expect(find.byKey(const ValueKey('songDetail-keyGuess')), findsNothing);
         await tester.tap(find.text('Cancel'));
@@ -540,7 +587,7 @@ void main() {
         '{title: T}\n{sov}\na\n{eov}\n{soc}\nc\n{eoc}\n'
         '{sov}\nb\n{eov}\n{chorus}';
     final (app, field) = await pumpEditor(tester, source);
-    await tester.tap(find.text('Song details'));
+    await tester.tap(find.byKey(const ValueKey('editor-details')));
     await tester.pumpAndSettle();
     final suggestion = find.byKey(const ValueKey('songDetail-sequenceGuess'));
     expect(suggestion, findsOneWidget);
@@ -562,7 +609,7 @@ void main() {
     expect(field.controller!.text, source);
 
     // Picked and confirmed, it becomes the song's sequence.
-    await tester.tap(find.text('Song details'));
+    await tester.tap(find.byKey(const ValueKey('editor-details')));
     await tester.pumpAndSettle();
     await tester.tap(
       find.byKey(const ValueKey('songDetail-sequenceGuess-use')),
@@ -588,7 +635,7 @@ void main() {
         '{title: T}\n{sov}\na\n{eov}',
       ]) {
         final (app, _) = await pumpEditor(tester, source);
-        await tester.tap(find.text('Song details'));
+        await tester.tap(find.byKey(const ValueKey('editor-details')));
         await tester.pumpAndSettle();
         expect(
           find.byKey(const ValueKey('songDetail-sequenceGuess')),
@@ -606,7 +653,7 @@ void main() {
   ) async {
     const source = '{title: T}\n{sov}\na\n{eov}\n{soc}\nc\n{eoc}';
     final (app, field) = await pumpEditor(tester, source);
-    await tester.tap(find.text('Song details'));
+    await tester.tap(find.byKey(const ValueKey('editor-details')));
     await tester.pumpAndSettle();
     final sequence = find.byKey(const ValueKey('songDetail-x_sequence'));
     expect(
@@ -639,7 +686,7 @@ void main() {
     );
 
     // Clearing the sequence removes the directive.
-    await tester.tap(find.text('Song details'));
+    await tester.tap(find.byKey(const ValueKey('editor-details')));
     await tester.pumpAndSettle();
     await tester.tap(sequence);
     await tester.pumpAndSettle();

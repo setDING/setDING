@@ -73,10 +73,16 @@ void main() {
 
   test('the German editor inserts English section labels', () {
     final snippets = EditorSnippets(de);
+    Iterable<String> texts(EditorSnippetGroup group) sync* {
+      for (final item in group.items) {
+        if (item is EditorSnippet) yield item.before;
+        if (item is EditorSnippetGroup) yield* texts(item);
+      }
+    }
+
     final inserted = [
-      for (final group in snippets.groups)
-        for (final s in group.items)
-          if (s != null) s.before,
+      ...texts(snippets.sections),
+      ...texts(snippets.insert),
     ].join();
     for (final german in ['Strophe', 'Zwischenspiel', 'Schluss', 'Raster']) {
       expect(inserted, isNot(contains(german)));

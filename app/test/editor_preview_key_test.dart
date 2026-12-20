@@ -76,12 +76,12 @@ void main() {
 
   testWidgets('the key stays when switching tabs', (tester) async {
     final (app, controller) = await pump(tester, source, landscape: false);
-    await tester.tap(find.text('Preview'));
+    await tester.tap(find.byKey(const ValueKey('editor-preview-toggle')));
     await tester.pumpAndSettle();
     await choose(tester, 'A');
-    await tester.tap(find.text('Text'));
+    await tester.tap(find.byKey(const ValueKey('editor-preview-toggle')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Preview'));
+    await tester.tap(find.byKey(const ValueKey('editor-preview-toggle')));
     await tester.pumpAndSettle();
     expect(shows('E7'), isTrue);
     expect(controller.text, source);

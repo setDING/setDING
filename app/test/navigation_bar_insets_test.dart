@@ -30,7 +30,7 @@ void main() {
     tester,
   ) async {
     await pumpEditor(tester, '{title: Song}\n');
-    await tester.tap(find.text('Lines'));
+    await tester.tap(find.byKey(const ValueKey('editor-menu-sections')));
     await tester.pumpAndSettle();
 
     final menu = find.ancestor(

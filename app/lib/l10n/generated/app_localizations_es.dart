@@ -589,24 +589,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get editorTitleEdit => 'Editar canción';
 
   @override
-  String get editorTab => 'Texto';
-
-  @override
-  String get previewTab => 'Vista previa';
-
-  @override
-  String get insertVerse => 'Insertar verse';
-
-  @override
-  String get insertChorus => 'Insertar chorus';
-
-  @override
-  String get insertBridge => 'Insertar bridge';
-
-  @override
-  String get insertComment => 'Insertar comentario';
-
-  @override
   String get insertChord => 'Insertar acorde';
 
   @override
@@ -617,6 +599,39 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get discardChangesMessage => 'Tus cambios aún no se han guardado.';
+
+  @override
+  String get editorSection => 'Sección';
+
+  @override
+  String get editorInsert => 'Insertar';
+
+  @override
+  String get editorComment => 'Comentario';
+
+  @override
+  String get editorMoreSections => 'Más secciones';
+
+  @override
+  String get editorGroupTextFormat => 'Formato de texto';
+
+  @override
+  String get editorGroupSpecialChords => 'Acordes especiales';
+
+  @override
+  String get editorGroupLayout => 'Diseño';
+
+  @override
+  String get editorGroupMoveChord => 'Mover acorde';
+
+  @override
+  String get showPreview => 'Mostrar vista previa';
+
+  @override
+  String get hidePreview => 'Ocultar vista previa';
+
+  @override
+  String get songDetailsMore => 'Más datos';
 
   @override
   String get editorSaved => 'Guardado';
@@ -2003,18 +2018,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sectionBreakdown => 'Breakdown';
-
-  @override
-  String get editorGroupChords => 'Acordes';
-
-  @override
-  String get editorGroupSections => 'Secciones';
-
-  @override
-  String get editorGroupInfo => 'Info de la canción';
-
-  @override
-  String get editorGroupText => 'Texto';
 
   @override
   String get editorGroupMore => 'Más';

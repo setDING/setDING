@@ -33,7 +33,7 @@ void main() {
     final controller = tester
         .widget<TextField>(find.byType(TextField))
         .controller!;
-    await tester.tap(find.text('Song details'));
+    await tester.tap(find.byKey(const ValueKey('editor-details')));
     await tester.pumpAndSettle();
     return (app, controller);
   }

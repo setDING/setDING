@@ -7,6 +7,14 @@ import 'test_app.dart';
 
 /// Line and chord commands of the ChordPro editor (#361); the text
 /// operations themselves are tested in the chordpro package.
+/// Opens the submenu [name] of *More* in the editor toolbar.
+Future<void> openMore(WidgetTester tester, String name) async {
+  await tester.tap(find.byKey(const ValueKey('editor-menu-more')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(ValueKey('editor-menu-$name')));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   convertTests();
 
@@ -120,7 +128,7 @@ void main() {
     await app.dispose(tester);
   });
 
-  testWidgets('toolbar buttons move lines and chords, undo and redo', (
+  testWidgets('the More menu moves lines and chords, undo and redo', (
     tester,
   ) async {
     final (app, controller) = await pumpEditor(
@@ -134,11 +142,13 @@ void main() {
     // The undo history records the text after a short pause.
     await tester.pump(const Duration(seconds: 1));
 
-    await tester.tap(find.byTooltip('Move line up (Alt+↑)'));
-    await tester.pump();
+    await openMore(tester, 'lines');
+    await tester.tap(find.text('Move line up'));
+    await tester.pumpAndSettle();
     expect(controller.text, '[G]two\none');
-    await tester.tap(find.byTooltip('Move chord right (Alt+→)'));
-    await tester.pump();
+    await openMore(tester, 'chords');
+    await tester.tap(find.text('Move chord right'));
+    await tester.pumpAndSettle();
     expect(controller.text, 't[G]wo\none');
 
     // The undo history records the commands.
@@ -146,29 +156,32 @@ void main() {
     expect(undo().onPressed, isNotNull);
     await tester.tap(find.widgetWithIcon(IconButton, Icons.undo));
     await tester.pump();
+    expect(controller.text, '[G]two\none');
+    await tester.tap(find.widgetWithIcon(IconButton, Icons.undo));
+    await tester.pump();
     expect(controller.text, 'one\n[G]two');
+    await tester.tap(find.widgetWithIcon(IconButton, Icons.redo));
+    await tester.pump();
     await tester.tap(find.widgetWithIcon(IconButton, Icons.redo));
     await tester.pump();
     expect(controller.text, 't[G]wo\none');
     await app.dispose(tester);
   });
 
-  testWidgets('the Lines menu lists all commands', (tester) async {
+  testWidgets('the More menu lists all commands', (tester) async {
     final (app, controller) = await pumpEditor(
       tester,
       'a\nb',
       const TextSelection.collapsed(offset: 3),
     );
-    final dividers = find.byType(Divider).evaluate().length;
-    await tester.tap(find.text('Lines'));
+    await openMore(tester, 'chords');
+    expect(find.text('Move chord left'), findsOneWidget);
+    expect(find.text('Move chord right'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('editor-menu-lines')));
     await tester.pumpAndSettle();
-    // Dividers separate moving lines, moving chords and editing lines.
-    expect(find.byType(Divider).evaluate().length - dividers, 2);
     for (final label in [
       'Move line up',
       'Move line down',
-      'Move chord left',
-      'Move chord right',
       'Duplicate line',
       'Delete line',
       'Comment out line (#)',
@@ -180,8 +193,7 @@ void main() {
     await tester.tap(find.text('Duplicate line'));
     await tester.pumpAndSettle();
     expect(controller.text, 'a\nb\nb');
-    await tester.tap(find.byKey(const ValueKey('editor-menu-convert')));
-    await tester.pumpAndSettle();
+    await openMore(tester, 'convert');
     for (final label in [
       'Convert chords above lyrics',
       'Convert bar lines to chord grids',
@@ -197,7 +209,7 @@ void main() {
 }
 
 void convertTests() {
-  testWidgets('the Lines menu converts chords above lyrics', (tester) async {
+  testWidgets('the Convert menu converts chords above lyrics', (tester) async {
     useTabletSize(tester);
     final app = await TestApp.create(prefs: {'language': 'en'});
     await tester.pumpWidget(
@@ -207,8 +219,7 @@ void convertTests() {
     final controller = tester
         .widget<TextField>(find.byType(TextField))
         .controller!;
-    await tester.tap(find.byKey(const ValueKey('editor-menu-convert')));
-    await tester.pumpAndSettle();
+    await openMore(tester, 'convert');
     await tester.tap(find.text('Convert chords above lyrics'));
     await tester.pumpAndSettle();
     expect(controller.text, '[C]la   [G]la');
@@ -297,10 +308,9 @@ void convertTests() {
       await app.dispose(tester);
     });
 
-    testWidgets('the Lines menu converts them', (tester) async {
+    testWidgets('the Convert menu converts them', (tester) async {
       final (app, controller) = await pump(tester);
-      await tester.tap(find.byKey(const ValueKey('editor-menu-convert')));
-      await tester.pumpAndSettle();
+      await openMore(tester, 'convert');
       await tester.tap(find.text('Convert bar lines to chord grids'));
       await tester.pumpAndSettle();
       expect(controller.text, converted);
@@ -308,7 +318,7 @@ void convertTests() {
     });
   });
 
-  testWidgets('the Lines menu translates German section labels', (
+  testWidgets('the Convert menu translates German section labels', (
     tester,
   ) async {
     useTabletSize(tester);
@@ -326,8 +336,7 @@ void convertTests() {
     final controller = tester
         .widget<TextField>(find.byType(TextField))
         .controller!;
-    await tester.tap(find.byKey(const ValueKey('editor-menu-convert')));
-    await tester.pumpAndSettle();
+    await openMore(tester, 'convert');
     await tester.tap(find.text('Translate section labels to English'));
     await tester.pumpAndSettle();
     expect(

@@ -1003,42 +1003,6 @@ abstract class AppLocalizations {
   /// **'Song bearbeiten'**
   String get editorTitleEdit;
 
-  /// No description provided for @editorTab.
-  ///
-  /// In de, this message translates to:
-  /// **'Text'**
-  String get editorTab;
-
-  /// No description provided for @previewTab.
-  ///
-  /// In de, this message translates to:
-  /// **'Vorschau'**
-  String get previewTab;
-
-  /// No description provided for @insertVerse.
-  ///
-  /// In de, this message translates to:
-  /// **'Verse einfügen'**
-  String get insertVerse;
-
-  /// No description provided for @insertChorus.
-  ///
-  /// In de, this message translates to:
-  /// **'Chorus einfügen'**
-  String get insertChorus;
-
-  /// No description provided for @insertBridge.
-  ///
-  /// In de, this message translates to:
-  /// **'Bridge einfügen'**
-  String get insertBridge;
-
-  /// No description provided for @insertComment.
-  ///
-  /// In de, this message translates to:
-  /// **'Kommentar einfügen'**
-  String get insertComment;
-
   /// No description provided for @insertChord.
   ///
   /// In de, this message translates to:
@@ -1062,6 +1026,72 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Deine Änderungen wurden noch nicht gespeichert.'**
   String get discardChangesMessage;
+
+  /// No description provided for @editorSection.
+  ///
+  /// In de, this message translates to:
+  /// **'Abschnitt'**
+  String get editorSection;
+
+  /// No description provided for @editorInsert.
+  ///
+  /// In de, this message translates to:
+  /// **'Einfügen'**
+  String get editorInsert;
+
+  /// No description provided for @editorComment.
+  ///
+  /// In de, this message translates to:
+  /// **'Kommentar'**
+  String get editorComment;
+
+  /// No description provided for @editorMoreSections.
+  ///
+  /// In de, this message translates to:
+  /// **'Weitere Abschnitte'**
+  String get editorMoreSections;
+
+  /// No description provided for @editorGroupTextFormat.
+  ///
+  /// In de, this message translates to:
+  /// **'Textformat'**
+  String get editorGroupTextFormat;
+
+  /// No description provided for @editorGroupSpecialChords.
+  ///
+  /// In de, this message translates to:
+  /// **'Besondere Akkorde'**
+  String get editorGroupSpecialChords;
+
+  /// No description provided for @editorGroupLayout.
+  ///
+  /// In de, this message translates to:
+  /// **'Layout'**
+  String get editorGroupLayout;
+
+  /// No description provided for @editorGroupMoveChord.
+  ///
+  /// In de, this message translates to:
+  /// **'Akkord verschieben'**
+  String get editorGroupMoveChord;
+
+  /// No description provided for @showPreview.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorschau anzeigen'**
+  String get showPreview;
+
+  /// No description provided for @hidePreview.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorschau ausblenden'**
+  String get hidePreview;
+
+  /// No description provided for @songDetailsMore.
+  ///
+  /// In de, this message translates to:
+  /// **'Weitere Angaben'**
+  String get songDetailsMore;
 
   /// No description provided for @editorSaved.
   ///
@@ -3510,30 +3540,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Breakdown'**
   String get sectionBreakdown;
-
-  /// No description provided for @editorGroupChords.
-  ///
-  /// In de, this message translates to:
-  /// **'Akkorde'**
-  String get editorGroupChords;
-
-  /// No description provided for @editorGroupSections.
-  ///
-  /// In de, this message translates to:
-  /// **'Abschnitte'**
-  String get editorGroupSections;
-
-  /// No description provided for @editorGroupInfo.
-  ///
-  /// In de, this message translates to:
-  /// **'Song-Infos'**
-  String get editorGroupInfo;
-
-  /// No description provided for @editorGroupText.
-  ///
-  /// In de, this message translates to:
-  /// **'Text'**
-  String get editorGroupText;
 
   /// No description provided for @editorGroupMore.
   ///
