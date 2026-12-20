@@ -88,14 +88,41 @@ void main() {
   });
 
   test('picks a real free port by default', () async {
+    // Another process can take the picked port before the start binds it
+    // (#1904). Report that as `docker compose up` does, so it is retried.
     final port = await startOnFreePort((port) async {
-      final socket = await ServerSocket.bind(
-        InternetAddress.loopbackIPv4,
-        port,
-      );
+      final ServerSocket socket;
+      try {
+        socket = await ServerSocket.bind(InternetAddress.loopbackIPv4, port);
+      } on SocketException catch (e) {
+        return result(1, '$e');
+      }
       await socket.close();
       return result(0);
     });
     expect(port, greaterThan(0));
+  });
+
+  test('a real port taken before the start is retried', () async {
+    // Held on all addresses, so the bind below reaches the OS (Dart itself
+    // refuses a second bind of the same address and port in one process).
+    final taken = await ServerSocket.bind(InternetAddress.anyIPv4, 0);
+    addTearDown(taken.close);
+    final tried = <int>[];
+    final port = await startOnFreePort((port) async {
+      tried.add(port);
+      try {
+        final socket = await ServerSocket.bind(
+          InternetAddress.loopbackIPv4,
+          port,
+        );
+        await socket.close();
+        return result(0);
+      } on SocketException catch (e) {
+        return result(1, '$e');
+      }
+    }, pick: () async => tried.isEmpty ? taken.port : freePort());
+    expect(tried.first, taken.port);
+    expect(port, isNot(taken.port));
   });
 }
