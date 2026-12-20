@@ -45,6 +45,35 @@ ProPresenterItem? findPresentation(
   return count == 1 ? longer : null;
 }
 
+/// The placeholders of [playlistName]: year (4 or 2 digits), month and day of
+/// the set, and its name.
+const playlistNamePlaceholders = ['{yyyy}', '{yy}', '{mm}', '{dd}', '{name}'];
+
+/// The name of the playlist for the set [setName] on [date] by [pattern]
+/// (#1858), e.g. `{yyyy}-{mm}-{dd}-{name}`. A set without a date keeps its own
+/// name when the pattern has a date. Null for an empty pattern.
+String? playlistName(String pattern, String setName, DateTime? date) {
+  if (pattern.trim().isEmpty) return null;
+  var dateMissing = false;
+  String part(int? value, int width) {
+    if (value == null) dateMissing = true;
+    return '${value ?? ''}'.padLeft(width, '0');
+  }
+
+  // In one pass, so a set name with braces is not replaced again.
+  final name = pattern.replaceAllMapped(
+    RegExp(r'\{(yyyy|yy|mm|dd|name)\}', caseSensitive: false),
+    (m) => switch (m[1]!.toLowerCase()) {
+      'yyyy' => part(date?.year, 4),
+      'yy' => part(date == null ? null : date.year % 100, 2),
+      'mm' => part(date?.month, 2),
+      'dd' => part(date?.day, 2),
+      _ => setName,
+    },
+  );
+  return dateMissing ? setName : name.trim();
+}
+
 /// How an entry is written as a playlist item.
 enum PlaylistItemKind {
   header,

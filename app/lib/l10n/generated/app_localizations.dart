@@ -12374,6 +12374,18 @@ abstract class AppLocalizations {
   /// **'Nicht in ProPresenter gefunden, wird ein Platzhalter'**
   String get proPresenterTestSongMissing;
 
+  /// No description provided for @proPresenterPlaylistName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name der Playlist'**
+  String get proPresenterPlaylistName;
+
+  /// ProPresenter test (ADR-0086): the placeholders of the pattern, e.g. {yyyy}.
+  ///
+  /// In de, this message translates to:
+  /// **'Platzhalter: {placeholders}'**
+  String proPresenterPlaylistNameHint(String placeholders);
+
   /// No description provided for @proPresenterTestRun.
   ///
   /// In de, this message translates to:

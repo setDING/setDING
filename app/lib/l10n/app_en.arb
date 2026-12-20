@@ -4499,6 +4499,16 @@
   "proPresenterTestSet": "Set",
   "proPresenterTestNoSets": "This band has no set yet. Create one first.",
   "proPresenterTestSongMissing": "Not found in ProPresenter, becomes a placeholder",
+  "proPresenterPlaylistName": "Playlist name",
+  "proPresenterPlaylistNameHint": "Placeholders: {placeholders}",
+  "@proPresenterPlaylistNameHint": {
+    "description": "ProPresenter test (ADR-0086): the placeholders of the pattern, e.g. {yyyy}.",
+    "placeholders": {
+      "placeholders": {
+        "type": "String"
+      }
+    }
+  },
   "proPresenterTestRun": "Create test playlist",
   "proPresenterTestResult": "Result",
   "proPresenterTestStored": "{stored} of {sent} items accepted",

@@ -93,6 +93,7 @@ class AppSettings {
     this.midiEnabled = false,
     this.showLocalLibrary = true,
     this.openAfterImport = true,
+    this.proPresenterPlaylistName = '',
     this.midiOutputName = '',
     this.midiProfile = MidiProfileKind.nordStage3,
     this.midiChannel = 1,
@@ -335,6 +336,11 @@ class AppSettings {
   /// (#1027); remembered from the checkbox of the import dialog.
   final bool openAfterImport;
 
+  /// The pattern for the name of a playlist created in ProPresenter
+  /// (ADR-0086, #1858), e.g. `{yyyy}-{mm}-{dd}-{name}`; empty for the
+  /// name of the test.
+  final String proPresenterPlaylistName;
+
   /// The MIDI output, remembered by its name (device ids change when it is
   /// plugged in again); empty for none.
   final String midiOutputName;
@@ -546,6 +552,7 @@ class AppSettings {
     bool? midiEnabled,
     bool? showLocalLibrary,
     bool? openAfterImport,
+    String? proPresenterPlaylistName,
     String? midiOutputName,
     MidiProfileKind? midiProfile,
     int? midiChannel,
@@ -627,6 +634,8 @@ class AppSettings {
     midiEnabled: midiEnabled ?? this.midiEnabled,
     showLocalLibrary: showLocalLibrary ?? this.showLocalLibrary,
     openAfterImport: openAfterImport ?? this.openAfterImport,
+    proPresenterPlaylistName:
+        proPresenterPlaylistName ?? this.proPresenterPlaylistName,
     midiOutputName: midiOutputName ?? this.midiOutputName,
     midiProfile: midiProfile ?? this.midiProfile,
     midiChannel: midiChannel ?? this.midiChannel,

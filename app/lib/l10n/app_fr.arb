@@ -2105,6 +2105,8 @@
   "proPresenterTestSet": "Set",
   "proPresenterTestNoSets": "Ce groupe n’a pas encore de set. Crée-en un d’abord.",
   "proPresenterTestSongMissing": "Introuvable dans ProPresenter, devient un espace réservé",
+  "proPresenterPlaylistName": "Nom de la playlist",
+  "proPresenterPlaylistNameHint": "Variables : {placeholders}",
   "proPresenterTestRun": "Créer la playlist de test",
   "proPresenterTestResult": "Résultat",
   "proPresenterTestStored": "{stored} éléments sur {sent} acceptés",

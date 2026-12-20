@@ -2105,6 +2105,8 @@
   "proPresenterTestSet": "Set",
   "proPresenterTestNoSets": "Esta banda aún no tiene ningún set. Crea uno primero.",
   "proPresenterTestSongMissing": "No encontrado en ProPresenter, será un marcador de posición",
+  "proPresenterPlaylistName": "Nombre de la lista",
+  "proPresenterPlaylistNameHint": "Marcadores: {placeholders}",
   "proPresenterTestRun": "Crear lista de prueba",
   "proPresenterTestResult": "Resultado",
   "proPresenterTestStored": "{stored} de {sent} elementos aceptados",

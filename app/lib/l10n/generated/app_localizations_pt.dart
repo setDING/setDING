@@ -8143,6 +8143,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não encontrado no ProPresenter, será um marcador de posição';
 
   @override
+  String get proPresenterPlaylistName => 'Nome da playlist';
+
+  @override
+  String proPresenterPlaylistNameHint(String placeholders) {
+    return 'Marcadores: $placeholders';
+  }
+
+  @override
   String get proPresenterTestRun => 'Criar playlist de teste';
 
   @override

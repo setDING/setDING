@@ -5396,6 +5396,16 @@
   "proPresenterTestSet": "Set",
   "proPresenterTestNoSets": "Diese Band hat noch kein Set. Lege zuerst eines an.",
   "proPresenterTestSongMissing": "Nicht in ProPresenter gefunden, wird ein Platzhalter",
+  "proPresenterPlaylistName": "Name der Playlist",
+  "proPresenterPlaylistNameHint": "Platzhalter: {placeholders}",
+  "@proPresenterPlaylistNameHint": {
+    "description": "ProPresenter test (ADR-0086): the placeholders of the pattern, e.g. {yyyy}.",
+    "placeholders": {
+      "placeholders": {
+        "type": "String"
+      }
+    }
+  },
   "proPresenterTestRun": "Test-Playlist anlegen",
   "proPresenterTestResult": "Ergebnis",
   "proPresenterTestStored": "{stored} von {sent} Einträgen übernommen",
