@@ -51,12 +51,10 @@ const newSongTemplate = '''{title: }
 {end_of_chorus}
 ''';
 
-/// Font of the ChordPro editor and its line numbers.
-const editorTextStyle = TextStyle(
-  fontFamily: 'monospace',
-  fontSize: 15,
-  height: 1.4,
-);
+/// Font of the ChordPro editor and its line numbers, in the size of the
+/// settings (#1891).
+TextStyle editorTextStyle(double fontSize) =>
+    TextStyle(fontFamily: 'monospace', fontSize: fontSize, height: 1.4);
 
 /// Text editor for the ChordPro source with live preview (ADR-0003).
 /// Delay before the preview follows the text.
@@ -926,6 +924,9 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     final wide =
         MediaQuery.sizeOf(context).width >= SongEditorScreen.sideBySideWidth;
     final snippets = EditorSnippets(l10n);
+    final textStyle = editorTextStyle(
+      ref.watch(settingsProvider.select((s) => s.editorFontSize)),
+    );
     final typingAids = ref.watch(
       settingsProvider.select((s) => s.editorTypingAids),
     );
@@ -977,7 +978,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
                 fieldKey: _fieldKey,
                 controller: _controller,
                 scrollController: _scroll,
-                style: editorTextStyle,
+                style: textStyle,
                 focusNode: _focus,
               ),
               Expanded(
@@ -1017,7 +1018,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
                                   if (typingAids) const AutoCloseFormatter(),
                                 ],
                                 textAlignVertical: TextAlignVertical.top,
-                                style: editorTextStyle,
+                                style: textStyle,
                                 decoration: const InputDecoration(
                                   border: InputBorder.none,
                                   contentPadding: EdgeInsets.fromLTRB(

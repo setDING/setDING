@@ -44,6 +44,7 @@ void main() {
     test('screen, audio and network settings stay on the device', () {
       for (final key in [
         'fontSize',
+        'editorFontSize',
         'columns',
         'autoFit',
         // The default for songs without an own choice (#1493).
@@ -111,12 +112,14 @@ void main() {
         'nashville': 'yes',
         'chordView': 'klingon',
         'fontSize': 99,
+        'editorFontSize': 2,
         'bassStrings': 7,
         'tunerReferencePitch': 220,
       });
       expect(odd.notation, ChordNotation.international);
       expect(odd.chordView, ChordView.chords);
       expect(odd.fontSize, AppSettings.maxFontSize);
+      expect(odd.editorFontSize, AppSettings.minEditorFontSize);
       expect(odd.bassStrings, 4);
       expect(odd.tunerReferencePitch, 440);
       // The range of the reference pitch (ADR-0085, #1834).

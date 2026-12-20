@@ -89,6 +89,7 @@ class AppSettings {
     this.drumFontScale = 1.0,
     this.songDisplay = SongDisplay.classic,
     this.editorTypingAids = true,
+    this.editorFontSize = 15,
     this.developerMode = false,
     this.midiEnabled = false,
     this.showLocalLibrary = true,
@@ -316,6 +317,9 @@ class AppSettings {
   /// who prefer to type everything themselves (#757).
   final bool editorTypingAids;
 
+  /// Font size of the text in the ChordPro editor in logical pixels (#1891).
+  final double editorFontSize;
+
   /// Shows the *Development* settings category with experimental and test
   /// features, e.g. the MIDI test; off for normal users (#559).
   final bool developerMode;
@@ -463,6 +467,10 @@ class AppSettings {
   static const minFontSize = 12.0;
   static const maxFontSize = 40.0;
 
+  /// The range of [editorFontSize].
+  static const minEditorFontSize = 12.0;
+  static const maxEditorFontSize = 32.0;
+
   /// The range of [drumFontScale], as the font of a song in live mode.
   static const minDrumFontScale = 0.5;
   static const maxDrumFontScale = 2.5;
@@ -548,6 +556,7 @@ class AppSettings {
     double? drumFontScale,
     SongDisplay? songDisplay,
     bool? editorTypingAids,
+    double? editorFontSize,
     bool? developerMode,
     bool? midiEnabled,
     bool? showLocalLibrary,
@@ -630,6 +639,7 @@ class AppSettings {
     drumFontScale: drumFontScale ?? this.drumFontScale,
     songDisplay: songDisplay ?? this.songDisplay,
     editorTypingAids: editorTypingAids ?? this.editorTypingAids,
+    editorFontSize: editorFontSize ?? this.editorFontSize,
     developerMode: developerMode ?? this.developerMode,
     midiEnabled: midiEnabled ?? this.midiEnabled,
     showLocalLibrary: showLocalLibrary ?? this.showLocalLibrary,

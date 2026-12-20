@@ -601,6 +601,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get discardChangesMessage => 'Tus cambios aún no se han guardado.';
 
   @override
+  String get settingsEditorFontSize => 'Tamaño de letra en el editor';
+
+  @override
   String get transposeText => 'Transportar';
 
   @override

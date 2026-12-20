@@ -94,6 +94,7 @@ const settingSyncScopes = <String, SettingSyncScope>{
   // Song display styles (ADR-0033): a reading habit of the person.
   'songDisplay': SettingSyncScope.personal,
   'editorTypingAids': SettingSyncScope.personal,
+  'editorFontSize': SettingSyncScope.device,
   // Developer mode (#559): a choice of the person, on every device.
   'developerMode': SettingSyncScope.personal,
   // MIDI (ADR-0039): the keyboard on the stage is connected to this
@@ -194,6 +195,7 @@ extension on AppSettings {
     'drumFontScale': drumFontScale,
     'songDisplay': songDisplay.toJsonString(),
     'editorTypingAids': editorTypingAids,
+    'editorFontSize': editorFontSize,
     'developerMode': developerMode,
     'midiEnabled': midiEnabled,
     'showLocalLibrary': showLocalLibrary,
@@ -370,6 +372,13 @@ AppSettings decodeSettings(Map<String, Object?> json) {
       _ => d.drumFontScale,
     },
     editorTypingAids: flag('editorTypingAids', d.editorTypingAids),
+    editorFontSize: switch (json['editorFontSize']) {
+      final num v => v.toDouble().clamp(
+        AppSettings.minEditorFontSize,
+        AppSettings.maxEditorFontSize,
+      ),
+      _ => d.editorFontSize,
+    },
     developerMode: flag('developerMode', d.developerMode),
     midiEnabled: flag('midiEnabled', d.midiEnabled),
     showLocalLibrary: flag('showLocalLibrary', d.showLocalLibrary),

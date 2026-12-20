@@ -182,6 +182,7 @@
   "editorChordButton": "Acorde",
   "discardChangesTitle": "¿Descartar los cambios?",
   "discardChangesMessage": "Tus cambios aún no se han guardado.",
+  "settingsEditorFontSize": "Tamaño de letra en el editor",
   "transposeText": "Transportar",
   "transposeAction": "Transportar",
   "transposeSelection": "Selección",
