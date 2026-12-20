@@ -61,6 +61,7 @@ map=(
   settings_search 17d_settings_search
   settings_language 18b_settings_language
   settings_first_day_of_week 18c_settings_first_day_of_week
+  settings_editor 18d_settings_editor
   settings_live 19_settings_live
   settings_verse_chords 19b_settings_verse_chords
   settings_song_display 20_settings_song_display

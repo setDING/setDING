@@ -1152,6 +1152,38 @@ void main() {
     });
   }
 
+  // The font size of the editor (#1891).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('settings editor $lang', (tester) async {
+      tester.view.physicalSize = const Size(420, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final app = await TestApp.create(
+        prefs: {
+          'language': lang,
+          'themeMode': dark ? 'dark' : 'light',
+          'editorFontSize': 20.0,
+        },
+      );
+      await tester.pumpWidget(
+        RepaintBoundary(key: UniqueKey(), child: app.build()),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('nav-settings')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('settings-category-general')));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('settings-editor-typing-aids')),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_18d_settings_editor');
+      await app.dispose(tester);
+    });
+  }
+
   // The paired page turner in the live settings (ADR-0057, #913), connected.
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('settings page turner $lang', (tester) async {

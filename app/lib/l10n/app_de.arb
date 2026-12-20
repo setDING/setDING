@@ -372,6 +372,7 @@
   },
   "discardChangesTitle": "Änderungen verwerfen?",
   "discardChangesMessage": "Deine Änderungen wurden noch nicht gespeichert.",
+  "settingsEditorFontSize": "Schriftgrösse im Editor",
   "transposeText": "Transponieren",
   "transposeAction": "Transponieren",
   "transposeSelection": "Auswahl",

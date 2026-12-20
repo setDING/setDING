@@ -67,4 +67,32 @@ void main() {
     expect(centres(tester)[10].$2, closeTo(before - 100, 0.5));
     await app.dispose(tester);
   });
+
+  testWidgets('text and numbers take the font size of the settings (#1891)', (
+    tester,
+  ) async {
+    useTabletSize(tester);
+    Future<(double, double)> sizes(Map<String, Object> prefs) async {
+      final app = await TestApp.create(prefs: {'language': 'en', ...prefs});
+      await tester.pumpWidget(
+        app.build(home: const SongEditorScreen(initialSource: 'a\nb\nc')),
+      );
+      await tester.pumpAndSettle();
+      final field = tester.widget<TextField>(find.byType(TextField).first);
+      final gutter = tester.widget<LineNumberGutter>(
+        find.byType(LineNumberGutter),
+      );
+      expect(gutter.style, field.style);
+      final editable = findRenderEditable(gutter.fieldKey)!;
+      final centres = lineNumberCentres(editable, editable);
+      await app.dispose(tester);
+      return (field.style!.fontSize!, centres[1].$2 - centres[0].$2);
+    }
+
+    final (normal, row) = await sizes({});
+    expect(normal, 15);
+    final (large, largeRow) = await sizes({'editorFontSize': 30.0});
+    expect(large, 30);
+    expect(largeRow, closeTo(row * 2, 1));
+  });
 }

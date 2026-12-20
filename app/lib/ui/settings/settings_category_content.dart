@@ -161,6 +161,24 @@ class SettingsCategoryContent extends ConsumerWidget {
           SettingsSection(
             title: l10n.settingsHeadingEditor,
             children: [
+              ListTile(
+                key: const Key('settings-editor-font-size'),
+                leading: const Icon(Icons.format_size),
+                title: Text(l10n.settingsEditorFontSize),
+                subtitle: Slider(
+                  value: s.editorFontSize,
+                  min: AppSettings.minEditorFontSize,
+                  max: AppSettings.maxEditorFontSize,
+                  divisions:
+                      (AppSettings.maxEditorFontSize -
+                              AppSettings.minEditorFontSize)
+                          .round(),
+                  label: s.editorFontSize.round().toString(),
+                  onChanged: (v) =>
+                      notifier.update((s) => s.copyWith(editorFontSize: v)),
+                ),
+                trailing: Text('${s.editorFontSize.round()}'),
+              ),
               SettingsSwitch(
                 tileKey: const Key('settings-editor-typing-aids'),
                 icon: Icons.auto_fix_high_outlined,

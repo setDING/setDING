@@ -441,6 +441,27 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('the font size of the editor is set in General (#1891)', (
+    tester,
+  ) async {
+    useTabletSize(tester);
+    final app = await pumpSettings(tester);
+    await tester.tap(find.byKey(const Key('settings-category-general')));
+    await tester.pumpAndSettle();
+    final tile = find.byKey(const Key('settings-editor-font-size'));
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: tile, matching: find.text('15')), findsOne);
+    final slider = tester.getRect(
+      find.descendant(of: tile, matching: find.byType(Slider)),
+    );
+    await tester.tapAt(slider.centerRight - const Offset(2, 0));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: tile, matching: find.text('32')), findsOne);
+    expect(app.prefs.getDouble('editorFontSize'), 32);
+    await app.dispose(tester);
+  });
+
   testWidgets('developer mode shows the test features, the MIDI test only '
       'there (#559)', (tester) async {
     useTabletSize(tester);

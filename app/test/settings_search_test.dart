@@ -92,6 +92,7 @@ void main() {
 
     final font = searchSettings(en, 'FONT size', visible: all);
     expect(font.options.map((e) => (e.category, e.title)), [
+      (SettingsCategory.general, en.settingsEditorFontSize),
       (SettingsCategory.live, en.settingsFontSize),
     ]);
     // A category whose hint names the option: Nashville is a chord view.
