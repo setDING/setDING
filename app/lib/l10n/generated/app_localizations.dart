@@ -13075,6 +13075,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'«{name}» gelöscht'**
   String tunerTuningDeleted(String name);
+
+  /// Tooltip of the + button in the song picker of a set that adds a chosen song once more (#1903).
+  ///
+  /// In de, this message translates to:
+  /// **'Nochmals hinzufügen'**
+  String get pickSongAgain;
 }
 
 class _AppLocalizationsDelegate

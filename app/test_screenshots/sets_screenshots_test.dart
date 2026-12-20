@@ -22,6 +22,7 @@ import 'package:setding/ui/sets/repertoire_screen.dart';
 import 'package:setding/ui/sets/set_screen.dart';
 import 'package:setding/ui/sets/sets_screen.dart';
 import 'package:setding/ui/songs/import_dialog.dart';
+import 'package:setding/ui/songs/song_list.dart' show SongTile;
 import 'package:setding/ui/widgets/logo.dart';
 import 'package:setding/l10n/generated/app_localizations.dart';
 import 'package:setding/ui/pdf/pdf_branding.dart';
@@ -333,6 +334,18 @@ void main() {
       await tester.tap(find.text('Misty'));
       await tester.tap(find.text('All of Me'));
       await tester.pumpAndSettle();
+      // Misty once more as the last song (#1903).
+      await tester.tap(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text('Misty'),
+            matching: find.byType(SongTile),
+          ),
+          matching: find.byIcon(Icons.add),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('1, 3'), findsOneWidget);
       expect(find.byKey(const Key('songs-tags')), findsOneWidget);
       await shot(tester, '${lang}_2e_song_picker');
       await app.dispose(tester);
