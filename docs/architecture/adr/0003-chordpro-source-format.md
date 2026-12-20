@@ -116,6 +116,7 @@ Notation alternatives:
 - 2026-12-20: The editor shows a warning triangle with the number of problems (#1879) in the app bar, visible on every layout. It opens a side panel that explains them all; a tap selects the place in the text, and problems with a clear correction are fixed in one undo step.
 - 2026-12-20: A new song starts with an empty editor instead of the template (#1868, owner decision): it offers to paste text from the clipboard (`songFromText` in the `chordpro` package places chords above the lyrics, headings and the title) or to begin with the template; typing right away works as well.
 - 2026-12-20: The editor transposes the source for good (#1869, `transposeSource` in the `chordpro` package): the whole song with `{key}`, or the selection, as one undo step. Tabs, notation and chord definitions stay. Chosen keys of sets, bands and persons are offsets to the written key (ADR-0025), so they shift along; the dialog says so.
+- 2026-12-20: Chords can stand in the gap between two words (#1887, owner feedback), in the chord mode, with the arrows and when copying: `chordStops(gaps: true)`. Such a chord is written with a space on both sides (`Grössi [G] dini`); taking it away takes its extra space along.
 
 ## Open points
 

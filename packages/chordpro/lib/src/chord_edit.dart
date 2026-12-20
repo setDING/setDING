@@ -20,6 +20,10 @@ class ChordSpot {
 
   bool get hasChord => end > start;
 
+  /// Whether it is in the gap between two words of [text] (#1887).
+  bool isGapIn(String text) =>
+      end < text.length && (text[end] == ' ' || text[end] == '\t');
+
   /// What is between the brackets in [text], null without a chord.
   String? nameIn(String text) =>
       hasChord ? text.substring(start + 1, end - 1) : null;
@@ -34,6 +38,9 @@ class ChordSpot {
   @override
   String toString() => 'ChordSpot($start, $end)';
 }
+
+/// Spaces and chords up to a space.
+final _gap = RegExp(r'^[ \t](?:[ \t]|\[[^\]]*\])*[ \t]$');
 
 /// Start and end of line number [line] of [text], null when it has none.
 (int, int)? _lineRange(String text, int line) {
@@ -78,8 +85,15 @@ ChordSpot? chordSpotAt(
   var stop = column;
   if (column < source.length) {
     stop = 0;
-    for (final s in chordStops(source)) {
+    for (final s in chordStops(source, gaps: true)) {
       if (s <= column && s > stop) stop = s;
+      // A space before the chord in the same gap.
+      if (s > column &&
+          s < source.length &&
+          _gap.hasMatch(source.substring(column, s + 1))) {
+        stop = s;
+        break;
+      }
     }
   }
   return chordSpotAtOffset(text, lineStart + stop);
@@ -116,7 +130,7 @@ ChordSpot chordSpotAtOffset(String text, int offset) {
   }
 
   final from = spot.end - lineStart;
-  final next = chordStops(source).where((s) => s > from);
+  final next = chordStops(source, gaps: true).where((s) => s > from);
   final to = next.isEmpty ? from : next.reduce((a, b) => a < b ? a : b);
   var nth = 0;
   for (
@@ -134,6 +148,10 @@ ChordSpot chordSpotAtOffset(String text, int offset) {
 (String, ChordSpot)? setChord(String text, ChordSpot spot, String name) {
   if (spot.nameIn(text) == name) return null;
   final chord = '[$name]';
+  if (!spot.hasChord) {
+    final (result, start) = dropChord(text, spot.start, chord);
+    return (result, ChordSpot(start, start + chord.length));
+  }
   return (
     text.replaceRange(spot.start, spot.end, chord),
     ChordSpot(spot.start, spot.start + chord.length),
@@ -143,10 +161,8 @@ ChordSpot chordSpotAtOffset(String text, int offset) {
 /// [text] without the chord at [spot], and its place.
 (String, ChordSpot)? removeChord(String text, ChordSpot spot) {
   if (!spot.hasChord) return null;
-  return (
-    text.replaceRange(spot.start, spot.end, ''),
-    ChordSpot(spot.start, spot.start),
-  );
+  final (result, at) = liftChord(text, spot.start, spot.end);
+  return (result, ChordSpot(at, at));
 }
 
 /// [text] with the chord at [from] moved to [to], where it replaces the
@@ -156,17 +172,17 @@ ChordSpot chordSpotAtOffset(String text, int offset) {
     return null;
   }
   final chord = text.substring(from.start, from.end);
+  (String, int) put(String text) => to.hasChord
+      ? (text.replaceRange(to.start, to.end, chord), to.start)
+      : dropChord(text, to.start, chord);
   if (to.start >= from.end) {
-    final result = text
-        .replaceRange(to.start, to.end, chord)
-        .replaceRange(from.start, from.end, '');
-    final start = to.start - chord.length;
+    final (placed, at) = put(text);
+    final (result, _) = liftChord(placed, from.start, from.end);
+    final start = at - (placed.length - result.length);
     return (result, ChordSpot(start, start + chord.length));
   }
-  final result = text
-      .replaceRange(from.start, from.end, '')
-      .replaceRange(to.start, to.end, chord);
-  return (result, ChordSpot(to.start, to.start + chord.length));
+  final (result, start) = put(liftChord(text, from.start, from.end).$1);
+  return (result, ChordSpot(start, start + chord.length));
 }
 
 /// The chords to choose from for the song [source]: its own by use, the

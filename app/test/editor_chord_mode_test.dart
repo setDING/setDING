@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:setding/ui/songs/chord_mode.dart';
@@ -54,11 +55,11 @@ void main() {
   ) async {
     final (app, controller) = await pump(tester);
     // Nothing selected: the chords cannot be chosen.
-    expect(find.text('Tap a syllable or a chord.'), findsOneWidget);
+    expect(find.text('Tap a syllable, a gap or a chord.'), findsOneWidget);
     expect(tester.widget<ChoiceChip>(chip('C')).onSelected, isNull);
 
     await tapStart(tester, shown('won'));
-    expect(find.text('Choose a chord for this syllable'), findsOneWidget);
+    expect(find.text('Choose a chord for this place'), findsOneWidget);
     await tester.tap(chip('G'));
     await tester.pumpAndSettle();
     expect(controller.text, source.replaceFirst('won', '[G]won'));
@@ -73,6 +74,42 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('chord-remove')));
     await tester.pumpAndSettle();
     expect(controller.text, source);
+    await app.dispose(tester);
+  });
+
+  testWidgets('a chord in the gap between two words (#1887)', (tester) async {
+    const text = '{title: T}\nGrössi dini Güeti';
+    final (app, controller) = await pump(tester, text: text);
+    final line = shown('Grössi dini');
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.descendant(
+        of: line,
+        matching: find.byType(RichText),
+        matchRoot: true,
+      ),
+    );
+    double x(int offset) => paragraph
+        .localToGlobal(
+          paragraph.getOffsetForCaret(TextPosition(offset: offset), Rect.zero),
+        )
+        .dx;
+    final y = tester.getRect(line).center.dy;
+    // A finger beside the gap still means it; the middle of a word does not.
+    await tester.tapAt(Offset(x('Grössi dini'.length) - 4, y));
+    await tester.pumpAndSettle();
+    await tester.tap(chip('G'));
+    await tester.pumpAndSettle();
+    expect(controller.text, '{title: T}\nGrössi dini [G] Güeti');
+    await tester.tap(find.byKey(const ValueKey('chord-left')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('chord-left')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('chord-left')));
+    await tester.pumpAndSettle();
+    expect(controller.text, '{title: T}\nGrössi [G] dini Güeti');
+    await tester.tap(find.byKey(const ValueKey('chord-remove')));
+    await tester.pumpAndSettle();
+    expect(controller.text, text);
     await app.dispose(tester);
   });
 
@@ -93,7 +130,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(controller.text, source);
     // The place selected before belongs to another text.
-    expect(find.text('Tap a syllable or a chord.'), findsOneWidget);
+    expect(find.text('Tap a syllable, a gap or a chord.'), findsOneWidget);
     await app.dispose(tester);
   });
 
@@ -164,6 +201,10 @@ void main() {
     expect(find.byKey(const ValueKey('chord-drag')), findsNothing);
     expect(controller.text, contains('[D]won der [C]land\nso [C]la'));
 
+    await tester.tap(find.byKey(const ValueKey('chord-right')));
+    await tester.pumpAndSettle();
+    // First the gap (#1887), then the next word.
+    expect(controller.text, contains('won [D] der [C]land'));
     await tester.tap(find.byKey(const ValueKey('chord-right')));
     await tester.pumpAndSettle();
     expect(controller.text, contains('won [D]der [C]land'));

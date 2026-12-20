@@ -4,6 +4,8 @@
 /// applies their result. Each command returns null when it changes nothing.
 library;
 
+import 'dart:math' as math;
+
 import 'ccli_grid.dart';
 import 'chord_stops.dart';
 import 'chords_over_lyrics.dart';
@@ -159,7 +161,7 @@ const _chordKinds = {
 
 final _bracketed = RegExp(r'\[[^\]]*\]');
 
-/// Moves chords to the next syllable or word ([chordStops]) to the right
+/// Moves chords to the next syllable, word or gap ([chordStops]) to the right
 /// ([right]) or left within the lyrics, or by one character when [fine]:
 /// the chord at the cursor (inside or right next to it), or all chords in
 /// the selection. A chord does not jump over the chord next to it; at the
@@ -191,65 +193,76 @@ SourceEdit? moveChords(
   var newBase = base;
   var newExtent = extent;
   var moved = false;
+  // How much the text before the next chord has grown.
+  var grown = 0;
   // From the far end, so that a chord can move into the place the chord
-  // next to it just left, and offsets of the remaining chords stay valid.
-  for (final (start, end) in right ? chords.reversed : chords) {
+  // next to it just left.
+  for (final (from, to) in right ? chords.reversed : chords) {
+    final start = from + grown;
+    final end = to + grown;
     final lineStart = start == 0 ? 0 : result.lastIndexOf('\n', start - 1) + 1;
     final lineBreak = result.indexOf('\n', end);
     final lineEnd = lineBreak < 0 ? result.length : lineBreak;
     final chord = result.substring(start, end);
-    if (right) {
-      if (end == lineEnd) {
-        result = result.replaceRange(start, end, ' $chord');
-        int map(int o) => o >= start ? o + 1 : o;
-        newBase = map(newBase);
-        newExtent = map(newExtent);
-        moved = true;
-        continue;
-      }
-      var limit = result.indexOf('[', end);
-      if (limit < 0 || limit > lineEnd) limit = lineEnd;
-      if (limit == end) continue;
-      var target = end + 1;
-      if (!fine) {
-        target = limit;
-        for (final stop in chordStops(result.substring(lineStart, lineEnd))) {
-          final at = lineStart + stop;
-          if (at > end && at < target) target = at;
-        }
-      }
-      final passed = result.substring(end, target);
-      result = result.replaceRange(start, target, '$passed$chord');
-      int map(int o) => o >= start && o <= end
-          ? o + passed.length
-          : o > end && o < target
-          ? o - chord.length
-          : o;
-      newBase = map(newBase);
-      newExtent = map(newExtent);
+    final int target;
+    String lifted;
+    int place;
+    if (right && end == lineEnd) {
+      // The space goes in front of the chord.
+      lifted = result.replaceRange(start, end, ' ');
+      place = start;
+      target = start + 1;
     } else {
-      if (start == lineStart) continue;
-      final previous = result.lastIndexOf(']', start - 1) + 1;
-      final limit = previous > lineStart ? previous : lineStart;
-      if (limit == start) continue;
-      var target = start - 1;
-      if (!fine) {
-        target = limit;
-        for (final stop in chordStops(result.substring(lineStart, lineEnd))) {
-          final at = lineStart + stop;
-          if (at < start && at > target) target = at;
-        }
+      (lifted, place) = fine
+          ? (result.replaceRange(start, end, ''), start)
+          : liftChord(result, start, end);
+      final newEnd = lineEnd - (result.length - lifted.length);
+      final int limit;
+      if (right) {
+        final next = lifted.indexOf('[', place);
+        limit = next < 0 || next > newEnd ? newEnd : next;
+      } else {
+        final previous = place == 0
+            ? 0
+            : lifted.lastIndexOf(']', place - 1) + 1;
+        limit = previous > lineStart ? previous : lineStart;
       }
-      final passed = result.substring(target, start);
-      result = result.replaceRange(target, end, '$chord$passed');
-      int map(int o) => o >= start && o <= end
-          ? o - passed.length
-          : o > target && o < start
-          ? o + chord.length
-          : o;
-      newBase = map(newBase);
-      newExtent = map(newExtent);
+      if (limit == place) continue;
+      if (fine) {
+        target = right ? place + 1 : place - 1;
+      } else {
+        final stops = chordStops(
+          lifted.substring(lineStart, newEnd),
+          gaps: true,
+        ).map((stop) => lineStart + stop);
+        target = right
+            ? stops.firstWhere(
+                (at) => at > place && at < limit,
+                orElse: () => limit,
+              )
+            : stops.lastWhere(
+                (at) => at < place && at > limit,
+                orElse: () => limit,
+              );
+      }
     }
+    final (placed, at) = fine || target == lifted.length
+        ? (lifted.replaceRange(target, target, chord), target)
+        : dropChord(lifted, target, chord);
+    final removed = result.length - lifted.length;
+    final added = placed.length - lifted.length;
+    int map(int o) {
+      if (o >= start && o <= end) return at + o - start;
+      final before = o > end ? math.max(place, o - removed) : o;
+      return (right ? before >= target : before > target)
+          ? before + added
+          : before;
+    }
+
+    newBase = map(newBase);
+    newExtent = map(newExtent);
+    if (!right) grown += placed.length - result.length;
+    result = placed;
     moved = true;
   }
   return moved ? SourceEdit(result, newBase, newExtent) : null;

@@ -714,10 +714,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Poser, modifier et déplacer les accords en touchant l\'aperçu';
 
   @override
-  String get chordModeHint => 'Touche une syllabe ou un accord.';
+  String get chordModeHint => 'Touche une syllabe, un espace ou un accord.';
 
   @override
-  String get chordModeSet => 'Choisis un accord pour cette syllabe';
+  String get chordModeSet => 'Choisis un accord pour cet endroit';
 
   @override
   String get chordModeChange =>

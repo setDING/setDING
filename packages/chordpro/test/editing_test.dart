@@ -123,11 +123,13 @@ void main() {
     SourceEdit? left(String t, int b, int e) =>
         moveChords(t, b, e, right: false);
 
-    test('jumps to the next syllable and word', () {
+    test('jumps to the next syllable, gap (#1887) and word', () {
       expect(_apply('[C|]Amazing grace', right), 'A[C|]mazing grace');
       expect(_apply('A[C|]mazing grace', right), 'Ama[C|]zing grace');
-      expect(_apply('Ama[C|]zing grace', right), 'Amazing [C|]grace');
-      expect(_apply('Amazing [C|]grace', left), 'Ama[C|]zing grace');
+      expect(_apply('Ama[C|]zing grace', right), 'Amazing [C|] grace');
+      expect(_apply('Amazing [C|] grace', right), 'Amazing [C|]grace');
+      expect(_apply('Amazing [C|]grace', left), 'Amazing [C|] grace');
+      expect(_apply('Amazing [C|] grace', left), 'Ama[C|]zing grace');
       expect(_apply('A[C|]mazing grace', left), '[C|]Amazing grace');
     });
 
@@ -151,12 +153,13 @@ void main() {
     });
 
     test('moves all chords in the selection', () {
-      expect(_apply('<[C]so [G]>to la', right), 'so <[C]to [G]>la');
-      expect(_apply('so <[C][G]>to', left), '<[C][G]>so to');
+      expect(_apply('<[C]so [G]>to la', right), 'so <[C] to [G]> la');
+      expect(_apply('so <[C][G]>to', left), 'so <[C][G]> to');
+      expect(_apply('so <[C][G]> to', left), '<[C][G]>so to');
     });
 
     test('markup tags do not count as lyrics', () {
-      expect(_apply('[C|]la <b>lu</b> x', right), 'la <b>[C|]lu</b> x');
+      expect(_apply('la [C|] <b>lu</b> x', right), 'la <b>[C|]lu</b> x');
     });
   });
 

@@ -35,6 +35,7 @@ class SourcePart {
 
 final _chord = RegExp(r'\[(?!\*)[^\]\n]*\]');
 final _marks = RegExp(r'\[[^\]]*\]|<[^>]*>');
+final _beforeSpace = RegExp(r'^(?:\[[^\]]*\])*[ \t]');
 final _letter = RegExp(r'[\p{L}\p{N}]', unicode: true);
 
 /// Lyrics of a source line without chords and markup.
@@ -142,10 +143,16 @@ String copyChordsToLine(String from, String to) {
   final inserts = <int, String>{};
   for (final chord in chords) {
     if (chord.start >= tailStart) break;
-    var index = source.lastIndexWhere((s) => s.offset <= chord.end);
+    // In the gap between two words, it stays in front of the next one.
+    final next = source.indexWhere((s) => s.offset > chord.end);
+    final gap = next > 0 && _beforeSpace.hasMatch(from.substring(chord.end));
+    var index = gap
+        ? next
+        : source.lastIndexWhere((s) => s.offset <= chord.end);
     if (index < 0) index = 0;
     final at = goal[_matching(source, goal, index)].offset;
-    inserts[at] = (inserts[at] ?? '') + chord.group(0)!;
+    final space = gap && (at == 0 || target[at - 1] == ' ') ? ' ' : '';
+    inserts[at] = '${inserts[at] ?? ''}${chord.group(0)!}$space';
   }
   var result = target;
   for (final at in inserts.keys.toList()..sort((a, b) => b.compareTo(a))) {

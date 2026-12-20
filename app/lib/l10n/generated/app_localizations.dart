@@ -1228,13 +1228,13 @@ abstract class AppLocalizations {
   /// No description provided for @chordModeHint.
   ///
   /// In de, this message translates to:
-  /// **'Tippe auf eine Silbe oder einen Akkord.'**
+  /// **'Tippe auf eine Silbe, eine Lücke oder einen Akkord.'**
   String get chordModeHint;
 
   /// No description provided for @chordModeSet.
   ///
   /// In de, this message translates to:
-  /// **'Akkord für diese Silbe wählen'**
+  /// **'Akkord für diese Stelle wählen'**
   String get chordModeSet;
 
   /// No description provided for @chordModeChange.

@@ -710,10 +710,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Set, change and move chords by tapping the preview';
 
   @override
-  String get chordModeHint => 'Tap a syllable or a chord.';
+  String get chordModeHint => 'Tap a syllable, a gap or a chord.';
 
   @override
-  String get chordModeSet => 'Choose a chord for this syllable';
+  String get chordModeSet => 'Choose a chord for this place';
 
   @override
   String get chordModeChange => 'Change the chord, or drag it in the preview';

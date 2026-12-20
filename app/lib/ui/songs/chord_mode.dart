@@ -30,8 +30,8 @@ class ChordMode {
   final void Function(ChordSpot from, ChordSpot to) onMove;
 }
 
-/// The rendered song [child] in chord mode: a tap selects a syllable or a
-/// chord; a chord is dragged to another syllable, with the mouse at once,
+/// The rendered song [child] in chord mode: a tap selects a syllable, a
+/// gap between words or a chord; a chord is dragged to another place, with the mouse at once,
 /// with a finger after a short press, so that the song still scrolls.
 class ChordModeLayer extends StatefulWidget {
   const ChordModeLayer({
@@ -60,22 +60,54 @@ class _ChordModeLayerState extends State<ChordModeLayer> {
   /// Taps this far above or below a line still mean it.
   static const _reach = 16.0;
 
+  /// A gap between two words is narrow: so far before it, on the end of the
+  /// word, still means it. The start of the next word does not, as most
+  /// chords go there.
+  static const _gapReach = 8.0;
+
   ChordSpot? _spotAt(Offset global, {bool drop = false}) {
+    final (spot, :tight) = _spotExactlyAt(global, drop: drop);
+    if (spot == null || tight) return spot;
+    final (near, tight: _) = _spotExactlyAt(
+      global.translate(_gapReach, 0),
+      drop: drop,
+    );
+    if (near != null && !near.hasChord && near.isGapIn(widget.mode.source)) {
+      return near;
+    }
+    return spot;
+  }
+
+  /// The spot at [global] itself. [tight]: on a chord or a very short word,
+  /// which the gaps beside it must not swallow.
+  (ChordSpot?, {bool tight}) _spotExactlyAt(
+    Offset global, {
+    required bool drop,
+  }) {
     final body = widget.bodyKey.currentContext?.findRenderObject();
-    if (body is! RenderBox || !body.hasSize) return null;
+    if (body is! RenderBox || !body.hasSize) return (null, tight: false);
     final place = songPlaceAt(
       body,
       body.globalToLocal(global),
       reach: drop ? double.infinity : _reach,
     );
-    if (place == null) return null;
-    return chordSpotAt(
+    if (place == null) return (null, tight: false);
+    final spot = chordSpotAt(
       widget.mode.source,
       place.line,
       place.textIndex,
       onChord: place.onChord,
       nth: place.nth,
     );
+    var tight = place.onChord;
+    if (spot != null && !spot.isGapIn(widget.mode.source)) {
+      final (:start, :end, line: _, nth: _) = chordSpotText(
+        widget.mode.source,
+        spot,
+      );
+      tight |= end - start < 2;
+    }
+    return (spot, tight: tight);
   }
 
   void _start(Offset global) {
