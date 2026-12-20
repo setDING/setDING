@@ -106,6 +106,7 @@ Notation alternatives:
 - 2026-12-04: The editor's *Sections* menu starts in song order, Verse, Pre-chorus, Chorus, Bridge, so its shortcuts Ctrl+1 to Ctrl+4 are in sequence; the toolbar's chord button shows a note icon and "Chord" instead of "[ ]" (#1466).
 - 2026-12-19: Owner request (#1854): the problems of `validateChordPro` are visible while editing, not only when saving. A chord that is not understood has the error background, the other places are underlined; the mouse over a marked place shows the explanation of the save dialog, and with the cursor in it (a tap on touch devices) the explanation is below the text, after a short delay so it does not flicker while a chord is typed.
 - 2026-12-20: Owner decision (#1860): saving (button or Ctrl+S) keeps the editor open; the back arrow or Esc leaves it. Unsaved text is kept as a draft on the device (`song_drafts`, schema 64, per person and song, never synced), written a second after the last keystroke and when the app goes to the background, offered again when the song is opened and removed by saving or discarding. Saving over a song that the sync changed while the editor was open asks first. Saving automatically was rejected: half-finished text would reach the whole band.
+- 2026-12-20: The preview follows the cursor of the editor (#1861): the line of the cursor is marked, and scrolled into view when it is not visible (`collectLines` of the annotations finds the rendered lines). A tap in the preview does not move it, as the tapped line is visible.
 
 ## Open points
 
