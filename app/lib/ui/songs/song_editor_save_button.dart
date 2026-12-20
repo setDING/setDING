@@ -10,20 +10,27 @@ class SongEditorSaveButton extends StatelessWidget {
   const SongEditorSaveButton({
     super.key,
     required this.unsaved,
+    required this.saved,
     required this.wide,
     required this.onPressed,
   });
 
   final ValueNotifier<bool> unsaved;
+
+  /// The song was saved since the editor opened: without further changes
+  /// the button says so (#1860).
+  final ValueNotifier<bool> saved;
   final bool wide;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return ValueListenableBuilder<bool>(
-      valueListenable: unsaved,
-      builder: (context, dirty, _) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([unsaved, saved]),
+      builder: (context, _) {
+        final dirty = unsaved.value;
+        final done = saved.value && !dirty;
         const icon = Icon(Icons.check);
         if (!wide) {
           return dirty
@@ -40,7 +47,7 @@ class SongEditorSaveButton extends StatelessWidget {
                   onPressed: onPressed,
                 );
         }
-        final label = Text(l10n.save);
+        final label = Text(done ? l10n.editorSaved : l10n.save);
         return Padding(
           padding: const EdgeInsets.only(right: 8),
           child: Tooltip(

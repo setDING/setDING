@@ -619,6 +619,33 @@ class AppLocalizationsIt extends AppLocalizations {
       'Le tue modifiche non sono ancora state salvate.';
 
   @override
+  String get editorSaved => 'Salvato';
+
+  @override
+  String get draftTitle => 'Ripristinare il testo non salvato?';
+
+  @override
+  String get draftMessage =>
+      'L\'ultima volta alcune modifiche non sono state salvate. Esistono solo su questo dispositivo.';
+
+  @override
+  String get draftMessageChanged =>
+      'L\'ultima volta alcune modifiche non sono state salvate. Esistono solo su questo dispositivo. Nel frattempo il brano è cambiato; salvando il testo ripristinato sostituisci quei cambiamenti.';
+
+  @override
+  String get songChangedMeanwhileTitle => 'Brano modificato nel frattempo';
+
+  @override
+  String get songChangedMeanwhileMessage =>
+      'Mentre modificavi il brano, è stato cambiato altrove. Sovrascrivendolo perdi quei cambiamenti.';
+
+  @override
+  String get overwrite => 'Sovrascrivi';
+
+  @override
+  String get restore => 'Ripristina';
+
+  @override
   String get sectionVerse => 'Verse';
 
   @override

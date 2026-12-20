@@ -620,6 +620,33 @@ class AppLocalizationsDe extends AppLocalizations {
       'Deine Änderungen wurden noch nicht gespeichert.';
 
   @override
+  String get editorSaved => 'Gespeichert';
+
+  @override
+  String get draftTitle => 'Nicht gespeicherten Text wiederherstellen?';
+
+  @override
+  String get draftMessage =>
+      'Beim letzten Bearbeiten wurden Änderungen nicht gespeichert. Sie sind nur auf diesem Gerät vorhanden.';
+
+  @override
+  String get draftMessageChanged =>
+      'Beim letzten Bearbeiten wurden Änderungen nicht gespeichert. Sie sind nur auf diesem Gerät vorhanden. Der Song wurde seither geändert; wenn du den wiederhergestellten Text speicherst, ersetzt er diese Änderungen.';
+
+  @override
+  String get songChangedMeanwhileTitle => 'Song inzwischen geändert';
+
+  @override
+  String get songChangedMeanwhileMessage =>
+      'Während du den Song bearbeitet hast, wurde er an anderer Stelle geändert. Beim Überschreiben gehen diese Änderungen verloren.';
+
+  @override
+  String get overwrite => 'Überschreiben';
+
+  @override
+  String get restore => 'Wiederherstellen';
+
+  @override
   String get sectionVerse => 'Verse';
 
   @override

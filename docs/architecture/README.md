@@ -177,6 +177,7 @@ erDiagram
     INVITATION { uuid id uuid organization_id uuid band_id uuid contact string founder_name string token_hash string token_enc uuid created_by timestamp expires_at bool revoked uuid used_by }
     ORG_REQUEST { uuid id string name string note uuid user_id string requester_name string email string locale enum status "pending|approved|declined|expired" string reason string token_hash timestamp requested_at timestamp decided_at }
     CHANGE_LOG { int id timestamp at enum kind "songAdded|songChanged|setChanged" uuid scope_id uuid record_id string title uuid user_id json details }
+    SONG_DRAFT { string owner_id string draft_key string source string base_source timestamp updated_at }
 ```
 
 Notes:
@@ -201,6 +202,7 @@ Notes:
 - **`songs.created_at`** (schema 33, #868) is when the song was created, for *Newest songs* on the overview (ADR-0045): the server's autodate `created` for synced songs, filled by every pull (also for a song the device already has; the upgrade pulls the songs once more from the start), the time of creation on the device for the local library, a copy and a song not pushed yet. Never sent.
 - **`updated_by`** is set by the server on every synced record (ADR-0015); the client keeps it for songs (with `created_by`, schema 11, for the edit rights of ADR-0023) and for sets and band arrangements (schema 22, to name who changed them on the overview, ADR-0045). A local change names the signed-in user until the server's answer arrives.
 - **`CHANGE_LOG`** (ADR-0045, schema 24) is a device-only table, never synced: the sync engine records the songs and sets other people changed (new or changed song incl. its PDFs, new set, set with songs added or removed or changed sequences) for *Recent changes* on the overview, comparing each record from the server with the local state it replaces. `scope_id` is the organization of a song or the band of a set, `at` the time the change arrived on this device, `details` the counts and song titles as JSON. Nothing is logged on the first sync of a library or band, for the signed-in user's own changes or without a known `updated_by`; entries are kept 30 days. The overview shows the entries after the device setting `overviewLastShown`, one per song or set, only of songs and sets on the device that are not deleted (#701: a deleted song or set drops out, a restored one shows its entries again).
+- **`SONG_DRAFT`** (ADR-0003, schema 64) is a device-only table, never synced: the ChordPro text a person has not saved yet, per song (or `new:<library>` for a new song), with the saved text it started from. Saving or discarding removes it.
 - **`USER.locale`** is optional and no longer used: the language is a personal setting synced with the account (ADR-0008, ADR-0027).
 - **Deleting a `USER`** (ADR-0052) soft-deletes their `ORG_MEMBERSHIP` and `MEMBERSHIP` records as tombstones without a person and removes their `PERSONAL_OVERLAY`, `ANNOTATION` and `USER_SETTINGS`; it is refused while the user is the last admin of an organization.
 

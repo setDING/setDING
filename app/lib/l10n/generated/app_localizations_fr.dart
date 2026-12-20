@@ -622,6 +622,33 @@ class AppLocalizationsFr extends AppLocalizations {
       'Tes modifications n\'ont pas encore été enregistrées.';
 
   @override
+  String get editorSaved => 'Enregistré';
+
+  @override
+  String get draftTitle => 'Restaurer le texte non enregistré ?';
+
+  @override
+  String get draftMessage =>
+      'Des modifications n\'ont pas été enregistrées la dernière fois. Elles n\'existent que sur cet appareil.';
+
+  @override
+  String get draftMessageChanged =>
+      'Des modifications n\'ont pas été enregistrées la dernière fois. Elles n\'existent que sur cet appareil. Le morceau a changé depuis ; enregistrer le texte restauré remplace ces changements.';
+
+  @override
+  String get songChangedMeanwhileTitle => 'Morceau modifié entre-temps';
+
+  @override
+  String get songChangedMeanwhileMessage =>
+      'Pendant que tu modifiais le morceau, il a été changé ailleurs. L\'écraser fait perdre ces changements.';
+
+  @override
+  String get overwrite => 'Écraser';
+
+  @override
+  String get restore => 'Restaurer';
+
+  @override
   String get sectionVerse => 'Verse';
 
   @override

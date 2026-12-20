@@ -618,6 +618,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discardChangesMessage => 'Your changes have not been saved yet.';
 
   @override
+  String get editorSaved => 'Saved';
+
+  @override
+  String get draftTitle => 'Restore unsaved text?';
+
+  @override
+  String get draftMessage =>
+      'Changes were not saved the last time you edited this song. They exist only on this device.';
+
+  @override
+  String get draftMessageChanged =>
+      'Changes were not saved the last time you edited this song. They exist only on this device. The song has changed since; saving the restored text replaces those changes.';
+
+  @override
+  String get songChangedMeanwhileTitle => 'Song changed in the meantime';
+
+  @override
+  String get songChangedMeanwhileMessage =>
+      'While you were editing the song, it was changed elsewhere. Overwriting it loses those changes.';
+
+  @override
+  String get overwrite => 'Overwrite';
+
+  @override
+  String get restore => 'Restore';
+
+  @override
   String get sectionVerse => 'Verse';
 
   @override

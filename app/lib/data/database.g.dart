@@ -10762,6 +10762,380 @@ class ChangeLogCompanion extends UpdateCompanion<ChangeLogRow> {
   }
 }
 
+class $SongDraftsTable extends SongDrafts
+    with TableInfo<$SongDraftsTable, SongDraft> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SongDraftsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  @override
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _draftKeyMeta = const VerificationMeta(
+    'draftKey',
+  );
+  @override
+  late final GeneratedColumn<String> draftKey = GeneratedColumn<String>(
+    'draft_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _baseSourceMeta = const VerificationMeta(
+    'baseSource',
+  );
+  @override
+  late final GeneratedColumn<String> baseSource = GeneratedColumn<String>(
+    'base_source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    ownerId,
+    draftKey,
+    source,
+    baseSource,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'song_drafts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SongDraft> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('draft_key')) {
+      context.handle(
+        _draftKeyMeta,
+        draftKey.isAcceptableOrUnknown(data['draft_key']!, _draftKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_draftKeyMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('base_source')) {
+      context.handle(
+        _baseSourceMeta,
+        baseSource.isAcceptableOrUnknown(data['base_source']!, _baseSourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_baseSourceMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {ownerId, draftKey};
+  @override
+  SongDraft map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SongDraft(
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      draftKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}draft_key'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      baseSource: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}base_source'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SongDraftsTable createAlias(String alias) {
+    return $SongDraftsTable(attachedDatabase, alias);
+  }
+}
+
+class SongDraft extends DataClass implements Insertable<SongDraft> {
+  /// The person, or [localOwnerId] without an account.
+  final String ownerId;
+
+  /// The song, or `new:<library>` for a song that does not exist yet.
+  final String draftKey;
+  final String source;
+
+  /// The saved text the draft started from, to tell that the song changed
+  /// in the meantime.
+  final String baseSource;
+  final DateTime updatedAt;
+  const SongDraft({
+    required this.ownerId,
+    required this.draftKey,
+    required this.source,
+    required this.baseSource,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['owner_id'] = Variable<String>(ownerId);
+    map['draft_key'] = Variable<String>(draftKey);
+    map['source'] = Variable<String>(source);
+    map['base_source'] = Variable<String>(baseSource);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  SongDraftsCompanion toCompanion(bool nullToAbsent) {
+    return SongDraftsCompanion(
+      ownerId: Value(ownerId),
+      draftKey: Value(draftKey),
+      source: Value(source),
+      baseSource: Value(baseSource),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory SongDraft.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SongDraft(
+      ownerId: serializer.fromJson<String>(json['ownerId']),
+      draftKey: serializer.fromJson<String>(json['draftKey']),
+      source: serializer.fromJson<String>(json['source']),
+      baseSource: serializer.fromJson<String>(json['baseSource']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'ownerId': serializer.toJson<String>(ownerId),
+      'draftKey': serializer.toJson<String>(draftKey),
+      'source': serializer.toJson<String>(source),
+      'baseSource': serializer.toJson<String>(baseSource),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  SongDraft copyWith({
+    String? ownerId,
+    String? draftKey,
+    String? source,
+    String? baseSource,
+    DateTime? updatedAt,
+  }) => SongDraft(
+    ownerId: ownerId ?? this.ownerId,
+    draftKey: draftKey ?? this.draftKey,
+    source: source ?? this.source,
+    baseSource: baseSource ?? this.baseSource,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  SongDraft copyWithCompanion(SongDraftsCompanion data) {
+    return SongDraft(
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      draftKey: data.draftKey.present ? data.draftKey.value : this.draftKey,
+      source: data.source.present ? data.source.value : this.source,
+      baseSource: data.baseSource.present
+          ? data.baseSource.value
+          : this.baseSource,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SongDraft(')
+          ..write('ownerId: $ownerId, ')
+          ..write('draftKey: $draftKey, ')
+          ..write('source: $source, ')
+          ..write('baseSource: $baseSource, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(ownerId, draftKey, source, baseSource, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SongDraft &&
+          other.ownerId == this.ownerId &&
+          other.draftKey == this.draftKey &&
+          other.source == this.source &&
+          other.baseSource == this.baseSource &&
+          other.updatedAt == this.updatedAt);
+}
+
+class SongDraftsCompanion extends UpdateCompanion<SongDraft> {
+  final Value<String> ownerId;
+  final Value<String> draftKey;
+  final Value<String> source;
+  final Value<String> baseSource;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const SongDraftsCompanion({
+    this.ownerId = const Value.absent(),
+    this.draftKey = const Value.absent(),
+    this.source = const Value.absent(),
+    this.baseSource = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SongDraftsCompanion.insert({
+    required String ownerId,
+    required String draftKey,
+    required String source,
+    required String baseSource,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : ownerId = Value(ownerId),
+       draftKey = Value(draftKey),
+       source = Value(source),
+       baseSource = Value(baseSource),
+       updatedAt = Value(updatedAt);
+  static Insertable<SongDraft> custom({
+    Expression<String>? ownerId,
+    Expression<String>? draftKey,
+    Expression<String>? source,
+    Expression<String>? baseSource,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (ownerId != null) 'owner_id': ownerId,
+      if (draftKey != null) 'draft_key': draftKey,
+      if (source != null) 'source': source,
+      if (baseSource != null) 'base_source': baseSource,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SongDraftsCompanion copyWith({
+    Value<String>? ownerId,
+    Value<String>? draftKey,
+    Value<String>? source,
+    Value<String>? baseSource,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return SongDraftsCompanion(
+      ownerId: ownerId ?? this.ownerId,
+      draftKey: draftKey ?? this.draftKey,
+      source: source ?? this.source,
+      baseSource: baseSource ?? this.baseSource,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (draftKey.present) {
+      map['draft_key'] = Variable<String>(draftKey.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (baseSource.present) {
+      map['base_source'] = Variable<String>(baseSource.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SongDraftsCompanion(')
+          ..write('ownerId: $ownerId, ')
+          ..write('draftKey: $draftKey, ')
+          ..write('source: $source, ')
+          ..write('baseSource: $baseSource, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $OrgPlaysTable extends OrgPlays with TableInfo<$OrgPlaysTable, OrgPlay> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -13530,6 +13904,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SyncCursorsTable syncCursors = $SyncCursorsTable(this);
   late final $SongConflictsTable songConflicts = $SongConflictsTable(this);
   late final $ChangeLogTable changeLog = $ChangeLogTable(this);
+  late final $SongDraftsTable songDrafts = $SongDraftsTable(this);
   late final $OrgPlaysTable orgPlays = $OrgPlaysTable(this);
   late final $SongReportsTable songReports = $SongReportsTable(this);
   late final $ContactsTable contacts = $ContactsTable(this);
@@ -13611,6 +13986,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     syncCursors,
     songConflicts,
     changeLog,
+    songDrafts,
     orgPlays,
     songReports,
     contacts,
@@ -20898,6 +21274,212 @@ typedef $$ChangeLogTableProcessedTableManager =
       ChangeLogRow,
       PrefetchHooks Function()
     >;
+typedef $$SongDraftsTableCreateCompanionBuilder = SongDraftsCompanion Function({
+  required String ownerId,
+  required String draftKey,
+  required String source,
+  required String baseSource,
+  required DateTime updatedAt,
+  Value<int> rowid,
+});
+typedef $$SongDraftsTableUpdateCompanionBuilder = SongDraftsCompanion Function({
+  Value<String> ownerId,
+  Value<String> draftKey,
+  Value<String> source,
+  Value<String> baseSource,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+
+class $$SongDraftsTableFilterComposer
+    extends Composer<_$AppDatabase, $SongDraftsTable> {
+  $$SongDraftsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get draftKey => $composableBuilder(
+    column: $table.draftKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get baseSource => $composableBuilder(
+    column: $table.baseSource,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SongDraftsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SongDraftsTable> {
+  $$SongDraftsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get draftKey => $composableBuilder(
+    column: $table.draftKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get baseSource => $composableBuilder(
+    column: $table.baseSource,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SongDraftsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SongDraftsTable> {
+  $$SongDraftsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<String> get draftKey =>
+      $composableBuilder(column: $table.draftKey, builder: (column) => column);
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get baseSource => $composableBuilder(
+    column: $table.baseSource,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$SongDraftsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SongDraftsTable,
+          SongDraft,
+          $$SongDraftsTableFilterComposer,
+          $$SongDraftsTableOrderingComposer,
+          $$SongDraftsTableAnnotationComposer,
+          $$SongDraftsTableCreateCompanionBuilder,
+          $$SongDraftsTableUpdateCompanionBuilder,
+          (
+            SongDraft,
+            BaseReferences<_$AppDatabase, $SongDraftsTable, SongDraft>,
+          ),
+          SongDraft,
+          PrefetchHooks Function()
+        > {
+  $$SongDraftsTableTableManager(_$AppDatabase db, $SongDraftsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SongDraftsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SongDraftsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SongDraftsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> ownerId = const Value.absent(),
+                Value<String> draftKey = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String> baseSource = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SongDraftsCompanion(
+                ownerId: ownerId,
+                draftKey: draftKey,
+                source: source,
+                baseSource: baseSource,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String ownerId,
+                required String draftKey,
+                required String source,
+                required String baseSource,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => SongDraftsCompanion.insert(
+                ownerId: ownerId,
+                draftKey: draftKey,
+                source: source,
+                baseSource: baseSource,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SongDraftsTable, SongDraft>(table),
+                  BaseReferences<_$AppDatabase, $SongDraftsTable, SongDraft>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SongDraftsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SongDraftsTable,
+      SongDraft,
+      $$SongDraftsTableFilterComposer,
+      $$SongDraftsTableOrderingComposer,
+      $$SongDraftsTableAnnotationComposer,
+      $$SongDraftsTableCreateCompanionBuilder,
+      $$SongDraftsTableUpdateCompanionBuilder,
+      (SongDraft, BaseReferences<_$AppDatabase, $SongDraftsTable, SongDraft>),
+      SongDraft,
+      PrefetchHooks Function()
+    >;
 typedef $$OrgPlaysTableCreateCompanionBuilder = OrgPlaysCompanion Function({
   required String organizationId,
   required String songId,
@@ -22338,6 +22920,8 @@ class $AppDatabaseManager {
       $$SongConflictsTableTableManager(_db, _db.songConflicts);
   $$ChangeLogTableTableManager get changeLog =>
       $$ChangeLogTableTableManager(_db, _db.changeLog);
+  $$SongDraftsTableTableManager get songDrafts =>
+      $$SongDraftsTableTableManager(_db, _db.songDrafts);
   $$OrgPlaysTableTableManager get orgPlays =>
       $$OrgPlaysTableTableManager(_db, _db.orgPlays);
   $$SongReportsTableTableManager get songReports =>

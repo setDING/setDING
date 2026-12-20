@@ -379,6 +379,9 @@ extension BackupImport on BackupService {
         db.songConflicts,
       )..where((c) => c.songId.isIn(songIds))).go();
       await (db.delete(
+        db.songDrafts,
+      )..where((d) => d.draftKey.isIn(songIds))).go();
+      await (db.delete(
         db.songs,
       )..where((s) => s.libraryId.equals(localBandId))).go();
 

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:setding/data/import_export.dart';
+import 'package:setding/data/song_drafts.dart';
 import 'package:setding/ui/songs/import_dialog.dart';
 import 'package:setding/data/demo_song.dart';
 import 'package:setding/ui/songs/editor_problems.dart';
@@ -97,6 +98,40 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.sell_outlined), findsWidgets);
       await shot(tester, '${lang}_33b_editor_tags');
+      await app.dispose(tester);
+    });
+  }
+
+  // Unsaved text offered again when the editor opens (#1860).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('editor draft $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      const source =
+          '{title: Amazing Grace}\n{key: G}\n\n'
+          'A[G]mazing [G7]grace, how [C]sweet the [G]sound\n';
+      final id = (await tester.runAsync(() async {
+        final id = await app.songs.createSong(source: source);
+        await app.songs.saveDraft(
+          id,
+          source: '${source}That [G]saved a [Em]wretch like [D]me\n',
+          baseSource: source,
+        );
+        return id;
+      }))!;
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(
+            home: SongEditorScreen(songId: id, initialSource: source),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOne);
+      await shot(tester, '${lang}_32c_editor_draft');
       await app.dispose(tester);
     });
   }

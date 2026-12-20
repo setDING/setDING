@@ -756,6 +756,27 @@ class SongConflicts extends Table {
   Set<Column> get primaryKey => {songId};
 }
 
+/// ChordPro text a person has not saved yet (ADR-0003, schema 64), so it
+/// survives the end of the app. Device-only, never synced; removed when the
+/// text is saved or discarded.
+@DataClassName('SongDraft')
+class SongDrafts extends Table {
+  /// The person, or [localOwnerId] without an account.
+  TextColumn get ownerId => text()();
+
+  /// The song, or `new:<library>` for a song that does not exist yet.
+  TextColumn get draftKey => text()();
+  TextColumn get source => text()();
+
+  /// The saved text the draft started from, to tell that the song changed
+  /// in the meantime.
+  TextColumn get baseSource => text()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {ownerId, draftKey};
+}
+
 /// What an entry of the [ChangeLog] is about (ADR-0045).
 enum ChangeKind {
   /// A song new in the library.
