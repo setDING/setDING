@@ -122,18 +122,4 @@ void main() {
     expect(controller.text, 'one two three');
     await app.dispose(tester);
   });
-
-  testWidgets('the editing buttons have a row of their own', (tester) async {
-    final (app, _) = await pump(
-      tester,
-      'x',
-      const TextSelection.collapsed(offset: 0),
-    );
-    final menus = tester.getRect(find.text('More'));
-    final undo = tester.getRect(find.byIcon(Icons.undo));
-    final search = tester.getRect(find.byIcon(Icons.search));
-    expect(undo.top, greaterThan(menus.bottom));
-    expect(search.center.dy, closeTo(undo.center.dy, 1));
-    await app.dispose(tester);
-  });
 }

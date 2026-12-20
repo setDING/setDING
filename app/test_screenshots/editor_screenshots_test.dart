@@ -168,6 +168,33 @@ void main() {
     });
   }
 
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('editor without preview $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      const source = demoSongSource;
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: const SongEditorScreen(initialSource: source)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final field = tester.widget<TextField>(find.byType(TextField).first);
+      field.controller!.selection = const TextSelection.collapsed(offset: 0);
+      await tester.tap(find.byKey(const ValueKey('editor-preview-toggle')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('editor-menu-more')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('editor-menu-convert')));
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_32e_editor_no_preview');
+      await app.dispose(tester);
+    });
+  }
+
   // An empty or invalid {key} in the save warning (#933).
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('invalid key $lang', (tester) async {
@@ -350,9 +377,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.text(lang == 'de' ? 'Songdetails' : 'Song details'),
-      );
+      await tester.tap(find.byKey(const ValueKey('editor-details')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('songDetail-keyGuess-G')), findsOne);
       await shot(tester, '${lang}_47_song_details_key');
@@ -419,9 +444,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.text(lang == 'de' ? 'Songdetails' : 'Song details'),
-      );
+      await tester.tap(find.byKey(const ValueKey('editor-details')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const ValueKey('tags-input')), 'a');
       await tester.pumpAndSettle();
@@ -458,22 +481,15 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.text(lang == 'de' ? 'Songdetails' : 'Song details'),
-      );
+      await tester.tap(find.byKey(const ValueKey('editor-details')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('songDetail-sequenceGuess')), findsOne);
       await shot(tester, '${lang}_47c_song_details_sequence');
 
-      // The same suggestion in the sequence dialog of the toolbar (#1448).
-      await tester.tap(find.text(lang == 'de' ? 'Abbrechen' : 'Cancel'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(lang == 'de' ? 'Song-Infos' : 'Song info'));
-      await tester.pumpAndSettle();
-      final item = find.text(lang == 'de' ? 'Songablauf' : 'Song sequence');
-      await tester.ensureVisible(item.last);
-      await tester.pumpAndSettle();
-      await tester.tap(item.last);
+      // The same suggestion in the sequence dialog (#1448).
+      final sequence = find.byKey(const ValueKey('songDetail-x_sequence'));
+      await tester.ensureVisible(sequence);
+      await tester.tap(sequence);
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('sequence-suggestion')), findsOne);
       await shot(tester, '${lang}_47d_sequence_dialog_suggestion');

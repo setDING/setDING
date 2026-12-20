@@ -81,6 +81,24 @@ final songSortProvider = NotifierProvider<SongSortNotifier, SongSort>(
   SongSortNotifier.new,
 );
 
+/// Whether the song editor shows the preview next to the text on wide
+/// screens (#1862); stored per device.
+class EditorPreviewNotifier extends Notifier<bool> {
+  static const _key = 'editorPreview';
+
+  @override
+  bool build() => ref.watch(sharedPreferencesProvider).getBool(_key) ?? true;
+
+  Future<void> toggle() async {
+    state = !state;
+    await ref.read(sharedPreferencesProvider).setBool(_key, state);
+  }
+}
+
+final editorPreviewProvider = NotifierProvider<EditorPreviewNotifier, bool>(
+  EditorPreviewNotifier.new,
+);
+
 /// A tag the song list is asked to filter by: a tap on a tag in the song
 /// view (#1556). The song list takes it over and clears the request.
 class RequestedTagNotifier extends Notifier<String?> {

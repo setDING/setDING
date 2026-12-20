@@ -5,41 +5,40 @@ import 'package:flutter/services.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../widgets/menu_padding.dart';
 
+/// An entry of the toolbar's insert menus: a snippet or a submenu.
+sealed class EditorMenuEntry {
+  const EditorMenuEntry(this.label, this.icon);
+
+  final String label;
+  final IconData? icon;
+}
+
 /// A piece of ChordPro that the editor toolbar inserts around the selection.
-class EditorSnippet {
+class EditorSnippet extends EditorMenuEntry {
   const EditorSnippet({
-    required this.label,
+    required String label,
     required this.before,
     this.after = '',
     this.block = false,
-    this.meta,
     this.shortcut,
-    this.icon,
-  });
+    IconData? icon,
+  }) : super(label, icon);
 
-  final String label;
   final String before;
   final String after;
 
   /// Starts on a line of its own.
   final bool block;
 
-  /// Metadata directive name: an existing directive is selected instead of
-  /// inserting a second one.
-  final String? meta;
   final SingleActivator? shortcut;
-  final IconData? icon;
 }
 
-/// A titled group of snippets, shown as a dropdown menu.
-class EditorSnippetGroup {
-  const EditorSnippetGroup(this.label, this.icon, this.items);
+/// A titled group of entries, shown as a menu or submenu.
+class EditorSnippetGroup extends EditorMenuEntry {
+  const EditorSnippetGroup(super.label, super.icon, this.items);
 
-  final String label;
-  final IconData icon;
-
-  /// Snippets; `null` is a divider.
-  final List<EditorSnippet?> items;
+  /// Snippets and submenus; `null` is a divider.
+  final List<EditorMenuEntry?> items;
 }
 
 bool get _useMeta =>
@@ -63,6 +62,23 @@ SingleActivator get replaceShortcut => _useMeta
     ? const SingleActivator(LogicalKeyboardKey.keyF, meta: true, alt: true)
     : const SingleActivator(LogicalKeyboardKey.keyH, control: true);
 
+/// The submenus of *More* with the [EditorCommand]s (#1862).
+enum EditorCommandMenu {
+  chords(Icons.swap_horiz),
+  lines(Icons.format_line_spacing),
+  convert(Icons.auto_fix_high);
+
+  const EditorCommandMenu(this.icon);
+
+  final IconData icon;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    chords => l10n.editorGroupMoveChord,
+    lines => l10n.editorGroupLines,
+    convert => l10n.convert,
+  };
+}
+
 /// Line and chord editing commands of the editor (#361).
 enum EditorCommand {
   moveLinesUp(Icons.move_up),
@@ -82,23 +98,20 @@ enum EditorCommand {
 
   final IconData icon;
 
-  /// The group of the command in its menu, which separates groups with a
-  /// divider: moving lines, moving chords and editing lines in the Lines
-  /// menu, the conversions in their own menu.
-  int get group => switch (this) {
-    moveLinesUp || moveLinesDown => 0,
-    moveChordLeft || moveChordRight => 1,
-    duplicateLines || deleteLines || toggleComment => 2,
+  /// The submenu of *More* that lists the command.
+  EditorCommandMenu get menu => switch (this) {
+    moveChordLeft || moveChordRight => EditorCommandMenu.chords,
+    moveLinesUp ||
+    moveLinesDown ||
+    duplicateLines ||
+    deleteLines ||
+    toggleComment => EditorCommandMenu.lines,
     convertChordsOverLyrics ||
     convertCcliGrids ||
     splitLongGridRows ||
     convertCommentHeadings ||
-    translateSectionLabels => 3,
+    translateSectionLabels => EditorCommandMenu.convert,
   };
-
-  /// Whether the command is a conversion, listed in the Convert menu
-  /// instead of the Lines menu.
-  bool get converts => group == 3;
 
   String label(AppLocalizations l10n) => switch (this) {
     moveLinesUp => l10n.moveLinesUp,
@@ -174,7 +187,7 @@ class _AnyActivator extends ShortcutActivator {
       activators.map((a) => a.debugDescribeKeys()).join(' | ');
 }
 
-/// All snippets of the editor toolbar, grouped.
+/// All snippets of the editor toolbar, grouped by task (#1862).
 class EditorSnippets {
   EditorSnippets(AppLocalizations l10n)
     : chord = EditorSnippet(
@@ -183,35 +196,7 @@ class EditorSnippets {
         after: ']',
         shortcut: _key(LogicalKeyboardKey.keyK),
         icon: Icons.music_note,
-      ),
-      verse = EditorSnippet(
-        label: l10n.sectionVerse,
-        before: '{start_of_verse}\n',
-        after: '\n{end_of_verse}\n',
-        block: true,
-        shortcut: _key(LogicalKeyboardKey.digit1),
-      ),
-      chorus = EditorSnippet(
-        label: l10n.sectionChorus,
-        before: '{start_of_chorus}\n',
-        after: '\n{end_of_chorus}\n',
-        block: true,
-        shortcut: _key(LogicalKeyboardKey.digit3),
-      ),
-      comment = EditorSnippet(
-        label: l10n.insertComment,
-        before: '{comment: ',
-        after: '}\n',
-        block: true,
-        shortcut: _key(LogicalKeyboardKey.keyC, shift: true),
       ) {
-    EditorSnippet meta(String name, String label) => EditorSnippet(
-      label: label,
-      before: '{$name: ',
-      after: '}\n',
-      block: true,
-      meta: name,
-    );
     EditorSnippet section(
       String type,
       String label, {
@@ -232,46 +217,27 @@ class EditorSnippets {
       SingleActivator? shortcut,
     }) => section(type, label, title: label, shortcut: shortcut);
 
-    groups = [
-      EditorSnippetGroup(l10n.editorGroupChords, Icons.music_note, [
-        chord,
-        EditorSnippet(
-          label: l10n.insertOptionalChord,
-          before: '[(',
-          after: ')]',
+    // In song order, with the shortcuts Ctrl+1 to Ctrl+4 in sequence
+    // (#1466).
+    sections = EditorSnippetGroup(
+      l10n.editorSection,
+      Icons.view_agenda_outlined,
+      [
+        section(
+          'verse',
+          l10n.sectionVerse,
+          shortcut: _key(LogicalKeyboardKey.digit1),
         ),
-        EditorSnippet(label: l10n.insertAnnotation, before: '[*', after: ']'),
-        EditorSnippet(label: l10n.insertNoChord, before: '[N.C.]'),
-        null,
-        EditorSnippet(
-          label: l10n.insertDefine,
-          before: '{define: ',
-          after: ' base-fret 1 frets x 0 2 2 1 0}\n',
-          block: true,
-        ),
-        EditorSnippet(
-          label: l10n.insertChordDiagram,
-          before: '{chord: ',
-          after: '}\n',
-          block: true,
-        ),
-        EditorSnippet(
-          label: l10n.insertTranspose,
-          before: '{transpose: ',
-          after: '}\n',
-          block: true,
-        ),
-      ]),
-      // In song order, with the shortcuts Ctrl+1 to Ctrl+4 in sequence
-      // (#1466).
-      EditorSnippetGroup(l10n.editorGroupSections, Icons.view_agenda_outlined, [
-        verse,
         labelled(
           'verse',
           l10n.sectionPreChorus,
           shortcut: _key(LogicalKeyboardKey.digit2),
         ),
-        chorus,
+        section(
+          'chorus',
+          l10n.sectionChorus,
+          shortcut: _key(LogicalKeyboardKey.digit3),
+        ),
         section(
           'bridge',
           l10n.sectionBridge,
@@ -284,74 +250,40 @@ class EditorSnippets {
         ),
         null,
         labelled('verse', l10n.sectionIntro),
-        labelled('verse', l10n.sectionOutro),
-        labelled('verse', l10n.sectionEnding),
-        null,
-        labelled('verse', l10n.sectionPostChorus),
-        labelled('chorus', l10n.sectionRefrain),
-        labelled('verse', l10n.sectionBreakdown),
-        null,
-        labelled('verse', l10n.sectionInstrumental),
         labelled('verse', l10n.sectionInterlude),
         labelled('verse', l10n.sectionSolo),
+        labelled('verse', l10n.sectionInstrumental),
+        labelled('verse', l10n.sectionOutro),
         null,
-        labelled('verse', l10n.sectionTag),
-        labelled('verse', l10n.sectionTurnaround),
-        labelled('verse', l10n.sectionVamp),
+        EditorSnippetGroup(l10n.editorMoreSections, null, [
+          labelled('verse', l10n.sectionPostChorus),
+          labelled('chorus', l10n.sectionRefrain),
+          labelled('verse', l10n.sectionBreakdown),
+          labelled('verse', l10n.sectionEnding),
+          labelled('verse', l10n.sectionTag),
+          labelled('verse', l10n.sectionTurnaround),
+          labelled('verse', l10n.sectionVamp),
+        ]),
         null,
-        section('tab', l10n.insertTab),
         EditorSnippet(
           label: l10n.insertGrid,
           before: '{start_of_grid}\n',
           after: '| C . . . | G . . . |\n{end_of_grid}\n',
           block: true,
         ),
-      ]),
-      EditorSnippetGroup(l10n.editorGroupInfo, Icons.info_outline, [
-        meta('title', l10n.title),
-        meta('subtitle', l10n.metaSubtitle),
-        meta('artist', l10n.artist),
-        null,
-        meta('key', l10n.metaKey),
-        meta('capo', l10n.capo),
-        meta('tempo', l10n.metaTempo),
-        meta('time', l10n.metaTime),
-        meta('duration', l10n.metaDuration),
-        meta('x_sequence', l10n.sequenceLabel),
-        null,
-        meta('composer', l10n.metaComposer),
-        meta('lyricist', l10n.metaLyricist),
-        meta('copyright', l10n.metaCopyright),
-        meta('album', l10n.metaAlbum),
-        meta('year', l10n.metaYear),
-        EditorSnippet(
-          label: l10n.metaTag,
-          before: '{tag: ',
-          after: '}\n',
-          block: true,
-        ),
-      ]),
-      EditorSnippetGroup(l10n.editorGroupText, Icons.text_format, [
-        comment,
-        EditorSnippet(
-          label: l10n.insertCommentItalic,
-          before: '{comment_italic: ',
-          after: '}\n',
-          block: true,
-        ),
-        EditorSnippet(
-          label: l10n.insertCommentBox,
-          before: '{comment_box: ',
-          after: '}\n',
-          block: true,
-        ),
-        EditorSnippet(
-          label: l10n.insertHighlight,
-          before: '{highlight: ',
-          after: '}\n',
-          block: true,
-        ),
-        null,
+        section('tab', l10n.insertTab),
+      ],
+    );
+    insert = EditorSnippetGroup(l10n.editorInsert, Icons.add, [
+      EditorSnippet(
+        label: l10n.editorComment,
+        before: '{comment: ',
+        after: '}\n',
+        block: true,
+        shortcut: _key(LogicalKeyboardKey.keyC, shift: true),
+        icon: Icons.notes,
+      ),
+      EditorSnippetGroup(l10n.editorGroupTextFormat, Icons.text_format, [
         EditorSnippet(
           label: l10n.insertBold,
           before: '<b>',
@@ -379,8 +311,70 @@ class EditorSnippets {
           after: '</span>',
           icon: Icons.format_color_text,
         ),
+        null,
+        EditorSnippet(
+          label: l10n.insertHighlight,
+          before: '{highlight: ',
+          after: '}\n',
+          block: true,
+        ),
+        EditorSnippet(
+          label: l10n.insertCommentItalic,
+          before: '{comment_italic: ',
+          after: '}\n',
+          block: true,
+        ),
+        EditorSnippet(
+          label: l10n.insertCommentBox,
+          before: '{comment_box: ',
+          after: '}\n',
+          block: true,
+        ),
       ]),
-      EditorSnippetGroup(l10n.editorGroupMore, Icons.more_horiz, [
+      EditorSnippetGroup(l10n.editorGroupSpecialChords, Icons.music_note, [
+        EditorSnippet(
+          label: l10n.insertOptionalChord,
+          before: '[(',
+          after: ')]',
+        ),
+        EditorSnippet(label: l10n.insertNoChord, before: '[N.C.]'),
+        null,
+        EditorSnippet(
+          label: l10n.insertDefine,
+          before: '{define: ',
+          after: ' base-fret 1 frets x 0 2 2 1 0}\n',
+          block: true,
+        ),
+        EditorSnippet(label: l10n.insertAnnotation, before: '[*', after: ']'),
+        EditorSnippet(label: l10n.insertNoChord, before: '[N.C.]'),
+        null,
+        EditorSnippet(
+          label: l10n.insertDefine,
+          before: '{define: ',
+          after: ' base-fret 1 frets x 0 2 2 1 0}\n',
+          block: true,
+        ),
+        null,
+        EditorSnippet(
+          label: l10n.insertDefine,
+          before: '{define: ',
+          after: ' base-fret 1 frets x 0 2 2 1 0}\n',
+          block: true,
+        ),
+        EditorSnippet(
+          label: l10n.insertChordDiagram,
+          before: '{chord: ',
+          after: '}\n',
+          block: true,
+        ),
+        EditorSnippet(
+          label: l10n.insertTranspose,
+          before: '{transpose: ',
+          after: '}\n',
+          block: true,
+        ),
+      ]),
+      EditorSnippetGroup(l10n.editorGroupLayout, Icons.view_column_outlined, [
         EditorSnippet(
           label: l10n.insertColumnBreak,
           before: '{column_break}\n',
@@ -396,332 +390,345 @@ class EditorSnippets {
           before: '{columns: 2}\n',
           block: true,
         ),
-        null,
-        EditorSnippet(
-          label: l10n.insertImage,
-          before: '{image: src="',
-          after: '"}\n',
-          block: true,
-        ),
-        EditorSnippet(
-          label: l10n.insertTextblock,
-          before: '{start_of_textblock}\n',
-          after: '\n{end_of_textblock}\n',
-          block: true,
-        ),
-        EditorSnippet(
-          label: l10n.insertAbc,
-          before: '{start_of_abc}\nX:1\nK:C\n',
-          after: '\n{end_of_abc}\n',
-          block: true,
-        ),
-        null,
-        EditorSnippet(
-          label: l10n.insertNewSong,
-          before: '{new_song}\n{title: ',
-          after: '}\n',
-          block: true,
-        ),
       ]),
-    ];
+      null,
+      EditorSnippet(
+        label: l10n.insertImage,
+        before: '{image: src="',
+        after: '"}\n',
+        block: true,
+      ),
+      EditorSnippet(
+        label: l10n.insertAbc,
+        before: '{start_of_abc}\nX:1\nK:C\n',
+        after: '\n{end_of_abc}\n',
+        block: true,
+      ),
+      EditorSnippet(
+        label: l10n.insertTextblock,
+        before: '{start_of_textblock}\n',
+        after: '\n{end_of_textblock}\n',
+        block: true,
+      ),
+      EditorSnippet(
+        label: l10n.insertNewSong,
+        before: '{new_song}\n{title: ',
+        after: '}\n',
+        block: true,
+      ),
+    ]);
   }
 
   final EditorSnippet chord;
-  final EditorSnippet verse;
-  final EditorSnippet chorus;
-  final EditorSnippet comment;
-  late final List<EditorSnippetGroup> groups;
+  late final EditorSnippetGroup sections;
+  late final EditorSnippetGroup insert;
 
   /// Snippets that have a keyboard shortcut.
-  Iterable<EditorSnippet> get withShortcut => {
-    for (final group in groups)
-      for (final item in group.items)
-        if (item?.shortcut != null) item!,
-  };
+  Iterable<EditorSnippet> get withShortcut sync* {
+    Iterable<EditorSnippet> of(EditorSnippetGroup group) sync* {
+      for (final item in group.items) {
+        switch (item) {
+          case final EditorSnippet s when s.shortcut != null:
+            yield s;
+          case final EditorSnippetGroup g:
+            yield* of(g);
+          case _:
+            break;
+        }
+      }
+    }
+
+    yield chord;
+    yield* of(sections);
+    yield* of(insert);
+  }
 }
 
-/// Quick buttons for the most used snippets plus grouped dropdown menus.
+/// The editor's toolbar: one row at every width, ordered by task (#1862).
+/// With less room it shows icons only, and the song details move into
+/// *More*.
 class EditorToolbar extends StatelessWidget {
   const EditorToolbar({
     super.key,
     required this.snippets,
     required this.onInsert,
-    this.onDetails,
-    this.onCommand,
-    this.undoController,
-    this.onSearch,
+    required this.onDetails,
+    required this.onCommand,
+    required this.undoController,
+    required this.onSearch,
+    required this.onReplace,
+    required this.previewShown,
+    required this.onTogglePreview,
+    this.editing = true,
   });
-
-  /// Below this screen width (phones) the toolbar is one row that scrolls
-  /// sideways instead of wrapping (#1460).
-  static const compactWidth = 600.0;
-
-  /// Opens the search bar (#368).
-  final VoidCallback? onSearch;
 
   final EditorSnippets snippets;
   final ValueChanged<EditorSnippet> onInsert;
 
-  /// Runs a line or chord command; without it, the buttons are hidden.
-  final ValueChanged<EditorCommand>? onCommand;
+  /// Opens the song details form (title, key, tempo, …).
+  final VoidCallback onDetails;
+
+  /// Runs a line or chord command.
+  final ValueChanged<EditorCommand> onCommand;
 
   /// Undo history of the editor, for the undo and redo buttons.
-  final UndoHistoryController? undoController;
+  final UndoHistoryController undoController;
 
-  /// Opens the song details form (title, key, tempo, …).
-  final VoidCallback? onDetails;
+  /// Opens the search bar (#368).
+  final VoidCallback onSearch;
+  final VoidCallback onReplace;
+
+  final bool previewShown;
+  final VoidCallback onTogglePreview;
+
+  /// False while only the preview is shown (phones): without the buttons
+  /// that need the text.
+  final bool editing;
+
+  static const _iconWidth = 40.0;
+
+  /// From this width on (no phones), the song details have a button.
+  static const _detailsWidth = 480.0;
+
+  /// Icon, gap and padding of a button around its label.
+  static const _labelPadding = 56.0;
+  static const _arrowWidth = 24.0;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    Widget quick(
-      EditorSnippet snippet,
-      String tooltip,
-      String label, {
-      IconData? icon,
-    }) => Tooltip(
-      message: _withShortcut(tooltip, snippet.shortcut),
-      child: ActionChip(
-        visualDensity: VisualDensity.compact,
-        avatar: icon == null ? null : Icon(icon, size: 18),
-        label: Text(label),
-        onPressed: () => onInsert(snippet),
-      ),
-    );
-    // Wraps instead of scrolling so that every group stays visible, also
-    // in the narrow editor half of the split view. The editing buttons
-    // have a row of their own below the insert menus (#377).
-    final onCommand = this.onCommand;
-    final onSearch = this.onSearch;
-    final editRow = onCommand == null && onSearch == null
-        ? null
-        : Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              if (onCommand != null)
-                _CommandButtons(onCommand: onCommand, undo: undoController),
-              if (onSearch != null)
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  tooltip: _withShortcut(l10n.searchInSong, searchShortcut),
-                  icon: const Icon(Icons.search),
-                  onPressed: onSearch,
-                ),
-            ],
-          );
-    final insertItems = [
-      if (onDetails != null)
-        Tooltip(
-          message: l10n.songDetailsTooltip,
-          child: TextButton.icon(
-            onPressed: onDetails,
-            icon: const Icon(Icons.edit_note, size: 18),
-            label: Text(l10n.songDetails),
-          ),
-        ),
-      // A label that says what it inserts, not "[ ]" (#1466).
-      quick(
-        snippets.chord,
-        l10n.insertChord,
-        l10n.editorChordButton,
-        icon: Icons.music_note,
-      ),
-      quick(snippets.verse, l10n.insertVerse, l10n.sectionVerse),
-      quick(snippets.chorus, l10n.insertChorus, l10n.sectionChorus),
-      quick(snippets.comment, l10n.insertComment, '{c: }'),
-      for (final group in snippets.groups)
-        _GroupMenu(group: group, onInsert: onInsert),
-    ];
-    // On a phone the wrapped rows took a third of the screen, and with the
-    // keyboard open only a few lines of the song stayed visible: there the
-    // toolbar is one row that scrolls sideways (#1460).
-    if (MediaQuery.sizeOf(context).width < EditorToolbar.compactWidth) {
-      return SingleChildScrollView(
-        key: const ValueKey('editor-toolbar-row'),
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        child: Row(
-          spacing: 8,
-          children: [
-            ...insertItems,
-            if (editRow != null) ...[
-              const SizedBox(height: 24, child: VerticalDivider(width: 8)),
-              editRow,
-            ],
-          ],
-        ),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      // Measured, as the labels are much longer in some languages, and
+      // larger text needs more room.
+      final l10n = AppLocalizations.of(context);
+      final painter = TextPainter(
+        textDirection: TextDirection.ltr,
+        textScaler: MediaQuery.textScalerOf(context),
       );
-    }
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: insertItems,
-          ),
-          if (editRow != null) ...[const SizedBox(height: 4), editRow],
-        ],
+      double labelled(String label) {
+        painter
+          ..text = TextSpan(
+            text: label,
+            style: Theme.of(context).textTheme.labelLarge,
+          )
+          ..layout();
+        return painter.width + _labelPadding;
+      }
+
+      // Undo, redo, search, More and the preview are always icons.
+      final insert =
+          8 +
+          5 * _iconWidth +
+          labelled(l10n.editorChordButton) +
+          labelled(snippets.sections.label) +
+          labelled(snippets.insert.label) +
+          2 * _arrowWidth;
+      final details = labelled(l10n.songDetails);
+      painter.dispose();
+      final width = constraints.maxWidth;
+      return _row(
+        context,
+        labels: width >= insert + _iconWidth,
+        details: width >= _detailsWidth,
+        detailsLabel: width >= insert + details,
+      );
+    },
+  );
+
+  Widget _row(
+    BuildContext context, {
+    required bool labels,
+    required bool details,
+    required bool detailsLabel,
+  }) {
+    final l10n = AppLocalizations.of(context);
+    Widget icon(Key key, IconData icon, String tooltip, VoidCallback? run) =>
+        IconButton(
+          key: key,
+          visualDensity: VisualDensity.compact,
+          tooltip: tooltip,
+          icon: Icon(icon),
+          onPressed: run,
+        );
+    Widget button(
+      Key key,
+      IconData data,
+      String label,
+      String tooltip,
+      VoidCallback run, {
+      bool menu = false,
+      bool? labelled,
+    }) => !(labelled ?? labels)
+        ? icon(key, data, tooltip, run)
+        : Tooltip(
+            message: tooltip == label ? '' : tooltip,
+            child: TextButton.icon(
+              key: key,
+              onPressed: run,
+              icon: Icon(data, size: 18),
+              label: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(label),
+                  if (menu) const Icon(Icons.arrow_drop_down),
+                ],
+              ),
+            ),
+          );
+    Widget menu(
+      List<Widget> children,
+      Widget Function(VoidCallback toggle) build,
+    ) => MenuAnchor(
+      reservedPadding: menuReservedPadding(context),
+      menuChildren: children,
+      builder: (context, controller, _) => build(
+        () => controller.isOpen ? controller.close() : controller.open(),
       ),
     );
-  }
-}
-
-/// Undo/redo and the line and chord commands as icon buttons, for tablets
-/// without a keyboard, plus a menu with all line commands (#361).
-class _CommandButtons extends StatelessWidget {
-  const _CommandButtons({required this.onCommand, this.undo});
-
-  final ValueChanged<EditorCommand> onCommand;
-  final UndoHistoryController? undo;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    Widget button(EditorCommand command) => IconButton(
-      visualDensity: VisualDensity.compact,
-      tooltip: _withShortcut(command.label(l10n), command.shortcut),
-      icon: Icon(command.icon),
-      onPressed: () => onCommand(command),
+    Widget insertMenu(Key key, EditorSnippetGroup group) => menu(
+      _insertItems(group),
+      (toggle) => button(
+        key,
+        group.icon!,
+        group.label,
+        group.label,
+        toggle,
+        menu: true,
+      ),
     );
-    final undo = this.undo;
-    // Wraps like the toolbar, so narrow editors keep all buttons visible.
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        if (undo != null)
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      child: Row(
+        children: [
           ValueListenableBuilder(
-            valueListenable: undo,
+            valueListenable: undoController,
             builder: (context, value, _) => Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  tooltip: l10n.undo,
-                  icon: const Icon(Icons.undo),
-                  onPressed: value.canUndo ? undo.undo : null,
+                icon(
+                  const ValueKey('editor-undo'),
+                  Icons.undo,
+                  l10n.undo,
+                  value.canUndo ? undoController.undo : null,
                 ),
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  tooltip: l10n.redo,
-                  icon: const Icon(Icons.redo),
-                  onPressed: value.canRedo ? undo.redo : null,
+                icon(
+                  const ValueKey('editor-redo'),
+                  Icons.redo,
+                  l10n.redo,
+                  value.canRedo ? undoController.redo : null,
                 ),
               ],
             ),
           ),
-        button(EditorCommand.moveLinesUp),
-        button(EditorCommand.moveLinesDown),
-        button(EditorCommand.moveChordLeft),
-        button(EditorCommand.moveChordRight),
-        _CommandMenu(
-          key: const ValueKey('editor-menu-lines'),
-          label: l10n.editorGroupLines,
-          icon: Icons.format_line_spacing,
-          commands: [
-            for (final c in EditorCommand.values)
-              if (!c.converts) c,
+          if (editing) ...[
+            // A label that says what it inserts, not "[ ]" (#1466).
+            button(
+              const ValueKey('editor-chord'),
+              snippets.chord.icon!,
+              l10n.editorChordButton,
+              _withShortcut(l10n.insertChord, snippets.chord.shortcut),
+              () => onInsert(snippets.chord),
+            ),
+            insertMenu(
+              const ValueKey('editor-menu-sections'),
+              snippets.sections,
+            ),
+            insertMenu(const ValueKey('editor-menu-insert'), snippets.insert),
           ],
-          onCommand: onCommand,
-        ),
-        _CommandMenu(
-          key: const ValueKey('editor-menu-convert'),
-          label: l10n.convert,
-          icon: Icons.auto_fix_high,
-          commands: [
-            for (final c in EditorCommand.values)
-              if (c.converts) c,
+          const Spacer(),
+          if (editing) ...[
+            if (details)
+              button(
+                const ValueKey('editor-details'),
+                Icons.edit_note,
+                l10n.songDetails,
+                l10n.songDetailsTooltip,
+                onDetails,
+                labelled: detailsLabel,
+              ),
+            icon(
+              const ValueKey('editor-search-button'),
+              Icons.search,
+              _withShortcut(l10n.searchInSong, searchShortcut),
+              onSearch,
+            ),
+            menu(
+              _moreItems(l10n, details: !details),
+              (toggle) => icon(
+                const ValueKey('editor-menu-more'),
+                Icons.more_vert,
+                l10n.editorGroupMore,
+                toggle,
+              ),
+            ),
           ],
-          onCommand: onCommand,
-        ),
-      ],
-    );
-  }
-}
-
-/// A toolbar menu of editor commands; a divider separates the groups
-/// ([EditorCommand.group]).
-class _CommandMenu extends StatelessWidget {
-  const _CommandMenu({
-    super.key,
-    required this.label,
-    required this.icon,
-    required this.commands,
-    required this.onCommand,
-  });
-
-  final String label;
-  final IconData icon;
-  final List<EditorCommand> commands;
-  final ValueChanged<EditorCommand> onCommand;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return MenuAnchor(
-      reservedPadding: menuReservedPadding(context),
-      menuChildren: [
-        for (final (i, command) in commands.indexed) ...[
-          if (i > 0 && commands[i - 1].group != command.group)
-            const Divider(height: 8),
-          MenuItemButton(
-            leadingIcon: Icon(command.icon, size: 20),
-            shortcut: command.shortcut,
-            onPressed: () => onCommand(command),
-            child: Text(command.label(l10n)),
+          IconButton(
+            key: const ValueKey('editor-preview-toggle'),
+            visualDensity: VisualDensity.compact,
+            tooltip: previewShown ? l10n.hidePreview : l10n.showPreview,
+            isSelected: previewShown,
+            icon: const Icon(Icons.visibility_outlined),
+            selectedIcon: const Icon(Icons.visibility),
+            onPressed: onTogglePreview,
           ),
         ],
-      ],
-      builder: (context, controller, _) => TextButton.icon(
-        onPressed: () =>
-            controller.isOpen ? controller.close() : controller.open(),
-        icon: Icon(icon, size: 18),
-        label: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [Text(label), const Icon(Icons.arrow_drop_down)],
-        ),
       ),
     );
   }
-}
 
-class _GroupMenu extends StatelessWidget {
-  const _GroupMenu({required this.group, required this.onInsert});
-
-  final EditorSnippetGroup group;
-  final ValueChanged<EditorSnippet> onInsert;
-
-  @override
-  Widget build(BuildContext context) {
-    return MenuAnchor(
-      reservedPadding: menuReservedPadding(context),
-      menuChildren: [
-        for (final item in group.items)
-          if (item == null)
-            const Divider(height: 8)
-          else
-            MenuItemButton(
-              leadingIcon: Icon(item.icon, size: 20),
-              shortcut: item.shortcut,
-              onPressed: () => onInsert(item),
-              child: Text(item.label),
-            ),
-      ],
-      builder: (context, controller, _) => TextButton.icon(
-        onPressed: () =>
-            controller.isOpen ? controller.close() : controller.open(),
-        icon: Icon(group.icon, size: 18),
-        label: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [Text(group.label), const Icon(Icons.arrow_drop_down)],
+  List<Widget> _insertItems(EditorSnippetGroup group) => [
+    for (final item in group.items)
+      switch (item) {
+        null => const Divider(height: 8),
+        EditorSnippet() => MenuItemButton(
+          leadingIcon: Icon(item.icon, size: 20),
+          shortcut: item.shortcut,
+          onPressed: () => onInsert(item),
+          child: Text(item.label),
         ),
+        EditorSnippetGroup() => SubmenuButton(
+          leadingIcon: Icon(item.icon, size: 20),
+          menuChildren: _insertItems(item),
+          child: Text(item.label),
+        ),
+      },
+  ];
+
+  List<Widget> _moreItems(AppLocalizations l10n, {required bool details}) => [
+    if (details) ...[
+      MenuItemButton(
+        key: const ValueKey('editor-details'),
+        leadingIcon: const Icon(Icons.edit_note, size: 20),
+        onPressed: onDetails,
+        child: Text(l10n.songDetails),
       ),
-    );
-  }
+      const Divider(height: 8),
+    ],
+    for (final menu in EditorCommandMenu.values)
+      SubmenuButton(
+        key: ValueKey('editor-menu-${menu.name}'),
+        leadingIcon: Icon(menu.icon, size: 20),
+        menuChildren: [
+          for (final command in EditorCommand.values)
+            if (command.menu == menu)
+              MenuItemButton(
+                leadingIcon: Icon(command.icon, size: 20),
+                shortcut: command.shortcut,
+                onPressed: () => onCommand(command),
+                child: Text(command.label(l10n)),
+              ),
+        ],
+        child: Text(menu.label(l10n)),
+      ),
+    const Divider(height: 8),
+    MenuItemButton(
+      key: const ValueKey('editor-replace'),
+      leadingIcon: const Icon(Icons.find_replace, size: 20),
+      shortcut: replaceShortcut,
+      onPressed: onReplace,
+      child: Text(l10n.replace),
+    ),
+  ];
 }
 
 String _withShortcut(String text, SingleActivator? shortcut) {

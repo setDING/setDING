@@ -30,6 +30,7 @@ import editorKeyMismatch from '../../../../../docs/screenshots/editor_key_mismat
 import editorPreviewKey from '../../../../../docs/screenshots/editor_preview_key_de.png';
 import editorDraft from '../../../../../docs/screenshots/editor_draft_de.png';
 import editorFollow from '../../../../../docs/screenshots/editor_follow_de.png';
+import editorNoPreview from '../../../../../docs/screenshots/editor_no_preview_de.png';
 import editorPhone from '../../../../../docs/screenshots/editor_phone_de.png';
 
 Songs sind in [ChordPro](https://www.chordpro.org/) geschrieben, dem offenen Format
@@ -55,9 +56,12 @@ ersten Stelle.
 
 ## Text und Vorschau
 
-Auf breiten Bildschirmen stehen Text und Vorschau nebeneinander, auf schmalen
-wechselst du zwischen **Text** und **Vorschau**. Die Vorschau zeigt den Song so, wie
-ihn die Band sieht.
+Die Vorschau zeigt den Song so, wie ihn die Band sieht. Das **Auge** am Ende der Leiste
+blendet sie ein und aus. Auf breiten Bildschirmen steht sie neben dem Text; ohne sie
+hat der Text die ganze Breite, und setDING merkt sich deine Wahl auf diesem Gerät. Auf
+dem Handy wechselt das Auge zwischen Text und Vorschau.
+
+<Image src={editorNoPreview} alt="Der Editor ohne Vorschau: Der Text hat die ganze Breite, und das Menü Mehr ist bei Umwandeln geöffnet" />
 
 Die Vorschau folgt dem Cursor: Die Zeile, in der du gerade schreibst, ist in der Vorschau
 hinterlegt und rückt ins Bild, wenn sie nicht zu sehen ist. Umgekehrt setzt ein Tippen
@@ -79,33 +83,34 @@ keine Tonart, wählst du Halbtöne (z. B. **+2**).
 ## Einfügen statt tippen
 
 Die Leiste über dem Text fügt ein, was du brauchst, ohne dass du die
-ChordPro-Schreibweise kennen musst:
+ChordPro-Schreibweise kennen musst. Sie ist eine einzige Zeile:
 
-- **Akkord** (mit dem Noten-Symbol), **Verse**, **Chorus** und
-  **Kommentar einfügen** direkt in der Leiste.
-- **Akkorde** – z. B. **Optionaler Akkord**, **Kein Akkord (N.C.)**,
-  **Akkord-Diagramm**.
-- **Abschnitte** – zuerst in der Reihenfolge eines Songs **Verse**, **Pre-chorus**,
-  **Chorus** und **Bridge** (Ctrl+1 bis Ctrl+4), dann **Chorus wiederholen**, Intro,
-  Solo, Outro und mehr, **Tabulatur** und **Akkord-Grid**.
-- **Song-Infos** – **Titel**, **Interpret**, **Tonart**, **Kapo**, **Tempo (BPM)**,
-  **Taktart**, **Songablauf** und mehr.
-- **Text** – Kommentare, **Fett**, **Kursiv**, **Farbe** und mehr.
-- **Mehr** – **Spaltenumbruch**, **Seitenumbruch**, **Bild**, **ABC-Notation** und
-  mehr.
+- **Rückgängig** und **Wiederholen**.
+- **Akkord** fügt beim Cursor einen Akkord ein (Ctrl+K).
+- **Abschnitt** – zuerst in der Reihenfolge eines Songs **Verse**, **Pre-chorus**,
+  **Chorus** und **Bridge** (Ctrl+1 bis Ctrl+4) und **Chorus wiederholen**, dann Intro,
+  Interlude, Solo und Outro, seltenere wie Tag und Vamp unter **Weitere Abschnitte**,
+  dazu **Akkord-Grid** und **Tabulatur**.
+- **Einfügen** – **Kommentar**, **Textformat** (fett, kursiv, Farbe und mehr),
+  **Besondere Akkorde** (optionaler Akkord, kein Akkord, Akkord-Diagramm, Tonartwechsel
+  und mehr), **Layout** (Spalten und Seitenumbruch), **Bild**, **ABC-Notation** und mehr.
+- **Songdetails** – Titel, Interpret, Tonart und alle weiteren Angaben zum Song in einem
+  Formular.
+- **Suchen**, und **Mehr** (die drei Punkte) mit den Befehlen für
+  [Akkorde und Zeilen](#zeilen-bearbeiten), den Umwandlungen und **Ersetzen**.
 
-Auf dem Handy ist die Leiste eine einzige Zeile, damit dem Text auch bei offener
-Tastatur Platz bleibt: Wische sie zur Seite, um die Menüs und an ihrem Ende die
-Bearbeiten-Knöpfe zu erreichen.
+Auf dem Handy sind die Knöpfe Symbole ohne Beschriftung, so haben alle in der Zeile
+Platz, und **Songdetails** ist der erste Eintrag unter **Mehr**.
 
 <Image src={editorPhone} alt="Der Editor auf dem Handy mit der Leiste in einer Zeile über dem ChordPro-Text" />
 
-Sind Zeilen markiert, setzt ein Abschnitt (z. B. **Chorus einfügen**) Anfang und
+Sind Zeilen markiert, setzt ein Abschnitt (z. B. **Chorus**) Anfang und
 Ende um diese Zeilen, auch wenn die Markierung mitten in einer Zeile beginnt oder
 endet.
 
 **Songdetails** bearbeitet Titel, Tonart, Tempo und weitere Angaben in einem
-Formular. Hat der Song noch keine Tonart, schlägt das Formular unter der Tonart eine
+Formular. Unter **Weitere Angaben** stehen Untertitel, Komponist, Texter, Copyright,
+Album, Jahr und Dauer; sie sind gleich offen, wenn der Song eine davon hat. Hat der Song noch keine Tonart, schlägt das Formular unter der Tonart eine
 aus den Akkorden vor, manchmal mit einer zweiten (z. B. **Am** oder **C**, die
 dieselben Akkorde haben). Gezählt werden die Akkorde vor dem ersten Tonartwechsel,
 der erste und der letzte Akkord zählen mehr. Ein Tipp auf einen Vorschlag setzt ihn
@@ -131,8 +136,8 @@ ihn die Bibliothek schreibt. Im Text ist jeder Tag eine Zeile `{tag: …}`.
 
 <Image src={songDetailsTags} alt="Die Songdetails mit dem Tag Archiv und den Vorschlägen Abendmahl, Advent & Weihnachten und Aktuelle Songs unter der Eingabe" />
 
-Denselben Vorschlag zeigt der Dialog **Song-Infos → Songablauf**, solange der Ablauf
-leer ist. **Diesen Ablauf übernehmen** setzt seine Teile in den Ablauf, wo sie sich
+Ein Tipp auf **Songablauf** im Formular öffnet den Dialog dazu. Er zeigt denselben
+Vorschlag, solange der Ablauf leer ist. **Diesen Ablauf übernehmen** setzt seine Teile in den Ablauf, wo sie sich
 verschieben und entfernen lassen; geschrieben wird erst mit **Speichern**. Der
 Ablauf eines Sets oder einer Band-Fassung bekommt keinen Vorschlag.
 
@@ -140,7 +145,7 @@ Ablauf eines Sets oder einer Band-Fassung bekommt keinen Vorschlag.
 
 Beim Tippen schlägt der Editor passende Akkorde und Direktiven vor.
 Akkorde erscheinen alphabetisch sortiert, nach einem getippten `[` und nach
-**Akkord einfügen**.
+**Akkord** in der Leiste.
 
 Nach `{chorus: ` schlägt der Editor die Beschriftungen der Refrains im Song vor,
 damit eine Wiederholung gleich heisst wie ihr Refrain. `{chorus}` wiederholt immer
@@ -192,15 +197,14 @@ schliessen** aus.
 
 ## Zeilen bearbeiten
 
-Unter **Zeilen** findest du **Zeile nach oben**, **Zeile nach unten**, **Zeile
-duplizieren**, **Zeile löschen** und **Zeile auskommentieren (#)**, dazu **Akkord
-nach links** und **Akkord nach rechts**, um einen Akkord um eine Silbe zu
-verschieben. Ein Tipp auf eine Zeilennummer wählt die ganze Zeile aus.
-**Rückgängig** und **Wiederholen** nehmen Schritte zurück.
+Unter **Mehr** (die drei Punkte) findest du **Zeilen** mit **Zeile nach oben**, **Zeile
+nach unten**, **Zeile duplizieren**, **Zeile löschen** und **Zeile auskommentieren (#)**,
+und **Akkord verschieben** mit **Akkord nach links** und **Akkord nach rechts**, um einen
+Akkord um eine Silbe zu verschieben. Ein Tipp auf eine Zeilennummer wählt die ganze Zeile
+aus.
 
-Daneben sammelt das Menü **Umwandeln** die Umwandlungen der folgenden Abschnitte:
-Akkorde über dem Text, Taktzeilen, lange Grid-Zeilen, Kommentar-Überschriften und
-deutsche Beschriftungen.
+**Mehr → Umwandeln** sammelt die Umwandlungen der folgenden Abschnitte: Akkorde über dem
+Text, Taktzeilen, lange Grid-Zeilen, Kommentar-Überschriften und deutsche Beschriftungen.
 
 ## Suchen und ersetzen
 

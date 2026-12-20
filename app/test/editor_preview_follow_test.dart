@@ -85,7 +85,7 @@ void main() {
   ) async {
     await pump(tester, landscape: false);
     await cursorAt(tester, 'Line 55');
-    await tester.tap(find.text('Preview'));
+    await tester.tap(find.byKey(const ValueKey('editor-preview-toggle')));
     await tester.pumpAndSettle();
     expect(preview(tester).pixels, greaterThan(0));
   });

@@ -43,11 +43,15 @@ void main() {
     await tester.pump();
     expect(controller.selection.textInside(source), 'four');
 
-    // The selected line moves with the toolbar button.
+    // The selected line moves with the command of the toolbar's menu.
     await tester.tapAt(number(tester, 4));
     await tester.pump();
-    await tester.tap(find.byTooltip('Move line down (Alt+↓)'));
-    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('editor-menu-more')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('editor-menu-lines')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Move line down'));
+    await tester.pumpAndSettle();
     expect(controller.text, 'one\nthree\ntwo\nfour');
     await app.dispose(tester);
   });

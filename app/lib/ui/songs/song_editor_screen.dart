@@ -14,7 +14,6 @@ import '../render/song_view.dart';
 import '../introduction/introduction.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/docs_link.dart';
-import '../widgets/sequence_dialog.dart';
 import 'auto_close_formatter.dart';
 import 'chordpro_editing_controller.dart';
 import 'chordpro_problem_text.dart';
@@ -473,32 +472,9 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     return false;
   }
 
-  /// Inserts [snippet] around the selection. A metadata directive that
-  /// already exists is selected instead of being inserted again.
+  /// Inserts [snippet] around the selection.
   void _insert(EditorSnippet snippet) {
-    if (snippet.meta == 'x_sequence') {
-      _editSequence();
-      return;
-    }
     final text = _controller.text;
-    if (snippet.meta case final name?) {
-      final existing = RegExp(
-        '^\\{\\s*${RegExp.escape(name)}\\s*:\\s*([^}]*)\\}',
-        multiLine: true,
-      ).firstMatch(text);
-      if (existing != null) {
-        final valueStart = existing.end - 1 - existing.group(1)!.length;
-        _controller.selection = TextSelection(
-          baseOffset: valueStart,
-          extentOffset: existing.end - 1,
-        );
-        _focus.requestFocus();
-        return;
-      }
-      _insertMeta(snippet.before, snippet.after);
-      _focus.requestFocus();
-      return;
-    }
     final sel = _controller.selection;
     var start = sel.isValid ? sel.start : text.length;
     var end = sel.isValid ? sel.end : text.length;
@@ -539,19 +515,18 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     _focus.requestFocus();
   }
 
-  /// Inserts a metadata directive at the end of the header (the directive
-  /// lines at the top of the file), independent of the cursor; the cursor
-  /// ends up after [before].
-  void _insertMeta(String before, String after) {
-    final text = _controller.text;
-    final pos = metadataHeaderEnd(text);
-    final prefix = pos > 0 && text[pos - 1] != '\n' ? '\n' : '';
-    _controller.value = TextEditingValue(
-      text: text.replaceRange(pos, pos, '$prefix$before$after'),
-      selection: TextSelection.collapsed(
-        offset: pos + prefix.length + before.length,
-      ),
-    );
+  /// Narrow screens: the preview is shown instead of the text. Wide ones
+  /// show it next to the text ([editorPreviewProvider]).
+  bool _previewOnly = false;
+
+  void _togglePreview({required bool wide}) {
+    if (wide) {
+      ref.read(editorPreviewProvider.notifier).toggle();
+      return;
+    }
+    setState(() => _previewOnly = !_previewOnly);
+    // Without the keyboard, the preview has the whole screen.
+    _previewOnly ? _focus.unfocus() : _focus.requestFocus();
   }
 
   bool _searching = false;
@@ -589,6 +564,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
   /// line and, where known, the tapped character (#381). The preview may
   /// lag a moment behind the text; the position is then clamped.
   void _jumpToSource(SourceTap tap) {
+    if (_previewOnly) setState(() => _previewOnly = false);
     final line = sourceLineOf(tap.element);
     if (line == null) return;
     final text = _controller.text;
@@ -845,39 +821,6 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     _focus.requestFocus();
   }
 
-  static final _sequenceLine = RegExp(
-    r'^[ \t]*\{[ \t]*x_sequence[ \t]*:[^}\n]*\}[ \t]*(\n|$)',
-    multiLine: true,
-  );
-
-  /// Builds `{x_sequence}` from the parts of the song by tapping them.
-  Future<void> _editSequence() async {
-    final l10n = AppLocalizations.of(context);
-    final choice = await editSequence(
-      context,
-      title: l10n.sequenceLabel,
-      parts: songParts(_preview),
-      initial: findSequence(_controller.text),
-      suggestion: suggestSequence(_preview),
-    );
-    if (choice == null) return;
-    final text = _controller.text;
-    final value = choice.value;
-    final existing = _sequenceLine.firstMatch(text);
-    if (existing != null) {
-      final line = value == null ? '' : '{x_sequence: $value}\n';
-      _controller.value = TextEditingValue(
-        text: text.replaceRange(existing.start, existing.end, line),
-        selection: TextSelection.collapsed(
-          offset: existing.start + line.length,
-        ),
-      );
-    } else if (value != null) {
-      _insertMeta('{x_sequence: $value', '}\n');
-    }
-    _focus.requestFocus();
-  }
-
   /// Set once the editor is being closed on purpose (saved, or changes
   /// discarded), so leaving does not ask again.
   bool _leaving = false;
@@ -910,16 +853,22 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
       settingsProvider.select((s) => s.editorTypingAids),
     );
 
+    final previewShown = wide ? ref.watch(editorPreviewProvider) : _previewOnly;
+    final toolbar = EditorToolbar(
+      snippets: snippets,
+      editing: wide || !previewShown,
+      onInsert: _insert,
+      onDetails: _editDetails,
+      onCommand: _command,
+      undoController: _undo,
+      onSearch: _openSearch,
+      onReplace: () => _openSearch(replace: true),
+      previewShown: previewShown,
+      onTogglePreview: () => _togglePreview(wide: wide),
+    );
     final editor = Column(
       children: [
-        EditorToolbar(
-          snippets: snippets,
-          onInsert: _insert,
-          onDetails: _editDetails,
-          onCommand: _command,
-          undoController: _undo,
-          onSearch: _openSearch,
-        ),
+        if (wide) toolbar,
         const Divider(height: 1),
         if (_searching) ...[
           EditorSearchBar(
@@ -1133,67 +1082,77 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
           for (final command in EditorCommand.values)
             ?command.activator: () => _command(command),
         },
-        child: DefaultTabController(
-          length: 2,
-          child: Scaffold(
-            appBar: AppBar(
-              title: Text(
-                _songId == null ? l10n.editorTitleNew : l10n.editorTitleEdit,
-              ),
-              actions: [
-                // The ChordPro syntax and the editor's aids (#993).
-                DocsHelpButton(
-                  key: const ValueKey('editor-docs'),
-                  page: DocsPage.editor,
-                  topic: l10n.editorDocsTopic,
-                ),
-                SongEditorSaveButton(
-                  unsaved: _unsaved,
-                  saved: _wasSaved,
-                  wide: wide,
-                  onPressed: _save,
-                ),
-              ],
-              bottom: wide
-                  ? null
-                  : TabBar(
-                      tabs: [
-                        Tab(text: l10n.editorTab),
-                        Tab(text: l10n.previewTab),
-                      ],
-                    ),
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(
+              _songId == null ? l10n.editorTitleNew : l10n.editorTitleEdit,
             ),
-            // Esc leaves the editor like the back button, so unsaved changes
-            // still ask (#749). The text field swallows Esc before
-            // `EscapeGoesBack` sees it: it only hides its toolbar and
-            // otherwise hands the `DismissIntent` up to here. Inside the
-            // Scaffold, whose drawer action would stop it otherwise.
-            // Autocomplete and search see Esc first and close themselves.
-            body: Actions(
-              actions: {
-                DismissIntent: CallbackAction<DismissIntent>(
-                  onInvoke: (_) => Navigator.maybePop(context),
-                ),
-              },
-              // The app draws edge to edge: keep the text and the preview
-              // off the system navigation bar, which takes the taps (#1418).
-              // The app bar already keeps them below the status bar.
-              child: SafeArea(
-                top: false,
-                child: wide
-                    ? Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(child: editor),
+            actions: [
+              // The ChordPro syntax and the editor's aids (#993).
+              DocsHelpButton(
+                key: const ValueKey('editor-docs'),
+                page: DocsPage.editor,
+                topic: l10n.editorDocsTopic,
+              ),
+              SongEditorSaveButton(
+                unsaved: _unsaved,
+                saved: _wasSaved,
+                wide: wide,
+                onPressed: _save,
+              ),
+            ],
+          ),
+          // Esc leaves the editor like the back button, so unsaved changes
+          // still ask (#749). The text field swallows Esc before
+          // `EscapeGoesBack` sees it: it only hides its toolbar and
+          // otherwise hands the `DismissIntent` up to here. Inside the
+          // Scaffold, whose drawer action would stop it otherwise.
+          // Autocomplete and search see Esc first and close themselves.
+          body: Actions(
+            actions: {
+              DismissIntent: CallbackAction<DismissIntent>(
+                onInvoke: (_) => Navigator.maybePop(context),
+              ),
+            },
+            // The app draws edge to edge: keep the text and the preview
+            // off the system navigation bar, which takes the taps (#1418).
+            // The app bar already keeps them below the status bar.
+            child: SafeArea(
+              top: false,
+              child: wide
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(child: editor),
+                        if (previewShown) ...[
                           const VerticalDivider(width: 1),
                           Expanded(child: preview),
                         ],
-                      )
-                    : TabBarView(
-                        physics: const NeverScrollableScrollPhysics(),
-                        children: [editor, preview],
-                      ),
-              ),
+                      ],
+                    )
+                  // Phones show one of both. The text stays built, so it
+                  // keeps its undo history and its place.
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        toolbar,
+                        Expanded(
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              Offstage(offstage: previewShown, child: editor),
+                              if (previewShown) ...[
+                                const Align(
+                                  alignment: Alignment.topCenter,
+                                  child: Divider(height: 1),
+                                ),
+                                preview,
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
             ),
           ),
         ),

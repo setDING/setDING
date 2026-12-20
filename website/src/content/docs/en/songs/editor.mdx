@@ -30,6 +30,7 @@ import editorKeyMismatch from '../../../../../../docs/screenshots/editor_key_mis
 import editorPreviewKey from '../../../../../../docs/screenshots/editor_preview_key.png';
 import editorDraft from '../../../../../../docs/screenshots/editor_draft.png';
 import editorFollow from '../../../../../../docs/screenshots/editor_follow.png';
+import editorNoPreview from '../../../../../../docs/screenshots/editor_no_preview.png';
 import editorPhone from '../../../../../../docs/screenshots/editor_phone.png';
 
 Songs are written in [ChordPro](https://www.chordpro.org/), the open format for
@@ -54,9 +55,12 @@ warning badge and the editor jumps straight to the first place.
 
 ## Text and preview
 
-On wide screens the text and the preview are side by side; on narrow ones you switch
-between **Text** and **Preview**. The preview shows the song the way the band sees
-it.
+The preview shows the song the way the band sees it. The **eye** at the end of the bar
+shows or hides it. On wide screens it is next to the text; without it, the text has the
+whole width, and setDING remembers your choice on this device. On a phone the eye
+switches between the text and the preview.
+
+<Image src={editorNoPreview} alt="The editor without the preview: the text has the whole width, and the More menu is open at Convert" />
 
 The preview follows the cursor: the line you are writing in is highlighted in the
 preview and scrolls into view when it is not visible. The other way round, a tap in the
@@ -77,29 +81,32 @@ next time. If the song has no key, you choose semitones (e.g. **+2**).
 ## Insert instead of typing
 
 The bar above the text inserts what you need without you having to know the
-ChordPro syntax:
+ChordPro syntax. It is a single row:
 
-- **Chord** (with the note icon), **Verse**, **Chorus** and **Insert comment** right
-  in the bar.
-- **Chords** – e.g. **Optional chord**, **No chord (N.C.)**, **Chord diagram**.
-- **Sections** – first in song order **Verse**, **Pre-chorus**, **Chorus** and
-  **Bridge** (Ctrl+1 to Ctrl+4), then **Repeat chorus**, intro, solo, outro and more,
-  **Tab** and **Chord grid**.
-- **Song info** – **Title**, **Artist**, **Key**, **Capo**, **Tempo (BPM)**, **Time
-  signature**, **Song sequence** and more.
-- **Text** – comments, **Bold**, **Italic**, **Colour** and more.
-- **More** – **Column break**, **Page break**, **Image**, **ABC notation** and more.
+- **Undo** and **Redo**.
+- **Chord** inserts a chord at the cursor (Ctrl+K).
+- **Section** – first in song order **Verse**, **Pre-chorus**, **Chorus** and
+  **Bridge** (Ctrl+1 to Ctrl+4) and **Repeat chorus**, then intro, interlude, solo and
+  outro, rarer ones such as tag and vamp under **More sections**, and **Chord grid** and
+  **Tab**.
+- **Insert** – **Comment**, **Text format** (bold, italic, colour and more), **Special
+  chords** (optional chord, no chord, chord diagram, key change and more), **Layout**
+  (columns and page breaks), **Image**, **ABC notation** and more.
+- **Song details** – title, artist, key and all other details of the song in a form.
+- **Search**, and **More** (the three dots) with the commands for
+  [chords and lines](#edit-lines), the conversions and **Replace**.
 
-On a phone the bar is a single row, so the text keeps the room even with the
-keyboard open: swipe it sideways to reach the menus and the editing buttons at its
-end.
+On a phone the buttons are icons without labels, so all of them fit on the row, and
+**Song details** is the first entry of **More**.
 
 <Image src={editorPhone} alt="The editor on a phone with its bar in one row above the ChordPro text" />
 
-With lines selected, a section (e.g. **Insert chorus**) puts its start and end around
+With lines selected, a section (e.g. **Chorus**) puts its start and end around
 these lines, even when the selection starts or ends in the middle of a line.
 
-**Song details** edits the title, key, tempo and other details in a form. If the
+**Song details** edits the title, key, tempo and other details in a form. Under **More
+details** are the subtitle, composer, lyricist, copyright, album, year and duration;
+they are open at once when the song has one of them. If the
 song has no key yet, the form suggests one from the chords below the key, sometimes
 with a second one (e.g. **Am** or **C**, which share their chords). The guess counts
 the chords before the first key change and favours the first and last chord. A tap
@@ -124,15 +131,15 @@ the library writes it. In the text, each tag is a line `{tag: …}`.
 
 <Image src={songDetailsTags} alt="The song details with the tag Current songs and the suggestions Advent & Christmas and Archive below the input" />
 
-The dialog **Song info → Song sequence** shows the same suggestion while the
-sequence is empty. **Use this sequence** puts its parts into the sequence, where you
+A tap on **Song sequence** in the form opens its dialog, which shows the same
+suggestion while the sequence is empty. **Use this sequence** puts its parts into the sequence, where you
 can move and remove them; it is written only when you tap **Save**. The sequence of a
 set or a band arrangement gets no suggestion.
 
 <Image src={sequenceDialogSuggestion} alt="The song sequence dialog with an empty sequence and the suggestion from the song's parts" />
 
 While you type, the editor suggests matching chords and directives. Chords are suggested in
-alphabetical order, after typing `[` and after **Insert chord**.
+alphabetical order, after typing `[` and after **Chord** in the bar.
 
 After `{chorus: ` the editor suggests the labels of the song's choruses, so a repeat
 has the same name as its chorus. `{chorus}` always repeats the last chorus before it;
@@ -183,13 +190,13 @@ and sections automatically**.
 
 ## Edit lines
 
-**Lines** has **Move line up**, **Move line down**, **Duplicate line**, **Delete
-line** and **Comment out line (#)**, plus **Move chord left** and **Move chord
-right** to move a chord by one syllable. Tapping a line number selects the whole
-line. **Undo** and **Redo** step back and forth.
+**More** (the three dots) has **Lines** with **Move line up**, **Move line down**,
+**Duplicate line**, **Delete line** and **Comment out line (#)**, and **Move chord** with
+**Move chord left** and **Move chord right** to move a chord by one syllable. Tapping a
+line number selects the whole line.
 
-Next to it, the **Convert** menu holds the conversions of the following sections:
-chords above lyrics, bar lines, long grid rows, comment headings and German labels.
+**More → Convert** holds the conversions of the following sections: chords above lyrics,
+bar lines, long grid rows, comment headings and German labels.
 
 ## Search and replace
 

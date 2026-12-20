@@ -16,13 +16,25 @@ const songDetailFields = [
   'tempo',
   'time',
   'x_sequence',
+  ..._moreFields,
+];
+
+/// The fields behind *More details*, shown at once when the song has one.
+const _moreFields = [
+  'subtitle',
+  'duration',
+  'composer',
+  'lyricist',
+  'copyright',
+  'album',
+  'year',
 ];
 
 /// Highest capo fret offered, as in the song view.
 const maxCapoFret = 9;
 
-/// Shows a form with the main metadata of [source] (title, artist, key,
-/// capo, tempo, time signature, tags, sequence) and returns the source with the changed
+/// Shows a form with the metadata of [source] (title, artist, key, capo,
+/// tempo, time signature, tags, sequence, and more such as the composer) and returns the source with the changed
 /// directives, or null when cancelled. The ChordPro text stays the source of
 /// truth (ADR-0003): the form only edits its directives. Keys are shown in
 /// [notation] and written in international notation. The sequence is
@@ -104,7 +116,7 @@ class _SongDetailsDialogState extends State<_SongDetailsDialog> {
       name: cp.sourceMetadata(widget.source, name) ?? '',
   };
   late final Map<String, TextEditingController> _text = {
-    for (final name in ['title', 'artist', 'tempo', 'time'])
+    for (final name in ['title', 'artist', 'tempo', 'time', ..._moreFields])
       name: TextEditingController(text: _values[name]),
   };
 
@@ -320,6 +332,27 @@ class _SongDetailsDialogState extends State<_SongDetailsDialog> {
                   sequence: guess,
                   onPick: () => setState(() => _values['x_sequence'] = guess),
                 ),
+              ExpansionTile(
+                key: const ValueKey('songDetail-more'),
+                title: Text(l10n.songDetailsMore),
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: const EdgeInsets.only(bottom: 8),
+                shape: const Border(),
+                initiallyExpanded: _moreFields.any(
+                  (name) => _values[name]!.isNotEmpty,
+                ),
+                children: [
+                  field('subtitle', l10n.metaSubtitle),
+                  field('composer', l10n.metaComposer),
+                  field('lyricist', l10n.metaLyricist),
+                  field('copyright', l10n.metaCopyright),
+                  field('album', l10n.metaAlbum),
+                  pair(
+                    field('year', l10n.metaYear, number: true),
+                    field('duration', l10n.metaDuration),
+                  ),
+                ],
+              ),
             ],
           ),
         ),

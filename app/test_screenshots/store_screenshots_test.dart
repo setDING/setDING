@@ -90,7 +90,7 @@ void main() {
             const SongEditorScreen(initialSource: demoSongSource),
             '3_editor',
           );
-          await tester.tap(find.text(lang == 'de' ? 'Abschnitte' : 'Sections'));
+          await tester.tap(find.byKey(const ValueKey('editor-menu-sections')));
           await capture(tester, '3_editor');
           await show(null, '5_overview');
           await show(const SongsScreen(), '6_songs');

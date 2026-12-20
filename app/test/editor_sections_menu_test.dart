@@ -14,8 +14,7 @@ void main() {
   final l10n = lookupAppLocalizations(const Locale('en'));
 
   test('the sections menu starts in song order, shortcuts in sequence', () {
-    final group = EditorSnippets(l10n).groups
-        .firstWhere((g) => g.label == l10n.editorGroupSections);
+    final group = EditorSnippets(l10n).sections;
     final labels = [for (final s in group.items) s?.label];
     expect(labels.take(4), [
       l10n.sectionVerse,
@@ -23,7 +22,10 @@ void main() {
       l10n.sectionChorus,
       l10n.sectionBridge,
     ]);
-    final keys = [for (final s in group.items.take(4)) s!.shortcut!.trigger];
+    final keys = [
+      for (final s in group.items.take(4))
+        (s! as EditorSnippet).shortcut!.trigger,
+    ];
     expect(keys, [
       LogicalKeyboardKey.digit1,
       LogicalKeyboardKey.digit2,
@@ -36,7 +38,8 @@ void main() {
 
   testWidgets('the chord button says what it inserts', (tester) async {
     tester.view
-      ..physicalSize = const Size(1280, 800)
+      // The test font is wide: room for the labels.
+      ..physicalSize = const Size(2400, 800)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final app = await TestApp.create(prefs: {'language': 'en'});
@@ -44,13 +47,16 @@ void main() {
       app.build(home: SongEditorScreen(initialSource: demoSongSource)),
     );
     await tester.pumpAndSettle();
-    final chip = find.widgetWithText(ActionChip, 'Chord');
-    expect(chip, findsOneWidget);
+    final chip = find.byKey(const ValueKey('editor-chord'));
+    expect(
+      find.descendant(of: chip, matching: find.text('Chord')),
+      findsOneWidget,
+    );
     expect(
       find.descendant(of: chip, matching: find.byIcon(Icons.music_note)),
       findsOneWidget,
     );
-    expect(find.widgetWithText(ActionChip, '[ ]'), findsNothing);
+    expect(find.text('[ ]'), findsNothing);
     await app.dispose(tester);
   });
 }

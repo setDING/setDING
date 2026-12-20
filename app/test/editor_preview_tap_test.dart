@@ -78,7 +78,7 @@ Sing it
 
   testWidgets('on narrow screens the editor tab opens', (tester) async {
     final (app, controller) = await pump(tester, source, landscape: false);
-    await tester.tap(find.text('Preview'));
+    await tester.tap(find.byKey(const ValueKey('editor-preview-toggle')));
     await tester.pumpAndSettle();
     await tapStart(tester, find.text('Sing it'));
     expect(find.byType(EditableText), findsOneWidget);
