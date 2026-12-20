@@ -65,6 +65,30 @@ double? hyphenOffset({
   return textWidth + (gap - hyphenWidth) / 2;
 }
 
+/// The chord of column [i] of a stacked line: in parentheses when only
+/// some verses have it (#1913), with [stackedChordMark] below.
+List<ChordPart> stackedChordParts(
+  StackedLine line,
+  int i,
+  ChordFormatter formatter,
+) {
+  final parts = formatter.formatParts(line.chords[i]!);
+  if (line.only[i] == null) return parts;
+  return [const ChordPart('('), ...parts, const ChordPart(')')];
+}
+
+/// Size of the verse numbers below a chord only some verses of a stacked
+/// line have (#1913), relative to the chord.
+const stackedMarkScale = 0.6;
+
+/// The verses that have the chord of column [i] of a stacked line when
+/// not all of them have it, written like the row numbers: `2.`, `1,3.`
+/// (#1913); null when every verse has it.
+String? stackedChordMark(StackedLine line, int i) {
+  final verses = line.only[i];
+  return verses == null ? null : '${verses.join(',')}.';
+}
+
 /// The columns of [line] to show: all but an empty first one (no chord,
 /// no text before the first chord in any verse).
 List<int> stackedColumns(StackedLine line) => [

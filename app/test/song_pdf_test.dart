@@ -26,6 +26,7 @@ import 'package:setding/ui/pdf/page_setup.dart';
 import 'package:setding/ui/pdf/pdf_branding.dart';
 import 'package:setding/ui/pdf/song_pdf.dart';
 import 'package:setding/ui/pdf/song_pdf_export.dart';
+import 'package:setding/ui/render/line_pieces.dart' show stackedChordMark;
 import 'package:setding/ui/render/song_grid.dart' show GridGeometry;
 
 /// Song sheets as PDF (ADR-0074, #1359).
@@ -340,6 +341,30 @@ void main() {
         [for (var i = 0; i < 3; i++) rows.last.splitsWord(i)],
         [true, true, true],
       );
+      final pdf = await render(tester, [stacked]);
+      expect(pdf.pages, 1);
+    });
+
+    testWidgets('stacked choruses that differ a little (#1913)', (
+      tester,
+    ) async {
+      // A chord only chorus 2 has, marked, and a line only chorus 2 has.
+      final stacked = prepared(
+        '{title: Song}\n'
+        '{soc: Chorus 1}\nUnd de Himmel [D2]singt, Hei [F#m7]-[E]lig.\n'
+        '{eoc}\n'
+        '{sov}\n[A]Verse\n{eov}\n'
+        '{soc: Chorus 2}\nUnd dis [A/C#]Volk singt [D2]dir, Hei [F#m7]-[E]lig.\n'
+        '[Bm7]Ja, du bisch\n{eoc}',
+        settings: const AppSettings(stackedChoruses: true),
+      );
+      final lines = stacked.blocks
+          .expand((b) => b.lines)
+          .whereType<StackedLine>()
+          .toList();
+      expect(lines.first.only[1], [2]);
+      expect(stackedChordMark(lines.first, 1), '2.');
+      expect([for (final r in lines.last.rows) r.verse], [2]);
       final pdf = await render(tester, [stacked]);
       expect(pdf.pages, 1);
     });

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../settings/song_display.dart';
 import '../theme.dart';
+import 'line_pieces.dart';
 import 'song_display_colors.dart';
 
 export 'line_pieces.dart';
@@ -29,6 +30,11 @@ abstract final class SongSpacing {
   /// Stacked verses: space on each side of the hyphen between the syllables
   /// of a word split by a chord (#532).
   static const stackedHyphenPadding = 0.2;
+
+  /// Stacked lines: how far the verse numbers below a chord only some
+  /// verses have, `(A/C#)₂.` (#1913), drop below the chord's baseline (in
+  /// units of the chord size; their size is [stackedMarkScale]).
+  static const stackedMarkDrop = 0.25;
 
   /// Line with chords: least space on each side of the hyphen between the
   /// syllables of a word pulled apart by a chord; a smaller gap stays
@@ -545,6 +551,14 @@ const raisedChordScale = 0.7;
 
 /// How far raised chord parts are lifted, relative to the chord size.
 const raisedChordLift = 0.35;
+
+/// The verse numbers below a chord only some verses of a stacked line
+/// have (#1913): small and bold like the row numbers, in their [color].
+TextStyle stackedMarkStyle(TextStyle chord, Color? color) => chord.copyWith(
+  fontSize: (chord.fontSize ?? 14) * stackedMarkScale,
+  color: color,
+  fontWeight: FontWeight.bold,
+);
 
 /// Style of raised chord parts.
 TextStyle raisedChordStyle(TextStyle style) =>

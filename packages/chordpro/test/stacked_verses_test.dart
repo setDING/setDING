@@ -232,4 +232,132 @@ Three b
     final rows = stackedLines(song.sections.single).single.rows;
     expect([for (final r in rows) r.verse], [1, 2]);
   });
+
+  group('sections that differ a little (#1913)', () {
+    test('a verse with an extra line at the end is stacked', () {
+      final song = stackVerses(
+        parseChordPro('''
+{start_of_verse: Verse 1}
+[A]One a [D]end
+[F#m]One b
+{end_of_verse}
+{start_of_verse: Verse 2}
+[A]Two a [D]end
+[F#m]Two b
+[F#m7]Two [Esus]extra [D2]line
+{end_of_verse}
+'''),
+      );
+      final block = song.sections.single;
+      expect(block.label, 'Verse 1–2');
+      final lines = stackedLines(block);
+      expect(lines, hasLength(3));
+      expect([for (final r in lines[1].rows) r.verse], [1, 2]);
+      // Only verse 2 has the last line, under its own chords.
+      final extra = lines[2];
+      expect([for (final r in extra.rows) r.verse], [2]);
+      expect(
+        [for (final c in extra.chords) c?.raw],
+        [null, 'F#m7', 'Esus', 'D2'],
+      );
+      expect(extra.only, everyElement(isNull));
+    });
+
+    test('the leader may have the extra line, and a verse without chords '
+        'may be shorter', () {
+      final song = stackVerses(
+        parseChordPro('''
+{start_of_verse: Verse 1}
+[A]One a
+[D]One b
+{end_of_verse}
+{start_of_verse: Verse 2}
+[A]Two a
+{end_of_verse}
+{start_of_verse: Verse 3}
+Three a
+{end_of_verse}
+'''),
+      );
+      final lines = stackedLines(song.sections.single);
+      expect([for (final r in lines[0].rows) r.verse], [1, 2, 3]);
+      expect([for (final r in lines[1].rows) r.verse], [1]);
+    });
+
+    test('a chord only one chorus has is in the chord line, marked', () {
+      final song = stackChoruses(
+        parseChordPro('''
+{start_of_chorus: Chorus 1}
+Und de Himmel [D2]singt, Hei [F#m7]-[E]lig.
+Dini Schöpfig [A/C#]singt, Hei -[F#m7]lig.
+{end_of_chorus}
+{start_of_verse: Verse 2}
+[A]Verse
+{end_of_verse}
+{start_of_chorus: Chorus 2}
+Und dis [A/C#]Volk singt [D2]dir, Hei [F#m7]-[E]lig.
+Dir, em höchschte [A/C#]Herr, Hei-[F#m7]lig.
+{end_of_chorus}
+'''),
+      );
+      final block = song.sections.first;
+      expect(block.label, 'Chorus 1–2');
+      final line = stackedLines(block).first;
+      expect(
+        [for (final c in line.chords) c?.raw],
+        [null, 'A/C#', 'D2', 'F#m7', 'E'],
+      );
+      expect(line.only, [
+        null,
+        [2],
+        null,
+        null,
+        null,
+      ]);
+      expect(line.rows[0].cells, [
+        'Und de Himmel ',
+        '',
+        'singt, Hei ',
+        '-',
+        'lig.',
+      ]);
+      expect(line.rows[1].cells, [
+        'Und dis ',
+        'Volk singt ',
+        'dir, Hei ',
+        '-',
+        'lig.',
+      ]);
+      // The second line is the same in both: nothing marked.
+      expect(stackedLines(block)[1].only, everyElement(isNull));
+    });
+
+    test('a syllable before a missing chord still gets its hyphen', () {
+      final song = stackVerses(
+        parseChordPro('{sov}\nA[G]mazing\n{eov}\n{sov}\nGr[C]a[G]ce\n{eov}'),
+      );
+      final line = stackedLines(song.sections.single).single;
+      expect([for (final c in line.chords) c?.raw], [null, 'C', 'G']);
+      expect(line.rows[0].cells, ['A', '', 'mazing']);
+      expect(line.rows[0].splitsWord(0), isTrue);
+    });
+
+    test('conflicting chords or too many extra chords are not stacked', () {
+      for (final source in [
+        // Another chord at the same place.
+        '{sov}\n[A]One [B]x\n{eov}\n{sov}\n[A]Two [C]x\n{eov}',
+        // The same chords in another order.
+        '{sov}\n[A]One [B]x\n{eov}\n{sov}\n[B]Two [A]x\n{eov}',
+        // Less than half of the chords in common.
+        '{sov}\n[A]One\n{eov}\n{sov}\n[A]T[B]w[C]o\n{eov}',
+        // A line without chords against one with chords.
+        '{sov}\n[A]One\nOne b\n{eov}\n{sov}\n[A]Two\n[B]Two b\n{eov}',
+        // An empty line against a lyric line.
+        '{sov}\n[A]One\n\n[B]x\n{eov}\n{sov}\n[A]Two\n[B]y\n{eov}',
+      ]) {
+        final song = parseChordPro(source);
+        expect(stackVerses(song), same(song), reason: source);
+      }
+    });
+  });
 }

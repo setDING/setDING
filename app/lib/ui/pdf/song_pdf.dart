@@ -754,10 +754,7 @@ class _SongRenderer {
                   for (final c in columns)
                     pw.Padding(
                       padding: pw.EdgeInsets.only(right: f * 0.35),
-                      child: pw.Text(switch (line.chords[c]) {
-                        final t? => formatter.format(t),
-                        null => '',
-                      }, style: _chord(style)),
+                      child: _stackedChord(line, c, style, small),
                     ),
                 ],
               ),
@@ -793,6 +790,38 @@ class _SongRenderer {
               ),
         ],
       ),
+    );
+  }
+
+  /// The chord of column [c] of a stacked line; one only some verses have
+  /// in parentheses with their numbers below it, `(A/C#)₂.` (#1913).
+  pw.Widget _stackedChord(
+    StackedLine line,
+    int c,
+    SectionStyle style,
+    pw.TextStyle label,
+  ) {
+    final chord = line.chords[c];
+    if (chord == null) return pw.Text('', style: _chord(style));
+    final text = pw.Text(
+      chordPartsText(stackedChordParts(line, c, formatter)),
+      style: _chord(style),
+    );
+    final mark = stackedChordMark(line, c);
+    if (mark == null) return text;
+    // Aligned at the bottom, the smaller numbers sit below the baseline.
+    return pw.Row(
+      mainAxisSize: pw.MainAxisSize.min,
+      crossAxisAlignment: pw.CrossAxisAlignment.end,
+      children: [
+        text,
+        pw.Text(
+          mark,
+          style: label.copyWith(
+            fontSize: (_chord(style).fontSize ?? f) * stackedMarkScale,
+          ),
+        ),
+      ],
     );
   }
 
