@@ -1147,3 +1147,165 @@ SourceTap _tapAt(Object element, RenderBox box, Offset global) {
   }
   return SourceTap(element);
 }
+
+/// A place on the rendered song for the chord mode of the editor (#1865):
+/// the source line number, the character of its text without chords and
+/// markup, and whether a chord above it is meant, the [nth] one there.
+typedef SongPlace = ({int line, int textIndex, bool onChord, int nth});
+
+/// The chords and lyrics of one rendered line with their positions.
+class _LineParts {
+  _LineParts(this.line);
+
+  final int line;
+  final texts = <({int start, RenderParagraph paragraph, Rect rect})>[];
+  final chords = <({int start, int nth, Rect rect})>[];
+}
+
+List<_LineParts> _collectParts(RenderBox body) {
+  final lines = <_LineParts>[];
+  Rect rectOf(RenderBox box) => MatrixUtils.transformRect(
+    box.getTransformTo(body),
+    Offset.zero & box.size,
+  );
+  void visit(RenderObject o, _LineParts? line, int? textStart) {
+    if (o is RenderMetaData) {
+      switch (o.metaData) {
+        case final LineMark mark:
+          line = _LineParts(mark.line);
+          lines.add(line);
+        case _ChordAt(:final start, :final hasChord):
+          if (hasChord && line != null) {
+            line.chords.add((
+              start: start,
+              nth: line.chords.where((c) => c.start == start).length,
+              rect: rectOf(o),
+            ));
+          }
+          return;
+        case _TextAt(:final start):
+          textStart = start;
+      }
+    } else if (o is RenderParagraph && line != null && textStart != null) {
+      line.texts.add((start: textStart, paragraph: o, rect: rectOf(o)));
+      return;
+    }
+    o.visitChildren((child) => visit(child, line, textStart));
+  }
+
+  visit(body, null, null);
+  return lines;
+}
+
+/// The place at [point] (in the coordinates of [body], the rendered
+/// [SongBody]): the chord there, else the nearest letter; right of the
+/// last word, the end of the line. Null when the nearest line is more than
+/// [reach] above or below.
+SongPlace? songPlaceAt(
+  RenderBox body,
+  Offset point, {
+  double reach = double.infinity,
+}) {
+  final lines = _collectParts(body);
+  for (final line in lines) {
+    for (final chord in line.chords) {
+      if (chord.rect.inflate(4).contains(point)) {
+        return (
+          line: line.line,
+          textIndex: chord.start,
+          onChord: true,
+          nth: chord.nth,
+        );
+      }
+    }
+  }
+  SongPlace? place;
+  var best = double.infinity;
+  for (final line in lines) {
+    for (final (i, text) in line.texts.indexed) {
+      final rect = text.rect;
+      // The room of the chords above belongs to the words below them.
+      final above = rect.top - (line.chords.isEmpty ? 0 : rect.height);
+      final dy = math.max(
+        0.0,
+        math.max(above - point.dy, point.dy - rect.bottom),
+      );
+      final dx = math.max(
+        0.0,
+        math.max(rect.left - point.dx, point.dx - rect.right),
+      );
+      if (dy > reach || dy * 1000 + dx >= best) continue;
+      best = dy * 1000 + dx;
+      final paragraph = text.paragraph;
+      final length = paragraph.text.toPlainText().length;
+      final local = Offset(point.dx - rect.left, rect.height / 2);
+      var index = paragraph.getPositionForOffset(local).offset;
+      // The letter under the point, not the nearest gap between letters.
+      if (index > 0 &&
+          paragraph
+                  .getOffsetForCaret(TextPosition(offset: index), Rect.zero)
+                  .dx >
+              local.dx) {
+        index--;
+      }
+      final last = i == line.texts.length - 1;
+      if (!last || dx < rect.height / 2) index = math.min(index, length - 1);
+      place = (
+        line: line.line,
+        textIndex: text.start + math.max(0, index),
+        onChord: false,
+        nth: 0,
+      );
+    }
+  }
+  return place;
+}
+
+/// Where [body] shows the characters from [start] to [end] of the source
+/// line number [line], or the [nth] chord above [start] when [chord]; a
+/// repeated chorus shows them more than once. An empty range is a narrow
+/// mark.
+List<Rect> songPlaceRects(
+  RenderBox body, {
+  required int line,
+  required int start,
+  required int end,
+  required bool chord,
+  int nth = 0,
+}) {
+  final rects = <Rect>[];
+  for (final parts in _collectParts(body)) {
+    if (parts.line != line) continue;
+    if (chord) {
+      for (final c in parts.chords) {
+        if (c.start == start && c.nth == nth) rects.add(c.rect);
+      }
+      continue;
+    }
+    for (final (i, text) in parts.texts.indexed) {
+      final length = text.paragraph.text.toPlainText().length;
+      final from = start - text.start;
+      final to = end - text.start;
+      if (start == end && from >= 0 && from <= length) {
+        // At the end of a piece the next one starts there too.
+        if (from == length && i < parts.texts.length - 1) continue;
+        final x = text.paragraph
+            .getOffsetForCaret(TextPosition(offset: from), Rect.zero)
+            .dx;
+        rects.add(
+          Rect.fromLTWH(text.rect.left + x, text.rect.top, 8, text.rect.height),
+        );
+      } else if (from < length && to > 0) {
+        for (final box in text.paragraph.getBoxesForSelection(
+          TextSelection(
+            baseOffset: math.max(0, from),
+            extentOffset: math.min(to, length),
+          ),
+        )) {
+          rects.add(box.toRect().shift(text.rect.topLeft));
+        }
+      }
+    }
+  }
+  return rects;
+}

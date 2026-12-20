@@ -9,8 +9,9 @@ import '../render/line_marks.dart';
 import '../render/song_header.dart';
 import '../render/song_view.dart';
 import '../widgets/key_picker.dart';
+import 'chord_mode.dart';
 
-/// The live preview next to (or behind a tab of) the ChordPro editor
+/// The live preview next to (or on phones instead of) the ChordPro editor
 /// (ADR-0003). Tapping a line or section shows its source in the editor.
 ///
 /// A key picker above it shows the song in another key (#1402), e.g. to
@@ -26,6 +27,8 @@ class SongEditorPreview extends ConsumerStatefulWidget {
     required this.cursorLine,
     this.transpose = 0,
     this.onTransposeChanged,
+    this.chordMode,
+    this.onToggleChordMode,
   });
 
   final Song song;
@@ -41,6 +44,13 @@ class SongEditorPreview extends ConsumerStatefulWidget {
 
   /// A key was chosen; without it, no key picker is shown.
   final ValueChanged<int>? onTransposeChanged;
+
+  /// Set in chord mode (#1865): taps select a syllable or chord instead of
+  /// showing the source, and the song is shown in the key it is written in.
+  final ChordMode? chordMode;
+
+  /// Switches the chord mode; without it, its button is not shown.
+  final VoidCallback? onToggleChordMode;
 
   @override
   ConsumerState<SongEditorPreview> createState() => _SongEditorPreviewState();
@@ -125,8 +135,14 @@ class _SongEditorPreviewState extends ConsumerState<SongEditorPreview> {
 
   @override
   Widget build(BuildContext context) {
-    final SongEditorPreview(:song, :onTap, :transpose, :onTransposeChanged) =
-        widget;
+    final SongEditorPreview(
+      :song,
+      :onTap,
+      :onTransposeChanged,
+      :chordMode,
+      :onToggleChordMode,
+    ) = widget;
+    final transpose = chordMode == null ? widget.transpose : 0;
     final l10n = AppLocalizations.of(context);
     final (notation, fontSize, style, superscript) = ref.watch(
       settingsProvider.select(
@@ -140,6 +156,25 @@ class _SongEditorPreviewState extends ConsumerState<SongEditorPreview> {
       style: style,
       superscript: superscript,
     );
+    final body = CustomPaint(
+      // In chord mode, the selected chord or syllable is marked instead.
+      foregroundPainter: chordMode != null
+          ? null
+          : _CursorLinePainter(
+              bodyKey: _bodyKey,
+              line: widget.cursorLine,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+      child: SongBody(
+        key: _bodyKey,
+        song: song,
+        options: SongRenderOptions(
+          formatter: formatter,
+          fontSize: fontSize,
+          onElementTap: chordMode == null ? onTap : null,
+        ),
+      ),
+    );
     return SingleChildScrollView(
       key: _viewKey,
       controller: _scroll,
@@ -147,15 +182,34 @@ class _SongEditorPreviewState extends ConsumerState<SongEditorPreview> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (onTransposeChanged case final onChanged?) ...[
-            KeyPicker(
-              key: const ValueKey('editor-preview-key'),
-              // The key the song starts in, as the song view shows it.
-              baseKey: song.key?.transpose(song.leadingTranspose),
-              transpose: transpose,
-              notation: notation,
-              tooltip: l10n.keyPickerPreview,
-              onChanged: onChanged,
+          if (onTransposeChanged != null || onToggleChordMode != null) ...[
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (onTransposeChanged case final onChanged?
+                    when chordMode == null)
+                  KeyPicker(
+                    key: const ValueKey('editor-preview-key'),
+                    // The key the song starts in, as the song view shows it.
+                    baseKey: song.key?.transpose(song.leadingTranspose),
+                    transpose: transpose,
+                    notation: notation,
+                    tooltip: l10n.keyPickerPreview,
+                    onChanged: onChanged,
+                  ),
+                if (onToggleChordMode case final onToggle?)
+                  FilterChip(
+                    key: const ValueKey('editor-chord-mode'),
+                    avatar: const Icon(Icons.touch_app_outlined, size: 18),
+                    showCheckmark: false,
+                    label: Text(l10n.chordMode),
+                    tooltip: l10n.chordModeTooltip,
+                    selected: chordMode != null,
+                    onSelected: (_) => onToggle(),
+                  ),
+              ],
             ),
             const SizedBox(height: 16),
           ],
@@ -166,26 +220,10 @@ class _SongEditorPreviewState extends ConsumerState<SongEditorPreview> {
             formatter: formatter,
           ),
           const SizedBox(height: 16),
-          CustomPaint(
-            foregroundPainter: _CursorLinePainter(
-              bodyKey: _bodyKey,
-              line: widget.cursorLine,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-            child: SongBody(
-              key: _bodyKey,
-              song: song,
-              options: SongRenderOptions(
-                formatter: formatter,
-                fontSize: fontSize,
-                onElementTap: (tap) {
-                  // On narrow screens, switch to the editor tab first.
-                  DefaultTabController.maybeOf(context)?.index = 0;
-                  onTap(tap);
-                },
-              ),
-            ),
-          ),
+          if (chordMode == null)
+            body
+          else
+            ChordModeLayer(mode: chordMode, bodyKey: _bodyKey, child: body),
         ],
       ),
     );

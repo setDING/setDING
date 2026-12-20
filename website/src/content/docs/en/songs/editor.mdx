@@ -32,6 +32,7 @@ import editorDraft from '../../../../../../docs/screenshots/editor_draft.png';
 import editorFollow from '../../../../../../docs/screenshots/editor_follow.png';
 import editorNoPreview from '../../../../../../docs/screenshots/editor_no_preview.png';
 import editorImprovements from '../../../../../../docs/screenshots/editor_improvements.png';
+import editorChordMode from '../../../../../../docs/screenshots/editor_chord_mode.png';
 import editorPhone from '../../../../../../docs/screenshots/editor_phone.png';
 
 Songs are written in [ChordPro](https://www.chordpro.org/), the open format for
@@ -78,6 +79,25 @@ text and the song stay unchanged, and the editor opens in the original key again
 next time. If the song has no key, you choose semitones (e.g. **+2**).
 
 <Image src={editorPreviewKey} alt="The preview shows a song in G in the key of A while the text stays in G" />
+
+## Edit chords in the preview
+
+With **Edit chords** above the preview, you set the chords by tapping instead of typing:
+
+1. Tap a syllable or a word in the preview.
+2. Choose the chord in the bar below. The chords of the song come first, the most used at
+   the front, then those of its key. **Other chord** lets you type any other one.
+
+Tap a chord to change it, to delete it with the bin, or to move it to the next syllable
+with the arrows. You can also drag it to another syllable, with a finger after a short
+press; if there is a chord already, it is replaced. Each change is a step you can take
+back with **Undo**.
+
+The chord mode changes only chords. Lyrics, sections and everything else you edit in the
+text, where the chords appear right away. It always shows the key the song is written in.
+✕ in the bar ends it.
+
+<Image src={editorChordMode} alt="The preview in chord mode: a syllable is selected, and the bar below offers the chords of the song and its key" />
 
 ## Insert instead of typing
 
