@@ -654,146 +654,22 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     _focus.requestFocus();
   }
 
-  /// Hint on CCLI bar lines hidden by the author for this editor (#481).
-  bool _ccliHintHidden = false;
-
-  /// Converts all CCLI bar lines to grid sections (#481).
-  void _convertCcliGrids() {
-    final text = _controller.text;
-    final edit = convertCcliGridsIn(text, 0, 0);
-    if (edit == null) return;
-    _controller.value = TextEditingValue(
-      text: edit.text,
-      selection: TextSelection.collapsed(offset: edit.base),
-    );
-    _focus.requestFocus();
-  }
-
-  /// Hint on long grid rows hidden by the author for this editor (#1426).
-  bool _longRowHintHidden = false;
-
-  /// Splits all grid rows of more than four bars (#1426); the cursor moves
-  /// to the first split row.
-  void _splitLongGridRows() {
-    final edit = splitLongGridRowsIn(_controller.text, 0, 0);
-    if (edit == null) return;
-    _controller.value = TextEditingValue(
-      text: edit.text,
-      selection: TextSelection.collapsed(offset: edit.base),
-    );
-    _focus.requestFocus();
-  }
-
-  /// Hint on comment headings hidden by the author for this editor (#963).
-  bool _headingHintHidden = false;
-
-  /// Converts all comment headings to section environments (#963); the
-  /// cursor moves to the first converted section.
-  void _convertCommentHeadings() {
-    final edit = convertCommentHeadingsIn(_controller.text, 0, 0);
-    if (edit == null) return;
-    _controller.value = TextEditingValue(
-      text: edit.text,
-      selection: TextSelection.collapsed(offset: edit.base),
-    );
-    _focus.requestFocus();
-  }
-
-  /// Hint on the CCLI footer hidden by the author for this editor (#785).
-  bool _footerHintHidden = false;
-
-  /// Removes the CCLI footers and keeps song number and copyright as
-  /// metadata (#785);
-  /// the cursor stays where it was, as far as the text allows.
-  void _removeCcliFooters() {
-    final text = _controller.text;
-    final cleaned = removeCcliFooters(text);
-    if (cleaned == text) return;
+  /// Applies the conversions of the bar above the text, as one step to undo.
+  void _improve(List<EditorImprovement> improvements) {
+    final before = _controller.text;
+    final tags = ref.read(tagsProvider).value ?? const <String>[];
     final sel = _controller.selection;
-    final offset = sel.isValid ? sel.baseOffset : 0;
-    _controller.value = TextEditingValue(
-      text: cleaned,
-      selection: TextSelection.collapsed(
-        offset: offset.clamp(0, cleaned.length),
-      ),
-    );
-    _focus.requestFocus();
-  }
-
-  /// Hint on short-form section labels hidden by the author (#672).
-  bool _labelHintHidden = false;
-
-  /// Converts all section labels to the attribute form (#672); the cursor
-  /// stays on its line.
-  void _convertLegacyLabels() {
-    final text = _controller.text;
-    final converted = convertLegacySectionLabels(text);
-    if (converted == text) return;
-    final sel = _controller.selection;
-    final offset = sel.isValid ? sel.baseOffset : 0;
-    final lineStart = offset <= 0 ? 0 : text.lastIndexOf('\n', offset - 1) + 1;
-    _controller.value = TextEditingValue(
-      text: converted,
-      selection: TextSelection.collapsed(
-        offset: lineStart.clamp(0, converted.length),
-      ),
-    );
-    _focus.requestFocus();
-  }
-
-  /// Hint on German section labels hidden by the author (#1413).
-  bool _germanHintHidden = false;
-
-  /// Translates all German section labels to English (#1413); the cursor
-  /// moves to the first translated label.
-  void _translateGermanLabels() {
-    final edit = translateSectionLabelsIn(_controller.text, 0, 0);
-    if (edit == null) return;
-    _controller.value = TextEditingValue(
-      text: edit.text,
-      selection: TextSelection.collapsed(offset: edit.base),
-    );
-    _focus.requestFocus();
-  }
-
-  /// Hint on tags spelled differently than in the library, hidden by the
-  /// author (#1551).
-  bool _tagHintHidden = false;
-
-  /// Writes the song's tags as the library does (#1551); the cursor stays
-  /// where it is: the lines keep their length but for the case of letters.
-  void _adoptTagSpellings(List<String> known) {
-    final text = _controller.text;
-    final adopted = adoptTagSpellings(text, known);
-    if (adopted == text) return;
-    final sel = _controller.selection;
-    _controller.value = TextEditingValue(
-      text: adopted,
-      selection: TextSelection.collapsed(
-        offset: (sel.isValid ? sel.baseOffset : 0).clamp(0, adopted.length),
-      ),
-    );
-    _focus.requestFocus();
-  }
-
-  /// Hint on SongSelect directives hidden by the author (#777).
-  bool _songSelectHintHidden = false;
-
-  /// Makes the SongSelect directives standard-conforming (#777); the
-  /// cursor stays on its line.
-  void _convertSongSelectDirectives() {
-    final text = _controller.text;
-    final converted = normalizeSongSelectDirectives(text);
-    if (converted == text) return;
-    final sel = _controller.selection;
-    final offset = sel.isValid ? sel.baseOffset : 0;
-    final lineStart = offset <= 0 ? 0 : text.lastIndexOf('\n', offset - 1) + 1;
-    _controller.value = TextEditingValue(
-      text: converted,
-      selection: TextSelection.collapsed(
-        offset: lineStart.clamp(0, converted.length),
-      ),
-    );
+    var text = before;
+    var offset = sel.isValid ? sel.baseOffset : 0;
+    for (final improvement in improvements) {
+      (text, offset) = improvement.apply(text, offset, tags);
+    }
+    if (text != before) {
+      _controller.value = TextEditingValue(
+        text: text,
+        selection: TextSelection.collapsed(offset: offset),
+      );
+    }
     _focus.requestFocus();
   }
 
@@ -884,111 +760,11 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
           ),
           const Divider(height: 1),
         ],
-        if (!_ccliHintHidden)
-          ListenableBuilder(
-            listenable: _controller,
-            builder: (context, _) {
-              final count = _controller.ccliGrids.length;
-              if (count == 0) return const SizedBox.shrink();
-              return CcliGridHint(
-                count: count,
-                onConvert: () => _convertCcliGrids(),
-                onHide: () => setState(() => _ccliHintHidden = true),
-              );
-            },
-          ),
-        if (!_longRowHintHidden)
-          ListenableBuilder(
-            listenable: _controller,
-            builder: (context, _) {
-              final count = _controller.longGridRows.length;
-              if (count == 0) return const SizedBox.shrink();
-              return LongGridRowHint(
-                count: count,
-                onConvert: _splitLongGridRows,
-                onHide: () => setState(() => _longRowHintHidden = true),
-              );
-            },
-          ),
-        if (!_footerHintHidden)
-          ListenableBuilder(
-            listenable: _controller,
-            builder: (context, _) {
-              if (_controller.ccliFooters.isEmpty) {
-                return const SizedBox.shrink();
-              }
-              return CcliFooterHint(
-                onRemove: _removeCcliFooters,
-                onHide: () => setState(() => _footerHintHidden = true),
-              );
-            },
-          ),
-        if (!_headingHintHidden)
-          ListenableBuilder(
-            listenable: _controller,
-            builder: (context, _) {
-              final count = _controller.commentHeadings.length;
-              if (count == 0) return const SizedBox.shrink();
-              return CommentHeadingHint(
-                count: count,
-                onConvert: _convertCommentHeadings,
-                onHide: () => setState(() => _headingHintHidden = true),
-              );
-            },
-          ),
-        if (!_labelHintHidden)
-          ListenableBuilder(
-            listenable: _controller,
-            builder: (context, _) {
-              final count = _controller.legacyLabels.length;
-              if (count == 0) return const SizedBox.shrink();
-              return LegacyLabelHint(
-                count: count,
-                onConvert: _convertLegacyLabels,
-                onHide: () => setState(() => _labelHintHidden = true),
-              );
-            },
-          ),
-        if (!_germanHintHidden)
-          ListenableBuilder(
-            listenable: _controller,
-            builder: (context, _) {
-              final count = _controller.germanLabels.length;
-              if (count == 0) return const SizedBox.shrink();
-              return GermanLabelHint(
-                count: count,
-                onConvert: _translateGermanLabels,
-                onHide: () => setState(() => _germanHintHidden = true),
-              );
-            },
-          ),
-        if (!_tagHintHidden)
-          ListenableBuilder(
-            listenable: _controller,
-            builder: (context, _) {
-              final known = ref.watch(tagsProvider).value ?? const <String>[];
-              final spellings = differingTagSpellings(_controller.text, known);
-              if (spellings.isEmpty) return const SizedBox.shrink();
-              return TagSpellingHint(
-                spellings: spellings,
-                onAdopt: () => _adoptTagSpellings(known),
-                onHide: () => setState(() => _tagHintHidden = true),
-              );
-            },
-          ),
-        if (!_songSelectHintHidden)
-          ListenableBuilder(
-            listenable: _controller,
-            builder: (context, _) {
-              final count = _controller.songSelectDirectives;
-              if (count == 0) return const SizedBox.shrink();
-              return SongSelectDirectiveHint(
-                count: count,
-                onConvert: _convertSongSelectDirectives,
-                onHide: () => setState(() => _songSelectHintHidden = true),
-              );
-            },
-          ),
+        EditorImprovementBar(
+          controller: _controller,
+          tags: ref.watch(tagsProvider).value ?? const [],
+          onApply: _improve,
+        ),
         Expanded(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,

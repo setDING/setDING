@@ -326,14 +326,17 @@ void main() {
     final controller = tester
         .widget<TextField>(find.byType(TextField))
         .controller!;
-    expect(find.byType(LegacyLabelHint), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('improvement-legacyLabels')),
+      findsOneWidget,
+    );
     expect(
       find.textContaining('2 section labels are in the short form'),
       findsOneWidget,
     );
     await tester.tap(
       find.descendant(
-        of: find.byType(LegacyLabelHint),
+        of: find.byKey(const ValueKey('improvement-legacyLabels')),
         matching: find.widgetWithText(TextButton, 'Convert'),
       ),
     );
@@ -343,14 +346,23 @@ void main() {
       '{title: T}\n{start_of_verse: label="Verse 1"}\n[C]a\n{end_of_verse}\n'
       '{soc: label="Chorus"}\n[G]b\n{eoc}',
     );
-    expect(find.byType(LegacyLabelHint), findsNothing);
+    expect(
+      find.byKey(const ValueKey('improvement-legacyLabels')),
+      findsNothing,
+    );
     // Saving shows no problem dialog for the short form.
     controller.text = source;
     await tester.pumpAndSettle();
-    expect(find.byType(LegacyLabelHint), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('improvement-legacyLabels')),
+      findsOneWidget,
+    );
     await tester.tap(find.byTooltip('Hide hint'));
     await tester.pumpAndSettle();
-    expect(find.byType(LegacyLabelHint), findsNothing);
+    expect(
+      find.byKey(const ValueKey('improvement-legacyLabels')),
+      findsNothing,
+    );
     expect(controller.text, source);
     await app.dispose(tester);
   });
@@ -370,14 +382,17 @@ void main() {
     final controller = tester
         .widget<TextField>(find.byType(TextField))
         .controller!;
-    expect(find.byType(CommentHeadingHint), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('improvement-commentHeadings')),
+      findsOneWidget,
+    );
     expect(
       find.textContaining('2 sections are marked with a comment'),
       findsOneWidget,
     );
     await tester.tap(
       find.descendant(
-        of: find.byType(CommentHeadingHint),
+        of: find.byKey(const ValueKey('improvement-commentHeadings')),
         matching: find.widgetWithText(TextButton, 'Convert'),
       ),
     );
@@ -388,17 +403,23 @@ void main() {
       '\n{start_of_verse: label="Intro"}\n[G]\n{end_of_verse}\n\n'
       '{comment: play softly}\nb',
     );
-    expect(find.byType(CommentHeadingHint), findsNothing);
+    expect(
+      find.byKey(const ValueKey('improvement-commentHeadings')),
+      findsNothing,
+    );
     controller.text = source;
     await tester.pumpAndSettle();
     await tester.tap(
       find.descendant(
-        of: find.byType(CommentHeadingHint),
+        of: find.byKey(const ValueKey('improvement-commentHeadings')),
         matching: find.byTooltip('Hide hint'),
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(CommentHeadingHint), findsNothing);
+    expect(
+      find.byKey(const ValueKey('improvement-commentHeadings')),
+      findsNothing,
+    );
     expect(controller.text, source);
     await app.dispose(tester);
   });
@@ -417,14 +438,17 @@ void main() {
     final controller = tester
         .widget<TextField>(find.byType(TextField))
         .controller!;
-    expect(find.byType(SongSelectDirectiveHint), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('improvement-songSelectDirectives')),
+      findsOneWidget,
+    );
     expect(
       find.textContaining('3 CCLI directives do not follow'),
       findsOneWidget,
     );
     await tester.tap(
       find.descendant(
-        of: find.byType(SongSelectDirectiveHint),
+        of: find.byKey(const ValueKey('improvement-songSelectDirectives')),
         matching: find.widgetWithText(TextButton, 'Convert'),
       ),
     );
@@ -433,13 +457,19 @@ void main() {
       controller.text,
       '{title: T}\n{x_ccli: 123}\n{x_ccli_footer: Terms}\n[C]a',
     );
-    expect(find.byType(SongSelectDirectiveHint), findsNothing);
+    expect(
+      find.byKey(const ValueKey('improvement-songSelectDirectives')),
+      findsNothing,
+    );
     // Hiding leaves the text as it is.
     controller.text = source;
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Hide hint'));
     await tester.pumpAndSettle();
-    expect(find.byType(SongSelectDirectiveHint), findsNothing);
+    expect(
+      find.byKey(const ValueKey('improvement-songSelectDirectives')),
+      findsNothing,
+    );
     expect(controller.text, source);
     await app.dispose(tester);
   });
@@ -459,10 +489,13 @@ void main() {
     final controller = tester
         .widget<TextField>(find.byType(TextField))
         .controller!;
-    expect(find.byType(CcliFooterHint), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('improvement-ccliFooter')),
+      findsOneWidget,
+    );
     await tester.tap(
       find.descendant(
-        of: find.byType(CcliFooterHint),
+        of: find.byKey(const ValueKey('improvement-ccliFooter')),
         matching: find.widgetWithText(TextButton, 'Remove'),
       ),
     );
@@ -471,17 +504,17 @@ void main() {
       controller.text,
       '{title: T}\n{x_ccli: 1}\n{copyright: 2020 Example}\n\n[C]a\n',
     );
-    expect(find.byType(CcliFooterHint), findsNothing);
+    expect(find.byKey(const ValueKey('improvement-ccliFooter')), findsNothing);
     controller.text = source;
     await tester.pumpAndSettle();
     await tester.tap(
       find.descendant(
-        of: find.byType(CcliFooterHint),
+        of: find.byKey(const ValueKey('improvement-ccliFooter')),
         matching: find.byTooltip('Hide hint'),
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(CcliFooterHint), findsNothing);
+    expect(find.byKey(const ValueKey('improvement-ccliFooter')), findsNothing);
     expect(controller.text, source);
     await app.dispose(tester);
   });
@@ -501,14 +534,17 @@ void main() {
     final controller = tester
         .widget<TextField>(find.byType(TextField))
         .controller!;
-    expect(find.byType(GermanLabelHint), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('improvement-germanLabels')),
+      findsOneWidget,
+    );
     expect(
       find.textContaining('2 section labels are in German'),
       findsOneWidget,
     );
     await tester.tap(
       find.descendant(
-        of: find.byType(GermanLabelHint),
+        of: find.byKey(const ValueKey('improvement-germanLabels')),
         matching: find.widgetWithText(TextButton, 'Translate'),
       ),
     );
@@ -518,13 +554,19 @@ void main() {
       '{title: T}\n{start_of_verse: label="Verse 1"}\n[C]a\n{end_of_verse}\n'
       '{start_of_chorus: label="Chorus"}\n[G]b\n{end_of_chorus}',
     );
-    expect(find.byType(GermanLabelHint), findsNothing);
+    expect(
+      find.byKey(const ValueKey('improvement-germanLabels')),
+      findsNothing,
+    );
     // Hiding leaves the text as it is.
     controller.text = source;
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Hide hint'));
     await tester.pumpAndSettle();
-    expect(find.byType(GermanLabelHint), findsNothing);
+    expect(
+      find.byKey(const ValueKey('improvement-germanLabels')),
+      findsNothing,
+    );
     expect(controller.text, source);
     await app.dispose(tester);
   });
@@ -545,14 +587,17 @@ void main() {
     final controller = tester
         .widget<TextField>(find.byType(TextField))
         .controller!;
-    expect(find.byType(LongGridRowHint), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('improvement-longGridRows')),
+      findsOneWidget,
+    );
     expect(
       find.textContaining('A grid row has more than four bars'),
       findsOneWidget,
     );
     await tester.tap(
       find.descendant(
-        of: find.byType(LongGridRowHint),
+        of: find.byKey(const ValueKey('improvement-longGridRows')),
         matching: find.widgetWithText(TextButton, 'Split'),
       ),
     );
@@ -564,13 +609,19 @@ void main() {
       '| Bb5 . | Bb5 . | Bb5 . | Bb5 . | x2\n'
       '{end_of_grid}',
     );
-    expect(find.byType(LongGridRowHint), findsNothing);
+    expect(
+      find.byKey(const ValueKey('improvement-longGridRows')),
+      findsNothing,
+    );
     // Hiding leaves the text as it is.
     controller.text = source;
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Hide hint'));
     await tester.pumpAndSettle();
-    expect(find.byType(LongGridRowHint), findsNothing);
+    expect(
+      find.byKey(const ValueKey('improvement-longGridRows')),
+      findsNothing,
+    );
     expect(controller.text, source);
     await app.dispose(tester);
   });

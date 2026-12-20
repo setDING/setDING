@@ -126,25 +126,25 @@ void main() {
     );
     await tester.tap(
       find.descendant(
-        of: find.byType(TagSpellingHint),
+        of: find.byKey(const ValueKey('improvement-tagSpelling')),
         matching: find.widgetWithText(TextButton, 'Use'),
       ),
     );
     await tester.pumpAndSettle();
     expect(controller.text, '{title: Song}\n{tag: Rock}\n{tag: New}\nla');
-    expect(find.byType(TagSpellingHint), findsNothing);
+    expect(find.byKey(const ValueKey('improvement-tagSpelling')), findsNothing);
 
     // Hiding leaves the text as it is.
     controller.text = source;
     await tester.pumpAndSettle();
     await tester.tap(
       find.descendant(
-        of: find.byType(TagSpellingHint),
+        of: find.byKey(const ValueKey('improvement-tagSpelling')),
         matching: find.byTooltip('Hide hint'),
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(TagSpellingHint), findsNothing);
+    expect(find.byKey(const ValueKey('improvement-tagSpelling')), findsNothing);
     expect(controller.text, source);
     await app.dispose(tester);
   });
@@ -158,7 +158,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(TagSpellingHint), findsNothing);
+    expect(find.byKey(const ValueKey('improvement-tagSpelling')), findsNothing);
     await app.dispose(tester);
   });
 }
