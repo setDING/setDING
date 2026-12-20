@@ -29,6 +29,7 @@ import editorChordProblem from '../../../../../../docs/screenshots/editor_chord_
 import editorKeyMismatch from '../../../../../../docs/screenshots/editor_key_mismatch.png';
 import editorPreviewKey from '../../../../../../docs/screenshots/editor_preview_key.png';
 import editorDraft from '../../../../../../docs/screenshots/editor_draft.png';
+import editorFollow from '../../../../../../docs/screenshots/editor_follow.png';
 import editorPhone from '../../../../../../docs/screenshots/editor_phone.png';
 
 Songs are written in [ChordPro](https://www.chordpro.org/), the open format for
@@ -56,6 +57,12 @@ warning badge and the editor jumps straight to the first place.
 On wide screens the text and the preview are side by side; on narrow ones you switch
 between **Text** and **Preview**. The preview shows the song the way the band sees
 it.
+
+The preview follows the cursor: the line you are writing in is highlighted in the
+preview and scrolls into view when it is not visible. The other way round, a tap in the
+preview puts the cursor at that place in the text.
+
+<Image src={editorFollow} alt="The cursor is in the second verse of the text, and the preview highlights the same line" />
 
 ### Preview in another key
 

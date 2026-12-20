@@ -151,6 +151,12 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
   /// preview is parsed again only when the text changed, shortly after the
   /// last keystroke.
   void _onChanged() {
+    final sel = _controller.selection;
+    _cursorLine.value = sel.isValid
+        ? '\n'
+              .allMatches(_controller.text.substring(0, sel.extentOffset))
+              .length
+        : null;
     _unsaved.value = _dirty;
     _scheduleDraft();
     _checkPaste();
@@ -322,6 +328,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     _storeDraft();
     _lifecycle.dispose();
     _controller.dispose();
+    _cursorLine.dispose();
     _unsaved.dispose();
     _wasSaved.dispose();
     _focus.dispose();
@@ -335,6 +342,9 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
   /// [_dirty] for the save button; notifies only when it flips, not on
   /// every controller notification (cursor, search matches).
   final _unsaved = ValueNotifier(false);
+
+  /// The source line of the cursor, which the preview follows (#1861).
+  final _cursorLine = ValueNotifier<int?>(null);
 
   /// The song was saved at least once since the editor opened.
   final _wasSaved = ValueNotifier(false);
@@ -1099,6 +1109,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     final preview = SongEditorPreview(
       song: _preview,
       onTap: _jumpToSource,
+      cursorLine: _cursorLine,
       transpose: _previewTranspose,
       onTransposeChanged: (value) => setState(() => _previewTranspose = value),
     );

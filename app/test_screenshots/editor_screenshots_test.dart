@@ -136,6 +136,38 @@ void main() {
     });
   }
 
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('editor follow $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      const source =
+          '{title: Amazing Grace}\n{key: G}\n\n'
+          '{start_of_verse: label="Verse 1"}\n'
+          'A[G]mazing [G7]grace, how [C]sweet the [G]sound\n'
+          'That [G]saved a [Em]wretch like [D]me\n{end_of_verse}\n\n'
+          '{start_of_verse: label="Verse 2"}\n'
+          'Twas [G]grace that [G7]taught my [C]heart to [G]fear\n'
+          'And [G]grace my [Em]fears re[D]lieved\n{end_of_verse}\n';
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: const SongEditorScreen(initialSource: source)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final field = tester.widget<TextField>(find.byType(TextField).first);
+      field.focusNode!.requestFocus();
+      field.controller!.selection = TextSelection.collapsed(
+        offset: source.indexOf('heart'),
+      );
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_32d_editor_follow');
+      await app.dispose(tester);
+    });
+  }
+
   // An empty or invalid {key} in the save warning (#933).
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('invalid key $lang', (tester) async {
