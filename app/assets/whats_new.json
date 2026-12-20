@@ -2,17 +2,17 @@
   "0.31.0-beta.2": {
     "de": [
       "Zweite Vorabversion von 0.31.0 zum Testen, mit einem überarbeiteten ChordPro-Editor.",
-      "Akkorde setzt du direkt in der Vorschau: «Akkorde bearbeiten» wählen, Silbe antippen, Akkord antippen.",
-      "Ein Warndreieck zeigt Probleme im Text, zum Beispiel unbekannte Akkorde. Ein Tipp darauf erklärt sie und führt zur Stelle.",
-      "Unter «Mehr» findest du neu die Gliederung zum Verschieben von Abschnitten, «Akkorde übernehmen» von Vers zu Vers und «Transponieren».",
-      "Ein neuer Song beginnt mit eingefügtem Text oder einer Vorlage. Nach dem Speichern bleibt der Editor offen, und nicht gespeicherter Text geht nicht verloren."
+      "Akkorde setzt du direkt in der Vorschau: «Akkorde bearbeiten» wählen, Silbe oder Lücke antippen, Akkord antippen.",
+      "Ein Warndreieck zeigt Probleme im Text, zum Beispiel unbekannte Akkorde. Die Zeile mit dem Cursor ist hervorgehoben.",
+      "Unter «Mehr» findest du neu die Gliederung zum Verschieben von Abschnitten, «Akkorde übernehmen» von Vers zu Vers, «Transponieren» und die Schriftgrösse des Editors.",
+      "Bei einem Sync-Konflikt vergleichst du beide Versionen des Songs und entscheidest, welche bleibt."
     ],
     "en": [
       "Second pre-release of 0.31.0 for testing, with a reworked ChordPro editor.",
-      "Set chords right in the preview: choose “Edit chords”, tap a syllable, tap the chord.",
-      "A warning triangle shows problems in the text, for example unknown chords. A tap on it explains them and leads to the place.",
-      "Under “More” you now find the outline to move sections, “Copy chords” from verse to verse and “Transpose”.",
-      "A new song begins with pasted text or a template. The editor stays open after saving, and text that is not saved is not lost."
+      "Set chords right in the preview: choose “Edit chords”, tap a syllable or a gap, tap the chord.",
+      "A warning triangle shows problems in the text, for example unknown chords. The line with the cursor is highlighted.",
+      "Under “More” you now find the outline to move sections, “Copy chords” from verse to verse, “Transpose” and the font size of the editor.",
+      "In a sync conflict you compare both versions of the song and decide which one stays."
     ]
   },
   "0.31.0-beta.1": {

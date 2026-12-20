@@ -10,24 +10,26 @@ with the setDING-specific bump rules of
 
 ## [0.31.0-beta.2] - 2026-12-20
 
-Second pre-release of 0.31.0 for testing (installed with Obtainium with *Include prereleases*; not on Google Play). The ChordPro editor is reworked: chords are set by tapping the preview, a warning triangle lists problems, an outline moves sections, chords are copied from verse to verse, and a new song starts by pasting text.
+Second pre-release of 0.31.0 for testing (installed with Obtainium with *Include prereleases*; not on Google Play). The ChordPro editor is reworked: chords are set by tapping the preview, a warning triangle lists problems, an outline moves sections, chords are copied from verse to verse, its font size is adjustable, and a new song starts by pasting text. In a sync conflict you compare both versions of a song.
 
 ### Added
 
-- **Edit chords in the preview:** with *Edit chords*, a tap on a syllable or chord in the preview of the editor sets, changes or deletes the chord; a bar offers the chords of the song and its key. Chords also move from syllable to syllable, with the keyboard too ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1874](https://github.com/setDING/setDING/pull/1874), [#1875](https://github.com/setDING/setDING/pull/1875))
+- **Edit chords in the preview:** with *Edit chords*, a tap on a syllable, a chord or the gap between two words in the preview of the editor sets, changes or deletes the chord; a bar offers the chords of the song and its key. Chords also move to the next syllable or gap, with the keyboard too ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1874](https://github.com/setDING/setDING/pull/1874), [#1875](https://github.com/setDING/setDING/pull/1875), [#1889](https://github.com/setDING/setDING/pull/1889))
 - **Problems in the text:** a warning triangle in the editor shows how many places will probably not appear as intended, such as a chord setDING does not understand. A tap lists them with an explanation and goes to the place. In the text they are marked and explained ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1855](https://github.com/setDING/setDING/pull/1855), [#1881](https://github.com/setDING/setDING/pull/1881))
 - **Outline:** *More → Outline* lists the sections of the song to jump to, move and duplicate them. New verses continue the numbers of the others ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1880](https://github.com/setDING/setDING/pull/1880))
 - **Copy chords:** *More → Copy chords* takes the chords of one section over to others, line by line onto the matching syllables ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1876](https://github.com/setDING/setDING/pull/1876))
 - **Transpose the text:** *More → Transpose* changes the chords and the key in the text for good, for the whole song or the selection ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1883](https://github.com/setDING/setDING/pull/1883))
 - **Start a new song:** the empty editor offers to paste text, with chords above the lyrics and sections recognised, or to begin with a template ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1882](https://github.com/setDING/setDING/pull/1882))
 - **Drafts:** text that is not saved yet is kept on the device and offered again the next time the song is opened in the editor ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1870](https://github.com/setDING/setDING/pull/1870))
+- **Compare versions in a sync conflict:** *Compare versions* in the conflict notice of a song shows both versions side by side, on a phone one above the other, with the differences marked; you decide right there which one stays ([ADR-0004](docs/architecture/adr/0004-backend-and-sync.md), [#1896](https://github.com/setDING/setDING/pull/1896))
+- **Editor settings:** *More → Editor settings* sets the font size of the text, which follows at once, and the automatic closing of brackets and sections; the font size is kept per device ([ADR-0027](docs/architecture/adr/0027-personal-settings-sync.md), [#1892](https://github.com/setDING/setDING/pull/1892), [#1894](https://github.com/setDING/setDING/pull/1894))
 - **Name of the ProPresenter playlist:** the test of ProPresenter can name the playlist by a pattern with the date and the name of the set ([ADR-0086](docs/architecture/adr/0086-propresenter-playlist.md), [#1859](https://github.com/setDING/setDING/pull/1859))
 
 ### Changed
 
 - **Toolbar of the editor:** one row with the most used buttons, everything else under *More*. The eye hides the preview, or on a phone switches between text and preview ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1872](https://github.com/setDING/setDING/pull/1872))
 - **Saving keeps the editor open,** so you can save now and then and keep writing ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1870](https://github.com/setDING/setDING/pull/1870))
-- **The preview follows the cursor** and highlights its line ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1871](https://github.com/setDING/setDING/pull/1871))
+- **The line of the cursor** is highlighted in the text and in the preview, which follows the cursor ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1871](https://github.com/setDING/setDING/pull/1871), [#1890](https://github.com/setDING/setDING/pull/1890))
 - **Improvements in one bar:** the hints on what setDING can convert in a song are one bar, applied together or one by one ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1873](https://github.com/setDING/setDING/pull/1873), [#1878](https://github.com/setDING/setDING/pull/1878))
 
 ### Fixed
