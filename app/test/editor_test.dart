@@ -429,6 +429,65 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('equal parts next to each other merge into a repeat (#1916)', (
+    tester,
+  ) async {
+    const source =
+        '{title: T}\n{x_sequence: V, C, V, B}\n{sov}\na\n{eov}\n'
+        '{soc}\nc\n{eoc}\n{sob}\nd\n{eob}';
+    final (app, field) = await pumpEditor(tester, source, cursor: 0);
+    await openSequence(tester);
+    final entries = find.byKey(const ValueKey('sequence-entry'));
+
+    Future<void> drag(Finder from, Finder to) async {
+      final gesture = await tester.startGesture(tester.getCenter(from));
+      await tester.pump(sequenceDragDelay + const Duration(milliseconds: 50));
+      await gesture.moveBy(const Offset(5, 5));
+      await tester.pump();
+      await gesture.moveTo(tester.getCenter(to));
+      await tester.pump();
+      await gesture.up();
+      await tester.pump();
+    }
+
+    // Deleting the part between two verses merges them: V x2, B.
+    await tester.tap(
+      find.descendant(of: entries.at(1), matching: find.byIcon(Icons.close)),
+    );
+    await tester.pump();
+    expect(entries, findsNWidgets(2));
+    // A verse dragged in next to them adds a repeat: V x3, B.
+    await drag(find.byKey(const ValueKey('sequence-part-V')), entries.at(1));
+    expect(entries, findsNWidgets(2));
+    // Tapping appends: V x3, B, C, V.
+    for (final code in ['C', 'V']) {
+      await tester.tap(find.byKey(ValueKey('sequence-part-$code')));
+      await tester.pump();
+    }
+    expect(entries, findsNWidgets(4));
+    // Moving the last verse next to the others merges it: V x4, B, C.
+    await drag(entries.at(3), entries.at(1));
+    expect(entries, findsNWidgets(3));
+    await saveSequence(tester);
+    expect(
+      field.controller!.text,
+      source.replaceFirst('V, C, V, B', 'V x4, B, C'),
+    );
+    await app.dispose(tester);
+  });
+
+  testWidgets('equal parts typed as text stay as typed (#1916)', (
+    tester,
+  ) async {
+    const source = '{title: T}\n{x_sequence: V, V, C}\n{sov}\na\n{eov}';
+    final (app, field) = await pumpEditor(tester, source, cursor: 0);
+    await openSequence(tester);
+    expect(find.byKey(const ValueKey('sequence-entry')), findsNWidgets(3));
+    await saveSequence(tester);
+    expect(field.controller!.text, source);
+    await app.dispose(tester);
+  });
+
   // #1026: chips start dragging after 250 ms instead of the default 500 ms.
   testWidgets('sequence chips start dragging after 250 ms', (tester) async {
     const source = '{title: T}\n{x_sequence: V}\n{sov}\na\n{eov}';

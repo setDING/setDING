@@ -69,6 +69,23 @@ List<_Entry> _entries(String text) => [
 /// its index) or a part from the palette ([from] is null).
 typedef _Drag = ({int? from, _Entry entry});
 
+/// Merges equal parts that stand next to each other into one entry with
+/// their repeats added up (`V, V x2` becomes `V x3`, #1916).
+List<_Entry> _merged(List<_Entry> entries) {
+  final merged = <_Entry>[];
+  for (final entry in entries) {
+    if (merged.isNotEmpty && merged.last.code == entry.code) {
+      merged.last = (
+        code: entry.code,
+        repeat: merged.last.repeat + entry.repeat,
+      );
+    } else {
+      merged.add(entry);
+    }
+  }
+  return merged;
+}
+
 String _text(List<_Entry> entries) => entries
     .map((e) => e.repeat > 1 ? '${e.code} x${e.repeat}' : e.code)
     .join(', ');
@@ -108,22 +125,18 @@ class _SequenceDialogState extends State<_SequenceDialog> {
 
   List<_Entry> get _current => _entries(_controller.text);
 
+  /// Shows [entries] after a change by the chips; equal parts that end up
+  /// next to each other become one entry with a repeat (#1916). Text typed
+  /// into the text field stays as typed.
   void _update(List<_Entry> entries) =>
-      setState(() => _controller.text = _text(entries));
+      setState(() => _controller.text = _text(_merged(entries)));
 
   /// Appends [code]; the same part twice in a row becomes a repeat (`C x2`).
-  void _add(String code) {
-    final entries = _current;
-    if (entries.isNotEmpty && entries.last.code == code) {
-      entries.last = (code: code, repeat: entries.last.repeat + 1);
-    } else {
-      entries.add((code: code, repeat: 1));
-    }
-    _update(entries);
-  }
+  void _add(String code) => _update([..._current, (code: code, repeat: 1)]);
 
   /// Removes one repeat of the entry at [index] (`C x2` becomes `C`); an
-  /// entry without repeat is removed (#1908).
+  /// entry without repeat is removed (#1908), and the equal parts around it
+  /// merge (`V, C, V` without `C` becomes `V x2`).
   void _remove(int index) {
     final entries = _current;
     final entry = entries[index];
@@ -137,7 +150,8 @@ class _SequenceDialogState extends State<_SequenceDialog> {
 
   /// Drops [drag] onto the entry at [index] (or after the last entry when
   /// [index] is the length): a moved entry takes the place of the entry it
-  /// is dropped on, a new part is inserted before it.
+  /// is dropped on, a new part is inserted before it. Next to an equal part
+  /// it merges into a repeat.
   void _drop(_Drag drag, int index) {
     final entries = _current;
     final from = drag.from;
