@@ -31,8 +31,8 @@ PlayedValues resolvePlayed({
   );
 }
 
-/// One play of a song: a set of the band with a gig date before today
-/// (ADR-0046).
+/// One play of a song: a date of a set of the band that has been played
+/// (ADR-0046, [isPlayedAt]).
 class SongPlay {
   const SongPlay({
     required this.setId,
@@ -233,7 +233,9 @@ class Repertoire {
 }
 
 /// The song play history of a band (ADR-0046): a song counts as played when
-/// it is in a non-deleted set of the band whose gig date is before today.
+/// it is in a non-deleted set of the band with a date that has been played:
+/// two hours after its start time, or the next day for a date without a
+/// time ([isPlayedAt], #1902).
 /// Computed from the local database, so it works offline.
 class PlayHistoryRepository {
   PlayHistoryRepository(this.db);
@@ -264,7 +266,7 @@ class PlayHistoryRepository {
   }
 
   /// The plays of [songId] by [bandId], newest first; a set counts once
-  /// per past date (ADR-0088), with its first item of the song.
+  /// per played date (ADR-0088), with its first item of the song.
   Stream<SongPlays> watchSongPlays(
     String bandId,
     String songId, {
@@ -273,9 +275,7 @@ class PlayHistoryRepository {
     final now = today ?? DateTime.now();
     final i = db.setItems, l = db.setlists;
     final q = _items(bandId)
-      ..where(
-        i.songId.equals(songId) & l.gigDate.isSmallerThanValue(_startOf(now)),
-      )
+      ..where(i.songId.equals(songId) & l.gigDate.isSmallerThanValue(now))
       ..orderBy([
         OrderingTerm.desc(l.gigDate),
         OrderingTerm.asc(l.name),
@@ -296,7 +296,7 @@ class PlayHistoryRepository {
               arrangement: row.readTableOrNull(db.bandArrangements),
               item: item,
             );
-        for (final date in set.datesBefore(now)) {
+        for (final date in set.playedDates(now)) {
           plays.add(
             SongPlay(
               setId: set.id,
@@ -332,13 +332,13 @@ class PlayHistoryRepository {
             l.deleted.equals(false) &
             i.type.equalsValue(SetItemType.song) &
             i.songId.isNotNull() &
-            l.gigDate.isSmallerThanValue(_startOf(now)),
+            l.gigDate.isSmallerThanValue(now),
       );
-    // The last past date of each song's sets (ADR-0088).
+    // The last played date of each song's sets (ADR-0088).
     return q.watch().map((rows) {
       final last = <String, DateTime>{};
       for (final r in rows) {
-        final dates = _pastDates(
+        final dates = _playedDates(
           r.read(l.gigDate),
           r.readWithConverter(l.extraDates),
           now,
@@ -362,7 +362,6 @@ class PlayHistoryRepository {
     DateTime? today,
   }) {
     final now = today ?? DateTime.now();
-    final start = _startOf(now);
     final s = db.songs, i = db.setItems, l = db.setlists;
     final q =
         db.select(s).join([
@@ -376,7 +375,7 @@ class PlayHistoryRepository {
               l.id.equalsExp(i.setId) &
                   l.bandId.equals(bandId) &
                   l.deleted.equals(false) &
-                  l.gigDate.isSmallerThanValue(start),
+                  l.gigDate.isSmallerThanValue(now),
               useColumns: false,
             ),
           ])
@@ -384,7 +383,7 @@ class PlayHistoryRepository {
           ..where(s.libraryId.equals(libraryId) & s.deleted.equals(false));
     return q.watch().map((rows) {
       final songs = <String, SongEntry>{};
-      // Per song and set, its past dates: each one a play (ADR-0088).
+      // Per song and set, its played dates: each one a play (ADR-0088).
       final plays = <String, Map<String, List<DateTime>>>{};
       for (final row in rows) {
         final song = row.readTable(s);
@@ -392,7 +391,7 @@ class PlayHistoryRepository {
         final setId = row.read(l.id);
         final sets = plays.putIfAbsent(song.id, () => {});
         if (setId == null) continue;
-        final dates = _pastDates(
+        final dates = _playedDates(
           row.read(l.gigDate),
           row.readWithConverter(l.extraDates) ?? const [],
           now,
@@ -420,6 +419,7 @@ class PlayHistoryRepository {
     String? bandId,
     DateTime? today,
   }) {
+    final now = today ?? DateTime.now();
     final s = db.songs, p = db.orgPlays;
     final q = db.select(s).join([
       leftOuterJoin(
@@ -440,7 +440,7 @@ class PlayHistoryRepository {
         final play = row.readTableOrNull(p);
         if (play == null) continue;
         if (play.playDates case final played?) {
-          of.addAll(played);
+          of.addAll(played.where((d) => isPlayedAt(d, now)));
         } else {
           complete = false;
         }
@@ -455,7 +455,7 @@ class PlayHistoryRepository {
               dates: dates[song.id]!,
             ),
         ],
-        today: today ?? DateTime.now(),
+        today: now,
         complete: complete,
       );
     });
@@ -481,8 +481,13 @@ class PlayHistoryRepository {
 
   /// How the bands of the organization other than [exceptBandId] played
   /// [songId], as the server summed it up at the last sync (ADR-0046); the
-  /// most recent first.
-  Stream<List<OrgPlay>> watchOtherBands(String songId, {String? exceptBandId}) {
+  /// most recent first; only the dates played by [today] ([isPlayedAt]).
+  Stream<List<OrgPlay>> watchOtherBands(
+    String songId, {
+    String? exceptBandId,
+    DateTime? today,
+  }) {
+    final now = today ?? DateTime.now();
     final q = db.select(db.orgPlays)
       ..where(
         (p) =>
@@ -492,7 +497,11 @@ class PlayHistoryRepository {
                 : p.bandId.equals(exceptBandId).not()),
       )
       ..orderBy([(p) => OrderingTerm.desc(p.lastPlayed)]);
-    return q.watch();
+    return q.watch().map(
+      (plays) =>
+          [for (final p in plays) ?_played(p, now)]
+            ..sort((a, b) => b.lastPlayed.compareTo(a.lastPlayed)),
+    );
   }
 
   /// When the plays across the bands of [organizationId] were fetched last;
@@ -513,14 +522,16 @@ class PlayHistoryRepository {
   /// The songs of [libraryId] no band of the organization played, by title,
   /// and the number of songs in the library (ADR-0046).
   Stream<({List<SongEntry> unplayed, int total})> watchLibraryUsage(
-    String libraryId,
-  ) {
+    String libraryId, {
+    DateTime? today,
+  }) {
+    final now = today ?? DateTime.now();
     final s = db.songs, p = db.orgPlays;
     final q =
         db.select(s).join([
             leftOuterJoin(p, p.songId.equalsExp(s.id), useColumns: false),
           ])
-          ..addColumns([p.bandId])
+          ..addColumns([p.bandId, p.playDates])
           ..where(s.libraryId.equals(libraryId) & s.deleted.equals(false));
     return q.watch().map((rows) {
       final songs = <String, SongEntry>{};
@@ -528,7 +539,11 @@ class PlayHistoryRepository {
       for (final row in rows) {
         final song = row.readTable(s);
         songs[song.id] = song;
-        if (row.read(p.bandId) != null) played.add(song.id);
+        if (row.read(p.bandId) == null) continue;
+        final dates = row.readWithConverter(p.playDates);
+        if (dates == null || dates.any((d) => isPlayedAt(d, now))) {
+          played.add(song.id);
+        }
       }
       final unplayed = [
         for (final song in songs.values)
@@ -629,16 +644,35 @@ class PlayHistoryRepository {
 }
 
 /// The dates of a set with the first date [gigDate] and the further ones
-/// [extraDates] before the day of [today], sorted (ADR-0088).
-List<DateTime> _pastDates(
+/// [extraDates] played by [now], sorted (ADR-0088, [isPlayedAt]).
+List<DateTime> _playedDates(
   DateTime? gigDate,
   List<DateTime>? extraDates,
-  DateTime today,
+  DateTime now,
 ) {
   if (gigDate == null) return const [];
-  final start = DateTime(today.year, today.month, today.day);
   return [
     for (final d in sortedGigDates([gigDate, ...?extraDates]))
-      if (d.isBefore(start)) d,
+      if (isPlayedAt(d, now)) d,
   ];
+}
+
+/// [play] with only its dates played by [now] (#1902): the server sends
+/// every date that has started, as only the device knows the local time
+/// of a date without a time of day. Null when none is played yet; [play]
+/// as it is from a server that sends no dates.
+OrgPlay? _played(OrgPlay play, DateTime now) {
+  final dates = play.playDates;
+  if (dates == null) return play;
+  final played = [
+    for (final d in dates)
+      if (isPlayedAt(d, now)) d,
+  ];
+  if (played.isEmpty) return null;
+  if (played.length == dates.length) return play;
+  return play.copyWith(
+    playCount: played.length,
+    lastPlayed: played.reduce((a, b) => b.isAfter(a) ? b : a),
+    playDates: Value(played),
+  );
 }

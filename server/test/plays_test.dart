@@ -154,6 +154,39 @@ void main() {
     expect(play['key'], 'G');
   });
 
+  test('a date that has started today is sent, one still to come is not; '
+      'the app decides when it counts (#1902)', () async {
+    final f = await BandFixture.create(pb);
+    final a = (await f.createSong(f.admin, title: 'A'))['id'] as String;
+    String at(Duration fromNow) => DateTime.now()
+        .toUtc()
+        .add(fromNow)
+        .toIso8601String()
+        .replaceFirst('T', ' ');
+    final started = at(const Duration(minutes: -30));
+    (await f.admin.post('setlists', {
+      'id': uuid(),
+      'band': f.id,
+      'name': 'Service',
+      'gig_date': started,
+      'extra_dates': [at(const Duration(minutes: 30))],
+      'items': [song(a)],
+    })).expectStatus(200);
+    (await f.admin.post('setlists', {
+      'id': uuid(),
+      'band': f.id,
+      'name': 'Evening',
+      'gig_date': at(const Duration(hours: 1)),
+      'items': [song(a)],
+    })).expectStatus(200);
+
+    final r = await f.member.send('GET', path(f.orgId));
+    r.expectStatus(200);
+    final play = (r.json['plays'] as List).cast<Map<String, dynamic>>().single;
+    expect(play['count'], 1);
+    expect(play['dates'], [startsWith(started.substring(0, 16))]);
+  });
+
   test('people outside the organization get nothing', () async {
     final f = await BandFixture.create(pb);
     final g = await BandFixture.create(pb);

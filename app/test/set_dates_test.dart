@@ -86,7 +86,7 @@ void main() {
       expect(set.nextDate(DateTime(2026, 12, 20, 23)), early);
       expect(set.nextDate(DateTime(2026, 12, 21)), week);
       expect(set.nextDate(DateTime(2026, 12, 28)), isNull);
-      expect(set.datesBefore(DateTime(2026, 12, 21)), [early, late]);
+      expect(set.playedDates(DateTime(2026, 12, 21)), [early, late]);
     });
 
     test('a set is upcoming while one of its dates is, sorted by the next '
