@@ -712,10 +712,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Akkorde in der Vorschau durch Tippen setzen, ändern und verschieben';
 
   @override
-  String get chordModeHint => 'Tippe auf eine Silbe oder einen Akkord.';
+  String get chordModeHint =>
+      'Tippe auf eine Silbe, eine Lücke oder einen Akkord.';
 
   @override
-  String get chordModeSet => 'Akkord für diese Silbe wählen';
+  String get chordModeSet => 'Akkord für diese Stelle wählen';
 
   @override
   String get chordModeChange => 'Akkord ändern, oder in der Vorschau ziehen';

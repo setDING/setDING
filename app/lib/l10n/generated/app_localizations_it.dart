@@ -711,10 +711,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Inserisci, cambia e sposta gli accordi toccando l\'anteprima';
 
   @override
-  String get chordModeHint => 'Tocca una sillaba o un accordo.';
+  String get chordModeHint => 'Tocca una sillaba, uno spazio o un accordo.';
 
   @override
-  String get chordModeSet => 'Scegli un accordo per questa sillaba';
+  String get chordModeSet => 'Scegli un accordo per questo punto';
 
   @override
   String get chordModeChange =>

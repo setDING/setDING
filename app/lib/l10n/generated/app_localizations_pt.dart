@@ -711,10 +711,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Colocar, alterar e mover acordes tocando na pré-visualização';
 
   @override
-  String get chordModeHint => 'Toca numa sílaba ou num acorde.';
+  String get chordModeHint => 'Toca numa sílaba, num espaço ou num acorde.';
 
   @override
-  String get chordModeSet => 'Escolhe um acorde para esta sílaba';
+  String get chordModeSet => 'Escolhe um acorde para este ponto';
 
   @override
   String get chordModeChange =>
