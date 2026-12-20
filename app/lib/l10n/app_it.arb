@@ -1018,8 +1018,47 @@
   "conflictKeepMine": "Mantieni la mia",
   "conflictTakeServer": "Usa la versione del server",
   "conflictKeepBoth": "Mantieni entrambe",
-  "conflictCompare": "Mostra la versione del server",
+  "conflictCompare": "Confronta le versioni",
+  "conflictMyVersion": "La mia versione",
   "conflictServerVersion": "Versione del server",
+  "conflictChangedAt": "Ultima modifica: {date}",
+  "@conflictChangedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "conflictChangedBy": "Ultima modifica di {name}",
+  "@conflictChangedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "conflictChangedByYou": "Ultima modifica fatta da te su un altro dispositivo",
+  "conflictDifferences": "{count, plural, =1{1 differenza} other{{count} differenze}}",
+  "@conflictDifferences": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "conflictSameText": "Le due versioni hanno lo stesso testo.",
+  "conflictSameLines": "{count, plural, =1{Mostra 1 riga uguale} other{Mostra {count} righe uguali}}",
+  "@conflictSameLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "conflictLineChanged": "Modificato",
+  "conflictLineOnly": "Solo in questa versione",
+  "conflictLineMissing": "Manca in questa versione",
+  "conflictNone": "Questo brano non ha conflitti di sincronizzazione aperti.",
   "conflictKeptBoth": "La tua versione è stata salvata come brano separato.",
   "accountErrorConflict": "Nel frattempo il brano è stato modificato sul server.",
   "pdfMissing": "Il PDF non è ancora su questo dispositivo. Verrà scaricato con la prossima sincronizzazione.",

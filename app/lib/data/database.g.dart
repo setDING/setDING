@@ -9910,6 +9910,17 @@ class $SongConflictsTable extends SongConflicts
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _updatedByMeta = const VerificationMeta(
+    'updatedBy',
+  );
+  @override
+  late final GeneratedColumn<String> updatedBy = GeneratedColumn<String>(
+    'updated_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     songId,
@@ -9918,6 +9929,7 @@ class $SongConflictsTable extends SongConflicts
     revision,
     deleted,
     detectedAt,
+    updatedBy,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -9980,6 +9992,12 @@ class $SongConflictsTable extends SongConflicts
     } else if (isInserting) {
       context.missing(_detectedAtMeta);
     }
+    if (data.containsKey('updated_by')) {
+      context.handle(
+        _updatedByMeta,
+        updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta),
+      );
+    }
     return context;
   }
 
@@ -10013,6 +10031,10 @@ class $SongConflictsTable extends SongConflicts
         DriftSqlType.dateTime,
         data['${effectivePrefix}detected_at'],
       )!,
+      updatedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}updated_by'],
+      ),
     );
   }
 
@@ -10031,6 +10053,10 @@ class SongConflict extends DataClass implements Insertable<SongConflict> {
   /// The song was deleted on the server.
   final bool deleted;
   final DateTime detectedAt;
+
+  /// Who changed the song on the server last, as the server reports it
+  /// (schema 65, #1895); null for a conflict found before and where unknown.
+  final String? updatedBy;
   const SongConflict({
     required this.songId,
     required this.title,
@@ -10038,6 +10064,7 @@ class SongConflict extends DataClass implements Insertable<SongConflict> {
     required this.revision,
     required this.deleted,
     required this.detectedAt,
+    this.updatedBy,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -10048,6 +10075,9 @@ class SongConflict extends DataClass implements Insertable<SongConflict> {
     map['revision'] = Variable<int>(revision);
     map['deleted'] = Variable<bool>(deleted);
     map['detected_at'] = Variable<DateTime>(detectedAt);
+    if (!nullToAbsent || updatedBy != null) {
+      map['updated_by'] = Variable<String>(updatedBy);
+    }
     return map;
   }
 
@@ -10059,6 +10089,9 @@ class SongConflict extends DataClass implements Insertable<SongConflict> {
       revision: Value(revision),
       deleted: Value(deleted),
       detectedAt: Value(detectedAt),
+      updatedBy: updatedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedBy),
     );
   }
 
@@ -10074,6 +10107,7 @@ class SongConflict extends DataClass implements Insertable<SongConflict> {
       revision: serializer.fromJson<int>(json['revision']),
       deleted: serializer.fromJson<bool>(json['deleted']),
       detectedAt: serializer.fromJson<DateTime>(json['detectedAt']),
+      updatedBy: serializer.fromJson<String?>(json['updatedBy']),
     );
   }
   @override
@@ -10086,6 +10120,7 @@ class SongConflict extends DataClass implements Insertable<SongConflict> {
       'revision': serializer.toJson<int>(revision),
       'deleted': serializer.toJson<bool>(deleted),
       'detectedAt': serializer.toJson<DateTime>(detectedAt),
+      'updatedBy': serializer.toJson<String?>(updatedBy),
     };
   }
 
@@ -10096,6 +10131,7 @@ class SongConflict extends DataClass implements Insertable<SongConflict> {
     int? revision,
     bool? deleted,
     DateTime? detectedAt,
+    Value<String?> updatedBy = const Value.absent(),
   }) => SongConflict(
     songId: songId ?? this.songId,
     title: title ?? this.title,
@@ -10103,6 +10139,7 @@ class SongConflict extends DataClass implements Insertable<SongConflict> {
     revision: revision ?? this.revision,
     deleted: deleted ?? this.deleted,
     detectedAt: detectedAt ?? this.detectedAt,
+    updatedBy: updatedBy.present ? updatedBy.value : this.updatedBy,
   );
   SongConflict copyWithCompanion(SongConflictsCompanion data) {
     return SongConflict(
@@ -10116,6 +10153,7 @@ class SongConflict extends DataClass implements Insertable<SongConflict> {
       detectedAt: data.detectedAt.present
           ? data.detectedAt.value
           : this.detectedAt,
+      updatedBy: data.updatedBy.present ? data.updatedBy.value : this.updatedBy,
     );
   }
 
@@ -10127,14 +10165,22 @@ class SongConflict extends DataClass implements Insertable<SongConflict> {
           ..write('chordproSource: $chordproSource, ')
           ..write('revision: $revision, ')
           ..write('deleted: $deleted, ')
-          ..write('detectedAt: $detectedAt')
+          ..write('detectedAt: $detectedAt, ')
+          ..write('updatedBy: $updatedBy')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(songId, title, chordproSource, revision, deleted, detectedAt);
+  int get hashCode => Object.hash(
+    songId,
+    title,
+    chordproSource,
+    revision,
+    deleted,
+    detectedAt,
+    updatedBy,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -10144,7 +10190,8 @@ class SongConflict extends DataClass implements Insertable<SongConflict> {
           other.chordproSource == this.chordproSource &&
           other.revision == this.revision &&
           other.deleted == this.deleted &&
-          other.detectedAt == this.detectedAt);
+          other.detectedAt == this.detectedAt &&
+          other.updatedBy == this.updatedBy);
 }
 
 class SongConflictsCompanion extends UpdateCompanion<SongConflict> {
@@ -10154,6 +10201,7 @@ class SongConflictsCompanion extends UpdateCompanion<SongConflict> {
   final Value<int> revision;
   final Value<bool> deleted;
   final Value<DateTime> detectedAt;
+  final Value<String?> updatedBy;
   final Value<int> rowid;
   const SongConflictsCompanion({
     this.songId = const Value.absent(),
@@ -10162,6 +10210,7 @@ class SongConflictsCompanion extends UpdateCompanion<SongConflict> {
     this.revision = const Value.absent(),
     this.deleted = const Value.absent(),
     this.detectedAt = const Value.absent(),
+    this.updatedBy = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SongConflictsCompanion.insert({
@@ -10171,6 +10220,7 @@ class SongConflictsCompanion extends UpdateCompanion<SongConflict> {
     required int revision,
     this.deleted = const Value.absent(),
     required DateTime detectedAt,
+    this.updatedBy = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : songId = Value(songId),
        title = Value(title),
@@ -10184,6 +10234,7 @@ class SongConflictsCompanion extends UpdateCompanion<SongConflict> {
     Expression<int>? revision,
     Expression<bool>? deleted,
     Expression<DateTime>? detectedAt,
+    Expression<String>? updatedBy,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -10193,6 +10244,7 @@ class SongConflictsCompanion extends UpdateCompanion<SongConflict> {
       if (revision != null) 'revision': revision,
       if (deleted != null) 'deleted': deleted,
       if (detectedAt != null) 'detected_at': detectedAt,
+      if (updatedBy != null) 'updated_by': updatedBy,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -10204,6 +10256,7 @@ class SongConflictsCompanion extends UpdateCompanion<SongConflict> {
     Value<int>? revision,
     Value<bool>? deleted,
     Value<DateTime>? detectedAt,
+    Value<String?>? updatedBy,
     Value<int>? rowid,
   }) {
     return SongConflictsCompanion(
@@ -10213,6 +10266,7 @@ class SongConflictsCompanion extends UpdateCompanion<SongConflict> {
       revision: revision ?? this.revision,
       deleted: deleted ?? this.deleted,
       detectedAt: detectedAt ?? this.detectedAt,
+      updatedBy: updatedBy ?? this.updatedBy,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -10238,6 +10292,9 @@ class SongConflictsCompanion extends UpdateCompanion<SongConflict> {
     if (detectedAt.present) {
       map['detected_at'] = Variable<DateTime>(detectedAt.value);
     }
+    if (updatedBy.present) {
+      map['updated_by'] = Variable<String>(updatedBy.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -10253,6 +10310,7 @@ class SongConflictsCompanion extends UpdateCompanion<SongConflict> {
           ..write('revision: $revision, ')
           ..write('deleted: $deleted, ')
           ..write('detectedAt: $detectedAt, ')
+          ..write('updatedBy: $updatedBy, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -20791,6 +20849,7 @@ typedef $$SongConflictsTableCreateCompanionBuilder =
       required int revision,
       Value<bool> deleted,
       required DateTime detectedAt,
+      Value<String?> updatedBy,
       Value<int> rowid,
     });
 typedef $$SongConflictsTableUpdateCompanionBuilder =
@@ -20801,6 +20860,7 @@ typedef $$SongConflictsTableUpdateCompanionBuilder =
       Value<int> revision,
       Value<bool> deleted,
       Value<DateTime> detectedAt,
+      Value<String?> updatedBy,
       Value<int> rowid,
     });
 
@@ -20840,6 +20900,11 @@ class $$SongConflictsTableFilterComposer
 
   ColumnFilters<DateTime> get detectedAt => $composableBuilder(
     column: $table.detectedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get updatedBy => $composableBuilder(
+    column: $table.updatedBy,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -20882,6 +20947,11 @@ class $$SongConflictsTableOrderingComposer
     column: $table.detectedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get updatedBy => $composableBuilder(
+    column: $table.updatedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SongConflictsTableAnnotationComposer
@@ -20914,6 +20984,9 @@ class $$SongConflictsTableAnnotationComposer
     column: $table.detectedAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get updatedBy =>
+      $composableBuilder(column: $table.updatedBy, builder: (column) => column);
 }
 
 class $$SongConflictsTableTableManager
@@ -20953,6 +21026,7 @@ class $$SongConflictsTableTableManager
                 Value<int> revision = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
                 Value<DateTime> detectedAt = const Value.absent(),
+                Value<String?> updatedBy = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SongConflictsCompanion(
                 songId: songId,
@@ -20961,6 +21035,7 @@ class $$SongConflictsTableTableManager
                 revision: revision,
                 deleted: deleted,
                 detectedAt: detectedAt,
+                updatedBy: updatedBy,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -20971,6 +21046,7 @@ class $$SongConflictsTableTableManager
                 required int revision,
                 Value<bool> deleted = const Value.absent(),
                 required DateTime detectedAt,
+                Value<String?> updatedBy = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SongConflictsCompanion.insert(
                 songId: songId,
@@ -20979,6 +21055,7 @@ class $$SongConflictsTableTableManager
                 revision: revision,
                 deleted: deleted,
                 detectedAt: detectedAt,
+                updatedBy: updatedBy,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

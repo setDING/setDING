@@ -223,6 +223,8 @@ map=(
   song_report_marking 53d_song_report_marking
   song_reports 53e_song_reports
   song_report_refused 53f_song_report_refused
+  song_conflict 54_song_conflict
+  song_conflict_phone 54b_song_conflict_phone
   song_reports_menu 53g_song_reports_menu
   set_lineup 54_set_lineup
   lineup_dialog 54b_lineup_dialog

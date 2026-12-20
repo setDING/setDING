@@ -334,7 +334,7 @@ song/set sync, PDF sync).
   Links / Universal Links need the signing details (open, see ADR-0005). On Linux
   the desktop entry handles `setding://` (#1015); Windows still pastes.
 - **Sync of songs and sets (#17):** outbox, delta pull per organization/band, push with
-  base revision, conflict dialog for songs, last writer wins for sets, realtime
+  base revision, conflict banner for songs with a comparison of both versions (#1895), last writer wins for sets, realtime
   triggers, paused in live mode; sync status and "Sync now" in the settings, pull to refresh on the lists of sets and songs (ADR-0004).
 - **PDF sync (#18):** attachments uploaded after their songs and downloaded on every
   device in the same run; missing files shown in live mode and the settings

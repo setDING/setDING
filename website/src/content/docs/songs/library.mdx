@@ -35,6 +35,8 @@ import createVersion from '../../../../../docs/screenshots/create_version_de.png
 import songsTrash from '../../../../../docs/screenshots/songs_trash_de.png';
 import songsTrashMenu from '../../../../../docs/screenshots/songs_trash_menu_de.png';
 import songsTrashPdf from '../../../../../docs/screenshots/songs_trash_pdf_de.png';
+import songConflict from '../../../../../docs/screenshots/song_conflict_de.png';
+import songConflictPhone from '../../../../../docs/screenshots/song_conflict_phone_de.png';
 
 Alle Songs gehören der Organisation; alle ihre Bands teilen dieselbe
 Songbibliothek. Unter **Songs** siehst du sie.
@@ -447,9 +449,24 @@ an seinen Song.
 
 Haben zwei Leute denselben Song gleichzeitig geändert, einer davon offline, zeigt
 setDING beim Song **Dieser Song wurde auf dem Server und auf diesem Gerät
-geändert.** Mit **Server-Version ansehen** vergleichst du, dann entscheidest du:
-**Meine Version behalten**, **Server-Version übernehmen** oder **Beide behalten**
-(deine Version wird ein eigener Song).
+geändert.** **Versionen vergleichen** zeigt den ChordPro-Text beider Versionen
+nebeneinander: links deine mit der Zeit der letzten Änderung, rechts die auf dem
+Server mit der Person, die sie zuletzt geändert hat (wenn setDING sie kennt).
+
+<Image src={songConflict} alt="Versionen vergleichen: links Meine Version, rechts die Version auf dem Server, zuletzt geändert von Ben; geänderte Zeilen haben einen Stift und unterstrichene Wörter, eine Zeile nur auf dem Server hat ein Plus" />
+
+- Ein **Stift** steht vor einer geänderten Zeile; was darin anders ist, ist fett und
+  unterstrichen.
+- Ein **Plus** steht vor einer Zeile, die es nur in dieser Version gibt.
+- Lange gleiche Abschnitte sind eingeklappt; ein Tipp zeigt sie.
+
+Auf dem Handy stehen die beiden Versionen bei jedem Unterschied untereinander:
+
+<Image src={songConflictPhone} alt="Versionen vergleichen auf dem Handy: bei jedem Unterschied steht Meine Version über der Version auf dem Server, darunter die Knöpfe zum Entscheiden" />
+
+Dann entscheidest du, im Vergleich oder direkt beim Song: **Meine Version
+behalten**, **Server-Version übernehmen** oder **Beide behalten** (deine Version
+wird ein eigener Song).
 
 ## Bibliothek sichern
 

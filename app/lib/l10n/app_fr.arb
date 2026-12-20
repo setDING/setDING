@@ -1018,8 +1018,47 @@
   "conflictKeepMine": "Garder la mienne",
   "conflictTakeServer": "Utiliser la version du serveur",
   "conflictKeepBoth": "Garder les deux",
-  "conflictCompare": "Afficher la version du serveur",
+  "conflictCompare": "Comparer les versions",
+  "conflictMyVersion": "Ma version",
   "conflictServerVersion": "Version du serveur",
+  "conflictChangedAt": "Dernière modification : {date}",
+  "@conflictChangedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "conflictChangedBy": "Dernière modification par {name}",
+  "@conflictChangedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "conflictChangedByYou": "Dernière modification par toi sur un autre appareil",
+  "conflictDifferences": "{count, plural, =1{1 différence} other{{count} différences}}",
+  "@conflictDifferences": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "conflictSameText": "Les deux versions ont le même texte.",
+  "conflictSameLines": "{count, plural, =1{Afficher 1 ligne identique} other{Afficher {count} lignes identiques}}",
+  "@conflictSameLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "conflictLineChanged": "Modifié",
+  "conflictLineOnly": "Seulement dans cette version",
+  "conflictLineMissing": "Absent de cette version",
+  "conflictNone": "Ce morceau n'a pas de conflit de synchronisation ouvert.",
   "conflictKeptBoth": "Ta version a été enregistrée comme morceau séparé.",
   "accountErrorConflict": "Le morceau a été modifié entre-temps sur le serveur.",
   "pdfMissing": "Le PDF n'est pas encore sur cet appareil. Il sera téléchargé à la prochaine synchronisation.",

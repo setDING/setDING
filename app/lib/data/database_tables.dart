@@ -752,6 +752,10 @@ class SongConflicts extends Table {
   BoolColumn get deleted => boolean().withDefault(const Constant(false))();
   DateTimeColumn get detectedAt => dateTime()();
 
+  /// Who changed the song on the server last, as the server reports it
+  /// (schema 65, #1895); null for a conflict found before and where unknown.
+  TextColumn get updatedBy => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {songId};
 }

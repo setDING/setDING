@@ -310,13 +310,14 @@ void main() {
     test('a song changed on both sides is never overwritten', () async {
       final id = await pulledSong();
       await songs.updateSource(id, '{title: Base}\n[C]mine');
-      server.putSong(remoteSong(id, '{title: Base}\n[C]theirs'));
+      server.putSong(remoteSong(id, '{title: Base}\n[C]theirs'), by: 'bob');
 
       final report = await engine.sync();
       expect(report.conflicts, 1);
       expect((await songs.getSong(id))!.chordproSource, contains('mine'));
       expect(server.songs[id]!.chordpro, contains('theirs'));
       expect((await conflict(id))!.chordproSource, contains('theirs'));
+      expect((await conflict(id))!.updatedBy, 'bob');
 
       // Nothing is pushed while the conflict is open.
       await engine.sync();
@@ -367,7 +368,10 @@ void main() {
       final id = await pulledSong();
       await songs.updateSource(id, '{title: Base}\n[C]mine');
       // The server moved on, but the cursor already says "seen".
-      final newer = server.putSong(remoteSong(id, '{title: Base}\n[C]theirs'));
+      final newer = server.putSong(
+        remoteSong(id, '{title: Base}\n[C]theirs'),
+        by: 'bob',
+      );
       await db
           .into(db.syncCursors)
           .insertOnConflictUpdate(
@@ -380,6 +384,7 @@ void main() {
       final report = await engine.sync();
       expect(report.conflicts, 1);
       expect((await conflict(id))!.revision, newer.revision);
+      expect((await conflict(id))!.updatedBy, 'bob');
     });
   });
 

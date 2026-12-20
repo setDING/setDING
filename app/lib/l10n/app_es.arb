@@ -1018,8 +1018,47 @@
   "conflictKeepMine": "Mantener la mía",
   "conflictTakeServer": "Usar la versión del servidor",
   "conflictKeepBoth": "Mantener ambas",
-  "conflictCompare": "Mostrar la versión del servidor",
+  "conflictCompare": "Comparar versiones",
+  "conflictMyVersion": "Mi versión",
   "conflictServerVersion": "Versión del servidor",
+  "conflictChangedAt": "Último cambio: {date}",
+  "@conflictChangedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "conflictChangedBy": "Último cambio de {name}",
+  "@conflictChangedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "conflictChangedByYou": "Último cambio hecho por ti en otro dispositivo",
+  "conflictDifferences": "{count, plural, =1{1 diferencia} other{{count} diferencias}}",
+  "@conflictDifferences": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "conflictSameText": "Las dos versiones tienen el mismo texto.",
+  "conflictSameLines": "{count, plural, =1{Mostrar 1 línea igual} other{Mostrar {count} líneas iguales}}",
+  "@conflictSameLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "conflictLineChanged": "Cambiado",
+  "conflictLineOnly": "Solo en esta versión",
+  "conflictLineMissing": "Falta en esta versión",
+  "conflictNone": "Esta canción no tiene ningún conflicto de sincronización abierto.",
   "conflictKeptBoth": "Tu versión se guardó como una canción aparte.",
   "accountErrorConflict": "La canción se cambió en el servidor mientras tanto.",
   "pdfMissing": "El PDF aún no está en este dispositivo. Se descargará con la próxima sincronización.",

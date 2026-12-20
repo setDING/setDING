@@ -3558,10 +3558,65 @@ class AppLocalizationsIt extends AppLocalizations {
   String get conflictKeepBoth => 'Mantieni entrambe';
 
   @override
-  String get conflictCompare => 'Mostra la versione del server';
+  String get conflictCompare => 'Confronta le versioni';
+
+  @override
+  String get conflictMyVersion => 'La mia versione';
 
   @override
   String get conflictServerVersion => 'Versione del server';
+
+  @override
+  String conflictChangedAt(String date) {
+    return 'Ultima modifica: $date';
+  }
+
+  @override
+  String conflictChangedBy(String name) {
+    return 'Ultima modifica di $name';
+  }
+
+  @override
+  String get conflictChangedByYou =>
+      'Ultima modifica fatta da te su un altro dispositivo';
+
+  @override
+  String conflictDifferences(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count differenze',
+      one: '1 differenza',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get conflictSameText => 'Le due versioni hanno lo stesso testo.';
+
+  @override
+  String conflictSameLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mostra $count righe uguali',
+      one: 'Mostra 1 riga uguale',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get conflictLineChanged => 'Modificato';
+
+  @override
+  String get conflictLineOnly => 'Solo in questa versione';
+
+  @override
+  String get conflictLineMissing => 'Manca in questa versione';
+
+  @override
+  String get conflictNone =>
+      'Questo brano non ha conflitti di sincronizzazione aperti.';
 
   @override
   String get conflictKeptBoth =>

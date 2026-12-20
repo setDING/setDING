@@ -172,9 +172,16 @@ void downgradeToSchema61(Database raw) {
   raw.execute('ALTER TABLE set_items DROP COLUMN details');
 }
 
+/// Turns a current database back into schema 64: conflicts without the
+/// person who changed the song on the server (#1895).
+void downgradeToSchema64(Database raw) {
+  raw.execute('ALTER TABLE song_conflicts DROP COLUMN updated_by');
+}
+
 /// Turns a current database back into schema 63: no drafts of unsaved
 /// songs (#1860).
 void downgradeToSchema63(Database raw) {
+  downgradeToSchema64(raw);
   raw.execute('DROP TABLE song_drafts');
 }
 
@@ -2301,6 +2308,35 @@ void main() {
     await songs.saveOverlay(overlay.copyWith(cropPdf: const Value(false)));
     overlay = await songs.getOverlay(song);
     expect(overlay.cropPdf, isFalse);
+    await upgraded.close();
+  });
+
+  test('upgrades a schema 64 database: an open conflict stays, without the '
+      'person who changed the song on the server (#1895)', () async {
+    final current = AppDatabase(NativeDatabase(file));
+    await current
+        .into(current.songConflicts)
+        .insert(
+          SongConflictsCompanion.insert(
+            songId: 's1',
+            title: 'Song',
+            chordproSource: '{title: Song}',
+            revision: 5,
+            detectedAt: DateTime(2026),
+          ),
+        );
+    await current.close();
+
+    final raw = sqlite3.open(file.path);
+    downgradeToSchema64(raw);
+    raw.execute('PRAGMA user_version = 64');
+    raw.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    final conflict = await upgraded.select(upgraded.songConflicts).getSingle();
+    expect(conflict.songId, 's1');
+    expect(conflict.revision, 5);
+    expect(conflict.updatedBy, isNull);
     await upgraded.close();
   });
 

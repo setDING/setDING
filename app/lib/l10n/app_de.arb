@@ -1785,8 +1785,47 @@
   "conflictKeepMine": "Meine Version behalten",
   "conflictTakeServer": "Server-Version übernehmen",
   "conflictKeepBoth": "Beide behalten",
-  "conflictCompare": "Server-Version ansehen",
+  "conflictCompare": "Versionen vergleichen",
+  "conflictMyVersion": "Meine Version",
   "conflictServerVersion": "Version auf dem Server",
+  "conflictChangedAt": "Zuletzt geändert: {date}",
+  "@conflictChangedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "conflictChangedBy": "Zuletzt geändert von {name}",
+  "@conflictChangedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "conflictChangedByYou": "Zuletzt geändert von dir auf einem anderen Gerät",
+  "conflictDifferences": "{count, plural, =1{1 Unterschied} other{{count} Unterschiede}}",
+  "@conflictDifferences": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "conflictSameText": "Beide Versionen haben denselben Text.",
+  "conflictSameLines": "{count, plural, =1{1 gleiche Zeile anzeigen} other{{count} gleiche Zeilen anzeigen}}",
+  "@conflictSameLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "conflictLineChanged": "Geändert",
+  "conflictLineOnly": "Nur in dieser Version",
+  "conflictLineMissing": "Fehlt in dieser Version",
+  "conflictNone": "Dieser Song hat keinen offenen Sync-Konflikt.",
   "conflictKeptBoth": "Deine Version wurde als eigener Song gespeichert.",
   "accountErrorConflict": "Der Song wurde inzwischen auf dem Server geändert.",
   "pdfMissing": "Das PDF ist noch nicht auf diesem Gerät. Es wird beim nächsten Sync geladen.",

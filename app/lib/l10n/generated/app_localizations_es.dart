@@ -3558,10 +3558,65 @@ class AppLocalizationsEs extends AppLocalizations {
   String get conflictKeepBoth => 'Mantener ambas';
 
   @override
-  String get conflictCompare => 'Mostrar la versión del servidor';
+  String get conflictCompare => 'Comparar versiones';
+
+  @override
+  String get conflictMyVersion => 'Mi versión';
 
   @override
   String get conflictServerVersion => 'Versión del servidor';
+
+  @override
+  String conflictChangedAt(String date) {
+    return 'Último cambio: $date';
+  }
+
+  @override
+  String conflictChangedBy(String name) {
+    return 'Último cambio de $name';
+  }
+
+  @override
+  String get conflictChangedByYou =>
+      'Último cambio hecho por ti en otro dispositivo';
+
+  @override
+  String conflictDifferences(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count diferencias',
+      one: '1 diferencia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get conflictSameText => 'Las dos versiones tienen el mismo texto.';
+
+  @override
+  String conflictSameLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mostrar $count líneas iguales',
+      one: 'Mostrar 1 línea igual',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get conflictLineChanged => 'Cambiado';
+
+  @override
+  String get conflictLineOnly => 'Solo en esta versión';
+
+  @override
+  String get conflictLineMissing => 'Falta en esta versión';
+
+  @override
+  String get conflictNone =>
+      'Esta canción no tiene ningún conflicto de sincronización abierto.';
 
   @override
   String get conflictKeptBoth =>
