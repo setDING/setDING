@@ -331,10 +331,17 @@ void main() {
         find.text(lang == 'de' ? 'Songs hinzufügen' : 'Add songs'),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Misty'));
-      await tester.tap(find.text('All of Me'));
+      // The tiles have a line for tempo and tags (#1919): scroll each song
+      // into view before tapping it.
+      for (final title in ['Misty', 'All of Me']) {
+        await tester.ensureVisible(find.text(title));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(title));
+      }
       await tester.pumpAndSettle();
       // Misty once more as the last song (#1903).
+      await tester.ensureVisible(find.text('Misty'));
+      await tester.pumpAndSettle();
       await tester.tap(
         find.descendant(
           of: find.ancestor(
