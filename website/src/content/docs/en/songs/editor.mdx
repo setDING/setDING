@@ -33,6 +33,7 @@ import editorFollow from '../../../../../../docs/screenshots/editor_follow.png';
 import editorNoPreview from '../../../../../../docs/screenshots/editor_no_preview.png';
 import editorImprovements from '../../../../../../docs/screenshots/editor_improvements.png';
 import editorChordMode from '../../../../../../docs/screenshots/editor_chord_mode.png';
+import editorCopyChords from '../../../../../../docs/screenshots/editor_copy_chords.png';
 import editorPhone from '../../../../../../docs/screenshots/editor_phone.png';
 
 Songs are written in [ChordPro](https://www.chordpro.org/), the open format for
@@ -217,6 +218,14 @@ and sections automatically**.
 next syllable or word. **One character left** and **One character right** (with Shift too)
 move it exactly. Tapping a
 line number selects the whole line.
+
+**More → Copy chords** takes the chords of one section over to others, e.g. from the
+first verse to the second and third. The sections of the same kind without chords are
+already ticked. The chords go line by line onto the matching syllables; where the lines
+differ in length, setDING places them as well as it can, so check the result. If a
+section has chords already, the dialog says that they are replaced.
+
+<Image src={editorCopyChords} alt="The Copy chords dialog with verse 1 as the source and verse 2 ticked as the target" />
 
 **More → Convert** holds the conversions of the following sections: chords above lyrics,
 bar lines, long grid rows, comment headings and German labels.

@@ -1027,6 +1027,54 @@ abstract class AppLocalizations {
   /// **'Deine Änderungen wurden noch nicht gespeichert.'**
   String get discardChangesMessage;
 
+  /// No description provided for @copyChords.
+  ///
+  /// In de, this message translates to:
+  /// **'Akkorde übernehmen'**
+  String get copyChords;
+
+  /// No description provided for @copyChordsFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'Von'**
+  String get copyChordsFrom;
+
+  /// No description provided for @copyChordsTo.
+  ///
+  /// In de, this message translates to:
+  /// **'Nach'**
+  String get copyChordsTo;
+
+  /// No description provided for @copyChordsAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Übernehmen'**
+  String get copyChordsAction;
+
+  /// No description provided for @copyChordsHas.
+  ///
+  /// In de, this message translates to:
+  /// **'Hat schon Akkorde'**
+  String get copyChordsHas;
+
+  /// No description provided for @copyChordsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeile für Zeile, auf die passenden Silben. Kontrolliere danach, ob die Akkorde stimmen.'**
+  String get copyChordsHint;
+
+  /// No description provided for @copyChordsReplaces.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein gewählter Abschnitt hat schon Akkorde. Sie werden ersetzt.'**
+  String get copyChordsReplaces;
+
+  /// No description provided for @copyChordsNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Dafür braucht der Song zwei Abschnitte mit Text, einen davon mit Akkorden.'**
+  String get copyChordsNone;
+
   /// No description provided for @chordMode.
   ///
   /// In de, this message translates to:

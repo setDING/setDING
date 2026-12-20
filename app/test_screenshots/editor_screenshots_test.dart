@@ -267,6 +267,38 @@ void main() {
     });
   }
 
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('editor copy chords $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      const source =
+          '{title: Amazing Grace}\n{key: G}\n\n'
+          '{start_of_verse: label="Verse 1"}\n'
+          'A[G]mazing [G7]grace, how [C]sweet the [G]sound\n'
+          'That saved a wretch like [D]me\n{end_of_verse}\n\n'
+          '{start_of_verse: label="Verse 2"}\n'
+          'The Lord has promised good to me\n'
+          'His word my hope secures\n{end_of_verse}\n';
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: const SongEditorScreen(initialSource: source)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final field = tester.widget<TextField>(find.byType(TextField).first);
+      field.controller!.selection = const TextSelection.collapsed(offset: 0);
+      await tester.tap(find.byKey(const ValueKey('editor-menu-more')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('editor-copy-chords')));
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_32g_editor_copy_chords');
+      await app.dispose(tester);
+    });
+  }
+
   // An empty or invalid {key} in the save warning (#933).
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('invalid key $lang', (tester) async {

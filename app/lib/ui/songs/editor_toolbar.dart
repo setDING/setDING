@@ -474,6 +474,7 @@ class EditorToolbar extends StatelessWidget {
     required this.onInsert,
     required this.onDetails,
     required this.onCommand,
+    required this.onCopyChords,
     required this.undoController,
     required this.onSearch,
     required this.onReplace,
@@ -490,6 +491,9 @@ class EditorToolbar extends StatelessWidget {
 
   /// Runs a line or chord command.
   final ValueChanged<EditorCommand> onCommand;
+
+  /// Takes the chords of a section over to others (#1866).
+  final VoidCallback onCopyChords;
 
   /// Undo history of the editor, for the undo and redo buttons.
   final UndoHistoryController undoController;
@@ -724,6 +728,13 @@ class EditorToolbar extends StatelessWidget {
       ),
       const Divider(height: 8),
     ],
+    MenuItemButton(
+      key: const ValueKey('editor-copy-chords'),
+      leadingIcon: const Icon(Icons.copy_all_outlined, size: 20),
+      onPressed: onCopyChords,
+      child: Text(l10n.copyChords),
+    ),
+    const Divider(height: 8),
     for (final menu in EditorCommandMenu.values)
       SubmenuButton(
         key: ValueKey('editor-menu-${menu.name}'),

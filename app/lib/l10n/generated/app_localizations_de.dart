@@ -602,6 +602,33 @@ class AppLocalizationsDe extends AppLocalizations {
       'Deine Änderungen wurden noch nicht gespeichert.';
 
   @override
+  String get copyChords => 'Akkorde übernehmen';
+
+  @override
+  String get copyChordsFrom => 'Von';
+
+  @override
+  String get copyChordsTo => 'Nach';
+
+  @override
+  String get copyChordsAction => 'Übernehmen';
+
+  @override
+  String get copyChordsHas => 'Hat schon Akkorde';
+
+  @override
+  String get copyChordsHint =>
+      'Zeile für Zeile, auf die passenden Silben. Kontrolliere danach, ob die Akkorde stimmen.';
+
+  @override
+  String get copyChordsReplaces =>
+      'Ein gewählter Abschnitt hat schon Akkorde. Sie werden ersetzt.';
+
+  @override
+  String get copyChordsNone =>
+      'Dafür braucht der Song zwei Abschnitte mit Text, einen davon mit Akkorden.';
+
+  @override
   String get chordMode => 'Akkorde bearbeiten';
 
   @override
