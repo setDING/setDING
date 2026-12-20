@@ -604,6 +604,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Tes modifications n\'ont pas encore été enregistrées.';
 
   @override
+  String get editorSettings => 'Réglages de l\'éditeur';
+
+  @override
   String get settingsEditorFontSize => 'Taille du texte dans l\'éditeur';
 
   @override

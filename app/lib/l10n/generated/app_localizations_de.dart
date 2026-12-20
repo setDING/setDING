@@ -602,6 +602,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Deine Änderungen wurden noch nicht gespeichert.';
 
   @override
+  String get editorSettings => 'Editor-Einstellungen';
+
+  @override
   String get settingsEditorFontSize => 'Schriftgrösse im Editor';
 
   @override

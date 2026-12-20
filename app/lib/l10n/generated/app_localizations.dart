@@ -1027,6 +1027,12 @@ abstract class AppLocalizations {
   /// **'Deine Änderungen wurden noch nicht gespeichert.'**
   String get discardChangesMessage;
 
+  /// No description provided for @editorSettings.
+  ///
+  /// In de, this message translates to:
+  /// **'Editor-Einstellungen'**
+  String get editorSettings;
+
   /// No description provided for @settingsEditorFontSize.
   ///
   /// In de, this message translates to:

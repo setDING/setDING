@@ -39,6 +39,7 @@ import editorProblems from '../../../../../../docs/screenshots/editor_problems.p
 import editorProblemList from '../../../../../../docs/screenshots/editor_problem_list.png';
 import editorStart from '../../../../../../docs/screenshots/editor_start.png';
 import editorTranspose from '../../../../../../docs/screenshots/editor_transpose.png';
+import editorSettings from '../../../../../../docs/screenshots/editor_settings_panel.png';
 import editorPhone from '../../../../../../docs/screenshots/editor_phone.png';
 
 Songs are written in [ChordPro](https://www.chordpro.org/), the open format for
@@ -79,8 +80,12 @@ switches between the text and the preview.
 
 <Image src={editorNoPreview} alt="The editor without the preview: the text has the whole width, and the More menu is open at Convert" />
 
-If the text is too small for you, set the **Font size in the editor** in the settings
-under [General](/en/settings/general/).
+If the text is too small for you, open **More → Editor settings** and drag the slider
+**Font size in the editor**: the text behind it changes at once, and on a phone a sample
+line shows the size. You find the same settings under
+[General](/en/settings/general/).
+
+<Image src={editorSettings} alt="The editor settings to the right of the text with the slider for the font size; the text is shown larger" />
 
 The line you are writing in is highlighted in the text. The preview follows the cursor:
 the same line is highlighted there and scrolls into view when it is not visible. The other way round, a tap in the
@@ -248,7 +253,7 @@ menu continues them: after **Verse 2** comes **Verse 3**.
 **More** (the three dots) has **Lines** with **Move line up**, **Move line down**,
 **Duplicate line**, **Delete line** and **Comment out line (#)**, and **Move chord** with
 **Move chord left** and **Move chord right** (Alt+← and Alt+→), which move a chord to the
-next syllable or word. **One character left** and **One character right** (with Shift too)
+next syllable, gap or word. **One character left** and **One character right** (with Shift too)
 move it exactly. Tapping a
 line number selects the whole line.
 

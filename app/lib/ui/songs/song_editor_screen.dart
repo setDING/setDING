@@ -25,6 +25,7 @@ import 'editor_problem_list.dart';
 import 'editor_problems.dart';
 import 'editor_search.dart';
 import 'editor_outline_panel.dart';
+import 'editor_settings_panel.dart';
 import 'editor_start.dart';
 import 'editor_toolbar.dart';
 import 'line_number_gutter.dart';
@@ -67,7 +68,7 @@ const editorDraftDelay = Duration(seconds: 1);
 enum _ProblemAction { save, fix, edit }
 
 /// What the panel on the right shows.
-enum _EditorPanel { outline, problems }
+enum _EditorPanel { outline, problems, settings }
 
 class SongEditorScreen extends ConsumerStatefulWidget {
   const SongEditorScreen({
@@ -944,6 +945,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
       undoController: _undo,
       onSearch: _openSearch,
       onReplace: () => _openSearch(replace: true),
+      onSettings: () => _openPanel(_EditorPanel.settings),
       previewShown: previewShown,
       onTogglePreview: () => _togglePreview(wide: wide),
     );
@@ -1119,6 +1121,8 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
         child: Scaffold(
           key: _scaffold,
           endDrawerEnableOpenDragGesture: false,
+          // The text behind stays readable, as it changes with the panel.
+          drawerScrimColor: Colors.black12,
           endDrawer: switch (_panel) {
             _EditorPanel.outline => EditorOutlinePanel(
               controller: _controller,
@@ -1130,6 +1134,9 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
               describe: _describeProblem,
               onSelect: (problem) => _leavePanel(problem.start, problem.end),
               onFix: _fixProblems,
+            ),
+            _EditorPanel.settings => EditorSettingsPanel(
+              sampleStyle: wide ? null : textStyle,
             ),
           },
           appBar: AppBar(
