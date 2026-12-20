@@ -115,6 +115,7 @@ Notation alternatives:
 - 2026-12-20: The editor has an outline (#1867, `sourceOutline` in the `chordpro` package): a side panel lists sections and repeated choruses to jump to, move and duplicate them, each one undo step. Lines right above a section move with it, the empty lines between sections stay in place. A duplicated or new verse gets the next number when the verses are numbered.
 - 2026-12-20: The editor shows a warning triangle with the number of problems (#1879) in the app bar, visible on every layout. It opens a side panel that explains them all; a tap selects the place in the text, and problems with a clear correction are fixed in one undo step.
 - 2026-12-20: A new song starts with an empty editor instead of the template (#1868, owner decision): it offers to paste text from the clipboard (`songFromText` in the `chordpro` package places chords above the lyrics, headings and the title) or to begin with the template; typing right away works as well.
+- 2026-12-20: The editor transposes the source for good (#1869, `transposeSource` in the `chordpro` package): the whole song with `{key}`, or the selection, as one undo step. Tabs, notation and chord definitions stay. Chosen keys of sets, bands and persons are offsets to the written key (ADR-0025), so they shift along; the dialog says so.
 
 ## Open points
 

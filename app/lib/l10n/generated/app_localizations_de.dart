@@ -602,6 +602,38 @@ class AppLocalizationsDe extends AppLocalizations {
       'Deine Änderungen wurden noch nicht gespeichert.';
 
   @override
+  String get transposeText => 'Transponieren';
+
+  @override
+  String get transposeAction => 'Transponieren';
+
+  @override
+  String get transposeSelection => 'Auswahl';
+
+  @override
+  String get transposeSong => 'Ganzer Song';
+
+  @override
+  String get transposeKey => 'Neue Tonart';
+
+  @override
+  String get transposeUp => 'Einen Halbton höher';
+
+  @override
+  String get transposeDown => 'Einen Halbton tiefer';
+
+  @override
+  String get transposeHint =>
+      'Ändert die Akkorde und die Tonart im Text, also für alle. Tabulaturen und Noten bleiben, wie sie sind.';
+
+  @override
+  String get transposeHintSets =>
+      'Tonarten, die ihr in Sets, für die Band oder für dich gewählt habt, verschieben sich mit.';
+
+  @override
+  String get transposeNone => 'Hier gibt es keine Akkorde zum Transponieren.';
+
+  @override
   String get editorStartHint => 'Schreib einfach los oder beginne so:';
 
   @override

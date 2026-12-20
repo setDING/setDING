@@ -476,6 +476,7 @@ class EditorToolbar extends StatelessWidget {
     required this.onCommand,
     required this.onOutline,
     required this.onCopyChords,
+    required this.onTranspose,
     required this.undoController,
     required this.onSearch,
     required this.onReplace,
@@ -498,6 +499,9 @@ class EditorToolbar extends StatelessWidget {
 
   /// Takes the chords of a section over to others (#1866).
   final VoidCallback onCopyChords;
+
+  /// Transposes the chords in the text (#1869).
+  final VoidCallback onTranspose;
 
   /// Undo history of the editor, for the undo and redo buttons.
   final UndoHistoryController undoController;
@@ -743,6 +747,12 @@ class EditorToolbar extends StatelessWidget {
       leadingIcon: const Icon(Icons.copy_all_outlined, size: 20),
       onPressed: onCopyChords,
       child: Text(l10n.copyChords),
+    ),
+    MenuItemButton(
+      key: const ValueKey('editor-transpose'),
+      leadingIcon: const Icon(Icons.swap_vert, size: 20),
+      onPressed: onTranspose,
+      child: Text(l10n.transposeText),
     ),
     const Divider(height: 8),
     for (final menu in EditorCommandMenu.values)

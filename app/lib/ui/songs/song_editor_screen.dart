@@ -34,6 +34,7 @@ import 'song_details_dialog.dart';
 import 'song_editor_hints.dart';
 import 'song_editor_preview.dart';
 import 'song_editor_save_button.dart';
+import 'transpose_dialog.dart';
 
 export 'song_editor_hints.dart';
 
@@ -812,6 +813,36 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     _applyEdit(edit);
   }
 
+  /// Transposes the chords in the text for good (#1869). A key chosen in
+  /// the preview is the suggestion.
+  Future<void> _transposeText() async {
+    final text = _controller.text;
+    final sel = _controller.selection;
+    final song = _parse(text);
+    final choice = await askTranspose(
+      context,
+      songKey: song.key ?? guessKey(song)?.key,
+      notation: ref.read(settingsProvider).notation,
+      selection: sel.isValid && !sel.isCollapsed,
+      semitones: _previewTranspose,
+      stored: _songId != null,
+    );
+    if (!mounted || choice == null) return;
+    final edit = transposeSource(
+      text,
+      choice.semitones,
+      start: choice.selection ? sel.start : null,
+      end: choice.selection ? sel.end : null,
+      cursor: sel.isValid ? sel.extentOffset : 0,
+    );
+    if (edit == null) {
+      return showMessage(context, AppLocalizations.of(context).transposeNone);
+    }
+    // The text is now in the key the preview showed.
+    if (!choice.selection) setState(() => _previewTranspose = 0);
+    _applyEdit(edit);
+  }
+
   /// Takes [edit] over as one step to undo.
   void _applyEdit(SourceEdit edit) {
     _controller.value = TextEditingValue(
@@ -908,6 +939,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
       onCommand: _command,
       onOutline: () => _openPanel(_EditorPanel.outline),
       onCopyChords: _copyChords,
+      onTranspose: _transposeText,
       undoController: _undo,
       onSearch: _openSearch,
       onReplace: () => _openSearch(replace: true),

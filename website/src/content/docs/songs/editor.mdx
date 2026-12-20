@@ -38,6 +38,7 @@ import editorOutline from '../../../../../docs/screenshots/editor_outline_de.png
 import editorProblems from '../../../../../docs/screenshots/editor_problems_de.png';
 import editorProblemList from '../../../../../docs/screenshots/editor_problem_list_de.png';
 import editorStart from '../../../../../docs/screenshots/editor_start_de.png';
+import editorTranspose from '../../../../../docs/screenshots/editor_transpose_de.png';
 import editorPhone from '../../../../../docs/screenshots/editor_phone_de.png';
 
 Songs sind in [ChordPro](https://www.chordpro.org/) geschrieben, dem offenen Format
@@ -265,6 +266,15 @@ Zeilen verschieden lang, setzt setDING sie so gut wie möglich, kontrolliere als
 Ergebnis. Hat ein Abschnitt schon Akkorde, sagt der Dialog, dass sie ersetzt werden.
 
 <Image src={editorCopyChords} alt="Der Dialog Akkorde übernehmen mit Vers 1 als Vorlage und angekreuztem Vers 2 als Ziel" />
+
+**Mehr → Transponieren** ändert die Akkorde im Text dauerhaft, samt `{key}`. Wähle die
+neue Tonart oder gehe in Halbtönen höher und tiefer. Hast du Text ausgewählt, kannst du
+nur diesen transponieren, z. B. den letzten Refrain. Eine in der Vorschau gewählte Tonart
+wird vorgeschlagen. Tabulaturen und Noten bleiben, wie sie sind. Um einen Song in einer
+anderen Tonart zu spielen, brauchst du das nicht: Wähle die Tonart im Song oder im Set,
+der Text bleibt dann, wie er ist.
+
+<Image src={editorTranspose} alt="Der Dialog Transponieren mit der neuen Tonart A und Knöpfen für einen Halbton höher und tiefer" />
 
 **Mehr → Umwandeln** sammelt die Umwandlungen der folgenden Abschnitte: Akkorde über dem
 Text, Taktzeilen, lange Grid-Zeilen, Kommentar-Überschriften und deutsche Beschriftungen.

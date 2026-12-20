@@ -604,6 +604,38 @@ class AppLocalizationsFr extends AppLocalizations {
       'Tes modifications n\'ont pas encore été enregistrées.';
 
   @override
+  String get transposeText => 'Transposer';
+
+  @override
+  String get transposeAction => 'Transposer';
+
+  @override
+  String get transposeSelection => 'Sélection';
+
+  @override
+  String get transposeSong => 'Tout le morceau';
+
+  @override
+  String get transposeKey => 'Nouvelle tonalité';
+
+  @override
+  String get transposeUp => 'Un demi-ton plus haut';
+
+  @override
+  String get transposeDown => 'Un demi-ton plus bas';
+
+  @override
+  String get transposeHint =>
+      'Modifie les accords et la tonalité dans le texte, donc pour tout le monde. Les tablatures et les partitions restent telles quelles.';
+
+  @override
+  String get transposeHintSets =>
+      'Les tonalités choisies dans les sets, pour le groupe ou pour toi se décalent aussi.';
+
+  @override
+  String get transposeNone => 'Il n\'y a pas d\'accords à transposer ici.';
+
+  @override
   String get editorStartHint => 'Commence à écrire, ou démarre ainsi :';
 
   @override

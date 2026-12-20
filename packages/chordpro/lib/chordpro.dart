@@ -48,5 +48,6 @@ export 'src/songselect.dart';
 export 'src/stacked_verses.dart';
 export 'src/source_metadata.dart';
 export 'src/source_sections.dart';
+export 'src/transpose_source.dart';
 export 'src/validation.dart';
 export 'src/verse_chords.dart';

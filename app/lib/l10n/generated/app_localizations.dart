@@ -1027,6 +1027,66 @@ abstract class AppLocalizations {
   /// **'Deine Änderungen wurden noch nicht gespeichert.'**
   String get discardChangesMessage;
 
+  /// No description provided for @transposeText.
+  ///
+  /// In de, this message translates to:
+  /// **'Transponieren'**
+  String get transposeText;
+
+  /// No description provided for @transposeAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Transponieren'**
+  String get transposeAction;
+
+  /// No description provided for @transposeSelection.
+  ///
+  /// In de, this message translates to:
+  /// **'Auswahl'**
+  String get transposeSelection;
+
+  /// No description provided for @transposeSong.
+  ///
+  /// In de, this message translates to:
+  /// **'Ganzer Song'**
+  String get transposeSong;
+
+  /// No description provided for @transposeKey.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Tonart'**
+  String get transposeKey;
+
+  /// No description provided for @transposeUp.
+  ///
+  /// In de, this message translates to:
+  /// **'Einen Halbton höher'**
+  String get transposeUp;
+
+  /// No description provided for @transposeDown.
+  ///
+  /// In de, this message translates to:
+  /// **'Einen Halbton tiefer'**
+  String get transposeDown;
+
+  /// No description provided for @transposeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ändert die Akkorde und die Tonart im Text, also für alle. Tabulaturen und Noten bleiben, wie sie sind.'**
+  String get transposeHint;
+
+  /// No description provided for @transposeHintSets.
+  ///
+  /// In de, this message translates to:
+  /// **'Tonarten, die ihr in Sets, für die Band oder für dich gewählt habt, verschieben sich mit.'**
+  String get transposeHintSets;
+
+  /// No description provided for @transposeNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Hier gibt es keine Akkorde zum Transponieren.'**
+  String get transposeNone;
+
   /// No description provided for @editorStartHint.
   ///
   /// In de, this message translates to:
