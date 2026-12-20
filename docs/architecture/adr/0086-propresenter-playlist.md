@@ -16,6 +16,14 @@ Most of the band's songs are already in the ProPresenter library.
   description names no authentication.
 - The description does not settle which kinds of playlist items can be written, and
   its example and its schema show two ways to write a presentation.
+- A first test with ProPresenter 22.1 on Windows (API v1, 908 presentations in three
+  libraries, 2026-12-20) showed:
+  - Creating a playlist and replacing its contents work, without authentication.
+  - A presentation is stored with its UUID as the ID of the item. ProPresenter adds the
+    `presentation_info` with the arrangement *Standard* and gives the item a new ID.
+  - The ID of every item needs a UUID string; `null` is refused. `presentation_info`
+    needs `arrangement_name`.
+  - One bad item makes ProPresenter refuse the whole list (HTTP 400).
 - Release builds on Android and iOS refuse plain HTTP (Flutter's network policy).
 - A page served over HTTPS may not call plain HTTP, so the web client cannot use it.
 
@@ -26,7 +34,9 @@ Most of the band's songs are already in the ProPresenter library.
 2. **Songs are matched by title** with the presentations in ProPresenter's libraries
    (case, accents and punctuation ignored; a longer name only if it is the only one).
    Markers become headers; a song that is not found becomes a placeholder, or a header
-   where placeholders are refused.
+   where placeholders are refused. Headers and placeholders get a generated UUID. Items
+   ProPresenter refuses are left out: a partly filled playlist is wanted, as it still
+   saves most of the work (owner, 2026-12-20).
 3. **Local network only.** Plain HTTP is allowed for these requests alone (zone value
    `flutter.io.allow_http`), not app-wide, and only to local addresses.
 4. **Prototype first.** A test page in the developer mode (*ProPresenter test*) tries
@@ -52,11 +62,16 @@ Most of the band's songs are already in the ProPresenter library.
 ## Decision log
 
 - 2026-12-16: Proposed with the prototype (#1806).
+- 2026-12-20: First test with a real ProPresenter (see *Context*): songs are accepted,
+  but the playlist stayed empty because headers and placeholders were sent without a
+  UUID. The prototype sends one now and leaves out refused items (#1856).
 
 ## Open points
 
-- What a real ProPresenter accepts (item kinds, both ways to write a presentation), on
-  which versions and platforms.
+- Whether ProPresenter accepts headers and placeholders with a generated UUID, and a
+  presentation with `presentation_info` and its arrangement (second test with the
+  prototype).
+- Other versions than 22.1, and macOS.
 - Remembering a match made by hand, and the address of ProPresenter.
 - Arrangements: can the song's sequence choose an arrangement of the presentation?
 - Export of the lyrics for songs missing in ProPresenter.
