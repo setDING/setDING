@@ -103,8 +103,98 @@ class BandArrangementHint extends StatelessWidget {
   }
 }
 
-/// List entry for a song: the key as a badge in front, artist and tags
-/// below the title, and the song sequence as compact chips.
+/// The line below the title of a [SongTile] (#1915): the artist as text
+/// (with the search hits marked), the tempo behind a tempo icon and the
+/// tags behind a tag icon, each tag as a small outlined chip like the
+/// language of the song, so they stand apart from artist and tempo.
+class SongTileDetails extends StatelessWidget {
+  const SongTileDetails({
+    super.key,
+    this.artist,
+    this.tempo,
+    this.tags = const [],
+    required this.hitStyle,
+  });
+
+  /// The artist, with search hits marked (see [SearchHit]).
+  final String? artist;
+  final int? tempo;
+  final List<String> tags;
+  final TextStyle hitStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final color = scheme.onSurfaceVariant;
+    final iconSize =
+        (theme.listTileTheme.subtitleTextStyle?.fontSize ??
+            theme.textTheme.bodyMedium?.fontSize ??
+            14) +
+        2;
+    return Wrap(
+      key: const ValueKey('song-tile-details'),
+      spacing: 12,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        if (artist case final artist?)
+          Text.rich(TextSpan(children: highlightedSpans(artist, hitStyle))),
+        if (tempo case final tempo?)
+          Tooltip(
+            message: l10n.bpm(tempo),
+            child: Semantics(
+              label: l10n.bpm(tempo),
+              excludeSemantics: true,
+              child: Row(
+                key: const ValueKey('song-tile-tempo'),
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.speed, size: iconSize, color: color),
+                  const SizedBox(width: 4),
+                  Text('$tempo'),
+                ],
+              ),
+            ),
+          ),
+        if (tags.isNotEmpty)
+          Semantics(
+            label: '${l10n.songTags}: ${tags.join(', ')}',
+            excludeSemantics: true,
+            child: Wrap(
+              key: const ValueKey('song-tile-tags'),
+              spacing: 4,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Icon(Icons.sell_outlined, size: iconSize, color: color),
+                for (final tag in tags)
+                  Container(
+                    key: ValueKey('song-tile-tag-$tag'),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: scheme.outline),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      tag,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: color,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// List entry for a song: the key as a badge in front, artist, tempo and
+/// tags below the title ([SongTileDetails]), and the song sequence as
+/// compact chips.
 class SongTile extends ConsumerWidget {
   const SongTile({
     super.key,
@@ -189,12 +279,13 @@ class SongTile extends ConsumerWidget {
       backgroundColor: theme.colorScheme.tertiaryContainer,
       color: theme.colorScheme.onTertiaryContainer,
     );
-    final rest = [
-      if (song.tempo case final tempo?) l10n.bpm(tempo),
-      ...song.tagList.map((t) => '#$t'),
-    ].join(' · ');
-    final artist = hit?.artist ?? song.artist;
-    final details = [?artist, if (rest.isNotEmpty) rest].join(' · ');
+    final artist = switch (hit?.artist ?? song.artist) {
+      final a? when a.isNotEmpty => a,
+      _ => null,
+    };
+    final tempo = song.tempo;
+    final tags = song.tagList;
+    final hasDetails = artist != null || tempo != null || tags.isNotEmpty;
     final lyrics = hit?.lyrics;
     final sequence = song.sequence == null
         ? const <cp.SequenceItem>[]
@@ -246,7 +337,7 @@ class SongTile extends ConsumerWidget {
         ),
       ),
       subtitle:
-          details.isEmpty &&
+          !hasDetails &&
               sequence.isEmpty &&
               band == null &&
               lyrics == null &&
@@ -257,9 +348,12 @@ class SongTile extends ConsumerWidget {
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (details.isNotEmpty)
-                  Text.rich(
-                    TextSpan(children: highlightedSpans(details, hitStyle)),
+                if (hasDetails)
+                  SongTileDetails(
+                    artist: artist,
+                    tempo: tempo,
+                    tags: tags,
+                    hitStyle: hitStyle,
                   ),
                 if (lyrics != null)
                   Padding(

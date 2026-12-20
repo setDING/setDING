@@ -75,7 +75,9 @@ void main() {
       find.descendant(of: badges, matching: find.text('G')),
       findsOneWidget,
     );
-    expect(find.text('100 BPM'), findsOneWidget);
+    final tempo = find.byKey(const ValueKey('song-tile-tempo'));
+    expect(find.descendant(of: tempo, matching: find.text('100')), findsOne);
+    expect(find.byTooltip('100 BPM'), findsOneWidget);
     // Only the arranged song gets the hint: the band's key, tempo, sequence.
     final hint = find.byKey(const ValueKey('band-arrangement-hint'));
     expect(hint, findsOneWidget);
