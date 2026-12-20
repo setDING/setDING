@@ -279,7 +279,10 @@ class SongTile extends ConsumerWidget {
       backgroundColor: theme.colorScheme.tertiaryContainer,
       color: theme.colorScheme.onTertiaryContainer,
     );
-    final artist = hit?.artist ?? song.artist;
+    final artist = switch (hit?.artist ?? song.artist) {
+      final a? when a.isNotEmpty => a,
+      _ => null,
+    };
     final tempo = song.tempo;
     final tags = song.tagList;
     final hasDetails = artist != null || tempo != null || tags.isNotEmpty;
