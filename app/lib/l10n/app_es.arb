@@ -182,6 +182,8 @@
   "editorChordButton": "Acorde",
   "discardChangesTitle": "¿Descartar los cambios?",
   "discardChangesMessage": "Tus cambios aún no se han guardado.",
+  "nudgeChordLeft": "Un carácter a la izquierda",
+  "nudgeChordRight": "Un carácter a la derecha",
   "editorImprovements": "{count} mejoras posibles",
   "editorImprovementsApplyAll": "Aplicar todas",
   "editorImprovementsShowList": "Mostrar las mejoras",

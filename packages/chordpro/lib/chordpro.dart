@@ -15,6 +15,7 @@ export 'src/comment_headings.dart';
 export 'src/conversions.dart';
 export 'src/completion.dart';
 export 'src/diagrams.dart';
+export 'src/chord_stops.dart';
 export 'src/editing.dart';
 export 'src/english_labels.dart';
 export 'src/fingering.dart';

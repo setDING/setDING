@@ -83,12 +83,15 @@ void main() {
       LogicalKeyboardKey.arrowRight,
       modifier: LogicalKeyboardKey.altLeft,
     );
-    expect(controller.text, 'tw[C]o\none\nthree');
+    // To the end of the word, as it has one syllable (#1864).
+    expect(controller.text, 'two[C]\none\nthree');
     await press(
       tester,
       LogicalKeyboardKey.arrowLeft,
       modifier: LogicalKeyboardKey.altLeft,
+      shift: true,
     );
+    expect(controller.text, 'tw[C]o\none\nthree');
     await press(
       tester,
       LogicalKeyboardKey.arrowLeft,
@@ -149,7 +152,7 @@ void main() {
     await openMore(tester, 'chords');
     await tester.tap(find.text('Move chord right'));
     await tester.pumpAndSettle();
-    expect(controller.text, 't[G]wo\none');
+    expect(controller.text, 'two[G]\none');
 
     // The undo history records the commands.
     await tester.pump(const Duration(seconds: 1));
@@ -164,7 +167,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.widgetWithIcon(IconButton, Icons.redo));
     await tester.pump();
-    expect(controller.text, 't[G]wo\none');
+    expect(controller.text, 'two[G]\none');
     await app.dispose(tester);
   });
 
@@ -177,6 +180,8 @@ void main() {
     await openMore(tester, 'chords');
     expect(find.text('Move chord left'), findsOneWidget);
     expect(find.text('Move chord right'), findsOneWidget);
+    expect(find.text('One character left'), findsOneWidget);
+    expect(find.text('One character right'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('editor-menu-lines')));
     await tester.pumpAndSettle();
     for (final label in [

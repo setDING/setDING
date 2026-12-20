@@ -5,6 +5,7 @@
 library;
 
 import 'ccli_grid.dart';
+import 'chord_stops.dart';
 import 'chords_over_lyrics.dart';
 import 'comment_headings.dart';
 import 'english_labels.dart';
@@ -156,17 +157,20 @@ const _chordKinds = {
   SourceTokenKind.unknownChord,
 };
 
-/// Moves chords one character to the right ([right]) or left within the
-/// lyrics: the chord at the cursor (inside or right next to it), or all
-/// chords in the selection. A chord swaps places with the character next
-/// to it; at the end of a line a space is added. Chords right next to each
-/// other move together. [tokens] are the highlighting tokens of [text], if
-/// already known.
+final _bracketed = RegExp(r'\[[^\]]*\]');
+
+/// Moves chords to the next syllable or word ([chordStops]) to the right
+/// ([right]) or left within the lyrics, or by one character when [fine]:
+/// the chord at the cursor (inside or right next to it), or all chords in
+/// the selection. A chord does not jump over the chord next to it; at the
+/// end of a line a space is added. [tokens] are the highlighting tokens of
+/// [text], if already known.
 SourceEdit? moveChords(
   String text,
   int base,
   int extent, {
   required bool right,
+  bool fine = false,
   List<SourceToken>? tokens,
 }) {
   tokens ??= highlightChordPro(text);
@@ -174,11 +178,13 @@ SourceEdit? moveChords(
   final to = base < extent ? extent : base;
   final chords = [
     for (final t in tokens)
-      if (_chordKinds.contains(t.kind) &&
-          (from == to
-              ? t.start <= from && from <= t.end
-              : t.start < to && from < t.end))
-        (t.start, t.end),
+      if (_chordKinds.contains(t.kind))
+        // Chords right next to each other are one token.
+        for (final m in _bracketed.allMatches(text.substring(t.start, t.end)))
+          if (from == to
+              ? t.start + m.start <= from && from <= t.start + m.end
+              : t.start + m.start < to && from < t.start + m.end)
+            (t.start + m.start, t.start + m.end),
   ];
   if (chords.isEmpty) return null;
   var result = text;
@@ -188,25 +194,59 @@ SourceEdit? moveChords(
   // From the far end, so that a chord can move into the place the chord
   // next to it just left, and offsets of the remaining chords stay valid.
   for (final (start, end) in right ? chords.reversed : chords) {
+    final lineStart = start == 0 ? 0 : result.lastIndexOf('\n', start - 1) + 1;
+    final lineBreak = result.indexOf('\n', end);
+    final lineEnd = lineBreak < 0 ? result.length : lineBreak;
+    final chord = result.substring(start, end);
     if (right) {
-      final next = end < result.length ? result[end] : '\n';
-      if (next == '[') continue;
-      final inserted = next == '\n';
-      final chord = result.substring(start, end);
-      result = inserted
-          ? result.replaceRange(start, end, ' $chord')
-          : result.replaceRange(start, end + 1, '$next$chord');
-      int map(int o) =>
-          (o >= start && o <= end) || (inserted && o > end) ? o + 1 : o;
+      if (end == lineEnd) {
+        result = result.replaceRange(start, end, ' $chord');
+        int map(int o) => o >= start ? o + 1 : o;
+        newBase = map(newBase);
+        newExtent = map(newExtent);
+        moved = true;
+        continue;
+      }
+      var limit = result.indexOf('[', end);
+      if (limit < 0 || limit > lineEnd) limit = lineEnd;
+      if (limit == end) continue;
+      var target = end + 1;
+      if (!fine) {
+        target = limit;
+        for (final stop in chordStops(result.substring(lineStart, lineEnd))) {
+          final at = lineStart + stop;
+          if (at > end && at < target) target = at;
+        }
+      }
+      final passed = result.substring(end, target);
+      result = result.replaceRange(start, target, '$passed$chord');
+      int map(int o) => o >= start && o <= end
+          ? o + passed.length
+          : o > end && o < target
+          ? o - chord.length
+          : o;
       newBase = map(newBase);
       newExtent = map(newExtent);
     } else {
-      if (start == 0) continue;
-      final prev = result[start - 1];
-      if (prev == '\n' || prev == ']') continue;
-      final chord = result.substring(start, end);
-      result = result.replaceRange(start - 1, end, '$chord$prev');
-      int map(int o) => o >= start && o <= end ? o - 1 : o;
+      if (start == lineStart) continue;
+      final previous = result.lastIndexOf(']', start - 1) + 1;
+      final limit = previous > lineStart ? previous : lineStart;
+      if (limit == start) continue;
+      var target = start - 1;
+      if (!fine) {
+        target = limit;
+        for (final stop in chordStops(result.substring(lineStart, lineEnd))) {
+          final at = lineStart + stop;
+          if (at < start && at > target) target = at;
+        }
+      }
+      final passed = result.substring(target, start);
+      result = result.replaceRange(target, end, '$chord$passed');
+      int map(int o) => o >= start && o <= end
+          ? o - passed.length
+          : o > target && o < start
+          ? o + chord.length
+          : o;
       newBase = map(newBase);
       newExtent = map(newExtent);
     }

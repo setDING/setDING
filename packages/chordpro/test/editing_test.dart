@@ -117,11 +117,54 @@ void main() {
     });
   });
 
-  group('moveChords', () {
+  group('moveChords by syllable (#1864)', () {
     SourceEdit? right(String t, int b, int e) =>
         moveChords(t, b, e, right: true);
     SourceEdit? left(String t, int b, int e) =>
         moveChords(t, b, e, right: false);
+
+    test('jumps to the next syllable and word', () {
+      expect(_apply('[C|]Amazing grace', right), 'A[C|]mazing grace');
+      expect(_apply('A[C|]mazing grace', right), 'Ama[C|]zing grace');
+      expect(_apply('Ama[C|]zing grace', right), 'Amazing [C|]grace');
+      expect(_apply('Amazing [C|]grace', left), 'Ama[C|]zing grace');
+      expect(_apply('A[C|]mazing grace', left), '[C|]Amazing grace');
+    });
+
+    test('from any place to the next sensible one', () {
+      expect(_apply('Am[C|]azing', right), 'Ama[C|]zing');
+      expect(_apply('Am[C|]azing', left), 'A[C|]mazing');
+    });
+
+    test('at the end of the line, then with spaces', () {
+      expect(_apply('la [C|]la\nx', right), 'la la[C|]\nx');
+      expect(_apply('la la[C|]\nx', right), 'la la [C|]\nx');
+      expect(_apply('la la [C|]\nx', left), 'la [C|]la \nx');
+      expect(_apply('a\n[C|]la', left), isNull);
+    });
+
+    test('does not jump over another chord', () {
+      expect(_apply('[C|]so[G]to', right), 'so[C|][G]to');
+      expect(_apply('so[C|][G]to', right), isNull);
+      expect(_apply('so[G]ne[C|] x', left), 'so[G][C|]ne x');
+      expect(_apply('so[G][C|]ne', left), isNull);
+    });
+
+    test('moves all chords in the selection', () {
+      expect(_apply('<[C]so [G]>to la', right), 'so <[C]to [G]>la');
+      expect(_apply('so <[C][G]>to', left), '<[C][G]>so to');
+    });
+
+    test('markup tags do not count as lyrics', () {
+      expect(_apply('[C|]la <b>lu</b> x', right), 'la <b>[C|]lu</b> x');
+    });
+  });
+
+  group('moveChords by one character', () {
+    SourceEdit? right(String t, int b, int e) =>
+        moveChords(t, b, e, right: true, fine: true);
+    SourceEdit? left(String t, int b, int e) =>
+        moveChords(t, b, e, right: false, fine: true);
 
     test('moves the chord at the cursor through the lyrics', () {
       expect(_apply('He[C|]llo', right), 'Hel[C|]lo');
