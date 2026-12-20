@@ -1027,6 +1027,12 @@ abstract class AppLocalizations {
   /// **'Deine Änderungen wurden noch nicht gespeichert.'**
   String get discardChangesMessage;
 
+  /// No description provided for @settingsEditorFontSizeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gilt nur auf diesem Gerät.'**
+  String get settingsEditorFontSizeHint;
+
   /// No description provided for @editorSettings.
   ///
   /// In de, this message translates to:

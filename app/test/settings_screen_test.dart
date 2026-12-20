@@ -452,6 +452,14 @@ void main() {
     await tester.ensureVisible(tile);
     await tester.pumpAndSettle();
     expect(find.descendant(of: tile, matching: find.text('15')), findsOne);
+    // Regression test for #1899: unlike the rest of the page, not synced.
+    expect(
+      find.descendant(
+        of: tile,
+        matching: find.text('Applies to this device only.'),
+      ),
+      findsOne,
+    );
     final slider = tester.getRect(
       find.descendant(of: tile, matching: find.byType(Slider)),
     );

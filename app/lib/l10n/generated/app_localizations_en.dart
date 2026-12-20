@@ -600,6 +600,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discardChangesMessage => 'Your changes have not been saved yet.';
 
   @override
+  String get settingsEditorFontSizeHint => 'Applies to this device only.';
+
+  @override
   String get editorSettings => 'Editor settings';
 
   @override
