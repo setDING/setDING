@@ -331,10 +331,30 @@ void main() {
         find.text(lang == 'de' ? 'Songs hinzufügen' : 'Add songs'),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Misty'));
-      await tester.tap(find.text('All of Me'));
+      // The tiles have a line for tempo and tags (#1919): scroll the list
+      // until a song is built and in view before tapping it.
+      final songList = find
+          .ancestor(
+            of: find.byType(SongTile).first,
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      Future<void> scrollTo(String title) async {
+        await tester.scrollUntilVisible(
+          find.text(title),
+          100,
+          scrollable: songList,
+        );
+        await tester.pumpAndSettle();
+      }
+
+      for (final title in ['Misty', 'All of Me']) {
+        await scrollTo(title);
+        await tester.tap(find.text(title));
+      }
       await tester.pumpAndSettle();
       // Misty once more as the last song (#1903).
+      await scrollTo('Misty');
       await tester.tap(
         find.descendant(
           of: find.ancestor(

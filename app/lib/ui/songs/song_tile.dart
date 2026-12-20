@@ -103,10 +103,10 @@ class BandArrangementHint extends StatelessWidget {
   }
 }
 
-/// The line below the title of a [SongTile] (#1915): the artist as text
-/// (with the search hits marked), the tempo behind a tempo icon and the
-/// tags behind a tag icon, each tag as a small outlined chip like the
-/// language of the song, so they stand apart from artist and tempo.
+/// The lines below the title of a [SongTile]: the artist as text (with
+/// the search hits marked), and on a line of its own (#1919) the tempo
+/// behind a tempo icon and the tags behind a tag icon, each tag as a small
+/// outlined chip like the language of the song (#1915).
 class SongTileDetails extends StatelessWidget {
   const SongTileDetails({
     super.key,
@@ -133,55 +133,66 @@ class SongTileDetails extends StatelessWidget {
             theme.textTheme.bodyMedium?.fontSize ??
             14) +
         2;
-    return Wrap(
+    final hasPlaying = tempo != null || tags.isNotEmpty;
+    return Column(
       key: const ValueKey('song-tile-details'),
-      spacing: 12,
-      runSpacing: 4,
-      crossAxisAlignment: WrapCrossAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (artist case final artist?)
           Text.rich(TextSpan(children: highlightedSpans(artist, hitStyle))),
-        if (tempo case final tempo?)
-          Tooltip(
-            message: l10n.bpm(tempo),
-            child: Semantics(
-              label: l10n.bpm(tempo),
-              excludeSemantics: true,
-              child: Row(
-                key: const ValueKey('song-tile-tempo'),
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.speed, size: iconSize, color: color),
-                  const SizedBox(width: 4),
-                  Text('$tempo'),
-                ],
-              ),
-            ),
-          ),
-        if (tags.isNotEmpty)
-          Semantics(
-            label: '${l10n.songTags}: ${tags.join(', ')}',
-            excludeSemantics: true,
+        if (hasPlaying)
+          Padding(
+            padding: EdgeInsets.only(top: artist == null ? 0 : 2),
             child: Wrap(
-              key: const ValueKey('song-tile-tags'),
-              spacing: 4,
+              key: const ValueKey('song-tile-playing'),
+              spacing: 12,
               runSpacing: 4,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Icon(Icons.sell_outlined, size: iconSize, color: color),
-                for (final tag in tags)
-                  Container(
-                    key: ValueKey('song-tile-tag-$tag'),
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: scheme.outline),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      tag,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: color,
+                if (tempo case final tempo?)
+                  Tooltip(
+                    message: l10n.bpm(tempo),
+                    child: Semantics(
+                      label: l10n.bpm(tempo),
+                      excludeSemantics: true,
+                      child: Row(
+                        key: const ValueKey('song-tile-tempo'),
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.speed, size: iconSize, color: color),
+                          const SizedBox(width: 4),
+                          Text('$tempo'),
+                        ],
                       ),
+                    ),
+                  ),
+                if (tags.isNotEmpty)
+                  Semantics(
+                    label: '${l10n.songTags}: ${tags.join(', ')}',
+                    excludeSemantics: true,
+                    child: Wrap(
+                      key: const ValueKey('song-tile-tags'),
+                      spacing: 4,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Icon(Icons.sell_outlined, size: iconSize, color: color),
+                        for (final tag in tags)
+                          Container(
+                            key: ValueKey('song-tile-tag-$tag'),
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: scheme.outline),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              tag,
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: color,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
               ],
