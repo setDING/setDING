@@ -107,6 +107,8 @@ Future<void> removeOrganizationData(
     await run('DELETE FROM song_reports WHERE library_id = ?');
     await run('DELETE FROM attachments WHERE song_id IN ($songsOf)');
     await run('DELETE FROM song_conflicts WHERE song_id IN ($songsOf)');
+    await run('DELETE FROM song_drafts WHERE draft_key IN ($songsOf)');
+    await run("DELETE FROM song_drafts WHERE draft_key = 'new:' || ?");
     await run('DELETE FROM org_plays WHERE organization_id = ?');
     await run('DELETE FROM contacts WHERE organization_id = ?');
     await run('DELETE FROM songs WHERE library_id = ?');

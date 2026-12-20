@@ -118,6 +118,7 @@ map=(
   editor_chorus_labels 33_editor_chorus_labels
   editor_tags 33b_editor_tags
   editor_save 32_editor_save
+  editor_draft 32c_editor_draft
   offline_status 34_offline_status
   account 35_account
   change_password 35b_change_password

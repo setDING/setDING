@@ -4,7 +4,10 @@ import 'package:chordpro/chordpro.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/database.dart' show SongDraft;
+import '../../data/song_drafts.dart';
 import '../../data/song_providers.dart';
+import '../../data/song_repository.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../settings/settings.dart';
 import '../render/song_view.dart';
@@ -53,6 +56,9 @@ const editorTextStyle = TextStyle(
 /// Delay before the preview follows the text.
 const editorPreviewDelay = Duration(milliseconds: 200);
 
+/// Delay before unsaved text is kept as a draft on the device.
+const editorDraftDelay = Duration(seconds: 1);
+
 /// Choice in the dialog about problems in the source.
 enum _ProblemAction { save, fix, edit }
 
@@ -89,7 +95,12 @@ class SongEditorScreen extends ConsumerStatefulWidget {
 
 class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
   late final ChordProEditingController _controller;
-  late final String _original;
+
+  /// The text as it was last saved (or opened).
+  late String _saved;
+
+  /// The edited song; null until a new song is saved the first time.
+  late String? _songId = widget.songId;
   late Song _preview;
   final _focus = FocusNode();
   final _fieldKey = GlobalKey();
@@ -100,18 +111,22 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
   void initState() {
     super.initState();
     SongEditorScreen._open = this;
-    _original =
+    _saved =
         widget.initialSource ?? (widget.songId == null ? newSongTemplate : '');
-    _controller = ChordProEditingController(text: _original);
-    _preview = _parse(_original);
-    _previewSource = _original;
+    _controller = ChordProEditingController(text: _saved);
+    _preview = _parse(_saved);
+    _previewSource = _saved;
     _controller.addListener(_onChanged);
     // The first time on this device: how ChordPro works (ADR-0076).
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) offerFirstVisitHint(context, ref, FirstVisitHint.editor);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      unawaited(offerFirstVisitHint(context, ref, FirstVisitHint.editor));
+      await _offerDraft();
     });
+    // The system may end the app in the background without a warning.
+    _lifecycle = AppLifecycleListener(onHide: _storeDraft);
     if (widget.selectFirstProblem) {
-      final first = validateChordPro(_original).firstOrNull;
+      final first = validateChordPro(_saved).firstOrNull;
       if (first != null) {
         _controller.selection = TextSelection(
           baseOffset: first.start,
@@ -137,6 +152,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
   /// last keystroke.
   void _onChanged() {
     _unsaved.value = _dirty;
+    _scheduleDraft();
     _checkPaste();
     if (_controller.text == _previewSource) {
       _previewDebounce?.cancel();
@@ -153,8 +169,103 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     });
   }
 
+  late final AppLifecycleListener _lifecycle;
+
+  /// Read once: drafts are also written while the editor closes.
+  late final SongRepository _drafts = ref.read(songRepositoryProvider);
+  Timer? _draftDebounce;
+
+  /// The stored draft was looked up; before, it must not be overwritten.
+  bool _draftChecked = false;
+
+  /// The text in the stored draft; null without one.
+  String? _draftText;
+
+  /// Draft changes run one after the other, so that a late write cannot
+  /// bring back a draft that saving just removed.
+  Future<void> _draftQueue = Future.value();
+
+  void _scheduleDraft() {
+    if (!_draftChecked || _controller.text == (_draftText ?? _saved)) return;
+    _draftDebounce?.cancel();
+    _draftDebounce = Timer(editorDraftDelay, _storeDraft);
+  }
+
+  /// Keeps the unsaved text on this device, or removes the draft when there
+  /// is nothing unsaved (any more).
+  void _storeDraft() {
+    _draftDebounce?.cancel();
+    if (!_draftChecked) return;
+    final text = _dirty && !_leaving ? _controller.text : null;
+    if (text == _draftText) return;
+    _draftText = text;
+    final (songId, base) = (_songId, _saved);
+    _queueDraft(
+      () => text == null
+          ? _drafts.deleteDraft(songId)
+          : _drafts.saveDraft(songId, source: text, baseSource: base),
+    );
+  }
+
+  void _queueDraft(Future<void> Function() change) {
+    _draftQueue = _draftQueue.then((_) => change()).catchError((Object e) {
+      // The draft is a safety net: editing and saving go on without it.
+      debugPrint('Draft not stored: $e');
+    });
+  }
+
+  /// Offers the text that was not saved when the editor was last open.
+  Future<void> _offerDraft() async {
+    SongDraft? draft;
+    try {
+      draft = await _drafts.getDraft(_songId);
+    } on Exception catch (e) {
+      debugPrint('Draft not read: $e');
+    }
+    if (!mounted) return;
+    if (draft != null && draft.source != _saved) {
+      final l10n = AppLocalizations.of(context);
+      final changed = draft.baseSource != _saved;
+      final restore = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => PopScope(
+          canPop: false,
+          child: AlertDialog(
+            title: Text(l10n.draftTitle),
+            content: Text(
+              changed ? l10n.draftMessageChanged : l10n.draftMessage,
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(l10n.discard),
+              ),
+              FilledButton(
+                autofocus: true,
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(l10n.restore),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (!mounted) return;
+      if (restore ?? false) {
+        _controller.value = TextEditingValue(
+          text: draft.source,
+          selection: TextSelection.collapsed(offset: draft.source.length),
+        );
+        _focus.requestFocus();
+      }
+    }
+    _draftChecked = true;
+    _draftText = draft?.source;
+    _storeDraft();
+  }
+
   /// Text before the last change, to recognise pasted text.
-  late String _lastText = _original;
+  late String _lastText = _saved;
 
   /// Offers to convert pasted chords-over-lyrics text to ChordPro (#362).
   void _checkPaste() {
@@ -208,40 +319,74 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
   void dispose() {
     if (SongEditorScreen._open == this) SongEditorScreen._open = null;
     _previewDebounce?.cancel();
+    _storeDraft();
+    _lifecycle.dispose();
     _controller.dispose();
     _unsaved.dispose();
+    _wasSaved.dispose();
     _focus.dispose();
     _scroll.dispose();
     _undo.dispose();
     super.dispose();
   }
 
-  bool get _dirty => _controller.text != _original;
+  bool get _dirty => _controller.text != _saved;
 
   /// [_dirty] for the save button; notifies only when it flips, not on
   /// every controller notification (cursor, search matches).
   final _unsaved = ValueNotifier(false);
 
+  /// The song was saved at least once since the editor opened.
+  final _wasSaved = ValueNotifier(false);
+
+  bool _saving = false;
+
+  /// Saves the song; the editor stays open (#1860).
   Future<void> _save() async {
+    if (_saving) return;
+    _saving = true;
+    try {
+      await _saveSong();
+    } finally {
+      _saving = false;
+    }
+  }
+
+  Future<void> _saveSong() async {
     final repo = ref.read(songRepositoryProvider);
+    final l10n = AppLocalizations.of(context);
     final source = _controller.text;
     final problems = _controller.problems;
     if (problems.isNotEmpty && !await _confirmProblems(problems)) return;
+    final id = _songId;
+    final stored = id == null ? null : await repo.getSong(id);
     if (!mounted) return;
-    if (widget.songId == null) {
-      final id = await repo.createSong(
-        source: source,
-        title: AppLocalizations.of(context).untitled,
-      );
-      if (!mounted) return;
-      _leaving = true;
-      Navigator.pop(context, id);
-    } else {
-      await repo.updateSource(widget.songId!, source);
-      if (!mounted) return;
-      _leaving = true;
-      Navigator.pop(context, widget.songId);
+    // Someone else's change came in with the sync while the editor was open.
+    if (stored != null &&
+        stored.chordproSource != _saved &&
+        stored.chordproSource != source &&
+        !await confirm(
+          context,
+          title: l10n.songChangedMeanwhileTitle,
+          message: l10n.songChangedMeanwhileMessage,
+          action: l10n.overwrite,
+        )) {
+      return;
     }
+    if (stored == null) {
+      // A new song, or one deleted in the meantime: the text is kept.
+      final newId = await repo.createSong(source: source, title: l10n.untitled);
+      _queueDraft(() => _drafts.deleteDraft(id));
+      _draftText = null;
+      _songId = newId;
+    } else {
+      await repo.updateSource(stored.id, source);
+    }
+    if (!mounted) return;
+    setState(() => _saved = source);
+    _wasSaved.value = true;
+    _unsaved.value = _dirty;
+    _storeDraft();
   }
 
   String _describeProblem(ChordProProblem problem) => chordProProblemText(
@@ -982,9 +1127,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
           child: Scaffold(
             appBar: AppBar(
               title: Text(
-                widget.songId == null
-                    ? l10n.editorTitleNew
-                    : l10n.editorTitleEdit,
+                _songId == null ? l10n.editorTitleNew : l10n.editorTitleEdit,
               ),
               actions: [
                 // The ChordPro syntax and the editor's aids (#993).
@@ -995,6 +1138,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
                 ),
                 SongEditorSaveButton(
                   unsaved: _unsaved,
+                  saved: _wasSaved,
                   wide: wide,
                   onPressed: _save,
                 ),

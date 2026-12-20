@@ -28,6 +28,7 @@ import editorUnknownChord from '../../../../../../docs/screenshots/editor_unknow
 import editorChordProblem from '../../../../../../docs/screenshots/editor_chord_problem.png';
 import editorKeyMismatch from '../../../../../../docs/screenshots/editor_key_mismatch.png';
 import editorPreviewKey from '../../../../../../docs/screenshots/editor_preview_key.png';
+import editorDraft from '../../../../../../docs/screenshots/editor_draft.png';
 import editorPhone from '../../../../../../docs/screenshots/editor_phone.png';
 
 Songs are written in [ChordPro](https://www.chordpro.org/), the open format for
@@ -301,11 +302,21 @@ section with an English name: `{comment: Schluss}` becomes
 
 ## Save
 
-**Save** (✓, top right) saves the song for everyone. The button turns from a pale to
+**Save** (✓, top right, or Ctrl+S) saves the song for everyone. The editor stays open, so
+you can save now and then and keep writing. The button turns from a pale to
 a filled colour as soon as you change something, so you see at a glance that there
 are unsaved changes. On narrow screens it shows only the ✓.
 
 <Image src={editorSave} alt="The editor with unsaved changes: the Save button at the top right is filled" />
+
+setDING keeps what you have not saved yet as a draft on this device. If the app ends
+before you save, the editor offers the text the next time you open the song:
+**Restore** brings it back, **Discard** deletes it. Nobody else sees the draft.
+
+<Image src={editorDraft} alt="The editor asks when it opens whether to restore the text that was not saved" />
+
+If someone else changed the song while you were editing it, setDING asks before saving
+whether to overwrite those changes.
 
 If setDING finds places while saving that will probably not
 be shown as intended – e.g. a bracket that is never closed – it asks **Check the

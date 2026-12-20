@@ -28,6 +28,7 @@ import editorUnknownChord from '../../../../../docs/screenshots/editor_unknown_c
 import editorChordProblem from '../../../../../docs/screenshots/editor_chord_problem_de.png';
 import editorKeyMismatch from '../../../../../docs/screenshots/editor_key_mismatch_de.png';
 import editorPreviewKey from '../../../../../docs/screenshots/editor_preview_key_de.png';
+import editorDraft from '../../../../../docs/screenshots/editor_draft_de.png';
 import editorPhone from '../../../../../docs/screenshots/editor_phone_de.png';
 
 Songs sind in [ChordPro](https://www.chordpro.org/) geschrieben, dem offenen Format
@@ -316,12 +317,23 @@ aus `{comment: Schluss}` wird `{start_of_outro: label="Outro"}`.
 
 ## Speichern
 
-**Speichern** (✓, oben rechts) speichert den Song für alle. Der Knopf wechselt von
+**Speichern** (✓, oben rechts, oder Ctrl+S) speichert den Song für alle. Der Editor bleibt
+dabei offen, du kannst also zwischendurch speichern und weiterschreiben. Der Knopf wechselt von
 einer blassen zu einer kräftigen Farbe, sobald du etwas änderst. So siehst du auf
 einen Blick, dass es ungespeicherte Änderungen gibt. Auf schmalen Bildschirmen
 zeigt er nur das ✓.
 
 <Image src={editorSave} alt="Der Editor mit ungespeicherten Änderungen: der Knopf Speichern oben rechts ist kräftig gefüllt" />
+
+Was du noch nicht gespeichert hast, behält setDING als Entwurf auf diesem Gerät. Wird
+die App beendet, bevor du speicherst, bietet der Editor den Text beim nächsten Öffnen
+des Songs an: **Wiederherstellen** holt ihn zurück, **Verwerfen** löscht ihn. Andere
+sehen den Entwurf nicht.
+
+<Image src={editorDraft} alt="Der Editor fragt beim Öffnen, ob der nicht gespeicherte Text wiederhergestellt werden soll" />
+
+Hat jemand anders den Song geändert, während du ihn bearbeitet hast, fragt setDING vor
+dem Speichern, ob du diese Änderungen überschreiben willst.
 
 Findet setDING beim Speichern Stellen, die
 wahrscheinlich nicht wie gewollt angezeigt werden – z. B. eine Klammer, die nicht

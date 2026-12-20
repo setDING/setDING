@@ -79,7 +79,8 @@ void main() {
     await tester.tap(find.text('Save anyway'));
     await tester.pumpAndSettle();
     expect(await stored(tester, app, id), source);
-    expect(find.byType(SongEditorScreen), findsNothing);
+    // The editor stays open (#1860).
+    expect(find.byType(SongEditorScreen), findsOneWidget);
     await app.dispose(tester);
   });
 

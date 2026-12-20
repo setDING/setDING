@@ -10,6 +10,7 @@ import 'package:setding/data/outbox.dart';
 import 'package:setding/data/person_name.dart';
 import 'package:setding/data/marker_icons.dart';
 import 'package:setding/data/set_repository.dart';
+import 'package:setding/data/song_drafts.dart';
 import 'package:setding/data/song_repository.dart';
 import 'package:setding/data/song_review.dart';
 import 'package:setding/settings/settings.dart' show PersonalSettings;
@@ -171,9 +172,16 @@ void downgradeToSchema61(Database raw) {
   raw.execute('ALTER TABLE set_items DROP COLUMN details');
 }
 
+/// Turns a current database back into schema 63: no drafts of unsaved
+/// songs (#1860).
+void downgradeToSchema63(Database raw) {
+  raw.execute('DROP TABLE song_drafts');
+}
+
 /// Turns a current database back into schema 62: sets with one date only
 /// (ADR-0088, #1840).
 void downgradeToSchema62(Database raw) {
+  downgradeToSchema63(raw);
   raw.execute('ALTER TABLE setlists DROP COLUMN extra_dates');
 }
 
@@ -2293,6 +2301,29 @@ void main() {
     await songs.saveOverlay(overlay.copyWith(cropPdf: const Value(false)));
     overlay = await songs.getOverlay(song);
     expect(overlay.cropPdf, isFalse);
+    await upgraded.close();
+  });
+
+  test('upgrades a schema 63 database: unsaved songs get drafts '
+      '(#1860)', () async {
+    final storage = FileAttachmentStorage(dir);
+    final current = AppDatabase(NativeDatabase(file));
+    final id = await SongRepository(
+      current,
+      storage,
+    ).createSong(source: '{title: S}');
+    await current.close();
+
+    final raw = sqlite3.open(file.path);
+    downgradeToSchema63(raw);
+    raw.execute('PRAGMA user_version = 63');
+    raw.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    final repo = SongRepository(upgraded, storage);
+    expect(await repo.getDraft(id), isNull);
+    await repo.saveDraft(id, source: 'new', baseSource: '{title: S}');
+    expect((await repo.getDraft(id))!.source, 'new');
     await upgraded.close();
   });
 

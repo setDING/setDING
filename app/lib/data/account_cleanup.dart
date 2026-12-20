@@ -64,6 +64,9 @@ Future<void> removePersonalData(
       db.annotations,
     )..where((a) => a.ownerId.equals(userId))).go();
     await (db.delete(
+      db.songDrafts,
+    )..where((d) => d.ownerId.equals(userId))).go();
+    await (db.delete(
       db.userSettings,
     )..where((s) => s.ownerId.equals(userId))).go();
     await (db.delete(db.syncOutbox)..where(

@@ -1063,6 +1063,54 @@ abstract class AppLocalizations {
   /// **'Deine Änderungen wurden noch nicht gespeichert.'**
   String get discardChangesMessage;
 
+  /// No description provided for @editorSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Gespeichert'**
+  String get editorSaved;
+
+  /// No description provided for @draftTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht gespeicherten Text wiederherstellen?'**
+  String get draftTitle;
+
+  /// No description provided for @draftMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Beim letzten Bearbeiten wurden Änderungen nicht gespeichert. Sie sind nur auf diesem Gerät vorhanden.'**
+  String get draftMessage;
+
+  /// No description provided for @draftMessageChanged.
+  ///
+  /// In de, this message translates to:
+  /// **'Beim letzten Bearbeiten wurden Änderungen nicht gespeichert. Sie sind nur auf diesem Gerät vorhanden. Der Song wurde seither geändert; wenn du den wiederhergestellten Text speicherst, ersetzt er diese Änderungen.'**
+  String get draftMessageChanged;
+
+  /// No description provided for @songChangedMeanwhileTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Song inzwischen geändert'**
+  String get songChangedMeanwhileTitle;
+
+  /// No description provided for @songChangedMeanwhileMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Während du den Song bearbeitet hast, wurde er an anderer Stelle geändert. Beim Überschreiben gehen diese Änderungen verloren.'**
+  String get songChangedMeanwhileMessage;
+
+  /// No description provided for @overwrite.
+  ///
+  /// In de, this message translates to:
+  /// **'Überschreiben'**
+  String get overwrite;
+
+  /// No description provided for @restore.
+  ///
+  /// In de, this message translates to:
+  /// **'Wiederherstellen'**
+  String get restore;
+
   /// No description provided for @sectionVerse.
   ///
   /// In de, this message translates to:

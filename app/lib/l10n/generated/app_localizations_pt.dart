@@ -619,6 +619,33 @@ class AppLocalizationsPt extends AppLocalizations {
       'As tuas alterações ainda não foram guardadas.';
 
   @override
+  String get editorSaved => 'Guardado';
+
+  @override
+  String get draftTitle => 'Restaurar o texto não guardado?';
+
+  @override
+  String get draftMessage =>
+      'Da última vez, algumas alterações não foram guardadas. Só existem neste dispositivo.';
+
+  @override
+  String get draftMessageChanged =>
+      'Da última vez, algumas alterações não foram guardadas. Só existem neste dispositivo. A música mudou entretanto; guardar o texto restaurado substitui essas alterações.';
+
+  @override
+  String get songChangedMeanwhileTitle => 'A música mudou entretanto';
+
+  @override
+  String get songChangedMeanwhileMessage =>
+      'Enquanto editavas a música, ela foi alterada noutro sítio. Ao substituí-la, perdes essas alterações.';
+
+  @override
+  String get overwrite => 'Substituir';
+
+  @override
+  String get restore => 'Restaurar';
+
+  @override
   String get sectionVerse => 'Verse';
 
   @override

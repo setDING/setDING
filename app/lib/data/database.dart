@@ -45,6 +45,7 @@ const localOwnerId = 'local';
     SyncCursors,
     SongConflicts,
     ChangeLog,
+    SongDrafts,
     OrgPlays,
     SongReports,
     Contacts,
@@ -61,7 +62,7 @@ class AppDatabase extends _$AppDatabase {
   String outboxUser = '';
 
   /// The schema version of this build.
-  static const currentSchemaVersion = 63;
+  static const currentSchemaVersion = 64;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -626,6 +627,10 @@ class AppDatabase extends _$AppDatabase {
       // Several dates for one set (ADR-0088, #1840); the next sync fills
       // them in.
       await _addColumn(m, setlists, setlists.extraDates);
+    }
+    if (from < 64) {
+      // Unsaved ChordPro text of the editor (ADR-0003, #1860).
+      await m.createTable(songDrafts);
     }
   }
 
