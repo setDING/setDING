@@ -104,6 +104,9 @@ the others are checked in review.
 - **Long management screens** (an organization, a band; #1568): every section
   after the first starts with a full-width divider (`SectionHeader(divider:
   true)`) and says how many entries it has (`count`: *Bands (3)*).
+- **The sections of the song list** (letters, artists, keys) also start with a
+  full-width divider after the first one (#1917), so a new letter is seen at a
+  glance; they show no count.
 - **The action of a section sits in its header**, not in a row at the end of the
   list, where it looks like one more entry: `trailing: SectionAction(…)`
   (`widgets/section_action.dart`), a compact button with icon and a short label

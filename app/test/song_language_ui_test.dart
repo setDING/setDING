@@ -144,7 +144,12 @@ void main() {
         tester.getTopLeft(find.byKey(const ValueKey('songs-language-de'))).dy,
       ),
     );
-    final divider = tester.getTopLeft(find.byType(Divider).last).dy;
+    // The divider of the menu, not one between the sections of the list.
+    final divider = tester
+        .getTopLeft(
+          find.byWidgetPredicate((w) => w is Divider && w.key == null).last,
+        )
+        .dy;
     expect(tester.getTopLeft(none).dy, lessThan(divider));
     expect(
       divider,

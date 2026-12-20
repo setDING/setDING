@@ -123,8 +123,11 @@ class _SongListViewState extends State<SongListView> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.only(bottom: widget.bottomPadding),
         itemCount: rows.length,
-        itemBuilder: (context, r) =>
-            _BuiltRow(row: r, built: _built, child: _row(rows[r], columns)),
+        itemBuilder: (context, r) => _BuiltRow(
+          row: r,
+          built: _built,
+          child: _row(rows[r], columns, first: r == 0),
+        ),
       );
       final entries = [
         for (final (r, row) in rows.indexed)
@@ -148,8 +151,10 @@ class _SongListViewState extends State<SongListView> {
     },
   );
 
-  Widget _row(SongListRow row, int columns) {
-    if (row.header case final header?) return SongSectionHeader(header);
+  Widget _row(SongListRow row, int columns, {required bool first}) {
+    if (row.header case final header?) {
+      return SongSectionHeader(header, divider: !first);
+    }
     if (columns == 1) return widget.tile(row.songs.single);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -511,11 +516,18 @@ String _initial(String title) {
 
 /// Header of a section in the song list.
 class SongSectionHeader extends StatelessWidget {
-  const SongSectionHeader(this.label, {super.key});
+  const SongSectionHeader(this.label, {super.key, this.divider = false});
 
   final String label;
 
+  /// A full-width divider above the header, so a new letter (artist, key)
+  /// stands out; every section but the first has one (#1917).
+  final bool divider;
+
   @override
-  Widget build(BuildContext context) =>
-      SectionHeader(label, key: const ValueKey('song-section-header'));
+  Widget build(BuildContext context) => SectionHeader(
+    label,
+    key: const ValueKey('song-section-header'),
+    divider: divider,
+  );
 }
