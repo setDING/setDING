@@ -355,6 +355,34 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('the delete x of a repeated sequence entry removes one repeat '
+      '(#1908)', (tester) async {
+    const source =
+        '{title: T}\n{x_sequence: V, C x3}\n{sov}\na\n{eov}\n'
+        '{soc}\nc\n{eoc}';
+    final (app, field) = await pumpEditor(tester, source, cursor: 0);
+    await openSequence(tester);
+    Future<void> deleteChorus() async {
+      final chorus = find.byKey(const ValueKey('sequence-entry')).last;
+      await tester.tap(
+        find.descendant(of: chorus, matching: find.byIcon(Icons.close)),
+      );
+      await tester.pump();
+    }
+
+    await deleteChorus();
+    expect(find.byKey(const ValueKey('sequence-entry')), findsNWidgets(2));
+    await deleteChorus();
+    expect(find.byKey(const ValueKey('sequence-entry')), findsNWidgets(2));
+    await saveSequence(tester);
+    expect(field.controller!.text, source.replaceFirst('C x3', 'C'));
+    // Without repeat, the entry itself goes.
+    await openSequence(tester);
+    await deleteChorus();
+    expect(find.byKey(const ValueKey('sequence-entry')), findsOneWidget);
+    await app.dispose(tester);
+  });
+
   testWidgets('song sequence entries are moved by drag and drop', (
     tester,
   ) async {

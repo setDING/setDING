@@ -122,7 +122,18 @@ class _SequenceDialogState extends State<_SequenceDialog> {
     _update(entries);
   }
 
-  void _remove(int index) => _update(_current..removeAt(index));
+  /// Removes one repeat of the entry at [index] (`C x2` becomes `C`); an
+  /// entry without repeat is removed (#1908).
+  void _remove(int index) {
+    final entries = _current;
+    final entry = entries[index];
+    if (entry.repeat > 1) {
+      entries[index] = (code: entry.code, repeat: entry.repeat - 1);
+    } else {
+      entries.removeAt(index);
+    }
+    _update(entries);
+  }
 
   /// Drops [drag] onto the entry at [index] (or after the last entry when
   /// [index] is the length): a moved entry takes the place of the entry it
