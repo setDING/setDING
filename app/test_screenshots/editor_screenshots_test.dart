@@ -324,6 +324,32 @@ void main() {
     });
   }
 
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('editor problems $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      const source =
+          '{title: Amazing Grace}\n{key: G}\n\n'
+          '{start_of_verse: label="Verse 1"}\n'
+          'A[G]mazing [AB]grace, how [C]sweet the [G]sound\n'
+          'That saved a wretch like [D me\n{end_of_verse}\n';
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: const SongEditorScreen(initialSource: source)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_32i_editor_problems');
+      await tester.tap(find.byKey(const ValueKey('editor-problems')));
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_32j_editor_problem_list');
+      await app.dispose(tester);
+    });
+  }
+
   // An empty or invalid {key} in the save warning (#933).
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('invalid key $lang', (tester) async {

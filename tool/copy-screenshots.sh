@@ -118,6 +118,8 @@ map=(
   editor_chorus_labels 33_editor_chorus_labels
   editor_tags 33b_editor_tags
   editor_save 32_editor_save
+  editor_problem_list 32j_editor_problem_list
+  editor_problems 32i_editor_problems
   editor_outline 32h_editor_outline
   editor_copy_chords 32g_editor_copy_chords
   editor_chord_mode 32f_editor_chord_mode

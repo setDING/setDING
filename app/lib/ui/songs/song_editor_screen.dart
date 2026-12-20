@@ -20,6 +20,7 @@ import 'chordpro_editing_controller.dart';
 import 'copy_chords_dialog.dart';
 import 'chordpro_problem_text.dart';
 import 'editor_autocomplete.dart';
+import 'editor_problem_list.dart';
 import 'editor_problems.dart';
 import 'editor_search.dart';
 import 'editor_outline_panel.dart';
@@ -64,6 +65,9 @@ const editorDraftDelay = Duration(seconds: 1);
 /// Choice in the dialog about problems in the source.
 enum _ProblemAction { save, fix, edit }
 
+/// What the panel on the right shows.
+enum _EditorPanel { outline, problems }
+
 class SongEditorScreen extends ConsumerStatefulWidget {
   const SongEditorScreen({
     super.key,
@@ -107,6 +111,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
   final _focus = FocusNode();
   final _fieldKey = GlobalKey();
   final _scaffold = GlobalKey<ScaffoldState>();
+  var _panel = _EditorPanel.outline;
   final _scroll = ScrollController();
   final _undo = UndoHistoryController();
 
@@ -514,15 +519,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     if (action == _ProblemAction.fix && mounted) {
       // Fixes what can be fixed and stays in the editor, so the author
       // sees the result in the text and the preview before saving (#309).
-      final text = _controller.text;
-      final fixed = fixChordProProblems(text);
-      final first = problems.firstWhere(canFixChordProProblem);
-      final lineStart = text.lastIndexOf('\n', first.start) + 1;
-      _controller.value = TextEditingValue(
-        text: fixed,
-        selection: TextSelection.collapsed(offset: lineStart),
-      );
-      _focus.requestFocus();
+      _fixProblems();
       return false;
     }
     if (mounted) {
@@ -726,6 +723,37 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     _focus.requestFocus();
   }
 
+  void _openPanel(_EditorPanel panel) {
+    setState(() => _panel = panel);
+    _scaffold.currentState?.openEndDrawer();
+  }
+
+  /// Closes the panel and selects the place in the text, also when only the
+  /// preview was shown.
+  void _leavePanel(int start, int end) {
+    _scaffold.currentState?.closeEndDrawer();
+    if (_previewOnly) setState(() => _previewOnly = false);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _focus.requestFocus();
+      _controller.selection = TextSelection(
+        baseOffset: start,
+        extentOffset: end,
+      );
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  /// Corrects the problems with a clear correction; the cursor goes to the
+  /// line of the first one.
+  void _fixProblems() {
+    final text = _controller.text;
+    final first = _controller.problems.where(canFixChordProProblem).firstOrNull;
+    if (first == null) return;
+    final lineStart = text.lastIndexOf('\n', first.start) + 1;
+    _applyEdit(SourceEdit(fixChordProProblems(text), lineStart, lineStart));
+  }
+
   /// Takes the chords of a section over to others (#1866).
   Future<void> _copyChords() async {
     final text = _controller.text;
@@ -835,7 +863,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
       onInsert: _insert,
       onDetails: _editDetails,
       onCommand: _command,
-      onOutline: () => _scaffold.currentState?.openEndDrawer(),
+      onOutline: () => _openPanel(_EditorPanel.outline),
       onCopyChords: _copyChords,
       undoController: _undo,
       onSearch: _openSearch,
@@ -994,20 +1022,29 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
         child: Scaffold(
           key: _scaffold,
           endDrawerEnableOpenDragGesture: false,
-          endDrawer: EditorOutlinePanel(
-            controller: _controller,
-            onJump: (offset) {
-              _scaffold.currentState?.closeEndDrawer();
-              _controller.selection = TextSelection.collapsed(offset: offset);
-              _focus.requestFocus();
-            },
-            onEdit: _applyEdit,
-          ),
+          endDrawer: switch (_panel) {
+            _EditorPanel.outline => EditorOutlinePanel(
+              controller: _controller,
+              onJump: (offset) => _leavePanel(offset, offset),
+              onEdit: _applyEdit,
+            ),
+            _EditorPanel.problems => EditorProblemsPanel(
+              controller: _controller,
+              describe: _describeProblem,
+              onSelect: (problem) => _leavePanel(problem.start, problem.end),
+              onFix: _fixProblems,
+            ),
+          },
           appBar: AppBar(
             title: Text(
               _songId == null ? l10n.editorTitleNew : l10n.editorTitleEdit,
             ),
             actions: [
+              EditorProblemsButton(
+                key: const ValueKey('editor-problems'),
+                controller: _controller,
+                onPressed: () => _openPanel(_EditorPanel.problems),
+              ),
               // The ChordPro syntax and the editor's aids (#993).
               DocsHelpButton(
                 key: const ValueKey('editor-docs'),

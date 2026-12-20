@@ -1027,6 +1027,24 @@ abstract class AppLocalizations {
   /// **'Deine Änderungen wurden noch nicht gespeichert.'**
   String get discardChangesMessage;
 
+  /// No description provided for @editorProblems.
+  ///
+  /// In de, this message translates to:
+  /// **'Probleme im Text'**
+  String get editorProblems;
+
+  /// No description provided for @editorProblemsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Stellen werden wahrscheinlich nicht wie gewünscht angezeigt. Tippe auf eine, um dorthin zu springen.'**
+  String get editorProblemsHint;
+
+  /// No description provided for @editorProblemsNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Probleme gefunden.'**
+  String get editorProblemsNone;
+
   /// No description provided for @editorOutline.
   ///
   /// In de, this message translates to:

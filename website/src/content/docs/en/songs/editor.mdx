@@ -35,6 +35,8 @@ import editorImprovements from '../../../../../../docs/screenshots/editor_improv
 import editorChordMode from '../../../../../../docs/screenshots/editor_chord_mode.png';
 import editorCopyChords from '../../../../../../docs/screenshots/editor_copy_chords.png';
 import editorOutline from '../../../../../../docs/screenshots/editor_outline.png';
+import editorProblems from '../../../../../../docs/screenshots/editor_problems.png';
+import editorProblemList from '../../../../../../docs/screenshots/editor_problem_list.png';
 import editorPhone from '../../../../../../docs/screenshots/editor_phone.png';
 
 Songs are written in [ChordPro](https://www.chordpro.org/), the open format for
@@ -416,6 +418,14 @@ and setDING explains what is wrong. On a tablet or phone, tap the place: the exp
 then appears below the text.
 
 <Image src={editorChordProblem} alt="The editor with the chord [AB] on a red background and the explanation below it: setDING does not understand the chord [AB]" />
+
+While the text has such places, a warning triangle with their number is shown at the top
+right. A tap on it lists them all with the explanation; a tap on one goes to the place in
+the text. **Fix automatically** corrects those with a clear correction.
+
+<Image src={editorProblems} alt="The editor with two problems: at the top right a warning triangle with the number 2" />
+
+<Image src={editorProblemList} alt="The panel Problems in the text with both problems and their lines" />
 
 setDING also checks whether `{key}` fits the chords. If the chords clearly belong to
 another key, e.g. `{key: Ab}` over chords in G, the song was probably transposed
