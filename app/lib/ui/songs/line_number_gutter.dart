@@ -128,6 +128,8 @@ class _LineNumberGutterState extends State<LineNumberGutter> {
                 fieldKey: widget.fieldKey,
                 gutterKey: _paintKey,
                 style: numberStyle,
+                controller: controller,
+                scheme: scheme,
                 repaint: Listenable.merge([controller, scrollController]),
               ),
             ),
@@ -153,6 +155,44 @@ RenderEditable? findRenderEditable(GlobalKey fieldKey) {
   final root = fieldKey.currentContext?.findRenderObject();
   if (root != null) visit(root);
   return result;
+}
+
+/// Behind the line of the cursor (#1888): neutral, to be seen on the colour of
+/// every section.
+Color cursorLineColour(ColorScheme scheme) =>
+    scheme.onSurface.withValues(alpha: 0.08);
+
+/// Top and bottom of the line of the cursor with all its visual rows, in the
+/// coordinates of [target]. Null while text is selected, as the selection
+/// shows the place already, and without text.
+(double, double)? cursorLineRows(
+  RenderEditable editable,
+  TextSelection selection,
+  RenderBox target,
+) {
+  final text = editable.plainText;
+  final cursor = selection.extentOffset;
+  if (text.isEmpty ||
+      !selection.isValid ||
+      !selection.isCollapsed ||
+      cursor > text.length) {
+    return null;
+  }
+  final start = cursor == 0 ? 0 : text.lastIndexOf('\n', cursor - 1) + 1;
+  final lineBreak = text.indexOf('\n', cursor);
+  final end = lineBreak < 0 ? text.length : lineBreak;
+  double y(Offset local) =>
+      target.globalToLocal(editable.localToGlobal(local)).dy;
+  return (
+    y(editable.getLocalRectForCaret(TextPosition(offset: start)).topLeft),
+    y(
+      editable
+          .getLocalRectForCaret(
+            TextPosition(offset: end, affinity: TextAffinity.upstream),
+          )
+          .bottomLeft,
+    ),
+  );
 }
 
 /// Vertical centre of the first visual row of every source line of the
@@ -184,12 +224,16 @@ class _LineNumberPainter extends CustomPainter {
     required this.fieldKey,
     required this.gutterKey,
     required this.style,
+    required this.controller,
+    required this.scheme,
     required Listenable repaint,
   }) : super(repaint: repaint);
 
   final GlobalKey fieldKey;
   final GlobalKey gutterKey;
   final TextStyle style;
+  final TextEditingController controller;
+  final ColorScheme scheme;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -198,9 +242,23 @@ class _LineNumberPainter extends CustomPainter {
     if (editable == null || gutter is! RenderBox || !editable.hasSize) return;
     canvas.save();
     canvas.clipRect(Offset.zero & size);
+    final cursorLine = cursorLineRows(editable, controller.selection, gutter);
+    if (cursorLine case (final top, final bottom)?) {
+      canvas.drawRect(
+        Rect.fromLTRB(0, top, size.width, bottom),
+        Paint()..color = cursorLineColour(scheme),
+      );
+    }
     for (final (number, centre) in lineNumberCentres(editable, gutter)) {
+      final current =
+          cursorLine != null &&
+          centre > cursorLine.$1 &&
+          centre < cursorLine.$2;
       final painter = TextPainter(
-        text: TextSpan(text: '$number', style: style),
+        text: TextSpan(
+          text: '$number',
+          style: current ? style.copyWith(color: scheme.onSurface) : style,
+        ),
         textDirection: TextDirection.ltr,
       )..layout();
       final top = centre - painter.height / 2;
