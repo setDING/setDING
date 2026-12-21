@@ -22,6 +22,7 @@ import editorTagSpelling from '../../../../../../docs/screenshots/editor_tag_spe
 import songDetailsKey from '../../../../../../docs/screenshots/song_details_key.png';
 import songDetailsSequence from '../../../../../../docs/screenshots/song_details_sequence.png';
 import songDetailsTags from '../../../../../../docs/screenshots/song_details_tags.png';
+import songDetailsLinks from '../../../../../../docs/screenshots/song_details_links.png';
 import sequenceDialogSuggestion from '../../../../../../docs/screenshots/sequence_dialog_suggestion.png';
 import editorInvalidKey from '../../../../../../docs/screenshots/editor_invalid_key.png';
 import editorUnknownChord from '../../../../../../docs/screenshots/editor_unknown_chord.png';
@@ -175,6 +176,13 @@ comma adds what you typed. A tag that exists in another spelling is added the wa
 the library writes it. In the text, each tag is a line `{tag: …}`.
 
 <Image src={songDetailsTags} alt="The song details with the tag Current songs and the suggestions Advent & Christmas and Archive below the input" />
+
+**Sources** shows the song's links, e.g. recordings on YouTube or Spotify. **Add
+link** asks for the **Link (URL)** and a **Label (optional)**; a tap on a link edits it,
+**Delete** removes it. Nothing is written before **OK**; in the text, each link is a
+line `{x_link: URL | Label}`. In the song view, **Sources** opens the links.
+
+<Image src={songDetailsLinks} alt="The song details with the sources Live 2009 on YouTube and Album on Spotify and the Add link button" />
 
 A tap on **Song sequence** in the form opens its dialog, which shows the same
 suggestion while the sequence is empty. **Use this sequence** puts its parts into the sequence, where you

@@ -69,18 +69,12 @@ class SongLinksPanel extends StatelessWidget {
   }
 
   Future<void> _add(BuildContext context) async {
-    final result = await showDialog<({String url, String? label})>(
-      context: context,
-      builder: (_) => const _LinkDialog(),
-    );
+    final result = await showSongLinkDialog(context);
     if (result?.url case final url?) await onAdd!(url, result!.label);
   }
 
   Future<void> _edit(BuildContext context, int index) async {
-    final result = await showDialog<({String? url, String? label})>(
-      context: context,
-      builder: (_) => _LinkDialog(link: links[index]),
-    );
+    final result = await showSongLinkDialog(context, link: links[index]);
     if (result != null) await onChange!(index, result.url, result.label);
   }
 
@@ -159,7 +153,16 @@ class SongLinksPanel extends StatelessWidget {
 }
 
 /// Asks for the URL and an optional label of a new source, or edits
-/// [link]. Pops the url and label; a null url removes [link].
+/// [link]. Returns the url and label, a null url when [link] is removed, and
+/// null when cancelled. Used by the links panel and the song details form.
+Future<({String? url, String? label})?> showSongLinkDialog(
+  BuildContext context, {
+  SongLink? link,
+}) => showDialog<({String? url, String? label})>(
+  context: context,
+  builder: (_) => _LinkDialog(link: link),
+);
+
 class _LinkDialog extends StatefulWidget {
   const _LinkDialog({this.link});
 
