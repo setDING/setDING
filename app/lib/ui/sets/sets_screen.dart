@@ -38,8 +38,8 @@ const _listPaneWidth = 400.0;
 /// List of sets (setlists), grouped by gig date (#265).
 ///
 /// From [setsMasterDetailWidth] on, the selected set ([selectedSetProvider],
-/// by default the next gig) is shown next to the list; narrower screens open
-/// a set as its own page.
+/// by default the next gig) is shown next to the list, and the list keeps
+/// its width also without sets; narrower screens open a set as its own page.
 ///
 /// The past sets start collapsed ([pastSetsCollapsedProvider], #282).
 /// Collapsing only hides their cards: a selected past set stays shown next
@@ -55,22 +55,26 @@ class SetsScreen extends ConsumerWidget {
     return BreakpointBuilder(
       select: (constraints) => constraints.maxWidth >= setsMasterDetailWidth,
       builder: (context, wide) {
-        final shown = wide ? shownSetId(list, selected, today: _today()) : null;
-        if (shown == null) return const _SetsPane();
+        if (!wide) return const _SetsPane(wide: false);
+        // The split stays without sets (and while they load), so the app
+        // bar actions do not jump to the right edge (#1939).
+        final shown = shownSetId(list, selected, today: _today());
         return Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(
               width: _listPaneWidth,
-              child: _SetsPane(shown: shown),
+              child: _SetsPane(wide: true, shown: shown),
             ),
             const VerticalDivider(width: 1),
             Expanded(
-              child: SetScreen(
-                key: ValueKey(shown),
-                setId: shown,
-                embedded: true,
-              ),
+              child: shown == null
+                  ? const Scaffold(key: Key('sets-no-detail'))
+                  : SetScreen(
+                      key: ValueKey(shown),
+                      setId: shown,
+                      embedded: true,
+                    ),
             ),
           ],
         );
@@ -103,11 +107,13 @@ String? shownSetId(
   ].firstOrNull?.set.id;
 }
 
-/// The list of sets with its app bar; [shown] is the set shown next to it
-/// on wide screens (null on narrow screens, where a set opens as a page).
+/// The list of sets with its app bar; on [wide] screens it stands next to
+/// the set [shown] (null without sets); on narrow screens a set opens as a
+/// page.
 class _SetsPane extends ConsumerWidget {
-  const _SetsPane({this.shown});
+  const _SetsPane({required this.wide, this.shown});
 
+  final bool wide;
   final String? shown;
 
   @override
@@ -115,7 +121,6 @@ class _SetsPane extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final sets = ref.watch(setsProvider);
     final band = ref.watch(currentBandProvider);
-    final wide = shown != null;
     // How many deleted sets the band's trash holds (ADR-0043, #888).
     final trashed = band.canManageSets
         ? ref.watch(trashedSetsProvider(band.id)).value?.length ?? 0

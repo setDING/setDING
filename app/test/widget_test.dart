@@ -1081,7 +1081,8 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Summer Gig'), findsOneWidget);
+    // In the list and, on the tablet, next to it (#1939).
+    expect(find.text('Summer Gig'), findsNWidgets(2));
     expect(find.text('This set is empty. Add some songs.'), findsOneWidget);
 
     await tester.tap(find.text('Add songs'));
