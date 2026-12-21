@@ -1,4 +1,18 @@
 {
+  "0.32.0-beta.1": {
+    "de": [
+      "Erste Vorabversion von 0.32.0 zum Testen.",
+      "Die Songsuche ist sofort bereit, ein Tippen markiert den alten Suchtext, und das «T» im Suchfeld sucht nur in den Titeln.",
+      "In den Songdetails des Editors bearbeitest du die Links eines Songs.",
+      "Eine im Set gewählte Tonart wird ohne Rückfrage zur Tonart der Band, wenn kein anderes Set den Song hat; «Rückgängig» macht es ungeschehen."
+    ],
+    "en": [
+      "First pre-release of 0.32.0 for testing.",
+      "The song search is ready at once, a tap selects the old search text, and the “T” in the search field searches titles only.",
+      "In the song details of the editor you edit the links of a song.",
+      "A key chosen in a set becomes the band’s key without asking when no other set has the song; “Undo” takes it back."
+    ]
+  },
   "0.31.0": {
     "de": [
       "Der ChordPro-Editor ist überarbeitet: Akkorde setzt du direkt in der Vorschau, ein Warndreieck zeigt Probleme im Text, und unter «Mehr» findest du Gliederung, «Akkorde übernehmen», «Transponieren» und die Schriftgrösse.",
