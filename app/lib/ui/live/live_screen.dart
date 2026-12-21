@@ -777,28 +777,49 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
 
   /// Makes the key of the current set item, shown as [keyLabel], the
   /// band's key (#1592): every item of the song in this set gets the
-  /// band's new arrangement, this one loses its own transposition.
+  /// band's new arrangement, this one loses its own transposition. Undo
+  /// (#1932) brings back the old arrangement and this item's
+  /// transposition.
   Future<void> _useKeyForBand(String keyLabel) async {
-    final item = _items[_index];
+    final index = _index;
+    final item = _items[index];
     final id = item.setItemId, song = item.song;
     if (id == null || song == null) return;
-    final band = await useSetKeyForBand(
+    final change = await useSetKeyForBand(
       context,
       ref,
       itemId: id,
       keyLabel: keyLabel,
+      onUndone: (change) => _showBandKey(
+        change.band,
+        song.id,
+        index: index,
+        setTranspose: change.itemTranspose,
+      ),
     );
-    if (band == null || !mounted) return;
+    if (change == null) return;
+    await _showBandKey(change.band, song.id, index: index, setTranspose: 0);
+  }
+
+  /// Shows the band's current arrangement of [songId] on every item of the
+  /// song in this set, and [setTranspose] as the item at [index]'s own.
+  Future<void> _showBandKey(
+    String band,
+    String songId, {
+    required int index,
+    required int setTranspose,
+  }) async {
+    if (!mounted) return;
     final arrangement = await ref
         .read(arrangementRepositoryProvider)
-        .get(band, song.id);
+        .get(band, songId);
     if (!mounted) return;
     setState(() {
       for (final (i, other) in _items.indexed) {
-        if (other.song?.id != song.id || other.setItemId == null) continue;
+        if (other.song?.id != songId || other.setItemId == null) continue;
         _items[i] = other.withBandKey(
           arrangement,
-          setTranspose: i == _index ? 0 : null,
+          setTranspose: i == index ? setTranspose : null,
         );
         _pageWidgets.remove(i);
       }
