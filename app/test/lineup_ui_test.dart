@@ -12,6 +12,7 @@ import 'package:setding/ui/sets/lineup_view.dart';
 import 'package:setding/ui/sets/set_screen.dart';
 import 'package:setding/l10n/generated/app_localizations_en.dart';
 
+import 'select_all_on_focus_test.dart' show expectTapSelectsAll;
 import 'test_app.dart';
 
 const _ann = AuthUser(id: 'ann', email: 'ann@example.test', name: 'Ann');
@@ -108,6 +109,8 @@ void main() {
     expect(find.byKey(const ValueKey('lineup-pick-bob')), findsNothing);
     await tester.enterText(find.byKey(const Key('lineup-search')), 'cl');
     await tester.pumpAndSettle();
+    // A tap in the search selects its text (#1935).
+    await expectTapSelectsAll(tester, find.byKey(const Key('lineup-search')));
     await tester.tap(find.byKey(const ValueKey('lineup-pick-cleo')));
     await tester.pumpAndSettle();
     expect(find.text('Substitutes'), findsOneWidget);

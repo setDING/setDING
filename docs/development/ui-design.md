@@ -173,6 +173,10 @@ the others are checked in review.
 - **One left edge:** a search field above a list starts where the filters and the
   list start; `SongSearchBar` takes the full width instead of the `SearchBar`
   default, which caps it at 800 and centres it (#1468).
+- **A search field selects its text when it gets the focus**, on every
+  platform, so that a new search replaces the old one (#1935): it uses
+  **`SelectAllOnFocus`** (`widgets/select_all_on_focus.dart`) with its
+  controller and focus node.
 - **Checkboxes lead their row**, in lists and in dialogs alike: the checkbox
   stands in front of its label, where the eye starts reading and every box lines
   up in one column, however long the labels (#881). A `CheckboxListTile` sets

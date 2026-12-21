@@ -14,6 +14,7 @@ import '../widgets/breakpoint_builder.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/page_width.dart';
 import '../widgets/section_header.dart';
+import '../widgets/select_all_on_focus.dart';
 import 'song_language.dart';
 import 'song_list.dart';
 import '../routes.dart';
@@ -325,6 +326,25 @@ class _LanguageVersionPicker extends ConsumerStatefulWidget {
 class _LanguageVersionPickerState
     extends ConsumerState<_LanguageVersionPicker> {
   String _query = '';
+  final _search = TextEditingController();
+  final _searchFocus = FocusNode();
+
+  /// A tap in the search selects its text (#1935).
+  late final SelectAllOnFocus _selectAll;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectAll = SelectAllOnFocus(_searchFocus, _search);
+  }
+
+  @override
+  void dispose() {
+    _selectAll.dispose();
+    _search.dispose();
+    _searchFocus.dispose();
+    super.dispose();
+  }
 
   /// The versions of the song when the picker opened, without the song.
   Set<String>? _initial;
@@ -446,6 +466,8 @@ class _LanguageVersionPickerState
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: SearchBar(
               key: const Key('language-version-search'),
+              controller: _search,
+              focusNode: _searchFocus,
               hintText: l10n.searchSongs,
               leading: const Icon(Icons.search),
               onChanged: (value) => setState(() => _query = value),

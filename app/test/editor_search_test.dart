@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:setding/ui/songs/chordpro_editing_controller.dart';
 import 'package:setding/ui/songs/song_editor_screen.dart';
 
+import 'select_all_on_focus_test.dart' show expectTapSelectsAll;
 import 'test_app.dart';
 
 /// Search in the ChordPro editor (#368).
@@ -64,6 +65,8 @@ void main() {
     await tester.pump();
 
     expect(find.text('1 of 4'), findsOneWidget);
+    // A tap in the search selects its text (#1935).
+    await expectTapSelectsAll(tester, searchField);
     expect(controller.searchMatches, [(0, 2), (7, 9), (10, 12), (13, 15)]);
     final spans = highlighted(tester);
     expect(spans.map((s) => s.$1), ['la', 'la', 'LA', 'la']);

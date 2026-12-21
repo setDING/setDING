@@ -6,6 +6,7 @@ import '../../l10n/generated/app_localizations.dart';
 import 'chordpro_editing_controller.dart';
 import 'line_number_gutter.dart';
 import '../widgets/dialogs.dart';
+import '../widgets/select_all_on_focus.dart';
 
 /// Search bar of the ChordPro editor (#368): highlights all matches in the
 /// source, selects the current one and scrolls it into view. Enter goes to
@@ -52,6 +53,9 @@ class EditorSearchBar extends StatefulWidget {
 class _EditorSearchBarState extends State<EditorSearchBar> {
   late final _query = TextEditingController(text: widget.initialQuery);
   final _focus = FocusNode();
+
+  /// A tap in the search selects its text (#1935).
+  late final SelectAllOnFocus _selectAll;
   final _replacement = TextEditingController();
   final _replaceFocus = FocusNode();
   late bool _replacing = widget.replace;
@@ -65,6 +69,7 @@ class _EditorSearchBarState extends State<EditorSearchBar> {
   @override
   void initState() {
     super.initState();
+    _selectAll = SelectAllOnFocus(_focus, _query);
     _query.selection = TextSelection(
       baseOffset: 0,
       extentOffset: _query.text.length,
@@ -85,6 +90,7 @@ class _EditorSearchBarState extends State<EditorSearchBar> {
     // The editor clears the highlighting in onClose; its controller may
     // already be disposed here.
     widget.controller.removeListener(_update);
+    _selectAll.dispose();
     _query.dispose();
     _focus.dispose();
     _replacement.dispose();

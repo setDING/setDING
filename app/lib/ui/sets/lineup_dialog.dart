@@ -9,6 +9,7 @@ import '../../data/set_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../settings/settings.dart' show nameFormatProvider;
 import '../widgets/section_header.dart';
+import '../widgets/select_all_on_focus.dart';
 import 'contact_dialog.dart';
 
 /// Chooses the people who play a set (ADR-0061): the band's members,
@@ -376,6 +377,25 @@ class _PeoplePicker extends StatefulWidget {
 
 class _PeoplePickerState extends State<_PeoplePicker> {
   String _query = '';
+  final _search = TextEditingController();
+  final _searchFocus = FocusNode();
+
+  /// A tap in the search selects its text (#1935).
+  late final SelectAllOnFocus _selectAll;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectAll = SelectAllOnFocus(_searchFocus, _search);
+  }
+
+  @override
+  void dispose() {
+    _selectAll.dispose();
+    _search.dispose();
+    _searchFocus.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -393,6 +413,8 @@ class _PeoplePickerState extends State<_PeoplePicker> {
           children: [
             TextField(
               key: const Key('lineup-search'),
+              controller: _search,
+              focusNode: _searchFocus,
               autofocus: true,
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.search),

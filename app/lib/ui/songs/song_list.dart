@@ -17,6 +17,7 @@ import '../../data/text.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../widgets/breakpoint_builder.dart';
 import '../widgets/section_header.dart';
+import '../widgets/select_all_on_focus.dart';
 
 export 'song_list_filters.dart';
 export 'song_tile.dart';
@@ -432,6 +433,16 @@ class _SongSearchBarState extends ConsumerState<SongSearchBar> {
 
   FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
 
+  /// A tap in the field selects the search text, so that typing replaces
+  /// it (#1935).
+  late final SelectAllOnFocus _selectAll;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectAll = SelectAllOnFocus(_focus, _search);
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -449,6 +460,7 @@ class _SongSearchBarState extends ConsumerState<SongSearchBar> {
   @override
   void dispose() {
     _debounce?.cancel();
+    _selectAll.dispose();
     _search.dispose();
     _ownFocus?.dispose();
     super.dispose();
