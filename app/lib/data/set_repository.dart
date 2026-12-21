@@ -719,9 +719,13 @@ class SetRepository {
   /// The other sets of the band with the song of the set item [itemId]
   /// whose gig day has not passed (or that have no date): they follow the
   /// band's key, so [useItemKeyForBand] changes how they sound.
+  ///
+  /// With [includePlayed], sets whose gig day has passed count as well:
+  /// any other set of the band with the song (#1944).
   Future<int> otherSetsFollowingBandKey(
     String itemId, {
     DateTime? today,
+    bool includePlayed = false,
   }) async {
     final item = await (db.select(
       db.setItems,
@@ -742,8 +746,10 @@ class SetRepository {
                     l.bandId.equals(set.bandId) &
                     l.id.equals(set.id).not() &
                     l.deleted.equals(false) &
-                    (l.gigDate.isNull() |
-                        l.gigDate.isBiggerOrEqualValue(start)),
+                    (includePlayed
+                        ? const Constant(true)
+                        : l.gigDate.isNull() |
+                              l.gigDate.isBiggerOrEqualValue(start)),
               ))
             .get();
     return rows.length;
@@ -789,10 +795,10 @@ class SetRepository {
 
   /// Chooses the key of the set item [itemId] on the set screen (#1937):
   /// [transpose] relative to the band's key, as [setItemTranspose] stores
-  /// it. When nothing else follows the band's key for the song (no other
-  /// upcoming or undated set of the band, see [otherSetsFollowingBandKey],
-  /// and no other item of the song in this set), the key becomes the
-  /// band's key at once, as [useItemKeyForBand] makes it.
+  /// it. When the song is in no other set of the band (played ones
+  /// included, #1944: their key would change with the band's) and only
+  /// once in this set, the key becomes the band's key at once, as
+  /// [useItemKeyForBand] makes it.
   ///
   /// Returns what changed for the band, with the item's transposition
   /// from before the choice, so [undoItemKeyForBand] brings both back; null
@@ -820,7 +826,12 @@ class SetRepository {
             .get();
     final alone =
         twins.isEmpty &&
-        await otherSetsFollowingBandKey(itemId, today: today) == 0;
+        await otherSetsFollowingBandKey(
+              itemId,
+              today: today,
+              includePlayed: true,
+            ) ==
+            0;
     await setItemTranspose(itemId, transpose);
     if (!alone) return null;
     final change = await useItemKeyForBand(itemId);

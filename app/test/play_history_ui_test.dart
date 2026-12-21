@@ -198,8 +198,8 @@ void main() {
     await tester.tap(find.byType(CheckedPopupMenuItem<int>).hitTestable().last);
     await tester.pumpAndSettle();
     expect(hint, findsNothing);
-    // No other upcoming set has the song: the key became the band's (#1937).
-    expect(find.textContaining('Key of the band: '), findsOneWidget);
+    // Played sets have the song: the key is this set's only (#1944).
+    expect(find.textContaining('Key of the band: '), findsNothing);
     await app.dispose(tester);
   });
 
