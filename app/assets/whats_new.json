@@ -1,4 +1,20 @@
 {
+  "0.31.0": {
+    "de": [
+      "Der ChordPro-Editor ist überarbeitet: Akkorde setzt du direkt in der Vorschau, ein Warndreieck zeigt Probleme im Text, und unter «Mehr» findest du Gliederung, «Akkorde übernehmen», «Transponieren» und die Schriftgrösse.",
+      "Ein neuer Song beginnt mit eingefügtem Text oder einer Vorlage. Bei einem Sync-Konflikt vergleichst du beide Versionen und entscheidest, welche bleibt.",
+      "Ein Set kann mehrere Termine mit Uhrzeit haben, lässt sich im ⋮-Menü duplizieren, und im Song-Auswähler fügt das «+» einen Song ein zweites Mal hinzu.",
+      "Die Songliste hat am rechten Rand eine Buchstabenleiste und zeigt Tempo und Tags auf einer eigenen Zeile.",
+      "Das Stimmgerät kennt Ukulele, Geige, weitere und eigene Stimmungen. Notizen zeichnest du neu standardmässig mit dem Finger."
+    ],
+    "en": [
+      "The ChordPro editor is reworked: set chords right in the preview, a warning triangle shows problems in the text, and under “More” you find the outline, “Copy chords”, “Transpose” and the font size.",
+      "A new song starts from pasted text or a template. In a sync conflict you compare both versions and decide which one stays.",
+      "A set can have several dates with a time of day, the ⋮ menu duplicates it, and in the song picker the “+” adds a song a second time.",
+      "The song list has an alphabet bar at its right edge and shows tempo and tags on a line of their own.",
+      "The tuner knows ukulele, violin, more tunings and your own. Notes are now drawn with a finger by default."
+    ]
+  },
   "0.31.0-beta.3": {
     "de": [
       "Dritte Vorabversion von 0.31.0 zum Testen.",
