@@ -55,3 +55,28 @@ Future<BandKeyChange?> useSetKeyForBand(
   }
   return change;
 }
+
+/// Chooses the key of the set item [itemId] on the set screen (#1937):
+/// [transpose] relative to the band's key, shown as [keyLabel]. When no
+/// other set and no other item of the song follows the band's key, it
+/// becomes the band's key at once (see [SetRepository.chooseItemKey]) and
+/// the message offers Undo; otherwise it is this set's key only.
+Future<void> chooseSetKey(
+  BuildContext context,
+  WidgetRef ref, {
+  required String itemId,
+  required int transpose,
+  required String keyLabel,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final repo = ref.read(setRepositoryProvider);
+  final change = await repo.chooseItemKey(itemId, transpose);
+  if (change == null || messenger == null) return;
+  showUndo(
+    messenger,
+    l10n.keyUseForBandDone(keyLabel),
+    undoLabel: l10n.undo,
+    onUndo: () => repo.undoItemKeyForBand(itemId, change),
+  );
+}

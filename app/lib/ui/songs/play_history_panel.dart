@@ -331,13 +331,24 @@ class _PlayTile extends StatelessWidget {
 
 /// The hint of a set's key picker (ADR-0046): "Last D on 12 Oct 2026 ·
 /// mostly D (12 of 14)"; null when the band never played the song in a key.
+///
+/// The play of the set [exceptSet], whose key is being chosen, is left out
+/// (#1937): its own key and date say nothing about how the band played
+/// the song before.
 String? keyHistoryHint(
   AppLocalizations l10n,
-  SongPlays? plays, {
+  SongPlays? songPlays, {
   required cp.ChordNotation notation,
   required String Function(DateTime date) formatDate,
+  String? exceptSet,
 }) {
-  if (plays == null) return null;
+  if (songPlays == null) return null;
+  final plays = exceptSet == null
+      ? songPlays
+      : SongPlays([
+          for (final p in songPlays.plays)
+            if (p.setId != exceptSet) p,
+        ], today: DateTime.now());
   final last = plays.plays.where((p) => p.values.parsedKey != null).firstOrNull;
   if (last == null) return null;
   final text = l10n.keyHistoryLast(

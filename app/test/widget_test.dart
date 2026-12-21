@@ -888,6 +888,9 @@ void main() {
       );
       final setId = await app.sets.createSet(name: 'Gig');
       await app.sets.addSongs(setId, [id]);
+      // Another set has the song: the key stays this set's (#1937).
+      final later = await app.sets.createSet(name: 'Later');
+      await app.sets.addSongs(later, [id]);
       return setId;
     });
     await tester.pumpWidget(app.build(home: SetScreen(setId: setId!)));

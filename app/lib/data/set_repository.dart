@@ -787,6 +787,52 @@ class SetRepository {
         );
       });
 
+  /// Chooses the key of the set item [itemId] on the set screen (#1937):
+  /// [transpose] relative to the band's key, as [setItemTranspose] stores
+  /// it. When nothing else follows the band's key for the song (no other
+  /// upcoming or undated set of the band, see [otherSetsFollowingBandKey],
+  /// and no other item of the song in this set), the key becomes the
+  /// band's key at once, as [useItemKeyForBand] makes it.
+  ///
+  /// Returns what changed for the band, with the item's transposition
+  /// from before the choice, so [undoItemKeyForBand] brings both back; null
+  /// when the key is for this set only.
+  Future<BandKeyChange?> chooseItemKey(
+    String itemId,
+    int transpose, {
+    DateTime? today,
+  }) => db.transaction(() async {
+    final item = await (db.select(
+      db.setItems,
+    )..where((i) => i.id.equals(itemId))).getSingleOrNull();
+    final songId = item?.songId;
+    if (item == null || songId == null || transpose % 12 == 0) {
+      await setItemTranspose(itemId, transpose);
+      return null;
+    }
+    final twins =
+        await (db.select(db.setItems)..where(
+              (i) =>
+                  i.setId.equals(item.setId) &
+                  i.songId.equals(songId) &
+                  i.id.equals(itemId).not(),
+            ))
+            .get();
+    final alone =
+        twins.isEmpty &&
+        await otherSetsFollowingBandKey(itemId, today: today) == 0;
+    await setItemTranspose(itemId, transpose);
+    if (!alone) return null;
+    final change = await useItemKeyForBand(itemId);
+    return change == null
+        ? null
+        : (
+            band: change.band,
+            bandTranspose: change.bandTranspose,
+            itemTranspose: item.transpose,
+          );
+  });
+
   /// Undoes [useItemKeyForBand] for the set item [itemId] (#1932): the
   /// band's arrangement gets its transposition from before back (sequence
   /// and tempo as they are now), the set item its own.

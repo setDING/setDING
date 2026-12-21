@@ -149,6 +149,30 @@ void main() {
     await app.dispose(tester);
   });
 
+  // Regression test for #1937: the set's own play was named as the last.
+  testWidgets('the key picker of a played set leaves out its own play', (
+    tester,
+  ) async {
+    final (app, song, _) = await start(tester);
+    final fair = (await tester.runAsync(
+      () => (app.db.select(
+        app.db.setlists,
+      )..where((s) => s.name.equals('Autumn fair'))).getSingle(),
+    ))!;
+    expect(song, isNotEmpty);
+    await tester.pumpWidget(app.build(home: SetScreen(setId: fair.id)));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Key in this set – for the whole band'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Last A'), findsNothing);
+    expect(
+      find.text('Last G on ${date(daysAgo(30))} · mostly G (5 of 5)'),
+      findsOneWidget,
+    );
+    await app.dispose(tester);
+  });
+
   // Regression test for #1934: the hint scrolled out of view with the keys.
   testWidgets('the hint of the key picker stays while the keys scroll', (
     tester,
@@ -174,10 +198,8 @@ void main() {
     await tester.tap(find.byType(CheckedPopupMenuItem<int>).hitTestable().last);
     await tester.pumpAndSettle();
     expect(hint, findsNothing);
-    final item = await tester.runAsync(
-      () => app.db.select(app.db.setItems).get(),
-    );
-    expect(item!.where((i) => i.setId == next).single.transpose, isNot(0));
+    // No other upcoming set has the song: the key became the band's (#1937).
+    expect(find.textContaining('Key of the band: '), findsOneWidget);
     await app.dispose(tester);
   });
 

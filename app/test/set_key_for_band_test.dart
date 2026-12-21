@@ -125,6 +125,98 @@ void main() {
     await app.db.close();
   });
 
+  test('a key chosen alone in a set becomes the band\'s (#1937)', () async {
+    final app = await TestApp.create();
+    final repo = ArrangementRepository(app.db);
+    final ids = await setUp(app);
+
+    // F (+3 over the band's D): no other set, so the band plays F now.
+    final change = await app.sets.chooseItemKey(ids.item, 3);
+    expect(change, (band: localBandId, bandTranspose: 2, itemTranspose: 2));
+    final band = await repo.get(localBandId, ids.song);
+    expect(band!.transpose, 5);
+    expect(band.tempo, 96);
+    expect(await transposeOf(app, ids.item), 0);
+
+    // Undo: the band's D and the set's E from before the choice.
+    await app.sets.undoItemKeyForBand(ids.item, change!);
+    expect((await repo.get(localBandId, ids.song))!.transpose, 2);
+    expect(await transposeOf(app, ids.item), 2);
+
+    // The band's key itself: nothing for the band.
+    expect(await app.sets.chooseItemKey(ids.item, 0), isNull);
+    expect(await transposeOf(app, ids.item), 0);
+    expect((await repo.get(localBandId, ids.song))!.transpose, 2);
+    await app.db.close();
+  });
+
+  test('a key chosen while other sets have the song stays the set\'s '
+      '(#1937)', () async {
+    final app = await TestApp.create();
+    final repo = ArrangementRepository(app.db);
+    final today = DateTime(2026, 12, 6);
+
+    // An undated set of the band with the song follows the band's key.
+    final shared = await setUp(app);
+    final later = await app.sets.createSet(name: 'Later');
+    await app.sets.addSongs(later, [shared.song]);
+    expect(await app.sets.chooseItemKey(shared.item, 3, today: today), isNull);
+    expect(await transposeOf(app, shared.item), 3);
+    expect((await repo.get(localBandId, shared.song))!.transpose, 2);
+
+    // The song twice in this set: the other item would change.
+    final twice = await setUp(app);
+    await app.sets.addSongs(twice.set, [twice.song]);
+    expect(await app.sets.chooseItemKey(twice.item, 3, today: today), isNull);
+    expect(await transposeOf(app, twice.item), 3);
+    expect((await repo.get(localBandId, twice.song))!.transpose, 2);
+
+    // A played set does not follow any more.
+    final alone = await setUp(app);
+    final past = await app.sets.createSet(
+      name: 'Played',
+      gigDate: DateTime(2026, 12, 5),
+    );
+    await app.sets.addSongs(past, [alone.song]);
+    expect(
+      await app.sets.chooseItemKey(alone.item, 3, today: today),
+      isNotNull,
+    );
+    expect((await repo.get(localBandId, alone.song))!.transpose, 5);
+    await app.db.close();
+  });
+
+  testWidgets('a key chosen alone in a set becomes the band\'s, with undo '
+      '(#1937)', (tester) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    final ids = (await tester.runAsync(() => setUp(app)))!;
+    await tester.pumpWidget(app.build(home: SetScreen(setId: ids.set)));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(KeyPicker));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(CheckedPopupMenuItem<int>),
+        matching: find.text('F'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('confirm-action')), findsNothing);
+    expect(find.text('Key of the band: F'), findsOneWidget);
+    final picker = tester.widget<KeyPicker>(find.byType(KeyPicker));
+    expect(picker.transpose, 0);
+    expect(picker.baseKey.toString(), 'F');
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    final undone = tester.widget<KeyPicker>(find.byType(KeyPicker));
+    expect(undone.baseKey.toString(), 'D');
+    expect(undone.transpose, 2);
+    await app.dispose(tester);
+  });
+
   testWidgets('the key choice of a set offers it and asks first', (
     tester,
   ) async {

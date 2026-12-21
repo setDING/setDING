@@ -705,6 +705,12 @@ class _SetItemTile extends ConsumerWidget {
     final songKey = song?.songKey == null
         ? null
         : cp.Key.tryParse(song!.songKey!)?.transpose(band?.transpose ?? 0);
+    // The key [transpose] semitones from the band's, as messages name it.
+    String keyLabel(int transpose) => songKey == null
+        ? formatSemitones(
+            normalizeSemitones((band?.transpose ?? 0) + transpose),
+          )
+        : songKey.transpose(transpose).format(notation);
     final parsed = song == null
         ? null
         : parseChordProCached(
@@ -941,22 +947,20 @@ class _SetItemTile extends ConsumerWidget {
                               .value,
                           notation: notation,
                           formatDate: (d) => formatSetDate(context, d),
+                          exceptSet: setId,
                         ),
-                        onChanged: (value) =>
-                            repo.setItemTranspose(item.id, value),
+                        onChanged: (value) => chooseSetKey(
+                          context,
+                          ref,
+                          itemId: item.id,
+                          transpose: value,
+                          keyLabel: keyLabel(value),
+                        ),
                         onUseForBand: () => useSetKeyForBand(
                           context,
                           ref,
                           itemId: item.id,
-                          keyLabel: songKey == null
-                              ? formatSemitones(
-                                  normalizeSemitones(
-                                    (band?.transpose ?? 0) + item.transpose,
-                                  ),
-                                )
-                              : songKey
-                                    .transpose(item.transpose)
-                                    .format(notation),
+                          keyLabel: keyLabel(item.transpose),
                         ),
                       )
                     : _readOnlyKey(context, songKey, item.transpose, notation),
