@@ -263,6 +263,7 @@ map=(
   scope_live_key 68c_scope_live_key
   band_key_menu 69_band_key_menu
   band_key_confirm 69b_band_key_confirm
+  band_key_undo 69c_band_key_undo
   live_temporary_key 70_live_temporary_key
   live_temporary_key_menu 70b_live_temporary_key_menu
   live_temporary_order 70c_live_temporary_order

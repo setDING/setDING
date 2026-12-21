@@ -49,7 +49,8 @@ void main() {
     await app.sets.setItemTranspose(otherItem, -1);
 
     expect(await app.sets.otherSetsFollowingBandKey(ids.item), 1);
-    expect(await app.sets.useItemKeyForBand(ids.item), localBandId);
+    final change = await app.sets.useItemKeyForBand(ids.item);
+    expect(change, (band: localBandId, bandTranspose: 2, itemTranspose: 2));
 
     final band = await ArrangementRepository(app.db).get(localBandId, ids.song);
     expect(band!.transpose, 4);
@@ -61,6 +62,28 @@ void main() {
 
     // Nothing left to take over.
     expect(await app.sets.useItemKeyForBand(ids.item), isNull);
+    await app.db.close();
+  });
+
+  test('undo brings back the band\'s key and the set\'s own (#1932)', () async {
+    final app = await TestApp.create();
+    final ids = await setUp(app);
+    final change = (await app.sets.useItemKeyForBand(ids.item))!;
+    await app.sets.undoItemKeyForBand(ids.item, change);
+
+    final repo = ArrangementRepository(app.db);
+    final band = await repo.get(localBandId, ids.song);
+    expect(band!.transpose, 2);
+    expect(band.tempo, 96);
+    expect(await transposeOf(app, ids.item), 2);
+
+    // A band that played the song as written has no arrangement again.
+    final plain = await setUp(app, band: 0);
+    final first = (await app.sets.useItemKeyForBand(plain.item))!;
+    expect(first.bandTranspose, 0);
+    await app.sets.undoItemKeyForBand(plain.item, first);
+    expect(await repo.get(localBandId, plain.song), isNull);
+    expect(await transposeOf(app, plain.item), 2);
     await app.db.close();
   });
 
@@ -144,6 +167,7 @@ void main() {
     await tester.tap(find.byKey(const Key('confirm-action')));
     await tester.pumpAndSettle();
     expect(find.text('Key of the band: E'), findsOneWidget);
+    expect(find.text('Undo'), findsOneWidget);
     final band = (await tester.runAsync(
       () => ArrangementRepository(app.db).get(localBandId, ids.song),
     ))!;
@@ -188,11 +212,12 @@ void main() {
     // The band's key and the song's own are named (#1594).
     expect(find.text('Band'), findsOneWidget);
     expect(find.text('Original'), findsOneWidget);
+    // No other set has the song: taken over at once, without asking
+    // (#1932).
     await tester.tap(entry);
     await tester.pumpAndSettle();
-    expect(find.text("E as the band's key?"), findsOneWidget);
-    await tester.tap(find.byKey(const Key('confirm-action')));
-    await tester.pumpAndSettle();
+    expect(find.text("E as the band's key?"), findsNothing);
+    expect(find.text('Key of the band: E'), findsOneWidget);
 
     // Still E on stage: the band's key now, without a transposition of the
     // set.
@@ -207,6 +232,57 @@ void main() {
     await tester.tap(picker);
     await tester.pumpAndSettle();
     expect(entry, findsNothing);
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+
+    // Undo: the band's D again, E as the set's own on stage.
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    final undone = tester.widget<KeyPicker>(picker);
+    expect(undone.baseKey.toString(), 'D');
+    expect(undone.transpose, 2);
+    final restored = (await tester.runAsync(
+      () =>
+          ArrangementRepository(app.db).get(localBandId, items.single.song!.id),
+    ))!;
+    expect(restored.transpose, 2);
+    await app.dispose(tester);
+  });
+
+  testWidgets('without other sets the set takes it over at once, with undo '
+      '(#1932)', (tester) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    final ids = (await tester.runAsync(() => setUp(app)))!;
+    await tester.pumpWidget(app.build(home: SetScreen(setId: ids.set)));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(KeyPicker));
+    await tester.pumpAndSettle();
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('confirm-action')), findsNothing);
+    expect(find.text('Key of the band: E'), findsOneWidget);
+    expect(
+      (await tester.runAsync(
+        () => ArrangementRepository(app.db).get(localBandId, ids.song),
+      ))!.transpose,
+      4,
+    );
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(
+      (await tester.runAsync(
+        () => ArrangementRepository(app.db).get(localBandId, ids.song),
+      ))!.transpose,
+      2,
+    );
+    expect((await tester.runAsync(() => transposeOf(app, ids.item)))!, 2);
+    // The set offers it again.
+    await tester.tap(find.byType(KeyPicker));
+    await tester.pumpAndSettle();
+    expect(entry, findsOneWidget);
     await tester.tapAt(const Offset(5, 5));
     await tester.pumpAndSettle();
     await app.dispose(tester);

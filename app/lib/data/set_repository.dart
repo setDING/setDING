@@ -29,6 +29,12 @@ class SetItemView {
 /// The next set a song is played in (see [SetRepository.watchUpcomingGigs]).
 typedef UpcomingGig = ({String setName, DateTime date});
 
+/// What [SetRepository.useItemKeyForBand] changed (#1932): the band whose
+/// key changed and the transpositions before, of the band's arrangement
+/// and of the set item, so [SetRepository.undoItemKeyForBand] can restore
+/// them.
+typedef BandKeyChange = ({String band, int bandTranspose, int itemTranspose});
+
 /// Whether [userId] plays [set] (ADR-0061): with a lineup of its own, when
 /// they are in it; otherwise the whole band plays it, so when they are a
 /// [bandMember]. Without a signed-in user (the local library) every set.
@@ -749,32 +755,59 @@ class SetRepository {
   /// transposition becomes 0, so this set sounds as before. The band's
   /// other sets keep their transposition and follow the new key.
   ///
-  /// Returns the band whose key changed, or null when the item has no
-  /// transposition of its own (or no song).
-  Future<String?> useItemKeyForBand(String itemId) => db.transaction(() async {
-    final item = await (db.select(
-      db.setItems,
-    )..where((i) => i.id.equals(itemId))).getSingleOrNull();
-    final songId = item?.songId;
-    if (item == null || songId == null || item.transpose % 12 == 0) {
-      return null;
-    }
-    final set = await getSet(item.setId);
-    if (set == null) return null;
-    final arrangements = ArrangementRepository(db, userId: userId);
-    final current = await arrangements.get(set.bandId, songId);
-    // The shortest way, as the key choice stores it: −5 … +6.
-    final sum = ((current?.transpose ?? 0) + item.transpose) % 12;
-    await arrangements.save(
-      set.bandId,
-      songId,
-      transpose: sum > 6 ? sum - 12 : sum,
-      sequence: current?.sequence,
-      tempo: current?.tempo,
-    );
-    await setItemTranspose(itemId, 0);
-    return set.bandId;
-  });
+  /// Returns what changed, or null when the item has no transposition of
+  /// its own (or no song).
+  Future<BandKeyChange?> useItemKeyForBand(String itemId) =>
+      db.transaction(() async {
+        final item = await (db.select(
+          db.setItems,
+        )..where((i) => i.id.equals(itemId))).getSingleOrNull();
+        final songId = item?.songId;
+        if (item == null || songId == null || item.transpose % 12 == 0) {
+          return null;
+        }
+        final set = await getSet(item.setId);
+        if (set == null) return null;
+        final arrangements = ArrangementRepository(db, userId: userId);
+        final current = await arrangements.get(set.bandId, songId);
+        // The shortest way, as the key choice stores it: −5 … +6.
+        final sum = ((current?.transpose ?? 0) + item.transpose) % 12;
+        await arrangements.save(
+          set.bandId,
+          songId,
+          transpose: sum > 6 ? sum - 12 : sum,
+          sequence: current?.sequence,
+          tempo: current?.tempo,
+        );
+        await setItemTranspose(itemId, 0);
+        return (
+          band: set.bandId,
+          bandTranspose: current?.transpose ?? 0,
+          itemTranspose: item.transpose,
+        );
+      });
+
+  /// Undoes [useItemKeyForBand] for the set item [itemId] (#1932): the
+  /// band's arrangement gets its transposition from before back (sequence
+  /// and tempo as they are now), the set item its own.
+  Future<void> undoItemKeyForBand(String itemId, BandKeyChange change) =>
+      db.transaction(() async {
+        final item = await (db.select(
+          db.setItems,
+        )..where((i) => i.id.equals(itemId))).getSingleOrNull();
+        final songId = item?.songId;
+        if (item == null || songId == null) return;
+        final arrangements = ArrangementRepository(db, userId: userId);
+        final current = await arrangements.get(change.band, songId);
+        await arrangements.save(
+          change.band,
+          songId,
+          transpose: change.bandTranspose,
+          sequence: current?.sequence,
+          tempo: current?.tempo,
+        );
+        await setItemTranspose(itemId, change.itemTranspose);
+      });
 
   /// Puts another language version [songId] of its song into the set item
   /// [itemId] (ADR-0053): the transposition stays (relative to the band's

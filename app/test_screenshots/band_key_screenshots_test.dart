@@ -61,6 +61,10 @@ void main() {
       await shot(tester, '${lang}_69b_band_key_confirm');
       await tester.tap(find.byKey(const Key('confirm-action')));
       await tester.pumpAndSettle();
+
+      // Afterwards the message offers Undo (#1932).
+      expect(find.byType(SnackBarAction), findsOneWidget);
+      await shot(tester, '${lang}_69c_band_key_undo');
       await app.dispose(tester);
     });
   }

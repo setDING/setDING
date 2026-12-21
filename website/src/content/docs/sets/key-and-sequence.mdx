@@ -15,6 +15,7 @@ import repertoire from '../../../../../docs/screenshots/repertoire_de.png';
 import setsMenu from '../../../../../docs/screenshots/sets_tools_de.png';
 import bandKeyMenu from '../../../../../docs/screenshots/band_key_menu_de.png';
 import bandKeyConfirm from '../../../../../docs/screenshots/band_key_confirm_de.png';
+import bandKeyUndo from '../../../../../docs/screenshots/band_key_undo_de.png';
 
 Ein Song ist so gespeichert, wie er geschrieben wurde. Wie deine Band ihn spielt –
 in welcher Tonart, in welchem Ablauf, in welchem Tempo – legt die Band fest, ohne den Song
@@ -67,11 +68,18 @@ Ohne ihn bleibt eine gewählte Tonart, was sie ist: nur für dieses Set.
 <Image src={bandKeyMenu} alt="Die Tonart-Auswahl eines Songs im Set, mit der bezeichneten Tonart der Band und Original-Tonart und dem Eintrag Als Tonart der Band übernehmen unter den zwölf Tonarten" />
 
 Die anderen Sets der Band mit diesem Song folgen der neuen Tonart der Band, genau
-wie wenn du sie im Band-Arrangement geändert hättest. setDING fragt deshalb zuerst
-und sagt, wie viele noch bevorstehende Sets sich mit ändern. Bereits gespielte
-Sets behalten, was gespielt wurde.
+wie wenn du sie im Band-Arrangement geändert hättest. Gibt es solche noch
+bevorstehenden Sets, fragt setDING deshalb zuerst und sagt, wie viele sich mit
+ändern. Bereits gespielte Sets behalten, was gespielt wurde. Hat kein anderes Set
+den Song, ändert sich nirgends etwas Hörbares, und setDING übernimmt die Tonart ohne
+Rückfrage.
 
 <Image src={bandKeyConfirm} alt="Die Rückfrage, bevor die Tonart zur Tonart der Band wird: Sie sagt, dass das Set gleich klingt und wie viele weitere Sets sich ändern" />
+
+Danach bietet die Meldung **Rückgängig** an: Damit bekommt die Band ihre bisherige
+Tonart zurück und das Set wieder seine eigene.
+
+<Image src={bandKeyUndo} alt="Die Meldung Tonart der Band mit der neuen Tonart und dem Knopf Rückgängig" />
 
 Das Symbol davor wählt, was *du* im Live-Modus siehst (ChordPro-Text oder PDF). Sein
 kleines Kopf-Abzeichen zeigt, dass diese Wahl nur für dich gilt (siehe
