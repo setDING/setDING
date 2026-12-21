@@ -8,6 +8,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.32.0-beta.1] - 2026-12-21
+
+First pre-release of 0.32.0 for testing (installed with Obtainium with *Include prereleases*; not on Google Play). The song search has the focus at once, can search titles only and selects its text on a tap, the links of a song are edited in the song details, and a key chosen in a set becomes the band's key without asking when no other set has the song.
+
+### Added
+
+- **Search titles only:** a **T** in the search field of the song list and of the song picker of a set limits the search to song titles; the choice is kept on the device and shared by both lists ([ADR-0051](docs/architecture/adr/0051-ui-design-rules.md), [#1931](https://github.com/setDING/setDING/pull/1931))
+- **Links in the song details:** the song details of the editor have a *Sources* section to add, edit and remove the YouTube, Spotify and other links of the song ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1929](https://github.com/setDING/setDING/pull/1929))
+
+### Changed
+
+- **Search field ready at once:** the search of the song list and of the song picker takes the focus when the screen or the songs tab is shown ([#1931](https://github.com/setDING/setDING/pull/1931))
+- **A tap selects the search text,** so typing replaces the old search; a second tap places the cursor. This applies to every search field ([ADR-0051](docs/architecture/adr/0051-ui-design-rules.md), [#1938](https://github.com/setDING/setDING/pull/1938))
+- **The band's key without asking:** a key chosen for a song in a set becomes the band's key at once, with *Undo*, when no other set of the band has the song, played sets included; otherwise it stays the key of this set. *Use as the band's key* no longer asks when no other upcoming set changes with it, and still asks first when one does ([ADR-0025](docs/architecture/adr/0025-band-arrangements.md), [#1933](https://github.com/setDING/setDING/pull/1933), [#1940](https://github.com/setDING/setDING/pull/1940), [#1945](https://github.com/setDING/setDING/pull/1945))
+- **Sets on wide screens:** the list of sets keeps its place next to the detail area also when the band has no sets yet, so the band switcher no longer jumps ([#1941](https://github.com/setDING/setDING/pull/1941))
+- External libraries are raised to their newest versions (PDF library `pdfrx` 3.8.1) ([#1943](https://github.com/setDING/setDING/pull/1943))
+
+### Fixed
+
+- **Set without a name:** *Save* in *New set* and *Edit set* says that the name is required instead of doing nothing ([#1927](https://github.com/setDING/setDING/pull/1927))
+- **Key history in a set:** the hint with the last plays of a song stays visible while the keys scroll, and it no longer counts the play of the set itself ([ADR-0046](docs/architecture/adr/0046-song-play-history.md), [#1936](https://github.com/setDING/setDING/pull/1936), [#1940](https://github.com/setDING/setDING/pull/1940))
+
 ## [0.31.0] - 2026-12-21
 
 Everything since 0.30.0, including what the pre-releases 0.31.0-beta.1 to 0.31.0-beta.3 tried. The ChordPro editor is reworked: chords are set by tapping the preview, a warning triangle lists problems, an outline moves sections and a new song starts by pasting text. In a sync conflict you compare both versions of a song. A set can have several dates, a time of day and be duplicated, the tuner knows ukulele, violin and your own tunings, and the song list has an alphabet bar and shows tempo and tags on a line of their own.
@@ -1167,6 +1189,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.32.0-beta.1]: https://github.com/setDING/setDING/compare/v0.31.0...v0.32.0-beta.1
 [0.31.0]: https://github.com/setDING/setDING/compare/v0.30.0...v0.31.0
 [0.31.0-beta.3]: https://github.com/setDING/setDING/compare/v0.31.0-beta.2...v0.31.0-beta.3
 [0.31.0-beta.2]: https://github.com/setDING/setDING/compare/v0.31.0-beta.1...v0.31.0-beta.2
