@@ -171,18 +171,17 @@ void main() {
     expect(await transposeOf(app, twice.item), 3);
     expect((await repo.get(localBandId, twice.song))!.transpose, 2);
 
-    // A played set does not follow any more.
-    final alone = await setUp(app);
+    // A played set counts too (#1944): its key would change with the
+    // band's.
+    final played = await setUp(app);
     final past = await app.sets.createSet(
       name: 'Played',
       gigDate: DateTime(2026, 12, 5),
     );
-    await app.sets.addSongs(past, [alone.song]);
-    expect(
-      await app.sets.chooseItemKey(alone.item, 3, today: today),
-      isNotNull,
-    );
-    expect((await repo.get(localBandId, alone.song))!.transpose, 5);
+    await app.sets.addSongs(past, [played.song]);
+    expect(await app.sets.chooseItemKey(played.item, 3, today: today), isNull);
+    expect(await transposeOf(app, played.item), 3);
+    expect((await repo.get(localBandId, played.song))!.transpose, 2);
     await app.db.close();
   });
 
