@@ -307,3 +307,39 @@ String replaceSourceLink(
   }
   return source;
 }
+
+/// The sources of the first song of [source]: its `{x_link}` directives with
+/// a usable URL, in document order (the indices of [replaceSourceLink]).
+List<SongLink> sourceLinks(String source) => [
+  for (final (_, _, line) in _lines(source))
+    if (_directiveLine.firstMatch(line) case final m?
+        when m.group(2)!.toLowerCase() == 'x_link')
+      ?parseSongLink(m.group(3)!),
+];
+
+/// Sets the sources of the first song of [source] to [links] (#1928): the
+/// link at each index is rewritten only when it changed, links no longer
+/// wanted lose their line and new ones follow the last `{x_link}`. Lines
+/// whose value is no usable URL stay as they are, and unchanged links leave
+/// [source] as it is.
+String setSourceLinks(String source, List<SongLink> links) {
+  final current = sourceLinks(source);
+  var out = source;
+  for (var i = 0; i < links.length && i < current.length; i++) {
+    if (links[i] == current[i]) continue;
+    out = replaceSourceLink(
+      out,
+      i,
+      links[i].uri.toString(),
+      label: links[i].label,
+    );
+  }
+  // Back to front, so that the indices of the earlier links stay valid.
+  for (var i = current.length - 1; i >= links.length; i--) {
+    out = replaceSourceLink(out, i, null);
+  }
+  for (final link in links.skip(current.length)) {
+    out = addSourceLink(out, link.uri.toString(), label: link.label);
+  }
+  return out;
+}

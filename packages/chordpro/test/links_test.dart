@@ -164,6 +164,68 @@ void main() {
     });
   });
 
+  group('sourceLinks and setSourceLinks', () {
+    const source =
+        '{title: T}\n{x_link: nonsense}\n{x_link: https://a.com}\n'
+        '  {x_link: https://b.com | B}\n{key: G}\n\nLa';
+    SongLink link(String url, [String? label]) =>
+        SongLink(uri: Uri.parse(url), label: label);
+
+    test('reads the usable links of the first song in order', () {
+      expect(sourceLinks(source), [
+        link('https://a.com'),
+        link('https://b.com', 'B'),
+      ]);
+      expect(
+        sourceLinks('{title: A}\n{new_song}\n{x_link: https://x.com}'),
+        isEmpty,
+      );
+    });
+
+    test('leaves the source as it is when nothing changed', () {
+      expect(setSourceLinks(source, sourceLinks(source)), source);
+    });
+
+    test('rewrites changed links in place', () {
+      expect(
+        setSourceLinks(source, [
+          link('https://a.com'),
+          link('https://c.com', 'C'),
+        ]),
+        '{title: T}\n{x_link: nonsense}\n{x_link: https://a.com}\n'
+        '  {x_link: https://c.com | C}\n{key: G}\n\nLa',
+      );
+    });
+
+    test('removes links no longer wanted', () {
+      expect(
+        setSourceLinks(source, [link('https://b.com', 'B')]),
+        '{title: T}\n{x_link: nonsense}\n{x_link: https://b.com | B}\n'
+        '{key: G}\n\nLa',
+      );
+      expect(
+        setSourceLinks(source, const []),
+        '{title: T}\n{x_link: nonsense}\n{key: G}\n\nLa',
+      );
+    });
+
+    test('adds new links after the last one or at the end of the header', () {
+      expect(
+        setSourceLinks(source, [
+          ...sourceLinks(source),
+          link('https://c.com', 'C'),
+        ]),
+        '{title: T}\n{x_link: nonsense}\n{x_link: https://a.com}\n'
+        '  {x_link: https://b.com | B}\n{x_link: https://c.com | C}\n'
+        '{key: G}\n\nLa',
+      );
+      expect(
+        setSourceLinks('{title: T}\n\nLa', [link('https://a.com')]),
+        '{title: T}\n{x_link: https://a.com}\n\nLa',
+      );
+    });
+  });
+
   group('songSelectUri', () {
     test('links a CCLI song number to its SongSelect page', () {
       expect(

@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../render/song_header.dart';
+import '../widgets/section_header.dart';
 import '../widgets/sequence_dialog.dart';
 import '../widgets/tags_field.dart';
+import 'song_links_panel.dart';
 
 /// Metadata directives edited in the song details form, in form order.
 const songDetailFields = [
@@ -34,12 +36,13 @@ const _moreFields = [
 const maxCapoFret = 9;
 
 /// Shows a form with the metadata of [source] (title, artist, key, capo,
-/// tempo, time signature, tags, sequence, and more such as the composer) and returns the source with the changed
-/// directives, or null when cancelled. The ChordPro text stays the source of
-/// truth (ADR-0003): the form only edits its directives. Keys are shown in
-/// [notation] and written in international notation. The sequence is
-/// built from [parts] (see `songParts`) in the same dialog as in a set.
-/// [tags] are the tags used in the library, suggested for the song (#1550).
+/// tempo, time signature, tags, sequence, links, and more such as the
+/// composer) and returns the source with the changed directives, or null
+/// when cancelled. The ChordPro text stays the source of truth (ADR-0003):
+/// the form only edits its directives. Keys are shown in [notation] and
+/// written in international notation. The sequence is built from [parts]
+/// (see `songParts`) in the same dialog as in a set. [tags] are the tags
+/// used in the library, suggested for the song (#1550).
 Future<String?> editSongDetails(
   BuildContext context,
   String source, {
@@ -124,6 +127,10 @@ class _SongDetailsDialogState extends State<_SongDetailsDialog> {
   late List<String> _tags = cp.sourceTags(widget.source);
   final _tagInput = TextEditingController();
 
+  /// The song's sources (`{x_link}`, #1928), written back only when they
+  /// changed.
+  late List<cp.SongLink> _links = cp.sourceLinks(widget.source);
+
   /// The key suggested from the chords while the song has none (#919,
   /// ADR-0056); a person picks it, it is never written on its own.
   late final cp.KeyGuess? _keyGuess = cp.guessKey(_song);
@@ -171,6 +178,28 @@ class _SongDetailsDialogState extends State<_SongDetailsDialog> {
     );
   }
 
+  /// Asks for a new link ([index] null) or edits the link at [index].
+  Future<void> _editLink([int? index]) async {
+    final result = await showSongLinkDialog(
+      context,
+      link: index == null ? null : _links[index],
+    );
+    if (result == null || !mounted) return;
+    final links = [..._links];
+    final parsed = result.url == null ? null : cp.parseSongLink(result.url!);
+    final link = parsed == null
+        ? null
+        : cp.SongLink(uri: parsed.uri, label: result.label);
+    if (index == null) {
+      if (link != null) links.add(link);
+    } else if (link == null) {
+      links.removeAt(index);
+    } else {
+      links[index] = link;
+    }
+    setState(() => _links = links);
+  }
+
   void _apply() {
     for (final MapEntry(key: name, value: c) in _text.entries) {
       _values[name] = c.text;
@@ -186,6 +215,7 @@ class _SongDetailsDialogState extends State<_SongDetailsDialog> {
     if (!_sameTags(tags, cp.sourceTags(source))) {
       source = cp.setSourceTags(source, tags);
     }
+    source = cp.setSourceLinks(source, _links);
     Navigator.pop(context, source);
   }
 
@@ -332,6 +362,42 @@ class _SongDetailsDialogState extends State<_SongDetailsDialog> {
                   sequence: guess,
                   onPick: () => setState(() => _values['x_sequence'] = guess),
                 ),
+              SectionHeader(
+                l10n.songLinks,
+                padding: SectionHeader.insetPadding,
+              ),
+              for (final (index, link) in _links.indexed)
+                ListTile(
+                  key: ValueKey('songDetail-link-$index'),
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(linkServiceIcon(link.service)),
+                  title: Text(
+                    link.label ?? linkServiceName(link.service) ?? link.domain,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Text(
+                    link.uri.toString(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: IconButton(
+                    key: ValueKey('songDetail-editLink-$index'),
+                    tooltip: l10n.editSongLink,
+                    icon: const Icon(Icons.edit_outlined, size: 20),
+                    onPressed: () => _editLink(index),
+                  ),
+                  onTap: () => _editLink(index),
+                ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  key: const ValueKey('songDetail-addLink'),
+                  icon: const Icon(Icons.add_link),
+                  label: Text(l10n.addSongLink),
+                  onPressed: _editLink,
+                ),
+              ),
               ExpansionTile(
                 key: const ValueKey('songDetail-more'),
                 title: Text(l10n.songDetailsMore),

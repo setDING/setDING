@@ -689,6 +689,41 @@ void main() {
     });
   }
 
+  // The sources of a song in the song details (#1928).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('song details links $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      const source =
+          '{title: Amazing Grace}\n{artist: John Newton}\n{key: G}\n'
+          '{tempo: 80}\n{time: 3/4}\n'
+          '{x_link: https://www.youtube.com/watch?v=CDdvReNKKuk | Live 2009}\n'
+          '{x_link: https://open.spotify.com/track/1 | Album}\n\n'
+          'A[G]mazing [G7]grace, how [C]sweet the [G]sound\n';
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: SongEditorScreen(initialSource: source)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('editor-details')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('songDetail-addLink')),
+      );
+      await tester.pumpAndSettle();
+      // Without the cursor of the title field, which scrolled away.
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      expect(find.text('Live 2009'), findsOneWidget);
+      await shot(tester, '${lang}_47e_song_details_links');
+      await app.dispose(tester);
+    });
+  }
+
   // A sequence suggested from the song's parts in the song details (#1445).
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('sequence suggestion $lang', (tester) async {
