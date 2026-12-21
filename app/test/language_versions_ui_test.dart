@@ -5,6 +5,7 @@ import 'package:setding/data/song_repository.dart' show SongListEntry;
 import 'package:setding/sync/sync_backend.dart';
 import 'package:setding/ui/songs/language_versions.dart';
 
+import 'select_all_on_focus_test.dart' show expectTapSelectsAll;
 import 'test_app.dart';
 
 const _ann = AuthUser(id: 'ann', email: 'ann@example.test', name: 'Ann');
@@ -167,6 +168,20 @@ void main() {
     await openPicker();
     // The title names the song the versions are chosen for.
     expect(find.text('Versions of River'), findsOneWidget);
+    // A tap in the search selects its text (#1935).
+    final search = find.byKey(const Key('language-version-search'));
+    await tester.enterText(
+      find.descendant(of: search, matching: find.byType(TextField)),
+      'Fl',
+    );
+    await tester.pumpAndSettle();
+    await expectTapSelectsAll(tester, search);
+    await tester.enterText(
+      find.descendant(of: search, matching: find.byType(TextField)),
+      '',
+    );
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
     // Nothing changed yet: nothing to save.
     final saveButton = find.byKey(const Key('language-versions-save'));
     expect(tester.widget<TextButton>(saveButton).onPressed, isNull);
