@@ -177,6 +177,39 @@ void main() {
     await app.dispose(tester);
   });
 
+  // Regression test for #1939: without sets the list kept the full width,
+  // so the app bar actions jumped to the right edge.
+  testWidgets('wide: without sets the list keeps its width', (tester) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    await tester.pumpWidget(app.build());
+    await tester.pumpAndSettle();
+    await openTab(tester, HomeTab.sets);
+
+    expect(find.byKey(const Key('sets-no-detail')), findsOneWidget);
+    final divider = tester.getRect(find.byType(VerticalDivider).last).left;
+    expect(
+      tester.getRect(find.byKey(const Key('sets-repertoire'))).right,
+      lessThanOrEqualTo(divider),
+    );
+    expect(
+      tester.getCenter(find.textContaining('No sets yet')).dx,
+      lessThan(divider),
+    );
+
+    // The first set is shown next to the list, not as its own page.
+    await tester.tap(find.text('New set'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'First');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(shown(tester)?.embedded, isTrue);
+    expect(shownName(tester), 'First');
+    expect(find.byKey(const Key('sets-no-detail')), findsNothing);
+    expect(find.byType(BackButton), findsNothing);
+    await app.dispose(tester);
+  });
+
   group('collapsed past sets (#282)', () {
     /// Sets "Next gig" (in 3 days) and "Old gig" (10 days ago, with the
     /// song "Encore"); the past sets start collapsed.
