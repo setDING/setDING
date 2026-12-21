@@ -149,6 +149,38 @@ void main() {
     await app.dispose(tester);
   });
 
+  // Regression test for #1934: the hint scrolled out of view with the keys.
+  testWidgets('the hint of the key picker stays while the keys scroll', (
+    tester,
+  ) async {
+    final (app, _, next) = await start(tester);
+    await tester.pumpWidget(app.build(home: SetScreen(setId: next)));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Key in this set – for the whole band'));
+    await tester.pumpAndSettle();
+    final hint = find.text(
+      'Last A on ${date(daysAgo(10))} · mostly G (5 of 6)',
+    );
+    await tester.drag(
+      find.byType(CheckedPopupMenuItem<int>).at(4),
+      const Offset(0, -400),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(CheckedPopupMenuItem<int>).hitTestable(), findsWidgets);
+    expect(hint.hitTestable(), findsOneWidget);
+
+    // A key is still chosen with one tap.
+    await tester.tap(find.byType(CheckedPopupMenuItem<int>).hitTestable().last);
+    await tester.pumpAndSettle();
+    expect(hint, findsNothing);
+    final item = await tester.runAsync(
+      () => app.db.select(app.db.setItems).get(),
+    );
+    expect(item!.where((i) => i.setId == next).single.transpose, isNot(0));
+    await app.dispose(tester);
+  });
+
   testWidgets('the song picker of a set tells when a song was last played', (
     tester,
   ) async {

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:chordpro/chordpro.dart' as cp;
 import 'package:material_ui/material_ui.dart';
 
@@ -94,6 +96,9 @@ class KeyPicker extends StatelessWidget {
   /// Menu value of [onUseForBand], outside the semitones.
   static const _useForBand = 100;
 
+  /// Height of the menu at most.
+  static const _maxHeight = 640.0;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -167,67 +172,83 @@ class KeyPicker extends StatelessWidget {
         }
       },
       // Tall enough for all twelve keys without scrolling on tablets.
-      constraints: const BoxConstraints(minWidth: 160, maxHeight: 640),
-      itemBuilder: (context) => [
-        if (hint case final hint?) ...[
-          PopupMenuItem<int>(
-            key: const Key('key-picker-hint'),
-            enabled: false,
-            child: Row(
-              children: [
-                Icon(
-                  Icons.history,
-                  size: 18,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-                const SizedBox(width: 8),
-                Flexible(child: Text(hint, style: secondary)),
-              ],
-            ),
-          ),
-          const PopupMenuDivider(),
-        ],
-        for (final o in options)
-          CheckedPopupMenuItem<int>(
-            value: o.semitones,
-            checked: o.semitones == selected,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  width: 48,
-                  child: Text(
-                    o.label,
-                    style: TextStyle(
-                      fontWeight: o.isOriginal
-                          ? FontWeight.w700
-                          : FontWeight.w500,
+      constraints: const BoxConstraints(minWidth: 160, maxHeight: _maxHeight),
+      // The hint has its own padding above the keys that scroll.
+      menuPadding: hint == null ? null : EdgeInsets.zero,
+      itemBuilder: (context) {
+        final entries = <PopupMenuEntry<int>>[
+          for (final o in options)
+            CheckedPopupMenuItem<int>(
+              value: o.semitones,
+              checked: o.semitones == selected,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: 48,
+                    child: Text(
+                      o.label,
+                      style: TextStyle(
+                        fontWeight: o.isOriginal
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                      ),
                     ),
                   ),
-                ),
-                ...describe(o),
-              ],
+                  ...describe(o),
+                ],
+              ),
             ),
-          ),
-        if (onUseForBand != null && selected != 0) ...[
-          const PopupMenuDivider(),
-          PopupMenuItem<int>(
-            key: const Key('key-picker-use-for-band'),
-            value: _useForBand,
-            child: Row(
-              children: [
-                Icon(
-                  Icons.groups_outlined,
-                  size: 18,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-                const SizedBox(width: 8),
-                Flexible(child: Text(l10n.keyUseForBand)),
-              ],
+          if (onUseForBand != null && selected != 0) ...[
+            const PopupMenuDivider(),
+            PopupMenuItem<int>(
+              key: const Key('key-picker-use-for-band'),
+              value: _useForBand,
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.groups_outlined,
+                    size: 18,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(child: Text(l10n.keyUseForBand)),
+                ],
+              ),
             ),
+          ],
+        ];
+        final hint = this.hint;
+        if (hint == null) return entries;
+        // The hint stays in place while the keys scroll (#1934). The
+        // menu keeps a screen padding of 8 on each side.
+        final screen =
+            MediaQuery.sizeOf(context).height -
+            MediaQuery.paddingOf(context).vertical -
+            16;
+        return [
+          _PinnedHeaderMenu(
+            header: PopupMenuItem<int>(
+              key: const Key('key-picker-hint'),
+              enabled: false,
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.history,
+                    size: 18,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(child: Text(hint, style: secondary)),
+                ],
+              ),
+            ),
+            items: entries,
+            selected: selected,
+            maxHeight: math.min(_maxHeight, screen),
           ),
-        ],
-      ],
+        ];
+      },
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: dense ? 4 : 0, vertical: 4),
         child: Row(
@@ -260,6 +281,83 @@ class KeyPicker extends StatelessWidget {
           const SizedBox(width: 8),
           picker,
         ],
+      ),
+    );
+  }
+}
+
+/// The entries of a key menu below a [header] that stays in place while
+/// they scroll (#1934). The popup menu scrolls all its entries together, so
+/// they go into this one entry of at most [maxHeight].
+class _PinnedHeaderMenu extends PopupMenuEntry<int> {
+  const _PinnedHeaderMenu({
+    required this.header,
+    required this.items,
+    required this.selected,
+    required this.maxHeight,
+  });
+
+  final Widget header;
+  final List<PopupMenuEntry<int>> items;
+  final int selected;
+  final double maxHeight;
+
+  @override
+  double get height => kMinInteractiveDimension;
+
+  @override
+  bool represents(int? value) => false;
+
+  @override
+  State<_PinnedHeaderMenu> createState() => _PinnedHeaderMenuState();
+}
+
+class _PinnedHeaderMenuState extends State<_PinnedHeaderMenu> {
+  final _selectedKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    // Like the popup menu: the chosen key is in view when it opens.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_selectedKey.currentContext case final selected?) {
+        Scrollable.ensureVisible(selected);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final highlight = Theme.of(context).highlightColor;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: widget.maxHeight),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            widget.header,
+            const PopupMenuDivider(),
+            Flexible(
+              child: SingleChildScrollView(
+                child: ListBody(
+                  children: [
+                    for (final item in widget.items)
+                      if (item.represents(widget.selected))
+                        ColoredBox(
+                          key: _selectedKey,
+                          color: highlight,
+                          child: item,
+                        )
+                      else
+                        item,
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
