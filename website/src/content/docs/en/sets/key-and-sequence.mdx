@@ -55,6 +55,12 @@ key is the starting point: "−2" means two semitones below the band's key. The 
 names the band's key (**Band**) and the key the song is written in (**Original**),
 which helps while you try keys.
 
+If no other upcoming or undated set of the band has the song and it is in the set
+only once, the key you choose becomes the band's key at once: nothing else sounds
+different, and the next set starts in it. The message **Key of the band** offers
+**Undo**. If other sets have the song, the key you choose is for this set only. In
+live mode it is always for the set only.
+
 ### Keep the key for the band
 
 Found the right key in a rehearsal? While the set's key differs from the band's
@@ -69,7 +75,7 @@ The band's other sets with this song follow the band's new key, just as if you h
 changed it in the band arrangement. If there are such sets still to come, setDING
 therefore asks first and says how many change with it. Sets already played keep
 what was played. If no other set has the song, nothing sounds different anywhere,
-and setDING takes the key over without asking.
+and setDING takes the key over without asking (say for a key chosen in live mode).
 
 <Image src={bandKeyConfirm} alt="The question before the key becomes the band's key: it says that the set sounds the same and how many other sets change" />
 
@@ -157,7 +163,8 @@ of the band's leaders or set planners syncs, at the latest 14 days after the gig
   values (e.g. an older set); then setDING shows how the band would play the song
   today.
 - **At the key in a set:** the top of the key choice says in which key the band
-  played the song last and most often.
+  played the song last and most often. The set itself does not count, even when it
+  has been played.
 - **When adding songs:** each song says when the band last played it, or "Never
   played".
 

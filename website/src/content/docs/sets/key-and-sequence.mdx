@@ -56,6 +56,12 @@ Arrangement, ist dessen Tonart der Ausgangspunkt: «−2» heisst zwei Halbtöne
 der Tonart der Band. Die Liste nennt die Tonart der Band (**Band**) und die Tonart,
 in der der Song geschrieben ist (**Original**); das hilft beim Ausprobieren.
 
+Hat kein anderes kommendes oder undatiertes Set der Band den Song und steht er nur
+einmal im Set, wird die gewählte Tonart gleich zur Tonart der Band: Es ändert sich
+sonst nirgends etwas Hörbares, und das nächste Set beginnt in ihr. Die Meldung
+**Tonart der Band** bietet **Rückgängig** an. Haben andere Sets den Song, gilt die
+gewählte Tonart nur für dieses Set. Im Live-Modus gilt sie immer nur für das Set.
+
 ### Die Tonart für die Band behalten
 
 In der Probe die richtige Tonart gefunden? Solange die Tonart im Set von der
@@ -72,7 +78,7 @@ wie wenn du sie im Band-Arrangement geändert hättest. Gibt es solche noch
 bevorstehenden Sets, fragt setDING deshalb zuerst und sagt, wie viele sich mit
 ändern. Bereits gespielte Sets behalten, was gespielt wurde. Hat kein anderes Set
 den Song, ändert sich nirgends etwas Hörbares, und setDING übernimmt die Tonart ohne
-Rückfrage.
+Rückfrage (etwa für eine Tonart aus dem Live-Modus).
 
 <Image src={bandKeyConfirm} alt="Die Rückfrage, bevor die Tonart zur Tonart der Band wird: Sie sagt, dass das Set gleich klingt und wie viele weitere Sets sich ändern" />
 
@@ -167,7 +173,8 @@ jemandem aus der Leitung oder der Setplanung, spätestens 14 Tage nach dem Gig.
   «≈», hat das Set keine festgehaltenen Werte (z. B. ein älteres Set); dann zeigt
   setDING, wie die Band den Song heute spielen würde.
 - **Bei der Tonart im Set:** Oben in der Auswahl der Tonart steht, in welcher
-  Tonart die Band den Song zuletzt und am häufigsten gespielt hat.
+  Tonart die Band den Song zuletzt und am häufigsten gespielt hat. Das Set selbst
+  zählt dabei nicht mit, auch wenn es schon gespielt ist.
 - **Beim Hinzufügen von Songs:** Bei jedem Song steht, wann die Band ihn zuletzt
   gespielt hat, oder «Noch nie gespielt».
 
