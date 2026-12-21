@@ -133,8 +133,10 @@ class _TextDialogState extends State<_TextDialog> {
 
   void _submit() {
     final text = _controller.text.trim();
-    if (text.isEmpty && !widget.allowEmpty) return;
-    final error = widget.validate?.call(text);
+    // A required text says why the dialog stays open (#1926).
+    final error = text.isEmpty && !widget.allowEmpty
+        ? AppLocalizations.of(context).accountFieldRequired
+        : widget.validate?.call(text);
     if (error != null) {
       setState(() => _error = error);
       return;

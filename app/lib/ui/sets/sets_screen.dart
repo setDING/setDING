@@ -581,6 +581,10 @@ class _SetDialogState extends ConsumerState<_SetDialog> {
   late final _name = TextEditingController(text: widget.existing?.name ?? '');
   late final _venue = TextEditingController(text: widget.existing?.venue ?? '');
 
+  /// Set when Save is pressed without a name, so the dialog says why it
+  /// stays open (#1926).
+  bool _nameMissing = false;
+
   /// The dates of the set (ADR-0088), the first one first; empty for none.
   /// Each has an optional time of day (#1838).
   late final _dates = [
@@ -597,7 +601,10 @@ class _SetDialogState extends ConsumerState<_SetDialog> {
 
   Future<void> _save() async {
     final name = _name.text.trim();
-    if (name.isEmpty) return;
+    if (name.isEmpty) {
+      setState(() => _nameMissing = true);
+      return;
+    }
     final repo = ref.read(setRepositoryProvider);
     final existing = widget.existing;
     final dates = [for (final d in _dates) d.value];
@@ -699,10 +706,17 @@ class _SetDialogState extends ConsumerState<_SetDialog> {
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
+                key: const Key('set-dialog-name'),
                 controller: _name,
                 autofocus: true,
-                decoration: InputDecoration(labelText: l10n.setName),
+                decoration: InputDecoration(
+                  labelText: l10n.setName,
+                  errorText: _nameMissing ? l10n.accountFieldRequired : null,
+                ),
                 textInputAction: TextInputAction.next,
+                onChanged: _nameMissing
+                    ? (_) => setState(() => _nameMissing = false)
+                    : null,
               ),
               const SizedBox(height: 8),
               TextField(
