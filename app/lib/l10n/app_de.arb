@@ -27,6 +27,14 @@
   "songsEmpty": "Noch keine Songs. Erstelle einen neuen Song oder importiere ChordPro-Dateien.",
   "searchSongs": "Songs suchen",
   "searchClear": "Suche leeren",
+  "searchSongTitles": "Songtitel suchen",
+  "@searchSongTitles": {
+    "description": "Hint of the song search field while it searches only the titles (#1930)."
+  },
+  "searchTitlesOnly": "Nur in Titeln suchen",
+  "@searchTitlesOnly": {
+    "description": "Tooltip of the toggle that limits the song search to the titles (#1930)."
+  },
   "songIndexJump": "Zu {section} springen",
   "@songIndexJump": {
     "description": "Screen reader label of an entry of the index bar beside the song list (#1901).",

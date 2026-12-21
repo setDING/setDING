@@ -652,6 +652,34 @@ void main() {
     expect(await songs.watchSearchHits('  ').first, isEmpty);
   });
 
+  test('the search can look only in the titles (#1930)', () async {
+    final a = await songs.createSong(
+      source: '{title: Rain Song}\n{artist: Ann}\n[G]Sun is shining',
+    );
+    await songs.createSong(
+      source: '{title: Dry}\n{artist: Rain Band}\n[C]in the rain again',
+    );
+    Future<List<String>> found(String query, {bool titleOnly = false}) async =>
+        [
+          for (final s
+              in await songs
+                  .watchSongList(query: query, titleOnly: titleOnly)
+                  .first)
+            s.title,
+        ];
+    expect(await found('rain'), unorderedEquals(['Rain Song', 'Dry']));
+    expect(await found('rain', titleOnly: true), ['Rain Song']);
+    // Every word must be in the title.
+    expect(await found('rain sun', titleOnly: true), isEmpty);
+    expect(await found('song rain', titleOnly: true), ['Rain Song']);
+    final hits = await songs.watchSearchHits('rain', titleOnly: true).first;
+    expect(hits.keys, [a]);
+    expect(
+      songSearchMatch('a "b', titleOnly: true),
+      'title : "a"* title : """b"*',
+    );
+  });
+
   test('the song list knows songs without chords (PDF only)', () async {
     await songs.createSong(title: 'Sheet');
     await songs.createSong(source: '{title: Chords}\n[G]x');

@@ -95,16 +95,18 @@ class SongRepository {
     Set<String> tags = const {},
   }) =>
       (db.select(db.songs)
-            ..where((_) => _filter(query, tags))
+            ..where((_) => _filter(query, tags, titleOnly: false))
             ..orderBy([(_) => _order]))
           .watch();
 
   /// Like [watchSongs], with only what a list shows (without the ChordPro
-  /// text, which can be long).
+  /// text, which can be long); with [titleOnly] the [query] searches only
+  /// the titles (#1930).
   Stream<List<SongListEntry>> watchSongList({
     String query = '',
     Set<String> tags = const {},
     SongSort sort = SongSort.title,
+    bool titleOnly = false,
   }) {
     final s = db.songs;
     final hasChords = s.chordproSource.trim().length.isBiggerThanValue(0);
@@ -130,7 +132,7 @@ class SongRepository {
         s.versionLabel,
         s.reviewState,
       ])
-      ..where(_filter(query, tags))
+      ..where(_filter(query, tags, titleOnly: titleOnly))
       // Title, artist and key are sorted in Dart (sortedFor).
       ..orderBy(switch (sort) {
         SongSort.recent => [OrderingTerm.desc(s.updatedAt), _order],
@@ -168,7 +170,11 @@ class SongRepository {
     coalesce([db.songs.sortTitle, db.songs.title]).collate(Collate.noCase),
   );
 
-  Expression<bool> _filter(String query, Set<String> tags) {
+  Expression<bool> _filter(
+    String query,
+    Set<String> tags, {
+    required bool titleOnly,
+  }) {
     final s = db.songs;
     var filter = s.deleted.equals(false) & s.libraryId.equals(libraryId);
     if (tags.isNotEmpty) {
@@ -181,9 +187,10 @@ class SongRepository {
           ]);
     }
     if (query.trim().isNotEmpty) {
-      final match = songSearchMatch(query);
+      final match = songSearchMatch(query, titleOnly: titleOnly);
       // Full-text index (search.drift): words starting with the search
-      // terms in title, artist or lyrics, without chords.
+      // terms in title, artist or lyrics, without chords (only in the
+      // title with titleOnly).
       filter =
           filter &
           (match == null
@@ -198,9 +205,13 @@ class SongRepository {
 
   /// The hits of a search [query] (see [songSearchMatch]) by song, marked
   /// by the full-text index itself, so that they follow the same rules as
-  /// the search (word starts, accents ignored).
-  Stream<Map<String, SearchHit>> watchSearchHits(String query) {
-    final match = songSearchMatch(query);
+  /// the search (word starts, accents ignored; only titles with
+  /// [titleOnly], #1930).
+  Stream<Map<String, SearchHit>> watchSearchHits(
+    String query, {
+    bool titleOnly = false,
+  }) {
+    final match = songSearchMatch(query, titleOnly: titleOnly);
     if (match == null) return Stream.value(const {});
     const marks = "'$hitStart', '$hitEnd'";
     return db

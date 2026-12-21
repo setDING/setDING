@@ -73,6 +73,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get searchClear => 'Suche leeren';
 
   @override
+  String get searchSongTitles => 'Songtitel suchen';
+
+  @override
+  String get searchTitlesOnly => 'Nur in Titeln suchen';
+
+  @override
   String songIndexJump(String section) {
     return 'Zu $section springen';
   }

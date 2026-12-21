@@ -9,7 +9,9 @@ import 'dart:async';
 import 'package:chordpro/chordpro.dart' as cp;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/song_providers.dart';
 import '../../data/song_repository.dart';
 import '../../data/text.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -399,39 +401,70 @@ class _IndexBubble extends StatelessWidget {
 }
 
 /// The search field above a song list (#886): applies the text after
-/// [songSearchDelay] and has a button to clear it.
-class SongSearchBar extends StatefulWidget {
-  const SongSearchBar({super.key, required this.onQuery, this.focusNode});
+/// [songSearchDelay], has a button to clear it and a toggle to search only
+/// the titles (#1930). With [autoFocus] it takes the focus whenever its
+/// screen is shown: when opened, and on a tab when the tab is chosen again.
+class SongSearchBar extends ConsumerStatefulWidget {
+  const SongSearchBar({
+    super.key,
+    required this.onQuery,
+    this.focusNode,
+    this.autoFocus = true,
+  });
 
   /// Called with the search text once typing pauses, at once when cleared.
   final ValueChanged<String> onQuery;
   final FocusNode? focusNode;
+  final bool autoFocus;
 
   @override
-  State<SongSearchBar> createState() => _SongSearchBarState();
+  ConsumerState<SongSearchBar> createState() => _SongSearchBarState();
 }
 
-class _SongSearchBarState extends State<SongSearchBar> {
+class _SongSearchBarState extends ConsumerState<SongSearchBar> {
   final _search = TextEditingController();
   Timer? _debounce;
+  FocusNode? _ownFocus;
+
+  /// Whether the screen was shown at the last change of the dependencies:
+  /// a tab that is not chosen has its tickers off.
+  var _shown = false;
+
+  FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final shown = TickerMode.valuesOf(context).enabled;
+    if (widget.autoFocus && shown && !_shown) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && TickerMode.valuesOf(context).enabled) {
+          _focus.requestFocus();
+        }
+      });
+    }
+    _shown = shown;
+  }
 
   @override
   void dispose() {
     _debounce?.cancel();
     _search.dispose();
+    _ownFocus?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final titleOnly = ref.watch(songSearchTitleOnlyProvider);
     return SearchBar(
       // The full width, so that it starts where the filters and the list
       // start; the default caps it at 800 and centres it (#1468).
       constraints: const BoxConstraints(minHeight: 56),
       controller: _search,
-      focusNode: widget.focusNode,
-      hintText: l10n.searchSongs,
+      focusNode: _focus,
+      hintText: titleOnly ? l10n.searchSongTitles : l10n.searchSongs,
       leading: const Icon(Icons.search),
       autoFocus: false,
       trailing: [
@@ -446,6 +479,26 @@ class _SongSearchBarState extends State<SongSearchBar> {
               widget.onQuery('');
             },
           ),
+        IconButton(
+          key: const Key('song-search-title-only'),
+          tooltip: l10n.searchTitlesOnly,
+          isSelected: titleOnly,
+          // Tinted while on, so that it is seen at a glance that the
+          // search leaves out artists and lyrics.
+          style: titleOnly
+              ? IconButton.styleFrom(
+                  backgroundColor: Theme.of(context)
+                      .colorScheme
+                      .primaryContainer,
+                  foregroundColor: Theme.of(context)
+                      .colorScheme
+                      .onPrimaryContainer,
+                )
+              : null,
+          icon: const Icon(Icons.title),
+          onPressed: () =>
+              ref.read(songSearchTitleOnlyProvider.notifier).toggle(),
+        ),
       ],
       onChanged: (value) {
         setState(() {});

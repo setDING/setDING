@@ -99,6 +99,25 @@ final editorPreviewProvider = NotifierProvider<EditorPreviewNotifier, bool>(
   EditorPreviewNotifier.new,
 );
 
+/// Whether the search of the song list and of the song picker of a set
+/// looks only in the titles (#1930); stored per device.
+class SongSearchTitleOnlyNotifier extends Notifier<bool> {
+  static const _key = 'songSearchTitleOnly';
+
+  @override
+  bool build() => ref.watch(sharedPreferencesProvider).getBool(_key) ?? false;
+
+  Future<void> toggle() async {
+    state = !state;
+    await ref.read(sharedPreferencesProvider).setBool(_key, state);
+  }
+}
+
+final songSearchTitleOnlyProvider =
+    NotifierProvider<SongSearchTitleOnlyNotifier, bool>(
+      SongSearchTitleOnlyNotifier.new,
+    );
+
 /// A tag the song list is asked to filter by: a tap on a tag in the song
 /// view (#1556). The song list takes it over and clears the request.
 class RequestedTagNotifier extends Notifier<String?> {
@@ -127,6 +146,7 @@ final songsProvider = StreamProvider.autoDispose
             query: filter.query,
             tags: filter.tags,
             sort: ref.watch(songSortProvider),
+            titleOnly: ref.watch(songSearchTitleOnlyProvider),
           ),
     );
 
@@ -143,6 +163,7 @@ final bandSongsProvider = StreamProvider.autoDispose
             query: filter.query,
             tags: filter.tags,
             sort: ref.watch(songSortProvider),
+            titleOnly: ref.watch(songSearchTitleOnlyProvider),
           ),
     );
 
@@ -152,7 +173,12 @@ final bandSearchHitsProvider = StreamProvider.autoDispose
     .family<Map<String, SearchHit>, String>(
       (ref, query) => query.trim().isEmpty
           ? Stream.value(const {})
-          : ref.watch(bandSongRepositoryProvider).watchSearchHits(query),
+          : ref
+                .watch(bandSongRepositoryProvider)
+                .watchSearchHits(
+                  query,
+                  titleOnly: ref.watch(songSearchTitleOnlyProvider),
+                ),
     );
 
 /// All tags used in the current band's library, for the song picker
@@ -180,7 +206,12 @@ final searchHitsProvider = StreamProvider.autoDispose
     .family<Map<String, SearchHit>, String>(
       (ref, query) => query.trim().isEmpty
           ? Stream.value(const {})
-          : ref.watch(songRepositoryProvider).watchSearchHits(query),
+          : ref
+                .watch(songRepositoryProvider)
+                .watchSearchHits(
+                  query,
+                  titleOnly: ref.watch(songSearchTitleOnlyProvider),
+                ),
     );
 
 /// The tags used in the library with their number of songs (#1552).
