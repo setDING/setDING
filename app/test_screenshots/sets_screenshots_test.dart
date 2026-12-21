@@ -22,7 +22,8 @@ import 'package:setding/ui/sets/repertoire_screen.dart';
 import 'package:setding/ui/sets/set_screen.dart';
 import 'package:setding/ui/sets/sets_screen.dart';
 import 'package:setding/ui/songs/import_dialog.dart';
-import 'package:setding/ui/songs/song_list.dart' show SongTile;
+import 'package:setding/ui/songs/song_list.dart'
+    show SongSearchBar, SongTile, songSearchDelay;
 import 'package:setding/ui/widgets/logo.dart';
 import 'package:setding/l10n/generated/app_localizations.dart';
 import 'package:setding/ui/pdf/pdf_branding.dart';
@@ -368,6 +369,61 @@ void main() {
       expect(find.text('1, 3'), findsOneWidget);
       expect(find.byKey(const Key('songs-tags')), findsOneWidget);
       await shot(tester, '${lang}_2e_song_picker');
+      await app.dispose(tester);
+    });
+  }
+
+  // The song picker searching only the titles (#1930): "moon" finds the
+  // songs with it in the title, not the one that only sings of it.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('set song picker title search $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      final setId = await tester.runAsync(() async {
+        for (final (title, artist, key, lyrics) in [
+          ('Blue Moon', 'Richard Rodgers', 'Eb', 'you saw me standing alone'),
+          ('Fly Me to the Moon', 'Bart Howard', 'C', 'let me play'),
+          ('Moondance', 'Van Morrison', 'Am', 'a marvelous night'),
+          ('Harvest', 'Neil Young', 'G', 'under the harvest moon'),
+          ('Misty', 'Erroll Garner', 'Eb', 'look at me'),
+        ]) {
+          await app.songs.createSong(
+            source:
+                '{title: $title}\n{artist: $artist}\n{key: $key}\n'
+                '[$key]$lyrics',
+          );
+        }
+        return app.sets.createSet(
+          name: 'Sommerfest',
+          gigDate: DateTime.now().add(const Duration(days: 3)),
+        );
+      });
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: SetScreen(setId: setId!)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.text(lang == 'de' ? 'Songs hinzufügen' : 'Add songs'),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('song-search-title-only')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(SongSearchBar),
+          matching: find.byType(TextField),
+        ),
+        'moon',
+      );
+      await tester.pump(songSearchDelay * 2);
+      await tester.pumpAndSettle();
+      expect(find.byType(SongTile), findsNWidgets(3));
+      await shot(tester, '${lang}_2e1_song_picker_titles');
       await app.dispose(tester);
     });
   }

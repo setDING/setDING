@@ -20,6 +20,8 @@
   "songsEmpty": "Aún no hay canciones. Crea una canción nueva o importa archivos ChordPro.",
   "searchSongs": "Buscar canciones",
   "searchClear": "Borrar búsqueda",
+  "searchSongTitles": "Buscar títulos",
+  "searchTitlesOnly": "Buscar solo en los títulos",
   "songIndexJump": "Ir a {section}",
   "newSong": "Nueva canción",
   "newPdfSong": "Nueva canción PDF",

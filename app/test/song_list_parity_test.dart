@@ -65,8 +65,18 @@ void main() {
   }
 
   /// Chooses [item] in the menu of [chip]; a tag is ticked. The chip
-  /// `search` types [item] into the search field instead.
+  /// `search` types [item] into the search field instead, the chip `on`
+  /// switches on the toggle [item] of the search field (it is stored, so
+  /// the second screen finds it on already).
   Future<void> choose(WidgetTester tester, String chip, String item) async {
+    if (chip == 'on') {
+      final toggle = find.byKey(Key(item));
+      if (tester.widget<IconButton>(toggle).isSelected != true) {
+        await tester.tap(toggle);
+        await tester.pumpAndSettle();
+      }
+      return;
+    }
     if (chip == 'search') {
       await tester.enterText(
         find.descendant(
@@ -110,6 +120,8 @@ void main() {
     'no language': [('songs-language', 'songs-language-none')],
     // The search finds a song by its version label (ADR-0077, #1512).
     'a version label': [('search', 'acoustic')],
+    // The search only in the titles (#1930).
+    'titles only': [('on', 'song-search-title-only'), ('search', 'morning')],
     'never played': [('songs-played', 'songs-played-never')],
     'not played for a while': [('songs-played', 'songs-played-stale')],
     'tag, language and plays': [

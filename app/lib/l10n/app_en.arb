@@ -26,6 +26,8 @@
   "songsEmpty": "No songs yet. Create a new song or import ChordPro files.",
   "searchSongs": "Search songs",
   "searchClear": "Clear search",
+  "searchSongTitles": "Search song titles",
+  "searchTitlesOnly": "Search titles only",
   "songIndexJump": "Jump to {section}",
   "@songIndexJump": {
     "description": "Screen reader label of an entry of the index bar beside the song list (#1901).",

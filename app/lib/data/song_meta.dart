@@ -93,14 +93,16 @@ List<SongMeta> _metas(List<String> sources) => [
 ];
 
 /// The FTS5 query for a search text: every word must occur as the start of
-/// a word, in any order. Null when the text has no letters or digits.
-String? songSearchMatch(String query) {
+/// a word, in any order; with [titleOnly] in the title (#1930). Null when
+/// the text has no letters or digits.
+String? songSearchMatch(String query, {bool titleOnly = false}) {
   final words = [
     for (final w in query.trim().split(RegExp(r'\s+')))
       if (RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(w)) w,
   ];
   if (words.isEmpty) return null;
-  return words.map((w) => '"${w.replaceAll('"', '""')}"*').join(' ');
+  final column = titleOnly ? 'title : ' : '';
+  return words.map((w) => '$column"${w.replaceAll('"', '""')}"*').join(' ');
 }
 
 /// Start and end of a search hit in the texts of [SearchHit].

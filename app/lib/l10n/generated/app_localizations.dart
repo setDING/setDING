@@ -223,6 +223,18 @@ abstract class AppLocalizations {
   /// **'Suche leeren'**
   String get searchClear;
 
+  /// Hint of the song search field while it searches only the titles (#1930).
+  ///
+  /// In de, this message translates to:
+  /// **'Songtitel suchen'**
+  String get searchSongTitles;
+
+  /// Tooltip of the toggle that limits the song search to the titles (#1930).
+  ///
+  /// In de, this message translates to:
+  /// **'Nur in Titeln suchen'**
+  String get searchTitlesOnly;
+
   /// Screen reader label of an entry of the index bar beside the song list (#1901).
   ///
   /// In de, this message translates to:
