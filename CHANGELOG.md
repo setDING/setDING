@@ -8,6 +8,52 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.31.0] - 2026-12-21
+
+Everything since 0.30.0, including what the pre-releases 0.31.0-beta.1 to 0.31.0-beta.3 tried. The ChordPro editor is reworked: chords are set by tapping the preview, a warning triangle lists problems, an outline moves sections and a new song starts by pasting text. In a sync conflict you compare both versions of a song. A set can have several dates, a time of day and be duplicated, the tuner knows ukulele, violin and your own tunings, and the song list has an alphabet bar and shows tempo and tags on a line of their own.
+
+### Added
+
+- **Edit chords in the preview:** with *Edit chords*, a tap on a syllable, a chord or the gap between two words in the preview of the editor sets, changes or deletes the chord; a bar offers the chords of the song and its key. Chords also move to the next syllable or gap, with the keyboard too ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1874](https://github.com/setDING/setDING/pull/1874), [#1875](https://github.com/setDING/setDING/pull/1875), [#1889](https://github.com/setDING/setDING/pull/1889))
+- **Problems in the text:** a warning triangle in the editor shows how many places will probably not appear as intended, such as a chord setDING does not understand. A tap lists them with an explanation and goes to the place. In the text they are marked and explained ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1855](https://github.com/setDING/setDING/pull/1855), [#1881](https://github.com/setDING/setDING/pull/1881))
+- **Outline:** *More → Outline* lists the sections of the song to jump to, move and duplicate them. New verses continue the numbers of the others ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1880](https://github.com/setDING/setDING/pull/1880))
+- **Copy chords:** *More → Copy chords* takes the chords of one section over to others, line by line onto the matching syllables ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1876](https://github.com/setDING/setDING/pull/1876))
+- **Transpose the text:** *More → Transpose* changes the chords and the key in the text for good, for the whole song or the selection ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1883](https://github.com/setDING/setDING/pull/1883))
+- **Start a new song:** the empty editor offers to paste text, with chords above the lyrics and sections recognised, or to begin with a template ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1882](https://github.com/setDING/setDING/pull/1882))
+- **Drafts:** text that is not saved yet is kept on the device and offered again the next time the song is opened in the editor ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1870](https://github.com/setDING/setDING/pull/1870))
+- **Editor settings:** *More → Editor settings* sets the font size of the text, which follows at once and applies to this device only, and the automatic closing of brackets and sections ([ADR-0027](docs/architecture/adr/0027-personal-settings-sync.md), [#1892](https://github.com/setDING/setDING/pull/1892), [#1894](https://github.com/setDING/setDING/pull/1894), [#1900](https://github.com/setDING/setDING/pull/1900))
+- **Compare versions in a sync conflict:** *Compare versions* in the conflict notice of a song shows both versions side by side, on a phone one above the other, with the differences marked; you decide right there which one stays ([ADR-0004](docs/architecture/adr/0004-backend-and-sync.md), [#1896](https://github.com/setDING/setDING/pull/1896))
+- **Several dates for one set:** *Add date* in the set dialog plays the same set more than once, e.g. in the 9:30 and the 11:00 service or on several Sundays. The set is listed once with all its dates and stays upcoming while one of them is, and every past date counts as a play in the play history. Older versions of the app show only the first date ([ADR-0088](docs/architecture/adr/0088-several-dates-per-set.md), [#1849](https://github.com/setDING/setDING/pull/1849))
+- **Time of day for a set:** a set with a date can have an optional time, shown next to the date everywhere; sets of the same day are ordered by it ([ADR-0015](docs/architecture/adr/0015-server-data-model.md), [#1847](https://github.com/setDING/setDING/pull/1847))
+- **Duplicate a set:** the ⋮ menu of a set copies it with its songs, markers, lineup, date and venue, under a new name ([#1846](https://github.com/setDING/setDING/pull/1846))
+- **Add a song twice to a set:** in the song picker a chosen song has a **+** to add it once more; the badge shows all its places in the set ([#1910](https://github.com/setDING/setDING/pull/1910))
+- **Alphabet bar in the song list:** a bar at the right edge lists the letters, artists or keys of the list; a tap or a drag jumps there. The song picker of a set has it too ([ADR-0051](docs/architecture/adr/0051-ui-design-rules.md), [#1905](https://github.com/setDING/setDING/pull/1905))
+- **More tunings:** the tuner has a menu of tunings: chromatic, guitar (standard, Drop D, half step down, DADGAD, Open G), bass with 4 and 5 strings, ukulele and violin. Your own tunings have a name and 1 to 12 strings, can start from a built-in one and sync between your devices; the tuner remembers the last tuning chosen ([ADR-0085](docs/architecture/adr/0085-tuner.md), [#1845](https://github.com/setDING/setDING/pull/1845))
+- **First day of the week:** under *Settings → General* the calendar starts its weeks on Monday or Sunday, or as the app language does (*As language*); a personal setting that syncs between your devices ([ADR-0027](docs/architecture/adr/0027-personal-settings-sync.md), [#1843](https://github.com/setDING/setDING/pull/1843))
+- **Name of the ProPresenter playlist:** the test of ProPresenter can name the playlist by a pattern with the date and the name of the set ([ADR-0086](docs/architecture/adr/0086-propresenter-playlist.md), [#1859](https://github.com/setDING/setDING/pull/1859))
+
+### Changed
+
+- **Toolbar of the editor:** one row with the most used buttons, everything else under *More*. The eye hides the preview, or on a phone switches between text and preview ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1872](https://github.com/setDING/setDING/pull/1872))
+- **Saving keeps the editor open,** so you can save now and then and keep writing ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1870](https://github.com/setDING/setDING/pull/1870))
+- **The line of the cursor** is highlighted in the text and in the preview, which follows the cursor ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1871](https://github.com/setDING/setDING/pull/1871), [#1890](https://github.com/setDING/setDING/pull/1890))
+- **Improvements in one bar:** the hints on what setDING can convert in a song are one bar, applied together or one by one ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1873](https://github.com/setDING/setDING/pull/1873), [#1878](https://github.com/setDING/setDING/pull/1878))
+- **Sequence editor:** equal parts that end up next to each other merge into one entry with a repeat, e.g. `V, V` becomes `V x2` ([#1920](https://github.com/setDING/setDING/pull/1920))
+- **Stacked verses with differences:** verses and choruses are stacked even when one has an extra line at the end or an extra chord; such a chord is shown in parentheses with the numbers of the verses that play it, in the song view and in the PDF ([ADR-0040](docs/architecture/adr/0040-stacked-verses.md), [#1914](https://github.com/setDING/setDING/pull/1914))
+- **Tempo and tags in the song tile:** they have a line of their own below the artist, the tempo with a speed icon and the tags as small chips ([#1918](https://github.com/setDING/setDING/pull/1918), [#1922](https://github.com/setDING/setDING/pull/1922))
+- **Sections of the song list** start with a thin divider, so a new letter stands out ([#1921](https://github.com/setDING/setDING/pull/1921))
+- **Play statistics:** a set with a time of day counts as played two hours after its start, not only the next day ([ADR-0046](docs/architecture/adr/0046-song-play-history.md), [#1906](https://github.com/setDING/setDING/pull/1906))
+- **Reference pitch of the tuner:** tapping the pitch opens a field to type it; the range grows to 415–466 Hz ([ADR-0085](docs/architecture/adr/0085-tuner.md), [#1841](https://github.com/setDING/setDING/pull/1841))
+- **Drawing with a finger:** *Draw annotations with a finger* is now on by default, so drawing works at once on devices without a stylus. Stylus users switch it off to keep turning pages with their fingers; settings saved before keep their value ([ADR-0032](docs/architecture/adr/0032-freehand-annotations.md), [#1844](https://github.com/setDING/setDING/pull/1844))
+- External libraries are raised to their newest versions (audio library `flutter_soloud` 5.6.1, `jni` 1.3.0, `path_provider` 2.1.7, `pdf` 3.14.0, `pdfrx` 3.7.1) ([#1851](https://github.com/setDING/setDING/pull/1851), [#1897](https://github.com/setDING/setDING/pull/1897))
+
+### Fixed
+
+- **Repeats in the sequence:** the × of an entry like `C x2` removes one repeat instead of the whole entry ([#1911](https://github.com/setDING/setDING/pull/1911))
+- **Ending in the sequence:** a section labelled *Ending*, *End* or *Schluss* gets the code `End` instead of `Outro` ([#1912](https://github.com/setDING/setDING/pull/1912))
+- **Bar lines in a section:** a verse, chorus or bridge that holds only bar lines is offered for conversion to a chord grid too and keeps its label ([#1853](https://github.com/setDING/setDING/pull/1853))
+- **ProPresenter test:** the test playlist stayed empty because ProPresenter refused some of its items; the songs now arrive ([ADR-0086](docs/architecture/adr/0086-propresenter-playlist.md), [#1857](https://github.com/setDING/setDING/pull/1857))
+
 ## [0.31.0-beta.3] - 2026-12-20
 
 Third pre-release of 0.31.0 for testing (installed with Obtainium with *Include prereleases*; not on Google Play). The song list has an alphabet bar to jump through it and shows tempo and tags on a line of their own, a song can be added twice to a set, verses that differ by a line or a chord are still stacked, and a gig counts as played two hours after it starts.
@@ -1121,6 +1167,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.31.0]: https://github.com/setDING/setDING/compare/v0.30.0...v0.31.0
 [0.31.0-beta.3]: https://github.com/setDING/setDING/compare/v0.31.0-beta.2...v0.31.0-beta.3
 [0.31.0-beta.2]: https://github.com/setDING/setDING/compare/v0.31.0-beta.1...v0.31.0-beta.2
 [0.31.0-beta.1]: https://github.com/setDING/setDING/compare/v0.30.0...v0.31.0-beta.1
