@@ -85,7 +85,8 @@ same time never read a half-written worker. The builds also never write the comm
    of assets, so nobody has to read that list ([Changelog](#changelog)).
 
    After the GitHub Release, the job `play` uploads the same build as an AAB to
-   the **internal track** of Google Play ([Google Play](#google-play), ADR-0067);
+   the **internal track** of Google Play ([Google Play](#google-play), ADR-0067;
+   a pre-release to the open testing track);
    a failing `play` job does not undo the GitHub Release. Promote the release in
    the Play Console once it was checked on a device.
 
@@ -175,7 +176,8 @@ A pre-release tries a version on devices before Google Play and production
    `app/assets/whats_new.json` (see [What's new in the app](#whats-new-in-the-app)).
 2. Tag and push it: `git tag -s v1.3.0-beta.1 -m "setDING 1.3.0-beta.1" && git push
    origin v1.3.0-beta.1`. The Release workflow publishes a **GitHub pre-release**
-   with all assets and **uploads nothing to Google Play**; the iOS build goes
+   with all assets and uploads its AAB to Google Play's **open testing** track,
+   which reaches the testers after Google's review (no promotion needed); the iOS build goes
    to TestFlight like a final release's ([iOS and TestFlight](#ios-and-testflight)).
 3. Deploy its server to the **test server**: `make server-release
    VERSION=1.3.0-beta.1` (staging is the default for a pre-release; production
@@ -184,8 +186,11 @@ A pre-release tries a version on devices before Google Play and production
    prereleases**. The final release of the version updates it later (it has a
    higher build number).
 
-The apps of a pre-release use **`https://api.setding.dev`** as their default
-server (`SETDING_SERVER_URL`). An installation that is already signed in keeps
+The GitHub apps of a pre-release (and its iOS build) use
+**`https://api.setding.dev`** as their default server (`SETDING_SERVER_URL`).
+Its **Google Play** bundle does not: open testers on Play use the production
+server, which may not know the pre-release's new features yet (the app says so
+when the server is older than itself, #1947). An installation that is already signed in keeps
 the server of its session, so updating from a release to a pre-release (and
 back) neither signs out nor switches servers; to test the pre-release server,
 choose `api.setding.dev` in the settings. Its update check and minimum version
@@ -295,8 +300,8 @@ and are written by the release PR together with the changelog section:
   without user-visible changes.
 - A pre-release has its own entry under its full version (`"X.Y.Z-beta.1"`): what
   is new since the version before it (the last final release or the pre-release
-  before). Only the apps of pre-releases show it; the website and Google Play skip
-  it. The entries of pre-releases stay in the file, and the final release writes
+  before). Only the apps of pre-releases show it, and Google Play's open testing
+  track as its *What's new*; the website skips it. The entries of pre-releases stay in the file, and the final release writes
   its own entry `"X.Y.Z"` for everything since the last final release.
 
 `make check` (`app/test/whats_new_test.dart`) fails when the version in
@@ -378,11 +383,13 @@ fingerprint (`SETDING_ANDROID_CERT_SHA256`).
 
 The `android` job builds the AAB `setding-X.Y.Z-android.aab` (arm64, same build
 number) after the APK, signed with the **upload key**; the `play` job uploads it
-on tag builds to the internal track with the version's notes from
+on tag builds to the internal track (a pre-release to the **open testing** track,
+`beta` in the API, ADR-0069) with the version's notes from
 `app/assets/whats_new.json` as *What's new* (de-DE and en-US like the listing in `docs/store/play/`, cut to 500
 characters, a generic text when the version has none; `tool/release/play_notes.py`).
 Manual test builds build the AAB too (when the upload key is set) but upload
-nothing; beta and itest builds and pre-releases are never uploaded. The AAB is not a GitHub Release
+nothing; beta and itest builds are never uploaded. A pre-release's AAB is built
+without the staging server of its GitHub builds, so it defaults to production. The AAB is not a GitHub Release
 asset.
 
 ### Setting up (once, owner)

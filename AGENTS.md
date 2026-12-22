@@ -119,7 +119,7 @@ without this prefix that the specification does not define.
 ## Releases (mandatory)
 
 When the owner asks for a release, **first ask whether it is a pre-release**
-(`vX.Y.Z-beta.N` / `-rc.N`, test server only, no Google Play; ADR-0069) **or a
+(`vX.Y.Z-beta.N` / `-rc.N`, test server only, Google Play open testing; ADR-0069) **or a
 final release**, before choosing the version number, opening the release PR or
 running any release step. Never infer it from the wording, the previous release
 or the state of `main`. The flow is in

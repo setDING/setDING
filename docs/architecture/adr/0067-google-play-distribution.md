@@ -144,10 +144,14 @@ Forces:
   alone. A plain text link instead of Google's badge (no extra asset). The
   account deletion page the Play listing needs already exists
   (`delete-account.mdx`, ADR-0052).
+- 2026-12-21: Google Play granted production access after the closed test;
+  version 0.31.0 is live in production (released by the owner on 2026-12-22).
+- 2026-12-22: Pre-releases go to the **open testing** track, with the
+  production server as their default; final releases stay on the internal
+  track (#1946, ADR-0069).
 
 ## Open points
 
-- Closed test with at least 12 testers for 14 days, then production access (#1142).
 - Implementation: workflow, upload key and releases guide #1139 (done), update-check
   hint for Play installs #1140 (done), website installation page #1141 (done; the Play
   section is switched on with `googlePlayListed` once the app is in production),

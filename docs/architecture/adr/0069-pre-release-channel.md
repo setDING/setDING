@@ -34,9 +34,15 @@ differences:
    assets. Obtainium offers it only to an installation whose app entry includes
    pre-releases; the final release of the same version updates it later (higher
    build number, ADR-0021).
-2. **No Google Play.** The `play` job does not run for pre-releases, so nothing
-   reaches any Play track.
-3. **Staging server as the default.** The apps of a pre-release are built with
+2. **Google Play open testing.** The `play` job uploads a pre-release to the
+   **open testing** track (`beta` in the Play API), a final release to the
+   internal track as before (ADR-0067). Its bundle is built **without** the
+   staging default of point 3, so Play testers use the production server like
+   the release they come from. Before the first pre-release reaches Play, the
+   app says when its server is older than itself (#1947), since a pre-release
+   may bring features the production server does not know yet.
+3. **Staging server as the default.** The GitHub builds of a pre-release (and
+   its iOS build) are built with
    `--dart-define=SETDING_SERVER_URL=https://api.setding.dev`, so a fresh
    installation talks to the staging server. The default applies only when no
    server is chosen in the settings **and no session is stored**: an
@@ -57,6 +63,8 @@ differences:
 | Option | Pros | Cons |
 |---|---|---|
 | Pre-releases on the Play internal track too | One channel for testers | Testers need Play access; the internal track is the gate for production releases |
+| Pre-releases on Play open testing with the staging default (like GitHub) | One build for both channels | Public testers land in the test data of the staging server |
+| Pre-releases on Play closed testing | Only invited testers | Testers must be invited one by one; open testing needs no list |
 | Separate beta app `app.setding.beta` in the GitHub Release | Runs next to the release | Separate data and sign-in; the local beta (`make android-install`) already covers this |
 | Pre-release apps keep the production server | No build difference | New app against an older server; test data in production |
 | Deploy pre-releases to staging from CI | No manual step | An SSH deploy key in GitHub secrets; production deploys are manual anyway |
@@ -70,6 +78,12 @@ differences:
 - An installation that stayed on staging keeps it after the final release
   (its session belongs there) until the server is changed in the settings.
 - Pre-releases use the shared build number counter like test builds.
+- Play testers get a pre-release after Google's review of the open testing
+  track, and the final release once it is promoted to production (higher
+  build number). A pre-release's Play bundle differs from its APK only in the
+  default server.
+- A pre-release on Play may meet a production server that does not know its
+  new features yet; the hint of #1947 says so instead of failing silently.
 
 ## Decision log
 
@@ -84,6 +98,13 @@ differences:
   `X.Y.Z` in App Store Connect; version 0.27.0 reached the App Store with the
   pre-release build and its staging default. The App Store version now gets
   its build from the final tag's release run by a workflow (#1641, ADR-0073).
+
+- 2026-12-22: Owner decision (#1946), after Google Play granted production
+  access: pre-releases go to Google Play's **open testing** track, their bundle
+  with the production server as the default (no staging define); the GitHub
+  builds keep staging. Final releases stay on the internal track. Before, the
+  `play` job skipped pre-releases. A general hint when the server is older
+  than the app is required first (#1947).
 
 ## Open points
 
