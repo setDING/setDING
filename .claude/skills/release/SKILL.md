@@ -13,7 +13,7 @@ the previous one succeeded.
 
 Before choosing a number or touching anything, ask the owner with
 AskUserQuestion: **pre-release** (`vX.Y.Z-beta.N` / `-rc.N`, test server only,
-no Google Play, ADR-0069) **or final release**? Never infer it from the wording,
+Google Play open testing with the production server, ADR-0069) **or final release**? Never infer it from the wording,
 the previous release or the state of `main`.
 
 If a fix must reach production while `main` holds unreleased work, also ask

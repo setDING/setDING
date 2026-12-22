@@ -311,7 +311,8 @@ Agents may create **proposals** for all of these (an ADR, a draft PR), just not 
      time the owner asks for a release and before any other step. A pre-release
      (`vX.Y.Z-<pre>`, e.g. `-beta.1`, `-rc.1`) follows
      [releases.md](releases.md#pre-releases) (ADR-0069): no "What's new" entry, test
-     server only, nothing uploaded to Google Play. Never decide this yourself from the
+     server only, uploaded to Google Play's open testing track (with the
+     production server as its default). Never decide this yourself from the
      wording of the request, the previous release or the state of `main`.
   1. `chore(release): vX.Y.Z` PR that sets `version: X.Y.Z` in `app/pubspec.yaml` and
      adds the section `## [X.Y.Z] - YYYY-MM-DD` to `CHANGELOG.md` (drafted with
@@ -348,7 +349,8 @@ Agents may create **proposals** for all of these (an ADR, a draft PR), just not 
   working tree, stamped `X.Y.Z-dev+<commit>`, to the test server (`setding.dev`); on
   production only with `TARGET=prod FORCE=1` in an emergency.
 - **Publishing to the stores requires human approval:** the release workflow uploads
-  to Google Play's internal track and to TestFlight, and `appstore.yml` prepares the
+  to Google Play's internal track (a pre-release to open testing, which goes out
+  after Google's review: the owner's go for the tag is the approval) and to TestFlight, and `appstore.yml` prepares the
   App Store version; promoting in the Play Console and submitting to App Review are
   the owner's steps. `make release` still builds the Linux package locally (in a
   container; ADR-0019).

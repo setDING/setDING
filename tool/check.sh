@@ -80,6 +80,8 @@ job_tools() {
   python3 -m unittest -q test_check_actions
   # Only the GitHub builds link to the support page (ADR-0075).
   python3 -m unittest -q test_release_support_link
+  # Pre-releases to Play's open testing track, without staging (ADR-0069).
+  python3 -m unittest -q test_release_play_tracks
   # Releases only from main and maintenance branches (#1532, #1761).
   python3 -m unittest -q test_tag_on_release_branch
   # The PocketBase download is checked against the pinned sums (#1761).

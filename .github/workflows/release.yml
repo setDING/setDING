@@ -73,6 +73,8 @@ jobs:
       # true for a tag with a suffix (v1.3.0-beta.1, ADR-0069).
       prerelease: ${{ steps.version.outputs.prerelease }}
       # Extra flutter build arguments: the staging server for pre-releases.
+      # The Google Play bundle never takes them: a pre-release reaches the
+      # open testing track with the production server (ADR-0069).
       # The builds published on GitHub (Linux, APK, Windows, macOS) add
       # --dart-define=SETDING_SUPPORT_LINK=true: they link to the support page
       # (ADR-0075). The Google Play bundle and the iOS build never do, since
@@ -117,7 +119,7 @@ jobs:
           if [ "$GITHUB_REF_TYPE" = tag ] && [[ "$GITHUB_REF_NAME" == *-* ]]; then
             echo "prerelease=true" >> "$GITHUB_OUTPUT"
             echo "defines=--dart-define=SETDING_SERVER_URL=$STAGING_SERVER_URL" >> "$GITHUB_OUTPUT"
-            echo "Pre-release: default server $STAGING_SERVER_URL, no Google Play upload"
+            echo "Pre-release: default server $STAGING_SERVER_URL (not in the Google Play bundle), Google Play open testing"
           else
             echo "prerelease=false" >> "$GITHUB_OUTPUT"
             echo "defines=" >> "$GITHUB_OUTPUT"
@@ -252,7 +254,9 @@ jobs:
       # the release key, so Play and Obtainium installs update each other.
       # key.properties is replaced, so this comes after everything that needs
       # the release key. Without the upload key there is no AAB and the play
-      # job fails, without holding up the GitHub Release.
+      # job fails, without holding up the GitHub Release. The AAB takes none of
+      # the version job's defines: a pre-release goes to the open testing track
+      # with the production server as its default, not staging (ADR-0069).
       - name: Play upload key
         id: upload-key
         env:
@@ -280,7 +284,7 @@ jobs:
         working-directory: app
         run: |
           flutter build appbundle --release --target-platform android-arm64 \
-            --build-number "$GITHUB_RUN_NUMBER" ${{ needs.version.outputs.defines }}
+            --build-number "$GITHUB_RUN_NUMBER"
           cp build/app/outputs/bundle/release/app-release.aab \
             "$GITHUB_WORKSPACE/${{ needs.version.outputs.name }}-android.aab"
           keytool -printcert -jarfile "$GITHUB_WORKSPACE/${{ needs.version.outputs.name }}-android.aab" |
@@ -965,7 +969,7 @@ jobs:
   # still a draft in the Play Console), default `completed`. The first AAB
   # of the app is uploaded by hand (docs/development/releases.md).
   play:
-    if: github.ref_type == 'tag' && needs.version.outputs.prerelease != 'true'
+    if: github.ref_type == 'tag'
     needs: [version, android, publish]
     runs-on: ubuntu-latest
     environment: release
@@ -995,14 +999,18 @@ jobs:
       # Pinned to a commit: a third-party action that receives the service
       # account key. Renovate raises the commit and the version comment
       # together (ADR-0071).
-      - name: Upload to Google Play (internal track)
+      # A final release goes to the internal track and the owner promotes it
+      # in the Play Console; a pre-release goes to the open testing track
+      # (`beta` in the API) and reaches its testers after Google's review
+      # (ADR-0067, ADR-0069).
+      - name: Upload to Google Play (internal or open testing track)
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: app.setding
           releaseFiles: dist-play/${{ needs.version.outputs.name }}-android.aab
           releaseName: ${{ needs.version.outputs.version }}
-          tracks: internal
+          tracks: ${{ needs.version.outputs.prerelease == 'true' && 'beta' || 'internal' }}
           status: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }}
           whatsNewDirectory: play-notes
 
