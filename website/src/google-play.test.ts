@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { googlePlayAppId, googlePlayUrl } from './google-play.ts';
+import { googlePlayAppId, googlePlayListed, googlePlayUrl } from './google-play.ts';
 
 test('the Google Play link opens the release build of the app', () => {
   const gradle = readFileSync(
@@ -15,4 +15,8 @@ test('the Google Play link opens the release build of the app', () => {
     googlePlayUrl,
     'https://play.google.com/store/apps/details?id=app.setding',
   );
+});
+
+test('the installation page shows Google Play, since the app is in production (#1951)', () => {
+  assert.equal(googlePlayListed, true);
 });

@@ -76,7 +76,7 @@ On stage you play from a clean, large display and turn pages with your foot.
 
 | Platform | How |
 |---|---|
-| **Android** | Install [Obtainium](https://github.com/ImranR98/Obtainium), tap *Add app* and enter `https://github.com/setDING/setDING`. Obtainium installs setDING and keeps it up to date. |
+| **Android** | Install setDING from [Google Play](https://play.google.com/store/apps/details?id=app.setding). Without Google Play, install [Obtainium](https://github.com/ImranR98/Obtainium), tap *Add app* and enter `https://github.com/setDING/setDING`; both share one signature. |
 | **Windows** | Download `setding-<version>-windows-x64.zip` from the [releases](https://github.com/setDING/setDING/releases/latest), unpack it and start `setding.exe`. |
 | **Linux** | Download `setding-<version>-linux-x64.tar.gz` from the [releases](https://github.com/setDING/setDING/releases/latest), unpack it and start `setding`. |
 | **iOS** | Coming later. |
