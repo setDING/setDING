@@ -1415,6 +1415,30 @@
       }
     }
   },
+  "olderServerHint": "Der Server läuft noch mit setDING {server}. Neue Funktionen dieser App gehen erst nach seinem Update.",
+  "@olderServerHint": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "olderServerTitle": "Der Server läuft mit setDING {server}",
+  "@olderServerTitle": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "olderServerBody": "Diese App ist {app}. Ihre neuen Funktionen gehen erst, wenn der Server aktualisiert ist.",
+  "@olderServerBody": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
   "settingsServer": "Server",
   "settingsServerHint": "Beim Wechsel wirst du abgemeldet.",
   "settingsServerInvalid": "Die Adresse muss mit http:// oder https:// beginnen.",

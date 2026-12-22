@@ -2925,6 +2925,21 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String olderServerHint(String server) {
+    return 'O servidor ainda usa o setDING $server. As novas funções desta app só funcionam depois da sua atualização.';
+  }
+
+  @override
+  String olderServerTitle(String server) {
+    return 'O servidor usa o setDING $server';
+  }
+
+  @override
+  String olderServerBody(String app) {
+    return 'Esta app é a versão $app. As suas novas funções só funcionam quando o servidor estiver atualizado.';
+  }
+
+  @override
   String get settingsServer => 'Servidor';
 
   @override

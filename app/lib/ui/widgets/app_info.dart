@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../sync/auth_providers.dart';
 import '../../sync/update_check.dart';
+import '../../update/older_server.dart';
 import '../../update/update_providers.dart';
 import '../../update/whats_new.dart';
 import 'app_update.dart';
@@ -63,6 +64,26 @@ class UpdateAvailableTile extends ConsumerWidget {
         updatePageUrl(update, googlePlay: googlePlay),
         mode: LaunchMode.externalApplication,
       ),
+    );
+  }
+}
+
+/// The server runs an older version than this app (#1947): new features
+/// of the app work only after the server's update. Under *Storage & info*;
+/// empty while the server is not behind.
+class OlderServerTile extends ConsumerWidget {
+  const OlderServerTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final server = ref.watch(olderServerProvider);
+    final app = ref.watch(clientVersionProvider);
+    if (server == null || app == null) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    return ListTile(
+      leading: const Icon(Icons.dns_outlined),
+      title: Text(l10n.olderServerTitle(server)),
+      subtitle: Text(l10n.olderServerBody(app)),
     );
   }
 }

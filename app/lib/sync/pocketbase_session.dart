@@ -329,6 +329,7 @@ abstract class PocketBaseSession implements SyncBackend {
       emailVerification: data['emailVerification'] == 'required',
       minClientVersion: data['minClientVersion'] as String?,
       latestClientVersion: data['latestClientVersion'] as String?,
+      serverVersion: data['serverVersion'] as String?,
       linkBase: data['linkBase'] as String?,
       organizationRequests: data['organizationRequests'] == true,
       operatorContact: switch (data['operatorContact']) {

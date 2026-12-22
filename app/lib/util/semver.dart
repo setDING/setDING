@@ -38,6 +38,17 @@ int compareVersions(String a, String b) {
 bool isOlderThan(String version, String minimum) =>
     compareVersions(version, minimum) < 0;
 
+/// Whether [server] has an older minor (or major) version than [app]
+/// (#1947): `0.31.2` is behind `0.32.0-beta.1`, but not behind `0.31.3`,
+/// since a patch release brings no new features. False when [server] cannot
+/// be parsed.
+bool isServerBehind(String server, String app) {
+  if (!_pattern.hasMatch(server.trim())) return false;
+  final s = _parse(server).$1;
+  final a = _parse(app).$1;
+  return s[0] < a[0] || (s[0] == a[0] && s[1] < a[1]);
+}
+
 /// Whether [version] is a pre-release such as `1.0.0-beta.1`.
 bool isPrerelease(String version) => _parse(version).$2.isNotEmpty;
 

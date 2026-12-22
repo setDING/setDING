@@ -867,6 +867,43 @@ void main() {
     });
   }
 
+  // The server is older than the app (#1947), e.g. a pre-release from
+  // Google Play on the production server (ADR-0069): the entry under
+  // *Storage & info*.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('settings older server $lang', (tester) async {
+      useTabletSize(tester);
+      const ann = AuthUser(id: 'ann', email: 'ann@example.test', name: 'Ann');
+      final app = await TestApp.create(
+        prefs: {
+          'language': lang,
+          'themeMode': dark ? 'dark' : 'light',
+          // The one-time hint was shown already.
+          'olderServer.notified': '0.24.2/0.25.0-beta.1',
+        },
+        user: ann,
+      );
+      app.backend.config = const ServerConfig(serverVersion: '0.24.2');
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(
+            home: const SettingsScreen(),
+            extra: [clientVersionProvider.overrideWithValue('0.25.0-beta.1')],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await openSettingsCategory(tester, SettingsCategory.about);
+      final tile = find.byKey(const Key('older-server'));
+      await tester.ensureVisible(tile);
+      await tester.pumpAndSettle();
+      expect(tile, findsOneWidget);
+      await shot(tester, '${lang}_62d_settings_older_server');
+      await app.dispose(tester);
+    });
+  }
+
   // Restoring by replacing the local library (ADR-0054): the choice in the
   // import of a backup of the local library and the preview with the
   // safety backup.
