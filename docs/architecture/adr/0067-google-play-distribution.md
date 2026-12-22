@@ -149,11 +149,14 @@ Forces:
 - 2026-12-22: Pre-releases go to the **open testing** track, with the
   production server as their default; final releases stay on the internal
   track (#1946, ADR-0069).
+- 2026-12-22: The Google Play section of the website's installation page is
+  switched on (`googlePlayListed` true, #1951): Google Play first, Obtainium
+  second.
 
 ## Open points
 
 - Implementation: workflow, upload key and releases guide #1139 (done), update-check
   hint for Play installs #1140 (done), website installation page #1141 (done; the Play
-  section is switched on with `googlePlayListed` once the app is in production),
-  Play Console setup by the owner #1142.
+  section is switched on since #1951), Play Console setup by the owner #1142
+  (done; in production since 2026-12-22).
 - iOS (App Store) stays open (ADR-0021).
