@@ -23,6 +23,7 @@ class ServerConfig {
     this.emailVerification = false,
     this.minClientVersion,
     this.latestClientVersion,
+    this.serverVersion,
     this.linkBase,
     this.operatorContact,
     this.organizationRequests = false,
@@ -45,6 +46,11 @@ class ServerConfig {
   /// The newest app release (ADR-0036); null if the server does not say
   /// (older server, deployed from a working tree, or not reachable).
   final String? latestClientVersion;
+
+  /// The version of the server, stamped by its deploy (ADR-0014); null if
+  /// the server does not say (deployed without a stamp, older server, or not
+  /// reachable). An older server than the app is hinted at (#1947).
+  final String? serverVersion;
 
   /// The base of links to sets and songs (ADR-0065): the web client's URL,
   /// else the server's; null if the server does not say (older server, or

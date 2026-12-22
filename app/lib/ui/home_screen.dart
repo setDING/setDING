@@ -13,6 +13,7 @@ import '../support/support_link.dart';
 import '../sync/auth_providers.dart' show clientVersionProvider;
 import '../sync/sync_controller.dart';
 import '../sync/update_check.dart';
+import '../update/older_server.dart';
 import '../update/update_providers.dart';
 import '../update/whats_new.dart';
 import 'backup/auto_backup_tiles.dart';
@@ -79,6 +80,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ref.listenManual(updateCheckProvider, (_, version) {
       if (version == null) return;
       WidgetsBinding.instance.addPostFrameCallback((_) => _notify(version));
+    }, fireImmediately: true);
+    // The server is older than the app (#1947): one short hint per server
+    // and app version, since new features wait for the server's update.
+    ref.listenManual(olderServerProvider, (_, server) {
+      if (server == null) return;
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _notifyOlderServer(server),
+      );
     }, fireImmediately: true);
     // The local library is not on a server: a reminder when it changed and
     // was not backed up for 30 days (#639), at most every 7 days.
@@ -238,6 +247,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   /// Shows the hint for [version] once. Only while the main navigation is on
   /// top, so never in live mode or while editing; otherwise on a later start.
+  void _notifyOlderServer(String server) {
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    final app = ref.read(clientVersionProvider);
+    final prefs = ref.read(sharedPreferencesProvider);
+    if (app == null || !shouldNotifyOlderServer(prefs, server, app)) return;
+    markOlderServerNotified(prefs, server, app);
+    showMessageOn(
+      ScaffoldMessenger.of(context),
+      AppLocalizations.of(context).olderServerHint(server),
+      key: const Key('older-server-snackbar'),
+      duration: _updateHintDuration,
+    );
+  }
+
   void _notify(String version) {
     if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
     final check = ref.read(updateCheckProvider.notifier);

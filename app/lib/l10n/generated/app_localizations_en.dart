@@ -2908,6 +2908,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String olderServerHint(String server) {
+    return 'The server still runs setDING $server. New features of this app work only after its update.';
+  }
+
+  @override
+  String olderServerTitle(String server) {
+    return 'The server runs setDING $server';
+  }
+
+  @override
+  String olderServerBody(String app) {
+    return 'This app is $app. Its new features work only once the server is updated.';
+  }
+
+  @override
   String get settingsServer => 'Server';
 
   @override

@@ -12,6 +12,7 @@ import '../../support/support_link.dart';
 import '../../platform/web_client.dart';
 import '../../sync/update_check.dart';
 import '../../update/app_menu_entry.dart';
+import '../../update/older_server.dart';
 import '../../util/app_version.dart';
 import '../../util/log.dart';
 import '../backup/auto_backup_tiles.dart';
@@ -76,6 +77,9 @@ class SettingsAboutSections extends ConsumerWidget {
           // A newer release (ADR-0036).
           if (ref.watch(updateCheckProvider) != null)
             const UpdateAvailableTile(key: Key('update-available')),
+          // The server is older than the app (#1947).
+          if (ref.watch(olderServerProvider) != null)
+            const OlderServerTile(key: Key('older-server')),
           // The user documentation (ADR-0030, #993).
           ListTile(
             key: const Key('settings-docs'),

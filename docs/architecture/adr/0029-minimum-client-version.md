@@ -98,6 +98,14 @@ So, for a release with an incompatible change
 - 2026-11-17: Accepted by the owner (#341).
 - 2026-11-17: The deploy order is enforced (#345): `make server-release` deploys the
   server only after the tag's release build passed and the GitHub Release exists.
+- 2026-12-22: The other direction, a server older than the app (#1947, owner
+  decision): pre-releases on Google Play talk to the production server
+  (ADR-0069), and self-hosted servers may lag behind. The app compares the
+  server's `serverVersion` (`/api/setding/config`) with its own by minor
+  version; when the server is behind and the person is signed in, it shows a
+  short hint once per server and app version and an entry under *Settings →
+  Storage & info*. A general hint, no per-feature locking; the web client
+  never shows it (the server serves its own build).
 
 ## Open points
 

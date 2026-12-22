@@ -105,6 +105,8 @@ differences:
   builds keep staging. Final releases stay on the internal track. Before, the
   `play` job skipped pre-releases. A general hint when the server is older
   than the app is required first (#1947).
+- 2026-12-22: The hint exists (#1947, ADR-0029): one short message per server
+  and app version and an entry under *Settings → Storage & info*.
 
 ## Open points
 

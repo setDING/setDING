@@ -1159,6 +1159,30 @@
       }
     }
   },
+  "olderServerHint": "The server still runs setDING {server}. New features of this app work only after its update.",
+  "@olderServerHint": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "olderServerTitle": "The server runs setDING {server}",
+  "@olderServerTitle": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "olderServerBody": "This app is {app}. Its new features work only once the server is updated.",
+  "@olderServerBody": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
   "settingsServer": "Server",
   "settingsServerHint": "Changing it signs you out.",
   "settingsServerInvalid": "The address must start with http:// or https://.",

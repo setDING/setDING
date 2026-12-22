@@ -5029,6 +5029,24 @@ abstract class AppLocalizations {
   /// **'Installiert: {current}.'**
   String updateAvailableInstalled(String current);
 
+  /// No description provided for @olderServerHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Server läuft noch mit setDING {server}. Neue Funktionen dieser App gehen erst nach seinem Update.'**
+  String olderServerHint(String server);
+
+  /// No description provided for @olderServerTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Server läuft mit setDING {server}'**
+  String olderServerTitle(String server);
+
+  /// No description provided for @olderServerBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese App ist {app}. Ihre neuen Funktionen gehen erst, wenn der Server aktualisiert ist.'**
+  String olderServerBody(String app);
+
   /// No description provided for @settingsServer.
   ///
   /// In de, this message translates to:
