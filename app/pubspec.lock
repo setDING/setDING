@@ -69,10 +69,10 @@ packages:
     dependency: "direct main"
     description:
       name: archive
-      sha256: "2fda90592c0afd219c5e285618a98da835cd10df38372666093d25dfe457a2d0"
+      sha256: "57670d6054bd89d25a1ad52c56ffb8e126e2bef28302e0d36c9a1368a7e74cce"
       url: "https://pub.dev"
     source: hosted
-    version: "4.7.1"
+    version: "4.8.0"
   args:
     dependency: transitive
     description:
@@ -189,10 +189,10 @@ packages:
     dependency: transitive
     description:
       name: camera_android_camerax
-      sha256: "5fc27a4825281bbd42120041900542bcb6c1c33a2668c22620c372c6a45713cb"
+      sha256: "1d45d09227a5e7eb07a488f13bee5870ccad2503773558427f4d1f70124cf638"
       url: "https://pub.dev"
     source: hosted
-    version: "0.7.6+4"
+    version: "0.7.6+5"
   camera_avfoundation:
     dependency: transitive
     description:
@@ -730,10 +730,10 @@ packages:
     dependency: transitive
     description:
       name: image
-      sha256: bc13f61f0f5cb77936e78ae5dae3800f442718dac5d2bc4654f03c239230ed0c
+      sha256: c67d4eaad33702d3f0a9fb4becd90bc770ef2b9ffd10410a73335d8ce00b0b05
       url: "https://pub.dev"
     source: hosted
-    version: "4.13.1"
+    version: "4.14.0"
   image_picker:
     dependency: transitive
     description:
@@ -746,10 +746,10 @@ packages:
     dependency: transitive
     description:
       name: image_picker_android
-      sha256: "8a7823d5d3e884f7780829d85d92110d072bdcd9ed48e2be158d2abe91a912d4"
+      sha256: a66f212eb1513e09e90dacb52fb9c6bc58c66ede42005f71f4fb1324a6b11d49
       url: "https://pub.dev"
     source: hosted
-    version: "0.8.13+25"
+    version: "0.8.13+26"
   image_picker_for_web:
     dependency: transitive
     description:
@@ -1079,10 +1079,10 @@ packages:
     dependency: "direct main"
     description:
       name: pdfrx
-      sha256: "3ae133435a49ca7477e1dd70f8c16ac937e78ed4f47aab0bb25614c2338333ae"
+      sha256: "6c17cbd294b44ccf64642a8e6e4f98515c05cbceadf23c8aa41591d4e063ddbb"
       url: "https://pub.dev"
     source: hosted
-    version: "3.8.1"
+    version: "3.8.2"
   pdfrx_engine:
     dependency: transitive
     description:
@@ -1207,10 +1207,10 @@ packages:
     dependency: transitive
     description:
       name: record_darwin
-      sha256: "6ff6477febaa928ae3a294014f1254c766aaf6bb8f288f02cbe7cda1b9e9be87"
+      sha256: "0ca6a91c80f0f676d8d5155b7870f7d6605b8be3b5ce3337ee8937ab03cf6393"
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.0"
+    version: "2.0.1"
   record_linux:
     dependency: transitive
     description:
@@ -1395,10 +1395,10 @@ packages:
     dependency: "direct dev"
     description:
       name: sqlite3
-      sha256: "8efa54b108f59226dbbadde218c7949e87ebccbe29eb9fa69d3dede486cb1e7d"
+      sha256: "6739b101e64a0e7c882e64aae4bbba985a655a59cbb0fac7d67765e29ae35e24"
       url: "https://pub.dev"
     source: hosted
-    version: "3.9.3"
+    version: "3.9.4"
   sqlite3_flutter_libs:
     dependency: transitive
     description:

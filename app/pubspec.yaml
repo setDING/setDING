@@ -8,7 +8,7 @@ environment:
 
 dependencies:
   app_links: ^7.2.2
-  archive: ^4.7.1
+  archive: ^4.8.0
   battery_plus: ^7.1.2
   chordpro:
     path: ../packages/chordpro
@@ -41,7 +41,7 @@ dependencies:
   path: ^1.9.1
   path_provider: ^2.1.7
   pdf: ^3.14.0
-  pdfrx: ^3.8.1
+  pdfrx: ^3.8.2
   # Pinned like the server (PB_VERSION, ADR-0004); update deliberately.
   pocketbase: 0.26.0
   qr_flutter: ^4.1.0
@@ -67,7 +67,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   drift_dev: ^2.36.0
   build_runner: ^2.17.2
-  sqlite3: ^3.9.2
+  sqlite3: ^3.9.4
   # Generates the native splash screens (make branding, docs/development/branding.md).
   flutter_native_splash: ^2.4.8
 
