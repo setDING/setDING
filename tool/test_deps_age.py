@@ -41,6 +41,15 @@ class FirstNewerTest(unittest.TestCase):
         dates = {'1.0.0+1': day(1), '1.0.1+4': day(10)}
         self.assertEqual(first_newer(dates, '1.0.0+1', '1.0.1+4'), day(10))
 
+    # Regression test for #1954: a release that raises only the build number
+    # had no date, so it counted as outdated from its first day.
+    def test_a_release_that_raises_only_the_build_number_counts(self):
+        dates = {'0.8.13': day(1), '0.8.13+9': day(2), '0.8.13+10': day(5), '0.8.13+11': day(8)}
+        self.assertEqual(first_newer(dates, '0.8.13+9', '0.8.13+11'), day(5))
+        self.assertEqual(first_newer(dates, '0.8.13+10', '0.8.13+11'), day(8))
+        self.assertEqual(first_newer(dates, '0.8.13', '0.8.13+9'), day(2))
+        self.assertIsNone(first_newer(dates, '0.8.13+11', '0.8.13+11'))
+
 
 class ReportTest(unittest.TestCase):
     def sort(self, entries, grace):

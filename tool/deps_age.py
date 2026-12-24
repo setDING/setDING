@@ -37,11 +37,13 @@ TIMEOUT = 20
 
 
 def _key(version):
-    """Sort key of a version: numbers first, a pre-release before its release."""
-    version = version.split('+', 1)[0]
+    """Sort key of a version: numbers first, a pre-release before its release,
+    then the build number, which pub orders too (1.0.0 < 1.0.0+1 < 1.0.0+2)."""
+    version, _, build = version.partition('+')
     base, _, pre = version.partition('-')
     nums = tuple(int(n) for n in re.findall(r'\d+', base))
-    return nums, (0, pre) if pre else (1, '')
+    builds = tuple(int(n) for n in re.findall(r'\d+', build))
+    return nums, (0, pre) if pre else (1, ''), builds
 
 
 def is_prerelease(version):
