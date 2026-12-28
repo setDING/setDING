@@ -37,6 +37,7 @@ export 'src/meter.dart';
 export 'src/notation.dart';
 export 'src/outline.dart';
 export 'src/parser.dart' hide copySourceLine;
+export 'src/rename_section.dart';
 export 'src/section_labels.dart';
 export 'src/section_heading.dart'
     show SectionRole, sectionRoleOf, sectionRoleOfName;

@@ -415,6 +415,8 @@
   "editorOutlineEmpty": "Der Song hat noch keine Abschnitte. Mit «Abschnitt» in der Leiste fügst du einen ein.",
   "editorOutlineDuplicate": "Abschnitt duplizieren",
   "editorOutlineMove": "Ziehen zum Verschieben",
+  "renameSection": "Abschnitt umbenennen",
+  "renameSectionNone": "Setze den Cursor zuerst in einen Abschnitt.",
   "copyChords": "Akkorde übernehmen",
   "copyChordsFrom": "Von",
   "copyChordsTo": "Nach",

@@ -698,6 +698,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get editorOutlineMove => 'Ziehen zum Verschieben';
 
   @override
+  String get renameSection => 'Abschnitt umbenennen';
+
+  @override
+  String get renameSectionNone => 'Setze den Cursor zuerst in einen Abschnitt.';
+
+  @override
   String get copyChords => 'Akkorde übernehmen';
 
   @override

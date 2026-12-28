@@ -67,6 +67,10 @@ SingleActivator get replaceShortcut => _useMeta
     ? const SingleActivator(LogicalKeyboardKey.keyF, meta: true, alt: true)
     : const SingleActivator(LogicalKeyboardKey.keyH, control: true);
 
+/// Selects the label of the section at the cursor (#1979): F2 renames in many
+/// programs.
+const renameSectionShortcut = SingleActivator(LogicalKeyboardKey.f2);
+
 /// The submenus of *More* with the [EditorCommand]s (#1862).
 enum EditorCommandMenu {
   chords(Icons.swap_horiz),
@@ -504,6 +508,7 @@ class EditorToolbar extends StatelessWidget {
     required this.onMenuCommand,
     required this.onMoreClosed,
     required this.onOutline,
+    required this.onRenameSection,
     required this.onCopyChords,
     required this.onTranspose,
     required this.undoController,
@@ -534,6 +539,9 @@ class EditorToolbar extends StatelessWidget {
 
   /// Opens the list of the sections (#1867).
   final VoidCallback onOutline;
+
+  /// Selects the label of the section at the cursor (#1979).
+  final VoidCallback onRenameSection;
 
   /// Takes the chords of a section over to others (#1866).
   final VoidCallback onCopyChords;
@@ -815,6 +823,13 @@ class EditorToolbar extends StatelessWidget {
       leadingIcon: const Icon(Icons.toc, size: 20),
       onPressed: onOutline,
       child: Text(l10n.editorOutline),
+    ),
+    MenuItemButton(
+      key: const ValueKey('editor-rename-section'),
+      leadingIcon: const Icon(Icons.drive_file_rename_outline, size: 20),
+      shortcut: renameSectionShortcut,
+      onPressed: onRenameSection,
+      child: Text(l10n.renameSection),
     ),
     MenuItemButton(
       key: const ValueKey('editor-copy-chords'),

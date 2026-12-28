@@ -18,6 +18,7 @@ import editorGridRows from '../../../../../../docs/screenshots/editor_grid_rows.
 import editorAutoClose from '../../../../../../docs/screenshots/editor_auto_close.png';
 import editorChorusLabels from '../../../../../../docs/screenshots/editor_chorus_labels.png';
 import editorSectionLabel from '../../../../../../docs/screenshots/editor_section_label.png';
+import editorRenameSection from '../../../../../../docs/screenshots/editor_rename_section.png';
 import editorTags from '../../../../../../docs/screenshots/editor_tags.png';
 import editorTagSpelling from '../../../../../../docs/screenshots/editor_tag_spelling.png';
 import songDetailsKey from '../../../../../../docs/screenshots/song_details_key.png';
@@ -163,6 +164,12 @@ in the label, the editor suggests the usual names and the labels of the song; ch
 one goes on to the section too.
 
 <Image src={editorSectionLabel} alt="The editor with an inserted chord grid whose label reads In, and the suggestions Intro, Interlude and Instrumental below it" />
+
+**More → Rename section** (F2) selects the label of the section the cursor is in. If it
+has none yet, e.g. in an older song, the editor adds a fitting one. Short forms such as
+`{sov: Verse 1}` and comment headings are rewritten to the form with `label`.
+
+<Image src={editorRenameSection} alt="The editor with the open More menu and the command Rename section below Outline; in the text, the verse got the label Verse 1" />
 
 **Song details** edits the title, key, tempo and other details in a form. Under **More
 details** are the subtitle, composer, lyricist, copyright, album, year and duration;

@@ -74,6 +74,48 @@ void main() {
     });
   }
 
+  // The command to rename a section (#1979).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('rename section $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      const source =
+          '{title: Amazing Grace}\n{key: G}\n\n'
+          '{start_of_verse}\n'
+          'A[G]mazing [G7]grace, how [C]sweet the [G]sound\n'
+          '{end_of_verse}\n';
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: const SongEditorScreen(initialSource: source)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+      final controller = tester
+          .widget<TextField>(find.byType(TextField))
+          .controller!;
+      controller.selection = TextSelection.collapsed(
+        offset: source.indexOf('mazing ['),
+      );
+      final menu = find.byKey(const ValueKey('editor-menu-more'));
+      final item = find.byKey(const ValueKey('editor-rename-section'));
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      await tester.tap(item);
+      await tester.pumpAndSettle();
+      expect(controller.text, contains('label="Verse 1"'));
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      expect(item, findsOneWidget);
+      await shot(tester, '${lang}_33d_editor_rename_section');
+      await app.dispose(tester);
+    });
+  }
+
   // Names for the label of an inserted section (#1977).
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('section label $lang', (tester) async {

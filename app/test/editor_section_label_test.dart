@@ -86,6 +86,38 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('F2 and the menu select the label of the section (#1979)', (
+    tester,
+  ) async {
+    Future<void> rename() async {
+      await tester.tap(find.byKey(const ValueKey('editor-menu-more')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('editor-rename-section')));
+      await tester.pumpAndSettle();
+    }
+
+    const source = '{title: T}\n{soc}\nla\n{eoc}';
+    final (app, controller) = await open(tester, source);
+    controller.selection = TextSelection.collapsed(
+      offset: source.indexOf('la'),
+    );
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.f2);
+    await tester.pumpAndSettle();
+    expect(selected(controller), 'Chorus');
+    await type(tester, controller, 'Hook');
+    await type(tester, controller, '\n');
+    expect(controller.text, '{title: T}\n{soc: label="Hook"}\nla\n{eoc}');
+
+    await rename();
+    expect(selected(controller), 'Hook');
+
+    controller.selection = const TextSelection.collapsed(offset: 0);
+    await rename();
+    expect(find.text('Put the cursor in a section first.'), findsOneWidget);
+    await app.dispose(tester);
+  });
+
   testWidgets('a grid is named; typing suggests names', (tester) async {
     final (app, controller) = await open(tester, '');
     await insert(tester, 'Chord grid');
