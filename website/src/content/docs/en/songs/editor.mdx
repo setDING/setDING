@@ -40,6 +40,7 @@ import editorProblems from '../../../../../../docs/screenshots/editor_problems.p
 import editorProblemList from '../../../../../../docs/screenshots/editor_problem_list.png';
 import editorStart from '../../../../../../docs/screenshots/editor_start.png';
 import editorTranspose from '../../../../../../docs/screenshots/editor_transpose.png';
+import editorCommandRow from '../../../../../../docs/screenshots/editor_command_row.png';
 import editorSettings from '../../../../../../docs/screenshots/editor_settings_panel.png';
 import editorPhone from '../../../../../../docs/screenshots/editor_phone.png';
 
@@ -127,7 +128,7 @@ text, where the chords appear right away. It always shows the key the song is wr
 ## Insert instead of typing
 
 The bar above the text inserts what you need without you having to know the
-ChordPro syntax. It is a single row:
+ChordPro syntax. The first row has:
 
 - **Undo** and **Redo**.
 - **Chord** inserts a chord at the cursor (Ctrl+K).
@@ -141,6 +142,9 @@ ChordPro syntax. It is a single row:
 - **Song details** – title, artist, key and all other details of the song in a form.
 - **Search**, and **More** (the three dots) with the commands for
   [chords and lines](#edit-lines), the conversions and **Replace**.
+
+On tablets and computers the bar has a second row, which moves
+[chords and lines](#edit-lines).
 
 On a phone the buttons are icons without labels, so all of them fit on the row, and
 **Song details** is the first entry of **More**.
@@ -258,7 +262,16 @@ menu continues them: after **Verse 2** comes **Verse 3**.
 
 ## Edit lines
 
-**More** (the three dots) has **Lines** with **Move line up**, **Move line down**,
+On tablets and computers the most common commands are in the second row of the bar: chord
+left and right, line up and down, duplicate, delete and comment out a line. Put the cursor
+in the line or at the chord and click until it fits. If you do not need them, switch off
+**Second row of commands in the editor** under **More → Editor settings**; this applies to
+this device only.
+
+<Image src={editorCommandRow} alt="The editor with the second row of its bar: buttons to move chords and lines and to duplicate, delete and comment out lines" />
+
+**More** (the three dots) has all commands, also on a phone; the menu stays open while you
+move something, so you can tap several times. It has **Lines** with **Move line up**, **Move line down**,
 **Duplicate line**, **Delete line** and **Comment out line (#)**, and **Move chord** with
 **Move chord left** and **Move chord right** (Alt+← and Alt+→), which move a chord to the
 next syllable, gap or word. **One character left** and **One character right** (with Shift too)

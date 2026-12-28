@@ -4862,6 +4862,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get midiTestPart => 'Teil';
 
   @override
+  String get settingsEditorCommandRow => 'Zweite Zeile mit Befehlen im Editor';
+
+  @override
+  String get settingsEditorCommandRowHint =>
+      'Knöpfe zum Verschieben von Akkorden und Zeilen, zum Duplizieren, Löschen und Auskommentieren. Nur auf Tablets und Computern; gilt nur auf diesem Gerät.';
+
+  @override
   String get settingsEditorTypingAids =>
       'Klammern und Abschnitte automatisch schliessen';
 

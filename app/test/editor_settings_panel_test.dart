@@ -53,10 +53,13 @@ void main() {
     expect(panel, findsOneWidget);
     expect(textSize(tester), 32);
 
-    await tester.tap(
-      find.descendant(of: panel, matching: find.byType(SwitchListTile)),
-    );
+    // The second row of the toolbar goes at once (#1973).
+    final row = find.byKey(const ValueKey('editor-command-row'));
+    expect(row, findsOneWidget);
+    await tester.tap(find.byKey(const Key('settings-editor-command-row')));
     await tester.pumpAndSettle();
+    expect(row, findsNothing);
+    expect(app.prefs.getBool('editorCommandRow'), isFalse);
     expect(app.prefs.getDouble('editorFontSize'), 32);
     await app.dispose(tester);
   });

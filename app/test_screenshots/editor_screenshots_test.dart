@@ -430,6 +430,34 @@ void main() {
     });
   }
 
+  // The second row of the toolbar (#1973).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('editor command row $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      const source = demoSongSource;
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: const SongEditorScreen(initialSource: source)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final field = tester.widget<TextField>(find.byType(TextField).first);
+      field.controller!.selection = TextSelection.collapsed(
+        offset: source.indexOf('[', source.indexOf('{start_of_verse')) + 1,
+      );
+      await tester.tap(
+        find.byKey(const ValueKey('editor-command-moveChordRight')),
+      );
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_32n_editor_command_row');
+      await app.dispose(tester);
+    });
+  }
+
   // An empty or invalid {key} in the save warning (#933).
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('invalid key $lang', (tester) async {

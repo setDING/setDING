@@ -7,15 +7,20 @@ import 'package:setding/ui/songs/song_editor_screen.dart';
 
 import 'test_app.dart';
 
-/// The editor toolbar is one row at every width (#1862), and its button
-/// shows or hides the preview.
+/// The main row of the editor toolbar holds every button at every width
+/// (#1862), from tablets on a second one has the commands (#1973), and the
+/// eye shows or hides the preview.
 void main() {
-  Future<TestApp> pumpEditor(WidgetTester tester, Size size) async {
+  Future<TestApp> pumpEditor(
+    WidgetTester tester,
+    Size size, {
+    Map<String, Object> prefs = const {},
+  }) async {
     tester.view
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final app = await TestApp.create(prefs: {'language': 'en'});
+    final app = await TestApp.create(prefs: {'language': 'en', ...prefs});
     await tester.pumpWidget(
       app.build(home: SongEditorScreen(initialSource: demoSongSource)),
     );
@@ -26,12 +31,15 @@ void main() {
   double toolbarHeight(WidgetTester tester) =>
       tester.getSize(find.byType(EditorToolbar)).height;
 
+  final commandRow = find.byKey(const ValueKey('editor-command-row'));
   final toggle = find.byKey(const ValueKey('editor-preview-toggle'));
 
   for (final width in [360.0, 420.0, 800.0, 960.0, 1280.0, 1600.0]) {
-    testWidgets('one row with every button at $width', (tester) async {
+    testWidgets('every button fits at $width', (tester) async {
       final app = await pumpEditor(tester, Size(width, 900));
-      expect(toolbarHeight(tester), lessThan(64));
+      // Phones keep one row (#1973).
+      expect(commandRow, width < 600 ? findsNothing : findsOneWidget);
+      expect(toolbarHeight(tester), lessThan(width < 600 ? 64 : 104));
       for (final key in [
         'editor-undo',
         'editor-redo',
@@ -58,6 +66,32 @@ void main() {
       await app.dispose(tester);
     });
   }
+
+  testWidgets('no second row on a phone in landscape', (tester) async {
+    final app = await pumpEditor(tester, const Size(850, 400));
+    expect(commandRow, findsNothing);
+    await app.dispose(tester);
+  });
+
+  testWidgets('no second row when it is switched off', (tester) async {
+    final app = await pumpEditor(
+      tester,
+      const Size(1280, 800),
+      prefs: {'editorCommandRow': false},
+    );
+    expect(commandRow, findsNothing);
+    expect(toolbarHeight(tester), lessThan(64));
+    await app.dispose(tester);
+  });
+
+  testWidgets('no second row while only the preview is shown', (tester) async {
+    final app = await pumpEditor(tester, const Size(800, 1000));
+    expect(commandRow, findsOneWidget);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(commandRow, findsNothing);
+    await app.dispose(tester);
+  });
 
   testWidgets('large text does not overflow the row', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;

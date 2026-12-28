@@ -2603,6 +2603,8 @@
   },
   "midiTestSong": "Song",
   "midiTestPart": "Teil",
+  "settingsEditorCommandRow": "Zweite Zeile mit Befehlen im Editor",
+  "settingsEditorCommandRowHint": "Knöpfe zum Verschieben von Akkorden und Zeilen, zum Duplizieren, Löschen und Auskommentieren. Nur auf Tablets und Computern; gilt nur auf diesem Gerät.",
   "settingsEditorTypingAids": "Klammern und Abschnitte automatisch schliessen",
   "settingsEditorTypingAidsHint": "Im ChordPro-Editor: [ ergänzt ], Enter nach einem Abschnittsanfang ergänzt sein Ende, und ein umbenannter Abschnittsanfang benennt sein Ende mit um.",
   "settingsDeveloperMode": "Entwickler-Modus",

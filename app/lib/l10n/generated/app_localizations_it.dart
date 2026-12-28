@@ -4868,6 +4868,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get midiTestPart => 'Parte';
 
   @override
+  String get settingsEditorCommandRow => 'Seconda riga di comandi nell\'editor';
+
+  @override
+  String get settingsEditorCommandRowHint =>
+      'Pulsanti per spostare accordi e righe e per duplicare, eliminare e commentare righe. Solo su tablet e computer; vale solo su questo dispositivo.';
+
+  @override
   String get settingsEditorTypingAids =>
       'Chiudi automaticamente parentesi e sezioni';
 

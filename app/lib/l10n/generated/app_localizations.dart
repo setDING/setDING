@@ -8058,6 +8058,18 @@ abstract class AppLocalizations {
   /// **'Teil'**
   String get midiTestPart;
 
+  /// No description provided for @settingsEditorCommandRow.
+  ///
+  /// In de, this message translates to:
+  /// **'Zweite Zeile mit Befehlen im Editor'**
+  String get settingsEditorCommandRow;
+
+  /// No description provided for @settingsEditorCommandRowHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Knöpfe zum Verschieben von Akkorden und Zeilen, zum Duplizieren, Löschen und Auskommentieren. Nur auf Tablets und Computern; gilt nur auf diesem Gerät.'**
+  String get settingsEditorCommandRowHint;
+
   /// No description provided for @settingsEditorTypingAids.
   ///
   /// In de, this message translates to:

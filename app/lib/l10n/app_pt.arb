@@ -1388,6 +1388,8 @@
   "midiGuideSongExpected": "O Nord mostra o song {song}, parte {part}.",
   "midiTestSong": "Song",
   "midiTestPart": "Parte",
+  "settingsEditorCommandRow": "Segunda linha de comandos no editor",
+  "settingsEditorCommandRowHint": "Botões para mover acordes e linhas e para duplicar, eliminar e comentar linhas. Só em tablets e computadores; aplica-se apenas a este dispositivo.",
   "settingsEditorTypingAids": "Fechar parênteses e secções automaticamente",
   "settingsEditorTypingAidsHint": "No editor ChordPro: [ acrescenta ], Enter depois do início de uma secção acrescenta o seu fim, e mudar o nome do início de uma secção muda também o do seu fim.",
   "settingsDeveloperMode": "Modo de programador",

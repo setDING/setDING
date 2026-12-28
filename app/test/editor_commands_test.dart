@@ -149,10 +149,20 @@ void main() {
     await tester.tap(find.text('Move line up'));
     await tester.pumpAndSettle();
     expect(controller.text, '[G]two\none');
-    await openMore(tester, 'chords');
+    // The menu is still open (#1973).
+    await tester.tap(find.byKey(const ValueKey('editor-menu-chords')));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Move chord right'));
     await tester.pumpAndSettle();
     expect(controller.text, 'two[G]\none');
+
+    // Closing it gives the text its focus back.
+    final focus = tester.widget<TextField>(find.byType(TextField)).focusNode!;
+    expect(focus.hasFocus, isFalse);
+    await tester.tap(find.byKey(const ValueKey('editor-menu-more')));
+    await tester.pumpAndSettle();
+    expect(find.text('Move chord right'), findsNothing);
+    expect(focus.hasFocus, isTrue);
 
     // The undo history records the commands.
     await tester.pump(const Duration(seconds: 1));
@@ -168,6 +178,114 @@ void main() {
     await tester.tap(find.widgetWithIcon(IconButton, Icons.redo));
     await tester.pump();
     expect(controller.text, 'two[G]\none');
+    await app.dispose(tester);
+  });
+
+  testWidgets('the second row moves chords and lines click by click (#1973)', (
+    tester,
+  ) async {
+    final (app, controller) = await pumpEditor(
+      tester,
+      'one\ntwo\n[C]one two three',
+      const TextSelection.collapsed(offset: 9),
+    );
+    Future<void> click(String command) async {
+      await tester.tap(find.byKey(ValueKey('editor-command-$command')));
+      await tester.pump();
+    }
+
+    await click('moveChordRight');
+    final once = controller.text;
+    await click('moveChordRight');
+    final twice = controller.text;
+    expect({'one\ntwo\n[C]one two three', once, twice}, hasLength(3));
+    await click('moveChordLeft');
+    expect(controller.text, once);
+    await click('moveChordLeft');
+    await click('moveLinesUp');
+    await click('moveLinesUp');
+    expect(controller.text, '[C]one two three\none\ntwo');
+    await click('moveLinesDown');
+    expect(controller.text, 'one\n[C]one two three\ntwo');
+    await click('duplicateLines');
+    expect(controller.text, 'one\n[C]one two three\n[C]one two three\ntwo');
+    await click('deleteLines');
+    expect(controller.text, 'one\n[C]one two three\ntwo');
+    await click('toggleComment');
+    expect(controller.text, contains('\n#'));
+    // The keyboard goes on in the text.
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).focusNode!.hasFocus,
+      isTrue,
+    );
+    await app.dispose(tester);
+  });
+
+  testWidgets('moving a chord with the cursor in it suggests no chords '
+      '(#1973)', (tester) async {
+    final (app, controller) = await pumpEditor(
+      tester,
+      '[C]one two\n[G]three',
+      const TextSelection.collapsed(offset: 2),
+    );
+    await tester.tap(
+      find.byKey(const ValueKey('editor-command-moveChordRight')),
+    );
+    await tester.pumpAndSettle();
+    expect(controller.text, isNot(startsWith('[C]')));
+    // The icon of a suggestion; the buttons have larger ones.
+    final suggestion = find.byWidgetPredicate(
+      (w) => w is Icon && w.icon == Icons.music_note && w.size == 16,
+    );
+    expect(suggestion, findsNothing);
+    // Typing still suggests.
+    final at = controller.selection.baseOffset;
+    tester.testTextInput.updateEditingValue(
+      TextEditingValue(
+        text: controller.text.replaceRange(at, at, 'm'),
+        selection: TextSelection.collapsed(offset: at + 1),
+      ),
+    );
+    await tester.pumpAndSettle();
+    tester.testTextInput.updateEditingValue(
+      TextEditingValue(
+        text: controller.text.replaceRange(at, at + 1, ''),
+        selection: TextSelection.collapsed(offset: at),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(suggestion, findsWidgets);
+    await app.dispose(tester);
+  });
+
+  testWidgets('phone: the More menu stays open while moving (#1973)', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(420, 900)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    await tester.pumpWidget(
+      app.build(home: const SongEditorScreen(initialSource: 'a\nb\nc')),
+    );
+    await tester.pumpAndSettle();
+    final controller = tester
+        .widget<TextField>(find.byType(TextField))
+        .controller!;
+    controller.selection = const TextSelection.collapsed(offset: 5);
+    await openMore(tester, 'lines');
+    await tester.tap(find.text('Move line up'));
+    await tester.pumpAndSettle();
+    expect(controller.text, 'a\nc\nb');
+    await tester.tap(find.text('Move line up'));
+    await tester.pumpAndSettle();
+    expect(controller.text, 'c\na\nb');
+    // A command that is run once closes it.
+    await tester.tap(find.text('Duplicate line'));
+    await tester.pumpAndSettle();
+    expect(controller.text, 'c\nc\na\nb');
+    expect(find.text('Move line up'), findsNothing);
     await app.dispose(tester);
   });
 

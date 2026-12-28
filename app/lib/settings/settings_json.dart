@@ -97,6 +97,8 @@ const settingSyncScopes = <String, SettingSyncScope>{
   // Song display styles (ADR-0033): a reading habit of the person.
   'songDisplay': SettingSyncScope.personal,
   'editorTypingAids': SettingSyncScope.personal,
+  // Second toolbar row (#1973): depends on the screen and on the mouse.
+  'editorCommandRow': SettingSyncScope.device,
   'editorFontSize': SettingSyncScope.device,
   // Developer mode (#559): a choice of the person, on every device.
   'developerMode': SettingSyncScope.personal,
@@ -201,6 +203,7 @@ extension on AppSettings {
     'drumFontScale': drumFontScale,
     'songDisplay': songDisplay.toJsonString(),
     'editorTypingAids': editorTypingAids,
+    'editorCommandRow': editorCommandRow,
     'editorFontSize': editorFontSize,
     'developerMode': developerMode,
     'midiEnabled': midiEnabled,
@@ -380,6 +383,7 @@ AppSettings decodeSettings(Map<String, Object?> json) {
       _ => d.drumFontScale,
     },
     editorTypingAids: flag('editorTypingAids', d.editorTypingAids),
+    editorCommandRow: flag('editorCommandRow', d.editorCommandRow),
     editorFontSize: switch (json['editorFontSize']) {
       final num v => v.toDouble().clamp(
         AppSettings.minEditorFontSize,

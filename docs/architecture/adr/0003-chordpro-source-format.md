@@ -119,6 +119,7 @@ Notation alternatives:
 - 2026-12-20: Chords can stand in the gap between two words (#1887, owner feedback), in the chord mode, with the arrows and when copying: `chordStops(gaps: true)`. Such a chord is written with a space on both sides (`Grössi [G] dini`); taking it away takes its extra space along.
 - 2026-12-20: The line of the cursor is highlighted in the text too, with its line number (#1888, owner feedback); not while text is selected.
 - 2026-12-20: The settings of the editor (font size, closing brackets and sections) also open inside the editor, in a side panel next to the text (#1893, owner feedback), from the same widget as in the settings.
+- 2026-12-28: The editor's toolbar has a second row again on screens larger than a phone (#1973, owner decision after user feedback; changes #1862): icon buttons to move chords and lines and to duplicate, delete and comment out lines, as these are clicked several times in a row and took three clicks each in *More*. It can be hidden in the editor settings, per device. Phones keep one row; there, and wherever *More* is used, the menu stays open while moving chords and lines.
 
 ## Open points
 

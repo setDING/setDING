@@ -89,6 +89,7 @@ class AppSettings {
     this.drumFontScale = 1.0,
     this.songDisplay = SongDisplay.classic,
     this.editorTypingAids = true,
+    this.editorCommandRow = true,
     this.editorFontSize = 15,
     this.developerMode = false,
     this.midiEnabled = false,
@@ -316,6 +317,10 @@ class AppSettings {
   /// section's start and end together (#747, #754, #755); off for people
   /// who prefer to type everything themselves (#757).
   final bool editorTypingAids;
+
+  /// The second row of the editor's toolbar with the line and chord commands
+  /// (#1973), on screens larger than a phone.
+  final bool editorCommandRow;
 
   /// Font size of the text in the ChordPro editor in logical pixels (#1891).
   final double editorFontSize;
@@ -556,6 +561,7 @@ class AppSettings {
     double? drumFontScale,
     SongDisplay? songDisplay,
     bool? editorTypingAids,
+    bool? editorCommandRow,
     double? editorFontSize,
     bool? developerMode,
     bool? midiEnabled,
@@ -639,6 +645,7 @@ class AppSettings {
     drumFontScale: drumFontScale ?? this.drumFontScale,
     songDisplay: songDisplay ?? this.songDisplay,
     editorTypingAids: editorTypingAids ?? this.editorTypingAids,
+    editorCommandRow: editorCommandRow ?? this.editorCommandRow,
     editorFontSize: editorFontSize ?? this.editorFontSize,
     developerMode: developerMode ?? this.developerMode,
     midiEnabled: midiEnabled ?? this.midiEnabled,

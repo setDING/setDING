@@ -4853,6 +4853,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get midiTestPart => 'Parte';
 
   @override
+  String get settingsEditorCommandRow => 'Segunda linha de comandos no editor';
+
+  @override
+  String get settingsEditorCommandRowHint =>
+      'Botões para mover acordes e linhas e para duplicar, eliminar e comentar linhas. Só em tablets e computadores; aplica-se apenas a este dispositivo.';
+
+  @override
   String get settingsEditorTypingAids =>
       'Fechar parênteses e secções automaticamente';
 
