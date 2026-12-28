@@ -156,6 +156,7 @@ class _SongPickerState extends ConsumerState<_SongPicker> {
             usedTags: ref.watch(bandTagsProvider).value ?? const [],
             attentionFilters: false,
             showPlayed: lastPlayed != null,
+            showBandKey: band != null,
             usedLanguages: usedLanguages,
           ),
           Expanded(
@@ -170,6 +171,7 @@ class _SongPickerState extends ConsumerState<_SongPicker> {
                       ? currentBand.staleAfterMonths
                       : 0,
                   byLastPlayed: byLastPlayed,
+                  byBandKey: sort == SongSort.bandKey ? arrangements : null,
                 );
                 if (list.isEmpty) {
                   return EmptyState(
@@ -184,6 +186,7 @@ class _SongPickerState extends ConsumerState<_SongPicker> {
                     songSection(
                       song,
                       byLastPlayed ? SongSort.lastPlayed : sort,
+                      arrangement: arrangements[song.id],
                       notation: notation,
                       l10n: l10n,
                     ),

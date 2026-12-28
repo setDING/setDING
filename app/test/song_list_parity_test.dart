@@ -1,9 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:setding/data/arrangement_repository.dart';
+import 'package:setding/data/set_repository.dart';
+import 'package:setding/sync/sync_backend.dart';
 import 'package:setding/ui/sets/set_screen.dart';
 import 'package:setding/ui/songs/song_list.dart';
 import 'package:setding/ui/songs/songs_screen.dart';
 
+import 'sync_ui_test.dart' show syncNow;
 import 'test_app.dart';
 
 /// What a screen shows: the offered filter chips with their menu items,
@@ -214,4 +218,99 @@ void main() {
       await app.dispose(tester);
     });
   }
+
+  // The band's key as an order next to the song's (#1965, ADR-0025).
+  testWidgets('both sort by the key the band plays the songs in', (
+    tester,
+  ) async {
+    useTabletSize(tester);
+    const ann = AuthUser(id: 'ann', email: 'ann@example.test', name: 'Ann');
+    final app = await TestApp.create(
+      prefs: {'language': 'en', 'currentBandId': 'b1'},
+      user: ann,
+    );
+    app.backend.addBand('b1', 'Rock', admin: ann, organizationId: 'o1');
+    await tester.pumpWidget(app.build(home: const Scaffold()));
+    // The band comes with the first sync.
+    await syncNow(tester);
+    final arrangements = ArrangementRepository(app.db);
+    final songs = TestApp.songsIn(app, 'o1');
+    final river = await songs.createSong(source: '{title: River}\n{key: G}');
+    await songs.createSong(source: '{title: Zebra}\n{key: A}');
+    final fluss = await songs.createSong(source: '{title: Fluss}\n{key: D}');
+    final open = await songs.createSong(source: '{title: Open}');
+    await arrangements.save('b1', river, transpose: 2);
+    await arrangements.save('b1', fluss, transpose: -2);
+    await arrangements.save('b1', open, transpose: 3);
+    final set = await SetRepository(
+      app.db,
+      app.storage,
+      bandId: 'b1',
+    ).createSet(name: 'Next');
+    await tester.pumpWidget(
+      KeyedSubtree(
+        key: UniqueKey(),
+        child: app.build(home: const SongsScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await choose(tester, 'songs-sort', 'songs-sort-key');
+    var list = await shown(tester);
+    expect(list.sections, ['D', 'G', 'A', 'No key']);
+
+    await choose(tester, 'songs-sort', 'songs-sort-bandKey');
+    list = await shown(tester);
+    expect(app.prefs.getString('songSort'), 'bandKey');
+    expect(list.sections, ['C', 'A', 'No key']);
+    // Within a key by title, whatever key the song is written in.
+    expect(list.songs, ['Fluss', 'River', 'Zebra', 'Open']);
+
+    await tester.pumpWidget(
+      KeyedSubtree(
+        key: UniqueKey(),
+        child: app.build(home: SetScreen(setId: set)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add songs'));
+    await tester.pumpAndSettle();
+    final picker = await shown(tester);
+    expect(picker.filters['songs-sort'], list.filters['songs-sort']);
+    expect(picker.sections, list.sections);
+    expect(picker.songs, list.songs);
+
+    // A changed arrangement moves the song at once.
+    await tester.runAsync(() => arrangements.save('b1', river, transpose: -5));
+    await tester.pumpAndSettle();
+    expect((await shown(tester)).sections, ['C', 'D', 'A', 'No key']);
+    await app.dispose(tester);
+  });
+
+  testWidgets("without a band the band's key is the song's key", (
+    tester,
+  ) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(
+      prefs: {'language': 'en', 'songSort': 'bandKey'},
+    );
+    await tester.runAsync(() async {
+      await app.songs.createSong(source: '{title: Alpha}\n{key: G}');
+      await app.songs.createSong(source: '{title: Bravo}\n{key: D}');
+    });
+    await tester.pumpWidget(app.build(home: const SongsScreen()));
+    await tester.pumpAndSettle();
+    final list = await shown(tester);
+    expect(list.filters['songs-sort'], isNot(contains('songs-sort-bandKey')));
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('songs-sort')),
+        matching: find.text('Key'),
+      ),
+      findsOne,
+    );
+    expect(list.sections, ['D', 'G']);
+    expect(list.songs, ['Bravo', 'Alpha']);
+    await app.dispose(tester);
+  });
 }

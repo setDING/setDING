@@ -1109,6 +1109,7 @@
   "sortByTitle": "Titre",
   "sortByArtist": "Artiste",
   "sortByKey": "Tonalité",
+  "sortByBandKey": "Tonalité du groupe",
   "sortByRecent": "Modifiés récemment",
   "noArtist": "Pas d'artiste",
   "songConflictTooltip": "Modifié ici et sur le serveur – ouvre le morceau pour décider",

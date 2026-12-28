@@ -1109,6 +1109,7 @@
   "sortByTitle": "Título",
   "sortByArtist": "Artista",
   "sortByKey": "Tom",
+  "sortByBandKey": "Tom da banda",
   "sortByRecent": "Editadas recentemente",
   "noArtist": "Sem artista",
   "songConflictTooltip": "Alterada aqui e no servidor – abre a música para decidir",

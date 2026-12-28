@@ -2044,6 +2044,7 @@
   "sortByTitle": "Titel",
   "sortByArtist": "Interpret",
   "sortByKey": "Tonart",
+  "sortByBandKey": "Tonart der Band",
   "sortByRecent": "Zuletzt bearbeitet",
   "noArtist": "Ohne Interpret",
   "songConflictTooltip": "Hier und auf dem Server geändert – zum Entscheiden den Song öffnen",

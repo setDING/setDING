@@ -3839,6 +3839,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sortByKey => 'Key';
 
   @override
+  String get sortByBandKey => 'Band\'s key';
+
+  @override
   String get sortByRecent => 'Recently edited';
 
   @override

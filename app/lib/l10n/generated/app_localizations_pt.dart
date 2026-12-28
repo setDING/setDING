@@ -3859,6 +3859,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sortByKey => 'Tom';
 
   @override
+  String get sortByBandKey => 'Tom da banda';
+
+  @override
   String get sortByRecent => 'Editadas recentemente';
 
   @override

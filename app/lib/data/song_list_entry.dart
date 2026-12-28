@@ -25,6 +25,11 @@ enum SongSort {
   /// title.
   key,
 
+  /// By the key the current band plays the song in (ADR-0025, #1965), else
+  /// as [key]; the song list sorts by the band's arrangements, the database
+  /// by title.
+  bandKey,
+
   /// Last edited first.
   recent,
 
@@ -165,9 +170,19 @@ typedef WorkVersions = ({int count, bool languages});
 
 /// Position of a song's key in the list sorted by key: C to B, major before
 /// minor; songs without a (readable) key last.
-int songKeyRank(String? key) {
-  final parsed = key == null ? null : cp.Key.tryParse(key);
-  return parsed == null ? 24 : parsed.tonic.pitch * 2 + (parsed.minor ? 1 : 0);
+int songKeyRank(String? key) =>
+    _keyRank(key == null ? null : cp.Key.tryParse(key));
+
+int _keyRank(cp.Key? key) =>
+    key == null ? 24 : key.tonic.pitch * 2 + (key.minor ? 1 : 0);
+
+/// The key a band plays [song] in (ADR-0025): the song's key transposed by
+/// the band's [arrangement], the song's own without one; null for a song
+/// without a (readable) key.
+cp.Key? bandSongKey(SongListEntry song, BandArrangement? arrangement) {
+  final key = song.songKey == null ? null : cp.Key.tryParse(song.songKey!);
+  final transpose = arrangement?.transpose ?? 0;
+  return transpose == 0 ? key : key?.transpose(transpose);
 }
 
 /// Sorting of the song list in Dart.
@@ -196,6 +211,22 @@ extension SongListSorting on List<SongListEntry> {
         var c = x.rank.compareTo(y.rank);
         if (c == 0) c = x.artist.compareTo(y.artist);
         if (c == 0) c = x.title.compareTo(y.title);
+        return c != 0 ? c : a.compareTo(b);
+      });
+    return [for (final i in order) this[i]];
+  }
+
+  /// Sorted by the key the band plays each song in, by its [arrangements]
+  /// ([SongSort.bandKey]); songs in the same key keep their order.
+  List<SongListEntry> sortedByBandKey(
+    Map<String, BandArrangement> arrangements,
+  ) {
+    final ranks = [
+      for (final s in this) _keyRank(bandSongKey(s, arrangements[s.id])),
+    ];
+    final order = [for (var i = 0; i < length; i++) i]
+      ..sort((a, b) {
+        final c = ranks[a].compareTo(ranks[b]);
         return c != 0 ? c : a.compareTo(b);
       });
     return [for (final i in order) this[i]];

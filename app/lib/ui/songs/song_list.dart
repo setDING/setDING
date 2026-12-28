@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/database.dart' show BandArrangement;
 import '../../data/song_providers.dart';
 import '../../data/song_repository.dart';
 import '../../data/text.dart';
@@ -557,10 +558,12 @@ List<SongListRow> songListRows(List<String?> sections, int columns) {
 
 /// Section header of [song] in the list sorted by [sort]: the first letter
 /// of the title (without accents; `#` for anything else), the artist, or the
-/// key in [notation]. Null when sorted by last edit (no sections).
+/// key in [notation], with [SongSort.bandKey] the one the band plays it in by
+/// its [arrangement]. Null when sorted by last edit (no sections).
 String? songSection(
   SongListEntry song,
   SongSort sort, {
+  BandArrangement? arrangement,
   required cp.ChordNotation notation,
   required AppLocalizations l10n,
 }) => switch (sort) {
@@ -570,6 +573,8 @@ String? songSection(
     song.songKey == null
         ? l10n.noKey
         : cp.Key.tryParse(song.songKey!)?.format(notation) ?? l10n.noKey,
+  SongSort.bandKey =>
+    bandSongKey(song, arrangement)?.format(notation) ?? l10n.noKey,
   SongSort.recent || SongSort.lastPlayed => null,
 };
 
