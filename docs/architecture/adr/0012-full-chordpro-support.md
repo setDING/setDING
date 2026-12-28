@@ -286,6 +286,8 @@ Each phase is a separate branch and merge (ADR-0010).
   hidden, or shown where the song or the setting puts them, at the top when neither
   names a position (`diagramsPosition(…, choice:)`). Chosen in the More menu of live
   mode and in the personal panel of the song; screen and song PDF follow it.
+- 2026-12-28: The song list shows the key in the details line before the tempo, no longer
+  as a badge (owner, #1968; replaces that part of #243).
 
 ## Open points
 

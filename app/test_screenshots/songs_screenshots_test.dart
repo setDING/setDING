@@ -272,8 +272,8 @@ void main() {
     });
   }
 
-  // The song list with tempo and tags (#1915): the tempo behind a tempo
-  // icon, each tag as an outlined chip behind a tag icon.
+  // The song list with key, tempo and tags (#1915, #1968): each behind an
+  // icon, each tag as an outlined chip.
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('song list tags $lang', (tester) async {
       useTabletSize(tester);

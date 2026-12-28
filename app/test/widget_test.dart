@@ -388,9 +388,7 @@ void main() {
     await app.dispose(tester);
   });
 
-  testWidgets('song list shows the key as a badge and the sequence', (
-    tester,
-  ) async {
+  testWidgets('song list shows the key and the sequence', (tester) async {
     useTabletSize(tester);
     final app = await TestApp.create(
       prefs: {'language': 'en', 'notation': 'german'},
@@ -406,13 +404,10 @@ void main() {
     await tester.tap(find.text('Songs').first);
     await tester.pumpAndSettle();
 
-    // Key in the chosen notation (German: Bb is B), in its own badge.
-    final badge = find.byKey(const ValueKey('song-key-badge'));
-    expect(badge, findsOneWidget);
-    expect(
-      find.descendant(of: badge, matching: find.text('B')),
-      findsOneWidget,
-    );
+    // Key in the chosen notation (German: Bb is B), in the details line.
+    final key = find.byKey(const ValueKey('song-tile-key'));
+    expect(key, findsOneWidget);
+    expect(find.descendant(of: key, matching: find.text('B')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('Key: B')), findsOneWidget);
     // The sequence as chips; songs without one show none.
     expect(find.byType(SongSequenceView), findsOneWidget);

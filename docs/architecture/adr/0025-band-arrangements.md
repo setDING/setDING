@@ -178,6 +178,9 @@ needed for now (owner); personal notes stay as they are.
 - 2026-12-21: Owner decision (#1937): on the set screen, a key chosen for a set item **becomes the band's key at once** when nothing else follows the band's key for that song: no other upcoming or undated set of the band and no other item of the song in this set. It works as *Use as the band's key* (#1592) without the extra step; the message offers Undo, which brings back the band's key and the item's key from before the choice. When other sets have the song, the choice stays the set's only, as before. Live mode is unchanged: there a chosen key is always for the set (or for now), so trying keys on stage never changes the band. The key choice's hint of past plays leaves out the play of the set itself.
 - 2026-12-21: Owner decision (#1944): a key chosen on the set screen becomes the band's key at once only when the song is in **no other set of the band at all**, played sets included. Played sets follow the band's key as well, so counting only upcoming and undated sets changed the key of sets the band had already played.
 - 2026-12-28: Owner request (#1965): the order menu of the song list and of the song picker of a set offers **Band's key** besides *Key* (the key the song is written in), while a band is chosen that plays from the library. Sections, index bar and order then follow the band's key; a song without an arrangement counts with its own key. The entries themselves stay as written, with the band's key in the hint below the song (#245). Without such a band a stored choice sorts by the song's key.
+- 2026-12-28: Owner decision (#1968): the song list shows the key as written before the
+  tempo, behind a note icon, instead of as a badge in front of the song: under the
+  letter headers the badge read like the initial of the title. The rest of #245 stays.
 
 ## Open points
 
