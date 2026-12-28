@@ -36,7 +36,7 @@ compete with the lyrics.
 
 | Role | Light | Dark |
 |---|---|---|
-| `primary` (chords, key badges, buttons) | `#515B92` | `#BAC3FF` |
+| `primary` (chords, section headers, buttons) | `#515B92` | `#BAC3FF` |
 | `tertiaryContainer` (search hits, notes) | `#FFD7F2` | `#5D3C55` |
 | `error` (errors, sync conflicts) | `#BA1A1A` | `#FF7164` (tone 65) |
 | `errorContainer` (conflict banner) | `#FFB4AB` (tone 80) | `#93000A` |

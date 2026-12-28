@@ -1,4 +1,4 @@
-// The song tile of the song list with its search highlighting, key badge
+// The song tile of the song list with its search highlighting, details line
 // and band arrangement hint.
 // Part of the shared song list (song_list.dart, #884, #886).
 
@@ -104,13 +104,15 @@ class BandArrangementHint extends StatelessWidget {
 }
 
 /// The lines below the title of a [SongTile]: the artist as text (with
-/// the search hits marked), and on a line of its own (#1919) the tempo
-/// behind a tempo icon and the tags behind a tag icon, each tag as a small
-/// outlined chip like the language of the song (#1915).
+/// the search hits marked), and on a line of its own (#1919) the key behind
+/// a note icon (#1968), the tempo behind a tempo icon and the tags behind a
+/// tag icon, each tag as a small outlined chip like the language of the
+/// song (#1915).
 class SongTileDetails extends StatelessWidget {
   const SongTileDetails({
     super.key,
     this.artist,
+    this.keyName,
     this.tempo,
     this.tags = const [],
     required this.hitStyle,
@@ -118,6 +120,9 @@ class SongTileDetails extends StatelessWidget {
 
   /// The artist, with search hits marked (see [SearchHit]).
   final String? artist;
+
+  /// Key of the song as written, in the chosen notation.
+  final String? keyName;
   final int? tempo;
   final List<String> tags;
   final TextStyle hitStyle;
@@ -133,7 +138,7 @@ class SongTileDetails extends StatelessWidget {
             theme.textTheme.bodyMedium?.fontSize ??
             14) +
         2;
-    final hasPlaying = tempo != null || tags.isNotEmpty;
+    final hasPlaying = keyName != null || tempo != null || tags.isNotEmpty;
     return Column(
       key: const ValueKey('song-tile-details'),
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -149,6 +154,31 @@ class SongTileDetails extends StatelessWidget {
               runSpacing: 4,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
+                if (keyName case final name?)
+                  Tooltip(
+                    message: l10n.keyLabel(name),
+                    child: Semantics(
+                      label: l10n.keyLabel(name),
+                      excludeSemantics: true,
+                      child: Row(
+                        key: const ValueKey('song-tile-key'),
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.music_note, size: iconSize, color: color),
+                          const SizedBox(width: 4),
+                          // Stronger than the tempo: the key is what
+                          // musicians look for first.
+                          Text(
+                            name,
+                            style: TextStyle(
+                              color: scheme.onSurface,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 if (tempo case final tempo?)
                   Tooltip(
                     message: l10n.bpm(tempo),
@@ -203,9 +233,8 @@ class SongTileDetails extends StatelessWidget {
   }
 }
 
-/// List entry for a song: the key as a badge in front, artist, tempo and
-/// tags below the title ([SongTileDetails]), and the song sequence as
-/// compact chips.
+/// List entry for a song: artist, key, tempo and tags below the title
+/// ([SongTileDetails]), and the song sequence as compact chips.
 class SongTile extends ConsumerWidget {
   const SongTile({
     super.key,
@@ -296,7 +325,6 @@ class SongTile extends ConsumerWidget {
     };
     final tempo = song.tempo;
     final tags = song.tagList;
-    final hasDetails = artist != null || tempo != null || tags.isNotEmpty;
     final lyrics = hit?.lyrics;
     final sequence = song.sequence == null
         ? const <cp.SequenceItem>[]
@@ -305,6 +333,8 @@ class SongTile extends ConsumerWidget {
         ? null
         : cp.Key.tryParse(song.songKey!);
     final key = parsedKey?.format(notation) ?? song.songKey;
+    final hasDetails =
+        artist != null || key != null || tempo != null || tags.isNotEmpty;
     final band = arrangement;
     // Sets of other bands with the song within four weeks, for who plans
     // sets (ADR-0081 §7); read here, so the song list and the song picker
@@ -312,13 +342,7 @@ class SongTile extends ConsumerWidget {
     final otherGigs =
         ref.watch(otherBandGigsProvider)[song.id] ?? const <OtherBandGig>[];
     return ListTile(
-      leading: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ?leading,
-          SongKeyBadge(keyName: key),
-        ],
-      ),
+      leading: leading,
       title: Text.rich(
         TextSpan(
           children: [
@@ -362,6 +386,7 @@ class SongTile extends ConsumerWidget {
                 if (hasDetails)
                   SongTileDetails(
                     artist: artist,
+                    keyName: key,
                     tempo: tempo,
                     tags: tags,
                     hitStyle: hitStyle,
@@ -576,46 +601,5 @@ class SongTile extends ConsumerWidget {
     ];
     if (icons.isEmpty) return null;
     return Row(mainAxisSize: MainAxisSize.min, spacing: 8, children: icons);
-  }
-}
-
-/// The key of a song in a list, as an outlined badge of fixed width so that
-/// the keys form a column; empty (but as wide) for songs without a key.
-class SongKeyBadge extends StatelessWidget {
-  const SongKeyBadge({super.key, required this.keyName});
-
-  /// Formatted key, or null.
-  final String? keyName;
-
-  static const width = 48.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final name = keyName;
-    if (name == null) return const SizedBox(width: width);
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Semantics(
-      label: AppLocalizations.of(context).keyLabel(name),
-      excludeSemantics: true,
-      child: Container(
-        key: const ValueKey('song-key-badge'),
-        constraints: const BoxConstraints(minWidth: width, minHeight: 36),
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        decoration: BoxDecoration(
-          border: Border.all(color: scheme.primary, width: 1.5),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Text(
-          name,
-          maxLines: 1,
-          style: theme.textTheme.titleMedium?.copyWith(
-            color: scheme.primary,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
-    );
   }
 }

@@ -34,14 +34,12 @@ void main() {
         tester.getRect(find.byWidget(e.widget)).left,
     ].reduce((a, b) => a < b ? a : b);
     // Where the first tile's content starts: its checkbox in the picker,
-    // else its key.
+    // else its title.
     final first = find.byType(SongTile).first;
     final tile = [
-      for (final type in [Checkbox, SongKeyBadge])
+      for (final content in [find.byType(Checkbox), find.text('All of Me')])
         for (final e
-            in find
-                .descendant(of: first, matching: find.byType(type))
-                .evaluate())
+            in find.descendant(of: first, matching: content).evaluate())
           tester.getRect(find.byWidget(e.widget)).left,
     ].reduce((a, b) => a < b ? a : b);
     expect(search, filter);

@@ -4,8 +4,8 @@ import 'package:setding/ui/songs/songs_screen.dart';
 
 import 'test_app.dart';
 
-/// The song tile shows artist, tempo and tags apart (#1915): the tempo
-/// behind a tempo icon, each tag as an outlined chip behind a tag icon,
+/// The song tile shows artist, key, tempo and tags apart (#1915, #1968): the
+/// key behind a note icon, the tempo behind a tempo icon, each tag as an outlined chip behind a tag icon,
 /// without `#` and `·` between them.
 void main() {
   Future<TestApp> openSongs(WidgetTester tester, List<String> sources) async {
@@ -79,9 +79,44 @@ void main() {
     expect(hymnTempo.top - title.bottom, lessThan(4));
   });
 
-  testWidgets('a song without tempo and tags shows neither', (tester) async {
+  testWidgets('the key stands before the tempo behind a note icon', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await openSongs(tester, [
+      '{title: Carol}\n{artist: Choir}\n{key: G}\n{tempo: 52}\n[G]Sing',
+      '{title: Keyless}\n{tempo: 80}\nSing',
+      '{title: Only key}\n{key: D}\n[D]Sing',
+    ]);
+    // Only the songs with a key show one.
+    final keys = find.byKey(const ValueKey('song-tile-key'));
+    expect(keys, findsNWidgets(2));
+    expect(
+      find.descendant(of: keys, matching: find.byIcon(Icons.music_note)),
+      findsNWidgets(2),
+    );
+    expect(find.descendant(of: keys, matching: find.text('D')), findsOne);
+    expect(find.bySemanticsLabel(RegExp('Key: G')), findsOne);
+
+    final key = tester.getRect(keys.first);
+    final tempo = tester.getRect(
+      find.byKey(const ValueKey('song-tile-tempo')).first,
+    );
+    expect(key.right, lessThan(tempo.left));
+    expect(key.center.dy, moreOrLessEquals(tempo.center.dy, epsilon: 1));
+    // Nothing in front of the title: all start at the same edge.
+    expect(key.left, tester.getRect(find.text('Carol')).left);
+    expect(
+      tester.getRect(find.text('Keyless')).left,
+      tester.getRect(find.text('Carol')).left,
+    );
+    handle.dispose();
+  });
+
+  testWidgets('a song without key, tempo and tags shows none', (tester) async {
     await openSongs(tester, ['{title: Plain}\n{artist: Solo}\n[C]Sing']);
     expect(find.text('Solo'), findsOneWidget);
+    expect(find.byKey(const ValueKey('song-tile-key')), findsNothing);
     expect(find.byKey(const ValueKey('song-tile-tempo')), findsNothing);
     expect(find.byKey(const ValueKey('song-tile-tags')), findsNothing);
   });

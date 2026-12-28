@@ -69,12 +69,9 @@ void main() {
     await tester.pumpWidget(app.build(home: const SongsScreen()));
     await tester.pumpAndSettle();
 
-    // The song as written: its key badge and tempo.
-    final badges = find.byKey(const ValueKey('song-key-badge'));
-    expect(
-      find.descendant(of: badges, matching: find.text('G')),
-      findsOneWidget,
-    );
+    // The song as written: its key and tempo.
+    final keys = find.byKey(const ValueKey('song-tile-key'));
+    expect(find.descendant(of: keys, matching: find.text('G')), findsOneWidget);
     final tempo = find.byKey(const ValueKey('song-tile-tempo'));
     expect(find.descendant(of: tempo, matching: find.text('100')), findsOne);
     expect(find.byTooltip('100 BPM'), findsOneWidget);
