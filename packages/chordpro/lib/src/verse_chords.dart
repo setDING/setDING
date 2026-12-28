@@ -1,6 +1,7 @@
 import 'parser.dart' show copySourceLine;
 import 'section_heading.dart';
 import 'song.dart';
+import 'sounding.dart';
 
 /// [song] with chords in its first verse only (#518, a personal adjustment,
 /// ADR-0006): verses often share their chords, so later verses show the
@@ -9,7 +10,9 @@ import 'song.dart';
 /// Verses are the sections with the verse role (ADR-0033): `{start_of_verse}`
 /// or a name such as `Verse 2` or `Strophe 2`. In every verse after the
 /// first, lyric lines lose their chords and lines that hold only chords are
-/// left out; everything else is kept. Lines and sections keep their source
+/// left out; everything else is kept. After a modulation (`{transpose: +2}`
+/// or a new `{key}`) the first verse in the new key keeps its chords too
+/// (#1980). Lines and sections keep their source
 /// lines, so freehand annotations stay anchored (ADR-0032). Returns [song]
 /// itself when it has fewer than two verses.
 Song firstVerseChordsOnly(Song song) {
@@ -17,10 +20,16 @@ Song firstVerseChordsOnly(Song song) {
   if (verses.length < 2) return song;
   // Parts of the first verse split by breaks are the same section.
   final first = verses.first;
+  final seen = {?verses.map(_keys).where((k) => k.isNotEmpty).firstOrNull};
+  final kept = Set<Section>.identity()..add(first);
+  for (final verse in verses) {
+    final keys = _keys(verse);
+    if (keys.isNotEmpty && seen.add(keys)) kept.add(verse);
+  }
   var changed = false;
   final elements = <SongElement>[
     for (final e in song.elements)
-      if (e is Section && _isVerse(e) && !identical(e, first))
+      if (e is Section && _isVerse(e) && !kept.contains(e))
         _withoutChords(e, () => changed = true)
       else
         e,
@@ -37,6 +46,21 @@ Song firstVerseChordsOnly(Song song) {
 }
 
 bool _isVerse(Section s) => s.role == SectionRole.verse;
+
+/// The keys the chords of [section] sound in, in order: more than one when
+/// it modulates; empty without chords.
+String _keys(Section section) {
+  final keys = <Object>[];
+  for (final line in section.lines.whereType<LyricLine>()) {
+    for (final segment in line.segments) {
+      final chord = segment.chord;
+      if (chord == null) continue;
+      final key = soundingKey(chord);
+      if (keys.isEmpty || keys.last != key) keys.add(key);
+    }
+  }
+  return keys.join(' ');
+}
 
 Section _withoutChords(Section section, void Function() onChange) {
   if (!section.lines.any((l) => l is LyricLine && l.hasChords)) return section;

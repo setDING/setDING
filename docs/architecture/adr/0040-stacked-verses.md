@@ -46,6 +46,11 @@ one layout measurement used to fit songs to pages (ADR-0007).
    leader); a verse without chords may stop early. Conflicting chords at
    the same place, a line without chords against one with chords, and
    other line kinds at the same place still keep the sections apart.
+   **Modulation (#1980):** chords are the same when they sound the same,
+   not when they are only written the same: the `{transpose}` in effect
+   counts, for number chords also the `{key}`. A verse after a modulation
+   starts a new group in its own place. A verse without chords cannot tell
+   its key and joins the group before it.
 4. **Placement.** A group is shown in place of its first verse as one
    section, labelled `Verse 1–3` when the first and last label end in a
    number, otherwise with the first verse's label. The later verses of the
@@ -168,6 +173,10 @@ one layout measurement used to fit songs to pages (ADR-0007).
   least half of them; the limit is the agent's proposal). The owner chose
   the mark of such a chord: in parentheses with the verse numbers
   subscript and with a full stop like the row numbers, `(A/C#)₂.`.
+- 2026-12-28: Owner decision (#1980): chords are compared as they sound, so
+  a verse after `{transpose: +2}` is no longer stacked below the chords of
+  the old key (decision 3). The same comparison applies to *first verse
+  only* (ADR-0006) and to repeated parts (ADR-0058, ADR-0074 §11).
 
 ## Open points
 

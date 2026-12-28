@@ -1,6 +1,7 @@
 import 'parser.dart' show copySourceLine;
 import 'section_heading.dart';
 import 'song.dart';
+import 'sounding.dart';
 
 /// [song] with verses that share their chords stacked line by line (#521,
 /// a personal adjustment, ADR-0006), the way hymnals print them: each line
@@ -22,7 +23,9 @@ import 'song.dart';
 /// section of [StackedLine]s; the later verses of the group are left out.
 /// A verse with the same text as an earlier one of its group adds no row
 /// (#953). Lines of chords only stay single lines. Verses with other
-/// content (comments, tabs, images …) are never stacked.
+/// content (comments, tabs, images …) are never stacked. Chords are the
+/// same when they sound the same: a verse after a modulation
+/// (`{transpose: +2}`) starts a new group (#1980).
 ///
 /// The rows keep their verses' lines with their source lines, so freehand
 /// annotations stay anchored to them (ADR-0032). Returns [song] itself when no verses can be stacked.
@@ -235,7 +238,7 @@ class _Group {
         for (final c in _columns(line)) {
           if (c.chord != null) {
             j++;
-            while (chords[j]!.raw != c.chord!.raw) {
+            while (!_sameChord(chords[j]!, c.chord!)) {
               j++;
             }
             has[j].add(m.number);
@@ -277,11 +280,14 @@ List<ChordToken> _chordsOf(LyricLine l) => [
   for (final s in l.segments) ?s.chord,
 ];
 
+bool _sameChord(ChordToken a, ChordToken b) =>
+    soundingChord(a) == soundingChord(b);
+
 bool _sameChords(LyricLine a, LyricLine b) {
   final ca = _chordsOf(a), cb = _chordsOf(b);
   if (ca.length != cb.length) return false;
   for (var i = 0; i < ca.length; i++) {
-    if (ca[i].raw != cb[i].raw) return false;
+    if (!_sameChord(ca[i], cb[i])) return false;
   }
   return true;
 }
@@ -296,7 +302,7 @@ List<ChordToken>? _merge(List<ChordToken> a, List<ChordToken> b) {
   if (short.length * 2 < long.length) return null;
   var j = 0;
   for (final c in long) {
-    if (j < short.length && short[j].raw == c.raw) j++;
+    if (j < short.length && _sameChord(short[j], c)) j++;
   }
   return j == short.length ? long : null;
 }
