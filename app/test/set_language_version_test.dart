@@ -44,6 +44,16 @@ void main() {
       expect(sequenceFits('Verse, Chorus', song), isTrue);
     });
 
+    test('every name of a block with several names fits (#1969)', () {
+      final grid = cp.parseChordPro(
+        '{start_of_grid: label="Intro / Instrumental"}\n| G . |\n'
+        '{end_of_grid}\n$english',
+      );
+      expect(sequenceFits('Intro, V, C, Inst', grid), isTrue);
+      expect(sequenceFits('Intro / Instrumental, V, C', grid), isTrue);
+      expect(sequenceFits('Intro / Solo, V, C', grid), isFalse);
+    });
+
     test('a part the version lacks does not fit', () {
       expect(sequenceFits('V, C, Bridge', song), isFalse);
       expect(sequenceFits('V, C', cp.parseChordPro(swiss)), isFalse);

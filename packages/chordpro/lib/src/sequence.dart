@@ -169,14 +169,22 @@ const _endingNames = {'end', 'ending', 'schluss'};
 /// The part is detected from the section label (`Verse 2`, `Pre-Chorus`,
 /// `Refrain`) or, without a label, from the section type. Unlabelled
 /// sections of the same part are numbered when there are several.
-/// Unknown labels are kept as written (e.g. `Coda`).
+/// Unknown labels are kept as written (e.g. `Coda`). A label with several
+/// part names (`Intro / Instrumental`) gives one item for each (#1969).
 List<SequenceItem> songParts(Song song) {
   final result = <String, SequenceItem>{};
-  for (final item in _sectionParts(song).values) {
-    result.putIfAbsent(item.code, () => item);
+  for (final part in _sectionParts(song).values) {
+    for (final item in part.names) {
+      result.putIfAbsent(item.code, () => item);
+    }
   }
   return result.values.toList();
 }
+
+/// Whether [song] has a section labelled with several part names exactly as
+/// [item] writes them out (`Intro / Instrumental`, see [songParts]).
+bool hasWrittenOutPart(Song song, SequenceItem item) =>
+    _sectionParts(song).values.any((part) => part.isWrittenOutAs(item));
 
 /// A sequence suggested for a song without one (#1445): the parts of [song]
 /// as they are played in document order, with the codes of [songParts]; a
@@ -199,20 +207,83 @@ String? suggestSequence(Song song) {
       .join(', ');
 }
 
+/// The names a section goes by in a sequence.
+class _SectionPart {
+  const _SectionPart(this.names, this.label);
+
+  /// One item for each part name in the label, never empty.
+  final List<SequenceItem> names;
+
+  /// The first line of the label as written.
+  final String label;
+
+  /// The name used where the section is played once, in document order.
+  SequenceItem get first => names.first;
+
+  /// All names, to tell the user which section is meant.
+  String get codes => names.map((n) => n.code).join(' / ');
+
+  /// Whether [item] of a sequence plays this section: by one of its names,
+  /// or by the whole label with several names.
+  bool matches(SequenceItem item) =>
+      isWrittenOutAs(item) ||
+      names.any(
+        (name) => name.part == SequencePart.other
+            ? item.part == SequencePart.other &&
+                  _otherKey(item.code) == _otherKey(name.code)
+            : item.part == name.part &&
+                  (item.number == null ||
+                      name.number == null ||
+                      item.number == name.number),
+      );
+
+  bool isWrittenOutAs(SequenceItem item) =>
+      item.part == SequencePart.other &&
+      label.contains('/') &&
+      _otherKey(item.code) == _otherKey(label);
+}
+
+final _nameSeparator = RegExp(r'[/\n]');
+
+/// The part names in a section [label]: several when it names known parts
+/// only, separated by `/` or a line break (`Intro / Instrumental`, #1969),
+/// otherwise its first line. Names of the same part count once
+/// (`Refrain / Chorus`), the numbered one first.
+List<String> _labelNames(String label) {
+  for (final text in [label, label.split('\n').first]) {
+    final names = [
+      for (final name in text.split(_nameSeparator))
+        if (name.trim().isNotEmpty) name.trim(),
+    ];
+    final items = names.map(_parseItem).toList();
+    if (names.length < 2 || items.any((i) => i.part == SequencePart.other)) {
+      continue;
+    }
+    bool isRepeated(int i) {
+      for (var j = 0; j < items.length; j++) {
+        if (j == i || items[j].part != items[i].part) continue;
+        if (items[j].number == items[i].number
+            ? j < i
+            : items[i].number == null) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    return [
+      for (var i = 0; i < names.length; i++)
+        if (!isRepeated(i)) names[i],
+    ];
+  }
+  return [label.split('\n').first.trim()];
+}
+
 /// The part of each section of [song] that is one (see [songParts]).
-Map<Section, SequenceItem> _sectionParts(Song song) {
-  final found =
-      <
-        ({
-          Section section,
-          SequencePart part,
-          int? number,
-          String text,
-          bool ending,
-        })
-      >[];
+Map<Section, _SectionPart> _sectionParts(Song song) {
+  final found = <({Section section, String label, List<String> names})>[];
   for (final section in song.sections) {
-    final label = section.label?.split('\n').first.trim();
+    final label = section.label?.trim();
     final text = (label != null && label.isNotEmpty)
         ? label
         : switch (section.kind) {
@@ -223,42 +294,46 @@ Map<Section, SequenceItem> _sectionParts(Song song) {
             _ => '',
           };
     if (text.isEmpty) continue;
-    final item = _parseItem(text);
     found.add((
       section: section,
-      part: item.part,
-      number: item.number,
-      text: text,
-      ending:
-          item.part == SequencePart.outro &&
-          _endingNames.contains(
-            _item.firstMatch(text)?.group(2)?.toLowerCase(),
-          ),
+      label: text.split('\n').first.trim(),
+      names: _labelNames(text),
     ));
   }
   // Number unlabelled repeats of a part: Verse, Verse → V1, V2.
   final unnumbered = <SequencePart, int>{};
   for (final f in found) {
-    if (f.part != SequencePart.other && f.number == null) {
-      unnumbered[f.part] = (unnumbered[f.part] ?? 0) + 1;
+    for (final item in f.names.map(_parseItem)) {
+      if (item.part != SequencePart.other && item.number == null) {
+        unnumbered[item.part] = (unnumbered[item.part] ?? 0) + 1;
+      }
     }
   }
   final counters = <SequencePart, int>{};
+  SequenceItem named(String text) {
+    final item = _parseItem(text);
+    final part = item.part;
+    if (part == SequencePart.other) {
+      return SequenceItem(code: text, part: part, number: item.number);
+    }
+    var number = item.number;
+    if (number == null && unnumbered[part]! > 1) {
+      number = counters[part] = (counters[part] ?? 0) + 1;
+    }
+    final ending =
+        part == SequencePart.outro &&
+        _endingNames.contains(_item.firstMatch(text)?.group(2)?.toLowerCase());
+    final name = ending ? 'End' : sequenceAbbreviations[part];
+    return SequenceItem(
+      code: '$name${number ?? ''}',
+      part: part,
+      number: number,
+    );
+  }
+
   return {
     for (final f in found)
-      f.section: () {
-        var number = f.number;
-        if (f.part != SequencePart.other &&
-            number == null &&
-            unnumbered[f.part]! > 1) {
-          number = counters[f.part] = (counters[f.part] ?? 0) + 1;
-        }
-        final code = f.part == SequencePart.other
-            ? f.text
-            : '${f.ending ? 'End' : sequenceAbbreviations[f.part]}'
-                  '${number ?? ''}';
-        return SequenceItem(code: code, part: f.part, number: number);
-      }(),
+      f.section: _SectionPart(f.names.map(named).toList(), f.label),
   };
 }
 
@@ -317,15 +392,7 @@ SequenceSelection filterBySequence(
   if (sequence.isEmpty || parts.isEmpty) {
     return SequenceSelection(song, const []);
   }
-  bool inSequence(SequenceItem part) => sequence.any(
-    (item) => part.part == SequencePart.other
-        ? item.part == SequencePart.other &&
-              _otherKey(item.code) == _otherKey(part.code)
-        : item.part == part.part &&
-              (item.number == null ||
-                  part.number == null ||
-                  item.number == part.number),
-  );
+  bool inSequence(_SectionPart part) => sequence.any(part.matches);
   if (!parts.values.any(inSequence)) return SequenceSelection(song, const []);
   final hasChorus = sequence.any((i) => i.part == SequencePart.chorus);
   final hidden = <String>{};
@@ -334,7 +401,7 @@ SequenceSelection filterBySequence(
     final outsideLines = <int>{};
     for (final MapEntry(key: section, value: part) in parts.entries) {
       if (inSequence(part)) continue;
-      hidden.add(part.code);
+      hidden.add(part.codes);
       final line = sourceLineOf(section);
       if (line != null) outsideLines.add(line);
     }
@@ -349,7 +416,7 @@ SequenceSelection filterBySequence(
   for (final element in song.elements) {
     final part = element is Section ? parts[element] : null;
     if (part != null && !inSequence(part)) {
-      hidden.add(part.code);
+      hidden.add(part.codes);
     } else if (element is ChorusRecall && !hasChorus) {
       hidden.add(sequenceAbbreviations[SequencePart.chorus]!);
     } else {
@@ -432,13 +499,13 @@ List<({SequenceItem part, Section? section})> playedParts(
       final part = parts[element];
       if (part == null) continue;
       if (element.kind == SectionKind.chorus) lastChorus = element;
-      result.add((part: part, section: element));
+      result.add((part: part.first, section: element));
     } else if (element is ChorusRecall) {
       final chorus = element.chorus ?? lastChorus;
       final part = chorus == null ? null : parts[chorus];
       result.add((
         part:
-            part ??
+            part?.first ??
             SequenceItem(
               code: sequenceAbbreviations[SequencePart.chorus]!,
               part: SequencePart.chorus,
@@ -459,24 +526,14 @@ List<({SequenceItem part, Section? section})>? sequenceParts(
 ) {
   final parts = _sectionParts(song);
   final sections = parts.keys.toList();
-  bool matches(SequenceItem item, SequenceItem part) =>
-      part.part == SequencePart.other
-      ? item.part == SequencePart.other &&
-            _otherKey(item.code) == _otherKey(part.code)
-      : item.part == part.part &&
-            (item.number == null ||
-                part.number == null ||
-                item.number == part.number);
-
-  if (sequence.isNotEmpty &&
-      parts.values.any((p) => sequence.any((i) => matches(i, p)))) {
+  if (sequence.isNotEmpty && parts.values.any((p) => sequence.any(p.matches))) {
     final used = <SequencePart, int>{};
     return [
       for (final item in sequence)
         () {
           final candidates = [
             for (final s in sections)
-              if (matches(item, parts[s]!)) s,
+              if (parts[s]!.matches(item)) s,
           ];
           Section? section;
           if (candidates.isNotEmpty) {
@@ -526,7 +583,7 @@ String? printedSequence(Song song) {
   return [
     for (final p in parts)
       switch (p.section) {
-        final s? => codes[repeats[s] ?? s]?.code ?? p.part.code,
+        final s? => codes[repeats[s] ?? s]?.first.code ?? p.part.code,
         null => p.part.code,
       },
   ].join(', ');

@@ -1046,5 +1046,7 @@ bool sequenceFits(String sequence, cp.Song song) {
         : p.part == item.part &&
               (item.number == null || p.number == item.number),
   );
-  return cp.parseSequence(sequence).every(has);
+  return cp
+      .parseSequence(sequence)
+      .every((item) => has(item) || cp.hasWrittenOutPart(song, item));
 }

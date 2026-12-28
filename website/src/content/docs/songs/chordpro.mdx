@@ -10,6 +10,7 @@ import drums from '../../../../../docs/screenshots/drums_de.png';
 import songSources from '../../../../../docs/screenshots/song_sources_de.png';
 import chordGrid from '../../../../../docs/screenshots/chord_grid_de.png';
 import chordHyphen from '../../../../../docs/screenshots/chord_hyphen_de.png';
+import sectionTwoNames from '../../../../../docs/screenshots/section_two_names_de.png';
 
 Songs sind in [ChordPro](https://www.chordpro.org/chordpro/) geschrieben, einem
 offenen Textformat für Akkordblätter. Eine ChordPro-Datei ist reiner Text: du kannst
@@ -144,6 +145,24 @@ Der Songablauf sagt, in welcher Reihenfolge die Band die Teile spielt:
 - Wiederholungen schreibst du als `C x2`, `2x C` oder `C (2x)`.
 - Unbekannte Namen (z. B. `Coda`) passen auf einen Abschnitt mit genau dieser
   Beschriftung.
+
+Spielt ihr denselben Block zweimal unter verschiedenen Namen, z. B. ein Grid als Intro
+und später als Instrumental, schreibst du ihn nur einmal und gibst ihm beide Namen, mit
+`/` getrennt:
+
+```
+{x_sequence: Intro, V1, C, Inst, C}
+
+{start_of_grid label="Intro / Instrumental"}
+| G . D . | C . G . |
+{end_of_grid}
+```
+
+`Intro` und `Inst` meinen dann denselben Block. Im Song steht er einmal, mit der ganzen
+Beschriftung. Das geht mit jedem Abschnitt, solange alle Namen in der Tabelle unten
+vorkommen; `Gitarre / Bass` bleibt ein einziger Name.
+
+<Image src={sectionTwoNames} alt="Der Editor mit einem Grid, das Intro / Instrumental heisst: Der Songablauf nennt es zweimal, als Intro und als Inst, im Song steht es einmal" />
 
 | Teil | Abkürzungen |
 |---|---|

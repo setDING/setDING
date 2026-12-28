@@ -289,6 +289,15 @@ Each phase is a separate branch and merge (ADR-0010).
 - 2026-12-28: The song list shows the key in the details line before the tempo, no longer
   as a badge (owner, #1968; replaces that part of #243).
 
+- 2026-12-28: **Several part names in one section label** (owner, #1969): ChordPro
+  recalls only the chorus, so a block played twice under different names (a grid as
+  intro and instrumental) had to be written twice. `label="Intro / Instrumental"` now
+  gives the block both names in `{x_sequence}`: `Intro` and `Inst` play the same block.
+  The names are separated by `/` or a line break and only read as several when all are
+  known parts (`Guitar / Bass` stays one name). The label is shown unchanged, the block
+  appears once, and a sequence that writes the label out still matches. No new directive,
+  so other ChordPro programs show the song as before.
+
 ## Open points
 
 - ABC: multiple voices (`V:`), slurs and decorations are not drawn yet.
