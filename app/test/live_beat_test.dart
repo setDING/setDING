@@ -146,6 +146,105 @@ void main() {
       await app.dispose(tester);
     });
 
+    group('compound meters show every eighth (#1961)', () {
+      const sixEight = '{tempo: 60}\n{time: 6/8}\n';
+
+      /// 6/8 at 60 dotted quarters: a beat of 1000 ms, no count-in.
+      Future<(TestApp, FakeClickOutput)> compound(
+        WidgetTester tester, [
+        Map<String, Object> prefs = const {},
+      ]) async {
+        final (app, _) = await open(
+          tester,
+          prefs: {'instrument': 'drums', 'countInBars': 0, ...prefs},
+          metas: [sixEight],
+        );
+        return (app, app.clickOutput);
+      }
+
+      Finder eighths() => find.byWidgetPredicate(
+        (w) => switch (w.key) {
+          ValueKey(value: final String k) =>
+            k.startsWith('beat-eighth-') || k == 'beat-step-lit',
+          _ => false,
+        },
+      );
+
+      testWidgets('standard: six dots, the 1 and the 4 large', (tester) async {
+        // Regression test for #1961.
+        final (app, out) = await compound(tester);
+        await at(tester, out, 100);
+        final one = find.byKey(const Key('beat-dot-lit'));
+        expect(one, findsOneWidget);
+        expect(eighths(), findsNWidgets(4));
+        final oneRect = tester.getRect(one);
+        final small = [
+          for (final e in eighths().evaluate())
+            tester.getRect(find.byWidget(e.widget)),
+        ];
+        await at(tester, out, 1100);
+        final four = tester.getRect(find.byKey(const Key('beat-dot-lit')));
+        expect(four.width, closeTo(oneRect.width, 0.1));
+        expect(small.first.width, lessThan(oneRect.width));
+        // In order: 1, two eighths, 4, two eighths.
+        expect(small[1].right, lessThan(four.left));
+        expect(small[2].left, greaterThan(four.right));
+        // The eighths light at a third and two thirds of the beat.
+        for (final (ms, dot) in [(340, 0), (680, 1), (1340, 2), (1680, 3)]) {
+          await at(tester, out, ms);
+          expect(stepLit(), findsOneWidget, reason: '$ms ms');
+          expect(
+            tester.getCenter(stepLit()).dx,
+            closeTo(small[dot].center.dx, 0.1),
+          );
+        }
+        await app.dispose(tester);
+      });
+
+      testWidgets('the tempo names the dotted quarter', (tester) async {
+        final (app, _) = await compound(tester);
+        expect(find.text('♩. = 60'), findsWidgets);
+        expect(find.textContaining('60 BPM'), findsNothing);
+        await app.dispose(tester);
+      });
+
+      testWidgets('sixteenths: small dots between the eighths', (tester) async {
+        final (app, out) = await compound(tester, {
+          'beatSubdivision': 'sixteenths',
+        });
+        await at(tester, out, 180);
+        // The lit step is a sixteenth; the four eighths stay.
+        expect(stepLit(), findsOneWidget);
+        expect(eighths(), findsNWidgets(5));
+        await app.dispose(tester);
+      });
+
+      testWidgets('standard ignores a style chosen before', (tester) async {
+        final (app, _) = await compound(tester, {
+          'beatSubdivisionStyle': 'pie',
+        });
+        expect(find.byKey(const Key('beat-pie-0')), findsNothing);
+        expect(eighths(), findsNWidgets(4));
+        await app.dispose(tester);
+      });
+
+      testWidgets('12/8 fits a phone', (tester) async {
+        final (app, _) = await open(
+          tester,
+          prefs: {'instrument': 'drums', 'countInBars': 0},
+          metas: ['{tempo: 60}\n{time: 12/8}\n'],
+        );
+        tester.view.physicalSize = const Size(400, 860);
+        await tester.pump();
+        expect(eighths(), findsNWidgets(8));
+        expect(tester.takeException(), isNull);
+        final dots = tester.getRect(find.byKey(const Key('beat-dots')));
+        expect(dots.left, greaterThanOrEqualTo(0));
+        expect(dots.right, lessThanOrEqualTo(400));
+        await app.dispose(tester);
+      });
+    });
+
     testWidgets('as the click: the click\'s subdivision', (tester) async {
       // Without the click the beat runs on the wall clock, which a widget
       // test does not drive; `usesClickSubdivision` covers that case.

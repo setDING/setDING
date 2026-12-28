@@ -55,6 +55,16 @@ Future<void> _loadFonts() async {
       ),
     );
   await noto.load();
+  // ♩ and ♪ of a tempo (registered in pubspec.yaml).
+  final notes = FontLoader('NotoMusicNotes')
+    ..addFont(
+      Future.value(
+        ByteData.sublistView(
+          File('assets/fonts/NotoMusic-Notes.ttf').readAsBytesSync(),
+        ),
+      ),
+    );
+  await notes.load();
   // A system font with the flat and sharp signs of chords (#915), if
   // available; registered under a name the chord fallback lists.
   for (final (family, file) in [

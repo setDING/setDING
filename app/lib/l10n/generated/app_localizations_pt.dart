@@ -1862,7 +1862,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsBeatSubdivisionHint =>
-      'Pequenos pontos entre os tempos do indicador de pulsação grande, também sem clique. «Como o clique» mostra as subdivisões do clique, também as próprias de uma música.';
+      'Pequenos pontos entre os tempos do indicador de pulsação grande, também sem clique. «Padrão» mostra só os tempos, em 6/8, 9/8 e 12/8 todas as colcheias. «Como o clique» mostra as subdivisões do clique, também as próprias de uma música.';
+
+  @override
+  String get beatSubdivisionStandard => 'Padrão';
 
   @override
   String get beatSubdivisionAsClick => 'Como o clique';

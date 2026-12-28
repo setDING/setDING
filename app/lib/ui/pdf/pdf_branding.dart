@@ -7,7 +7,14 @@ import 'package:pdf/widgets.dart' as pw;
 /// Fonts and the setDING mark embedded in the PDF exports (ADR-0013,
 /// ADR-0074): the standard PDF fonts only cover Latin-1.
 class PdfAssets {
-  const PdfAssets(this.regular, this.bold, this.music, this.arrows, this.mark);
+  const PdfAssets(
+    this.regular,
+    this.bold,
+    this.music,
+    this.notes,
+    this.arrows,
+    this.mark,
+  );
 
   final pw.Font regular;
   final pw.Font bold;
@@ -17,16 +24,19 @@ class PdfAssets {
   /// (`tool/pdf_fallback_fonts.py`).
   final pw.Font music;
 
+  /// The fallback for ♩ ♪ in a tempo (#1961), cut down like [music].
+  final pw.Font notes;
+
   /// The fallback for arrows such as the strum arrows ↑ ↓ ⇡ ⇣ of grids:
   /// Noto Sans Math cut down to them, with the metrics of Noto Sans.
   final pw.Font arrows;
 
-  /// The theme of a PDF export: Noto Sans with [music] and [arrows] as the
+  /// The theme of a PDF export: Noto Sans with [music], [notes] and [arrows] as the
   /// fallbacks.
   pw.ThemeData get theme => pw.ThemeData.withFont(
     base: regular,
     bold: bold,
-    fontFallback: [music, arrows],
+    fontFallback: [music, notes, arrows],
   );
 
   /// The setDING mark as a single-coloured SVG (the imprint stamp: tile
@@ -39,6 +49,7 @@ class PdfAssets {
     pw.Font.ttf(
       await rootBundle.load('assets/fonts/NotoMusic-Accidentals.ttf'),
     ),
+    pw.Font.ttf(await rootBundle.load('assets/fonts/NotoMusic-Notes.ttf')),
     pw.Font.ttf(await rootBundle.load('assets/fonts/NotoSansMath-Arrows.ttf')),
     // Read like the fonts, without the asset cache of loadString.
     utf8.decode(

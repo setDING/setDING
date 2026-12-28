@@ -7,11 +7,13 @@ the signs Noto Sans lacks:
 
 - NotoMusic-Accidentals.ttf (issue #1366): Noto Music (SIL OFL 1.1,
   https://github.com/notofonts/music) cut down to ♭ ♮ ♯ 𝄪 𝄫.
+- NotoMusic-Notes.ttf (issue #1961): Noto Music cut down to ♩ ♪, for the
+  beat unit of a tempo; also the fallback font of the app's own texts.
 - NotoSansMath-Arrows.ttf (issue #1359): Noto Sans Math (SIL OFL 1.1,
   https://github.com/notofonts/math) cut down to simple arrows, e.g. the
   strum arrows of grids ↑ ↓ ⇡ ⇣ and ↺.
 
-The line metrics of both are set to those of Noto Sans: their own ascent
+The line metrics of all are set to those of Noto Sans: their own ascent
 and descent are much larger, so every line with such a sign would grow and
 songs and set lists would no longer fit their page. The glyphs themselves
 stay inside the Noto Sans line, so nothing is clipped.
@@ -30,6 +32,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONTS = os.path.join(ROOT, 'app', 'assets', 'fonts')
 # ♭ ♮ ♯, double sharp, double flat.
 ACCIDENTALS = [0x266D, 0x266E, 0x266F, 0x1D12A, 0x1D12B]
+
+# Quarter and eighth note.
+NOTES = [0x2669, 0x266A]
 
 # Simple arrows ← ↑ → ↓ ↔ ↕ ↖ ↗ ↘ ↙, ↺ ↻ and the dashed ⇡ ⇣ of strum
 # lines (ADR-0012).
@@ -74,4 +79,5 @@ if __name__ == '__main__':
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     build(sys.argv[1], ACCIDENTALS, 'NotoMusic-Accidentals.ttf')
+    build(sys.argv[1], NOTES, 'NotoMusic-Notes.ttf')
     build(sys.argv[2], ARROWS, 'NotoSansMath-Arrows.ttf')

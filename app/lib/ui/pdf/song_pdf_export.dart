@@ -16,7 +16,7 @@ import '../../sync/sync_controller.dart' show attachmentFetcherProvider;
 import '../render/diagram_data.dart';
 import '../render/render_cache.dart' show songWithVerseChords;
 import '../render/song_blocks.dart';
-import '../render/song_header.dart' show keyAndCapoText;
+import '../render/song_header.dart' show keyAndCapoText, tempoText;
 import '../render/song_image.dart';
 import 'song_pdf.dart';
 
@@ -145,7 +145,7 @@ SongPdfSong songPdfSong(
     ].join(' · '),
     info: [
       keyAndCapoText(l10n, formatter),
-      if (tempo != null) l10n.bpm(tempo),
+      if (tempo != null) tempoText(l10n, tempo, song.meter),
       ?song.time,
     ].where((s) => s.isNotEmpty).join('   '),
     sequence: sequence ?? printedSequence(parsed),

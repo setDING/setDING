@@ -146,7 +146,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const Key('drum-set-0')),
-        matching: find.text('96 BPM · 6/8'),
+        matching: find.text('♩. = 96 · 6/8'),
       ),
       findsOneWidget,
     );
@@ -353,7 +353,7 @@ void main() {
     final details = tester.getRect(
       find.descendant(
         of: find.byKey(const Key('drum-set-0')),
-        matching: find.text('96 BPM · 6/8'),
+        matching: find.text('♩. = 96 · 6/8'),
       ),
     );
     expect(details.top, greaterThanOrEqualTo(title.bottom));

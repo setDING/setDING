@@ -13,6 +13,7 @@ import drumsFont from '../../../../../../docs/screenshots/drums_font.png';
 import click from '../../../../../../docs/screenshots/live_click.png';
 import spaceBeat from '../../../../../../docs/screenshots/settings_space_beat.png';
 import subdivisions from '../../../../../../docs/screenshots/drums_subdivisions.png';
+import compound from '../../../../../../docs/screenshots/drums_compound.png';
 import subdivisionSetting from '../../../../../../docs/screenshots/settings_beat_subdivision.png';
 import subdivisionRings from '../../../../../../docs/screenshots/drums_subdivision_rings.png';
 import subdivisionPie from '../../../../../../docs/screenshots/drums_subdivision_pie.png';
@@ -87,14 +88,30 @@ eighths there is one small dot after each beat, the "and"; with sixteenths three
 Choose under **Settings** → **Musician** → **Beat and click** → **Show
 subdivisions**:
 
-- **Off** (default) – the beats only.
+- **Standard** (default) – the beats only, in 6/8, 9/8 and 12/8 every eighth (see
+  below).
 - **As the click** – the subdivisions of the click, also a song's own (see below),
-  so you see what you hear.
+  so you see what you hear. In 6/8, 9/8 and 12/8 you always see at least the
+  eighths here too.
 - **Eighths**, **Sixteenths** or **Triplets** – always these, also without the
   click or with other subdivisions in the click: for example see the eighths and
   hear only the beats.
 
 <Image src={subdivisionSetting} alt="The setting Show subdivisions set to As the click, below the beat display in the beat and click settings" />
+
+### 6/8, 9/8 and 12/8
+
+In these time signatures the large beat display always shows every eighth, without any
+setting: six dots in 6/8, the 1 and the 4 large. The click keeps playing the main beats
+only, unless you choose **Subdivisions** for it.
+
+The tempo counts dotted quarters, so it reads **♩. = 58** instead of 58 BPM. If a song
+runs three times too fast, its tempo was probably entered in eighths: divide it by
+three, 156 becomes `{tempo: 52}`.
+
+<Image src={compound} alt="The large beat display of a drummer in 6/8 with the tempo dotted quarter = 58: six dots, the 1 and the 4 large, the 4 lit" />
+
+### Dots, rings, pie or ball
 
 **Subdivision style** shows them another way: **Dots** (default) as above, or
 **Rings** around the dots of the beats. The number of dots stays one per beat. With

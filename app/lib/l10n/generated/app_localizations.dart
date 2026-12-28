@@ -3280,8 +3280,14 @@ abstract class AppLocalizations {
   /// No description provided for @settingsBeatSubdivisionHint.
   ///
   /// In de, this message translates to:
-  /// **'Kleine Punkte zwischen den Schlägen der grossen Taktanzeige, auch ohne Klick. «Wie der Klick» zeigt die Unterteilung des Klicks, auch die eigene eines Songs.'**
+  /// **'Kleine Punkte zwischen den Schlägen der grossen Taktanzeige, auch ohne Klick. «Standard» zeigt nur die Schläge, in 6/8, 9/8 und 12/8 alle Achtel. «Wie der Klick» zeigt die Unterteilung des Klicks, auch die eigene eines Songs.'**
   String get settingsBeatSubdivisionHint;
+
+  /// No description provided for @beatSubdivisionStandard.
+  ///
+  /// In de, this message translates to:
+  /// **'Standard'**
+  String get beatSubdivisionStandard;
 
   /// No description provided for @beatSubdivisionAsClick.
   ///
