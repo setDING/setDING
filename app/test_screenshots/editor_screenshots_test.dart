@@ -767,6 +767,36 @@ void main() {
     });
   }
 
+  // One block with two part names in the sequence (#1969).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('section with two names $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      const source =
+          '{title: Amazing Grace}\n{key: G}\n'
+          '{x_sequence: Intro, V1, C, Inst, C}\n\n'
+          '{start_of_grid label="Intro / Instrumental"}\n'
+          '| G . D . | C . G . |\n{end_of_grid}\n\n'
+          '{start_of_verse label="Verse 1"}\n'
+          'A[G]mazing [G7]grace, how [C]sweet the [G]sound\n'
+          '{end_of_verse}\n\n'
+          '{start_of_chorus}\nThat [G]saved a [Em]wretch like [D]me\n'
+          '{end_of_chorus}\n';
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: SongEditorScreen(initialSource: source)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sequence-chip')), findsNWidgets(5));
+      await shot(tester, '${lang}_47f_section_two_names');
+      await app.dispose(tester);
+    });
+  }
+
   // The CCLI footer of SongSelect files (#785): the editor hint that
   // removes it and keeps its values as metadata.
   for (final (lang, dark) in [('de', false), ('en', true)]) {

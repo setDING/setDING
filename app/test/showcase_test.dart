@@ -64,7 +64,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.byType(GridRowView), findsWidgets);
-    expect(find.byKey(const ValueKey('sequence-chip')), findsNWidgets(8));
+    expect(find.byKey(const ValueKey('sequence-chip')), findsNWidgets(9));
     expect(find.byType(ChordDiagramView, skipOffstage: false), findsWidgets);
     // ABC and the Lilypond lead sheet.
     expect(find.byType(AbcView, skipOffstage: false), findsNWidgets(2));

@@ -45,6 +45,7 @@ void main() {
         SequencePart.verse,
         SequencePart.preChorus,
         SequencePart.chorus,
+        SequencePart.instrumental,
         SequencePart.bridge,
         SequencePart.outro,
       ]);
@@ -259,6 +260,15 @@ void main() {
           .toList();
       expect(grids.first.label, 'Intro grid');
       expect(grids.first.gridShape!.right, 4);
+      // Two part names: the sequence plays one block twice (#1969).
+      expect(grids[1].label, 'Intro / Instrumental');
+      final played = sequenceParts(song, song.sequence)!;
+      expect(
+        played
+            .where((p) => identical(p.section, grids[1]))
+            .map((p) => p.part.code),
+        ['Intro', 'Inst'],
+      );
       final tokens = grids.first.lines.whereType<GridLine>().expand(
         (l) => l.row.tokens,
       );

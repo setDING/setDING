@@ -147,6 +147,40 @@ void main() {
       expect(parts[1].part, SequencePart.outro);
     });
 
+    group('several names in one label (#1969)', () {
+      String grid(String label) =>
+          '{start_of_grid: label="$label"}\n| G . |\n{end_of_grid}\n';
+
+      test('every known name is a part', () {
+        expect(codes(grid('Intro / Instrumental')), ['Intro', 'Inst']);
+        expect(codes(grid('Intro/Solo/Ending')), ['Intro', 'Solo', 'End']);
+        expect(codes(grid(r'Intro\nInstrumental')), ['Intro', 'Inst']);
+        expect(codes(grid('Verse 1 / Verse 3')), ['V1', 'V3']);
+      });
+
+      test('a label with an unknown name stays one part', () {
+        expect(codes(grid('Guitar / Bass')), ['Guitar / Bass']);
+        expect(codes(grid('Intro / Riff')), ['Intro / Riff']);
+        expect(codes(grid('Verse 1/2')), ['Verse 1/2']);
+        expect(codes(grid(r'Intro\n4 bars')), ['Intro']);
+        expect(codes(grid(r'Intro / Solo\n4 bars')), ['Intro', 'Solo']);
+      });
+
+      test('names of the same part count once', () {
+        expect(codes(grid('Refrain / Chorus')), ['C']);
+        expect(codes(grid(r'Verse 1\nVerse')), ['V1']);
+        expect(codes(grid('Verse / Strophe 2')), ['V2']);
+      });
+
+      test('each name is numbered with the other sections of its part', () {
+        expect(codes(grid('Intro / Instrumental') + grid('Instrumental')), [
+          'Intro',
+          'Inst1',
+          'Inst2',
+        ]);
+      });
+    });
+
     test('tab and grid without label are no parts', () {
       expect(codes('{sot}\ne|--|\n{eot}\n{sog}\n| C |\n{eog}'), isEmpty);
     });
@@ -188,6 +222,48 @@ void main() {
       expect(suggest('[C]just lyrics'), isNull);
       expect(suggest('{sov}\na\n{eov}'), isNull);
       expect(suggest('{soc}\na\n{eoc}\n{chorus}'), isNull);
+    });
+  });
+
+  group('a section with several names (#1969)', () {
+    final song = parseChordPro(
+      '{start_of_grid: label="Intro / Instrumental"}\n| G . |\n{end_of_grid}\n'
+      '{start_of_verse}\na\n{end_of_verse}\n'
+      '{start_of_chorus}\nb\n{end_of_chorus}\n',
+    );
+    final block = song.sections.first;
+
+    for (final sequence in [
+      'Intro, V, C, Inst, C',
+      'Intro / Instrumental, V, C, intro / instrumental, C',
+    ]) {
+      test('is played by $sequence', () {
+        final items = parseSequence(sequence);
+        final played = sequenceParts(song, items)!;
+        expect(played[0].section, same(block));
+        expect(played[3].section, same(block));
+        expect(played[3].part.code, items[3].code);
+        expect(filterBySequence(song, items).hidden, isEmpty);
+        expect(
+          filterBySequence(song, items, keepOutside: true).outside,
+          isEmpty,
+        );
+      });
+    }
+
+    test('one of its names keeps it, none hides it once', () {
+      expect(
+        filterBySequence(song, parseSequence('Inst, V, C')).hidden,
+        isEmpty,
+      );
+      expect(filterBySequence(song, parseSequence('V, C')).hidden, [
+        'Intro / Inst',
+      ]);
+    });
+
+    test('is played once in document order, by its first name', () {
+      expect(suggestSequence(song), 'Intro, V, C');
+      expect(printedSequence(song), 'Intro, V, C');
     });
   });
 

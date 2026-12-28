@@ -160,6 +160,7 @@ map=(
   song_details_tags 47d_song_details_tags
   song_details_links 47e_song_details_links
   sequence_dialog_suggestion 47d_sequence_dialog_suggestion
+  section_two_names 47f_section_two_names
   editor_invalid_key 48_editor_invalid_key
   editor_unknown_chord 48c_editor_unknown_chord
   editor_chord_problem 48e_editor_chord_problem
