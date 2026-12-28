@@ -16,6 +16,7 @@ class EditorAutocomplete extends StatefulWidget {
     required this.fieldKey,
     required this.child,
     this.typingAids = true,
+    this.isTyping,
     this.tags = const [],
   });
 
@@ -29,6 +30,10 @@ class EditorAutocomplete extends StatefulWidget {
   /// Whether an accepted section start also renames or adds its end
   /// (setting *Close brackets and sections automatically*, #757).
   final bool typingAids;
+
+  /// Whether a change of the text is typing; false for a command that moves
+  /// text, after which suggestions would only cover the lines (#1973).
+  final bool Function()? isTyping;
 
   /// The tags used in the library, suggested after `{tag: ` (#1549).
   final List<String> tags;
@@ -78,6 +83,10 @@ class _EditorAutocompleteState extends State<EditorAutocomplete> {
     final textChanged = controller.text != _lastText;
     _lastText = controller.text;
     if (textChanged) _dismissed = false;
+    if (textChanged && !(widget.isTyping?.call() ?? true)) {
+      _hide();
+      return;
+    }
     if ((!textChanged && _result == null) || _dismissed) return;
     final sel = controller.selection;
     final result = sel.isValid && sel.isCollapsed

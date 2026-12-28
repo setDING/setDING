@@ -1388,6 +1388,8 @@
   "midiGuideSongExpected": "Il Nord mostra il song {song}, parte {part}.",
   "midiTestSong": "Song",
   "midiTestPart": "Parte",
+  "settingsEditorCommandRow": "Seconda riga di comandi nell'editor",
+  "settingsEditorCommandRowHint": "Pulsanti per spostare accordi e righe e per duplicare, eliminare e commentare righe. Solo su tablet e computer; vale solo su questo dispositivo.",
   "settingsEditorTypingAids": "Chiudi automaticamente parentesi e sezioni",
   "settingsEditorTypingAidsHint": "Nell'editor ChordPro: [ aggiunge ], Invio dopo l'inizio di una sezione aggiunge la sua fine, e rinominare l'inizio di una sezione rinomina anche la sua fine.",
   "settingsDeveloperMode": "Modalità sviluppatore",

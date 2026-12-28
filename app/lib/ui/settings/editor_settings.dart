@@ -48,6 +48,15 @@ class EditorSettings extends ConsumerWidget {
         ),
         ?sample,
         SettingsSwitch(
+          tileKey: const Key('settings-editor-command-row'),
+          icon: Icons.table_rows_outlined,
+          title: l10n.settingsEditorCommandRow,
+          hint: l10n.settingsEditorCommandRowHint,
+          value: s.editorCommandRow,
+          onChanged: (v) =>
+              notifier.update((s) => s.copyWith(editorCommandRow: v)),
+        ),
+        SettingsSwitch(
           tileKey: const Key('settings-editor-typing-aids'),
           icon: Icons.auto_fix_high_outlined,
           title: l10n.settingsEditorTypingAids,

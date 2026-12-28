@@ -123,6 +123,7 @@ map=(
   editor_tags 33b_editor_tags
   editor_save 32_editor_save
   editor_settings_panel 32m_editor_settings_panel
+  editor_command_row 32n_editor_command_row
   editor_transpose 32l_editor_transpose
   editor_start 32k_editor_start
   editor_problem_list 32j_editor_problem_list

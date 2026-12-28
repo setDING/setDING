@@ -81,6 +81,10 @@ class SongEditorScreen extends ConsumerStatefulWidget {
   /// From this width on, the editor and the preview are side by side.
   static const sideBySideWidth = 900.0;
 
+  /// From this size on (no phones, also not in landscape) the toolbar has
+  /// its second row (#1973).
+  static const commandRowSize = Size(600, 480);
+
   /// Null for a new song.
   final String? songId;
   final String? initialSource;
@@ -703,8 +707,31 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     WidgetsBinding.instance.ensureVisualUpdate();
   }
 
-  /// Runs a line or chord command on the selection (#361).
+  /// While a line or chord command changes the text.
+  bool _running = false;
+
+  /// Whether a command ran while its menu stayed open (#1973).
+  bool _ranInMenu = false;
+
+  void _menuCommand(EditorCommand command) {
+    _ranInMenu = true;
+    _run(command);
+  }
+
+  /// Gives the text its focus back once the menu is closed.
+  void _focusAfterMenu() {
+    if (!_ranInMenu || !mounted) return;
+    _ranInMenu = false;
+    _focus.requestFocus();
+  }
+
   void _command(EditorCommand command) {
+    _run(command);
+    _focus.requestFocus();
+  }
+
+  /// Runs a line or chord command on the selection (#361).
+  void _run(EditorCommand command) {
     final text = _controller.text;
     final sel = _controller.selection;
     final base = sel.isValid ? sel.baseOffset : text.length;
@@ -755,6 +782,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
       ),
     };
     if (edit != null) {
+      _running = true;
       _controller.value = TextEditingValue(
         text: edit.text,
         selection: TextSelection(
@@ -762,8 +790,8 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
           extentOffset: edit.extent,
         ),
       );
+      _running = false;
     }
-    _focus.requestFocus();
   }
 
   void _openPanel(_EditorPanel panel) {
@@ -922,8 +950,12 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final wide =
-        MediaQuery.sizeOf(context).width >= SongEditorScreen.sideBySideWidth;
+    final size = MediaQuery.sizeOf(context);
+    final wide = size.width >= SongEditorScreen.sideBySideWidth;
+    final commandRow =
+        size.width >= SongEditorScreen.commandRowSize.width &&
+        size.height >= SongEditorScreen.commandRowSize.height &&
+        ref.watch(settingsProvider.select((s) => s.editorCommandRow));
     final snippets = EditorSnippets(l10n);
     final textStyle = editorTextStyle(
       ref.watch(settingsProvider.select((s) => s.editorFontSize)),
@@ -936,9 +968,12 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     final toolbar = EditorToolbar(
       snippets: snippets,
       editing: wide || !previewShown,
+      commandRow: commandRow,
       onInsert: _insert,
       onDetails: _editDetails,
       onCommand: _command,
+      onMenuCommand: _menuCommand,
+      onMoreClosed: _focusAfterMenu,
       onOutline: () => _openPanel(_EditorPanel.outline),
       onCopyChords: _copyChords,
       onTranspose: _transposeText,
@@ -989,6 +1024,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
                     Positioned.fill(
                       child: EditorAutocomplete(
                         typingAids: typingAids,
+                        isTyping: () => !_running,
                         tags: ref.watch(tagsProvider).value ?? const [],
                         controller: _controller,
                         focusNode: _focus,

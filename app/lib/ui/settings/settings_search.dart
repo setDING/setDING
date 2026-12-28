@@ -40,6 +40,7 @@ List<SettingsSearchEntry> settingsSearchEntries(AppLocalizations l10n) {
     e(general, l10n.settingsFirstDayOfWeek),
     e(general, l10n.settingsAccent),
     e(general, l10n.settingsEditorFontSize),
+    e(general, l10n.settingsEditorCommandRow),
     e(general, l10n.settingsEditorTypingAids),
     e(general, l10n.settingsDeveloperMode),
     e(display, l10n.settingsChordView),

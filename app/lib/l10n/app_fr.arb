@@ -1388,6 +1388,8 @@
   "midiGuideSongExpected": "Le Nord affiche le song {song}, partie {part}.",
   "midiTestSong": "Song",
   "midiTestPart": "Partie",
+  "settingsEditorCommandRow": "Deuxième ligne de commandes dans l'éditeur",
+  "settingsEditorCommandRowHint": "Boutons pour déplacer les accords et les lignes, et pour dupliquer, supprimer et commenter des lignes. Uniquement sur tablette et ordinateur ; s'applique seulement à cet appareil.",
   "settingsEditorTypingAids": "Fermer automatiquement crochets et sections",
   "settingsEditorTypingAidsHint": "Dans l'éditeur ChordPro : [ ajoute ], Entrée après le début d'une section ajoute sa fin, et renommer le début d'une section renomme aussi sa fin.",
   "settingsDeveloperMode": "Mode développeur",

@@ -100,6 +100,26 @@ enum EditorCommand {
 
   final IconData icon;
 
+  /// The commands of the second row (#1973), in groups. Moving by one
+  /// character is only in *More*.
+  static const rowGroups = [
+    [moveChordLeft, moveChordRight],
+    [moveLinesUp, moveLinesDown],
+    [duplicateLines, deleteLines, toggleComment],
+  ];
+
+  /// Whether the command is often run several times in a row, so the menu
+  /// stays open (#1973).
+  bool get repeats => switch (this) {
+    moveLinesUp ||
+    moveLinesDown ||
+    moveChordLeft ||
+    moveChordRight ||
+    nudgeChordLeft ||
+    nudgeChordRight => true,
+    _ => false,
+  };
+
   /// The submenu of *More* that lists the command.
   EditorCommandMenu get menu => switch (this) {
     moveChordLeft ||
@@ -474,6 +494,8 @@ class EditorToolbar extends StatelessWidget {
     required this.onInsert,
     required this.onDetails,
     required this.onCommand,
+    required this.onMenuCommand,
+    required this.onMoreClosed,
     required this.onOutline,
     required this.onCopyChords,
     required this.onTranspose,
@@ -484,6 +506,7 @@ class EditorToolbar extends StatelessWidget {
     required this.previewShown,
     required this.onTogglePreview,
     this.editing = true,
+    this.commandRow = false,
   });
 
   final EditorSnippets snippets;
@@ -494,6 +517,13 @@ class EditorToolbar extends StatelessWidget {
 
   /// Runs a line or chord command.
   final ValueChanged<EditorCommand> onCommand;
+
+  /// Runs a command that [EditorCommand.repeats] from *More*, which stays
+  /// open: the focus must not move, as that closes the submenu (#1973).
+  final ValueChanged<EditorCommand> onMenuCommand;
+
+  /// *More* was closed.
+  final VoidCallback onMoreClosed;
 
   /// Opens the list of the sections (#1867).
   final VoidCallback onOutline;
@@ -520,6 +550,9 @@ class EditorToolbar extends StatelessWidget {
   /// False while only the preview is shown (phones): without the buttons
   /// that need the text.
   final bool editing;
+
+  /// Whether a second row offers the line and chord commands (#1973).
+  final bool commandRow;
 
   static const _iconWidth = 40.0;
 
@@ -561,13 +594,40 @@ class EditorToolbar extends StatelessWidget {
       final details = labelled(l10n.songDetails);
       painter.dispose();
       final width = constraints.maxWidth;
-      return _row(
+      final row = _row(
         context,
         labels: width >= insert + _iconWidth,
         details: width >= _detailsWidth,
         detailsLabel: width >= insert + details,
       );
+      if (!commandRow || !editing) return row;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [row, _commandRow(l10n)],
+      );
     },
+  );
+
+  Widget _commandRow(AppLocalizations l10n) => Padding(
+    key: const ValueKey('editor-command-row'),
+    padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
+    child: Row(
+      children: [
+        for (final (i, group) in EditorCommand.rowGroups.indexed) ...[
+          if (i > 0)
+            const SizedBox(height: 24, child: VerticalDivider(width: 16)),
+          for (final command in group)
+            IconButton(
+              key: ValueKey('editor-command-${command.name}'),
+              visualDensity: VisualDensity.compact,
+              tooltip: _withShortcut(command.label(l10n), command.shortcut),
+              icon: Icon(command.icon),
+              onPressed: () => onCommand(command),
+            ),
+        ],
+      ],
+    ),
   );
 
   Widget _row(
@@ -612,8 +672,10 @@ class EditorToolbar extends StatelessWidget {
           );
     Widget menu(
       List<Widget> children,
-      Widget Function(VoidCallback toggle) build,
-    ) => MenuAnchor(
+      Widget Function(VoidCallback toggle) build, {
+      VoidCallback? onClose,
+    }) => MenuAnchor(
+      onClose: onClose,
       reservedPadding: menuReservedPadding(context),
       menuChildren: children,
       builder: (context, controller, _) => build(
@@ -696,6 +758,7 @@ class EditorToolbar extends StatelessWidget {
                 l10n.editorGroupMore,
                 toggle,
               ),
+              onClose: onMoreClosed,
             ),
           ],
           IconButton(
@@ -769,7 +832,10 @@ class EditorToolbar extends StatelessWidget {
               MenuItemButton(
                 leadingIcon: Icon(command.icon, size: 20),
                 shortcut: command.shortcut,
-                onPressed: () => onCommand(command),
+                closeOnActivate: !command.repeats,
+                onPressed: () => command.repeats
+                    ? onMenuCommand(command)
+                    : onCommand(command),
                 child: Text(command.label(l10n)),
               ),
         ],
