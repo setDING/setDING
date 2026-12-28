@@ -6433,11 +6433,35 @@ abstract class AppLocalizations {
   /// **'Im Liedtext gefunden'**
   String get foundInLyrics;
 
+  /// No description provided for @hiddenPartsShown.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Teil eingeblendet} other{{count} Teile eingeblendet}}: {parts}'**
+  String hiddenPartsShown(int count, String parts);
+
+  /// No description provided for @hiddenRepeatedChorus.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Chorus (wiederholt)} other{{count}× Chorus (wiederholt)}}'**
+  String hiddenRepeatedChorus(int count);
+
+  /// No description provided for @hiddenPartsShow.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausgeblendete Teile einblenden'**
+  String get hiddenPartsShow;
+
+  /// No description provided for @hiddenPartsHide.
+  ///
+  /// In de, this message translates to:
+  /// **'Teile wieder ausblenden'**
+  String get hiddenPartsHide;
+
   /// No description provided for @hiddenParts.
   ///
   /// In de, this message translates to:
-  /// **'Ausgeblendet (nicht im Ablauf): {parts}'**
-  String hiddenParts(String parts);
+  /// **'{count, plural, =1{1 Teil ausgeblendet} other{{count} Teile ausgeblendet}}: {parts}'**
+  String hiddenParts(int count, String parts);
 
   /// No description provided for @setsUpcoming.
   ///

@@ -37,6 +37,7 @@ map=(
   live_font_menu 25c_live_font_menu
   live_diagrams_menu 25d_live_diagrams_menu
   live_pdf_cropped 25e_live_pdf_cropped
+  live_hidden_parts 25f_live_hidden_parts
   organization 12_organization
   person_name 12a_person_name
   request_organization 12c_request_organization

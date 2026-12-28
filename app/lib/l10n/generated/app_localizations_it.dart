@@ -3898,8 +3898,42 @@ class AppLocalizationsIt extends AppLocalizations {
   String get foundInLyrics => 'Trovato nel testo';
 
   @override
-  String hiddenParts(String parts) {
-    return 'Nascoste (non nella sequenza): $parts';
+  String hiddenPartsShown(int count, String parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parti nascoste mostrate',
+      one: '1 parte nascosta mostrata',
+    );
+    return '$_temp0: $parts';
+  }
+
+  @override
+  String hiddenRepeatedChorus(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count× Chorus (ripetuto)',
+      one: 'Chorus (ripetuto)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hiddenPartsShow => 'Mostra parti nascoste';
+
+  @override
+  String get hiddenPartsHide => 'Nascondi di nuovo le parti';
+
+  @override
+  String hiddenParts(int count, String parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parti nascoste',
+      one: '1 parte nascosta',
+    );
+    return '$_temp0: $parts';
   }
 
   @override

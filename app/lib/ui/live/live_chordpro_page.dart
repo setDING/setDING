@@ -19,6 +19,7 @@ import '../render/song_image.dart';
 import '../render/song_view.dart';
 import 'live_preparation.dart';
 import 'live_beat.dart';
+import 'live_hidden_parts.dart';
 import 'song_map_view.dart';
 import 'song_page_controller.dart';
 
@@ -35,6 +36,8 @@ class LiveChordProPage extends ConsumerWidget {
     required this.parsed,
     required this.chorusOnce,
     required this.hiddenParts,
+    required this.hiddenPartsShown,
+    required this.onToggleHiddenParts,
     required this.dimSection,
     required this.overlay,
     required this.transpose,
@@ -69,8 +72,11 @@ class LiveChordProPage extends ConsumerWidget {
   /// of the layout annotations are drawn on.
   final bool chorusOnce;
 
-  /// Parts hidden because they are not in the set's sequence.
-  final List<String> hiddenParts;
+  /// The parts the settings hide, named in the header; while
+  /// [hiddenPartsShown], [parsed] has them all the same (#1981).
+  final HiddenParts hiddenParts;
+  final bool hiddenPartsShown;
+  final VoidCallback onToggleHiddenParts;
 
   /// Parts outside the set's sequence, shown dimmed; null for none.
   final bool Function(Section section)? dimSection;
@@ -148,7 +154,14 @@ class LiveChordProPage extends ConsumerWidget {
               setSequence: setSequence,
               bandSequence: bandSequence,
               bandTempo: bandTempo,
-              hiddenParts: hiddenParts,
+              hiddenParts: hiddenParts.isEmpty
+                  ? null
+                  : HiddenPartsChip(
+                      count: hiddenParts.count,
+                      names: hiddenParts.names(l10n),
+                      shown: hiddenPartsShown,
+                      onTap: onToggleHiddenParts,
+                    ),
               // Drummer mode (ADR-0026): the tempo as played tonight
               // starts the beat; the dots follow it.
               stageTempo: (bandTempo ?? parsed.tempo) == null

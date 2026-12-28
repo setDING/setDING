@@ -15,7 +15,7 @@ class SongHeader extends StatelessWidget {
     this.setSequence,
     this.bandSequence,
     this.bandTempo,
-    this.hiddenParts = const [],
+    this.hiddenParts,
     this.showTitle = true,
     this.stage = false,
     this.stageTempo,
@@ -42,7 +42,7 @@ class SongHeader extends StatelessWidget {
 
   /// Parts not shown because they are not in the sequence (live view of a
   /// set); shown as a hint below the sequence.
-  final List<String> hiddenParts;
+  final Widget? hiddenParts;
 
   /// Shows [title]; off where the app bar already shows it (song screen).
   final bool showTitle;
@@ -151,31 +151,7 @@ class SongHeader extends StatelessWidget {
               fromBand: setSequence == null && bandSequence != null,
             ),
           ),
-        if (hiddenParts.isNotEmpty)
-          Padding(
-            key: const Key('hidden-parts'),
-            padding: const EdgeInsets.only(top: 4),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.visibility_off_outlined,
-                  size: 16,
-                  color: theme.colorScheme.tertiary,
-                ),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    l10n.hiddenParts(hiddenParts.join(', ')),
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: theme.colorScheme.tertiary,
-                    ),
-                    maxLines: compact ? 1 : null,
-                    overflow: compact ? TextOverflow.ellipsis : null,
-                  ),
-                ),
-              ],
-            ),
-          ),
+        ?hiddenParts,
         if (info.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 4),
@@ -271,6 +247,85 @@ class StageChip extends StatelessWidget {
             Icon(icon, color: scheme.onPrimaryContainer),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Says in the stage header that parts of the song are hidden (#1981): how
+/// many first, so the number stays where the names are cut off. A tap shows
+/// them for now, and hides them again; then the chip is only outlined.
+class HiddenPartsChip extends StatelessWidget {
+  const HiddenPartsChip({
+    super.key,
+    required this.count,
+    required this.names,
+    required this.shown,
+    required this.onTap,
+  });
+
+  final int count;
+  final String names;
+
+  /// Whether the parts are shown for now.
+  final bool shown;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final color = shown ? scheme.onSurfaceVariant : scheme.onTertiaryContainer;
+    return Semantics(
+      button: true,
+      onTapHint: shown ? l10n.hiddenPartsHide : l10n.hiddenPartsShow,
+      child: GestureDetector(
+        key: const Key('hidden-parts'),
+        // The space around the chip belongs to it: a near miss would turn
+        // the page.
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            decoration: BoxDecoration(
+              color: shown ? null : scheme.tertiaryContainer,
+              border: Border.all(
+                color: shown ? scheme.outline : scheme.tertiaryContainer,
+              ),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  shown
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                  size: 20,
+                  color: color,
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    shown
+                        ? l10n.hiddenPartsShown(count, names)
+                        : l10n.hiddenParts(count, names),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: color,
+                      fontWeight: shown ? null : FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

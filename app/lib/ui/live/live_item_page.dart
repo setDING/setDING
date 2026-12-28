@@ -21,6 +21,7 @@ import 'live_preparation.dart';
 import 'pdf_spread_view.dart';
 import 'live_chordpro_page.dart';
 import 'song_page_controller.dart';
+import 'live_hidden_parts.dart';
 import 'live_item.dart';
 
 /// One item of the set on stage: a song as ChordPro or PDF, or a marker.
@@ -37,6 +38,7 @@ class LiveItemPage extends ConsumerWidget {
     required this.preparation,
     required this.onTap,
     required this.annotations,
+    required this.shownHiddenParts,
   });
 
   final LiveItem item;
@@ -64,6 +66,10 @@ class LiveItemPage extends ConsumerWidget {
 
   /// Drawing mode for freehand annotations (ADR-0032).
   final AnnotationEditor annotations;
+
+  /// The songs whose hidden parts are shown for now (#1981); the live
+  /// screen builds the page again when they change.
+  final ShownHiddenParts shownHiddenParts;
 
   /// Freehand annotations on page [number] of the PDF [attachmentId].
   Widget _pdfAnnotations(
@@ -211,20 +217,21 @@ class LiveItemPage extends ConsumerWidget {
     }
     // The parts outside the sequence are shown dimmed or, as a personal
     // setting, hidden; which ones are hidden is shown in the header.
-    final sequence =
-        item.setSequence ??
-        item.arrangement?.sequence ??
-        parsed.metaValue('x_sequence');
-    final keepOutside = ref.watch(
+    final sequence = liveSequenceOf(item, parsed);
+    final showOutside = ref.watch(
       settingsProvider.select((s) => s.showOutsideSequence),
     );
+    final repeatedChorusOnce = ref.watch(
+      settingsProvider.select((s) => s.repeatedChorusOnce),
+    );
+    // What the settings hide is shown for now on demand (#1981): the parts
+    // outside the sequence dimmed, every chorus as written.
+    final hiddenShown = shownHiddenParts.contains(song.id);
+    final keepOutside = showOutside || hiddenShown;
+    final chorusOnce = repeatedChorusOnce && !hiddenShown;
     final selection = sequence == null
         ? SequenceSelection(parsed, const [])
         : filterBySequenceCached(parsed, sequence, keepOutside: keepOutside);
-    // Drummer mode (ADR-0026): the parts as played instead of the chords.
-    final chorusOnce = ref.watch(
-      settingsProvider.select((s) => s.repeatedChorusOnce),
-    );
     // The verses and choruses of the device unless the song has its own
     // choice (#1493).
     final VerseChords verseChords =
@@ -233,6 +240,7 @@ class LiveItemPage extends ConsumerWidget {
     final bool stackedChoruses =
         overlay.stackedChoruses ??
         ref.watch(settingsProvider.select((s) => s.stackedChoruses));
+    // Drummer mode (ADR-0026): the parts as played instead of the chords.
     final map = ref.watch(settingsProvider.select((s) => s.showSongMap))
         ? songMap(
             parsed,
@@ -257,7 +265,17 @@ class LiveItemPage extends ConsumerWidget {
         repeatedChorusOnce: chorusOnce,
       ),
       chorusOnce: chorusOnce,
-      hiddenParts: selection.hidden,
+      // The song map follows the sequence and hides nothing.
+      hiddenParts: map != null
+          ? const HiddenParts()
+          : HiddenParts.of(
+              parsed,
+              sequence: sequence,
+              keepOutside: showOutside,
+              chorusOnce: repeatedChorusOnce,
+            ),
+      hiddenPartsShown: hiddenShown,
+      onToggleHiddenParts: () => shownHiddenParts.toggle(song.id),
       dimSection: selection.outside.isEmpty ? null : selection.isOutside,
       overlay: overlay,
       transpose: item.transposeWith(overlay.transpose),

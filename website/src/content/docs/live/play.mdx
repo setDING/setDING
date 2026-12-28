@@ -14,6 +14,7 @@ import pageTurnerOffer from '../../../../../docs/screenshots/page_turner_offer_d
 import controls from '../../../../../docs/screenshots/live_controls_de.png';
 import liveCapo from '../../../../../docs/screenshots/live_capo_de.png';
 import liveFont from '../../../../../docs/screenshots/live_font_menu_de.png';
+import liveHiddenParts from '../../../../../docs/screenshots/live_hidden_parts_de.png';
 import liveDiagrams from '../../../../../docs/screenshots/live_diagrams_menu_de.png';
 import liveMarker from '../../../../../docs/screenshots/live_marker_de.png';
 import liveMarkerNotes from '../../../../../docs/screenshots/live_marker_notes_de.png';
@@ -186,7 +187,8 @@ dafür hat. Auf dem Handy zeigt die Leiste nur die Symbole, damit sie nicht mehr
 Song wegnimmt.
 
 Seltene Aktionen stehen im Menü **Mehr** (⋮) am Ende der Leiste, damit sie auf
-der Bühne nicht im Weg sind: **Griffdiagramme anzeigen** / **Griffdiagramme
+der Bühne nicht im Weg sind: **Ausgeblendete Teile einblenden** (siehe
+[Ausgeblendete Teile](#ausgeblendete-teile)), **Griffdiagramme anzeigen** / **Griffdiagramme
 ausblenden**, **Liedtext projizieren** (siehe
 [Liedtext projizieren](/live/projection/)) und **Fehler melden …** (siehe
 [Songs prüfen und Fehler melden](/songs/review/#einen-fehler-melden)). Solange
@@ -210,6 +212,24 @@ Eintrag.
 <Image src={liveFont} alt="Das Menü Schrift in der Steuerleiste: Schrift kleiner, Schrift grösser und An Seite anpassen" />
 
 <Image src={liveCapo} alt="Das Kapo-Menü in der Steuerleiste: ohne Kapo und die Bünde 1 bis 9, jeweils mit der Tonart der Griffe" />
+
+## Ausgeblendete Teile
+
+Je nach deinen [Einstellungen](/settings/display/) blendet setDING Teile eines
+Songs aus: Teile ausserhalb des Ablaufs (**Teile ausserhalb des Ablaufs
+anzeigen** ausgeschaltet) und Choruses, die gleich nochmals ausgeschrieben sind
+(**Ausgeschriebenen Chorus nur einmal zeigen** eingeschaltet). Damit dich das
+auf der Bühne nicht überrascht, steht im Kopf des Songs ein farbiges Feld mit
+Anzahl und Namen der Teile, z. B. **2 Teile ausgeblendet: B, Chorus
+(wiederholt)**.
+
+Tippe auf das Feld oder wähle im Menü **Mehr** (⋮) **Ausgeblendete Teile
+einblenden**, um sie zu sehen. Teile ausserhalb des Ablaufs erscheinen dann
+abgeschwächt. Ein weiterer Tipp oder **Teile wieder ausblenden** nimmt sie wieder
+weg. Das gilt nur für diesen Song und nur, bis du den Live-Modus verlässt; deine
+Einstellungen bleiben, wie sie sind.
+
+<Image src={liveHiddenParts} alt="Der Live-Modus mit dem Feld 2 Teile ausgeblendet im Kopf des Songs und dem offenen Menü Mehr mit Ausgeblendete Teile einblenden" />
 
 ## Live-Modus beenden
 
@@ -241,8 +261,8 @@ Eintrag.
 
 - **Kopf des Songs:** Titel, die Tonart, wie die Band sie heute spielt, Kapodaster, Tempo
   und Taktart. Der Songablauf erscheint als grosse farbige Chips, etwas grösser als
-  der Titel, damit du ihn auch aus Distanz liest. Gilt ein Songablauf, zeigt
-  setDING nur dessen Teile und nennt die ausgeblendeten.
+  der Titel, damit du ihn auch aus Distanz liest. Teile, die nicht im
+  Songablauf stehen, erscheinen abgeschwächt oder sind [ausgeblendet](#ausgeblendete-teile).
 
   <Image src={sequenceHeader} alt="Kopf eines Songs im Live-Modus: Titel, Tonart, Tempo und Taktart, darunter der Songablauf als grosse farbige Chips" />
 

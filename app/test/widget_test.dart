@@ -693,16 +693,8 @@ void main() {
 
     // In a set: the song's own sequence applies, the set item's replaces it.
     for (final (setSequence, hidden, shown) in [
-      (
-        null,
-        ['the bridge', 'the coda'],
-        'Hidden (not in the sequence): B, Coda',
-      ),
-      (
-        'C, B',
-        ['first verse', 'the coda'],
-        'Hidden (not in the sequence): V1, V2, Coda',
-      ),
+      (null, ['the bridge', 'the coda'], '2 parts hidden: B, Coda'),
+      ('C, B', ['first verse', 'the coda'], '3 parts hidden: V1, V2, Coda'),
     ]) {
       await tester.pumpWidget(
         app.build(
@@ -731,7 +723,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('the bridge'), findsNothing);
-    expect(find.text('Hidden (not in the sequence): B, Coda'), findsOneWidget);
+    expect(find.text('2 parts hidden: B, Coda'), findsOneWidget);
     await app.dispose(tester);
   });
 

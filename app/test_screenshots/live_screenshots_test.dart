@@ -657,6 +657,55 @@ void main() {
     });
   }
 
+  // Hidden parts (#1981): the chip in the header names them, and the More
+  // menu has the entry that shows them.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('hidden parts in live mode $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {
+          'language': lang,
+          'themeMode': dark ? 'dark' : 'light',
+          'showOutsideSequence': false,
+          'repeatedChorusOnce': true,
+        },
+      );
+      const source =
+          '{title: Morning Light}\n{artist: The Paper Boats}\n{key: G}\n'
+          '{tempo: 96}\n{time: 4/4}\n{x_sequence: V1, C, V2, C}\n\n'
+          '{start_of_verse: Verse 1}\n'
+          '[G]Morning light is [D]on the sea\n'
+          '[Em]Every wave is [C]calling me\n{end_of_verse}\n\n'
+          '{start_of_chorus: Chorus}\n'
+          '[G]Sail away, [D]sail away\n[C]To the edge of [G]day\n'
+          '{end_of_chorus}\n\n'
+          '{start_of_verse: Verse 2}\n'
+          '[G]Paper boats and [D]silver rain\n'
+          '[Em]Carry me back [C]home again\n{end_of_verse}\n\n'
+          '{start_of_chorus: Chorus}\n'
+          '[G]Sail away, [D]sail away\n[C]To the edge of [G]day\n'
+          '{end_of_chorus}\n\n'
+          '{start_of_bridge: Bridge}\n'
+          '[Em]Hold the [C]line\n{end_of_bridge}\n';
+      final items = await tester.runAsync(() async {
+        final id = await app.songs.createSong(source: source);
+        return [LiveItem.song((await app.songs.getSong(id))!)];
+      });
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: LiveScreen(items: items!)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tapAt(tester.getRect(find.byType(PageView)).center);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('live-more')));
+      await shot(tester, '${lang}_25f_live_hidden_parts');
+      await app.dispose(tester);
+    });
+  }
+
   // Freehand notes in live mode (ADR-0032): a highlighted line, a circled
   // chord, an arrow and a stamp, drawn with the stylus; once with the
   // toolbar of drawing mode, once while playing.

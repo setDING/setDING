@@ -40,6 +40,10 @@ is shown in full or as a label by the device setting *Repeated chorus*.
    effect counts, for number chords also the `{key}` (#1980). Grids, chord diagrams and stacked lines never match.
 4. **Left out entirely.** The later copy disappears without a label; the
    musician knows to sing the chorus again. `{chorus}` recalls are not
+   by one chord, stays. Grids, chord diagrams and stacked lines never match.
+4. **Left out entirely.** The later copy disappears without a label at its
+   place; the musician knows to sing the chorus again. In live mode the header
+   names it among the hidden parts, where it can be shown for now (ADR-0007). `{chorus}` recalls are not
    sections and keep following *Repeated chorus*.
 5. **Annotations.** The layout fingerprint records the choice (`chorus1`), so
    strokes drawn on the other layout fall back to their line anchor
@@ -73,6 +77,8 @@ is shown in full or as a label by the device setting *Repeated chorus*.
   switch, and for every section role (ADR-0074 §11).
 - 2026-12-28: Owner decision (#1980): a chorus with the same lines after a
   modulation is no repeat and stays (decision 3), also in PDFs.
+- 2026-12-28: Live mode names left-out choruses in the header and shows them
+  for now on demand (owner, #1981).
 
 ## Open points
 

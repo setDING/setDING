@@ -213,10 +213,7 @@ void main() {
         expect(find.textContaining('the bridge'), findsNothing);
         expect(find.textContaining('second verse'), findsNothing);
         expect(dimmed, findsNothing);
-        expect(
-          find.text('Hidden (not in the sequence): V2, B'),
-          findsOneWidget,
-        );
+        expect(find.text('2 parts hidden: V2, B'), findsOneWidget);
       }
       await app.dispose(tester);
     });

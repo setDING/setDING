@@ -153,8 +153,10 @@ song, all tablets follow automatically. We evaluated whether this is needed.
   `{x_sequence}`, ADR-0006/ADR-0025; a single song: the arrangement of the band chosen on the sets tab or its own) shows the sections whose part appears in it (`V` matches every
   verse, `V2` only the second) normally and the other parts **dimmed** (reduced opacity, same layout). The personal
   setting **Show parts outside the sequence** (`showOutsideSequence`, default on, synced with the person) hides them
-  instead: then only the parts of the sequence are shown and the header says which parts are hidden
-  ("Hidden (not in the sequence): V3, B"). Either way the song stays in document order; order and repetitions of the
+  instead: then only the parts of the sequence are shown and the header says which parts are hidden, in a filled chip
+  with their number first ("2 parts hidden: V3, B"); written-out choruses left out (ADR-0058) are named there too.
+  A tap on the chip or an entry of the More menu shows the hidden parts of this song **for now**, those outside the
+  sequence dimmed, until live mode is left; no setting changes. Either way the song stays in document order; order and repetitions of the
   sequence are not applied. Sections that are no part (unlabelled, tab, grid) are never dimmed or hidden. If the
   sequence matches none of the song's parts, the song is shown whole.
 - **Key and tempo at a glance:** the live header shows the key as played (band arrangement, set item transposition
@@ -248,6 +250,7 @@ between devices – neither over the local network nor via the backend.
   (#1662, ADR-0076); their widths stay as they are.
 - 2026-12-10: Space for notes below the sequence of the header (ADR-0082, #1715): fit to page and the page split count in a personal gap of 0, 2 or 4 line heights; with a gap, leftover space of a page goes into it and the song stands at the bottom.
 - 2026-12-10: Owner decision (#1732): the set overview of live mode lets the items of a set be **moved** by a drag handle, for orders changed during a rehearsal, modelled on the key (ADR-0025, #1602). Those who may edit the set (ADR-0023) move the **set itself**: stored like a move in the set editor and synced after live mode. Everyone else gets an **order for now**: on the device only, never stored or synced, gone when live mode is left (kept by *Resume*, #1657, like a key for now); the overview says so with the scope icon and sentence, names it *Temporary order* once it differs from the set's and offers *Back to the set's order*. The item on stage stays on stage at its place in the song; its tempo for tonight, a running beat, its keyboard program and its prepared neighbours move with it, and turning follows the new order. Items live mode leaves out (a song deleted meanwhile) keep their places in the set. The **sync freeze stays**: a planner's move reaches the others when they start live mode again; no leader sync.
+- 2026-12-28: Owner request (#1981): missing parts irritated on stage. The header names hidden parts in a filled, tappable chip (number first) instead of a small line, repeated choruses included (ADR-0058); the chip and the More menu show them for now, per song until live mode is left (owner decision, instead of a personal adjustment or switching the setting).
 
 ## Open points
 
