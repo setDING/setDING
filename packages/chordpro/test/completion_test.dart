@@ -237,6 +237,33 @@ void main() {
 }
 
 void _chorusLabelTests() {
+  group('section labels (#1977)', () {
+    const song = '{sov: Verse 1}\na\n{eov}\n{sov: Rap}\nb\n{eov}\n';
+
+    test('suggests the next numbers, labels of the song and names', () {
+      final all = labels('$song{start_of_grid: label="|"}');
+      expect(all.take(4), ['Verse 2', 'Chorus', 'Bridge', 'Rap']);
+      expect(all, containsAll(['Intro', 'Solo', 'Outro']));
+      expect(all, isNot(contains('Verse 1')));
+      expect(labels('$song{sot label="so|"}'), ['Solo']);
+      expect(labels('$song{sog: shape="4x4" label="r|'), ['Rap']);
+    });
+
+    test('replaces the value and stays in the quotes', () {
+      expect(
+        accept('{start_of_grid: label="So|x"}', 'Solo'),
+        '{start_of_grid: label="Solo|"}',
+      );
+      expect(accept('{sog: label="So|', 'Solo'), '{sog: label="Solo|"}');
+    });
+
+    test('nothing for a complete name or outside the label', () {
+      expect(labels('{sov: label="Solo|"}'), isEmpty);
+      expect(labels('{sov: label="Solo"|}'), isEmpty);
+      expect(labels('{title: label="So|"}'), isEmpty);
+    });
+  });
+
   group('chorus labels', () {
     const song =
         '{start_of_chorus label="Refrain"}\nla\n{end_of_chorus}\n'

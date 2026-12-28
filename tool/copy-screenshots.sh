@@ -122,6 +122,7 @@ map=(
   editor_auto_close 31_editor_auto_close
   editor_chorus_labels 33_editor_chorus_labels
   editor_tags 33b_editor_tags
+  editor_section_label 33c_editor_section_label
   editor_save 32_editor_save
   editor_settings_panel 32m_editor_settings_panel
   editor_command_row 32n_editor_command_row

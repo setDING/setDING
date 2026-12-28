@@ -77,11 +77,36 @@ void main() {
     );
   });
 
-  test('nextVerseLabel continues the numbers, also of German labels', () {
-    expect(nextVerseLabel(song), 'Verse 3');
-    expect(nextVerseLabel('{sov: Vers 1}\na\n{eov}'), 'Vers 2');
-    expect(nextVerseLabel('{sov}\na\n{eov}'), isNull);
-    expect(nextVerseLabel('{sov: Intro 1}\na\n{eov}'), isNull);
-    expect(nextVerseLabel(''), isNull);
+  group('newSectionLabel', () {
+    String label(String source, String type, [int? at]) =>
+        newSectionLabel(source, type, at ?? source.length);
+
+    test('numbers verses from 1, also after German labels', () {
+      expect(label('', 'verse'), 'Verse 1');
+      expect(label(song, 'verse'), 'Verse 3');
+      expect(label('{sov: Vers 1}\na\n{eov}', 'verse'), 'Vers 2');
+      expect(label('{sov: Intro}\na\n{eov}', 'verse'), 'Verse 1');
+    });
+
+    test('verses without a number count too', () {
+      expect(label('{sov}\na\n{eov}\n{sov}\nb\n{eov}', 'verse'), 'Verse 3');
+      expect(label('{sov: Verse}\na\n{eov}', 'verse'), 'Verse 2');
+    });
+
+    test('numbers a chorus or bridge from the second one', () {
+      expect(label('', 'chorus'), 'Chorus');
+      expect(label('{soc}\na\n{eoc}\n{chorus}', 'chorus'), 'Chorus 2');
+      expect(label('{soc: Final chorus}\na\n{eoc}', 'chorus'), 'Chorus');
+      expect(label('{sob: Bridge}\na\n{eob}', 'bridge'), 'Bridge 2');
+    });
+
+    test('names a grid and a tab after the part it most likely is', () {
+      expect(label('{title: T}\n', 'grid'), 'Intro');
+      expect(label(song, 'grid', 0), 'Intro');
+      expect(label(song, 'grid'), 'Instrumental');
+      expect(label(song, 'tab'), 'Solo');
+      const intro = '{sov: Intro}\na\n{eov}';
+      expect(label(intro, 'grid', 0), 'Instrumental');
+    });
   });
 }

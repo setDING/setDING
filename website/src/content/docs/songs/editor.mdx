@@ -17,6 +17,7 @@ import editorEnglishLabels from '../../../../../docs/screenshots/editor_english_
 import editorGridRows from '../../../../../docs/screenshots/editor_grid_rows_de.png';
 import editorAutoClose from '../../../../../docs/screenshots/editor_auto_close_de.png';
 import editorChorusLabels from '../../../../../docs/screenshots/editor_chorus_labels_de.png';
+import editorSectionLabel from '../../../../../docs/screenshots/editor_section_label_de.png';
 import editorTags from '../../../../../docs/screenshots/editor_tags_de.png';
 import editorTagSpelling from '../../../../../docs/screenshots/editor_tag_spelling_de.png';
 import songDetailsKey from '../../../../../docs/screenshots/song_details_key_de.png';
@@ -163,6 +164,16 @@ Sind Zeilen markiert, setzt ein Abschnitt (z. B. **Chorus**) Anfang und
 Ende um diese Zeilen, auch wenn die Markierung mitten in einer Zeile beginnt oder
 endet.
 
+Jeder eingefügte Abschnitt hat schon eine Beschriftung, und sie ist markiert: Tippe
+einen anderen Namen oder lass sie stehen. **Enter** oder **Tab** springt in den
+Abschnitt. Verse zählt der Editor ab **Verse 1**, ein weiterer Chorus wird zu
+**Chorus 2**. Ein Akkord-Grid oder eine Tabulatur vor dem ersten Abschnitt heisst
+**Intro**, später **Instrumental** oder **Solo**. Tippst du in der Beschriftung, schlägt
+der Editor übliche Namen und die Beschriftungen aus dem Song vor; ein gewählter
+Vorschlag springt ebenfalls in den Abschnitt.
+
+<Image src={editorSectionLabel} alt="Der Editor mit einem eingefügten Akkord-Grid, in dessen Beschriftung In steht, darunter die Vorschläge Intro, Interlude und Instrumental" />
+
 **Songdetails** bearbeitet Titel, Tonart, Tempo und weitere Angaben in einem
 Formular. Unter **Weitere Angaben** stehen Untertitel, Komponist, Texter, Copyright,
 Album, Jahr und Dauer; sie sind gleich offen, wenn der Song eine davon hat. Hat der Song noch keine Tonart, schlägt das Formular unter der Tonart eine
@@ -268,8 +279,8 @@ schliessen** aus.
 - Der Kopieren-Knopf dupliziert einen Abschnitt unter sich selbst. Die Kopie von
   **Verse 1** bekommt die nächste freie Nummer.
 
-Jeden Schritt kannst du rückgängig machen. Sind die Verse nummeriert, zählt ein neuer
-Vers aus dem Menü **Abschnitt** weiter: Nach **Verse 2** kommt **Verse 3**.
+Jeden Schritt kannst du rückgängig machen. Ein neuer Vers aus dem Menü **Abschnitt**
+zählt weiter: Nach **Verse 2** kommt **Verse 3**.
 
 <Image src={editorOutline} alt="Die Gliederung mit den Abschnitten eines Songs, je mit einem Knopf zum Duplizieren und einem Griff zum Verschieben" />
 

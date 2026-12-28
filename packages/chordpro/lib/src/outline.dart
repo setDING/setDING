@@ -1,6 +1,8 @@
 /// The order of a song's sections in the source, to move and duplicate them
-/// in the editor (#1867), and the numbers of verses.
+/// in the editor (#1867), and the labels of new sections.
 library;
+
+import 'dart:math';
 
 import 'copy_chords.dart';
 import 'directive.dart';
@@ -144,18 +146,99 @@ String? _nextLabel(Iterable<OutlineItem> items, String label) {
   return '$name${highest + 1}';
 }
 
-final _verseLabel = RegExp(
-  r'^(verse|vers|strophe)\s+\d+$',
-  caseSensitive: false,
-);
+/// Names of the sections that are numbered, with or without a number.
+final _countedNames = {
+  'verse': RegExp(r'^(verse|vers|strophe)(?:\s+\d+)?$', caseSensitive: false),
+  'chorus': RegExp(r'^(chorus|refrain)(?:\s+\d+)?$', caseSensitive: false),
+  'bridge': RegExp(r'^(bridge|brücke)(?:\s+\d+)?$', caseSensitive: false),
+};
 
-/// The label for a new verse in [source], e.g. `Verse 3` after `Verse 2`;
-/// null while its verses have no numbers.
-String? nextVerseLabel(String source) {
-  final items = sourceOutline(source);
-  final last = items.reversed
-      .map((item) => item.label)
-      .where((label) => label != null && _verseLabel.hasMatch(label))
-      .firstOrNull;
-  return last == null ? null : _nextLabel(items, last);
+const _defaultNames = {
+  'verse': 'Verse',
+  'chorus': 'Chorus',
+  'bridge': 'Bridge',
+};
+
+/// The label for a new section of [type] at [offset] in [source] (#1977).
+///
+/// Verses are numbered from `Verse 1`; a second chorus or bridge gets the
+/// number 2. Sections without a label or number count too, and the name is
+/// the one the song uses (`Strophe 2` after `Strophe 1`).
+///
+/// A grid or tab gets the name of the part it most likely is: `Grid` says
+/// nothing to the band and would become a part of the song sequence.
+String newSectionLabel(String source, String type, int offset) =>
+    _newLabel(sourceOutline(source), type, offset);
+
+String _newLabel(List<OutlineItem> items, String type, int offset) {
+  final names = _countedNames[type];
+  if (names == null) {
+    final first =
+        !items.any((i) => i.start < offset) &&
+        !items.any((i) => i.label?.toLowerCase() == 'intro');
+    if (first) return 'Intro';
+    return type == 'tab' ? 'Solo' : 'Instrumental';
+  }
+  var name = _defaultNames[type]!;
+  var count = 0;
+  var highest = 0;
+  for (final item in items) {
+    if (item.isRecall) continue;
+    final label = item.label?.trim();
+    if (label == null) {
+      if (item.part!.section.type == type) count++;
+      continue;
+    }
+    final match = names.firstMatch(label);
+    if (match == null) continue;
+    count++;
+    name = match.group(1)!;
+    final number = _numbered.firstMatch(label)?.group(2);
+    highest = max(highest, int.tryParse(number ?? '') ?? 0);
+  }
+  final next = max(count, highest) + 1;
+  return next == 1 && type != 'verse' ? name : '$name $next';
+}
+
+/// Section names offered for a label, besides the numbered ones; the same
+/// as in the editor's section menu.
+const _sectionNames = [
+  'Pre-chorus',
+  'Intro',
+  'Interlude',
+  'Solo',
+  'Instrumental',
+  'Outro',
+  'Post-chorus',
+  'Breakdown',
+  'Ending',
+  'Tag',
+  'Turnaround',
+  'Vamp',
+];
+
+/// Suggestions for the label of the section whose start line is at
+/// [lineStart] in [source] (#1977): the next verse, chorus and bridge, the
+/// labels of the other sections (numbered ones with their next number) and
+/// the usual section names.
+List<String> sectionLabelSuggestions(String source, int lineStart) {
+  final items = [
+    for (final item in sourceOutline(source))
+      if (item.part?.section.start != lineStart) item,
+  ];
+  final out = <String, String>{};
+  void add(String label) => out.putIfAbsent(label.toLowerCase(), () => label);
+  for (final type in _defaultNames.keys) {
+    add(_newLabel(items, type, lineStart));
+  }
+  for (final item in items) {
+    final label = item.label?.trim();
+    // Quotes and braces would end the value.
+    if (label == null || label.isEmpty || label.contains(RegExp('["}]'))) {
+      continue;
+    }
+    add(_nextLabel(items, label) ?? label);
+  }
+  _sectionNames.forEach(add);
+  return out.values.toList();
 }

@@ -73,10 +73,10 @@ void main() {
       field.controller!.text,
       '{title: T}\nla la\n{start_of_verse: label="Pre-chorus"}\n\n{end_of_verse}\n',
     );
-    // The cursor is inside the new section.
+    // The label is selected, to type another one (#1977).
     expect(
-      field.controller!.selection.baseOffset,
-      '{title: T}\nla la\n{start_of_verse: label="Pre-chorus"}\n'.length,
+      field.controller!.selection.textInside(field.controller!.text),
+      'Pre-chorus',
     );
     await app.dispose(tester);
   });
@@ -129,7 +129,7 @@ void main() {
     await choose(tester, 'sections', 'Bridge');
     expect(
       field.controller!.text,
-      '{start_of_bridge}\none\ntwo\n{end_of_bridge}\n',
+      '{start_of_bridge: label="Bridge"}\none\ntwo\n{end_of_bridge}\n',
     );
     await app.dispose(tester);
   });
@@ -147,19 +147,20 @@ void main() {
     await choose(tester, 'sections', 'Chorus');
     expect(
       field.controller!.text,
-      '{start_of_chorus}\none\ntwo\n{end_of_chorus}\nthree',
+      '{start_of_chorus: label="Chorus"}\none\ntwo\n{end_of_chorus}\nthree',
     );
     // A selection ending at the start of a line does not include it.
     field.controller!.selection = const TextSelection(
-      baseOffset: 22,
-      extentOffset: 26,
+      baseOffset: 38,
+      extentOffset: 42,
     );
     await tester.pump();
-    expect(field.controller!.text.substring(22, 26), 'two\n');
+    expect(field.controller!.text.substring(38, 42), 'two\n');
     await choose(tester, 'sections', 'Bridge');
     expect(
       field.controller!.text,
-      '{start_of_chorus}\none\n{start_of_bridge}\ntwo\n{end_of_bridge}\n'
+      '{start_of_chorus: label="Chorus"}\none\n'
+      '{start_of_bridge: label="Bridge"}\ntwo\n{end_of_bridge}\n'
       '{end_of_chorus}\nthree',
     );
     await app.dispose(tester);
@@ -243,7 +244,7 @@ void main() {
     await tester.pump();
     expect(
       field.controller!.text,
-      '{start_of_chorus}\n\n{end_of_chorus}\n[]<b>la</b>',
+      '{start_of_chorus: label="Chorus"}\n\n{end_of_chorus}\n[]<b>la</b>',
     );
     await app.dispose(tester);
   });

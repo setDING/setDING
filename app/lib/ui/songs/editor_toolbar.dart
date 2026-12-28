@@ -20,6 +20,7 @@ class EditorSnippet extends EditorMenuEntry {
     required this.before,
     this.after = '',
     this.block = false,
+    this.section,
     this.shortcut,
     IconData? icon,
   }) : super(label, icon);
@@ -29,6 +30,10 @@ class EditorSnippet extends EditorMenuEntry {
 
   /// Starts on a line of its own.
   final bool block;
+
+  /// Type of the section whose label depends on the song: it is worked out
+  /// when inserting ([newSectionLabel], #1977).
+  final String? section;
 
   final SingleActivator? shortcut;
 }
@@ -247,6 +252,7 @@ class EditorSnippets {
       before: '{start_of_$type${title == null ? '' : ': label="$title"'}}\n',
       after: '\n{end_of_$type}\n',
       block: true,
+      section: title == null ? type : null,
       shortcut: shortcut,
     );
     // Section types ChordPro has no environment for: a standard
@@ -310,6 +316,7 @@ class EditorSnippets {
           before: '{start_of_grid}\n',
           after: '| C . . . | G . . . |\n{end_of_grid}\n',
           block: true,
+          section: 'grid',
         ),
         section('tab', l10n.insertTab),
       ],

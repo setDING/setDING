@@ -40,6 +40,39 @@ String? _backspace(String marked) {
 
 void main() {
   _renameTests();
+  group('Enter in a section start (#1977)', () {
+    const end = '{end_of_verse}';
+    test('goes to the content and keeps the label', () {
+      const content = '{start_of_verse: label="Verse 1"}\n|\n$end';
+      expect(
+        _type('{start_of_verse: label="<Verse 1>"}\n\n$end', '\n'),
+        content,
+      );
+      expect(
+        _type('{start_of_verse: label="Verse 1|"}\n\n$end', '\n'),
+        content,
+      );
+      expect(
+        _type('{sov: Ver|se 1}\nla\n{eov}', '\n'),
+        '{sov: Verse 1}\n|la\n{eov}',
+      );
+    });
+
+    test('adds a missing line or end', () {
+      expect(_type('{sov: A|}\n{eov}', '\n'), '{sov: A}\n|\n{eov}');
+      expect(_type('{sov: A|}', '\n'), '{sov: A}\n|\n{eov}');
+      final open = leaveSectionStart('{sov: A}', 7, 7, close: false);
+      expect(_mark(open), '{sov: A}\n|');
+    });
+
+    test('leaves other places alone', () {
+      expect(_type('|{sov: A}\n\n{eov}', '\n'), isNull);
+      expect(_type('{title: A|}', '\n'), isNull);
+      expect(_type('# {sov: A|}', '\n'), isNull);
+      expect(leaveSectionStart('{sov: A}\nla\n{eov}', 6, 10), isNull);
+    });
+  });
+
   group('brackets', () {
     test('[ and { insert their closing bracket after the cursor', () {
       expect(_type('Hel|lo', '['), 'Hel[|]lo');

@@ -27,7 +27,8 @@ const _rawSections = {'tab', 'abc', 'ly', 'svg', 'textblock'};
 ///   (`{start_of_chorus label="|"}`); a typed `"` before the closing one
 ///   steps over it; Backspace in an empty `""` deletes both (#754).
 /// - Enter at the end of an open section start (`{start_of_verse}`) adds
-///   an empty line and the end directive, see [closeSectionBlock].
+///   an empty line and the end directive, see [closeSectionBlock]; inside
+///   one it goes to the content, see [leaveSectionStart].
 ///
 /// Brackets are left alone in comment lines, after `\` and in tab and
 /// delegate sections (abc, ly, svg, textblock).
@@ -81,7 +82,11 @@ SourceEdit? autoClose(
   final typed = after.substring(prefix.length, after.length - suffix.length);
   if (cursor != start + typed.length) return null;
 
-  if (typed == '\n' && start == end) return closeSectionBlock(before, start);
+  if (typed == '\n') {
+    final left = leaveSectionStart(before, start, end);
+    if (left != null) return left;
+    if (start == end) return closeSectionBlock(before, start);
+  }
 
   if (typed == '"' && start == end) {
     if (start < before.length &&
@@ -163,6 +168,44 @@ SourceEdit? closeSectionBlock(String text, int cursor) {
   final inserted = '\n$indent\n$indent$endDirective';
   final at = cursor + 1 + indent.length;
   return SourceEdit(text.replaceRange(cursor, cursor, inserted), at, at);
+}
+
+/// Leaves the start directive of a section for its content (#1977): with the
+/// selection [start]..[end] inside `{start_of_verse: label="Verse 1"}`, the
+/// cursor goes to the start of the next line and the label stays as it is,
+/// so naming a section never breaks the directive. A missing content line is
+/// added; with [close] also a missing end directive ([closeSectionBlock]).
+/// Null outside a section start.
+SourceEdit? leaveSectionStart(
+  String text,
+  int start,
+  int end, {
+  bool close = true,
+}) {
+  if (start > end) (start, end) = (end, start);
+  if (start < 0 || end > text.length) return null;
+  final lineStart = start == 0 ? 0 : text.lastIndexOf('\n', start - 1) + 1;
+  final lineEnd = _lineEnd(text, start);
+  if (end > lineEnd) return null;
+  final line = text.substring(lineStart, lineEnd);
+  final mark = _sectionMark(line);
+  if (mark == null || !mark.start || mark.type.isEmpty) return null;
+  // Inside the directive, after its name.
+  final name = RegExp(r'^\s*\{\s*[^\s:}]*').firstMatch(line)!;
+  if (start <= lineStart + name.end ||
+      end > lineStart + line.indexOf('}') ||
+      !_bracketsAllowed(text, start)) {
+    return null;
+  }
+  if (close) {
+    if (closeSectionBlock(text, lineEnd) case final block?) return block;
+  }
+  final next = lineEnd + 1;
+  if (next > text.length ||
+      _endType(text.substring(next, _lineEnd(text, next))) == mark.type) {
+    return SourceEdit(text.replaceRange(lineEnd, lineEnd, '\n'), next, next);
+  }
+  return SourceEdit(text, next, next);
 }
 
 /// Whether the next section directive after [from] ends a section of

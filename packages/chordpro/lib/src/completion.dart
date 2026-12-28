@@ -5,6 +5,7 @@ import 'chord.dart';
 import 'directive.dart';
 import 'directive_names.dart';
 import 'highlight.dart';
+import 'outline.dart';
 import 'source_metadata.dart';
 
 /// A directive the parser knows.
@@ -94,6 +95,9 @@ enum CompletionKind {
   /// A label of the song's choruses after `{chorus: ` (#758).
   label,
 
+  /// The label of a section start, `{start_of_verse: label="` (#1977).
+  sectionLabel,
+
   /// A tag of the library after `{tag: ` (#1549).
   tag,
 }
@@ -124,6 +128,12 @@ final _chorusRecall = RegExp(
   caseSensitive: false,
 );
 
+final _sectionLabel = RegExp(
+  r'^\s*\{\s*(?:start_of_\w+|so[vcbtg])(?:-[\w.]+!?)?(?:\s*:\s*|\s+)'
+  r'(?:[^}]*\s)?label\s*=\s*"([^"}]*)$',
+  caseSensitive: false,
+);
+
 final _tagStart = RegExp(
   r'^\s*\{\s*tag(?:\s*:\s*|\s+)([^}]*)$',
   caseSensitive: false,
@@ -139,9 +149,10 @@ bool _isNameChar(int c) =>
 /// (including short forms, sections and `x_` directives), the labels of
 /// the song's choruses after `{chorus: ` or `{chorus label="`, and chords after
 /// `[` (chords already used in the song and common chords in the song's
-/// key, sorted alphabetically), and after `{tag: ` those of [tags] (the
-/// tags of the library, #1549) the song does not have yet. Null if there is
-/// nothing to suggest. [tokens] are the highlighting tokens of [source], if
+/// key, sorted alphabetically), section names in the label of a section
+/// start, and after `{tag: ` those of [tags] (the tags of the library,
+/// #1549) the song does not have yet. Null if there is nothing to suggest.
+/// [tokens] are the highlighting tokens of [source], if
 /// already known.
 CompletionResult? completeChordPro(
   String source,
@@ -211,6 +222,37 @@ CompletionResult? completeChordPro(
             kind: CompletionKind.label,
             start: start,
             end: cursor + m.end,
+            items: items,
+          );
+  }
+
+  final sectionLabel = _sectionLabel.firstMatch(before);
+  if (sectionLabel != null) {
+    final partial = sectionLabel.group(1)!;
+    final rest = source.substring(cursor, lineEnd);
+    // The rest of the value is replaced; a missing `"` and `}` are added.
+    final value = RegExp(r'^[^"}]*').stringMatch(rest)!;
+    final after = rest.substring(value.length);
+    final close =
+        '${after.startsWith('"') ? '' : '"'}'
+        '${after.contains('}') ? '' : '}'}';
+    final lower = partial.toLowerCase();
+    final names = sectionLabelSuggestions(source, lineStart);
+    // A complete name needs no list, so Enter keeps it as typed.
+    if (names.any((n) => n.toLowerCase() == '$lower${value.toLowerCase()}')) {
+      return null;
+    }
+    final items = [
+      for (final name in names)
+        if (name.toLowerCase().startsWith(lower))
+          Completion(name, text: '$name$close', cursor: name.length),
+    ];
+    return items.isEmpty
+        ? null
+        : CompletionResult(
+            kind: CompletionKind.sectionLabel,
+            start: cursor - partial.length,
+            end: cursor + value.length,
             items: items,
           );
   }
