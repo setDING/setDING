@@ -1,4 +1,20 @@
 {
+  "0.32.0-beta.2": {
+    "de": [
+      "In 6/8, 9/8 und 12/8 zeigt die Taktanzeige alle Achtel, und der Klick spielt sie auch.",
+      "Ein Tippen im Live-Modus zeigt ausgeblendete Teile eines Songs.",
+      "Der Editor beschriftet neue Abschnitte, benennt sie um, nummeriert Strophen neu und hat auf Tablets eine zweite Werkzeugleiste.",
+      "Die Songliste sortierst du auch nach der Tonart der Band; die Spielstatistik zählt Versionen eines Songs zusammen.",
+      "Song-PDFs blockieren die App nicht mehr."
+    ],
+    "en": [
+      "In 6/8, 9/8 and 12/8 the beat display shows every eighth, and the click plays them too.",
+      "A tap in live mode shows the hidden parts of a song.",
+      "The editor labels new sections, renames them, renumbers verses and has a second toolbar row on tablets.",
+      "You can also sort the song list by the band’s key; the play statistics add up the versions of a song.",
+      "Song PDFs no longer freeze the app."
+    ]
+  },
   "0.32.0-beta.1": {
     "de": [
       "Erste Vorabversion von 0.32.0 zum Testen.",

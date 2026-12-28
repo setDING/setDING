@@ -8,6 +8,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.32.0-beta.2] - 2026-12-28
+
+Second pre-release of 0.32.0 for testing (Google Play open testing, or Obtainium with *Include prereleases*). Beat display and click follow the eighths of 6/8, the song list sorts by the band's key, linked versions of a song are summed up in the play statistics, the editor names, renames and renumbers sections and gets a second toolbar row on tablets, live mode shows hidden parts with a tap, and song PDFs no longer freeze the app.
+
+### Added
+
+- **Eighths of 6/8:** the large beat display always shows at least the eighths of 6/8, 9/8 and 12/8, and their tempo reads `♩. = 52` in live mode, in the song header and in the song PDF ([ADR-0026](docs/architecture/adr/0026-drummer-mode.md), [#1964](https://github.com/setDING/setDING/pull/1964))
+- **Sort by the band's key:** the order menu of the song list and of the song picker of a set offers *Band's key* besides the key the song is written in ([ADR-0025](docs/architecture/adr/0025-band-arrangements.md), [#1967](https://github.com/setDING/setDING/pull/1967))
+- **Second toolbar row in the editor:** from tablet size on, buttons move chords and lines and duplicate, delete or comment out lines; the row can be hidden per device. *More* stays open while moving, also on phones ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1975](https://github.com/setDING/setDING/pull/1975))
+- **Section labels in the editor:** every inserted section has a label, already selected for typing, and Enter or Tab goes on to the content; verses are counted, and typing a label suggests names. *Rename section* (F2) in *More* selects the label of the section at the cursor and adds a missing one ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1978](https://github.com/setDING/setDING/pull/1978), [#1983](https://github.com/setDING/setDING/pull/1983))
+- **Renumber verses:** a command in *More* numbers the verses from top to bottom and adjusts the song sequence in the text; a band's own sequence stays as it is ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#1986](https://github.com/setDING/setDING/pull/1986))
+- **Hidden parts in live mode:** a filled chip in the header names the parts hidden by the personal settings; a tap on it, or *More*, shows them for this song until live mode is left ([ADR-0007](docs/architecture/adr/0007-live-mode.md), [#1984](https://github.com/setDING/setDING/pull/1984))
+- **Several part names in one label:** a section labelled `Intro / Instrumental` counts as both parts in the song sequence, so a block played twice is written once ([ADR-0012](docs/architecture/adr/0012-full-chordpro-support.md), [#1972](https://github.com/setDING/setDING/pull/1972))
+- **Hint about an older server:** the app says once when the server is older than the app, so that new features may not work yet; the hint stays under *Help & info* in the settings ([ADR-0029](docs/architecture/adr/0029-minimum-client-version.md), [#1953](https://github.com/setDING/setDING/pull/1953))
+- **Google Play open testing:** pre-releases are available to the open testers on Google Play; there the app uses the production server by default ([ADR-0069](docs/architecture/adr/0069-pre-release-channel.md), [#1949](https://github.com/setDING/setDING/pull/1949))
+
+### Changed
+
+- **Click in 6/8:** by default the click now plays every eighth of 6/8, 9/8 and 12/8, with the main beats stressed. *Off* is now called *Main beats only* and must be chosen again if you had it set, for all songs or per song ([ADR-0026](docs/architecture/adr/0026-drummer-mode.md), [#1970](https://github.com/setDING/setDING/pull/1970))
+- **Play statistics by song:** linked versions of a song are one entry with the sum of their plays, with each version and its own count below ([ADR-0046](docs/architecture/adr/0046-song-play-history.md), [#1976](https://github.com/setDING/setDING/pull/1976))
+- **Key in the song list:** the key of a song stands in the details line before the tempo instead of in a square in front of the title ([ADR-0025](docs/architecture/adr/0025-band-arrangements.md), [#1971](https://github.com/setDING/setDING/pull/1971))
+- External libraries are raised to their newest versions, among them the PDF library `pdfrx` 3.9.1 ([#1950](https://github.com/setDING/setDING/pull/1950), [#1957](https://github.com/setDING/setDING/pull/1957), [#1963](https://github.com/setDING/setDING/pull/1963))
+
+### Fixed
+
+- **Song PDFs no longer freeze the app:** songs with very high blocks, tall images or long personal notes can be exported, alone and with a set list ([ADR-0074](docs/architecture/adr/0074-songs-as-pdf.md), [#1960](https://github.com/setDING/setDING/pull/1960))
+- **Chords after a key change in the song:** stacked verses and choruses, *Chords in verse 1 only* and choruses shown only once now keep the chords of parts that sound in another key, also in the song PDF ([ADR-0040](docs/architecture/adr/0040-stacked-verses.md), [#1982](https://github.com/setDING/setDING/pull/1982))
+- **Undo in the editor:** a command chosen before the first tap in the text can be undone ([#1986](https://github.com/setDING/setDING/pull/1986))
+
 ## [0.32.0-beta.1] - 2026-12-21
 
 First pre-release of 0.32.0 for testing (installed with Obtainium with *Include prereleases*; not on Google Play). The song search has the focus at once, can search titles only and selects its text on a tap, the links of a song are edited in the song details, and a key chosen in a set becomes the band's key without asking when no other set has the song.
@@ -1189,6 +1218,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.32.0-beta.2]: https://github.com/setDING/setDING/compare/v0.32.0-beta.1...v0.32.0-beta.2
 [0.32.0-beta.1]: https://github.com/setDING/setDING/compare/v0.31.0...v0.32.0-beta.1
 [0.31.0]: https://github.com/setDING/setDING/compare/v0.30.0...v0.31.0
 [0.31.0-beta.3]: https://github.com/setDING/setDING/compare/v0.31.0-beta.2...v0.31.0-beta.3
