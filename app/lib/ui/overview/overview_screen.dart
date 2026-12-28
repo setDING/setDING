@@ -11,7 +11,7 @@ import '../../data/backup_providers.dart';
 import '../../data/band_providers.dart';
 import '../../data/band_view.dart';
 import '../../data/change_log.dart' show RecentChange;
-import '../../data/play_history.dart' show SongPlayStats;
+import '../../data/play_history.dart' show WorkPlayStats;
 import '../../data/database.dart';
 import '../../data/play_history_providers.dart';
 import '../../data/set_providers.dart';
@@ -165,8 +165,8 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen> {
                   )
                   .value
                   ?.notPlayedFor(band.staleAfterMonths) ??
-              const <SongPlayStats>[]
-        : const <SongPlayStats>[];
+              const <WorkPlayStats>[]
+        : const <WorkPlayStats>[];
     final plannedGigs =
         ref.watch(plannedGigsProvider).value ?? const <SubstituteGig>[];
     final cards = <Widget>[
@@ -896,11 +896,12 @@ class _NewestSongsCard extends StatelessWidget {
 }
 
 /// The songs the band has not played for longer than its threshold
-/// (ADR-0046, #868), longest ago first; *Show all* opens the repertoire.
+/// (ADR-0046, #868), longest ago first, the versions of a song as one
+/// (#1974); *Show all* opens the repertoire.
 class _NotPlayedCard extends StatelessWidget {
   const _NotPlayedCard({required this.songs, required this.band});
 
-  final List<SongPlayStats> songs;
+  final List<WorkPlayStats> songs;
   final BandView band;
 
   @override
@@ -910,19 +911,19 @@ class _NotPlayedCard extends StatelessWidget {
       key: const Key('overview-not-played'),
       title: l10n.repertoireStale,
       children: [
-        for (final song in songs.take(songsOnCard))
+        for (final work in songs.take(songsOnCard))
           ListTile(
-            key: ValueKey('overview-not-played-${song.songId}'),
+            key: ValueKey('overview-not-played-${work.song.songId}'),
             leading: const Icon(Icons.history),
             title: Text(
-              song.title,
+              work.song.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
             subtitle: Text(
-              l10n.songLastPlayed(formatSetDate(context, song.last!)),
+              l10n.songLastPlayed(formatSetDate(context, work.last!)),
             ),
-            onTap: () => _openSong(context, song.songId),
+            onTap: () => _openSong(context, work.song.songId),
           ),
         _ShowAll(
           buttonKey: const Key('overview-not-played-all'),

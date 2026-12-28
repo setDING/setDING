@@ -445,10 +445,74 @@ void main() {
           for (final d in [5, 40, 400, 500]) daysAgo(d).year,
         }.toList(),
       );
-      expect([for (final s in r.notPlayedFor(6)) s.title], ['Oldie']);
-      expect([for (final s in r.notPlayedFor(1)) s.title], ['Oldie', 'Dusty']);
-      expect([for (final s in r.neverPlayed) s.title], ['Fresh']);
+      expect([for (final s in r.notPlayedFor(6)) s.song.title], ['Oldie']);
+      expect(
+        [for (final s in r.notPlayedFor(1)) s.song.title],
+        ['Oldie', 'Dusty'],
+      );
+      expect([for (final s in r.neverPlayed) s.song.title], ['Fresh']);
       expect(staleBefore(DateTime(2026, 3, 31), 1), DateTime(2026, 2, 31));
+    });
+
+    test('sums up the versions of a song (#1974)', () async {
+      final e = await songs.createSong(source: '{title: Holy}');
+      final ch = await songs.createSong(source: '{title: Heilig}');
+      final short = await songs.createSong(source: '{title: Holy short}');
+      final hit = await songs.createSong(source: '{title: Hit}');
+      final gone = await songs.createSong(source: '{title: Gone}');
+      final lost = await songs.createSong(source: '{title: Lost}');
+      final lost2 = await songs.createSong(source: '{title: Also lost}');
+      final trashed = await songs.createSong(source: '{title: Trashed}');
+      await songs.linkLanguageVersions(e, ch);
+      await songs.linkLanguageVersions(e, short);
+      await songs.linkLanguageVersions(lost, lost2);
+      await songs.linkLanguageVersions(gone, trashed);
+      // Both versions in one set are two plays.
+      await gig('A', daysAgo(5), [e, ch, hit]);
+      await gig('B', daysAgo(12), [ch, hit]);
+      await gig('C', daysAgo(400), [e, gone]);
+      await gig('D', daysAgo(410), [e]);
+      await songs.deleteSong(trashed);
+
+      final r = await repertoire();
+      List<(String, int, List<(String, int)>)> rows(List<WorkPlayStats> l) => [
+        for (final w in l)
+          (
+            w.song.title,
+            w.count,
+            [
+              if (w.hasVersions)
+                for (final v in w.versions) (v.song.title, v.count),
+            ],
+          ),
+      ];
+      // The most played version of the period names the song.
+      final lastYear = PlayPeriod.lastYear(today);
+      final inYear = rows(r.played(lastYear));
+      expect(inYear, hasLength(2));
+      expect((inYear[0].$1, inYear[0].$2), ('Heilig', 3));
+      expect(inYear[0].$3, [('Heilig', 2), ('Holy', 1), ('Holy short', 0)]);
+      expect((inYear[1].$1, inYear[1].$2), ('Hit', 2));
+      expect(inYear[1].$3, isEmpty);
+      final all = rows(r.played(PlayPeriod.all));
+      expect(
+        [for (final w in all) (w.$1, w.$2)],
+        [('Holy', 5), ('Hit', 2), ('Gone', 1)],
+      );
+      expect(all[0].$3, [('Holy', 3), ('Heilig', 2), ('Holy short', 0)]);
+      expect(
+        [for (final w in r.played(PlayPeriod.all, ascending: true)) w.count],
+        [1, 2, 5],
+      );
+      // A version nobody played is not listed while another one is played.
+      expect([for (final w in r.neverPlayed) w.song.title], ['Also lost']);
+      expect(r.neverPlayed.single.versions, hasLength(2));
+      // The last play of any version counts.
+      final stale = r.notPlayedFor(6).single;
+      expect(
+        (stale.song.title, stale.hasVersions, stale.last),
+        ('Gone', false, daysAgo(400)),
+      );
     });
 
     test('a year includes its first and last day', () {

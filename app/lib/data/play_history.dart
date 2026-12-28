@@ -140,16 +140,13 @@ enum PlayPeriodKind { lastYear, all, year, range }
 /// How often a band, or all bands of an organization, played one song of
 /// the library (ADR-0046).
 class SongPlayStats {
-  SongPlayStats({
-    required this.songId,
-    required this.title,
-    this.artist,
-    required this.dates,
-  }) : last = dates.fold(null, (a, b) => a == null || b.isAfter(a) ? b : a);
+  SongPlayStats({required this.song, required this.dates})
+    : last = dates.fold(null, (a, b) => a == null || b.isAfter(a) ? b : a);
 
-  final String songId;
-  final String title;
-  final String? artist;
+  final SongEntry song;
+  String get songId => song.id;
+  String get title => song.title;
+  String? get artist => song.artist;
 
   /// The gig date of every play, one per set, in no particular order.
   final List<DateTime> dates;
@@ -166,6 +163,51 @@ class SongPlayStats {
 
 /// A song with its plays in the chosen period.
 typedef SongPlayCount = ({SongPlayStats song, int count});
+
+/// The plays of a work in a period: all versions of a song (ADR-0053,
+/// ADR-0077) summed up, or the one song without other versions. A set with
+/// two versions is two plays (#1974).
+class WorkPlayStats {
+  WorkPlayStats(
+    Iterable<SongPlayStats> songs, {
+    PlayPeriod period = PlayPeriod.all,
+  }) : versions = [for (final s in songs) (song: s, count: s.playsIn(period))]
+         ..sort(_mostPlayedFirst);
+
+  /// The versions with their plays in the period, the most played first; on
+  /// a tie the one played last, then by title. Never empty.
+  final List<SongPlayCount> versions;
+
+  /// The song that names the work: its most played version. No version is
+  /// the original (ADR-0053).
+  SongPlayStats get song => versions.first.song;
+
+  /// Whether the song has other versions.
+  bool get hasVersions => versions.length > 1;
+
+  /// Plays in the period.
+  late final int count = versions.fold(0, (sum, v) => sum + v.count);
+
+  /// The last play of any version, also outside the period; null when none
+  /// was ever played.
+  late final DateTime? last = versions
+      .map((v) => v.song.last)
+      .nonNulls
+      .fold(null, (a, b) => a == null || b.isAfter(a) ? b : a);
+
+  static int _mostPlayedFirst(SongPlayCount a, SongPlayCount b) {
+    var c = b.count.compareTo(a.count);
+    if (c != 0) return c;
+    final x = a.song.last, y = b.song.last;
+    c = x == null || y == null
+        ? (x == null ? 1 : 0) - (y == null ? 1 : 0)
+        : y.compareTo(x);
+    return c != 0 ? c : _byTitle(a.song, b.song);
+  }
+
+  static int _byTitle(SongPlayStats a, SongPlayStats b) =>
+      a.title.toLowerCase().compareTo(b.title.toLowerCase());
+}
 
 /// The day [months] months before [today]: a song last played before it
 /// counts as not played for a while (ADR-0046).
@@ -184,24 +226,31 @@ class Repertoire {
   /// server before #1802, or no sync since the update of the app).
   final bool complete;
 
-  /// The songs played in [period], the most played first, or with
+  /// The songs by work: the versions of a song together (#1974).
+  late final List<List<SongPlayStats>> _works = () {
+    final works = <String, List<SongPlayStats>>{};
+    for (final s in songs) {
+      works.putIfAbsent(s.song.workId ?? s.songId, () => []).add(s);
+    }
+    return works.values.toList();
+  }();
+
+  /// The works played in [period], the most played first, or with
   /// [ascending] the least played; on a tie the one played more recently
   /// first, then by title.
-  List<SongPlayCount> played(PlayPeriod period, {bool ascending = false}) {
-    final played = [
-      for (final s in songs)
-        if (s.playsIn(period) case final count when count > 0)
-          (song: s, count: count),
-    ];
-    return played..sort((a, b) {
-      var c = ascending
-          ? a.count.compareTo(b.count)
-          : b.count.compareTo(a.count);
-      if (c == 0) c = b.song.last!.compareTo(a.song.last!);
-      if (c == 0) c = _byTitle(a.song, b.song);
-      return c;
-    });
-  }
+  List<WorkPlayStats> played(PlayPeriod period, {bool ascending = false}) =>
+      [
+        for (final w in _works)
+          if (WorkPlayStats(w, period: period) case final work
+              when work.count > 0)
+            work,
+      ]..sort((a, b) {
+        var c = ascending
+            ? a.count.compareTo(b.count)
+            : b.count.compareTo(a.count);
+        if (c == 0) c = b.last!.compareTo(a.last!);
+        return c != 0 ? c : _byTitle(a, b);
+      });
 
   /// The years with a play, the latest first.
   List<int> get years => {
@@ -209,27 +258,29 @@ class Repertoire {
       for (final d in s.dates) d.year,
   }.toList()..sort((a, b) => b.compareTo(a));
 
-  /// The songs the band played, but not for more than [months] months;
-  /// the longest ago first.
-  List<SongPlayStats> notPlayedFor(int months) {
+  /// The works the band played, but no version of them for more than
+  /// [months] months; the longest ago first.
+  List<WorkPlayStats> notPlayedFor(int months) {
     final before = staleBefore(today, months);
     return [
-      for (final s in songs)
-        if (s.last case final last? when last.isBefore(before)) s,
+      for (final w in _works)
+        if (WorkPlayStats(w) case final work
+            when work.last?.isBefore(before) ?? false)
+          work,
     ]..sort((a, b) {
       final c = a.last!.compareTo(b.last!);
       return c != 0 ? c : _byTitle(a, b);
     });
   }
 
-  /// The songs of the library the band never played, by title.
-  List<SongPlayStats> get neverPlayed => [
-    for (final s in songs)
-      if (s.last == null) s,
+  /// The works of the library the band never played in any version, by title.
+  List<WorkPlayStats> get neverPlayed => [
+    for (final w in _works)
+      if (w.every((s) => s.last == null)) WorkPlayStats(w),
   ]..sort(_byTitle);
 
-  static int _byTitle(SongPlayStats a, SongPlayStats b) =>
-      a.title.toLowerCase().compareTo(b.title.toLowerCase());
+  static int _byTitle(WorkPlayStats a, WorkPlayStats b) =>
+      WorkPlayStats._byTitle(a.song, b.song);
 }
 
 /// The song play history of a band (ADR-0046): a song counts as played when
@@ -401,9 +452,7 @@ class PlayHistoryRepository {
       return Repertoire([
         for (final song in songs.values)
           SongPlayStats(
-            songId: song.id,
-            title: song.title,
-            artist: song.artist,
+            song: song,
             dates: [for (final d in plays[song.id]!.values) ...d],
           ),
       ], today: now);
@@ -448,12 +497,7 @@ class PlayHistoryRepository {
       return Repertoire(
         [
           for (final song in songs.values)
-            SongPlayStats(
-              songId: song.id,
-              title: song.title,
-              artist: song.artist,
-              dates: dates[song.id]!,
-            ),
+            SongPlayStats(song: song, dates: dates[song.id]!),
         ],
         today: now,
         complete: complete,

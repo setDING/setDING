@@ -164,6 +164,62 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('the versions of a song are summed up as a tree (#1974)', (
+    tester,
+  ) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    late String e, ch;
+    await tester.runAsync(() async {
+      Future<String> version(String title, String language) async {
+        final id = await app.songs.createSong(source: '{title: $title}');
+        await app.songs.setLanguage(id, language);
+        return id;
+      }
+
+      e = await version('Holy', 'en');
+      ch = await version('Heilig', 'gsw');
+      await app.songs.linkLanguageVersions(e, ch);
+      final old = await version('Old', 'en');
+      await app.songs.linkLanguageVersions(old, await version('Alt', 'de'));
+      final never = await version('Never', 'en');
+      await app.songs.linkLanguageVersions(never, await version('Nie', 'de'));
+      await gig(app, 'A', daysAgo(3), [e, ch]);
+      await gig(app, 'B', daysAgo(30), [ch]);
+      await gig(app, 'C', daysAgo(370), [old]);
+    });
+    await tester.pumpWidget(app.build(home: const SetsScreen()));
+    await tester.pumpAndSettle();
+    await openRepertoire(tester);
+    await tester.pumpAndSettle();
+
+    Finder inTile(String key, String text) => find.descendant(
+      of: find.byKey(ValueKey(key)),
+      matching: find.text(text),
+    );
+    expect(playedTiles(tester), [('Heilig', 3)]);
+    expect(inTile('played-version-$ch', 'Swiss German'), findsOne);
+    expect(inTile('played-version-$ch', '2 times'), findsOne);
+    expect(inTile('played-version-$e', 'English'), findsOne);
+    expect(inTile('played-version-$e', 'once'), findsOne);
+
+    Finder inSection(String key, String text) =>
+        find.descendant(of: find.byKey(Key(key)), matching: find.text(text));
+    expect(inSection('repertoire-stale', 'Old'), findsOne);
+    expect(inSection('repertoire-stale', 'German'), findsOne);
+    expect(inSection('repertoire-stale', 'Never played'), findsOne);
+    expect(inSection('repertoire-never', 'Never played (1)'), findsOne);
+    expect(inSection('repertoire-never', 'English'), findsOne);
+    expect(inSection('repertoire-never', 'German'), findsOne);
+
+    // A version opens its own song.
+    await tester.tap(find.byKey(ValueKey('played-version-$e')));
+    await tester.pumpAndSettle();
+    expect(find.byType(RepertoireScreen), findsNothing);
+    expect(find.text('Holy'), findsWidgets);
+    await app.dispose(tester);
+  });
+
   testWidgets('members find Repertoire, without import and trash', (
     tester,
   ) async {

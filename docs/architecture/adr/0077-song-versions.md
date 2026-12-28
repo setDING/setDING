@@ -91,7 +91,8 @@ arrangement (ADR-0025) or a set item's own sequence; the app does not enforce th
 - A set item still points to **one concrete song**; set planners switch it to any
   other version of its work. Band arrangement, transposition, the set item's own
   sequence and the message about a changed key behave as in ADR-0053.
-- Played songs (ADR-0046) are counted per version.
+- Played songs (ADR-0046) are counted per version; the repertoire view sums the
+  versions up and lists them below their song (#1974).
 - **Lyrics projection (ADR-0068):** the second language is taken from the version
   in that language. When several versions have it, the app prefers the one with
   the same label as the song on stage, then the one without a label, then the first
@@ -215,6 +216,8 @@ direct API calls as the refused roles.
   status). The menu entry needs the right to create songs in the library and,
   when the song has no group yet, the right to edit it, because starting a
   group sets its `work_id` (ADR-0023); no new server rule.
+- 2026-12-28: The repertoire view sums up the plays of the versions of a song
+  (owner, #1974, ADR-0046).
 
 ## Open points
 

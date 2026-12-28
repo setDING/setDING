@@ -70,6 +70,7 @@ map=(
   set_menu 2b_set_menu
   sets_tools 2c_sets_tools
   repertoire 2e_repertoire
+  repertoire_versions 2e1_repertoire_versions
   new_set_import 2d_new_set_import
   set_dialog_time 2d1_set_dialog_time
   song_picker 2e_song_picker

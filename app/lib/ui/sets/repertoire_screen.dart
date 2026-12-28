@@ -8,6 +8,7 @@ import '../../data/play_history.dart';
 import '../../data/play_history_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../bands/bands_screen.dart' show runBandAction;
+import '../songs/language_versions.dart' show versionName;
 import '../widgets/dialogs.dart';
 import '../widgets/menu_padding.dart';
 import '../widgets/section_header.dart';
@@ -25,6 +26,7 @@ const _shortList = 10;
 /// a period, the songs it has not played for a while and the songs of its
 /// library it never played, from the past sets. Another band of the
 /// organization, or all of them together, can be chosen instead (#1802).
+/// The versions of a song are summed up and listed below it (#1974).
 /// Opened from the sets tab.
 class RepertoireScreen extends ConsumerStatefulWidget {
   const RepertoireScreen({super.key, required this.band});
@@ -271,8 +273,24 @@ class _RepertoireScreenState extends ConsumerState<RepertoireScreen> {
                     ),
                     children: [
                       if (songs.isEmpty) _None(l10n.repertoireNone),
-                      for (final s in shown)
-                        _MostPlayedTile(song: s.song, count: s.count, max: max),
+                      for (final work in shown) ...[
+                        _MostPlayedTile(
+                          key: ValueKey('most-played-${work.song.songId}'),
+                          songId: work.song.songId,
+                          title: work.song.title,
+                          count: work.count,
+                          max: max,
+                        ),
+                        for (final (v, name) in _versions(l10n, work))
+                          _MostPlayedTile(
+                            key: ValueKey('played-version-${v.song.songId}'),
+                            songId: v.song.songId,
+                            title: name,
+                            count: v.count,
+                            max: max,
+                            version: true,
+                          ),
+                      ],
                       if (songs.length > shown.length)
                         Align(
                           alignment: AlignmentDirectional.centerStart,
@@ -290,13 +308,25 @@ class _RepertoireScreenState extends ConsumerState<RepertoireScreen> {
                     subtitle: l10n.repertoireStaleHint(months),
                     children: [
                       if (stale.isEmpty) _None(l10n.repertoireNone),
-                      for (final s in stale)
+                      for (final work in stale) ...[
                         _SongTile(
-                          song: s,
+                          song: work.song,
                           detail: l10n.songLastPlayed(
-                            formatGigDate(context, s.last!),
+                            formatGigDate(context, work.last!),
                           ),
                         ),
+                        for (final (v, name) in _versions(l10n, work))
+                          _VersionTile(
+                            song: v.song,
+                            name: name,
+                            detail: switch (v.song.last) {
+                              null => l10n.repertoireNeverPlayed,
+                              final last => l10n.songLastPlayed(
+                                formatGigDate(context, last),
+                              ),
+                            },
+                          ),
+                      ],
                     ],
                   ),
                   _Section(
@@ -307,7 +337,11 @@ class _RepertoireScreenState extends ConsumerState<RepertoireScreen> {
                         : l10n.repertoireNeverPlayedHint,
                     children: [
                       if (never.isEmpty) _None(l10n.repertoireNone),
-                      for (final s in never) _SongTile(song: s),
+                      for (final work in never) ...[
+                        _SongTile(song: work.song),
+                        for (final (v, name) in _versions(l10n, work))
+                          _VersionTile(song: v.song, name: name),
+                      ],
                     ],
                   ),
                 ],
@@ -502,32 +536,66 @@ class _None extends StatelessWidget {
 void _open(BuildContext context, String songId) =>
     context.push<void>(AppPaths.song(songId));
 
-/// A song with a bar for how often it was played.
+/// The versions of [work] with their names (ADR-0077); none for a song
+/// without other versions.
+List<(SongPlayCount, String)> _versions(
+  AppLocalizations l10n,
+  WorkPlayStats work,
+) {
+  if (!work.hasVersions) return const [];
+  final songs = [for (final v in work.versions) v.song.song];
+  return [
+    for (final v in work.versions) (v, versionName(l10n, v.song.song, songs)),
+  ];
+}
+
+/// How far a version is indented below its song.
+const _versionIndent = 24.0;
+
+/// A song with a bar for how often it was played, or one [version] of the
+/// song above.
 class _MostPlayedTile extends StatelessWidget {
   const _MostPlayedTile({
-    required this.song,
+    super.key,
+    required this.songId,
+    required this.title,
     required this.count,
     required this.max,
+    this.version = false,
   });
 
-  final SongPlayStats song;
+  final String songId;
+  final String title;
   final int count;
   final int max;
+  final bool version;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final style = version
+        ? theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)
+        : null;
     return InkWell(
-      key: ValueKey('most-played-${song.songId}'),
-      onTap: () => _open(context, song.songId),
+      onTap: () => _open(context, songId),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
           children: [
             Expanded(
               flex: 2,
-              child: Text(song.title, overflow: TextOverflow.ellipsis),
+              child: Padding(
+                padding: EdgeInsetsDirectional.only(
+                  start: version ? _versionIndent : 0,
+                ),
+                child: Text(
+                  title,
+                  style: style,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -536,8 +604,8 @@ class _MostPlayedTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(3),
                 child: LinearProgressIndicator(
                   value: max == 0 ? 0 : count / max,
-                  minHeight: 6,
-                  color: scheme.primary,
+                  minHeight: version ? 4 : 6,
+                  color: version ? scheme.secondary : scheme.primary,
                   backgroundColor: scheme.surfaceContainerHighest,
                 ),
               ),
@@ -547,6 +615,7 @@ class _MostPlayedTile extends StatelessWidget {
               width: 64,
               child: Text(
                 l10n.repertoirePlays(count),
+                style: style,
                 textAlign: TextAlign.end,
               ),
             ),
@@ -574,6 +643,26 @@ class _SongTile extends StatelessWidget {
       (null, null) => null,
       (final artist, final detail) => Text([?artist, ?detail].join(' · ')),
     },
+    onTap: () => _open(context, song.songId),
+  );
+}
+
+/// One version of the song above (#1974), with an optional detail line.
+class _VersionTile extends StatelessWidget {
+  const _VersionTile({required this.song, required this.name, this.detail});
+
+  final SongPlayStats song;
+  final String name;
+  final String? detail;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    key: ValueKey('repertoire-version-${song.songId}'),
+    contentPadding: const EdgeInsetsDirectional.only(start: _versionIndent),
+    dense: true,
+    visualDensity: VisualDensity.compact,
+    title: Text(name),
+    subtitle: detail == null ? null : Text(detail!),
     onTap: () => _open(context, song.songId),
   );
 }

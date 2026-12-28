@@ -111,6 +111,16 @@ the item JSON of `setlists.items` (ADR-0015) and in local columns:
    date. The period and the order apply to the played songs; *not played for a
    while* and *never played* always look at all plays. The threshold per band
    applies to the person's own bands, the default of 6 months to the others.
+5. **Versions of a song summed up** (#1974): in the repertoire view, the linked
+   versions of a work (ADR-0053, ADR-0077) are one entry with the sum of their
+   plays, and each version is listed below it with its own count, also a version
+   without plays. The entry has the title of its most played version (in the
+   chosen period for the played songs; on a tie the one played last), because no
+   version is the original. Two versions in one set are two plays. *Not played for
+   a while* takes the last play of any version, and *never played* lists a work
+   only when no version was played; the overview card (ADR-0045) follows. The
+   *Played* panel of a song, the order and filters of the song list and *Library
+   usage* stay per version, because they are about one song.
 
 ## Alternatives considered
 
@@ -182,6 +192,7 @@ the item JSON of `setlists.items` (ADR-0015) and in local columns:
   for a sync.
 - 2026-12-19: A set with several dates (**ADR-0088**, #1840) is a play on each of its past dates, on the device and in the server route `plays`; its `played` values are frozen once, on its first date, and hold for all of them.
 - 2026-12-20: A date with a time of day counts as played two hours after its start, one without a time from the next day on, as before (owner, #1902). The server route `plays` sends every started date and the app filters them by this rule; the freezing of `played` on the gig day is unchanged.
+- 2026-12-28: The repertoire view sums up the versions of a song and lists them below it, in all three sections (owner, #1974). Computed on the device from `songs.work_id`; nothing new on the server.
 
 ## Open points
 
