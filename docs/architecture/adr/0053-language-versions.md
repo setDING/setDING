@@ -95,7 +95,8 @@ devices choose different originals offline, for little benefit (owner).
 - After the switch the **band arrangement of the new version** applies (ADR-0025);
   the set item's transposition stays (it is relative to the band's key). If the
   resulting key differs from before, the app says so ("EN version: G instead of A").
-- Played songs (ADR-0046) are counted per version, like any song.
+- Played songs (ADR-0046) are counted per version, like any song; the repertoire
+  view sums the versions up and lists them below their song (#1974).
 
 ### Personal adjustments
 
@@ -249,6 +250,8 @@ the API directly as the refused roles (permission matrix test).
   holds its other versions (acoustic, short, live), which this ADR excluded until
   now; a label on the song names them. Everything else here stays; the app is
   changed with the implementation of ADR-0077.
+- 2026-12-28: The repertoire view sums up the plays of the versions of a work, named
+  by the most played one; there is still no original (owner, #1974, ADR-0046).
 
 ## Open points
 

@@ -229,6 +229,71 @@ void main() {
     });
   }
 
+  // The versions of a song summed up as a tree in the repertoire (#1974).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('repertoire versions $lang', (tester) async {
+      useTabletSize(tester, landscape: false);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      final now = DateTime.now();
+      await tester.runAsync(() async {
+        // Title, language, plays and how many weeks ago the last one was.
+        Future<String> song(
+          String title,
+          String language,
+          int plays, [
+          int weeks = 1,
+        ]) async {
+          final id = await app.songs.createSong(source: '{title: $title}');
+          await app.songs.setLanguage(id, language);
+          for (var i = 0; i < plays; i++) {
+            final set = await app.sets.createSet(
+              name: '$title $i',
+              gigDate: DateTime(
+                now.year,
+                now.month,
+                now.day - 7 * (weeks + i * 2),
+              ),
+            );
+            await app.sets.addSongs(set, [id]);
+          }
+          return id;
+        }
+
+        final grace = await song('Amazing Grace', 'en', 3, 2);
+        await app.songs.linkLanguageVersions(
+          grace,
+          await song('Wunderbari Gnad', 'gsw', 7),
+        );
+        await song('House of the Rising Sun', 'en', 6);
+        final silent = await song('Silent Night', 'en', 1, 3);
+        await app.songs.linkLanguageVersions(
+          silent,
+          await song('Stille Nacht', 'de', 4, 2),
+        );
+        await song('Scarborough Fair', 'en', 2);
+        final saints = await song('Oh When the Saints', 'en', 2, 45);
+        await app.songs.linkLanguageVersions(
+          saints,
+          await song('Wenn die Heiligen', 'de', 0),
+        );
+        await song('Shenandoah', 'en', 0);
+      });
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: const SetsScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('sets-repertoire')));
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_2e1_repertoire_versions');
+      await app.dispose(tester);
+    });
+  }
+
   // The set dialog with a date and a time of day (#1838) and a second date
   // (ADR-0088, #1840): two services on a Sunday.
   for (final (lang, dark) in [('de', false), ('en', true)]) {
