@@ -70,7 +70,7 @@ class AppSettings {
     this.clickVolume = 0.8,
     this.clickAccent = true,
     this.clickSound = ClickSound.click,
-    this.clickSubdivision = Subdivision.off,
+    this.clickSubdivision = Subdivision.standard,
     this.beatSubdivision = BeatSubdivision.off,
     this.beatSubdivisionStyle = BeatSubdivisionStyle.dots,
     this.beatPieFlowing = false,

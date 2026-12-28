@@ -1855,7 +1855,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsClickSubdivisionHint =>
-      'Cliques mais suaves entre os tempos. Cada música pode ter as suas nos seus ajustes pessoais.';
+      'Cliques mais suaves entre os tempos. «Padrão» toca todas as colcheias em 6/8, 9/8 e 12/8, caso contrário só os tempos. Cada música pode ter as suas nos seus ajustes pessoais.';
 
   @override
   String get settingsBeatSubdivision => 'Mostrar subdivisões';
@@ -1897,7 +1897,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'A tarte enche-se de forma contínua como um ponteiro de relógio em vez de peça a peça: vê-se o tempo seguinte a chegar.';
 
   @override
-  String get subdivisionOff => 'Desligadas';
+  String get subdivisionOff => 'Só tempos principais';
 
   @override
   String get subdivisionEighths => 'Colcheias';

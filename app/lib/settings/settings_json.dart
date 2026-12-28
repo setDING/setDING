@@ -8,6 +8,9 @@ import '../data/database.dart' show NoteSpace, VerseChords, chordViewOf;
 import '../projection/projection_state.dart';
 import 'settings.dart';
 
+/// The stored name of [Subdivision.off] as the click's setting (#1966).
+const _mainBeatsOnly = 'mainBeats';
+
 /// Which settings follow the person (synced with the account) and which
 /// stay on the device (ADR-0027): [AppSettings.scopes]. Every key of
 /// [encodeSettings] has a scope; a test checks that a new setting gets one.
@@ -176,7 +179,10 @@ extension on AppSettings {
     'clickVolume': clickVolume,
     'clickAccent': clickAccent,
     'clickSound': clickSound.name,
-    'clickSubdivision': clickSubdivision.name,
+    // Not `off`, which means the standard since #1966 (see fromJson).
+    'clickSubdivision': clickSubdivision == Subdivision.off
+        ? _mainBeatsOnly
+        : clickSubdivision.name,
     'beatSubdivision': beatSubdivision.name,
     'beatSubdivisionStyle': beatSubdivisionStyle.name,
     'beatPieFlowing': beatPieFlowing,
@@ -330,10 +336,12 @@ AppSettings decodeSettings(Map<String, Object?> json) {
     ),
     clickAccent: flag('clickAccent', d.clickAccent),
     clickSound: pick(ClickSound.values, 'clickSound', d.clickSound),
-    // A boolean before #698: on meant eighths.
+    // A boolean before #698: on meant eighths. `off` was the default until
+    // #1966 and was stored without being chosen, so it is the standard now.
     clickSubdivision: switch (json['clickSubdivision']) {
       true => Subdivision.eighths,
-      false => Subdivision.off,
+      false || 'off' => Subdivision.standard,
+      _mainBeatsOnly => Subdivision.off,
       _ => pick(Subdivision.values, 'clickSubdivision', d.clickSubdivision),
     },
     beatSubdivision: pick(

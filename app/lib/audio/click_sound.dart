@@ -9,7 +9,19 @@ import '../settings/settings.dart' show ClickSound;
 const clickSampleRate = 44100;
 
 /// How strongly a click sounds.
-enum ClickLevel { bar, group, beat, subdivision }
+enum ClickLevel {
+  /// The accented 1.
+  bar,
+
+  /// The first beat of a group of an odd meter.
+  group,
+
+  /// A main beat among the eighths of a compound meter, e.g. the 4 of 6/8
+  /// (#1966): between [bar] and [beat], so the bar stays clear.
+  main,
+  beat,
+  subdivision,
+}
 
 /// One click of a bar: where it starts (in samples) and how strong it is.
 typedef ClickHit = ({int offset, ClickLevel level});
@@ -20,7 +32,8 @@ int barSamples(Meter meter, int bpm, {int sampleRate = clickSampleRate}) =>
 
 /// The clicks of one bar (ADR-0026): every beat, accented on the 1 (and on
 /// the groups of an odd meter) when [accent] is on, and quieter
-/// [subdivision] clicks in between.
+/// [subdivision] clicks in between. The main beats of a compound meter are
+/// stressed among its subdivisions, also without [accent] (#1966).
 List<ClickHit> clickHits(
   Meter meter,
   int bpm, {
@@ -32,6 +45,9 @@ List<ClickHit> clickHits(
   final beats = meter.beatsPerBar;
   final steps = meter.stepsPerBeat(subdivision);
   final accents = meter.accents;
+  final beatLevel = meter.kind == MeterKind.compound && steps > 1
+      ? ClickLevel.main
+      : ClickLevel.beat;
   return [
     for (var beat = 0; beat < beats; beat++)
       for (var step = 0; step < steps; step++)
@@ -40,11 +56,11 @@ List<ClickHit> clickHits(
           level: step > 0
               ? ClickLevel.subdivision
               : !accent
-              ? ClickLevel.beat
+              ? beatLevel
               : switch (accents[beat]) {
                   BeatAccent.bar => ClickLevel.bar,
                   BeatAccent.group => ClickLevel.group,
-                  BeatAccent.none => ClickLevel.beat,
+                  BeatAccent.none => beatLevel,
                 },
         ),
   ];
@@ -102,18 +118,23 @@ double _tanh(double x) {
 
 double _amplitude(ClickLevel level) => switch (level) {
   ClickLevel.bar => 1.0,
-  ClickLevel.group => 0.9,
+  ClickLevel.group || ClickLevel.main => 0.9,
   ClickLevel.beat => 0.8,
   ClickLevel.subdivision => 0.5,
 };
 
 /// A single synthesised click: a short decaying tone, higher on accents.
 Float64List _hitSamples(ClickSound sound, ClickLevel level, int sampleRate) {
-  final accented = level == ClickLevel.bar || level == ClickLevel.group;
+  // The pitch: high for accents, in between for main beats, else low.
+  double pitch(double high, double low) => switch (level) {
+    ClickLevel.bar || ClickLevel.group => high,
+    ClickLevel.main => (high + low) / 2,
+    ClickLevel.beat || ClickLevel.subdivision => low,
+  };
   final (double freq, double decay, double length) = switch (sound) {
-    ClickSound.click => (accented ? 2500.0 : 1800.0, 0.01, 0.06),
-    ClickSound.woodblock => (accented ? 1250.0 : 900.0, 0.02, 0.08),
-    ClickSound.beep => (accented ? 1760.0 : 880.0, 0.0, 0.06),
+    ClickSound.click => (pitch(2500, 1800), 0.01, 0.06),
+    ClickSound.woodblock => (pitch(1250, 900), 0.02, 0.08),
+    ClickSound.beep => (pitch(1760, 880), 0.0, 0.06),
   };
   final n = (length * sampleRate).round();
   final out = Float64List(n);

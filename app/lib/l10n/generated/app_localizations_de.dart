@@ -1856,7 +1856,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsClickSubdivisionHint =>
-      'Leisere Klicks zwischen den Schlägen. Jeder Song kann in den persönlichen Anpassungen eine eigene Unterteilung haben.';
+      'Leisere Klicks zwischen den Schlägen. «Standard» spielt in 6/8, 9/8 und 12/8 alle Achtel, sonst nur die Schläge. Jeder Song kann in den persönlichen Anpassungen eine eigene Unterteilung haben.';
 
   @override
   String get settingsBeatSubdivision => 'Unterteilung anzeigen';
@@ -1898,7 +1898,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Torte füllt sich stetig wie ein Uhrzeiger statt Stück für Stück; so sieht man den nächsten Schlag kommen.';
 
   @override
-  String get subdivisionOff => 'Aus';
+  String get subdivisionOff => 'Nur Hauptschläge';
 
   @override
   String get subdivisionEighths => 'Achtel';

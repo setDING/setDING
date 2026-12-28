@@ -1203,7 +1203,7 @@ void main() {
       await tester.tap(find.byTooltip('Personal adjustments'));
       await tester.pumpAndSettle();
       expect(find.text('Grouping: No groups'), findsOneWidget);
-      expect(find.text('Subdivisions: Off'), findsOneWidget);
+      expect(find.text('Subdivisions: Standard'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('click-grouping-button')));
       await tester.pumpAndSettle();
@@ -1212,7 +1212,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('click-subdivision-button')));
       await tester.pumpAndSettle();
-      expect(find.text('As in the settings (Off)'), findsOneWidget);
+      expect(find.text('As in the settings (Standard)'), findsOneWidget);
+      // The standard is the setting's; a song can have the main beats only
+      // (#1966).
+      expect(find.text('Main beats only'), findsOneWidget);
+      expect(find.byKey(const Key('click-subdivision-standard')), findsNothing);
       await tester.tap(find.byKey(const Key('click-subdivision-triplets')));
       await tester.pumpAndSettle();
       expect(find.text('Grouping: 2+3+2'), findsOneWidget);

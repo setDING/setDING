@@ -1856,7 +1856,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsClickSubdivisionHint =>
-      'Click più leggeri tra i battiti. Ogni brano può averne di propri nei suoi adattamenti personali.';
+      'Click più leggeri tra i battiti. «Standard» suona tutte le crome in 6/8, 9/8 e 12/8, altrimenti solo i battiti. Ogni brano può averne di propri nei suoi adattamenti personali.';
 
   @override
   String get settingsBeatSubdivision => 'Mostra suddivisioni';
@@ -1898,7 +1898,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'La torta si riempie in modo continuo come una lancetta invece che pezzo per pezzo: si vede arrivare il battito successivo.';
 
   @override
-  String get subdivisionOff => 'Disattive';
+  String get subdivisionOff => 'Solo battiti principali';
 
   @override
   String get subdivisionEighths => 'Ottavi';

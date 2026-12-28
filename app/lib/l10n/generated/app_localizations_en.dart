@@ -1847,7 +1847,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsClickSubdivisionHint =>
-      'Quieter clicks between the beats. Each song can have its own in its personal adjustments.';
+      'Quieter clicks between the beats. “Standard” plays every eighth in 6/8, 9/8 and 12/8, otherwise the beats only. Each song can have its own in its personal adjustments.';
 
   @override
   String get settingsBeatSubdivision => 'Show subdivisions';
@@ -1889,7 +1889,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The pie fills continuously like a clock hand instead of piece by piece, so you see the next beat coming.';
 
   @override
-  String get subdivisionOff => 'Off';
+  String get subdivisionOff => 'Main beats only';
 
   @override
   String get subdivisionEighths => 'Eighths';

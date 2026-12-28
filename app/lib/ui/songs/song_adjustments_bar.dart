@@ -33,7 +33,7 @@ class SongAdjustmentsBar extends StatelessWidget {
     this.beatEnabled = false,
     this.playClick = false,
     this.usesClickSubdivision = false,
-    this.subdivisionSetting = Subdivision.off,
+    this.subdivisionSetting = Subdivision.standard,
     this.accentSetting = true,
     this.noteSpaceSetting = NoteSpace.none,
     required this.onChanged,
