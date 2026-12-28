@@ -242,6 +242,8 @@ Constraints and forces:
   on a song that continues on further pages it is scaled down. Tall images are
   scaled to the page, and long personal notes (*With my adjustments*) continue on
   the next page; both made the export fail before.
+- 2026-12-28: Owner decision (#1980): a part in another key (after
+  `{transpose: +2}`) is no repeat and is printed (§11, ADR-0058 §3).
 
 ## Open points
 

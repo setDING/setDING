@@ -1,5 +1,6 @@
 import 'section_heading.dart';
 import 'song.dart';
+import 'sounding.dart';
 
 /// [song] without the choruses that repeat an earlier one word for word
 /// (#955, a personal adjustment, ADR-0006): sources such as SongSelect write
@@ -10,7 +11,8 @@ import 'song.dart';
 /// `{start_of_chorus}` or a heading such as `{comment: Chorus}`. A chorus
 /// is left out when an earlier chorus has the same lines (lyrics, chords and
 /// everything else, leading and trailing empty lines aside), wherever it
-/// is in the song; its label does not matter. `{chorus}` recalls are not
+/// is in the song; its label does not matter. A chorus in another key
+/// (after `{transpose: +2}`) is no repeat (#1980). `{chorus}` recalls are not
 /// sections and stay (they follow the *repeated chorus* setting). Applied
 /// after the sequence, so a chorus the sequence leaves out does not hide a
 /// later one. Returns [song] itself when nothing is left out.
@@ -79,12 +81,15 @@ String _contentKey(Section section) {
 
 const _empty = 'E';
 
+String _chordKey(ChordToken? chord) =>
+    chord == null ? '' : '${soundingChord(chord)}';
+
 String _lineKey(Line line) => switch (line) {
   LyricLine(:final segments)
       when segments.every((s) => s.chord == null && s.text.trim().isEmpty) =>
     _empty,
   LyricLine(:final segments) =>
-    'L${[for (final s in segments) '${s.chord?.raw ?? ''}\u0000${s.text}'].join('\u0001').trimRight()}',
+    'L${[for (final s in segments) '${_chordKey(s.chord)}\u0000${s.text}'].join('\u0001').trimRight()}',
   StackedLine() => 'S${identityHashCode(line)}',
   CommentLine(:final text, :final style) => 'C${style.name}\u0000$text',
   RawLine(:final text) => 'R${text.trimRight()}',

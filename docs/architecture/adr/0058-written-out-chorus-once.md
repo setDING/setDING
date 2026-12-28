@@ -36,7 +36,8 @@ is shown in full or as a label by the device setting *Repeated chorus*.
    (lyrics with markup, chords as written, comments and other lines;
    trailing spaces and leading or trailing empty lines aside); the label does
    not matter. They need not follow each other. A chorus that differs, even
-   by one chord, stays. Grids, chord diagrams and stacked lines never match.
+   by one chord, stays. So does a chorus in another key: the `{transpose}` in
+   effect counts, for number chords also the `{key}` (#1980). Grids, chord diagrams and stacked lines never match.
 4. **Left out entirely.** The later copy disappears without a label; the
    musician knows to sing the chorus again. `{chorus}` recalls are not
    sections and keep following *Repeated chorus*.
@@ -70,6 +71,8 @@ is shown in full or as a label by the device setting *Repeated chorus*.
 - 2026-11-23: Accepted by the owner (#955, #962).
 - 2026-11-30: PDF exports always print each part once, regardless of this
   switch, and for every section role (ADR-0074 §11).
+- 2026-12-28: Owner decision (#1980): a chorus with the same lines after a
+  modulation is no repeat and stays (decision 3), also in PDFs.
 
 ## Open points
 
