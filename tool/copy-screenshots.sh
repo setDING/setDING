@@ -178,6 +178,7 @@ map=(
   songs_languages 39_songs_languages
   songs_language_filter 39a_songs_language_filter
   song_language 39b_song_language
+  songs_band_key 3e_songs_band_key
   songs_tags 42_songs_tags
   tag_manager 42b_tag_manager
   song_view_tags 42e_song_view_tags

@@ -6379,6 +6379,12 @@ abstract class AppLocalizations {
   /// **'Tonart'**
   String get sortByKey;
 
+  /// No description provided for @sortByBandKey.
+  ///
+  /// In de, this message translates to:
+  /// **'Tonart der Band'**
+  String get sortByBandKey;
+
   /// No description provided for @sortByRecent.
   ///
   /// In de, this message translates to:

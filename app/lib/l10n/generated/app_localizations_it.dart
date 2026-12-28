@@ -3868,6 +3868,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sortByKey => 'Tonalità';
 
   @override
+  String get sortByBandKey => 'Tonalità della band';
+
+  @override
   String get sortByRecent => 'Modificati di recente';
 
   @override

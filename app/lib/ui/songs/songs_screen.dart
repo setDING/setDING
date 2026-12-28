@@ -210,12 +210,14 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
     final mixedLanguages = languages.length > 1;
     final works =
         ref.watch(workCountsProvider).value ?? const <String, WorkVersions>{};
-    List<SongListEntry> shownSongs(List<SongListEntry> songs) => filter.apply(
-      visible(songs),
-      lastPlayed: lastPlayed,
-      staleAfterMonths: historyBand?.staleAfterMonths ?? 0,
-      byLastPlayed: byLastPlayed,
-    );
+    List<SongListEntry> shownSongs(List<SongListEntry> songs, SongSort sort) =>
+        filter.apply(
+          visible(songs),
+          lastPlayed: lastPlayed,
+          staleAfterMonths: historyBand?.staleAfterMonths ?? 0,
+          byLastPlayed: byLastPlayed,
+          byBandKey: sort == SongSort.bandKey ? arrangements : null,
+        );
 
     final gigs = ref.watch(upcomingGigsProvider(library.id)).value ?? const {};
     final selected = _selected;
@@ -267,6 +269,7 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
                       () => _selected = {
                         for (final s in shownSongs(
                           _shown?.songs ?? const <SongListEntry>[],
+                          sort,
                         ))
                           s.id,
                       },
@@ -408,6 +411,7 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
               usedTags: ref.watch(tagsProvider).value ?? const [],
               attention: attention,
               showPlayed: lastPlayed != null,
+              showBandKey: band != null,
               usedLanguages: usedLanguages,
             ),
             Expanded(
@@ -415,7 +419,7 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
                 value: results,
                 data: (results) {
                   final (songs: all, :hits, :sort) = results;
-                  final list = shownSongs(all);
+                  final list = shownSongs(all, sort);
                   if (list.isEmpty) {
                     return SyncRefresh(
                       scrollable: false,
@@ -432,6 +436,7 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
                   final sections = _sectionsOf(
                     list,
                     byLastPlayed ? SongSort.lastPlayed : sort,
+                    arrangements,
                     notation,
                     l10n,
                   );
@@ -489,10 +494,12 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
   }
 
   /// Section headers of the songs (see [songSection]), computed again only
-  /// when the songs, their order, the notation or the language change.
+  /// when the songs, their order, the notation or the language change (the
+  /// order by the band's key makes a new list, so its arrangements count).
   List<String?> _sectionsOf(
     List<SongListEntry> songs,
     SongSort sort,
+    Map<String, BandArrangement> arrangements,
     cp.ChordNotation notation,
     AppLocalizations l10n,
   ) {
@@ -505,7 +512,13 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
     }
     final sections = [
       for (final song in songs)
-        songSection(song, sort, notation: notation, l10n: l10n),
+        songSection(
+          song,
+          sort,
+          arrangement: arrangements[song.id],
+          notation: notation,
+          l10n: l10n,
+        ),
     ];
     _sections = (
       songs: songs,

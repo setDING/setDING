@@ -1278,6 +1278,56 @@ void main() {
     await app.dispose(tester);
   });
 
+  // The order by the band's key next to the song's own (#1965).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('songs by band key $lang', (tester) async {
+      useTabletSize(tester);
+      const ann = AuthUser(id: 'ann', email: 'ann@example.test', name: 'Ann');
+      final app = await TestApp.create(
+        prefs: {
+          'language': lang,
+          'themeMode': dark ? 'dark' : 'light',
+          'currentBandId': 'b1',
+          'songSort': 'bandKey',
+        },
+        user: ann,
+      );
+      app.backend.addBand('b1', 'Rock', admin: ann, organizationId: 'o1');
+      await tester.runAsync(() async {
+        final songs = TestApp.songsIn(app, 'o1');
+        final arrangements = ArrangementRepository(app.db);
+        for (final (title, artist, key, transpose) in [
+          ('Late Train Home', 'setDING Example', 'G', 2),
+          ('Morning Light', 'Ann Trainor', 'D', 0),
+          ('Blue Monday Groove', 'House Band', 'Bb', -1),
+          ('Silent Snow', 'House Band', 'C', 2),
+          ('Bread and Wine', 'Ann Trainor', 'E', 0),
+        ]) {
+          final id = await songs.createSong(
+            source:
+                '{title: $title}\n{artist: $artist}\n{key: $key}\n'
+                '[$key]Sing a song\n',
+          );
+          if (transpose != 0) {
+            await arrangements.save('b1', id, transpose: transpose);
+          }
+        }
+      });
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: const SongsScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('songs-sort')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('songs-sort-bandKey')), findsOne);
+      await shot(tester, '${lang}_3e_songs_band_key');
+      await app.dispose(tester);
+    });
+  }
+
   screenshotTest('song list with a band arrangement', (tester) async {
     useTabletSize(tester);
     const ann = AuthUser(id: 'ann', email: 'ann@example.test', name: 'Ann');

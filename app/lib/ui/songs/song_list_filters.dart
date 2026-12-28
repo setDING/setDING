@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/backup_providers.dart';
 import '../../data/band_providers.dart';
+import '../../data/database.dart' show BandArrangement;
 import '../../data/play_history.dart' show staleBefore;
 import '../../data/song_repository.dart';
 import '../../data/song_providers.dart';
@@ -110,6 +111,7 @@ class SongListFilter {
     Map<String, DateTime>? lastPlayed,
     int staleAfterMonths = 0,
     bool byLastPlayed = false,
+    Map<String, BandArrangement>? byBandKey,
   }) => filterSongList(
     songs,
     allTags: allTags ? tags : const {},
@@ -119,6 +121,7 @@ class SongListFilter {
     lastPlayed: lastPlayed,
     staleAfterMonths: staleAfterMonths,
     byLastPlayed: byLastPlayed,
+    byBandKey: byBandKey,
   );
 }
 
@@ -127,7 +130,8 @@ class SongListFilter {
 /// for songs without one, null
 /// for all) and the [played] filter by the band's plays [lastPlayed]
 /// (songs not played for [staleAfterMonths] are stale), the most recently
-/// played first with [byLastPlayed] (ADR-0046, ADR-0053). Shared by the
+/// played first with [byLastPlayed] (ADR-0046, ADR-0053), or by the key the
+/// band plays them in with its arrangements [byBandKey] (#1965). Shared by the
 /// song list and the song picker of a set (#884).
 List<SongListEntry> filterSongList(
   List<SongListEntry> songs, {
@@ -138,6 +142,7 @@ List<SongListEntry> filterSongList(
   Map<String, DateTime>? lastPlayed,
   int staleAfterMonths = 0,
   bool byLastPlayed = false,
+  Map<String, BandArrangement>? byBandKey,
   DateTime? now,
 }) {
   var list = songs;
@@ -183,6 +188,7 @@ List<SongListEntry> filterSongList(
         return c != 0 ? c : order[a.id]!.compareTo(order[b.id]!);
       });
   }
+  if (byBandKey != null) list = list.sortedByBandKey(byBandKey);
   return list;
 }
 
@@ -199,6 +205,7 @@ class SongFilters extends ConsumerWidget {
     this.attentionFilters = true,
     this.attention,
     required this.showPlayed,
+    required this.showBandKey,
     required this.usedLanguages,
   });
 
@@ -215,6 +222,10 @@ class SongFilters extends ConsumerWidget {
 
   /// Offer the order and filters by the band's plays (ADR-0046).
   final bool showPlayed;
+
+  /// Offer the order by the band's key besides the song's (#1965): only
+  /// with a band that plays from the library.
+  final bool showBandKey;
 
   /// The languages of the library's songs, [noSongLanguage] for songs
   /// without one (ADR-0053); the filter is offered when the library has
@@ -238,7 +249,11 @@ class SongFilters extends ConsumerWidget {
     void onLanguage(String? language) =>
         onChanged(filter.withLanguage(language));
     final used = usedTags;
-    final sort = ref.watch(songSortProvider);
+    final stored = ref.watch(songSortProvider);
+    // Without a band its key is the song's.
+    final sort = stored == SongSort.bandKey && !showBandKey
+        ? SongSort.key
+        : stored;
     final counts = attentionFilters
         ? ref.watch(songAttentionCountsProvider)
         : null;
@@ -272,6 +287,7 @@ class SongFilters extends ConsumerWidget {
       (SongSort.title, l10n.sortByTitle),
       (SongSort.artist, l10n.sortByArtist),
       (SongSort.key, l10n.sortByKey),
+      if (showBandKey) (SongSort.bandKey, l10n.sortByBandKey),
       (SongSort.recent, l10n.sortByRecent),
       if (showPlayed) (SongSort.lastPlayed, l10n.sortByLastPlayed),
     ];

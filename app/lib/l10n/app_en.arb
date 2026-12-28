@@ -1777,6 +1777,7 @@
   "sortByTitle": "Title",
   "sortByArtist": "Artist",
   "sortByKey": "Key",
+  "sortByBandKey": "Band's key",
   "sortByRecent": "Recently edited",
   "noArtist": "No artist",
   "songConflictTooltip": "Changed here and on the server – open the song to decide",
