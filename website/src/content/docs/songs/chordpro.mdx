@@ -96,15 +96,17 @@ Ein Grid zeigt die Akkorde Takt für Takt, z. B. für ein Intro oder ein Solo. J
 Wort zwischen den Taktstrichen `|` ist ein Schlag. Ein `.` heisst: Der Akkord klingt
 auf diesem Schlag weiter. setDING zeigt ihn als dezenten Punkt an, so kannst du die
 Schläge im Takt abzählen. `/` spielt den Akkord nochmals an, `%` wiederholt den
-letzten Takt. Text vor dem ersten und nach dem letzten Taktstrich steht am Rand.
+letzten Takt. `|.` ist der Schlussstrich und erscheint als dicke Linie, auch im PDF.
+Text vor dem ersten und nach dem letzten Taktstrich steht am Rand.
 
 ```
-{start_of_grid label="Intro"}
+{start_of_grid label="Outro"}
 A || B . B . | E F# B . | E . F# . | G#m . G#m . || x2
+B || E . F# . | E . F# . | B . . . | B . . . |.
 {end_of_grid}
 ```
 
-<Image src={chordGrid} alt="Ein Grid mit dem Intro: zwischen den Taktstrichen die Akkorde B, E, F# und G#m, auf den gehaltenen Schlägen je ein grauer Punkt, am Rand A und x2" />
+<Image src={chordGrid} alt="Ein Grid mit dem Outro: zwischen den Taktstrichen die Akkorde B, E, F# und G#m, auf den gehaltenen Schlägen je ein grauer Punkt, am Rand A, B und x2, am Ende ein dicker Schlussstrich" />
 
 ## Nur für ein Instrument oder eine Stimme
 

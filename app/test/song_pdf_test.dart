@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 import 'dart:async';
-import 'dart:convert' show utf8;
+import 'dart:convert' show latin1, utf8;
 import 'dart:io';
 
 import 'package:chordpro/chordpro.dart'
@@ -94,6 +94,23 @@ void main() {
     ))!;
     expect(missing, isEmpty);
     return pdf;
+  }
+
+  /// The drawing commands of all compressed streams that hold some.
+  String pageContent(List<int> bytes) {
+    final raw = latin1.decode(bytes);
+    final out = StringBuffer();
+    for (final m in RegExp(r'stream\r?\n').allMatches(raw)) {
+      if (raw.startsWith('end', math.max(0, m.start - 3))) continue;
+      final end = raw.indexOf('endstream', m.end);
+      try {
+        final text = latin1.decode(zlib.decode(bytes.sublist(m.end, end)));
+        if (text.contains(' Tf')) out.writeln(text);
+      } on FormatException {
+        // Not a compressed stream.
+      }
+    }
+    return out.toString();
   }
 
   List<(int, int)> pageSizes(List<int> bytes) => [
@@ -412,6 +429,31 @@ void main() {
       );
       expect(pdf.pages, 2);
       expect(pageSizes(pdf.bytes), [(595, 420), (595, 420)]);
+    });
+
+    // Regression test for #1988: `|.` was printed as the characters.
+    testWidgets('the closing bar line of a grid is one thick line (#1988)', (
+      tester,
+    ) async {
+      // The texts and filled rectangles drawn for a grid ending with [bar].
+      Future<({int texts, int boxes})> drawn(String bar) async {
+        final pdf = await render(tester, [
+          prepared('{title: Grid}\n{sog}\n| G . | C . $bar\n{eog}'),
+        ]);
+        final content = pageContent(pdf.bytes);
+        return (
+          texts: RegExp(r'\bT[jJ]\b').allMatches(content).length,
+          boxes: RegExp(r'\bre\s+(?:[\d.]+\s+){3}rg\s+f\b')
+              .allMatches(content)
+              .length,
+        );
+      }
+
+      final plain = await drawn('|');
+      final closing = await drawn('|.');
+      expect(plain.texts, greaterThan(0));
+      expect(closing.texts, plain.texts - 1);
+      expect(closing.boxes, plain.boxes + 1);
     });
 
     testWidgets('prints every feature of the showcase (ADR-0074 §2)', (

@@ -1977,13 +1977,14 @@ const _chordGrid = r'''{title: Morning Light}
 {artist: Ann Trainor}
 {key: B}
 
-{start_of_grid shape="1+4x4+1" label="Intro"}
-A || B . B . | E F# B . | E . F# . | G#m . G#m . || x2
-{end_of_grid}
-
 {start_of_verse: label="Verse 1"}
 [B]Morning light on the [E]hill a[F#]gain
 {end_of_verse}
+
+{start_of_grid shape="1+4x4+1" label="Outro"}
+A || B . B . | E F# B . | E . F# . | G#m . G#m . || x2
+B || E . F# . | E . F# . | B . . . | B . . . |.
+{end_of_grid}
 ''';
 
 /// Live mode without the white margin of a PDF (#1578): the switch in the

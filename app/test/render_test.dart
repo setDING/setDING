@@ -133,6 +133,28 @@ void main() {
     await app.dispose(tester);
   });
 
+  // Regression test for #1988: `|.` was shown as the characters.
+  testWidgets('the closing bar line of a grid is one thick line (#1988)', (
+    tester,
+  ) async {
+    final app = await pumpSong(
+      tester,
+      '{start_of_grid}\n| G C | D G ||\n| C D | G C |.\n{end_of_grid}',
+    );
+    expect(find.text('|.'), findsNothing);
+    expect(find.text('||'), findsOneWidget);
+    expect(find.text('|'), findsNWidgets(4));
+    final line = find.byType(FinalBarLine);
+    expect(line, findsOneWidget);
+    // Below the double bar line of the first row, as high as a bar line.
+    final rect = tester.getRect(line);
+    final double = tester.getRect(find.text('||'));
+    expect(rect.center.dx, moreOrLessEquals(double.center.dx, epsilon: 0.5));
+    expect(rect.height, greaterThan(rect.width * 4));
+    expect(rect.height, lessThanOrEqualTo(double.height));
+    await app.dispose(tester);
+  });
+
   test('grid columns are as wide as their content (#484)', () {
     final song = parseChordPro(
       '{start_of_grid}\n'

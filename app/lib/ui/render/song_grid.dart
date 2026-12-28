@@ -126,6 +126,31 @@ String gridMarkText(GridSymbol symbol) => switch (symbol) {
   GridSymbol.repeat2 => '%%',
 };
 
+/// Bar line symbol that ends a piece: drawn as one thick line, not as its
+/// characters, whose dot reads like a held beat (#1988).
+const finalBarSymbol = '|.';
+
+/// Thickness and height of the closing bar line, in units of the grid font
+/// size. Shared with the song PDF.
+const finalBarThickness = 0.18;
+const finalBarHeight = 1.0;
+
+/// The closing bar line `|.` of a grid.
+class FinalBarLine extends StatelessWidget {
+  const FinalBarLine({super.key, required this.size, required this.color});
+
+  /// Font size of the grid.
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: finalBarThickness * size,
+    height: finalBarHeight * size,
+    child: ColoredBox(color: color),
+  );
+}
+
 /// One grid line, laid out in cells.
 class GridRowView extends StatelessWidget {
   const GridRowView({
@@ -188,15 +213,23 @@ class GridRowView extends StatelessWidget {
           children.add(
             SizedBox(
               width: columnWidth * size,
-              child: Text(
-                row.hideBars ? '' : bar.symbol,
-                textAlign: TextAlign.center,
-                style: textStyle.copyWith(
-                  color: barColor,
-                  fontWeight: FontWeight.w700,
-                ),
-                softWrap: false,
-              ),
+              child: bar.symbol == finalBarSymbol && !row.hideBars
+                  ? Center(
+                      heightFactor: 1,
+                      child: FinalBarLine(
+                        size: painter.textScaler.scale(size),
+                        color: barColor,
+                      ),
+                    )
+                  : Text(
+                      row.hideBars ? '' : bar.symbol,
+                      textAlign: TextAlign.center,
+                      style: textStyle.copyWith(
+                        color: barColor,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      softWrap: false,
+                    ),
             ),
           );
         case final GridChords cell:

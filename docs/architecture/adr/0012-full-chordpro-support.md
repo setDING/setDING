@@ -297,6 +297,10 @@ Each phase is a separate branch and merge (ADR-0010).
   known parts (`Guitar / Bass` stays one name). The label is shown unchanged, the block
   appears once, and a sequence that writes the label out still matches. No new directive,
   so other ChordPro programs show the song as before.
+- 2026-12-28: The closing bar line `|.` of a grid is drawn as one thick line, in the song
+  view and in the song PDF, as in the reference output of the ChordPro specification
+  (#1988, owner decision). Its characters were shown before, and the dot read like a held
+  beat. All other bar lines stay text; the column widths are unchanged.
 
 ## Open points
 
