@@ -94,16 +94,18 @@ German. Sections without a label count by their kind (verse, chorus, bridge). Th
 A grid shows the chords bar by bar, e.g. for an intro or a solo. Every word between
 the bar lines `|` is a beat. A `.` means the chord keeps sounding on this beat.
 setDING shows it as a subtle dot, so you can count the beats of a bar. `/` plays the
-chord again, `%` repeats the previous bar. Text before the first and after the last
+chord again, `%` repeats the previous bar. `|.` is the closing bar line and
+shows as a thick line, also in the PDF. Text before the first and after the last
 bar line goes in the margin.
 
 ```
-{start_of_grid label="Intro"}
+{start_of_grid label="Outro"}
 A || B . B . | E F# B . | E . F# . | G#m . G#m . || x2
+B || E . F# . | E . F# . | B . . . | B . . . |.
 {end_of_grid}
 ```
 
-<Image src={chordGrid} alt="A grid with the intro: the chords B, E, F# and G#m between the bar lines, a grey dot on each held beat, A and x2 in the margin" />
+<Image src={chordGrid} alt="A grid with the outro: the chords B, E, F# and G#m between the bar lines, a grey dot on each held beat, A, B and x2 in the margin, a thick closing bar line at the end" />
 
 ## Only for one instrument or voice
 

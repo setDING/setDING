@@ -950,6 +950,9 @@ class _SongRenderer {
             fixed(
               geometry.columnWidth(i, token, formatter, width),
               switch (token) {
+                GridBar(symbol: finalBarSymbol) when !row.hideBars => _finalBar(
+                  g * _gridTextSize,
+                ),
                 GridBar(:final symbol) => pw.Text(
                   row.hideBars ? '' : symbol,
                   style: text,
@@ -978,6 +981,21 @@ class _SongRenderer {
       ),
     );
   }
+
+  /// The closing bar line `|.` as one thick line (#1988), where the `|` of
+  /// the other rows is; the glyph sits a little below the middle of the line.
+  pw.Widget _finalBar(double size) => pw.Align(
+    alignment: pw.Alignment.centerLeft,
+    heightFactor: 1,
+    child: pw.Padding(
+      padding: pw.EdgeInsets.only(left: 0.18 * size, top: 0.23 * size),
+      child: pw.Container(
+        width: finalBarThickness * size,
+        height: finalBarHeight * size,
+        color: PdfColors.black,
+      ),
+    ),
+  );
 
   pw.Widget _image(ImageLine line) {
     final image = song.images[line.src];
