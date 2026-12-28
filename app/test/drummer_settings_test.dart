@@ -97,13 +97,27 @@ void main() {
     );
     expect(
       AppSettings.fromJson({'clickSubdivision': false}).clickSubdivision,
-      Subdivision.off,
+      Subdivision.standard,
     );
     expect(
       AppSettings.fromJson({'clickSubdivision': 'quintuplets'})
           .clickSubdivision,
-      Subdivision.off,
+      Subdivision.standard,
     );
+  });
+
+  test('a stored "off" is the standard, main beats only stays (#1966)', () {
+    expect(const AppSettings().clickSubdivision, Subdivision.standard);
+    // `off` was the default and stored without being chosen.
+    expect(
+      AppSettings.fromJson({'clickSubdivision': 'off'}).clickSubdivision,
+      Subdivision.standard,
+    );
+    for (final s in Subdivision.values) {
+      final json = AppSettings(clickSubdivision: s).toJson();
+      expect(json['clickSubdivision'], isNot('off'));
+      expect(AppSettings.fromJson(json).clickSubdivision, s, reason: s.name);
+    }
   });
 
   test('subdivisions of the beat display: stored, resolved (#1743)', () {

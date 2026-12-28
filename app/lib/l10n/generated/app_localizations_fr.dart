@@ -1858,7 +1858,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsClickSubdivisionHint =>
-      'Clics plus discrets entre les temps. Chaque morceau peut avoir les siennes dans ses ajustements personnels.';
+      'Clics plus discrets entre les temps. « Standard » joue toutes les croches en 6/8, 9/8 et 12/8, sinon seulement les temps. Chaque morceau peut avoir les siennes dans ses ajustements personnels.';
 
   @override
   String get settingsBeatSubdivision => 'Afficher les subdivisions';
@@ -1900,7 +1900,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le camembert se remplit en continu comme une aiguille d\'horloge au lieu de morceau par morceau : on voit venir le temps suivant.';
 
   @override
-  String get subdivisionOff => 'Désactivées';
+  String get subdivisionOff => 'Temps principaux seulement';
 
   @override
   String get subdivisionEighths => 'Croches';

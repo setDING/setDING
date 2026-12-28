@@ -845,7 +845,11 @@ Widget _beatSection(
         onChanged: (v) => notifier.update((s) => s.copyWith(clickAccent: v)),
         hint: l10n.settingsClickAccentHint,
       ),
-      SettingsChoice(
+      // Five choices do not fit a segmented button on a phone.
+      SettingsDropdown(
+        dropdownKey: const Key('settings-click-subdivision'),
+        // "Main beats only" is long in some languages.
+        expanded: true,
         icon: Icons.more_horiz,
         title: l10n.settingsClickSubdivision,
         value: s.clickSubdivision,

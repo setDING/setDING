@@ -76,6 +76,23 @@ void main() {
     test('subdivisions per beat (#698)', () {
       final common = Meter.common;
       expect(common.stepsPerBeat(Subdivision.off), 1);
+      // The standard: every eighth of compound meters only (#1966).
+      for (final (time, steps) in [
+        ('4/4', 1),
+        ('3/4', 1),
+        ('2/2', 1),
+        ('3/8', 1),
+        ('7/8', 1),
+        ('6/8', 3),
+        ('9/8', 3),
+        ('12/8', 3),
+      ]) {
+        expect(
+          Meter.tryParse(time)!.stepsPerBeat(Subdivision.standard),
+          steps,
+          reason: time,
+        );
+      }
       expect(common.stepsPerBeat(Subdivision.eighths), 2);
       expect(common.stepsPerBeat(Subdivision.sixteenths), 4);
       expect(common.stepsPerBeat(Subdivision.triplets), 3);
@@ -94,7 +111,10 @@ void main() {
     });
 
     test('only subdivisions that sound different are choices', () {
-      expect(Meter.common.subdivisionChoices, Subdivision.values.toSet());
+      expect(
+        Meter.common.subdivisionChoices,
+        Subdivision.values.toSet()..remove(Subdivision.standard),
+      );
       expect(Meter.tryParse('6/8')!.subdivisionChoices, {
         Subdivision.off,
         Subdivision.eighths,

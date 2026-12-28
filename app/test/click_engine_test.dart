@@ -110,6 +110,46 @@ void main() {
       ]);
     });
 
+    test('6/8: six clicks by default, the 1 and the 4 stressed (#1966)', () {
+      final standard = ClickConfig.of(const AppSettings()).subdivision;
+      List<ClickLevel> levels(Meter meter, {bool accent = true}) => [
+        for (final h in clickHits(
+          meter,
+          58,
+          accent: accent,
+          subdivision: standard,
+        ))
+          h.level,
+      ];
+      const sub = ClickLevel.subdivision;
+      expect(levels(sixEight), [
+        ClickLevel.bar,
+        sub,
+        sub,
+        ClickLevel.main,
+        sub,
+        sub,
+      ]);
+      // Without the accent on the 1 the main beats still stand out.
+      expect(levels(sixEight, accent: false), [
+        ClickLevel.main,
+        sub,
+        sub,
+        ClickLevel.main,
+        sub,
+        sub,
+      ]);
+      expect(levels(Meter.tryParse('12/8')!), hasLength(12));
+      // The main beats stay where they are: the 4 in the middle of the bar.
+      final hits = clickHits(sixEight, 58, subdivision: standard);
+      final two = clickHits(sixEight, 58, subdivision: Subdivision.off);
+      expect(two.map((h) => h.level), [ClickLevel.bar, ClickLevel.beat]);
+      expect([hits[0].offset, hits[3].offset], two.map((h) => h.offset));
+      // Other meters do not change.
+      expect(levels(fourFour), hasLength(4));
+      expect(levels(sevenEight), hasLength(7));
+    });
+
     test('rendered as a WAV exactly one bar long', () {
       for (final sound in ClickSound.values) {
         final wav = renderClickBar(fourFour, 100, sound: sound);
@@ -292,7 +332,7 @@ void main() {
       out.time = start + const Duration(milliseconds: 500);
       await m.changeBar(
         meter: sevenEight,
-        subdivision: Subdivision.off,
+        subdivision: Subdivision.standard,
         accent: true,
       );
       expect(out.plays, hasLength(1), reason: 'nothing changed');

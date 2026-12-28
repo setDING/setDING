@@ -3268,7 +3268,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsClickSubdivisionHint.
   ///
   /// In de, this message translates to:
-  /// **'Leisere Klicks zwischen den Schlägen. Jeder Song kann in den persönlichen Anpassungen eine eigene Unterteilung haben.'**
+  /// **'Leisere Klicks zwischen den Schlägen. «Standard» spielt in 6/8, 9/8 und 12/8 alle Achtel, sonst nur die Schläge. Jeder Song kann in den persönlichen Anpassungen eine eigene Unterteilung haben.'**
   String get settingsClickSubdivisionHint;
 
   /// No description provided for @settingsBeatSubdivision.
@@ -3346,7 +3346,7 @@ abstract class AppLocalizations {
   /// No description provided for @subdivisionOff.
   ///
   /// In de, this message translates to:
-  /// **'Aus'**
+  /// **'Nur Hauptschläge'**
   String get subdivisionOff;
 
   /// No description provided for @subdivisionEighths.

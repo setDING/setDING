@@ -7,6 +7,7 @@ import 'menu_padding.dart';
 /// The name of [subdivision] in the UI.
 String subdivisionLabel(AppLocalizations l10n, Subdivision subdivision) =>
     switch (subdivision) {
+      Subdivision.standard => l10n.beatSubdivisionStandard,
       Subdivision.off => l10n.subdivisionOff,
       Subdivision.eighths => l10n.subdivisionEighths,
       Subdivision.sixteenths => l10n.subdivisionSixteenths,
@@ -93,7 +94,8 @@ class ClickGroupingPicker extends StatelessWidget {
 /// #698): a chip in the song's personal panel, an icon button in the tempo
 /// row of live mode ([compact]). [subdivision] is the song's choice (null =
 /// the setting [setting]). Choices that sound the same as an earlier one in
-/// [meter] are disabled; the current one can always be chosen again.
+/// [meter] are disabled; the current one can always be chosen again. The
+/// standard is not offered: it always sounds like one of the others.
 class ClickSubdivisionPicker extends StatelessWidget {
   const ClickSubdivisionPicker({
     super.key,
@@ -143,14 +145,15 @@ class ClickSubdivisionPicker extends StatelessWidget {
           () => onChanged(null),
         ),
         for (final choice in Subdivision.values)
-          _item(
-            'click-subdivision-${choice.name}',
-            subdivisionLabel(l10n, choice),
-            subdivision == choice,
-            choices.contains(choice) || subdivision == choice
-                ? () => onChanged(choice)
-                : null,
-          ),
+          if (choice != Subdivision.standard)
+            _item(
+              'click-subdivision-${choice.name}',
+              subdivisionLabel(l10n, choice),
+              subdivision == choice,
+              choices.contains(choice) || subdivision == choice
+                  ? () => onChanged(choice)
+                  : null,
+            ),
       ],
     );
   }

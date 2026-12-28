@@ -14,6 +14,7 @@ import click from '../../../../../docs/screenshots/live_click_de.png';
 import spaceBeat from '../../../../../docs/screenshots/settings_space_beat_de.png';
 import subdivisions from '../../../../../docs/screenshots/drums_subdivisions_de.png';
 import compound from '../../../../../docs/screenshots/drums_compound_de.png';
+import clickSubdivision from '../../../../../docs/screenshots/settings_click_subdivision_de.png';
 import subdivisionSetting from '../../../../../docs/screenshots/settings_beat_subdivision_de.png';
 import subdivisionRings from '../../../../../docs/screenshots/drums_subdivision_rings_de.png';
 import subdivisionPie from '../../../../../docs/screenshots/drums_subdivision_pie_de.png';
@@ -55,8 +56,9 @@ immer; das Blättern innerhalb eines Songs nicht.
   Schlag, sichtbar aus dem Augenwinkel.
 - **Klick** – spielt den Klick über den Audio-Ausgang des Geräts. Dazu **Klang**
   (**Klick**, **Woodblock**, **Piep**), **Betonung auf der 1** und **Unterteilung**
-  (leisere Klicks zwischen den Schlägen: **Aus**, **Achtel**, **Sechzehntel** oder
-  **Triolen**). Jeder Song kann eine eigene Unterteilung und Betonung haben, siehe unten.
+  (leisere Klicks zwischen den Schlägen: **Standard**, **Nur Hauptschläge**,
+  **Achtel**, **Sechzehntel** oder **Triolen**). **Standard** spielt im 4/4 die vier
+  Schläge und im 6/8 alle sechs Achtel. Jeder Song kann eine eigene Unterteilung und Betonung haben, siehe unten.
 - **Einzählen** – **Aus**, **1 Takt** oder **2 Takte**.
 - **Dauer** – **Ganzer Song** oder **Nur Einzählen**.
 - **Im Hintergrund** – **Stoppen** (Standard) oder **Weiterspielen**: was Takt
@@ -103,8 +105,16 @@ Gewählt wird unter **Einstellungen** → **Musiker** → **Takt und Klick** →
 ### 6/8, 9/8 und 12/8
 
 In diesen Taktarten zeigt die grosse Taktanzeige immer alle Achtel, ohne dass du etwas
-einstellst: im 6/8 sechs Punkte, die 1 und die 4 gross. Der Klick spielt weiter nur die
-Hauptschläge, ausser du wählst eine **Unterteilung**.
+einstellst: im 6/8 sechs Punkte, die 1 und die 4 gross. Der Klick spielt sie ebenfalls
+alle: die 1 betont, die 4 etwas schwächer, die Achtel dazwischen leiser.
+
+Bei schnellen Songs können so viele Klicks stören. Wähle dann als **Unterteilung** des
+Klicks **Nur Hauptschläge**, für alle Songs oder [pro
+Song](#gruppierung-unterteilung-und-betonung-pro-song): Im 6/8 hörst du so nur die 1 und
+die 4. Die grossen Zahlen beim Einzählen zählen immer die Hauptschläge, im 6/8 also 1
+und 2.
+
+<Image src={clickSubdivision} alt="Die Unterteilung des Klicks in den Einstellungen mit geöffneter Auswahl: Standard, Nur Hauptschläge, Achtel, Sechzehntel und Triolen" />
 
 Das Tempo gilt pro punktierter Viertel und steht darum als **♩. = 58** statt als
 58 BPM. Läuft ein Song dreimal zu schnell, ist sein Tempo wohl in Achteln eingetragen:
@@ -161,7 +171,7 @@ bleibt für alle anderen unverändert.
 - **Gruppierung** (ungerade Taktarten wie 5/8 oder 7/8) – welche Schläge betont
   sind, z. B. **3+2+2** statt 2+2+3 wie im Song, oder **Ohne Gruppen** für eine
   Betonung nur auf der 1. **Wie im Song** folgt wieder `{x_time_grouping}`.
-- **Unterteilung** – **Aus**, **Achtel**, **Sechzehntel** oder **Triolen** für diesen
+- **Unterteilung** – **Nur Hauptschläge**, **Achtel**, **Sechzehntel** oder **Triolen** für diesen
   Song, z. B. Triolen für einen Shuffle im 4/4. **Wie in den Einstellungen** folgt
   wieder der Einstellung. Was in dieser Taktart gleich klingen würde, ist ausgegraut.
 - **Betonung auf der 1** – **Ein** oder **Aus** für diesen Song, z. B. ohne Betonung

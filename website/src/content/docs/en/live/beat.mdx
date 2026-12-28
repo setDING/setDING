@@ -14,6 +14,7 @@ import click from '../../../../../../docs/screenshots/live_click.png';
 import spaceBeat from '../../../../../../docs/screenshots/settings_space_beat.png';
 import subdivisions from '../../../../../../docs/screenshots/drums_subdivisions.png';
 import compound from '../../../../../../docs/screenshots/drums_compound.png';
+import clickSubdivision from '../../../../../../docs/screenshots/settings_click_subdivision.png';
 import subdivisionSetting from '../../../../../../docs/screenshots/settings_beat_subdivision.png';
 import subdivisionRings from '../../../../../../docs/screenshots/drums_subdivision_rings.png';
 import subdivisionPie from '../../../../../../docs/screenshots/drums_subdivision_pie.png';
@@ -54,8 +55,9 @@ turning the pages of a song does not.
   visible from the corner of your eye.
 - **Click** – plays the click on the device's audio output. With **Sound**
   (**Click**, **Woodblock**, **Beep**), **Accent on the 1** and **Subdivisions**
-  (quieter clicks between the beats: **Off**, **Eighths**, **Sixteenths** or
-  **Triplets**). Each song can have its own subdivisions and accent, see below.
+  (quieter clicks between the beats: **Standard**, **Main beats only**,
+  **Eighths**, **Sixteenths** or **Triplets**). **Standard** plays the four beats in
+  4/4 and all six eighths in 6/8. Each song can have its own subdivisions and accent, see below.
 - **Count-in** – **Off**, **1 bar** or **2 bars**.
 - **Duration** – **Whole song** or **Count-in only**.
 - **In the background** – **Stop** (default) or **Keep playing**: what the beat
@@ -102,8 +104,15 @@ subdivisions**:
 ### 6/8, 9/8 and 12/8
 
 In these time signatures the large beat display always shows every eighth, without any
-setting: six dots in 6/8, the 1 and the 4 large. The click keeps playing the main beats
-only, unless you choose **Subdivisions** for it.
+setting: six dots in 6/8, the 1 and the 4 large. The click plays them all too: the 1
+accented, the 4 a little weaker, the eighths in between quieter.
+
+In fast songs that many clicks can get in the way. Then choose **Main beats only** as
+the **Subdivisions** of the click, for all songs or [per
+song](#grouping-subdivisions-and-accent-per-song): in 6/8 you hear only the 1 and the 4.
+The large numbers of the count-in always count the main beats, so 1 and 2 in 6/8.
+
+<Image src={clickSubdivision} alt="The subdivisions of the click in the settings with the choices open: Standard, Main beats only, Eighths, Sixteenths and Triplets" />
 
 The tempo counts dotted quarters, so it reads **♩. = 58** instead of 58 BPM. If a song
 runs three times too fast, its tempo was probably entered in eighths: divide it by
@@ -158,7 +167,7 @@ rights on the song library for this, and the song stays unchanged for everybody 
 - **Grouping** (odd time signatures such as 5/8 or 7/8) – which beats are accented,
   e.g. **3+2+2** instead of the song's 2+2+3, or **No groups** for an accent on the 1
   only. **As in the song** follows `{x_time_grouping}` again.
-- **Subdivisions** – **Off**, **Eighths**, **Sixteenths** or **Triplets** for this
+- **Subdivisions** – **Main beats only**, **Eighths**, **Sixteenths** or **Triplets** for this
   song, e.g. triplets for a shuffle in 4/4. **As in the settings** follows the setting
   again. Choices that would sound the same in this time signature are greyed out.
 - **Accent on the 1** – **On** or **Off** for this song, e.g. without the accent for

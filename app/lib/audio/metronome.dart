@@ -21,7 +21,7 @@ class ClickConfig {
     this.volume = 0.8,
     this.sound = ClickSound.click,
     this.accent = true,
-    this.subdivision = Subdivision.off,
+    this.subdivision = Subdivision.standard,
     this.latency = Duration.zero,
   });
 

@@ -33,7 +33,11 @@ enum MeterKind {
 /// Clicks between the beats (ADR-0026, #698): a personal choice of the
 /// drummer, globally and per song; not part of the meter.
 enum Subdivision {
-  /// The beats only.
+  /// The beats as the time signature reads: every eighth in compound meters
+  /// (six in 6/8, #1966), the beats only in all others.
+  standard,
+
+  /// The beats only, in compound meters the dotted ones (two in 6/8).
   off,
 
   /// Eighth notes: two per quarter beat, three per dotted quarter (6/8),
@@ -150,6 +154,7 @@ class Meter {
 
   /// Clicks per beat for [subdivision] (1 = the beat only).
   int stepsPerBeat(Subdivision subdivision) => switch (subdivision) {
+    Subdivision.standard => kind == MeterKind.compound ? subdivisions : 1,
     Subdivision.off => 1,
     Subdivision.eighths => subdivisions,
     Subdivision.sixteenths => math.max(subdivisions, _sixteenthsPerBeat),
@@ -167,12 +172,13 @@ class Meter {
 
   /// The subdivisions that sound different for this meter: [Subdivision.off]
   /// and every other choice whose clicks per beat no earlier choice has
-  /// (e.g. no eighths in 7/8, no triplets in 6/8).
+  /// (e.g. no eighths in 7/8, no triplets in 6/8). Never
+  /// [Subdivision.standard], which always sounds like one of the others.
   Set<Subdivision> get subdivisionChoices {
     final seen = <int>{};
     return {
       for (final s in Subdivision.values)
-        if (seen.add(stepsPerBeat(s))) s,
+        if (s != Subdivision.standard && seen.add(stepsPerBeat(s))) s,
     };
   }
 
