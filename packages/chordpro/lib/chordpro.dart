@@ -38,6 +38,7 @@ export 'src/notation.dart';
 export 'src/outline.dart';
 export 'src/parser.dart' hide copySourceLine;
 export 'src/rename_section.dart';
+export 'src/renumber_verses.dart';
 export 'src/section_labels.dart';
 export 'src/section_heading.dart'
     show SectionRole, sectionRoleOf, sectionRoleOfName;

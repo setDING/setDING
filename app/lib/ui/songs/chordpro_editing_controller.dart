@@ -22,6 +22,33 @@ class ChordProEditingController extends TextEditingController {
     return _tokens;
   }
 
+  bool _cursorPlaced = true;
+
+  /// Whether the user or a command placed the cursor, see [startAtTop].
+  set cursorPlaced(bool placed) {
+    if (placed == _cursorPlaced) return;
+    _cursorPlaced = placed;
+    notifyListeners();
+  }
+
+  /// The selection, or one that is not valid while nobody placed the cursor:
+  /// nothing is highlighted then, and a new section goes to the end.
+  TextSelection get placedSelection =>
+      _cursorPlaced ? selection : const TextSelection.collapsed(offset: -1);
+
+  /// Puts the cursor at the start without counting as placed. The undo
+  /// history of a text field only begins with a valid selection (#1985).
+  void startAtTop() {
+    selection = const TextSelection.collapsed(offset: 0);
+    _cursorPlaced = false;
+  }
+
+  @override
+  set value(TextEditingValue newValue) {
+    if (newValue != value) _cursorPlaced = true;
+    super.value = newValue;
+  }
+
   String? _validated;
   List<ChordProProblem> _problems = const [];
 
@@ -154,7 +181,7 @@ class ChordProEditingController extends TextEditingController {
 
   /// The bracket next to the cursor and its partner (#37), if any.
   BracketMatch? get bracketMatch {
-    final sel = selection;
+    final sel = placedSelection;
     if (!sel.isValid || !sel.isCollapsed) return null;
     return matchBracket(text, sel.baseOffset, tokens: tokens);
   }

@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 
+import 'chordpro_editing_controller.dart';
+
 /// Line numbers to the left of the ChordPro editor (#36).
 ///
 /// The numbers are positioned by the editor's own text layout, so they stay
@@ -23,7 +25,7 @@ class LineNumberGutter extends StatefulWidget {
 
   /// Key of the editor's [TextField].
   final GlobalKey fieldKey;
-  final TextEditingController controller;
+  final ChordProEditingController controller;
   final ScrollController scrollController;
 
   /// Text style of the editor (font and line height are reused).
@@ -232,7 +234,7 @@ class _LineNumberPainter extends CustomPainter {
   final GlobalKey fieldKey;
   final GlobalKey gutterKey;
   final TextStyle style;
-  final TextEditingController controller;
+  final ChordProEditingController controller;
   final ColorScheme scheme;
 
   @override
@@ -242,7 +244,11 @@ class _LineNumberPainter extends CustomPainter {
     if (editable == null || gutter is! RenderBox || !editable.hasSize) return;
     canvas.save();
     canvas.clipRect(Offset.zero & size);
-    final cursorLine = cursorLineRows(editable, controller.selection, gutter);
+    final cursorLine = cursorLineRows(
+      editable,
+      controller.placedSelection,
+      gutter,
+    );
     if (cursorLine case (final top, final bottom)?) {
       canvas.drawRect(
         Rect.fromLTRB(0, top, size.width, bottom),

@@ -116,6 +116,42 @@ void main() {
     });
   }
 
+  // The verses after renumbering, with the message (#1985).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('renumber verses $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      const source =
+          '{title: Amazing Grace}\n{key: G}\n{x_sequence: V1, V3, V2}\n\n'
+          '{start_of_verse: label="Verse 1"}\n'
+          'A[G]mazing [G7]grace, how [C]sweet the [G]sound\n'
+          '{end_of_verse}\n\n'
+          '{start_of_verse: label="Verse 3"}\n'
+          'Through [G]many [G7]dangers, [C]toils and [G]snares\n'
+          '{end_of_verse}\n\n'
+          '{start_of_verse: label="Verse 2"}\n'
+          "'Twas [G]grace that [G7]taught my [C]heart to [G]fear\n"
+          '{end_of_verse}\n';
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: const SongEditorScreen(initialSource: source)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.byKey(const ValueKey('editor-menu-more')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('editor-renumber-verses')));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 1));
+      await shot(tester, '${lang}_33e_editor_renumber_verses');
+      await app.dispose(tester);
+    });
+  }
+
   // Names for the label of an inserted section (#1977).
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('section label $lang', (tester) async {

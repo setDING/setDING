@@ -125,6 +125,7 @@ map=(
   editor_tags 33b_editor_tags
   editor_section_label 33c_editor_section_label
   editor_rename_section 33d_editor_rename_section
+  editor_renumber_verses 33e_editor_renumber_verses
   editor_save 32_editor_save
   editor_settings_panel 32m_editor_settings_panel
   editor_command_row 32n_editor_command_row

@@ -509,6 +509,7 @@ class EditorToolbar extends StatelessWidget {
     required this.onMoreClosed,
     required this.onOutline,
     required this.onRenameSection,
+    required this.onRenumberVerses,
     required this.onCopyChords,
     required this.onTranspose,
     required this.undoController,
@@ -542,6 +543,9 @@ class EditorToolbar extends StatelessWidget {
 
   /// Selects the label of the section at the cursor (#1979).
   final VoidCallback onRenameSection;
+
+  /// Numbers the verses in order (#1985).
+  final VoidCallback onRenumberVerses;
 
   /// Takes the chords of a section over to others (#1866).
   final VoidCallback onCopyChords;
@@ -830,6 +834,12 @@ class EditorToolbar extends StatelessWidget {
       shortcut: renameSectionShortcut,
       onPressed: onRenameSection,
       child: Text(l10n.renameSection),
+    ),
+    MenuItemButton(
+      key: const ValueKey('editor-renumber-verses'),
+      leadingIcon: const Icon(Icons.format_list_numbered, size: 20),
+      onPressed: onRenumberVerses,
+      child: Text(l10n.renumberVerses),
     ),
     MenuItemButton(
       key: const ValueKey('editor-copy-chords'),

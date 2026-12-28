@@ -138,6 +138,58 @@ String? findSequence(String source) {
   return value == null || value.isEmpty ? null : value;
 }
 
+/// The values of every `{x_sequence}` in [source] with their positions.
+Iterable<(int, int, String)> sequenceValues(String source) sync* {
+  for (final m in _directive.allMatches(source)) {
+    final value = m.group(1)!;
+    final start = m.start + m.group(0)!.length - 1 - value.length;
+    yield (start, start + value.length, value);
+  }
+}
+
+/// [sequence] with the numbers of its verses replaced by [newNumbers], as
+/// written otherwise (#1985); no numbers keep the item. When several verses
+/// had the number, each `V1` takes the next of them and the last one the
+/// rest, so that no verse is left out.
+String renumberSequenceVerses(
+  String sequence,
+  List<int> Function(int number) newNumbers,
+) {
+  final item = RegExp(r'[^,;]+');
+  int? verse(String code) {
+    final parsed = _parseItem(code.trim());
+    return parsed.part == SequencePart.verse ? parsed.number : null;
+  }
+
+  final left = <int, int>{};
+  for (final m in item.allMatches(sequence)) {
+    final number = verse(m.group(0)!);
+    if (number != null) left[number] = (left[number] ?? 0) + 1;
+  }
+  final used = <int, int>{};
+  return sequence.replaceAllMapped(item, (m) {
+    final code = m.group(0)!;
+    final number = verse(code);
+    if (number == null) return code;
+    final all = newNumbers(number);
+    if (all.isEmpty) return code;
+    final i = used[number] = (used[number] ?? -1) + 1;
+    final last = i + 1 == left[number];
+    final numbers = i >= all.length
+        ? [all.last]
+        : all.sublist(i, last ? all.length : i + 1);
+    // The number follows the name; a repetition (`2x V1`) stays.
+    String write(int n) => code.replaceFirstMapped(
+      RegExp(r'([a-zA-Z]\s*)\d+'),
+      (m) => '${m.group(1)}$n',
+    );
+    return [
+      write(numbers.first),
+      for (final n in numbers.skip(1)) ' ${write(n).trim()}',
+    ].join(',');
+  });
+}
+
 /// Short code of each part, used for sequences built from a song's parts.
 /// Only verse, chorus and bridge have a one-letter code; the other parts
 /// get a short word, so `Intro`, `Inter` and `Inst` cannot be mixed up

@@ -1213,6 +1213,30 @@ abstract class AppLocalizations {
   /// **'Setze den Cursor zuerst in einen Abschnitt.'**
   String get renameSectionNone;
 
+  /// No description provided for @renumberVerses.
+  ///
+  /// In de, this message translates to:
+  /// **'Verse neu nummerieren'**
+  String get renumberVerses;
+
+  /// No description provided for @renumberVersesNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Verse neu zu nummerieren.'**
+  String get renumberVersesNone;
+
+  /// No description provided for @renumberVersesDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Verse neu nummeriert.'**
+  String get renumberVersesDone;
+
+  /// No description provided for @renumberVersesBands.
+  ///
+  /// In de, this message translates to:
+  /// **'Verse neu nummeriert. Hat eine Band einen eigenen Songablauf, passe die Nummern dort selbst an.'**
+  String get renumberVersesBands;
+
   /// No description provided for @copyChords.
   ///
   /// In de, this message translates to:
