@@ -19,6 +19,7 @@ import editorAutoClose from '../../../../../docs/screenshots/editor_auto_close_d
 import editorChorusLabels from '../../../../../docs/screenshots/editor_chorus_labels_de.png';
 import editorSectionLabel from '../../../../../docs/screenshots/editor_section_label_de.png';
 import editorRenameSection from '../../../../../docs/screenshots/editor_rename_section_de.png';
+import editorRenumberVerses from '../../../../../docs/screenshots/editor_renumber_verses_de.png';
 import editorTags from '../../../../../docs/screenshots/editor_tags_de.png';
 import editorTagSpelling from '../../../../../docs/screenshots/editor_tag_spelling_de.png';
 import songDetailsKey from '../../../../../docs/screenshots/song_details_key_de.png';
@@ -291,6 +292,14 @@ Jeden Schritt kannst du rückgängig machen. Ein neuer Vers aus dem Menü **Absc
 zählt weiter: Nach **Verse 2** kommt **Verse 3**.
 
 <Image src={editorOutline} alt="Die Gliederung mit den Abschnitten eines Songs, je mit einem Knopf zum Duplizieren und einem Griff zum Verschieben" />
+
+Stimmt die Reihenfolge der Nummern nach dem Verschieben oder Löschen nicht mehr, zählt
+**Mehr → Verse neu nummerieren** alle Verse von oben nach unten neu. Verse ohne Nummer
+bekommen eine, und ein wörtlich wiederholter Vers behält seine. Die Nummern im
+Songablauf (`{x_sequence}`) ändern sich mit, er spielt also dieselben Verse wie vorher.
+Hat eine Band einen eigenen Songablauf, passe die Nummern dort selbst an.
+
+<Image src={editorRenumberVerses} alt="Der Editor nach dem Neu-Nummerieren: die Verse heissen der Reihe nach Verse 1, Verse 2 und Verse 3, der Songablauf passt dazu, unten steht die Meldung Verse neu nummeriert" />
 
 ## Zeilen bearbeiten
 

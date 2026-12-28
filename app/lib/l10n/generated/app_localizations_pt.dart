@@ -703,6 +703,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get renameSectionNone => 'Coloca primeiro o cursor numa secção.';
 
   @override
+  String get renumberVerses => 'Renumerar as estrofes';
+
+  @override
+  String get renumberVersesNone => 'Não há estrofes para renumerar.';
+
+  @override
+  String get renumberVersesDone => 'Estrofes renumeradas.';
+
+  @override
+  String get renumberVersesBands =>
+      'Estrofes renumeradas. Se uma banda tiver a sua própria sequência, altera lá os números à mão.';
+
+  @override
   String get copyChords => 'Copiar acordes';
 
   @override

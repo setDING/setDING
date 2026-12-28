@@ -704,6 +704,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get renameSectionNone => 'Setze den Cursor zuerst in einen Abschnitt.';
 
   @override
+  String get renumberVerses => 'Verse neu nummerieren';
+
+  @override
+  String get renumberVersesNone => 'Keine Verse neu zu nummerieren.';
+
+  @override
+  String get renumberVersesDone => 'Verse neu nummeriert.';
+
+  @override
+  String get renumberVersesBands =>
+      'Verse neu nummeriert. Hat eine Band einen eigenen Songablauf, passe die Nummern dort selbst an.';
+
+  @override
   String get copyChords => 'Akkorde übernehmen';
 
   @override

@@ -706,6 +706,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get renameSectionNone => 'Place d\'abord le curseur dans une section.';
 
   @override
+  String get renumberVerses => 'Renuméroter les couplets';
+
+  @override
+  String get renumberVersesNone => 'Aucun couplet à renuméroter.';
+
+  @override
+  String get renumberVersesDone => 'Couplets renumérotés.';
+
+  @override
+  String get renumberVersesBands =>
+      'Couplets renumérotés. Si un groupe a son propre déroulement, adapte toi-même les numéros.';
+
+  @override
   String get copyChords => 'Reprendre les accords';
 
   @override

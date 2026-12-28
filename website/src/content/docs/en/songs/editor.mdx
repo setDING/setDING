@@ -19,6 +19,7 @@ import editorAutoClose from '../../../../../../docs/screenshots/editor_auto_clos
 import editorChorusLabels from '../../../../../../docs/screenshots/editor_chorus_labels.png';
 import editorSectionLabel from '../../../../../../docs/screenshots/editor_section_label.png';
 import editorRenameSection from '../../../../../../docs/screenshots/editor_rename_section.png';
+import editorRenumberVerses from '../../../../../../docs/screenshots/editor_renumber_verses.png';
 import editorTags from '../../../../../../docs/screenshots/editor_tags.png';
 import editorTagSpelling from '../../../../../../docs/screenshots/editor_tag_spelling.png';
 import songDetailsKey from '../../../../../../docs/screenshots/song_details_key.png';
@@ -276,6 +277,14 @@ Every step can be undone. A new verse from the **Section** menu continues the nu
 after **Verse 2** comes **Verse 3**.
 
 <Image src={editorOutline} alt="The outline panel with the sections of a song, each with a button to duplicate it and a handle to move it" />
+
+If the numbers are out of order after moving or deleting verses, **More → Renumber
+verses** counts all verses again from top to bottom. Verses without a number get one, and
+a verse repeated word for word keeps its number. The numbers in the song sequence
+(`{x_sequence}`) change along, so it plays the same verses as before. If a band has its
+own song sequence, change the numbers there yourself.
+
+<Image src={editorRenumberVerses} alt="The editor after renumbering: the verses are called Verse 1, Verse 2 and Verse 3 in order, the song sequence matches, and the message Verses renumbered is at the bottom" />
 
 ## Edit lines
 

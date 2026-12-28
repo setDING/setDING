@@ -119,7 +119,7 @@ class SectionBackgroundPainter extends CustomPainter {
       painted.add((rect, section.type));
     }
     lastCursorLine = null;
-    if (cursorLineRows(editable, controller.selection, box)
+    if (cursorLineRows(editable, controller.placedSelection, box)
         case (final top, final bottom)?) {
       final rect = Rect.fromLTRB(0, top, size.width, bottom);
       canvas.drawRect(rect, Paint()..color = cursorLineColour(scheme));

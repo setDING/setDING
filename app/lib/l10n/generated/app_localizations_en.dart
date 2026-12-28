@@ -702,6 +702,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get renameSectionNone => 'Put the cursor in a section first.';
 
   @override
+  String get renumberVerses => 'Renumber verses';
+
+  @override
+  String get renumberVersesNone => 'No verses to renumber.';
+
+  @override
+  String get renumberVersesDone => 'Verses renumbered.';
+
+  @override
+  String get renumberVersesBands =>
+      'Verses renumbered. If a band has its own song sequence, change the numbers there yourself.';
+
+  @override
   String get copyChords => 'Copy chords';
 
   @override

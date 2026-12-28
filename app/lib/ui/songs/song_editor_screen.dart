@@ -127,14 +127,14 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     SongEditorScreen._open = this;
     _saved = widget.initialSource ?? '';
     _controller = ChordProEditingController(text: _saved);
-    // The undo history starts with the first valid selection: for a new song
-    // now, so that undo leads back to the empty text (#1868).
-    if (_saved.isEmpty) {
-      _controller.selection = const TextSelection.collapsed(offset: 0);
-    }
+    // The undo history starts with the first valid selection: now, so that
+    // undo leads back to the text as opened, also when the first change is a
+    // command and nobody tapped the text before (#1868, #1985).
+    _controller.startAtTop();
     _preview = _parse(_saved);
     _previewSource = _saved;
     _controller.addListener(_onChanged);
+    _focus.addListener(_onFocus);
     // The first time on this device: how ChordPro works (ADR-0076).
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
@@ -157,6 +157,11 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     }
   }
 
+  /// Tapping the very start of the text does not move the cursor.
+  void _onFocus() {
+    if (_focus.hasFocus) _controller.cursorPlaced = true;
+  }
+
   /// Source of [_preview].
   late String _previewSource;
 
@@ -169,7 +174,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
   /// preview is parsed again only when the text changed, shortly after the
   /// last keystroke.
   void _onChanged() {
-    final sel = _controller.selection;
+    final sel = _controller.placedSelection;
     _cursorLine.value = sel.isValid
         ? '\n'
               .allMatches(_controller.text.substring(0, sel.extentOffset))
@@ -209,11 +214,6 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
 
   void _toggleChordMode() {
     _chordMode = !_chordMode;
-    // The undo history starts with the first valid selection: now, so that
-    // the first chord can be undone.
-    if (_chordMode && !_controller.selection.isValid) {
-      _controller.selection = const TextSelection.collapsed(offset: 0);
-    }
     _refreshPreview();
   }
 
@@ -585,7 +585,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
   /// content ([leaveSectionStart], #1977).
   void _insert(EditorSnippet snippet) {
     final text = _controller.text;
-    final sel = _controller.selection;
+    final sel = _controller.placedSelection;
     var start = sel.isValid ? sel.start : text.length;
     var end = sel.isValid ? sel.end : text.length;
     // A section wraps the whole lines the selection touches (#756).
@@ -676,7 +676,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
   }
 
   String get _selectedQuery {
-    final sel = _controller.selection;
+    final sel = _controller.placedSelection;
     if (!sel.isValid || sel.isCollapsed) return '';
     final selected = sel.textInside(_controller.text);
     return selected.contains('\n') ? '' : selected;
@@ -742,7 +742,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
   /// Runs a line or chord command on the selection (#361).
   void _run(EditorCommand command) {
     final text = _controller.text;
-    final sel = _controller.selection;
+    final sel = _controller.placedSelection;
     final base = sel.isValid ? sel.baseOffset : text.length;
     final extent = sel.isValid ? sel.extentOffset : text.length;
     final edit = switch (command) {
@@ -836,7 +836,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
 
   /// Selects the label of the section at the cursor, or adds one (#1979).
   void _renameSection() {
-    final sel = _controller.selection;
+    final sel = _controller.placedSelection;
     final edit = renameSection(
       _controller.text,
       sel.isValid ? sel.extentOffset : _controller.text.length,
@@ -850,12 +850,30 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     _applyEdit(edit);
   }
 
+  /// Numbers the verses in order, with the song sequence (#1985). A band's
+  /// own sequence (ADR-0025) is not in the text and stays as it is.
+  void _renumberVerses() {
+    final l10n = AppLocalizations.of(context);
+    final sel = _controller.placedSelection;
+    final result = renumberVerses(
+      _controller.text,
+      sel.isValid ? sel.extentOffset : _controller.text.length,
+    );
+    if (result != null) _applyEdit(result.edit);
+    showMessage(context, switch (result) {
+      null => l10n.renumberVersesNone,
+      _ when result.moved && _songId != null => l10n.renumberVersesBands,
+      _ => l10n.renumberVersesDone,
+    });
+    _focus.requestFocus();
+  }
+
   /// Takes the chords of a section over to others (#1866).
   Future<void> _copyChords() async {
     final text = _controller.text;
     final l10n = AppLocalizations.of(context);
     if (!canCopyChords(text)) return showMessage(context, l10n.copyChordsNone);
-    final sel = _controller.selection;
+    final sel = _controller.placedSelection;
     final edit = await askCopyChords(
       context,
       text,
@@ -869,7 +887,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
   /// the preview is the suggestion.
   Future<void> _transposeText() async {
     final text = _controller.text;
-    final sel = _controller.selection;
+    final sel = _controller.placedSelection;
     final song = _parse(text);
     final choice = await askTranspose(
       context,
@@ -911,7 +929,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
   void _improve(List<EditorImprovement> improvements) {
     final before = _controller.text;
     final tags = ref.read(tagsProvider).value ?? const <String>[];
-    final sel = _controller.selection;
+    final sel = _controller.placedSelection;
     var text = before;
     var offset = sel.isValid ? sel.baseOffset : 0;
     for (final improvement in improvements) {
@@ -938,7 +956,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     );
     if (source == null || !mounted) return;
     if (source != before && _controller.text == before) {
-      final sel = _controller.selection;
+      final sel = _controller.placedSelection;
       final offset = sel.isValid ? sel.baseOffset : source.length;
       _controller.value = TextEditingValue(
         text: source,
@@ -1001,6 +1019,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
       onMoreClosed: _focusAfterMenu,
       onOutline: () => _openPanel(_EditorPanel.outline),
       onRenameSection: _renameSection,
+      onRenumberVerses: _renumberVerses,
       onCopyChords: _copyChords,
       onTranspose: _transposeText,
       undoController: _undo,

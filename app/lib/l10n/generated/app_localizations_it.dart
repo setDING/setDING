@@ -703,6 +703,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get renameSectionNone => 'Metti prima il cursore in una sezione.';
 
   @override
+  String get renumberVerses => 'Rinumera le strofe';
+
+  @override
+  String get renumberVersesNone => 'Nessuna strofa da rinumerare.';
+
+  @override
+  String get renumberVersesDone => 'Strofe rinumerate.';
+
+  @override
+  String get renumberVersesBands =>
+      'Strofe rinumerate. Se una band ha una propria sequenza, adatta lì i numeri a mano.';
+
+  @override
   String get copyChords => 'Copia accordi';
 
   @override
