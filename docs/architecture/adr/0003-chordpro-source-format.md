@@ -120,6 +120,7 @@ Notation alternatives:
 - 2026-12-20: The line of the cursor is highlighted in the text too, with its line number (#1888, owner feedback); not while text is selected.
 - 2026-12-20: The settings of the editor (font size, closing brackets and sections) also open inside the editor, in a side panel next to the text (#1893, owner feedback), from the same widget as in the settings.
 - 2026-12-28: The editor's toolbar has a second row again on screens larger than a phone (#1973, owner decision after user feedback; changes #1862): icon buttons to move chords and lines and to duplicate, delete and comment out lines, as these are clicked several times in a row and took three clicks each in *More*. It can be hidden in the editor settings, per device. Phones keep one row; there, and wherever *More* is used, the menu stays open while moving chords and lines.
+- 2026-12-28: Every section inserted from the toolbar has a label, which is selected (#1977, owner decision; extends #1867): typing replaces it, Enter or Tab goes on to the content (`leaveSectionStart`; Enter works through the input formatter, so on software keyboards too, and also with the typing aids off). Verses count from `Verse 1`, including those without a number. A grid or tab is called `Intro`, `Instrumental` or `Solo` and not `Grid`, since a label makes it a part of the song sequence. The label of a section start has suggestions (`sectionLabelSuggestions`).
 
 ## Open points
 

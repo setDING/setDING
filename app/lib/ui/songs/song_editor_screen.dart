@@ -580,7 +580,9 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     return false;
   }
 
-  /// Inserts [snippet] around the selection.
+  /// Inserts [snippet] around the selection. The label of a section is
+  /// selected afterwards: typing replaces it, Enter or Tab goes on to the
+  /// content ([leaveSectionStart], #1977).
   void _insert(EditorSnippet snippet) {
     final text = _controller.text;
     final sel = _controller.selection;
@@ -597,10 +599,9 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     }
     final selected = text.substring(start, end);
     var before = snippet.before;
-    // A new verse continues the numbers of the others (#1867).
-    if (before == '{start_of_verse}\n') {
-      final label = nextVerseLabel(text);
-      if (label != null) before = '{start_of_verse: label="$label"}\n';
+    if (snippet.section case final type?) {
+      final label = newSectionLabel(text, type, start);
+      before = '{start_of_$type: label="$label"}\n';
     }
     var after = snippet.after;
     if (snippet.block) {
@@ -619,11 +620,19 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
         before = before.substring(0, before.length - 1);
       }
     }
+    final label = before.contains('{start_of_')
+        ? RegExp('label="([^"]*)"').firstMatch(before)
+        : null;
     _controller.value = TextEditingValue(
       text: text.replaceRange(start, end, '$before$selected$after'),
-      selection: TextSelection.collapsed(
-        offset: start + before.length + selected.length,
-      ),
+      selection: label == null
+          ? TextSelection.collapsed(
+              offset: start + before.length + selected.length,
+            )
+          : TextSelection(
+              baseOffset: start + label.end - 1 - label.group(1)!.length,
+              extentOffset: start + label.end - 1,
+            ),
     );
     _focus.requestFocus();
   }
@@ -1053,7 +1062,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
                                 maxLines: null,
                                 keyboardType: TextInputType.multiline,
                                 inputFormatters: [
-                                  if (typingAids) const AutoCloseFormatter(),
+                                  AutoCloseFormatter(typingAids: typingAids),
                                 ],
                                 textAlignVertical: TextAlignVertical.top,
                                 style: textStyle,

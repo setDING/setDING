@@ -17,6 +17,7 @@ import editorEnglishLabels from '../../../../../../docs/screenshots/editor_engli
 import editorGridRows from '../../../../../../docs/screenshots/editor_grid_rows.png';
 import editorAutoClose from '../../../../../../docs/screenshots/editor_auto_close.png';
 import editorChorusLabels from '../../../../../../docs/screenshots/editor_chorus_labels.png';
+import editorSectionLabel from '../../../../../../docs/screenshots/editor_section_label.png';
 import editorTags from '../../../../../../docs/screenshots/editor_tags.png';
 import editorTagSpelling from '../../../../../../docs/screenshots/editor_tag_spelling.png';
 import songDetailsKey from '../../../../../../docs/screenshots/song_details_key.png';
@@ -154,6 +155,15 @@ On a phone the buttons are icons without labels, so all of them fit on the row, 
 With lines selected, a section (e.g. **Chorus**) puts its start and end around
 these lines, even when the selection starts or ends in the middle of a line.
 
+Every inserted section already has a label, and it is selected: type another name or
+keep it. **Enter** or **Tab** goes on to the section itself. The editor numbers verses
+from **Verse 1**, and another chorus becomes **Chorus 2**. A chord grid or tab before the
+first section is called **Intro**, later ones **Instrumental** or **Solo**. While you type
+in the label, the editor suggests the usual names and the labels of the song; choosing
+one goes on to the section too.
+
+<Image src={editorSectionLabel} alt="The editor with an inserted chord grid whose label reads In, and the suggestions Intro, Interlude and Instrumental below it" />
+
 **Song details** edits the title, key, tempo and other details in a form. Under **More
 details** are the subtitle, composer, lyricist, copyright, album, year and duration;
 they are open at once when the song has one of them. If the
@@ -255,8 +265,8 @@ and sections automatically**.
 - The copy button duplicates a section below itself. A copy of **Verse 1** gets the next
   free number.
 
-Every step can be undone. If the verses have numbers, a new verse from the **Section**
-menu continues them: after **Verse 2** comes **Verse 3**.
+Every step can be undone. A new verse from the **Section** menu continues the numbers:
+after **Verse 2** comes **Verse 3**.
 
 <Image src={editorOutline} alt="The outline panel with the sections of a song, each with a button to duplicate it and a handle to move it" />
 

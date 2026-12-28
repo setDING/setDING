@@ -5,9 +5,10 @@ import 'package:flutter/services.dart';
 import 'chordpro_editing_controller.dart';
 import 'line_number_gutter.dart';
 
-/// Suggestions for directives, chords, chorus labels and the library's tags
-/// below the cursor of the ChordPro editor (#38). Typing is never blocked: the list follows the text, a tap,
-/// Tab or Enter accepts, Esc dismisses it until the next change.
+/// Suggestions for directives, chords, section and chorus labels and the
+/// library's tags below the cursor of the ChordPro editor (#38). Typing is
+/// never blocked: the list follows the text, a tap, Tab or Enter accepts,
+/// Esc dismisses it until the next change.
 class EditorAutocomplete extends StatefulWidget {
   const EditorAutocomplete({
     super.key,
@@ -155,6 +156,13 @@ class _EditorAutocompleteState extends State<EditorAutocomplete> {
         (text, cursor) = (block.text, block.base);
       }
     }
+    // A chosen name completes the label: on to the content (#1977).
+    if (result.kind == CompletionKind.sectionLabel) {
+      if (leaveSectionStart(text, cursor, cursor, close: widget.typingAids)
+          case final left?) {
+        (text, cursor) = (left.text, left.base);
+      }
+    }
     widget.controller.value = TextEditingValue(
       text: text,
       selection: TextSelection.collapsed(offset: cursor),
@@ -163,7 +171,8 @@ class _EditorAutocompleteState extends State<EditorAutocomplete> {
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     final result = _result;
-    if (result == null || event is KeyUpEvent) return KeyEventResult.ignored;
+    if (event is KeyUpEvent) return KeyEventResult.ignored;
+    if (result == null) return _onTab(event);
     final key = event.logicalKey;
     final count = result.items.length;
     // Alt+↑/↓ moves lines (#361), it does not walk the list.
@@ -188,6 +197,33 @@ class _EditorAutocompleteState extends State<EditorAutocomplete> {
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
+  }
+
+  /// Tab in the label of a section start goes to the content like Enter,
+  /// which arrives as text input (#1977). Elsewhere it moves the focus.
+  KeyEventResult _onTab(KeyEvent event) {
+    final keyboard = HardwareKeyboard.instance;
+    final sel = widget.controller.selection;
+    if (event.logicalKey != LogicalKeyboardKey.tab ||
+        keyboard.isShiftPressed ||
+        keyboard.isControlPressed ||
+        keyboard.isAltPressed ||
+        keyboard.isMetaPressed ||
+        !sel.isValid) {
+      return KeyEventResult.ignored;
+    }
+    final edit = leaveSectionStart(
+      widget.controller.text,
+      sel.start,
+      sel.end,
+      close: widget.typingAids,
+    );
+    if (edit == null) return KeyEventResult.ignored;
+    widget.controller.value = TextEditingValue(
+      text: edit.text,
+      selection: TextSelection.collapsed(offset: edit.base),
+    );
+    return KeyEventResult.handled;
   }
 
   /// Scrolls the highlighted suggestion into view.
@@ -258,7 +294,8 @@ class _EditorAutocompleteState extends State<EditorAutocomplete> {
                         switch (result.kind) {
                           CompletionKind.chord => Icons.music_note,
                           CompletionKind.directive => Icons.data_object,
-                          CompletionKind.label => Icons.label_outline,
+                          CompletionKind.label ||
+                          CompletionKind.sectionLabel => Icons.label_outline,
                           CompletionKind.tag => Icons.sell_outlined,
                         },
                         size: 16,

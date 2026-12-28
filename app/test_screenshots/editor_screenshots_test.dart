@@ -74,6 +74,53 @@ void main() {
     });
   }
 
+  // Names for the label of an inserted section (#1977).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('section label $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      const source =
+          '{title: Amazing Grace}\n{key: G}\n\n'
+          '{start_of_verse: label="Verse 1"}\n'
+          'A[G]mazing [G7]grace, how [C]sweet the [G]sound\n'
+          '{end_of_verse}\n\n';
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: const SongEditorScreen(initialSource: source)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+      final controller = tester
+          .widget<TextField>(find.byType(TextField))
+          .controller!;
+      controller.selection = const TextSelection.collapsed(
+        offset: source.length,
+      );
+      await tester.tap(find.byKey(const ValueKey('editor-menu-sections')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.text(lang == 'de' ? 'Akkord-Grid' : 'Chord grid').last,
+      );
+      await tester.pumpAndSettle();
+      final sel = controller.selection;
+      tester.testTextInput.updateEditingValue(
+        TextEditingValue(
+          text: controller.text.replaceRange(sel.start, sel.end, 'In'),
+          selection: TextSelection.collapsed(offset: sel.start + 2),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.label_outline), findsNWidgets(3));
+      await shot(tester, '${lang}_33c_editor_section_label');
+      await app.dispose(tester);
+    });
+  }
+
   // The tags of the library after `{tag: ` (#1549).
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('editor tags $lang', (tester) async {
