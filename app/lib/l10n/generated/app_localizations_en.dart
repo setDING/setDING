@@ -1854,7 +1854,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsBeatSubdivisionHint =>
-      'Small dots between the beats of the large beat display, also without the click. “As the click” shows the click\'s subdivisions, also a song\'s own.';
+      'Small dots between the beats of the large beat display, also without the click. “Standard” shows the beats only, in 6/8, 9/8 and 12/8 every eighth. “As the click” shows the click\'s subdivisions, also a song\'s own.';
+
+  @override
+  String get beatSubdivisionStandard => 'Standard';
 
   @override
   String get beatSubdivisionAsClick => 'As the click';

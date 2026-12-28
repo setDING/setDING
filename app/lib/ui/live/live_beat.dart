@@ -13,7 +13,7 @@ import '../widgets/click_pickers.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../settings/settings.dart';
 import '../render/render_cache.dart';
-import '../render/song_header.dart' show StageChip;
+import '../render/song_header.dart' show StageChip, tempoText;
 import '../render/song_style.dart' show StageColors;
 import 'live_item.dart';
 import 'live_reorder.dart';
@@ -162,9 +162,22 @@ class LiveBeat extends ChangeNotifier {
       settings.beatSubdivision.resolve(subdivisionOf(index));
 
   /// Subdivision steps per beat shown in the large beat display (1 = the
-  /// beats only), as many as the click plays for that subdivision.
-  int shownStepsOf(int index) =>
-      meterOf(index).stepsPerBeat(shownSubdivisionOf(index));
+  /// beats only), as many as the click plays for that subdivision; compound
+  /// meters always show at least their eighths, six dots in 6/8 (#1961).
+  int shownStepsOf(int index) {
+    final meter = meterOf(index);
+    final steps = meter.stepsPerBeat(shownSubdivisionOf(index));
+    return meter.kind == MeterKind.compound
+        ? math.max(steps, meter.subdivisions)
+        : steps;
+  }
+
+  /// How the subdivisions are shown: the setting, which is offered only
+  /// while subdivisions are chosen; else dots (the eighths of 6/8, #1961).
+  BeatSubdivisionStyle get shownStyle =>
+      settings.beatSubdivision == BeatSubdivision.off
+      ? BeatSubdivisionStyle.dots
+      : settings.beatSubdivisionStyle;
 
   /// The personal adjustments of a song changed: a running beat of it takes
   /// the new grouping, subdivisions (#698) and accent on the 1 (#1666) at
@@ -410,8 +423,9 @@ class StageTempoChip extends StatelessWidget {
     if (beat == null || tempo == null) return const SizedBox.shrink();
     final changed = beat.tempoChanged(index);
     final running = beat.isRunning(index);
+    final label = tempoText(l10n, tempo, beat.meterOf(index));
     final chip = StageChip(
-      changed ? '${l10n.bpm(tempo)} *' : l10n.bpm(tempo),
+      changed ? '$label *' : label,
       icon: !beat.canBeat(index)
           ? null
           : running
@@ -472,6 +486,11 @@ class BeatDots extends StatefulWidget {
     int steps = 1,
     BeatSubdivisionStyle style = BeatSubdivisionStyle.dots,
   }) {
+    if (_evenEighths(meter, steps, style)) {
+      final perBeat = meter.subdivisions;
+      return meter.beatsPerBar *
+          (1.7 + (perBeat - 1) * _eighthUnits + (steps - perBeat) * _stepUnits);
+    }
     var units = 0.6 * (meter.groups.length - 1);
     for (final accent in meter.accents) {
       units += accent == BeatAccent.none ? 1.4 : 1.7;
@@ -486,6 +505,22 @@ class BeatDots extends StatefulWidget {
     }
     return units;
   }
+
+  /// Whether the dots show every eighth of a compound meter (#1961): the
+  /// beats large, the eighths between them smaller, evenly spaced.
+  static bool _evenEighths(
+    Meter meter,
+    int steps,
+    BeatSubdivisionStyle style,
+  ) =>
+      meter.kind == MeterKind.compound &&
+      style == BeatSubdivisionStyle.dots &&
+      steps > 1;
+
+  /// The dot of an eighth in a compound meter, without and with its
+  /// margins, in units of the size.
+  static const _eighthSize = 0.8;
+  static const _eighthUnits = _eighthSize + 0.4;
 
   /// A small dot of a subdivision with its margins, in units of the size.
   static const _stepUnits = 0.42;
@@ -527,9 +562,7 @@ class _BeatDotsState extends _BeatState<BeatDots> {
   int get steps => widget.panel ? (_beat?.shownStepsOf(widget.index) ?? 1) : 1;
 
   /// Each beat a pie (#1745), in the large beat with subdivisions.
-  bool get _pie =>
-      steps > 1 &&
-      _beat?.settings.beatSubdivisionStyle == BeatSubdivisionStyle.pie;
+  bool get _pie => steps > 1 && _beat?.shownStyle == BeatSubdivisionStyle.pie;
 
   /// The ball moves every frame (#1746).
   bool get _ball => widget.panel && widget.ball;
@@ -557,9 +590,7 @@ class _BeatDotsState extends _BeatState<BeatDots> {
     final steps = this.steps;
     final shown = _shown;
     final litStep = shown != null && shown.stepLit ? shown.step : -1;
-    final rings =
-        widget.panel &&
-            beat.settings.beatSubdivisionStyle == BeatSubdivisionStyle.rings
+    final rings = widget.panel && beat.shownStyle == BeatSubdivisionStyle.rings
         ? BeatDots.ringsFor(steps)
         : 0;
     final litRing = BeatDots.ringOf(litStep, steps);
@@ -567,13 +598,16 @@ class _BeatDotsState extends _BeatState<BeatDots> {
     final ball = _ball;
     final flowing = continuous && !ball;
     final accents = meter.accents;
+    final evenEighths = BeatDots._evenEighths(meter, steps, beat.shownStyle);
     final dots = <Widget>[];
     var i = 0;
     for (final group in meter.groups) {
-      if (dots.isNotEmpty) dots.add(SizedBox(width: size * 0.6));
+      if (dots.isNotEmpty && !evenEighths) {
+        dots.add(SizedBox(width: size * 0.6));
+      }
       for (var g = 0; g < group; g++, i++) {
         final on = i == lit;
-        final accent = accents[i] != BeatAccent.none;
+        final accent = evenEighths || accents[i] != BeatAccent.none;
         Widget dot = Container(
           key: on ? const Key('beat-dot-lit') : null,
           width: accent ? size * 1.3 : size,
@@ -658,6 +692,29 @@ class _BeatDotsState extends _BeatState<BeatDots> {
           step++
         ) {
           final stepOn = p != null && p.beat == i && step == litStep;
+          if (evenEighths && step % (steps ~/ meter.subdivisions) == 0) {
+            dots.add(
+              Container(
+                key: stepOn
+                    ? const Key('beat-step-lit')
+                    : Key('beat-eighth-$i-$step'),
+                width: size * BeatDots._eighthSize,
+                height: size * BeatDots._eighthSize,
+                margin: EdgeInsets.symmetric(horizontal: size * 0.2),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: stepOn
+                      ? scheme.primary
+                      : scheme.surfaceContainerHighest,
+                  border: Border.all(
+                    color: scheme.outlineVariant,
+                    width: size / 7,
+                  ),
+                ),
+              ),
+            );
+            continue;
+          }
           // A lit dot grows into its margins, so the row does not move.
           final diameter = size * (stepOn ? 0.36 : 0.3);
           dots.add(
@@ -1060,7 +1117,7 @@ class StageTempoControls extends StatelessWidget {
         SizedBox(
           width: 88,
           child: Text(
-            l10n.bpm(tempo),
+            tempoText(l10n, tempo, songMeter),
             key: const Key('stage-tempo-value'),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.titleMedium,
@@ -1257,8 +1314,9 @@ class LargeBeat extends StatelessWidget {
     }
     final meter = beat.meterOf(index);
     final running = beat.isRunning(index);
-    final tempoText = Text(
-      beat.tempoChanged(index) ? '${l10n.bpm(tempo)} *' : l10n.bpm(tempo),
+    final tempoLabel = tempoText(l10n, tempo, meter);
+    final tempoWidget = Text(
+      beat.tempoChanged(index) ? '$tempoLabel *' : tempoLabel,
       style:
           (band ? theme.textTheme.displayMedium : theme.textTheme.displaySmall)
               ?.copyWith(fontWeight: FontWeight.w800),
@@ -1286,11 +1344,9 @@ class LargeBeat extends StatelessWidget {
     final units = BeatDots.widthFactor(
       meter,
       steps: beat.shownStepsOf(index),
-      style: beat.settings.beatSubdivisionStyle,
+      style: beat.shownStyle,
     );
-    final wantsBall =
-        beat.settings.beatSubdivisionStyle == BeatSubdivisionStyle.ball &&
-        beat.settings.beatSubdivision != BeatSubdivision.off;
+    final wantsBall = beat.shownStyle == BeatSubdivisionStyle.ball;
     return LayoutBuilder(
       builder: (context, constraints) {
         if (band) {
@@ -1320,7 +1376,7 @@ class LargeBeat extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [tempoText, meterText],
+                    children: [tempoWidget, meterText],
                   ),
                 ),
                 Expanded(
@@ -1366,7 +1422,7 @@ class LargeBeat extends StatelessWidget {
                 key: const Key('large-beat'),
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  tempoText,
+                  tempoWidget,
                   meterText,
                   const SizedBox(height: 16),
                   BeatDots(index: index, size: size, panel: true, ball: ball),
@@ -1423,7 +1479,7 @@ class DrumSetList extends StatelessWidget {
             final selected = i == current;
             final tempo = item.song == null ? null : beat?.tempoOf(i);
             final details = [
-              if (tempo != null) l10n.bpm(tempo),
+              if (tempo != null) tempoText(l10n, tempo, beat!.meterOf(i)),
               if (item.song != null && beat != null) '${beat.meterOf(i)}',
             ].join(' · ');
             final weight = selected ? FontWeight.w800 : FontWeight.w500;

@@ -11,6 +11,7 @@ import 'live_clock.dart';
 import 'live_control_bar.dart';
 import 'live_item.dart';
 import 'song_page_controller.dart';
+import '../render/song_header.dart' show tempoText;
 import '../widgets/dialogs.dart';
 
 /// The line below the stage (ADR-0007): what comes next, the notices (web,
@@ -249,7 +250,8 @@ String liveItemLabel(
   final tempo = beat.settings.showSongMap ? beat.tempoOf(index) : null;
   final beatText = tempo == null
       ? ''
-      : ' · ${l10n.bpm(tempo)} · ${beat.meterOf(index)}';
+      : ' · ${tempoText(l10n, tempo, beat.meterOf(index))}'
+            ' · ${beat.meterOf(index)}';
   if (key == null) return '$title$beatText';
   final parsed = cp.Key.tryParse(key);
   final shown = parsed == null

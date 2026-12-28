@@ -92,7 +92,10 @@ class SongHeader extends StatelessWidget {
           if (stageTempo != null)
             KeyedSubtree(key: const Key('stage-tempo'), child: stageTempo!)
           else if (tempo != null)
-            StageChip(l10n.bpm(tempo), key: const Key('stage-tempo')),
+            StageChip(
+              tempoText(l10n, tempo, song.meter),
+              key: const Key('stage-tempo'),
+            ),
           if (song.time case final time?)
             StageChip(time, key: const Key('stage-time')),
           ?stageBeat,
@@ -102,7 +105,7 @@ class SongHeader extends StatelessWidget {
       final keyAndCapo = keyAndCapoText(l10n, formatter);
       info.addAll([
         if (keyAndCapo.isNotEmpty) keyAndCapo,
-        if (tempo != null) l10n.bpm(tempo),
+        if (tempo != null) tempoText(l10n, tempo, song.meter),
         ?song.time,
       ]);
     }
@@ -272,6 +275,16 @@ class StageChip extends StatelessWidget {
     );
   }
 }
+
+/// The tempo with the note it counts where that is not obvious (#1961):
+/// "♩. = 52" in compound meters (6/8, 9/8, 12/8), whose beat is the dotted
+/// quarter (ADR-0026), "♪. = 52" in 6/16; "120 BPM" in all others.
+String tempoText(AppLocalizations l10n, int tempo, Meter meter) =>
+    switch ((meter.kind, meter.denominator)) {
+      (MeterKind.compound, 8) => '\u2669. = $tempo',
+      (MeterKind.compound, 16) => '\u266A. = $tempo',
+      _ => l10n.bpm(tempo),
+    };
 
 /// The key part of [keyAndCapoText], e.g. "Key: A"; null without a key.
 String? keyText(AppLocalizations l10n, ChordFormatter formatter) {

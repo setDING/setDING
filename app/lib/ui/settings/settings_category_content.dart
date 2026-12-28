@@ -726,7 +726,7 @@ Widget _beatSection(
         title: l10n.settingsBeatSubdivision,
         value: s.beatSubdivision,
         options: {
-          BeatSubdivision.off: l10n.subdivisionOff,
+          BeatSubdivision.off: l10n.beatSubdivisionStandard,
           BeatSubdivision.asClick: l10n.beatSubdivisionAsClick,
           BeatSubdivision.eighths: l10n.subdivisionEighths,
           BeatSubdivision.sixteenths: l10n.subdivisionSixteenths,

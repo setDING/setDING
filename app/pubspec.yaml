@@ -116,3 +116,9 @@ flutter:
       fonts:
         - asset: assets/fonts/NotoSans-Bold.ttf
           weight: 700
+    # Fallback for ♩ ♪ in the tempo of compound meters (#1961), in the app and
+    # the PDF exports: Noto Music cut down by tool/pdf_fallback_fonts.py;
+    # SIL OFL 1.1, see NotoMusic-OFL.txt.
+    - family: NotoMusicNotes
+      fonts:
+        - asset: assets/fonts/NotoMusic-Notes.ttf

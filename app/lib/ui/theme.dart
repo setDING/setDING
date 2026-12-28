@@ -143,6 +143,8 @@ ThemeData appTheme(
   () => ThemeData(
     colorScheme: appColorScheme(brightness, accent),
     useMaterial3: true,
+    // ♩ and ♪ of a tempo (#1961), bundled: not every system font has them.
+    fontFamilyFallback: const ['NotoMusicNotes'],
     extensions: [
       brightness == Brightness.dark ? StatusColors.dark : StatusColors.light,
     ],

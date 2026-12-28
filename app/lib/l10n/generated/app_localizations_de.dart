@@ -1863,7 +1863,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsBeatSubdivisionHint =>
-      'Kleine Punkte zwischen den Schlägen der grossen Taktanzeige, auch ohne Klick. «Wie der Klick» zeigt die Unterteilung des Klicks, auch die eigene eines Songs.';
+      'Kleine Punkte zwischen den Schlägen der grossen Taktanzeige, auch ohne Klick. «Standard» zeigt nur die Schläge, in 6/8, 9/8 und 12/8 alle Achtel. «Wie der Klick» zeigt die Unterteilung des Klicks, auch die eigene eines Songs.';
+
+  @override
+  String get beatSubdivisionStandard => 'Standard';
 
   @override
   String get beatSubdivisionAsClick => 'Wie der Klick';

@@ -80,7 +80,8 @@ enum ClickInBackground {
 }
 
 /// Which subdivisions the large beat display shows between the beats
-/// (ADR-0026, #1743): none, those of the click (the song's personal choice,
+/// (ADR-0026, #1743): the standard ([off]: none, in compound meters such as
+/// 6/8 the eighths, #1961), those of the click (the song's personal choice,
 /// else the setting) or a fixed one, also without the click.
 enum BeatSubdivision {
   off,
