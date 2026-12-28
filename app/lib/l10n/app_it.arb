@@ -211,6 +211,8 @@
   "editorOutlineEmpty": "Il brano non ha ancora sezioni. Inseriscine una con «Sezione» nella barra.",
   "editorOutlineDuplicate": "Duplica sezione",
   "editorOutlineMove": "Trascina per spostare",
+  "renameSection": "Rinomina sezione",
+  "renameSectionNone": "Metti prima il cursore in una sezione.",
   "copyChords": "Copia accordi",
   "copyChordsFrom": "Da",
   "copyChordsTo": "A",

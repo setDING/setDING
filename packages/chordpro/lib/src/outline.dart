@@ -200,6 +200,39 @@ String _newLabel(List<OutlineItem> items, String type, int offset) {
   return next == 1 && type != 'verse' ? name : '$name $next';
 }
 
+/// The label for the section that starts at [start] in [source] and has none
+/// (#1979): numbered by its place among the sections of its type, or the next
+/// free number when another section has that label.
+String sectionLabelFor(String source, int start) {
+  final all = sourceOutline(source);
+  final item = all.firstWhere((i) => i.part?.section.start == start);
+  final type = item.part!.section.type;
+  final others = [
+    for (final i in all)
+      if (i != item) i,
+  ];
+  if (!_countedNames.containsKey(type)) {
+    // `{start_of_pre_chorus}` says its name itself.
+    if (const {'grid', 'tab', 'abc', 'ly', 'svg', 'textblock'}.contains(type)) {
+      return _newLabel(others, type, item.start);
+    }
+    final name = type.replaceAll('_', ' ');
+    return name[0].toUpperCase() + name.substring(1);
+  }
+  final label = _newLabel(
+    [
+      for (final i in others)
+        if (i.start < item.start) i,
+    ],
+    type,
+    item.start,
+  );
+  final taken = others.any(
+    (i) => i.label?.trim().toLowerCase() == label.toLowerCase(),
+  );
+  return taken ? _newLabel(others, type, item.start) : label;
+}
+
 /// Section names offered for a label, besides the numbered ones; the same
 /// as in the editor's section menu.
 const _sectionNames = [

@@ -310,6 +310,8 @@
   "editorOutlineEmpty": "The song has no sections yet. Insert one with “Section” in the bar.",
   "editorOutlineDuplicate": "Duplicate section",
   "editorOutlineMove": "Drag to move",
+  "renameSection": "Rename section",
+  "renameSectionNone": "Put the cursor in a section first.",
   "copyChords": "Copy chords",
   "copyChordsFrom": "From",
   "copyChordsTo": "To",

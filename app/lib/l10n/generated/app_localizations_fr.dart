@@ -700,6 +700,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get editorOutlineMove => 'Glisser pour déplacer';
 
   @override
+  String get renameSection => 'Renommer la section';
+
+  @override
+  String get renameSectionNone => 'Place d\'abord le curseur dans une section.';
+
+  @override
   String get copyChords => 'Reprendre les accords';
 
   @override

@@ -1201,6 +1201,18 @@ abstract class AppLocalizations {
   /// **'Ziehen zum Verschieben'**
   String get editorOutlineMove;
 
+  /// No description provided for @renameSection.
+  ///
+  /// In de, this message translates to:
+  /// **'Abschnitt umbenennen'**
+  String get renameSection;
+
+  /// No description provided for @renameSectionNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Setze den Cursor zuerst in einen Abschnitt.'**
+  String get renameSectionNone;
+
   /// No description provided for @copyChords.
   ///
   /// In de, this message translates to:

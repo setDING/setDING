@@ -834,6 +834,22 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     _applyEdit(SourceEdit(fixChordProProblems(text), lineStart, lineStart));
   }
 
+  /// Selects the label of the section at the cursor, or adds one (#1979).
+  void _renameSection() {
+    final sel = _controller.selection;
+    final edit = renameSection(
+      _controller.text,
+      sel.isValid ? sel.extentOffset : _controller.text.length,
+    );
+    if (edit == null) {
+      showMessage(context, AppLocalizations.of(context).renameSectionNone);
+      _focus.requestFocus();
+      return;
+    }
+    if (_previewOnly) setState(() => _previewOnly = false);
+    _applyEdit(edit);
+  }
+
   /// Takes the chords of a section over to others (#1866).
   Future<void> _copyChords() async {
     final text = _controller.text;
@@ -984,6 +1000,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
       onMenuCommand: _menuCommand,
       onMoreClosed: _focusAfterMenu,
       onOutline: () => _openPanel(_EditorPanel.outline),
+      onRenameSection: _renameSection,
       onCopyChords: _copyChords,
       onTranspose: _transposeText,
       undoController: _undo,
@@ -1158,6 +1175,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
           saveShortcut: _save,
           searchShortcut: _openSearch,
           replaceShortcut: () => _openSearch(replace: true),
+          renameSectionShortcut: _renameSection,
           for (final snippet in snippets.withShortcut)
             snippet.shortcut!: () => _insert(snippet),
           for (final command in EditorCommand.values)

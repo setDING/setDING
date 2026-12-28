@@ -697,6 +697,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get editorOutlineMove => 'Arrasta para mover';
 
   @override
+  String get renameSection => 'Mudar o nome da secção';
+
+  @override
+  String get renameSectionNone => 'Coloca primeiro o cursor numa secção.';
+
+  @override
   String get copyChords => 'Copiar acordes';
 
   @override
