@@ -234,6 +234,14 @@ Constraints and forces:
   to two bars a row, as long as it would otherwise print below 70 % of its size;
   what is still too wide is scaled down as a whole. A strum row splits with its
   chord row. The ChordPro source is not changed.
+- 2026-12-28: Fixed in #1959: some songs froze the app while exporting. `MultiPage`
+  of the `pdf` package adds pages forever when it gets a widget higher than the room
+  between header and footer; its guard is an assert and missing in release builds.
+  The song PDF now knows the height every page has for the song and never passes on
+  anything higher: while the size is searched such a layout counts as not fitting,
+  on a song that continues on further pages it is scaled down. Tall images are
+  scaled to the page, and long personal notes (*With my adjustments*) continue on
+  the next page; both made the export fail before.
 
 ## Open points
 

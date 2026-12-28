@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'dart:async';
+import 'dart:convert' show utf8;
 import 'dart:io';
 
 import 'package:chordpro/chordpro.dart'
@@ -502,6 +503,94 @@ void main() {
         final pdf = await render(tester, [s]);
         expect(pdf.pages, 1, reason: '$choice');
       }
+    });
+
+    // Regression test for #1959: a block a little too high for the room
+    // between header and footer made the `pdf` package add pages forever in
+    // release builds; its guard is an assert, which here ends the test.
+    testWidgets('fits songs of every length on every page (#1959)', (
+      tester,
+    ) async {
+      final songs = [
+        for (var n = 10; n <= 90; n += 4)
+          prepared(
+            '{title: $n lines}\n${[for (var i = 1; i <= n; i++) '[G]Line $i with [C]words'].join('\n')}',
+          ),
+      ];
+      for (final paper in PaperSize.values) {
+        for (final orientation in PaperOrientation.values) {
+          final pdf = await render(
+            tester,
+            songs,
+            setup: PdfPageSetup(paper: paper, orientation: orientation),
+          );
+          expect(pdf.layouts, hasLength(songs.length));
+        }
+      }
+    });
+
+    testWidgets('a tall image is scaled down to the page (#1959)', (
+      tester,
+    ) async {
+      final image = SongPdfImage(
+        utf8.encode(
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 30">'
+          '<rect width="10" height="30"/></svg>',
+        ),
+        svg: true,
+        aspect: 1 / 3,
+        widthFraction: 1,
+      );
+      final s = songPdfSong(
+        SongPdfSource(entry('{title: Tall}\n{image: a.png}\n[D]La la')),
+        l10n: l10n,
+        settings: settings,
+        images: {'a.png': image},
+      );
+      for (final orientation in PaperOrientation.values) {
+        final pdf = await render(tester, [
+          s,
+        ], setup: PdfPageSetup(orientation: orientation));
+        expect(pdf.pages, 1, reason: '$orientation');
+      }
+    });
+
+    testWidgets('a tall SVG section is scaled down to the page (#1959)', (
+      tester,
+    ) async {
+      final pdf = await render(tester, [
+        prepared(
+          '{title: Tall}\n{start_of_svg}\n'
+          '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="3000" '
+          'viewBox="0 0 100 3000"><rect width="100" height="3000"/></svg>\n'
+          '{end_of_svg}\n[D]La la',
+        ),
+      ]);
+      expect(pdf.pages, 1);
+    });
+
+    testWidgets('long notes continue on the next page (#1959)', (tester) async {
+      final s = prepared(
+        '{title: Notes}\n[D]La la',
+        overlay: SongRepository.defaultOverlay('Song').copyWith(
+          notes: Value([for (var i = 1; i <= 160; i++) 'Note $i'].join('\n')),
+        ),
+      );
+      for (final orientation in PaperOrientation.values) {
+        final pdf = await render(tester, [
+          s,
+        ], setup: PdfPageSetup(orientation: orientation));
+        expect(pdf.pages, greaterThan(1), reason: '$orientation');
+      }
+    });
+
+    testWidgets('a paragraph longer than a page is scaled down (#1959)', (
+      tester,
+    ) async {
+      final pdf = await render(tester, [
+        prepared('{title: Long}\n{comment: ${'word ' * 6000}}'),
+      ]);
+      expect(pdf.layouts.single.onePage, isFalse);
     });
   });
 }

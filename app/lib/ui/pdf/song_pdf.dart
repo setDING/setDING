@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:chordpro/chordpro.dart';
+import 'package:flutter/widgets.dart' show Matrix4;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -194,8 +195,7 @@ Future<SongPdfLayout> _fit(
       _addSong(doc, song, 0, assets, setup, texts, layout);
       await doc.save();
       return doc.document.pdfPageList.pages.length == 1;
-    } on PdfException {
-      // Taller than the page.
+    } on _DoesNotFit {
       return false;
     }
   }
@@ -234,6 +234,21 @@ const _margin = pw.EdgeInsets.fromLTRB(
   8 * PdfPageFormat.mm,
 );
 
+/// Heights of the setDING footer and of the title repeated on the further
+/// pages, with their distance to the song. Fixed, so that [_pageRoom] is
+/// known before the page is laid out.
+const _footerHeight = 20.25;
+const _runningTitleHeight = 19.0;
+
+/// The height every page of [setup] has for the song, also one with the
+/// title repeated; half a point less, so that a rounding does not matter.
+double _pageRoom(PdfPageSetup setup) =>
+    setup.format.height -
+    _margin.vertical -
+    _footerHeight -
+    _runningTitleHeight -
+    0.5;
+
 void _addSong(
   pw.Document doc,
   SongPdfSong song,
@@ -249,13 +264,18 @@ void _addSong(
   final columnWidth = layout.columns == 1
       ? contentWidth
       : columnWidthFor(contentWidth, layout.columns, f);
+  final room = _pageRoom(setup);
   final renderer = _SongRenderer(
     song,
     f,
     columnWidth,
     texts,
     PdfGridMeasure(assets),
+    maxHeight: room,
+    splitNotes: !layout.onePage,
   );
+  pw.Widget whole(pw.Widget child) =>
+      _WithinPage(child, maxHeight: room, shrink: !layout.onePage);
   final blocks = [for (final b in song.blocks) renderer.block(b)];
   // The song starts on the page after those already in the document.
   final firstPage = doc.document.pdfPageList.pages.length + 1;
@@ -265,27 +285,36 @@ void _addSong(
       margin: _margin,
       maxPages: 200,
       header: (context) => context.pageNumber > firstPage
-          ? pw.Padding(
-              padding: const pw.EdgeInsets.only(bottom: 6),
+          ? pw.SizedBox(
+              height: _runningTitleHeight,
               child: pw.Text(
                 song.title,
                 style: const pw.TextStyle(fontSize: 9, color: pdfMuted),
+                maxLines: 1,
               ),
             )
           : pw.SizedBox(),
-      footer: (context) => pw.Padding(
-        padding: const pw.EdgeInsets.only(top: 6),
-        child: pdfFooter(
-          context,
-          assets,
-          PdfFooterTexts(madeWith: texts.madeWith, left: song.copyright),
+      footer: (context) => pw.SizedBox(
+        height: _footerHeight,
+        child: pw.Padding(
+          padding: const pw.EdgeInsets.only(top: 6),
+          child: pdfFooter(
+            context,
+            assets,
+            PdfFooterTexts(madeWith: texts.madeWith, left: song.copyright),
+          ),
         ),
       ),
       build: (context) {
-        final header = _header(song, index);
+        final header = whole(_header(song, index));
         if (layout.columns == 1) {
-          // Lines of a block may go to the next page.
-          return [header, for (final b in blocks) ...b];
+          // Lines of a block may go to the next page, and so may the rows of
+          // the chord diagrams.
+          return [
+            header,
+            for (final b in blocks)
+              for (final w in b) w is pw.Wrap ? w : whole(w),
+          ];
         }
         final breaks = columnBreaks(song.blocks, [
           for (final b in song.blocks) _estimatedHeight(b),
@@ -298,20 +327,22 @@ void _addSong(
         }
         return [
           header,
-          pw.Row(
-            crossAxisAlignment: pw.CrossAxisAlignment.start,
-            children: [
-              for (final (i, column) in columns.indexed) ...[
-                if (i > 0) pw.SizedBox(width: columnGap * f),
-                pw.SizedBox(
-                  width: columnWidth,
-                  child: pw.Column(
-                    crossAxisAlignment: pw.CrossAxisAlignment.start,
-                    children: column,
+          whole(
+            pw.Row(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                for (final (i, column) in columns.indexed) ...[
+                  if (i > 0) pw.SizedBox(width: columnGap * f),
+                  pw.SizedBox(
+                    width: columnWidth,
+                    child: pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.start,
+                      children: column,
+                    ),
                   ),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
         ];
       },
@@ -530,7 +561,24 @@ const _dark = PdfColor.fromInt(0xff222222);
 typedef _PdfGrid = ({GridGeometry geometry, double scale, GridTextWidth width});
 
 class _SongRenderer {
-  _SongRenderer(this.song, this.f, this.columnWidth, this.texts, this.measure);
+  _SongRenderer(
+    this.song,
+    this.f,
+    this.columnWidth,
+    this.texts,
+    this.measure, {
+    required this.maxHeight,
+    required this.splitNotes,
+  });
+
+  /// The height a page has for the song ([_pageRoom]).
+  final double maxHeight;
+
+  /// Whether long notes may continue on the next page.
+  final bool splitNotes;
+
+  /// Tallest image: the song's header still fits above it.
+  double get _maxImageHeight => maxHeight * 0.8;
 
   final PdfGridMeasure measure;
 
@@ -546,7 +594,10 @@ class _SongRenderer {
   List<pw.Widget> block(SongBlock block) {
     final gap = pw.SizedBox(height: f * 0.8);
     if (block.text case final text?) {
-      return [_notes(text), gap];
+      return [
+        ...splitNotes ? _noteLines(text) : [_notes(text)],
+        gap,
+      ];
     }
     if (block.diagrams case final diagrams?) {
       return [
@@ -934,7 +985,10 @@ class _SongRenderer {
     var width = image.widthUnits != null
         ? image.widthUnits! * f
         : (image.widthFraction ?? 1) * columnWidth;
-    width = math.min(width, columnWidth);
+    width = math.min(
+      math.min(width, columnWidth),
+      _maxImageHeight * image.aspect,
+    );
     final height = width / image.aspect;
     return pw.Padding(
       padding: pw.EdgeInsets.symmetric(vertical: f * 0.15),
@@ -949,11 +1003,14 @@ class _SongRenderer {
   }
 
   pw.Widget _delegate(DelegateSection d) => switch (d.type) {
-    DelegateType.svg => pw.SvgImage(
-      svg: d.content,
-      width: columnWidth,
-      fit: pw.BoxFit.scaleDown,
-      alignment: pw.Alignment.centerLeft,
+    DelegateType.svg => pw.ConstrainedBox(
+      constraints: pw.BoxConstraints(maxHeight: _maxImageHeight),
+      child: pw.SvgImage(
+        svg: d.content,
+        width: columnWidth,
+        fit: pw.BoxFit.scaleDown,
+        alignment: pw.Alignment.centerLeft,
+      ),
     ),
     DelegateType.textblock => pw.RichText(
       text: _markup(d.content, pw.TextStyle(fontSize: f)),
@@ -971,6 +1028,38 @@ class _SongRenderer {
     ),
     child: pw.Text(text, style: pw.TextStyle(fontSize: f * 0.85)),
   );
+
+  /// The box of [_notes] as one widget per line, so that it may continue on
+  /// the next page (#1959).
+  List<pw.Widget> _noteLines(String text) {
+    const side = pw.BorderSide(color: PdfColors.grey600, width: 0.5);
+    final padding = f * 0.5;
+    final lines = text.split('\n');
+    return [
+      for (final (i, line) in lines.indexed)
+        pw.Container(
+          width: columnWidth,
+          padding: pw.EdgeInsets.fromLTRB(
+            padding,
+            i == 0 ? padding : 0,
+            padding,
+            i == lines.length - 1 ? padding : 0,
+          ),
+          decoration: pw.BoxDecoration(
+            border: pw.Border(
+              left: side,
+              right: side,
+              top: i == 0 ? side : pw.BorderSide.none,
+              bottom: i == lines.length - 1 ? side : pw.BorderSide.none,
+            ),
+          ),
+          child: pw.Text(
+            line.isEmpty ? ' ' : line,
+            style: pw.TextStyle(fontSize: f * 0.85),
+          ),
+        ),
+    ];
+  }
 
   pw.Widget _muted(String text) => pw.Padding(
     padding: pw.EdgeInsets.symmetric(vertical: f * 0.15),
@@ -1241,6 +1330,63 @@ class _SongRenderer {
         }
       },
     );
+  }
+}
+
+/// A part of a song is higher than a page while its size is searched.
+class _DoesNotFit implements Exception {
+  const _DoesNotFit();
+}
+
+/// [child] in one piece and never higher than [maxHeight], the room every
+/// page has: a higher one is scaled down with [shrink], otherwise it throws
+/// [_DoesNotFit]. `pw.MultiPage` must not get anything higher: between its
+/// header and footer it adds pages forever in release builds, where the
+/// assert that stops it is missing, and above the page height it throws
+/// (#1959).
+class _WithinPage extends pw.SingleChildWidget {
+  _WithinPage(pw.Widget child, {required this.maxHeight, required this.shrink})
+    : super(child: child);
+
+  final double maxHeight;
+  final bool shrink;
+  double _scale = 1;
+
+  @override
+  bool get canSpan => false;
+
+  @override
+  bool get hasMoreWidgets => false;
+
+  @override
+  void layout(
+    pw.Context context,
+    pw.BoxConstraints constraints, {
+    bool parentUsesSize = false,
+  }) {
+    child!.layout(
+      context,
+      pw.BoxConstraints(maxWidth: constraints.maxWidth),
+      parentUsesSize: true,
+    );
+    final size = child!.box!.size;
+    if (size.y > maxHeight && !shrink) throw const _DoesNotFit();
+    _scale = size.y > maxHeight ? maxHeight / size.y : 1;
+    box = PdfRect(0, 0, size.x * _scale, size.y * _scale);
+  }
+
+  @override
+  void paint(pw.Context context) {
+    super.paint(context);
+    if (_scale == 1) return paintChild(context);
+    context.canvas
+      ..saveContext()
+      ..setTransform(
+        Matrix4.translationValues(box!.left, box!.bottom, 0)
+          ..scaleByDouble(_scale, _scale, 1, 1),
+      );
+    child!.paint(context);
+    context.canvas.restoreContext();
   }
 }
 
