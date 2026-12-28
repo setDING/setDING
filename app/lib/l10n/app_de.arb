@@ -2063,9 +2063,33 @@
     }
   },
   "foundInLyrics": "Im Liedtext gefunden",
-  "hiddenParts": "Ausgeblendet (nicht im Ablauf): {parts}",
+  "hiddenPartsShown": "{count, plural, =1{1 Teil eingeblendet} other{{count} Teile eingeblendet}}: {parts}",
+  "@hiddenPartsShown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "hiddenRepeatedChorus": "{count, plural, =1{Chorus (wiederholt)} other{{count}× Chorus (wiederholt)}}",
+  "@hiddenRepeatedChorus": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hiddenPartsShow": "Ausgeblendete Teile einblenden",
+  "hiddenPartsHide": "Teile wieder ausblenden",
+  "hiddenParts": "{count, plural, =1{1 Teil ausgeblendet} other{{count} Teile ausgeblendet}}: {parts}",
   "@hiddenParts": {
     "placeholders": {
+      "count": {
+        "type": "int"
+      },
       "parts": {
         "type": "String"
       }

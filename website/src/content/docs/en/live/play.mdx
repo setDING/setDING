@@ -14,6 +14,7 @@ import pageTurnerOffer from '../../../../../../docs/screenshots/page_turner_offe
 import controls from '../../../../../../docs/screenshots/live_controls.png';
 import liveCapo from '../../../../../../docs/screenshots/live_capo.png';
 import liveFont from '../../../../../../docs/screenshots/live_font_menu.png';
+import liveHiddenParts from '../../../../../../docs/screenshots/live_hidden_parts.png';
 import liveDiagrams from '../../../../../../docs/screenshots/live_diagrams_menu.png';
 import liveMarker from '../../../../../../docs/screenshots/live_marker.png';
 import liveMarkerNotes from '../../../../../../docs/screenshots/live_marker_notes.png';
@@ -173,7 +174,8 @@ On a tablet in landscape each control has a short label below it (**Set**,
 shows only the symbols, so it takes no more of the song.
 
 Rare actions are in the **More** menu (⋮) at the end of the bar, out of the way
-on stage: **Show chord diagrams** / **Hide chord diagrams**,
+on stage: **Show hidden parts** (see [Hidden parts](#hidden-parts)),
+**Show chord diagrams** / **Hide chord diagrams**,
 **Project lyrics** (see [Projecting the lyrics](/en/live/projection/)) and
 **Report a mistake …** (see
 [Checking songs and reporting mistakes](/en/songs/review/#reporting-a-mistake)).
@@ -195,6 +197,22 @@ without diagrams.
 <Image src={liveFont} alt="The Font menu in the control bar: Smaller text, Larger text and Fit to page" />
 
 <Image src={liveCapo} alt="The capo menu in the control bar: no capo and frets 1 to 9, each with the key of the shapes" />
+
+## Hidden parts
+
+Depending on your [settings](/en/settings/display/), setDING hides parts of a
+song: parts outside the sequence (**Show parts outside the sequence** switched
+off) and choruses written out again word for word (**Show a written-out chorus
+only once** switched on). So that this does not surprise you on stage, a coloured
+field in the song header gives the number and names of the parts, e.g. **2 parts
+hidden: B, Chorus (repeated)**.
+
+Tap the field, or choose **Show hidden parts** in the **More** menu (⋮), to see
+them. Parts outside the sequence then appear dimmed. Another tap or **Hide parts
+again** takes them away. This applies to this song only, and only until you leave
+live mode; your settings stay as they are.
+
+<Image src={liveHiddenParts} alt="Live mode with the field 2 parts hidden in the song header and the open More menu with Show hidden parts" />
 
 ## Leave live mode
 
@@ -224,8 +242,8 @@ without diagrams.
 
 - **Song header:** the title, the key as you play it tonight, capo, tempo and time
   signature. The song sequence is shown as large coloured chips, a bit larger than
-  the title, so you can read it from a distance. If a song sequence applies,
-  setDING shows only its parts and names the hidden ones.
+  the title, so you can read it from a distance. Parts that are not in the
+  sequence are dimmed or [hidden](#hidden-parts).
 
   <Image src={sequenceHeader} alt="Song header in live mode: title, key, tempo and time signature, below it the song sequence as large coloured chips" />
 

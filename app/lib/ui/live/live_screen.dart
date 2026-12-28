@@ -43,6 +43,7 @@ import 'set_progress_bar.dart';
 import 'projection_bar.dart';
 import 'live_control_bar.dart';
 import 'live_clock.dart';
+import 'live_hidden_parts.dart';
 import 'live_info_bar.dart';
 import 'live_item_page.dart';
 import 'live_keys.dart';
@@ -256,6 +257,9 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
   /// The pages as built, so that rebuilding the live screen (e.g. when the
   /// page changes) does not build the songs again.
   final _pageWidgets = <int, Widget>{};
+
+  /// Hidden parts shown until live mode is left (#1981).
+  final _shownHiddenParts = ShownHiddenParts();
 
   /// The route of live mode: keys are handled only while it is on top.
   ModalRoute<Object?>? _route;
@@ -537,6 +541,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     _annotations
       ..removeListener(_onAnnotations)
       ..dispose();
+    _shownHiddenParts.dispose();
     super.dispose();
   }
 
@@ -1074,22 +1079,30 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                                             _slots[i],
                                           )),
                                           preparation: _preparation[i],
-                                          child: LiveItemPage(
-                                            item: items[i],
-                                            index: i,
-                                            scrollController: _stage.scrollFor(
-                                              i,
-                                            ),
-                                            pdfController: _stage.pdfFor(i),
-                                            spreadController: _stage.spreadFor(
-                                              i,
-                                            ),
-                                            fitController: _stage.fitFor(i),
-                                            songPageController: _stage
-                                                .songPageFor(i),
-                                            preparation: _preparation[i],
-                                            onTap: _onTap,
-                                            annotations: _annotations,
+                                          child: ListenableBuilder(
+                                            listenable: _shownHiddenParts,
+                                            builder: (context, _) =>
+                                                LiveItemPage(
+                                                  item: items[i],
+                                                  index: i,
+                                                  scrollController: _stage
+                                                      .scrollFor(i),
+                                                  pdfController: _stage.pdfFor(
+                                                    i,
+                                                  ),
+                                                  spreadController: _stage
+                                                      .spreadFor(i),
+                                                  fitController: _stage.fitFor(
+                                                    i,
+                                                  ),
+                                                  songPageController: _stage
+                                                      .songPageFor(i),
+                                                  preparation: _preparation[i],
+                                                  onTap: _onTap,
+                                                  annotations: _annotations,
+                                                  shownHiddenParts:
+                                                      _shownHiddenParts,
+                                                ),
                                           ),
                                         ),
                                       ),
@@ -1188,6 +1201,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                               right: 0,
                               bottom: 0,
                               child: LiveControlBar(
+                                shownHiddenParts: _shownHiddenParts,
                                 item: items[_index],
                                 index: _index,
                                 onOverview: () => _showOverview(context),

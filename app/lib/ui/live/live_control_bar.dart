@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/annotation_providers.dart';
+import '../../data/attachment_lookup.dart';
 import '../../data/database.dart';
 import '../../data/song_providers.dart';
 import '../../data/song_repository.dart';
@@ -29,6 +30,7 @@ import '../widgets/scope_info.dart';
 import '../widgets/verse_chords_picker.dart';
 import 'live_beat.dart';
 import 'live_chordpro_page.dart';
+import 'live_hidden_parts.dart';
 import 'live_item.dart';
 
 /// The keyboard program the song [songId] wants for this device's profile
@@ -103,6 +105,7 @@ class LiveControlBar extends ConsumerWidget {
     this.onProject,
     this.projecting = false,
     this.drummerView = false,
+    required this.shownHiddenParts,
   });
 
   final LiveItem item;
@@ -149,6 +152,34 @@ class LiveControlBar extends ConsumerWidget {
   /// the drummer view (#1757), and the controls of the chord sheet are
   /// left out; the caller passes no [onAdjust] then.
   final bool drummerView;
+
+  /// The songs whose hidden parts are shown for now (#1981).
+  final ShownHiddenParts shownHiddenParts;
+
+  /// Whether the personal settings hide parts of the song as it is shown:
+  /// not in a PDF and not in the song map of the drummer view.
+  bool _hidesParts(WidgetRef ref, Song parsed, SongOverlay? overlay) {
+    final (keepOutside, chorusOnce) = ref.watch(
+      settingsProvider.select(
+        (s) => (s.showOutsideSequence, s.repeatedChorusOnce),
+      ),
+    );
+    final attachments =
+        ref.watch(attachmentsProvider(item.song!.id)).value ??
+        const <AttachmentEntry>[];
+    final pdf = livePdfFor(
+      attachments,
+      item.attachmentId ?? overlay?.liveView,
+      hasChordPro: parsed.hasContent,
+    );
+    return pdf == null &&
+        HiddenParts.of(
+          parsed,
+          sequence: liveSequenceOf(item, parsed),
+          keepOutside: keepOutside,
+          chorusOnce: chorusOnce,
+        ).isNotEmpty;
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -370,12 +401,23 @@ class LiveControlBar extends ConsumerWidget {
               ),
             ),
           );
+    // The hidden parts of this song shown for now (#1981).
+    final VoidCallback? onHiddenParts =
+        adjust != null && parsed != null && _hidesParts(ref, parsed, overlay)
+        ? () => shownHiddenParts.toggle(song!.id)
+        : null;
     Widget? more() {
-      if (onReport == null && onProject == null && onDiagrams == null) {
+      if (onReport == null &&
+          onProject == null &&
+          onDiagrams == null &&
+          onHiddenParts == null) {
         return null;
       }
       final shown = labels;
       return _MoreMenu(
+        onHiddenParts: onHiddenParts,
+        hiddenPartsShown: () =>
+            song != null && shownHiddenParts.contains(song.id),
         onDiagrams: onDiagrams,
         diagramsShown: diagramsShown,
         onReport: onReport,
@@ -596,6 +638,8 @@ class LiveControlBar extends ConsumerWidget {
 /// The overflow menu (⋮) of the bar, for rare actions (#1487).
 class _MoreMenu extends StatefulWidget {
   const _MoreMenu({
+    required this.onHiddenParts,
+    required this.hiddenPartsShown,
     required this.onDiagrams,
     required this.diagramsShown,
     required this.onReport,
@@ -603,6 +647,13 @@ class _MoreMenu extends StatefulWidget {
     required this.projecting,
     required this.wrap,
   });
+
+  /// Shows the hidden parts of the song for now, or hides them again
+  /// (#1981); null where nothing is hidden.
+  final VoidCallback? onHiddenParts;
+
+  /// Asked when the menu opens: the chip in the header changes it too.
+  final bool Function() hiddenPartsShown;
 
   /// Shows or hides the chord diagrams of the song (#1501); null where it
   /// has none to show.
@@ -639,6 +690,17 @@ class _MoreMenuState extends State<_MoreMenu> {
             child: const Icon(Icons.more_vert),
           ),
           itemBuilder: (context) => [
+            if (widget.onHiddenParts case final hiddenParts?)
+              MenuAction(
+                key: const Key('live-hidden-parts'),
+                icon: widget.hiddenPartsShown()
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined,
+                label: widget.hiddenPartsShown()
+                    ? l10n.hiddenPartsHide
+                    : l10n.hiddenPartsShow,
+                onTap: hiddenParts,
+              ),
             if (widget.onDiagrams case final diagrams?)
               MenuAction(
                 key: const Key('live-diagrams'),
