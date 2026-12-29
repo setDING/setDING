@@ -816,4 +816,37 @@ void main() {
     expect(tester.takeException(), isNull);
     await app.dispose(tester);
   });
+
+  testWidgets('a start while the beat of another item runs keeps its '
+      'display', (tester) async {
+    // Regression test for #2016: the metronome stops the running beat
+    // first, and that stop cleared the item that had just been set.
+    final app = await TestApp.create(prefs: const {'language': 'en'});
+    final items = [
+      await song(tester, app, 'Song 1'),
+      await song(tester, app, 'Song 2'),
+    ];
+    final out = FakeClickOutput();
+    final beat = LiveBeat(
+      metronome: Metronome(output: out),
+      items: items,
+      settings: () =>
+          const AppSettings(instrument: 'drums', clickStart: ClickStart.manual),
+    );
+    await beat.start(0);
+    expect(beat.isRunning(0), isTrue);
+
+    // The touch of the beat area just after a turn, before the turn has
+    // stopped the beat of the song left.
+    await beat.toggle(1);
+    expect(beat.metronome.running.value, isTrue);
+    expect(beat.activeIndex, 1);
+
+    // Turning on stops it.
+    await beat.onItemShown(0);
+    expect(beat.metronome.running.value, isFalse);
+    expect(beat.activeIndex, isNull);
+    beat.dispose();
+    await app.dispose(tester);
+  });
 }
