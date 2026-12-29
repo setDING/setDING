@@ -7,7 +7,8 @@ import 'live_item.dart';
 /// The pages of live mode with the drum panel (ADR-0026): on wide stages
 /// ([wide]) below the beat band and beside the set, in the panel on small
 /// ones ([compact], with the song map when [compactMap]), or alone. Empty
-/// areas of the panel are tap zones ([onStageTap]).
+/// areas of the set are tap zones ([onStageTap]); the beat area is the button
+/// that starts and stops the beat (#2010).
 class LiveStageLayout extends StatelessWidget {
   const LiveStageLayout({
     super.key,
@@ -23,6 +24,7 @@ class LiveStageLayout extends StatelessWidget {
     required this.panelWidth,
     required this.drumView,
     required this.onView,
+    required this.onControls,
     this.fontScale = 1.0,
   });
 
@@ -46,6 +48,9 @@ class LiveStageLayout extends StatelessWidget {
   final DrumPanelView drumView;
   final ValueChanged<DrumPanelView> onView;
 
+  /// Shows or hides the live controls (small stages).
+  final VoidCallback onControls;
+
   /// The font scale of the drummer view for the set list (#1757).
   final double fontScale;
 
@@ -53,6 +58,21 @@ class LiveStageLayout extends StatelessWidget {
   /// at least room for the tempo and the dots.
   static double beatBandHeight(double height) =>
       (height * 0.25).clamp(140.0, 280.0);
+
+  /// The part of a [stage] with a drum panel that the beat area leaves to
+  /// the tap zones: below it, or beside it on small stages in [landscape].
+  static Rect tapZones(
+    Size stage, {
+    required bool wide,
+    required bool landscape,
+  }) {
+    final area = Offset.zero & stage;
+    if (!wide && landscape) {
+      return Rect.fromLTRB((stage.width + 1) / 2, 0, area.right, area.bottom);
+    }
+    final beat = wide ? beatBandHeight(stage.height) : (stage.height - 1) / 3;
+    return Rect.fromLTRB(0, beat + 1, area.right, area.bottom);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -64,9 +84,9 @@ class LiveStageLayout extends StatelessWidget {
               // controller and the preparation, unseen
               // unless they show the song map.
               if (!compactMap) Offstage(child: page),
-              // Empty areas of the panel are the tap
-              // zones; the set list and the buttons keep
-              // their taps.
+              // Empty areas of the set are the tap
+              // zones; the beat area, the set list and
+              // the buttons keep their taps.
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTapUp: (d) => onStageTap(d.localPosition.dx),
@@ -77,6 +97,7 @@ class LiveStageLayout extends StatelessWidget {
                   direction: landscape ? Axis.horizontal : Axis.vertical,
                   view: drumView,
                   onView: onView,
+                  onControls: onControls,
                   songMap: compactMap ? page : null,
                   fontScale: fontScale,
                 ),
@@ -88,9 +109,9 @@ class LiveStageLayout extends StatelessWidget {
         // Wide stages (#1719): the beat as a band across the top, below
         // it the set and the song map half and half.
         : LayoutBuilder(
-            // Empty areas of the band and the set, and the dividers, are
-            // part of the tap zones; the set list, the buttons and the song
-            // map (below this detector) keep their taps.
+            // Empty areas of the set and the dividers are part of the tap
+            // zones; the beat band, the set list and the song map (below
+            // this detector) keep their taps.
             builder: (context, constraints) => GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTapUp: (d) => onStageTap(d.localPosition.dx),

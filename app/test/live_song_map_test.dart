@@ -1,7 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:setding/ui/live/live_beat.dart' show StageTempoControls;
+import 'package:setding/ui/live/live_beat.dart'
+    show BeatToggleArea, LargeBeat, StageTempoControls;
 import 'package:setding/ui/live/live_screen.dart';
 import 'package:setding/ui/widgets/key_picker.dart';
 import 'package:setding/ui/render/song_header.dart' show SongSequenceView;
@@ -168,11 +169,12 @@ void main() {
       isTrue,
     );
 
-    // The large start button starts the beat of the current song.
+    // The beat area starts the beat of the current song.
     await tester.tap(find.byKey(const Key('large-beat-toggle')));
     await tester.pump();
     await tester.pump();
     expect(app.clickOutput.plays, hasLength(1));
+    await tester.pump(BeatToggleArea.guard);
     await tester.tap(find.byKey(const Key('large-beat-toggle')));
     await tester.pump(const Duration(milliseconds: 300));
     await app.dispose(tester);
@@ -299,8 +301,13 @@ void main() {
     }
     expect(find.text('2 / 2'), findsOneWidget);
 
-    // An empty area of the band in the left third turns back.
+    // The left third below the band turns back; the band itself does not
+    // turn (#2010).
     await tester.tapAt(Offset(screen.left + 12, band.top + 12));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('2 / 2'), findsOneWidget);
+    await tester.tapAt(Offset(screen.left + 12, set.bottom - 40));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('1 / 2'), findsOneWidget);
@@ -375,7 +382,7 @@ void main() {
     expect(find.text('2 / 2'), findsOneWidget);
 
     // The middle of an empty area shows the control bar, to leave.
-    await tester.tapAt(Offset(screen.center.dx, beat.top + 4));
+    await tester.tapAt(Offset(screen.center.dx, set.bottom - 40));
     await tester.pump();
     expect(find.byKey(const Key('live-exit')), findsOneWidget);
     await app.dispose(tester);
@@ -486,7 +493,7 @@ void main() {
   });
 
   testWidgets('phone landscape: the song map right of the beat, its tap zones '
-      'are thirds of the stage (#952)', (tester) async {
+      'are thirds of the part beside the beat (#952, #2010)', (tester) async {
     final app = await open(tester, {
       'instrument': 'drums',
       'clickStart': 'manual',
@@ -503,13 +510,18 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(find.text('„Amazing grace“'), findsNothing);
-    // The left part of the song map is in the middle third: the controls.
+    // The left third of that part turns back.
     await tester.tapAt(Offset(map.left + 20, map.center.dy));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('„Amazing grace“'), findsOneWidget);
+    // The middle of the song map: the controls.
+    await tester.tapAt(map.center);
     await tester.pump();
     expect(find.byKey(const Key('live-exit')), findsOneWidget);
     // The bar at the top covers the switch while the controls are open
     // (#1657); a tap in the middle, above the control bar, closes them.
-    await tester.tapAt(map.topLeft + const Offset(20, 20));
+    await tester.tapAt(Offset(map.center.dx, map.top + 20));
     await tester.pump();
     expect(find.byKey(const Key('live-exit')), findsNothing);
     // Back to the set.
@@ -536,8 +548,7 @@ void main() {
   // changes the set list and the song map.
   Future<void> openControls(WidgetTester tester) async {
     final screen = tester.getRect(find.byType(LiveScreen));
-    final band = tester.getRect(find.byKey(const Key('drum-band')).first);
-    await tester.tapAt(Offset(screen.center.dx, band.top + 8));
+    await tester.tapAt(screen.center);
     await tester.pump();
     expect(find.byKey(const Key('live-exit')), findsOneWidget);
   }
@@ -601,9 +612,7 @@ void main() {
       matching: find.text('One'),
     );
     final before = heightOf(tester, setTitle);
-    final screen = tester.getRect(find.byType(LiveScreen));
-    final beat = tester.getRect(find.byKey(const Key('large-beat')));
-    await tester.tapAt(Offset(screen.center.dx, beat.top + 4));
+    await tester.tap(find.byKey(const Key('drum-panel-controls')));
     await tester.pump();
     expect(find.byType(KeyPicker), findsNothing);
     expect(find.byKey(const Key('live-capo')), findsNothing);
@@ -615,6 +624,178 @@ void main() {
     await tester.pump();
     expect(heightOf(tester, setTitle), lessThan(before));
     await app.dispose(tester);
+  });
+
+  // The whole beat area is the start and stop button (#2010).
+  for (final (name, phone, landscape) in [
+    ('wide', false, true),
+    ('tablet in portrait', false, false),
+    ('phone portrait', true, false),
+    ('phone landscape', true, true),
+  ]) {
+    testWidgets('$name: a touch anywhere in the beat area starts and stops '
+        'the beat and never turns (#2010)', (tester) async {
+      final app = await open(
+        tester,
+        {'instrument': 'drums', 'clickStart': 'manual'},
+        phone: phone,
+        landscape: landscape,
+      );
+      await tester.pump();
+      final area = tester.getRect(find.byKey(const Key('large-beat-toggle')));
+      final screen = tester.getRect(find.byType(LiveScreen));
+      // As large as the room of the beat: the band, a third or the half.
+      expect(
+        area.width * area.height,
+        greaterThan(screen.width * screen.height * 0.2),
+      );
+      Finder running() => find.descendant(
+        of: find.byKey(const Key('large-beat-toggle')),
+        matching: find.text('Stop the beat'),
+      );
+      for (final point in [
+        area.topLeft + const Offset(3, 3),
+        area.topRight + const Offset(-3, 3),
+        area.center,
+        area.bottomRight + const Offset(-3, -3),
+      ]) {
+        for (final on in [true, false]) {
+          await tester.tapAt(point);
+          await tester.pump();
+          expect(running(), on ? findsOneWidget : findsNothing);
+          await tester.pump(BeatToggleArea.guard);
+        }
+      }
+      // The first song is still on stage, without the controls.
+      expect(
+        find.descendant(of: find.byType(LargeBeat), matching: find.text('6/8')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('live-exit')), findsNothing);
+      await app.dispose(tester);
+    });
+  }
+
+  testWidgets('the beat area acts on touch down, also when the finger slips, '
+      'and ignores a bounce (#2010)', (tester) async {
+    final app = await open(tester, {
+      'instrument': 'drums',
+      'clickStart': 'manual',
+    });
+    await tester.pump();
+    final area = find.byKey(const Key('large-beat-toggle'));
+    final stop = find.descendant(
+      of: area,
+      matching: find.text('Stop the beat'),
+    );
+    final finger = await tester.startGesture(tester.getCenter(area));
+    await tester.pump();
+    expect(stop, findsOneWidget);
+    await finger.moveBy(const Offset(60, 10));
+    await finger.up();
+    await tester.pump(const Duration(milliseconds: 100));
+    // A bounce does not stop it again.
+    await tester.tap(area);
+    await tester.pump();
+    expect(stop, findsOneWidget);
+    await tester.pump(BeatToggleArea.guard);
+    await tester.tap(area);
+    await tester.pump();
+    expect(stop, findsNothing);
+    await tester.pump(BeatToggleArea.guard);
+    await app.dispose(tester);
+  });
+
+  testWidgets('phone landscape: holding the progress bar below the beat jumps, '
+      'it does not start the beat (#2010)', (tester) async {
+    final app = await open(tester, {
+      'instrument': 'drums',
+      'clickStart': 'manual',
+    }, phone: true);
+    await tester.pump();
+    final area = tester.getRect(find.byKey(const Key('large-beat-toggle')));
+    final finger = await tester.startGesture(
+      area.bottomLeft + const Offset(30, -6),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byKey(const Key('live-set-progress-scrub')), findsOneWidget);
+    await finger.up();
+    await tester.pump();
+    expect(find.text('Stop the beat'), findsNothing);
+    await app.dispose(tester);
+  });
+
+  testWidgets('the beat area is one button for screen readers (#2010)', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final app = await open(tester, {
+      'instrument': 'drums',
+      'clickStart': 'manual',
+    });
+    await tester.pump();
+    final node = find.semantics.byLabel(RegExp('^Start the beat'));
+    expect(node, findsOne);
+    tester.semantics.tap(node);
+    await tester.pump();
+    await tester.pump();
+    expect(find.semantics.byLabel(RegExp('^Stop the beat')), findsOne);
+    await tester.pump(BeatToggleArea.guard);
+    semantics.dispose();
+    await app.dispose(tester);
+  });
+
+  testWidgets('without a tempo a tap on the beat area does nothing (#2010)', (
+    tester,
+  ) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(
+      prefs: {'language': 'en', 'instrument': 'drums'},
+    );
+    final items = (await tester.runAsync(() async {
+      return [
+        for (final source in ['{title: Free}\n[C]Free', second])
+          LiveItem.song(
+            (await app.songs.getSong(
+              await app.songs.createSong(source: source),
+            ))!,
+          ),
+      ];
+    }))!;
+    await tester.pumpWidget(app.build(home: LiveScreen(items: items)));
+    await tester.pump();
+    await tester.pump();
+    final band = tester.getRect(find.byKey(const Key('drum-band')));
+    for (final x in [0.1, 0.5, 0.9]) {
+      await tester.tapAt(Offset(band.width * x, band.center.dy));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('1 / 2'), findsOneWidget);
+      expect(find.byKey(const Key('live-exit')), findsNothing);
+    }
+    expect(app.clickOutput.plays, isEmpty);
+    await app.dispose(tester);
+  });
+
+  testWidgets('phone: the button beside the switch opens the controls, also '
+      'with a set that fills the screen (#2010)', (tester) async {
+    for (final landscape in [false, true]) {
+      final app = await open(
+        tester,
+        {'instrument': 'drums', 'clickStart': 'manual'},
+        phone: true,
+        landscape: landscape,
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('drum-panel-controls')));
+      await tester.pump();
+      expect(find.byKey(const Key('live-exit')), findsOneWidget);
+      // The song on stage, tapped in the set, closes them.
+      await tester.tap(find.byKey(const Key('drum-set-0')));
+      await tester.pump();
+      expect(find.byKey(const Key('live-exit')), findsNothing);
+      await app.dispose(tester);
+    }
   });
 
   testWidgets('other instruments keep the controls of the chord sheet '

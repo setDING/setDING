@@ -144,7 +144,8 @@ song, all tablets follow automatically. We evaluated whether this is needed.
   next song counts in.
   For drums, a song map (the parts as played with cues and drum notes) can replace the chord sheet, and the footer
   adds the next song's tempo and time signature. On wide screens a panel beside the song map shows the beat large
-  and the set with tempo and time signature; a tap on a song turns to it.
+  and the set with tempo and time signature; a tap on a song turns to it. The area of the large beat starts and
+  stops the beat and is no tap zone (ADR-0026, #2010).
 - **Appearance on stage:** a per-device setting independent of the app theme: *as app* (default), *dark* (also when
   the app is light) or *black* (true black page, very dark bars, e.g. for OLED screens). The live view, its control
   bar, the bottom bar, the set overview and the PDF background follow it. Chords are drawn in a stronger colour than
@@ -251,6 +252,7 @@ between devices – neither over the local network nor via the backend.
 - 2026-12-10: Space for notes below the sequence of the header (ADR-0082, #1715): fit to page and the page split count in a personal gap of 0, 2 or 4 line heights; with a gap, leftover space of a page goes into it and the song stands at the bottom.
 - 2026-12-10: Owner decision (#1732): the set overview of live mode lets the items of a set be **moved** by a drag handle, for orders changed during a rehearsal, modelled on the key (ADR-0025, #1602). Those who may edit the set (ADR-0023) move the **set itself**: stored like a move in the set editor and synced after live mode. Everyone else gets an **order for now**: on the device only, never stored or synced, gone when live mode is left (kept by *Resume*, #1657, like a key for now); the overview says so with the scope icon and sentence, names it *Temporary order* once it differs from the set's and offers *Back to the set's order*. The item on stage stays on stage at its place in the song; its tempo for tonight, a running beat, its keyboard program and its prepared neighbours move with it, and turning follows the new order. Items live mode leaves out (a song deleted meanwhile) keep their places in the set. The **sync freeze stays**: a planner's move reaches the others when they start live mode again; no leader sync.
 - 2026-12-28: Owner request (#1981): missing parts irritated on stage. The header names hidden parts in a filled, tappable chip (number first) instead of a small line, repeated choruses included (ADR-0058); the chip and the More menu show them for now, per song until live mode is left (owner decision, instead of a personal adjustment or switching the setting).
+- 2026-12-29: Owner decision (#2010): in the drummer view the area of the large beat is the start and stop button, not a tap zone; the zones take the rest of the stage, on small screens in landscape the half beside the beat (ADR-0026).
 
 ## Open points
 
