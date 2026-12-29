@@ -3,6 +3,14 @@ import 'dart:typed_data';
 
 import 'package:setding/audio/click_output.dart';
 
+typedef Played = ({
+  Object bar,
+  Duration at,
+  double volume,
+  Duration? until,
+  bool loop,
+});
+
 /// A [ClickOutput] without audio: a clock the test moves and a record of
 /// what was played and stopped.
 class FakeClickOutput implements ClickOutput {
@@ -15,12 +23,35 @@ class FakeClickOutput implements ClickOutput {
   Duration time = Duration.zero;
   final loaded = <Uint8List>[];
   final unloaded = <Object>[];
-  final plays = <({Object bar, Duration at, double volume, Duration? until})>[];
+  final plays = <Played>[];
   final stops = <({Object handle, Duration at})>[];
   final volumes = <double>[];
 
+  /// The loops played, without the single clicks of the first bar after a
+  /// tap, and the stops of these loops.
+  List<Played> get loops => [...plays.where((p) => p.loop)];
+  List<({Object handle, Duration at})> get loopStops => [
+    ...stops.where((s) => plays[_index(s.handle)].loop),
+  ];
+
+  /// What the loop [play] sounds like.
+  Uint8List wavOf(Played play) => loaded[play.bar as int];
+
+  static int _index(Object handle) => int.parse('$handle'.split('-').last);
+
   @override
   Future<bool> ensureReady() async => ready?.future ?? available;
+
+  bool awake = false;
+
+  /// While set, [sync] waits for it.
+  Completer<void>? syncing;
+
+  @override
+  void keepAwake(bool on) => awake = on;
+
+  @override
+  Future<void> sync() async => syncing?.future;
 
   @override
   Duration now() => time;
@@ -37,8 +68,9 @@ class FakeClickOutput implements ClickOutput {
     Duration at, {
     required double volume,
     Duration? until,
+    bool loop = true,
   }) {
-    plays.add((bar: bar, at: at, volume: volume, until: until));
+    plays.add((bar: bar, at: at, volume: volume, until: until, loop: loop));
     return 'handle-${plays.length - 1}';
   }
 

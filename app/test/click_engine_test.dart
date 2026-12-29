@@ -428,6 +428,166 @@ void main() {
       await m.stop();
     });
 
+    group('start from a tap (#2012)', () {
+      late FakeClickOutput out;
+      late Duration wall;
+      late Metronome m;
+      const ms = Duration(milliseconds: 1);
+
+      setUp(() {
+        out = FakeClickOutput()..time = const Duration(seconds: 10);
+        wall = const Duration(seconds: 3);
+        m = Metronome(output: out, wallClock: () => wall);
+      });
+
+      Future<void> start({
+        Meter? meter,
+        int bpm = 120,
+        int late = 0,
+        int latency = 0,
+        int countInBars = 0,
+        bool countInOnly = false,
+      }) {
+        final tappedAt = wall;
+        wall += ms * late;
+        out.time += ms * late;
+        return m.start(
+          meter: meter ?? fourFour,
+          bpm: bpm,
+          countInBars: countInBars,
+          countInOnly: countInOnly,
+          tappedAt: tappedAt,
+          config: ClickConfig(enabled: true, latency: ms * latency),
+        );
+      }
+
+      const tap = Duration(seconds: 10);
+
+      test('the first click at once, the others on the beats after the '
+          'tap', () async {
+        await start(late: 30);
+        expect(m.timeline!.start, tap);
+        expect(out.plays.map((p) => (p.at - tap).inMilliseconds), [
+          30,
+          500,
+          1000,
+          1500,
+          2000,
+        ]);
+        expect(out.loops.single.at, tap + ms * 2000);
+        expect(
+          out.wavOf(out.plays.first),
+          renderClick(ClickLevel.bar),
+          reason: 'the accented 1',
+        );
+        expect(out.wavOf(out.plays[1]), renderClick(ClickLevel.beat));
+        expect(m.position()!.beat, 0);
+        out.time = tap + ms * 500;
+        expect(m.position()!.beat, 1);
+
+        await m.stop();
+        expect(out.stops, hasLength(5));
+        expect(out.stops.every((s) => s.at == Duration.zero), isTrue);
+        expect(out.unloaded.toSet(), {0, 1, 2});
+      });
+
+      test('the audio delay is taken off, a clearly late first click left '
+          'out', () async {
+        await start(late: 10, latency: 200);
+        // Played 200 ms early, so heard on the beat.
+        expect(out.plays.map((p) => (p.at - tap).inMilliseconds), [
+          300,
+          800,
+          1300,
+          1800,
+        ]);
+        await m.stop();
+      });
+
+      test('the limit of a late first click follows the tempo', () async {
+        await start(late: 90);
+        expect(out.plays.first.at, tap + ms * 90);
+        await m.stop();
+        out.plays.clear();
+        // Eighths at 200 dotted quarters: 100 ms apart.
+        await start(meter: sixEight, bpm: 200, late: 30);
+        expect(out.plays.first.at, greaterThan(out.time));
+        await m.stop();
+      });
+
+      test('an audio device that wakes late: the beat keeps to the '
+          'tap', () async {
+        await start(late: 2700);
+        expect(m.timeline!.start, tap);
+        expect(out.plays.map((p) => (p.at - tap).inMilliseconds), [
+          3000,
+          3500,
+          4000,
+        ]);
+        expect(m.position()!.bar, 1);
+        await m.stop();
+      });
+
+      test('a count-in of one bar only plays no loop', () async {
+        await start(countInBars: 1, countInOnly: true);
+        expect(out.plays, hasLength(4));
+        expect(out.loops, isEmpty);
+        await m.stop();
+      });
+
+      test('a tempo change in the first bar: the old loop never '
+          'sounds', () async {
+        await start();
+        out.time = tap + ms * 700;
+        await m.setTempo(100);
+        expect(out.loops.last.at, tap + ms * 2000);
+        expect(out.loopStops.single.at, Duration.zero);
+        await m.stop();
+      });
+
+      test('stopped while the clock is read: nothing goes on', () async {
+        out.syncing = Completer<void>();
+        final started = start();
+        await pumpEventQueue();
+        expect(out.plays, hasLength(1));
+        await m.stop();
+        out.syncing!.complete();
+        await started;
+        expect(m.running.value, isFalse);
+        expect(out.plays, hasLength(1));
+        expect(out.stops, hasLength(1));
+        expect(out.unloaded, hasLength(out.loaded.length));
+      });
+
+      test('without a click the display counts from the tap', () async {
+        final tappedAt = wall;
+        wall += ms * 40;
+        await m.start(meter: fourFour, bpm: 120, tappedAt: tappedAt);
+        expect(m.position()!.beat, 0);
+        wall = tappedAt + ms * 500;
+        expect(m.position()!.beat, 1);
+        await m.stop();
+      });
+
+      test('prepared: awake and loaded, the start loads nothing', () async {
+        const config = ClickConfig(enabled: true);
+        await m.prepare(meter: fourFour, bpm: 120, config: config);
+        expect(out.awake, isTrue);
+        final loaded = out.loaded.length;
+        await m.prepare(meter: fourFour, bpm: 120, config: config);
+        await start();
+        expect(out.loaded, hasLength(loaded));
+        await m.stop();
+
+        // Another tempo replaces it, the release frees it.
+        await m.prepare(meter: fourFour, bpm: 120, config: config);
+        await m.prepare(meter: fourFour, bpm: 90, config: config);
+        await m.release();
+        expect(out.awake, isFalse);
+        expect(out.unloaded.toSet(), hasLength(out.loaded.length));
+      });
+    });
+
     test('volume of a running click', () async {
       final out = FakeClickOutput();
       final m = Metronome(output: out);

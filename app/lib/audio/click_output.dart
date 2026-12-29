@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
 
@@ -12,6 +14,15 @@ abstract class ClickOutput {
   /// gesture; the beat is started by a tap.
   Future<bool> ensureReady();
 
+  /// Keeps the audio device running while nothing plays, so a start needs
+  /// not wake it (#2012); off, it sleeps again when idle.
+  void keepAwake(bool on);
+
+  /// Makes [now] as exact as possible: at once while the output was kept
+  /// awake ([keepAwake]); else it waits for the next step of the engine's
+  /// time (at most two audio buffers), which can be a few hundredths off.
+  Future<void> sync();
+
   /// The engine time of the sound now reaching the speakers or headphones,
   /// smoothed between audio buffers.
   Duration now();
@@ -19,13 +30,14 @@ abstract class ClickOutput {
   /// Loads one rendered bar ([wav]); the result is passed to [play].
   Future<Object> load(Uint8List wav);
 
-  /// Plays [bar] in a loop from [at] (engine time) on, until [until] if
-  /// given; returns a handle for [stopAt] and [setVolume].
+  /// Plays [bar] from [at] (engine time; at once if past) on, in a loop
+  /// unless [loop] is false, until [until] if given; returns a handle for [stopAt] and [setVolume].
   Object play(
     Object bar,
     Duration at, {
     required double volume,
     Duration? until,
+    bool loop = true,
   });
 
   /// Stops [handle] at [at] (engine time); a time in the past stops it now.
@@ -43,6 +55,9 @@ class SoLoudClickOutput implements ClickOutput {
 
   static const _log = Log('click');
 
+  /// More than the clicks of any bar, e.g. 24 for sixteenths in 12/8.
+  static const _maxVoices = 64;
+
   final SoLoud _soloud;
   Future<void>? _engine;
   late final _clock = EngineClock(engine: _soloud.getPlayheadTime);
@@ -58,7 +73,7 @@ class SoLoudClickOutput implements ClickOutput {
       await _soloud.startAudioDevice();
       // The engine may have stood since the last click: the time starts
       // again from the engine's time now (#545).
-      _clock.reset();
+      _clock.resetIfStood();
       return true;
     } catch (e) {
       _log.warning('No audio output for the click', e);
@@ -69,10 +84,44 @@ class SoLoudClickOutput implements ClickOutput {
   Future<void> _init() async {
     try {
       if (!_soloud.isInitialized) await _soloud.init(sampleRate: 44100);
+      // The clicks of a whole bar can be scheduled one by one (#2012); a
+      // voice above the engine's default of 16 would come late.
+      _soloud.setMaxActiveVoiceCount(_maxVoices);
     } catch (_) {
       _engine = null;
       rethrow;
     }
+  }
+
+  /// The engine's own idle time before it stops the device.
+  static const _idle = Duration(milliseconds: 500);
+
+  @override
+  void keepAwake(bool on) {
+    _soloud.setAudioDeviceIdleTimeout(on ? null : _idle);
+    // Reading the clock measures it, so it is exact at the start.
+    if (!on) {
+      _measuring?.cancel();
+      _measuring = null;
+    } else {
+      _measuring ??= Timer.periodic(const Duration(milliseconds: 15), (_) {
+        if (_soloud.isInitialized) _clock.now();
+      });
+    }
+  }
+
+  Timer? _measuring;
+
+  @override
+  Future<void> sync() async {
+    if (_clock.measured) return;
+    final before = _soloud.getPlayheadTime();
+    final watch = Stopwatch()..start();
+    while (_soloud.getPlayheadTime() == before &&
+        watch.elapsed < _clock.maxExtrapolation) {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+    }
+    _clock.now();
   }
 
   @override
@@ -88,13 +137,14 @@ class SoLoudClickOutput implements ClickOutput {
     Duration at, {
     required double volume,
     Duration? until,
+    bool loop = true,
   }) => _Handle(
     _soloud.playScheduled(
       bar as AudioSource,
       at,
       duration: until == null ? null : until - at,
       volume: volume,
-      looping: true,
+      looping: loop,
     ),
   );
 

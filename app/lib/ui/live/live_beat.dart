@@ -83,6 +83,7 @@ class LiveBeat extends ChangeNotifier {
   void move(LiveMove move) {
     moveInMap(_stageTempo, move);
     if (_active case final active?) _active = movedIndex(active, move);
+    if (_shownIndex case final shown?) _shownIndex = movedIndex(shown, move);
     notifyListeners();
   }
 
@@ -109,7 +110,50 @@ class LiveBeat extends ChangeNotifier {
     if (!metronome.running.value && _active != null) {
       _active = null;
       notifyListeners();
+      _prepare();
     }
+  }
+
+  /// The item on stage; its click is held ready.
+  int? _shownIndex;
+
+  /// The app is in the background.
+  bool _hidden = false;
+
+  /// Holds the click of the song on stage ready for a start by hand
+  /// (#2012), or lets the audio device sleep when there is none.
+  void _prepare() {
+    if (_disposed || _active != null) return;
+    final index = _shownIndex;
+    if (_hidden || index == null || !canBeat(index) || !settings.playClick) {
+      unawaited(metronome.release());
+      return;
+    }
+    unawaited(
+      metronome.prepare(
+        meter: meterOf(index),
+        bpm: tempoOf(index)!,
+        config: _configOf(index),
+      ),
+    );
+  }
+
+  ClickConfig _configOf(int index) =>
+      ClickConfig.of(settings)
+          .copyWith(subdivision: subdivisionOf(index), accent: accentOf(index));
+
+  /// The app went to the background: the beat stops unless the setting
+  /// keeps it playing (#424); the audio device may sleep.
+  Future<void> onHide() async {
+    _hidden = true;
+    if (settings.clickInBackground == ClickInBackground.stop) await stop();
+    _prepare();
+  }
+
+  /// The app is visible again.
+  void onShow() {
+    _hidden = false;
+    _prepare();
   }
 
   Song? _song(int index) {
@@ -189,7 +233,8 @@ class LiveBeat extends ChangeNotifier {
     _overlays[overlay.songId] = overlay;
     notifyListeners();
     final index = _active;
-    if (index == null || _items[index].song?.id != overlay.songId) return;
+    if (index == null) return _prepare();
+    if (_items[index].song?.id != overlay.songId) return;
     await metronome.changeBar(
       meter: meterOf(index),
       subdivision: subdivisionOf(index),
@@ -207,8 +252,9 @@ class LiveBeat extends ChangeNotifier {
 
   bool isRunning(int index) => _active == index;
 
-  /// Starts the beat of [index] with the count-in of the settings.
-  Future<void> start(int index) async {
+  /// Starts the beat of [index] with the count-in of the settings; with
+  /// [tappedAt] ([Metronome.touchTime]) it counts from that touch (#2012).
+  Future<void> start(int index, {Duration? tappedAt}) async {
     if (!canBeat(index)) return;
     await _ensureOverlay(index);
     if (_disposed) return;
@@ -220,34 +266,45 @@ class LiveBeat extends ChangeNotifier {
       bpm: tempoOf(index)!,
       countInBars: s.countInBars,
       countInOnly: s.clickDuration == ClickDuration.countIn,
-      config: ClickConfig.of(s)
-          .copyWith(subdivision: subdivisionOf(index), accent: accentOf(index)),
+      config: _configOf(index),
+      tappedAt: tappedAt,
     );
   }
 
   Future<void> stop() async {
     if (_active == null && !metronome.running.value) return;
+    await _stop();
+    _prepare();
+  }
+
+  Future<void> _stop() async {
     _active = null;
     notifyListeners();
     await metronome.stop();
   }
 
   /// Start or stop: a tap on the tempo, a long press of the forward pedal
-  /// or Enter.
-  Future<void> toggle(int index) => isRunning(index) ? stop() : start(index);
+  /// or Enter. The beat counts from [tappedAt], when the finger came down,
+  /// else from now.
+  Future<void> toggle(int index, {Duration? tappedAt}) => isRunning(index)
+      ? stop()
+      : start(index, tappedAt: tappedAt ?? metronome.touchTime());
 
   /// Another item of the set is shown: its beat stops; with the automatic
   /// start the new one counts in.
   Future<void> onItemShown(int index) async {
+    _shownIndex = index;
     if (index >= 0 && index < _items.length) {
       await _ensureOverlay(index, reload: true);
     }
     if (_disposed) return;
-    if (_active != null && _active != index) await stop();
+    if (_active != null && _active != index) await _stop();
     if (settings.beatStart == ClickStart.automatic &&
         _active != index &&
         canBeat(index)) {
       await start(index);
+    } else {
+      _prepare();
     }
   }
 
@@ -260,7 +317,11 @@ class LiveBeat extends ChangeNotifier {
       _stageTempo[index] = clamped;
     }
     notifyListeners();
-    if (isRunning(index)) await metronome.setTempo(clamped);
+    if (isRunning(index)) {
+      await metronome.setTempo(clamped);
+    } else {
+      _prepare();
+    }
   }
 
   Future<void> nudge(int index, int delta) async {
@@ -284,7 +345,8 @@ class LiveBeat extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     metronome.running.removeListener(_onRunning);
-    metronome.stop();
+    unawaited(metronome.stop());
+    unawaited(metronome.release());
     super.dispose();
   }
 }
@@ -306,6 +368,40 @@ class TapTempo {
         (_taps.last - _taps.first).inMicroseconds / (_taps.length - 1);
     return (60000000 / interval).round();
   }
+}
+
+/// Remembers when the finger came down on a button that acts on the tap, so
+/// the beat counts from the touch, not from the release (#2012).
+class TouchTime extends StatefulWidget {
+  const TouchTime({super.key, required this.clock, required this.builder});
+
+  /// [Metronome.touchTime].
+  final Duration Function() clock;
+
+  /// `take` returns the time of the touch once; null without a touch (a
+  /// screen reader or the keyboard).
+  final Widget Function(BuildContext context, Duration? Function() take)
+  builder;
+
+  @override
+  State<TouchTime> createState() => _TouchTimeState();
+}
+
+class _TouchTimeState extends State<TouchTime> {
+  Duration? _downAt;
+
+  Duration? _take() {
+    final at = _downAt;
+    _downAt = null;
+    return at;
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (_) => _downAt = widget.clock(),
+    onPointerCancel: (_) => _downAt = null,
+    child: widget.builder(context, _take),
+  );
 }
 
 /// Makes the [LiveBeat] of live mode available to its widgets.
@@ -439,11 +535,14 @@ class StageTempoChip extends StatelessWidget {
     return Semantics(
       button: true,
       label: running ? l10n.beatStop : l10n.beatStart,
-      child: GestureDetector(
-        key: const Key('stage-tempo-button'),
-        behavior: HitTestBehavior.opaque,
-        onTap: () => beat.toggle(index),
-        child: chip,
+      child: TouchTime(
+        clock: beat.metronome.touchTime,
+        builder: (context, take) => GestureDetector(
+          key: const Key('stage-tempo-button'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => beat.toggle(index, tappedAt: take()),
+          child: chip,
+        ),
       ),
     );
   }
@@ -1144,13 +1243,16 @@ class StageTempoControls extends StatelessWidget {
             icon: const Icon(Icons.undo),
             onPressed: () => beat.resetTempo(index),
           ),
-        IconButton(
-          key: const Key('beat-toggle'),
-          tooltip: running ? l10n.beatStop : l10n.beatStart,
-          icon: Icon(
-            running ? Icons.stop_circle_outlined : Icons.timer_outlined,
+        TouchTime(
+          clock: beat.metronome.touchTime,
+          builder: (context, take) => IconButton(
+            key: const Key('beat-toggle'),
+            tooltip: running ? l10n.beatStop : l10n.beatStart,
+            icon: Icon(
+              running ? Icons.stop_circle_outlined : Icons.timer_outlined,
+            ),
+            onPressed: () => beat.toggle(index, tappedAt: take()),
           ),
-          onPressed: () => beat.toggle(index),
         ),
         if (adjust != null && songMeter.groupingChoices().isNotEmpty)
           ClickGroupingPicker(
@@ -1384,13 +1486,19 @@ class _BeatToggleAreaState extends State<BeatToggleArea> {
     super.dispose();
   }
 
+  /// When the finger came down, for a touch that acts on the tap.
+  Duration? _downAt;
+
   void _toggle(LiveBeat beat) {
+    final tappedAt = _downAt;
+    _downAt = null;
     if (_guard?.isActive ?? false) return;
     _guard = Timer(BeatToggleArea.guard, () {});
-    unawaited(beat.toggle(widget.index));
+    unawaited(beat.toggle(widget.index, tappedAt: tappedAt));
   }
 
   void _onDown(PointerDownEvent event, LiveBeat beat) {
+    _downAt = beat.metronome.touchTime();
     final height = context.size?.height ?? 0;
     _handled =
         !kIsWeb &&

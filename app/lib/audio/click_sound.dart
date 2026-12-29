@@ -101,12 +101,30 @@ Uint8List renderClickBar(
       mix[i] += samples[i - hit.offset];
     }
   }
+  _limit(mix, gain);
+  return _wav(mix, sampleRate);
+}
+
+/// A single click of [level] as a WAV file, sounding as in [renderClickBar]:
+/// for the rest of the first bar after a tap, before the loop takes over
+/// (#2012).
+Uint8List renderClick(
+  ClickLevel level, {
+  ClickSound sound = ClickSound.click,
+  double gain = 1,
+  int sampleRate = clickSampleRate,
+}) {
+  final samples = _hitSamples(sound, level, sampleRate);
+  _limit(samples, gain);
+  return _wav(samples, sampleRate);
+}
+
+void _limit(Float64List mix, double gain) {
   final drive = clickLimiterDrive * gain * gain;
   final norm = _tanh(drive);
-  for (var i = 0; i < total; i++) {
+  for (var i = 0; i < mix.length; i++) {
     mix[i] = _tanh(drive * mix[i]) / norm;
   }
-  return _wav(mix, sampleRate);
 }
 
 double _tanh(double x) {

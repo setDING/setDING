@@ -57,9 +57,10 @@ void main() {
     // The next engine step lands before the extrapolated time.
     engine = ms(1046);
     wall = ms(90);
-    expect(clock.now(), greaterThanOrEqualTo(before));
+    final after = clock.now();
+    expect(after, greaterThanOrEqualTo(before));
     engine = ms(1060);
-    expect(clock.now(), before);
+    expect(clock.now(), after);
   });
 
   test('reset takes the engine time as it is now', () {
@@ -71,5 +72,44 @@ void main() {
     expect(clock.now(), ms(3390));
     wall = ms(76398);
     expect(clock.now(), ms(3420));
+  });
+
+  test('measures the offset over uneven engine steps (#2012)', () {
+    // The engine is 46 ms further with each step; the device asks for the
+    // steps in a rhythm of its own, up to 40 ms late.
+    Duration engineAt(int wallMs) {
+      var steps = 0;
+      while ((steps + 1) * 46 + ((steps + 1) * 13) % 41 <= wallMs) {
+        steps++;
+      }
+      return ms(steps * 46);
+    }
+
+    for (final startAt in [700, 733, 801, 1234]) {
+      final clock = EngineClock(engine: () => engine, wall: () => wall);
+      for (var t = 0; t <= startAt; t += 5) {
+        wall = ms(t);
+        engine = engineAt(t);
+        clock.now();
+      }
+      expect(clock.measured, isTrue);
+      final error = clock.now() - wall;
+      expect(error.inMilliseconds.abs(), lessThanOrEqualTo(6));
+      // A start keeps the measured time.
+      clock.resetIfStood();
+      expect(clock.now() - wall, error);
+    }
+  });
+
+  test('a standing engine is measured anew (#2012)', () {
+    for (var t = 0; t <= 1000; t += 10) {
+      wall = engine = ms(t);
+      clock.now();
+    }
+    expect(clock.measured, isTrue);
+    wall = ms(9000);
+    clock.resetIfStood();
+    expect(clock.measured, isFalse);
+    expect(clock.now(), ms(1000));
   });
 }

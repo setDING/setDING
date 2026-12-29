@@ -2,6 +2,14 @@ import 'package:chordpro/chordpro.dart';
 
 import 'click_sound.dart';
 
+/// How long [samples] of the rendered click last.
+Duration samplesDuration(int samples) =>
+    Duration(microseconds: (samples * 1000000 / clickSampleRate).round());
+
+/// Length of one bar of [meter] at [bpm], in whole samples.
+Duration barDuration(Meter meter, int bpm) =>
+    samplesDuration(barSamples(meter, bpm));
+
 /// Where the beat stands at a moment (ADR-0026).
 class BeatPosition {
   const BeatPosition({
@@ -86,9 +94,7 @@ class BeatTimeline {
 
   /// Length of one bar at [bpm], exactly as long as the rendered click bar
   /// (whole samples), so the display and the looped click stay together.
-  Duration barLength(int bpm) => Duration(
-    microseconds: (barSamples(meter, bpm) * 1000000 / clickSampleRate).round(),
-  );
+  Duration barLength(int bpm) => barDuration(meter, bpm);
 
   _Segment _segmentAt(Duration time) {
     for (var i = _segments.length - 1; i > 0; i--) {

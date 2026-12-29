@@ -54,11 +54,11 @@ void main() {
     expect(find.text('1 / 2'), findsOneWidget);
 
     await hold(tester, LogicalKeyboardKey.pageDown, const Duration(seconds: 1));
-    expect(out.plays, hasLength(1));
+    expect(out.loops, hasLength(1));
     expect(find.text('1 / 2'), findsOneWidget, reason: 'it does not turn');
 
     await hold(tester, LogicalKeyboardKey.pageDown, const Duration(seconds: 1));
-    expect(out.stops, hasLength(1));
+    expect(out.loopStops, hasLength(1));
     expect(find.text('1 / 2'), findsOneWidget);
 
     // A short press turns when released.
@@ -68,7 +68,7 @@ void main() {
       const Duration(milliseconds: 100),
     );
     expect(find.text('2 / 2'), findsOneWidget);
-    expect(out.plays, hasLength(1));
+    expect(out.loops, hasLength(1));
     await app.dispose(tester);
   });
 
@@ -82,7 +82,7 @@ void main() {
     expect(find.byKey(const Key('live-top-bar')), findsOneWidget);
 
     await hold(tester, LogicalKeyboardKey.pageDown, const Duration(seconds: 1));
-    expect(app.clickOutput.plays, hasLength(1));
+    expect(app.clickOutput.loops, hasLength(1));
     expect(find.byKey(const Key('live-top-bar')), findsOneWidget);
 
     await hold(
@@ -101,10 +101,10 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump();
     await tester.pump();
-    expect(out.plays, hasLength(1));
+    expect(out.loops, hasLength(1));
     await tester.sendKeyEvent(LogicalKeyboardKey.numpadEnter);
     await tester.pump(const Duration(milliseconds: 400));
-    expect(out.stops, hasLength(1));
+    expect(out.loopStops, hasLength(1));
     expect(find.text('1 / 2'), findsOneWidget);
     await app.dispose(tester);
   });
@@ -138,10 +138,10 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     await tester.pump();
     await tester.pump();
-    expect(out.plays, hasLength(1));
+    expect(out.loops, hasLength(1));
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     await tester.pump(const Duration(milliseconds: 400));
-    expect(out.stops, hasLength(1));
+    expect(out.loopStops, hasLength(1));
     expect(find.text('1 / 2'), findsOneWidget, reason: 'it does not turn');
     // The other forward keys still turn.
     await hold(
