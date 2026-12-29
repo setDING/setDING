@@ -8536,6 +8536,35 @@ class AppLocalizationsIt extends AppLocalizations {
   String get proPresenterTestRefused => 'Non accettato';
 
   @override
+  String get proPresenterTestArrangementsRun => 'Prova gli arrangiamenti';
+
+  @override
+  String get proPresenterTestArrangementsHint =>
+      'Crea un’altra nuova playlist: ogni canzone trovata del set, una volta per ogni arrangiamento che ha in ProPresenter.';
+
+  @override
+  String get proPresenterTestArrangementsNone =>
+      'Nessuna canzone del set ha in ProPresenter un arrangiamento diverso da quello scelto da ProPresenter stesso. Aggiungine lì un secondo a una canzone e ripeti il test.';
+
+  @override
+  String proPresenterTestArrangementsStored(int stored, int sent) {
+    return '$stored arrangiamenti su $sent accettati';
+  }
+
+  @override
+  String proPresenterTestArrangementsLook(String name) {
+    return 'Apri la playlist «$name» in ProPresenter e controlla che ogni elemento abbia l’arrangiamento indicato nel nome. Dopo puoi eliminarla lì.';
+  }
+
+  @override
+  String proPresenterTestArrangementsWay(int variant) {
+    return 'Arrangiamento (variante $variant)';
+  }
+
+  @override
+  String get proPresenterTestArrangementsDefault => 'scelto da ProPresenter';
+
+  @override
   String get tunerTitle => 'Accordatore';
 
   @override

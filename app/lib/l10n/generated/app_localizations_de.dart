@@ -8548,6 +8548,35 @@ class AppLocalizationsDe extends AppLocalizations {
   String get proPresenterTestRefused => 'Nicht angenommen';
 
   @override
+  String get proPresenterTestArrangementsRun => 'Arrangements testen';
+
+  @override
+  String get proPresenterTestArrangementsHint =>
+      'Legt eine weitere neue Playlist an: jeden gefundenen Song des Sets einmal pro Arrangement, das er in ProPresenter hat.';
+
+  @override
+  String get proPresenterTestArrangementsNone =>
+      'Kein Song des Sets hat in ProPresenter ein anderes Arrangement als das, das ProPresenter selbst setzt. Lege dort bei einem Song ein zweites an und teste erneut.';
+
+  @override
+  String proPresenterTestArrangementsStored(int stored, int sent) {
+    return '$stored von $sent Arrangements übernommen';
+  }
+
+  @override
+  String proPresenterTestArrangementsLook(String name) {
+    return 'Öffne in ProPresenter die Playlist «$name» und prüfe, ob jeder Eintrag das Arrangement aus seinem Namen hat. Danach kannst du sie dort löschen.';
+  }
+
+  @override
+  String proPresenterTestArrangementsWay(int variant) {
+    return 'Arrangement (Variante $variant)';
+  }
+
+  @override
+  String get proPresenterTestArrangementsDefault => 'setzt ProPresenter selbst';
+
+  @override
   String get tunerTitle => 'Stimmgerät';
 
   @override

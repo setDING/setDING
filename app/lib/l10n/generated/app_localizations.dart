@@ -12974,6 +12974,48 @@ abstract class AppLocalizations {
   /// **'Nicht angenommen'**
   String get proPresenterTestRefused;
 
+  /// No description provided for @proPresenterTestArrangementsRun.
+  ///
+  /// In de, this message translates to:
+  /// **'Arrangements testen'**
+  String get proPresenterTestArrangementsRun;
+
+  /// No description provided for @proPresenterTestArrangementsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Legt eine weitere neue Playlist an: jeden gefundenen Song des Sets einmal pro Arrangement, das er in ProPresenter hat.'**
+  String get proPresenterTestArrangementsHint;
+
+  /// No description provided for @proPresenterTestArrangementsNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Song des Sets hat in ProPresenter ein anderes Arrangement als das, das ProPresenter selbst setzt. Lege dort bei einem Song ein zweites an und teste erneut.'**
+  String get proPresenterTestArrangementsNone;
+
+  /// ProPresenter test of arrangements (ADR-0086).
+  ///
+  /// In de, this message translates to:
+  /// **'{stored} von {sent} Arrangements übernommen'**
+  String proPresenterTestArrangementsStored(int stored, int sent);
+
+  /// ProPresenter test of arrangements (ADR-0086).
+  ///
+  /// In de, this message translates to:
+  /// **'Öffne in ProPresenter die Playlist «{name}» und prüfe, ob jeder Eintrag das Arrangement aus seinem Namen hat. Danach kannst du sie dort löschen.'**
+  String proPresenterTestArrangementsLook(String name);
+
+  /// ProPresenter test of arrangements (ADR-0086).
+  ///
+  /// In de, this message translates to:
+  /// **'Arrangement (Variante {variant})'**
+  String proPresenterTestArrangementsWay(int variant);
+
+  /// No description provided for @proPresenterTestArrangementsDefault.
+  ///
+  /// In de, this message translates to:
+  /// **'setzt ProPresenter selbst'**
+  String get proPresenterTestArrangementsDefault;
+
   /// No description provided for @tunerTitle.
   ///
   /// In de, this message translates to:
