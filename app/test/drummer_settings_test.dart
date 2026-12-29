@@ -1,4 +1,5 @@
 import 'package:chordpro/chordpro.dart' show Subdivision;
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:setding/settings/settings.dart';
@@ -290,9 +291,8 @@ void main() {
     await app.dispose(tester);
   });
 
-  testWidgets('the audio delay is measured by tapping along (#332)', (
-    tester,
-  ) async {
+  /// Opens the settings and starts measuring the audio delay.
+  Future<TestApp> openCalibration(WidgetTester tester) async {
     useTabletSize(tester);
     final app = await TestApp.create(
       prefs: {'language': 'en', 'instrument': 'drums'},
@@ -312,7 +312,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(measure);
     await tester.pumpAndSettle();
+    return app;
+  }
 
+  testWidgets('the audio delay is measured by tapping along (#332)', (
+    tester,
+  ) async {
+    final app = await openCalibration(tester);
     final out = app.clickOutput;
     final start = out.plays.single.at;
     expect(out.plays.single.until, isNull);
@@ -327,6 +333,56 @@ void main() {
     await tester.pumpAndSettle();
     expect(app.prefs.getInt('audioLatencyMs'), 120);
     expect(out.stops, isNotEmpty);
+    await app.dispose(tester);
+  });
+
+  // Regression test for #2013: the tap counted when the finger was lifted,
+  // so the time it stayed down was added to the delay.
+  testWidgets('a tap of the calibration counts when it touches', (
+    tester,
+  ) async {
+    final app = await openCalibration(tester);
+    final out = app.clickOutput;
+    final start = out.plays.single.at;
+    final button = find.byKey(const Key('latency-tap'));
+    for (var i = 1; i <= 10; i++) {
+      out.time = start + Duration(milliseconds: i * 600 + 120);
+      final finger = await tester.startGesture(tester.getCenter(button));
+      await tester.pump();
+      // Counted once, at the touch; held for 80 ms.
+      expect(find.text('$i taps'), i < 10 ? findsAny : findsNothing);
+      out.time = out.time + const Duration(milliseconds: 80);
+      await finger.up();
+      await tester.pump();
+    }
+    expect(find.text('Measured: 120 ms'), findsOneWidget);
+    await app.dispose(tester);
+  });
+
+  testWidgets('the calibration can be tapped with the keyboard (#2013)', (
+    tester,
+  ) async {
+    final app = await openCalibration(tester);
+    final out = app.clickOutput;
+    final start = out.plays.single.at;
+    final button = find.byKey(const Key('latency-tap'));
+    // A touch that slides off the button is a tap, too, and does not
+    // swallow the next key.
+    out.time = start + const Duration(milliseconds: 720);
+    final finger = await tester.startGesture(tester.getCenter(button));
+    await finger.moveBy(const Offset(0, 300));
+    await finger.up();
+    await tester.pump();
+    Focus.of(
+      tester.element(find.descendant(of: button, matching: find.byType(Text))),
+    ).requestFocus();
+    await tester.pump();
+    for (var i = 2; i <= 10; i++) {
+      out.time = start + Duration(milliseconds: i * 600 + 120);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+    }
+    expect(find.text('Measured: 120 ms'), findsOneWidget);
     await app.dispose(tester);
   });
 }
