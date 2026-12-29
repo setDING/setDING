@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:chordpro/chordpro.dart' hide Key;
+import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,6 +38,9 @@ class _LatencyCalibrationDialogState
   final _offsets = <Duration>[];
   var _taps = 0;
 
+  /// The pointer going up now has counted when it went down.
+  var _countedOnDown = false;
+
   @override
   void initState() {
     super.initState();
@@ -67,6 +73,23 @@ class _LatencyCalibrationDialogState
     });
   }
 
+  /// Counts the tap at the touch: a button reacts only when the finger is
+  /// lifted, which would add the time it stays down to the delay (#2013).
+  void _onPointerDown(PointerDownEvent event) {
+    if (event.buttons != kPrimaryButton) return;
+    _countedOnDown = true;
+    _tap();
+  }
+
+  /// The button reacts to the pointer still within this event; a later
+  /// press comes from the keyboard or a screen reader.
+  void _onPointerEnd(PointerEvent _) =>
+      scheduleMicrotask(() => _countedOnDown = false);
+
+  void _onPressed() {
+    if (!_countedOnDown) _tap();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -87,10 +110,15 @@ class _LatencyCalibrationDialogState
             const SizedBox(height: 16),
             SizedBox(
               height: 96,
-              child: FilledButton(
-                key: const Key('latency-tap'),
-                onPressed: unavailable ? null : _tap,
-                child: Text(l10n.audioLatencyTap),
+              child: Listener(
+                onPointerDown: unavailable ? null : _onPointerDown,
+                onPointerUp: _onPointerEnd,
+                onPointerCancel: _onPointerEnd,
+                child: FilledButton(
+                  key: const Key('latency-tap'),
+                  onPressed: unavailable ? null : _onPressed,
+                  child: Text(l10n.audioLatencyTap),
+                ),
               ),
             ),
             const SizedBox(height: 12),
