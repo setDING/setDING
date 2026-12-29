@@ -27,6 +27,43 @@ function contentChanged(record) {
   return CONTENT_FIELDS.some((f) => String(record.get(f)) !== String(original.get(f)));
 }
 
+/// Applies the change of an update request to the song as it is stored now.
+/// PocketBase loads the record before the request's transaction starts, and
+/// saves all of its fields: without this, a request would write back the old
+/// values of the fields another one has just changed (#1958). Must run in the
+/// transaction that saves the record.
+function rebaseOnStored(e) {
+  const loaded = e.record.original();
+  const stored = e.app.findRecordById("songs", e.record.id);
+  const body = e.requestInfo().body || {};
+  for (const name of e.record.collection().fields.fieldNames()) {
+    // The sync hooks set the revisions; `revision` in the body is the base.
+    if (name === "id" || name === "revision" || name === "content_revision") continue;
+    const changed = String(e.record.get(name)) !== String(loaded.get(name));
+    if (name in body || changed) stored.set(name, e.record.get(name));
+  }
+  e.record = stored;
+}
+
+/// Refuses an update of the song's content that is based on an older content
+/// than the stored one (ADR-0004); see [rebaseOnStored].
+function checkBaseRevision(e) {
+  if (isLinkOnlyRequest(e)) return;
+  const base = (e.requestInfo().body || {})["revision"];
+  if (base === undefined || base === null || base === "") {
+    // Superusers may edit without a base revision (admin UI).
+    if (!(e.auth && e.auth.collection().name === "users")) return;
+    throw new BadRequestError("Missing base revision.", {
+      revision: new ValidationError("missing_base_revision", "Send the revision the change is based on."),
+    });
+  }
+  if (Number(base) < e.record.original().getInt("content_revision")) {
+    throw new ApiError(409, "The song was changed on the server.", {
+      revision: new ValidationError("conflict", "The song was changed on the server."),
+    });
+  }
+}
+
 /// Refuses a group ID that a song of another organization already uses:
 /// language versions stay within one library (ADR-0017, ADR-0053).
 function checkWorkId(e) {
@@ -75,4 +112,13 @@ function handleReview(e) {
   }
 }
 
-module.exports = { LINK_FIELDS, isLinkOnlyRequest, contentChanged, checkWorkId, trimVersionLabel, handleReview };
+module.exports = {
+  LINK_FIELDS,
+  isLinkOnlyRequest,
+  contentChanged,
+  rebaseOnStored,
+  checkBaseRevision,
+  checkWorkId,
+  trimVersionLabel,
+  handleReview,
+};

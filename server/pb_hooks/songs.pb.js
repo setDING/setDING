@@ -8,30 +8,21 @@
 // label or the review status alone needs no base revision: those fields are
 // last writer wins (ADR-0053, ADR-0077, ADR-0060).
 // Sets use last writer wins and are not checked.
+// The check and the save run in one write transaction (PocketBase writes
+// through a single connection) on the song as it is stored then, so of two
+// simultaneous updates the second sees the first (#1958); sync.pb.js runs the
+// save in this transaction too.
 onRecordUpdateRequest((e) => {
-  const songs = require(`${__hooks}/lib/songs.js`);
-  const isUser = e.auth && e.auth.collection().name === "users";
-  const base = e.requestInfo().body["revision"];
-  const original = e.record.original();
-  // Maintained by the server only.
-  e.record.set("content_revision", original.getInt("content_revision"));
-  if (!songs.isLinkOnlyRequest(e)) {
-    if (base === undefined || base === null || base === "") {
-      if (isUser) {
-        throw new BadRequestError("Missing base revision.", {
-          revision: new ValidationError("missing_base_revision", "Send the revision the change is based on."),
-        });
-      }
-    } else if (Number(base) < original.getInt("content_revision")) {
-      throw new ApiError(409, "The song was changed on the server.", {
-        revision: new ValidationError("conflict", "The song was changed on the server."),
-      });
-    }
-  }
-  songs.checkWorkId(e);
-  songs.trimVersionLabel(e);
-  songs.handleReview(e);
-  e.next();
+  e.app.runInTransaction((txApp) => {
+    e.app = txApp;
+    const songs = require(`${__hooks}/lib/songs.js`);
+    songs.rebaseOnStored(e);
+    songs.checkBaseRevision(e);
+    songs.checkWorkId(e);
+    songs.trimVersionLabel(e);
+    songs.handleReview(e);
+    e.next();
+  });
 }, "songs");
 
 onRecordCreateRequest((e) => {
