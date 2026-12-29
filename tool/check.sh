@@ -64,6 +64,8 @@ job_tools() {
   # It installs the website's packages again when the lock file changed (#1773).
   python3 -m unittest -q test_npm_lock
   python3 -m unittest -q test_upgrade_guard
+  # The list of issues without triage (#2008).
+  python3 -m unittest -q test_triage
   # renovate.json ignores exactly the pinned packages (ADR-0071).
   python3 -m unittest -q test_renovate_config
   # Which server the make server-* targets work on (#1055).
@@ -193,6 +195,12 @@ job_website() { "$ROOT/tool/build-site.sh"; }
 
 # --- Runner -----------------------------------------------------------------
 
+# Issues nobody has looked at (tool/triage.py, #2008): only a warning, at the
+# end, where it is read. Not in CI, where nobody would see it.
+triage() {
+  [ -n "${CI:-}" ] || (cd "$ROOT" && python3 tool/triage.py --warn)
+}
+
 logs="$(mktemp -d "${TMPDIR:-/tmp}/setding-check.XXXXXX")"
 trap 'rm -rf "$logs"' EXIT
 names=()
@@ -276,6 +284,7 @@ esac
 
 if [ ${#jobs[@]} -eq 0 ]; then
   step "No job is affected by this change (make check-full runs all)"
+  triage
   exit 0
 fi
 
@@ -331,3 +340,4 @@ fi
 [ ${#failed[@]} -eq 0 ] || exit 1
 
 step "All checks passed (${SECONDS}s)"
+triage

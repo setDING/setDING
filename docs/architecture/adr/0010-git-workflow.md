@@ -85,6 +85,7 @@ described in detail in [`docs/development/git-workflow.md`](../../development/gi
 - 2026-11-28: `tool/ci/Dockerfile`, the former CI image, is removed; its Flutter setup is part of the Linux release image (`tool/release/linux.Dockerfile`, ADR-0019, #1300). CI keeps using `subosito/flutter-action`.
 - 2026-12-05: Patch releases from a maintenance branch (#1530, #1532; owner decision): when `main` is ahead of the last final release, a fix can be released as `vX.Y.(Z+1)` from `release/X.Y.x` (the tag of the last release plus the cherry-picked fix) instead of from `main`. First used for 0.25.1 (account deletion, #1525).
 - 2026-12-11: **Rulesets protect `main`, the maintenance branches and the release tags** (#1767, owner): the owner enabled the repository rulesets *Protect Main-Branch* (`main` and `release/*`: no deletion, no force push, pull request required without approval, squash only) and *Protect release tags* (`v*`: no update, no deletion), both without a bypass list. This resolves the open point "branch protection on `main`"; the required check `test` follows when CI runs on every PR again. Details: git-workflow.md, section 12.
+- 2026-12-29: **Issues without triage are pointed out** (#2008, owner request): #1958, reported from outside, went unnoticed for four days, because agents pick only `agent:ready` issues. `make triage` lists open issues and pull requests without a label, a passing `make check` ends with that list as a warning, and agents report it to the owner.
 
 ## Open points
 

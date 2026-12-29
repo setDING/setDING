@@ -38,6 +38,7 @@ class SelectTest(unittest.TestCase):
 
     def test_upgrade_guard_runs_its_tests(self):
         self.assertEqual(jobs('tool/upgrade_guard.py'), ['tools'])
+        self.assertEqual(jobs('tool/triage.py'), ['tools'])
 
     def test_renovate_config_runs_its_tests(self):
         # renovate.json's ignoreDeps must equal the pins (ADR-0071).
