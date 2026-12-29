@@ -173,7 +173,7 @@ void main() {
     await tester.tap(find.byKey(const Key('large-beat-toggle')));
     await tester.pump();
     await tester.pump();
-    expect(app.clickOutput.plays, hasLength(1));
+    expect(app.clickOutput.loops, hasLength(1));
     await tester.pump(BeatToggleArea.guard);
     await tester.tap(find.byKey(const Key('large-beat-toggle')));
     await tester.pump(const Duration(milliseconds: 300));

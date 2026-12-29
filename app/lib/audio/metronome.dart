@@ -68,6 +68,34 @@ class ClickConfig {
   final Duration latency;
 }
 
+/// What the sounds of a bar depend on.
+typedef _SoundKey = ({
+  Meter meter,
+  int bpm,
+  ClickSound sound,
+  bool accent,
+  Subdivision subdivision,
+  double gain,
+});
+
+/// The loaded sounds of a bar: the whole [bar] for the loop and its
+/// [clicks] one by one.
+class _Sounds {
+  _Sounds({
+    required this.key,
+    required this.hits,
+    required this.bar,
+    required this.clicks,
+  });
+
+  final _SoundKey key;
+  final List<ClickHit> hits;
+
+  /// Replaced by a tempo change.
+  Object bar;
+  final Map<ClickLevel, Object> clicks;
+}
+
 /// Beat and click of live mode (ADR-0026). The audio engine is the clock
 /// while the click plays: one bar is rendered and looped by the engine, and
 /// the display reads the engine's time. Without a click (or without audio)
@@ -84,8 +112,8 @@ class Metronome {
 
   static const _log = Log('metronome');
 
-  /// Time between asking for the start and the first beat, so the first
-  /// click is never scheduled in the past.
+  /// Time between an automatic start and the first beat, so the first click
+  /// is never scheduled in the past. A start by hand has no lead (#2012).
   static const lead = Duration(milliseconds: 120);
 
   static const minBpm = 20;
@@ -117,8 +145,17 @@ class Metronome {
   ClickConfig _config = const ClickConfig();
   bool _audio = false;
   bool _countInOnly = false;
-  Object? _bar;
+
+  /// What the running beat plays, and what [prepare] holds ready.
+  _Sounds? _sounds;
+  _Sounds? _prepared;
+  var _prepareGeneration = 0;
+  bool _awake = false;
+
+  /// The loop, from [_loopFrom] on, and the single clicks before it.
   Object? _handle;
+  var _loopFrom = Duration.zero;
+  final _clicks = <Object>[];
   var _generation = 0;
 
   Duration _clock() => _audio ? _output!.now() : _wallClock();
@@ -127,19 +164,123 @@ class Metronome {
   @visibleForTesting
   BeatTimeline? get timeline => _timeline;
 
+  /// The time of a touch now, for `tappedAt` of [start].
+  Duration touchTime() => _wallClock();
+
+  /// Gets the audio ready for a start by hand (#2012): the device stays
+  /// awake and the clicks are loaded, until [release].
+  Future<void> prepare({
+    required Meter meter,
+    required int bpm,
+    required ClickConfig config,
+  }) async {
+    final output = _output;
+    if (output == null) return;
+    if (!config.enabled) return release();
+    final generation = ++_prepareGeneration;
+    try {
+      _awake = true;
+      output.keepAwake(true);
+      final ready = await output.ensureReady().timeout(
+        readyTimeout,
+        onTimeout: () => false,
+      );
+      if (!ready || generation != _prepareGeneration) return;
+      final clamped = bpm.clamp(minBpm, maxBpm);
+      if (_prepared?.key == _keyOf(meter, clamped, config)) return;
+      final sounds = await _load(meter, clamped, config, single: true);
+      if (generation != _prepareGeneration) return await _unload(sounds);
+      final old = _prepared;
+      _prepared = sounds;
+      if (old != null) await _unload(old);
+    } catch (e) {
+      _log.warning('Cannot prepare the click', e);
+    }
+  }
+
+  /// Ends [prepare]: frees the clicks and lets the audio device sleep.
+  Future<void> release() async {
+    _prepareGeneration++;
+    final old = _prepared;
+    _prepared = null;
+    try {
+      // Without a click the audio engine is never touched.
+      if (_awake) _output?.keepAwake(false);
+      _awake = false;
+      if (old != null) await _unload(old);
+    } catch (e) {
+      _log.warning('Cannot release the click', e);
+    }
+  }
+
+  _SoundKey _keyOf(Meter meter, int bpm, ClickConfig c) => (
+    meter: meter,
+    bpm: bpm,
+    sound: c.sound,
+    accent: c.accent,
+    subdivision: c.subdivision,
+    gain: c.gain,
+  );
+
+  /// Loads the looped bar and, with [single], its clicks one by one.
+  Future<_Sounds> _load(
+    Meter meter,
+    int bpm,
+    ClickConfig config, {
+    required bool single,
+  }) async {
+    final hits = clickHits(
+      meter,
+      bpm,
+      accent: config.accent,
+      subdivision: config.subdivision,
+    );
+    return _Sounds(
+      key: _keyOf(meter, bpm, config),
+      hits: hits,
+      bar: await _output!.load(_render(meter, bpm, config)),
+      clicks: {
+        if (single)
+          for (final level in {for (final h in hits) h.level})
+            level: await _output.load(
+              renderClick(level, sound: config.sound, gain: config.gain),
+            ),
+      },
+    );
+  }
+
+  Future<void> _unload(_Sounds sounds) async {
+    await _output!.unload(sounds.bar);
+    for (final click in sounds.clicks.values) {
+      await _output.unload(click);
+    }
+  }
+
+  /// How late the first click may sound after the tap: a quarter of the
+  /// time to the next click, at most this. A later one (e.g. on Bluetooth)
+  /// is left out, as it would sound like a beat of its own.
+  static const maxFirstClickDelay = Duration(milliseconds: 100);
+
   /// Starts the beat with [countInBars] count-in bars. With [countInOnly]
   /// it stops by itself after the count-in.
+  ///
+  /// With [tappedAt] ([touchTime]) the beat counts from that touch (#2012):
+  /// every beat is heard a whole number of beats after it, the audio delay
+  /// taken off. Without it (the automatic start) the beat begins shortly
+  /// after the call ([lead]), with its first click.
   Future<void> start({
     required Meter meter,
     required int bpm,
     int countInBars = 0,
     bool countInOnly = false,
     ClickConfig config = const ClickConfig(),
+    Duration? tappedAt,
   }) async {
     await stop();
     final generation = ++_generation;
     _config = config;
     _countInOnly = countInOnly && countInBars > 0;
+    final clamped = bpm.clamp(minBpm, maxBpm);
     var audio = false;
     if (config.enabled && _output != null) {
       audio = await _output.ensureReady().timeout(
@@ -149,53 +290,123 @@ class Metronome {
           return false;
         },
       );
-      clickUnavailable.value = !audio;
-    } else {
-      clickUnavailable.value = false;
     }
     if (generation != _generation) return;
+    _Sounds? sounds;
+    if (audio) {
+      try {
+        // Loaded before the beat is placed, so no click is scheduled late.
+        if (_prepared?.key == _keyOf(meter, clamped, config)) {
+          sounds = _prepared;
+          _prepared = null;
+        } else {
+          sounds = await _load(
+            meter,
+            clamped,
+            config,
+            single: tappedAt != null,
+          );
+        }
+      } catch (e) {
+        _log.warning('Cannot load the click', e);
+        audio = false;
+      }
+      if (generation != _generation) {
+        if (sounds != null) unawaited(_unload(sounds));
+        return;
+      }
+    }
+    clickUnavailable.value = config.enabled && _output != null && !audio;
     _audio = audio;
-    final clamped = bpm.clamp(minBpm, maxBpm);
+    _sounds = sounds;
+    if (tappedAt != null && sounds != null) {
+      try {
+        final late = _wallClock() - tappedAt + config.latency;
+        final step = barDuration(meter, clamped) * (1 / sounds.hits.length);
+        final limit = step * 0.25;
+        if (late <= (limit < maxFirstClickDelay ? limit : maxFirstClickDelay)) {
+          _playClick(sounds, sounds.hits.first.level, _clock());
+        }
+        await _output!.sync();
+      } catch (e) {
+        _log.warning('Cannot play the first click', e);
+      }
+      if (generation != _generation) return;
+    }
     final timeline = BeatTimeline(
       meter: meter,
       bpm: clamped,
-      start: _clock() + lead,
+      start: tappedAt == null
+          ? _clock() + lead
+          : _clock() -
+                (_wallClock() - tappedAt) -
+                (audio ? config.latency : Duration.zero),
       countInBars: countInBars,
     );
     _timeline = timeline;
     tempo.value = clamped;
     running.value = true;
-    if (audio) {
-      try {
-        final bar = await _output!.load(_render(meter, clamped));
-        if (generation != _generation) {
-          unawaited(_output.unload(bar));
-          return;
-        }
-        _bar = bar;
-        _handle = _output.play(
-          bar,
-          timeline.start,
-          volume: config.playVolume,
-          until: _end(timeline),
-        );
-      } catch (e) {
-        _log.warning('Cannot play the click', e);
-        clickUnavailable.value = true;
+    if (sounds == null) return;
+    try {
+      if (tappedAt == null) {
+        _playLoop(sounds.bar, timeline.start);
+      } else {
+        _joinBar(sounds, timeline);
       }
+    } catch (e) {
+      _log.warning('Cannot play the click', e);
+      clickUnavailable.value = true;
     }
+  }
+
+  /// The beat of [timeline] began in the past, at the tap: the rest of the
+  /// current bar click by click, the loop from the next bar line on. A loop
+  /// started now would begin with the 1 at the wrong time.
+  void _joinBar(_Sounds sounds, BeatTimeline timeline) {
+    final now = _clock();
+    final end = _end(timeline);
+    final bar = timeline.positionAt(now)?.bar ?? 0;
+    final barStart = timeline.timeOfBar(bar);
+    for (final (i, hit) in sounds.hits.indexed) {
+      // The very first click was played at once.
+      if (bar == 0 && i == 0) continue;
+      final at = barStart + samplesDuration(hit.offset);
+      if (at < now || (end != null && at >= end)) continue;
+      _playClick(sounds, hit.level, at);
+    }
+    final next = timeline.timeOfBar(bar + 1);
+    if (end == null || next < end) _playLoop(sounds.bar, next);
+  }
+
+  void _playClick(_Sounds sounds, ClickLevel level, Duration at) => _clicks.add(
+    _output!.play(
+      sounds.clicks[level]!,
+      at,
+      volume: _config.playVolume,
+      loop: false,
+    ),
+  );
+
+  void _playLoop(Object bar, Duration at) {
+    _handle = _output!.play(
+      bar,
+      at,
+      volume: _config.playVolume,
+      until: _end(_timeline!),
+    );
+    _loopFrom = at;
   }
 
   Duration? _end(BeatTimeline timeline) =>
       _countInOnly ? timeline.timeOfBar(timeline.countInBars) : null;
 
-  Uint8List _render(Meter meter, int bpm) => renderClickBar(
+  Uint8List _render(Meter meter, int bpm, ClickConfig config) => renderClickBar(
     meter,
     bpm,
-    sound: _config.sound,
-    accent: _config.accent,
-    subdivision: _config.subdivision,
-    gain: _config.gain,
+    sound: config.sound,
+    accent: config.accent,
+    subdivision: config.subdivision,
+    gain: config.gain,
   );
 
   /// Changes the tempo from the next bar line on (tempo on stage, only
@@ -208,23 +419,22 @@ class Metronome {
     final at = timeline.changeTempo(clamped, now: _clock());
     tempo.value = clamped;
     final handle = _handle;
-    final oldBar = _bar;
-    if (!_audio || handle == null) return;
+    final sounds = _sounds;
+    if (!_audio || sounds == null || handle == null) return;
     try {
-      final bar = await _output!.load(_render(timeline.meter, clamped));
+      final bar = await _output!.load(
+        _render(timeline.meter, clamped, _config),
+      );
       if (generation != _generation) {
         unawaited(_output.unload(bar));
         return;
       }
-      _output.stopAt(handle, at);
-      _bar = bar;
-      _handle = _output.play(
-        bar,
-        at,
-        volume: _config.playVolume,
-        until: _end(timeline),
-      );
-      if (oldBar != null) _unloadLater(oldBar, at);
+      // A loop that has not begun yet must not sound at all.
+      _output.stopAt(handle, _loopFrom >= at ? Duration.zero : at);
+      final oldBar = sounds.bar;
+      sounds.bar = bar;
+      _playLoop(bar, at);
+      _unloadLater(oldBar, at);
     } catch (e) {
       _log.warning('Cannot change the tempo of the click', e);
     }
@@ -274,7 +484,9 @@ class Metronome {
     _config = _config.copyWith(volume: volume);
     final handle = _handle;
     if (!_audio || handle == null) return;
-    _output!.setVolume(handle, _config.playVolume);
+    for (final h in [..._clicks, handle]) {
+      _output!.setVolume(h, _config.playVolume);
+    }
     final timeline = _timeline;
     if (timeline != null && _config.gain != gain) {
       await setTempo(timeline.bpm);
@@ -285,25 +497,31 @@ class Metronome {
   Future<void> stop() async {
     _generation++;
     final handle = _handle;
-    final bar = _bar;
+    final sounds = _sounds;
+    final clicks = [..._clicks];
+    _clicks.clear();
     _handle = null;
-    _bar = null;
+    _sounds = null;
     _timeline = null;
     running.value = false;
     tempo.value = null;
-    if (_audio && handle != null) {
+    final audio = _audio;
+    _audio = false;
+    if (audio && sounds != null) {
       try {
-        _output!.stopAt(handle, Duration.zero);
-        if (bar != null) await _output.unload(bar);
-        for (final r in _retired) {
-          await _output.unload(r.bar);
+        for (final h in [...clicks, ?handle]) {
+          _output!.stopAt(h, Duration.zero);
         }
+        final retired = [..._retired];
         _retired.clear();
+        await _unload(sounds);
+        for (final r in retired) {
+          await _output!.unload(r.bar);
+        }
       } catch (e) {
         _log.warning('Cannot stop the click', e);
       }
     }
-    _audio = false;
   }
 
   /// The beat as it is heard now (the audio delay taken into account), or
@@ -340,6 +558,7 @@ class Metronome {
 
   void dispose() {
     unawaited(stop());
+    unawaited(release());
     running.dispose();
     tempo.dispose();
     clickUnavailable.dispose();

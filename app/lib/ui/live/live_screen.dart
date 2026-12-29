@@ -483,6 +483,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     _lifecycle = AppLifecycleListener(
       onResume: _wakeLock.reassert,
       onHide: _onHide,
+      onShow: () => _beat.onShow(),
     );
     _setFullScreen(true);
     _sync.pause();
@@ -507,11 +508,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
 
   /// The app went to the background (minimised, another app, the screen
   /// locked; not a split screen, where it stays visible).
-  void _onHide() {
-    if (_beat.settings.clickInBackground == ClickInBackground.stop) {
-      _beat.stop();
-    }
-  }
+  void _onHide() => _beat.onHide();
 
   @override
   void didChangeDependencies() {

@@ -44,6 +44,13 @@ schalten ein, was sie brauchen.
 
 <Image src={spaceBeat} alt="Die Einstellung Leertaste startet den Takt, eingeschaltet, unter Bedienung in den Einstellungen des Live-Modus" />
 
+Der Takt zählt ab dem Moment, in dem dein Finger den Bildschirm berührt. So kannst du
+den Klick auch mitten in einem Song starten: Tippe auf eine 1. Damit das genau stimmt,
+[miss einmal die Audio-Verzögerung](#audio-verzögerung-messen), auch mit Kopfhörern am
+Kabel. Bei einer langen Verzögerung (Bluetooth) entfällt der erste Klick; der Klick
+setzt dann beim nächsten Schlag im Takt ein. Mit dem Pedal zählt der Takt ab dem Ende
+des langen Drucks; für einen genauen Start tippe auf den Bildschirm oder drücke Enter.
+
 Mit **Start** → **Bei jedem Song** zählt jeder Song von selbst ein, sobald er im
 Live-Modus erscheint. Der Wechsel zu einem anderen Eintrag des Sets stoppt den Takt
 immer; das Blättern innerhalb eines Songs nicht.
@@ -79,7 +86,9 @@ immer; das Blättern innerhalb eines Songs nicht.
 Bluetooth-Kopfhörer spielen den Klick etwas später, als setDING ihn anzeigt. Tippe
 auf **Audio-Verzögerung messen**, setze die Kopfhörer auf, die du auf der Bühne
 trägst, und tippe auf jeden Schlag des Klicks mit. Mit **Übernehmen** verschiebt
-setDING die Anzeige um den gemessenen Wert.
+setDING die Anzeige um den gemessenen Wert, und nach einem Start von Hand spielt der
+Klick um diesen Wert früher, damit du ihn auf dem Schlag hörst. Hast du die Verzögerung
+mit Version 0.32.0-beta.4 oder älter gemessen, miss sie noch einmal.
 
 ## Unterteilung sehen
 

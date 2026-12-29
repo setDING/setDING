@@ -475,16 +475,64 @@ void main() {
     await tester.tap(find.byKey(const Key('stage-tempo-button')));
     await tester.pump();
     await tester.pump();
-    expect(out.plays, hasLength(1));
+    expect(out.loops, hasLength(1));
     await at(tester, out, 10);
     expect(find.byKey(const Key('count-in-number')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('stage-tempo-button')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(out.stops, hasLength(1));
+    expect(out.loopStops, hasLength(1));
     expect(find.byKey(const Key('count-in-number')), findsNothing);
     await app.dispose(tester);
+  });
+
+  testWidgets('a start by hand counts from the touch, not the release, with '
+      'the audio held ready (#2012)', (tester) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(
+      prefs: {'language': 'en', 'instrument': 'drums', 'clickStart': 'manual'},
+    );
+    var touch = Duration.zero;
+    app.touchClock = () => touch;
+    final items = [await song(tester, app, 'Song')];
+    await tester.pumpWidget(app.build(home: LiveScreen(items: items)));
+    await settle(tester);
+    final out = app.clickOutput;
+    expect(out.awake, isTrue);
+    final loaded = out.loaded.length;
+    expect(loaded, greaterThan(0));
+
+    out.time = const Duration(seconds: 5);
+    await tester.tapAt(tester.getCenter(find.byType(LiveScreen)));
+    await settle(tester);
+    final finger = await tester.startGesture(
+      tester.getCenter(find.byKey(const Key('beat-toggle'))),
+    );
+    touch += const Duration(milliseconds: 80);
+    out.time += const Duration(milliseconds: 80);
+    await finger.up();
+    await tester.pump();
+    await tester.pump();
+    expect(out.loops.single.at, const Duration(seconds: 7));
+    expect(out.loaded, hasLength(loaded));
+
+    // In the background the beat stops and the audio may sleep.
+    void lifecycle(AppLifecycleState state) =>
+        tester.binding.handleAppLifecycleStateChanged(state);
+    lifecycle(AppLifecycleState.inactive);
+    lifecycle(AppLifecycleState.hidden);
+    await tester.pump();
+    expect(out.loopStops, hasLength(1));
+    expect(out.awake, isFalse);
+    lifecycle(AppLifecycleState.inactive);
+    lifecycle(AppLifecycleState.resumed);
+    await settle(tester);
+    expect(out.awake, isTrue);
+
+    // Leaving live mode lets it sleep, too.
+    await app.dispose(tester);
+    expect(out.awake, isFalse);
   });
 
   testWidgets('no beat for a song without a tempo or with the beat off', (
@@ -590,10 +638,10 @@ void main() {
       tester.element(find.byType(LiveScreen)),
     ).read(metronomeProvider);
     expect(metronome.timeline!.meter.groups, [3, 2, 2]);
-    expect(out.plays, hasLength(1));
+    expect(out.loops, hasLength(1));
 
     // Sixteenths while it runs: a new bar from the next bar line on.
-    out.time = out.plays.first.at + const Duration(milliseconds: 500);
+    out.time = metronome.timeline!.start + const Duration(milliseconds: 500);
     await tester.tap(find.byKey(const Key('click-subdivision-button')));
     await settle(tester);
     expect(
@@ -613,10 +661,10 @@ void main() {
       Subdivision.sixteenths,
     );
     await tester.pump();
-    expect(out.plays, hasLength(2));
+    expect(out.loops, hasLength(2));
     expect(
-      out.plays.last.at,
-      out.plays.first.at + metronome.timeline!.barLength(120),
+      out.loops.last.at,
+      metronome.timeline!.start + metronome.timeline!.barLength(120),
     );
 
     // Back to the song's grouping.
@@ -661,21 +709,24 @@ void main() {
       tester.element(find.byType(LiveScreen)),
     ).read(metronomeProvider);
     final meter = metronome.timeline!.meter;
-    expect(out.loaded.last, renderClickBar(meter, 120, accent: false));
+    expect(
+      out.wavOf(out.loops.last),
+      renderClickBar(meter, 120, accent: false),
+    );
 
     // Back to the setting while it runs: from the next bar line on.
-    out.time = out.plays.first.at + const Duration(milliseconds: 500);
+    out.time = metronome.timeline!.start + const Duration(milliseconds: 500);
     await tester.tap(find.byKey(const Key('click-accent-button')));
     await settle(tester);
     await tester.tap(find.byKey(const Key('click-accent-settings')));
     await settle(tester);
     await tester.pump();
-    expect(out.plays, hasLength(2));
+    expect(out.loops, hasLength(2));
     expect(
-      out.plays.last.at,
-      out.plays.first.at + metronome.timeline!.barLength(120),
+      out.loops.last.at,
+      metronome.timeline!.start + metronome.timeline!.barLength(120),
     );
-    expect(out.loaded.last, renderClickBar(meter, 120));
+    expect(out.wavOf(out.loops.last), renderClickBar(meter, 120));
     await tester.tap(find.byKey(const Key('beat-toggle')));
     await tester.pump(const Duration(milliseconds: 300));
     await app.dispose(tester);

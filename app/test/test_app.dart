@@ -28,7 +28,8 @@ import 'package:drift/native.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
-import 'package:setding/audio/metronome.dart' show clickOutputProvider;
+import 'package:setding/audio/metronome.dart'
+    show Metronome, clickOutputProvider, metronomeProvider;
 import 'package:setding/audio/microphone.dart' show microphoneProvider;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -141,6 +142,9 @@ class TestApp {
   /// Audio output of the click (ADR-0026), without audio.
   final clickOutput = FakeClickOutput();
 
+  /// The clock of touches on the beat; a test may let it stand.
+  Duration Function()? touchClock;
+
   /// The microphone of the tuner (ADR-0085), without a device.
   final microphone = FakeMicrophone();
 
@@ -181,6 +185,12 @@ class TestApp {
       () => (syncClock ?? defaultSyncClock ?? DateTime.now)(),
     ),
     clickOutputProvider.overrideWithValue(clickOutput),
+    if (touchClock != null)
+      metronomeProvider.overrideWith((ref) {
+        final metronome = Metronome(output: clickOutput, wallClock: touchClock);
+        ref.onDispose(metronome.dispose);
+        return metronome;
+      }),
     microphoneProvider.overrideWith((ref) {
       ref.onDispose(microphone.dispose);
       return microphone;
