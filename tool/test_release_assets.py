@@ -8,10 +8,15 @@ the release is created. The SBOMs are one archive, and the download table
 of the release text names only files the workflow builds.
 """
 
+import hashlib
+import os
 import pathlib
 import re
+import subprocess
 import sys
+import tempfile
 import unittest
+import zipfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'release'))
 import changelog  # noqa: E402
@@ -62,7 +67,7 @@ class ReleaseAssetsTest(unittest.TestCase):
         self.assertLess(removed, self.index('gh release create'))
 
     def test_release_text_has_the_download_table(self):
-        self.index('changelog.py notes --downloads "$VERSION"')
+        self.index('changelog.py notes --downloads --macos-pending "$VERSION"')
 
     def test_download_table_names_files_the_workflow_builds(self):
         text = WORKFLOW.read_text()
@@ -131,6 +136,90 @@ class MacosAssetsTest(unittest.TestCase):
     def test_download_table_offers_the_disk_image(self):
         self.assertIn(('macOS', '-macos.dmg'), changelog.APP_DOWNLOADS)
         self.assertIn(('macOS as zip', 'setding-{v}-macos.zip'), changelog.OTHER_DOWNLOADS)
+
+
+
+class MacosFilesTest(unittest.TestCase):
+    """The release does not wait for the macOS runners (#2001)."""
+
+    VERSION = '0.31.0'
+
+    def needs(self, name):
+        text = job(WORKFLOW.read_text(), name)
+        return re.search(r'needs: \[?([^\]\n]+)', text).group(1).split(', ')
+
+    def test_nothing_but_the_macos_files_waits_for_macos(self):
+        for name in ('sbom', 'publish', 'play', 'server-image'):
+            with self.subTest(job=name):
+                self.assertFalse({'macos', 'ios'} & set(self.needs(name)))
+        self.assertEqual(self.needs('macos-files'), ['version', 'macos', 'publish'])
+
+    def test_publish_leaves_the_macos_files_out(self):
+        publish = job(WORKFLOW.read_text(), 'publish')
+        self.assertLess(publish.index('rm -f dist/*-macos.*'), publish.index('zip -q'))
+
+    def add(self, release, build):
+        """Runs add-macos-files.sh with a gh that keeps the release in a
+        folder and logs its calls."""
+        with tempfile.TemporaryDirectory() as tmp:
+            gh = pathlib.Path(tmp) / 'gh'
+            gh.write_text('''#!/usr/bin/env bash
+set -euo pipefail
+echo "$*" >> "$RELEASE/../calls"
+case "$2" in
+  download) cp "$RELEASE"/SHA256SUMS "$RELEASE"/*-sbom.zip "$5" ;;
+  upload) shift 4; cp "$@" "$RELEASE" ;;
+  edit) cp "$5" "$RELEASE/../notes" ;;
+esac
+''')
+            gh.chmod(0o755)
+            return subprocess.run(
+                [str(ROOT / 'tool/release/add-macos-files.sh'), self.VERSION, str(build)],
+                env={**os.environ, 'PATH': f'{tmp}:{os.environ["PATH"]}', 'RELEASE': str(release)},
+                capture_output=True, text=True)
+
+    def test_adds_files_checksums_sboms_and_the_table(self):
+        name = f'setding-{self.VERSION}'
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = pathlib.Path(tmp)
+            release, build = tmp / 'release', tmp / 'build'
+            release.mkdir()
+            build.mkdir()
+            (release / f'{name}-android.apk').write_text('apk')
+            with zipfile.ZipFile(release / f'{name}-sbom.zip', 'w') as z:
+                z.writestr(f'{name}-android.apk.cdx.json', '{}')
+
+            def digest(path):
+                return hashlib.sha256(path.read_bytes()).hexdigest()
+
+            apk = f'{digest(release / f"{name}-android.apk")}  {name}-android.apk\n'
+            (release / 'SHA256SUMS').write_text(
+                apk + f'{digest(release / f"{name}-sbom.zip")}  {name}-sbom.zip\n')
+
+            self.assertNotEqual(self.add(release, build).returncode, 0, 'no files')
+            for suffix in ('dmg', 'zip'):
+                (build / f'{name}-macos.{suffix}').write_text(suffix)
+                (build / f'{name}-macos.{suffix}.cdx.json').write_text('{}')
+            # Twice, as when the job runs again.
+            for _ in range(2):
+                result = self.add(release, build)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                lines = (release / 'SHA256SUMS').read_text().splitlines()
+                self.assertEqual(
+                    [line.split('  ')[1] for line in lines],
+                    [f'{name}-android.apk', f'{name}-macos.dmg', f'{name}-macos.zip',
+                     f'{name}-sbom.zip'])
+                self.assertIn(apk.strip(), lines)
+                for line in lines:
+                    self.assertEqual(line.split('  ')[0], digest(release / line.split('  ')[1]))
+                with zipfile.ZipFile(release / f'{name}-sbom.zip') as z:
+                    self.assertEqual(sorted(z.namelist()), [
+                        f'{name}-android.apk.cdx.json', f'{name}-macos.dmg.cdx.json',
+                        f'{name}-macos.zip.cdx.json'])
+            self.assertIn(f'{name}-macos.dmg]', (tmp / 'notes').read_text())
+            uploads = [c for c in (tmp / 'calls').read_text().splitlines() if 'upload' in c]
+            self.assertTrue(uploads[-1].endswith('SHA256SUMS'))
+            self.assertNotIn('SHA256SUMS', uploads[-2])
 
 
 if __name__ == '__main__':

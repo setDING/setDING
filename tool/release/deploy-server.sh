@@ -9,9 +9,11 @@
 #    pre-releases (default the newest tag, pre-releases included).
 # 1. The tag must exist and be on origin/main or on a maintenance branch
 #    origin/release/* (tool/release/tag-on-release-branch.sh).
-# 2. Waits for the tag's run of the Release workflow; refuses to deploy unless it
-#    succeeded and the GitHub Release exists, so the apps for this version can be
-#    downloaded before the server may refuse older ones (ADR-0029).
+# 2. Waits until the tag's run of the Release workflow has published the GitHub
+#    Release; refuses to deploy otherwise, so the apps for this version can be
+#    downloaded before the server may refuse older ones (ADR-0029). It does not
+#    wait for the Apple jobs (#2001), except for the macOS files of a release
+#    that requires an update.
 # 3. Installs the server bundle published with the release (checked against
 #    its SHA256SUMS, tool/server/deploy.sh --release) and checks the version.
 #
@@ -57,18 +59,36 @@ while [ -z "$run" ] && [ "$waited" -lt "${RUN_WAIT:-120}" ]; do
   run="$(find_run)"
 done
 [ -n "$run" ] || fail "no release build for $tag; push the tag first"
-read -r id status conclusion <<<"$run"
+read -r id _ <<<"$run"
 [[ "$id" =~ ^[0-9]+$ ]] || fail "unexpected release build '$run' for $tag"
-if [ "$status" != completed ]; then
-  echo "Waiting for run $id ($status) …"
-  gh run watch "$id" --interval 30 >/dev/null || true
-  conclusion="$(gh run view "$id" --json conclusion --jq .conclusion)"
+published() {
+  gh run view "$id" --json status,jobs |
+    "$ROOT/tool/release/release_run.py" --published
+}
+result="$(published)"
+if [ "$result" = waiting ]; then
+  echo "Waiting for run $id to publish the release …"
+  while [ "$result" = waiting ]; do
+    sleep "${RUN_POLL:-30}"
+    # A network error is no result: ask again.
+    result="$(published)" || result=waiting
+  done
 fi
-[ "$conclusion" = success ] ||
-  fail "release build $id for $tag ended with '$conclusion'; nothing deployed (fix it and release the next patch version)"
-gh release view "$tag" --json tagName >/dev/null 2>&1 ||
+[ "$result" = success ] ||
+  fail "release build $id for $tag did not publish ('$result'); nothing deployed (fix it and release the next patch version)"
+assets="$(gh release view "$tag" --json assets --jq '.assets[].name')" ||
   fail "the release build passed, but there is no GitHub Release $tag"
-echo "run $id passed, GitHub Release $tag published"
+# The new server may refuse older apps, so the update must be there for macOS
+# too (iOS and Google Play come from their stores).
+if ! grep -qx "setding-$version-macos.zip" <<<"$assets"; then
+  notes="$(git -C "$ROOT" show "$tag:CHANGELOG.md" |
+    "$ROOT/tool/release/changelog.py" --file /dev/stdin notes "$version")" ||
+    fail "no changelog section for $version"
+  ! grep -qx '### Update required' <<<"$notes" ||
+    fail "$tag requires an update, but its macOS files are not in the release yet; deploy again when they are (gh run rerun $id --failed, if there was no runner)"
+  echo "The macOS files are not in the release yet; they follow."
+fi
+echo "run $id published GitHub Release $tag"
 
 step "Deploy $tag to $SERVER"
 # The bundle published with the release, as self-hosters get it (ADR-0063 §7).

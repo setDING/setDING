@@ -167,6 +167,14 @@ class NotesTest(unittest.TestCase):
         self.assertNotIn(".cdx.json", table)
         self.assertNotIn(".ipa", table)
 
+    def test_downloads_while_the_macos_build_is_missing(self):
+        # #2001: no link to a file that is not there yet.
+        table = downloads("1.2.0", macos_pending=True)
+        self.assertIn("| macOS | Follows as soon as its build is done |", table)
+        self.assertNotIn("macos.", table)
+        self.assertIn("setding-1.2.0-android.apk", table)
+        self.assertIn("SHA256SUMS", table)
+
     def test_cli_notes_with_downloads(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "CHANGELOG.md"

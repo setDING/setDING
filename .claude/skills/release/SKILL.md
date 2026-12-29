@@ -55,7 +55,11 @@ git tag -s vX.Y.Z -m "setDING X.Y.Z" && git push origin vX.Y.Z
 gh run watch    # the Release workflow
 ```
 
-If the build fails nothing is published: fix in a normal PR and release the
+macOS and iOS do not hold up the release: the macOS files are added when their
+build is done. Without a runner, `gh run rerun <id> --failed` (same tag); the
+release is complete only when they have passed.
+
+If another job fails nothing is published: fix in a normal PR and release the
 **next patch version**. Never move or reuse a pushed tag.
 
 ## 4. Server and website

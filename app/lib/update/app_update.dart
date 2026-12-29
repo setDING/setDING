@@ -76,10 +76,15 @@ class UpdateException implements Exception {
   String toString() => 'UpdateException: $message';
 }
 
+/// The release has no file for this system (yet): the macOS build is added
+/// after the others (#2001).
+class UpdateNotReadyException extends UpdateException {
+  const UpdateNotReadyException(super.message);
+}
+
 /// The file of [kind] in the release of [version] (from the update check,
 /// ADR-0036) and its checksum from the release's `SHA256SUMS`. Throws
-/// [UpdateException] if the release has no such file with a checksum (e.g.
-/// one built before ADR-0035 or ADR-0038).
+/// [UpdateNotReadyException] if the release has no such file with a checksum.
 Future<AvailableUpdate> fetchUpdate(
   http.Client client,
   String version,
@@ -91,7 +96,7 @@ Future<AvailableUpdate> fetchUpdate(
     throw UpdateException('SHA256SUMS: HTTP ${response.statusCode}');
   }
   final hash = parseSha256Sums(response.body)[name];
-  if (hash == null) throw UpdateException('no checksum for $name');
+  if (hash == null) throw UpdateNotReadyException('no checksum for $name');
   return AvailableUpdate(
     version: version,
     setupName: name,

@@ -3,7 +3,7 @@
 
   changelog.py check [--version X.Y.Z]   validate the format (make check); with
                                          --version, that version needs a section
-  changelog.py notes [--downloads] X.Y.Z print the release notes of a version
+  changelog.py notes [--downloads [--macos-pending]] X.Y.Z print the release notes of a version
                                          (release.yml publishes them, with the
                                          download table of the release's files)
   changelog.py draft [--since vX.Y.Z]    group the commits since the last tag by
@@ -183,17 +183,21 @@ def _check_order(sections: list[Section]) -> None:
             raise ChangelogError(f"line {older.line}: [{older.name}] is dated after [{newer.name}]")
 
 
-def downloads(version: str) -> str:
+def downloads(version: str, *, macos_pending: bool = False) -> str:
     """The download table of a release: one file per platform with a direct
-    link, so nobody has to read the list of assets (#1688)."""
+    link, so nobody has to read the list of assets (#1688). With
+    [macos_pending] the macOS build is not in the release yet (#2001)."""
     base = f"{REPO_URL}/releases/download/v{version}"
     rows = [
-        f"| {platform} | [setding-{version}{suffix}]({base}/setding-{version}{suffix}) |"
+        f"| {platform} | Follows as soon as its build is done |"
+        if macos_pending and platform == "macOS"
+        else f"| {platform} | [setding-{version}{suffix}]({base}/setding-{version}{suffix}) |"
         for platform, suffix in APP_DOWNLOADS
     ]
     rows.append(f"| iPhone, iPad | TestFlight or the App Store, see [Installation]({INSTALL_URL}#ios) |")
     others = ", ".join(
         f"[{label}]({base}/{name.format(v=version)})" for label, name in OTHER_DOWNLOADS
+        if not (macos_pending and "macos" in name)
     )
     return (
         "### Downloads\n\n"
@@ -203,7 +207,9 @@ def downloads(version: str) -> str:
     )
 
 
-def release_notes(changelog: Changelog, version: str, *, with_downloads: bool = False) -> str:
+def release_notes(
+    changelog: Changelog, version: str, *, with_downloads: bool = False, macos_pending: bool = False
+) -> str:
     """The section of a version as GitHub Release notes, with the compare link
     and, for a published release, the download table last: the text starts
     with what is new (#1690)."""
@@ -213,7 +219,7 @@ def release_notes(changelog: Changelog, version: str, *, with_downloads: bool = 
     body = "\n".join(section.body).strip()
     link = changelog.links[version]
     label = "Full Changelog" if "/compare/" in link else "Source"
-    tail = "\n" + downloads(version) if with_downloads else ""
+    tail = "\n" + downloads(version, macos_pending=macos_pending) if with_downloads else ""
     return f"{body}\n\n**{label}**: {link}\n{tail}"
 
 
@@ -290,6 +296,9 @@ def main(argv: list[str] | None = None) -> int:
     notes = commands.add_parser("notes", help="print the release notes of a version")
     notes.add_argument("version")
     notes.add_argument("--downloads", action="store_true", help="end with the download table of the release")
+    notes.add_argument(
+        "--macos-pending", action="store_true", help="the macOS files are not in the release yet (#2001)"
+    )
     draft_cmd = commands.add_parser("draft", help="draft a section from the commits since the last tag")
     draft_cmd.add_argument("--since", help="tag to start from (default: the newest tag)")
     args = parser.parse_args(argv)
@@ -315,7 +324,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"changelog: OK ({len(changelog.sections)} sections)")
         else:
             notes_text = release_notes(
-                changelog, args.version.removeprefix("v"), with_downloads=args.downloads
+                changelog,
+                args.version.removeprefix("v"),
+                with_downloads=args.downloads,
+                macos_pending=args.macos_pending,
             )
             print(notes_text, end="")
         return 0

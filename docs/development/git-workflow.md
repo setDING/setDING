@@ -326,11 +326,13 @@ Agents may create **proposals** for all of these (an ADR, a draft PR), just not 
      `git tag -s vX.Y.Z -m "setDING X.Y.Z" && git push origin vX.Y.Z`.
   3. **The release build must pass:** the tag triggers `.github/workflows/release.yml`
      (ADR-0021), which builds Linux, Android and Windows and publishes the GitHub
-     Release only if all three succeed. Watch it (`gh run watch`). If it fails, nothing
+     Release only if all three succeed. The macOS files are added to it later, iOS
+     goes to TestFlight; without a runner, `gh run rerun <id> --failed` starts them
+     again (#2001). Watch it (`gh run watch`). If one of the three fails, nothing
      is published: fix the cause in a normal PR and release the **next patch version**;
      a pushed tag is never moved or reused.
-  4. **Update the server:** `make server-release` waits for the tag's build, refuses
-     unless it passed and the GitHub Release exists, then installs the server bundle
+  4. **Update the server:** `make server-release` waits until the tag's build has
+     published the GitHub Release and refuses otherwise, then installs the server bundle
      published with it on production (`SERVER_PROD`, ADR-0063) and checks the version
      (`/api/setding/config` → `serverVersion`). A pre-release goes to the test server
      only ([releases.md](releases.md#pre-releases), ADR-0069).

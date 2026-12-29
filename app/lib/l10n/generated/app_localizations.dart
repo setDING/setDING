@@ -7627,6 +7627,12 @@ abstract class AppLocalizations {
   /// **'Das Update konnte nicht installiert werden. Bitte versuche es später nochmals.'**
   String get appUpdateFailed;
 
+  /// The release has no file for this system yet (#2001).
+  ///
+  /// In de, this message translates to:
+  /// **'setDING {version} ist für dieses System noch nicht bereit. Bitte versuche es später nochmals.'**
+  String appUpdateNotReady(String version);
+
   /// No description provided for @whatsNewTitle.
   ///
   /// In de, this message translates to:

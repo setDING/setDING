@@ -79,6 +79,21 @@ same time never read a half-written worker. The builds also never write the comm
    | `setding-X.Y.Z-sbom.zip` | The CycloneDX SBOM of each file above (`<file>.cdx.json`; [SBOM](#sbom), ADR-0037) |
    | `SHA256SUMS` | Checksums of the files above |
 
+   **macOS follows on its own (#2001).** GitHub's macOS runners are often not
+   available, so the release is published without them. The job `macos-files`
+   adds the two macOS files, their checksums and SBOMs and the full download
+   table to the published release (`tool/release/add-macos-files.sh`) once the
+   `macos` job is done; until then the table says that macOS follows, and the
+   macOS app that its update is not ready yet. If the `macos` or `ios` job got no
+   runner or failed for another passing reason, start only what is missing, with
+   the same tag and build number:
+
+   ```bash
+   gh run rerun <run id> --failed
+   ```
+
+   A release is complete only when these jobs have passed too.
+
    The AAB and the IPA are never among them (Google Play, TestFlight). The text
    of the release ends with a **download table**: the file for each platform
    with a direct link, then the other files in one line, right above the list
@@ -94,8 +109,8 @@ same time never read a half-written worker. The builds also never write the comm
    `ghcr.io/setding/setding-server:X.Y.Z` for amd64 and arm64 (final releases also
    as `X.Y` and `latest`), built from the same tested bundles.
 
-   **The build must pass.** Watch it with `gh run watch`; if a job fails, no release
-   is published. The job `server` builds and tests the server bundles and images
+   **The build must pass.** Watch it with `gh run watch`; if a job other than the
+   Apple ones fails, no release is published. The job `server` builds and tests the server bundles and images
    for both architectures before anything is published (arm64 under QEMU). Fix the cause in a PR and release the next patch version; never
    move or reuse a pushed tag.
 4. Update the server from the tag:
@@ -104,8 +119,10 @@ same time never read a half-written worker. The builds also never write the comm
    make server-release            # newest tag; or VERSION=X.Y.Z
    ```
 
-   It waits for the tag's release build and refuses to deploy unless it passed and
-   the GitHub Release exists. Then it installs the server bundle published with the
+   It waits until the tag's release build has published the GitHub Release and
+   refuses to deploy otherwise. It does not wait for macOS and iOS, except when the
+   version's changelog section has *Update required*: then it refuses until the
+   macOS files are in the release, so no Mac is locked out without an update. Then it installs the server bundle published with the
    release on production (checked against `SHA256SUMS`, a backup of the data before)
    and checks the version (`curl -s https://api.setding.app/api/setding/config` shows
    `"serverVersion":"X.Y.Z"`). From then on the server also reports
