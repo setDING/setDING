@@ -660,21 +660,28 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
   /// wide song map, otherwise 0.
   double _pageLeft = 0;
 
-  /// Width of the whole stage, for the tap zones.
-  double _stageWidth = 0;
+  /// The part of the stage with the tap zones: all of it, or what the beat
+  /// area of the drummer view leaves (#2010).
+  Rect _zones = Rect.zero;
 
   /// The tap zones are thirds of the whole stage (ADR-0007), also beside the
-  /// panel of the wide song map (ADR-0026, #363).
-  void _onStageTap(double x) {
-    final width = _stageWidth > 0 ? _stageWidth : _width;
+  /// panel of the wide song map (ADR-0026, #363); on small stages in
+  /// landscape of the half beside the beat area (#2010).
+  void _onStageTap(double stageX) {
+    final width = _zones.width > 0 ? _zones.width : _width;
+    final x = stageX - _zones.left;
     if (x < width * liveTapZoneEdge) {
       _previous();
     } else if (x > width * (1 - liveTapZoneEdge)) {
       _next();
     } else {
-      _hideZones();
-      setState(() => _controls = !_controls);
+      _toggleControls();
     }
+  }
+
+  void _toggleControls() {
+    _hideZones();
+    setState(() => _controls = !_controls);
   }
 
   /// [context] is below the stage theme, which the sheet follows. In a
@@ -959,7 +966,6 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                       // Wide stages: the set and the song map half and half
                       // below the beat band (#1719).
                       final panelWidth = (outer.maxWidth - 1) / 2;
-                      _stageWidth = outer.maxWidth;
                       // The drum panel shows the song map of the current song
                       // instead of the set on demand (#952); the beat stays.
                       final compactMap =
@@ -970,6 +976,13 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                       _stage.compact = phone || (compact && !compactMap);
                       final compactLandscapeStage =
                           outer.maxWidth > outer.maxHeight;
+                      _zones = wide || compact
+                          ? LiveStageLayout.tapZones(
+                              outer.biggest,
+                              wide: wide,
+                              landscape: compactLandscapeStage,
+                            )
+                          : Offset.zero & outer.biggest;
                       // The divider after the panel is one pixel wide; on a
                       // small screen in landscape the beat takes half of it.
                       _pageLeft = wide
@@ -1121,6 +1134,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                               current: _index,
                               onSelect: _jumpTo,
                               onStageTap: _onStageTap,
+                              onControls: _toggleControls,
                               compact: compact,
                               compactMap: compactMap,
                               wide: wide,
@@ -1142,7 +1156,10 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                           // The tap zones with the first-visit hint (#1662);
                           // they take no taps.
                           if (_zonesShown)
-                            const Positioned.fill(child: LiveTapZones()),
+                            Positioned.fromRect(
+                              rect: _zones,
+                              child: const LiveTapZones(),
+                            ),
                           const Positioned.fill(child: CountInOverlay()),
                           // The projection bar while projecting (ADR-0068), at
                           // the bottom centre, clear of the song's header

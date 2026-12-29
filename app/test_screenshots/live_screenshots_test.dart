@@ -100,10 +100,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      // The middle of the screen, in the beat band, opens the controls.
-      final screen = tester.getRect(find.byType(LiveScreen));
-      final band = tester.getRect(find.byKey(const Key('drum-band')));
-      await tester.tapAt(Offset(screen.center.dx, band.top + 8));
+      // The middle of the screen opens the controls.
+      await tester.tapAt(tester.getCenter(find.byType(LiveScreen)));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('live-font')));
       await shot(tester, '${lang}_11g_live_drums_font');

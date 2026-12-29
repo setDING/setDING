@@ -85,7 +85,8 @@ with the idle-time preparation of the next song (#296).
 
 - **Start:** a drummer setting, *automatic* (a count-in starts when a song is shown in
   live mode) or *manual* (default for other instruments). Manually it is started by a
-  tap on the tempo chip, by a **long press of the forward pedal**, by **Enter** or, when
+  tap on the tempo chip, in the drummer view by a touch anywhere in the **beat area**
+  (#2010), by a **long press of the forward pedal**, by **Enter** or, when
   chosen on the device, by **Space** (#969).
 - **Duration:** a setting *whole song* (default) or *count-in only*. The count-in is one
   or two bars (setting, default two).
@@ -156,6 +157,13 @@ with the idle-time preparation of the next song (#296).
   is the whole stage: beat above the set in portrait, beside it in
   landscape; a segmented button switches the set for the song map of the
   current song (#952, #974).
+- **The beat area is one button (#2010):** a touch anywhere in the room of the large beat
+  (the band, or its part of the panel) starts or stops the beat, so the drummer hits it
+  while playing. It acts on touch down (on the web on the tap, as browsers unlock the
+  audio only then), ignores a second touch within half a second and is never a tap zone;
+  without a tempo it does nothing. The tap zones take the rest of the stage. A button
+  beside the *Set | Song map* switch opens the live controls, as a long set leaves no
+  empty area for a tap in the middle.
 - All colours follow the stage appearance (ADR-0007) with the contrast required there.
 - The beat display and the count-in never block page turns; the preparation of the
   neighbours (#296) runs as before.
@@ -233,6 +241,7 @@ with the idle-time preparation of the next song (#296).
 - 2026-12-13: Drummer feedback (#1789): the click was far too quiet at 100 %, also with in-ear monitors on a Mac. The rendered bar was quiet (the normal beat of the click sound at about -31 dBFS mean level over a beat at 120 BPM, 14 dB below the beep): peaks of 0.6 to 0.9 and a click that decayed within 4 ms. The bar is now rendered louder: amplitudes 1.0 / 0.9 / 0.8 / 0.5 (bar, group, beat, subdivision), the click and the woodblock decay more slowly (10 ms in 60 ms, 20 ms in 80 ms) and the whole bar goes through a soft limiter (`tanh`, drive 2), so its peaks reach full scale without clipping (about -21 dBFS for the click). The **volume** goes up to **200 %** (`AppSettings.maxClickVolume`, still per device). Up to 100 % it is the volume of the audio engine, as before; above it the engine plays at 1 and the bar is rendered with the volume as gain, which drives the limiter harder (drive 2 × gain²): louder at the same peak, a harder sound. SoLoud's own volume above 1 was not used because the engine is initialised without its roundoff clipper and clips the mix hard at full scale. A volume change above 100 % on a running click renders a new bar from the next bar line on, like a tempo change.
 - 2026-12-28: Owner request (#1961, after comparing 6/8 with another metronome app): the large beat of **compound meters always shows at least the eighths**, six dots in 6/8 with the 1 and the 4 large and evenly spaced, whatever *Show subdivisions* says; sixteenths add small dots between them. The value `off` of `beatSubdivision` keeps its stored name and is called *Standard* now (beats only, in compound meters the eighths, always as dots because the style is offered only with chosen subdivisions). The click does not change: without subdivisions it plays the dotted quarters, so here the display shows more than is heard. The dots of the header keep the beats. The tempo of compound meters is shown as **`♩. = 52`** (`♪. = 52` in 6/16) where the song's meter is shown with it: live mode, the header of the song and the song PDF; a tempo entered in eighths (156) had looked like a valid `156 BPM` and ran three times too fast. BPM still counts dotted quarters. ♩ and ♪ come from a bundled cut of Noto Music (`NotoMusic-Notes.ttf`, `tool/pdf_fallback_fonts.py`), the fallback font of the app theme and the PDF exports.
 - 2026-12-28: Owner decision (#1966): the click plays **every eighth of compound meters by default**, six clicks in 6/8, as the display shows them since #1961; two clicks under a 6/8 surprised. `Subdivision.standard` is the new default of `clickSubdivision`: the eighths in compound meters, the beats only in all others. *Off* is called *Main beats only* and stays a choice, for all songs and per song (fast songs: 120 dotted quarters are 360 clicks a minute). The 1 is accented, the other main beats of a compound meter get an own level between accent and beat (`ClickLevel.main`), also without the accent on the 1. Stored values: the setting's `off` was the default and stored without being chosen, so it now reads as *standard*; *main beats only* is stored as `mainBeats`, which older versions read as their default, the same sound. In the personal overlay `off` was always a choice and keeps its name and meaning; *standard* is not offered per song. The count-in numbers keep counting the main beats (1, 2). This replaces "The click does not change" of #1961.
+- 2026-12-29: Owner decision (#2010): the **whole beat area** of the drummer view starts and stops the beat and no longer turns pages. The button was 64 px high in the band and 40 px in the panel, and a tap just beside it was a tap zone: in the band it turned to the next song and stopped the beat. The area (`BeatToggleArea`) has a frame, which takes the primary colour while the beat runs, as does the label *Start / Stop the beat*. Touch down instead of the tap, so a smeared tap counts; 0.5 s guard against a bounce; at the bottom of a phone in landscape, where holding the progress bar jumps in the set (ADR-0007), it acts on the tap. This amends #363 (empty areas of the panel as tap zones: now only those of the set) and #952: on small screens in landscape the tap zones are thirds of the half beside the beat, as turning back would otherwise lie under the beat; the zones drawn with the first-visit hint follow. New button *Controls* beside the *Set | Song map* switch. Considered and rejected: only a larger button (a near miss still turns), the whole screen as the button (collides with the set, the song map and turning).
 
 ## Open points
 

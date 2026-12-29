@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:chordpro/chordpro.dart' hide Key;
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/foundation.dart' show kIsWeb, listEquals;
+import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,6 +19,7 @@ import '../render/song_header.dart' show StageChip, tempoText;
 import '../render/song_style.dart' show StageColors;
 import 'live_item.dart';
 import 'live_reorder.dart';
+import 'set_progress_bar.dart' show SetProgressScrubber;
 
 /// The beat of live mode (ADR-0026): which item's beat runs, the tempo on
 /// stage (only until live mode is left) and the start and stop rules.
@@ -1199,6 +1202,7 @@ class DrumPanel extends StatelessWidget {
     this.direction = Axis.vertical,
     this.view = DrumPanelView.set,
     this.onView,
+    this.onControls,
     this.songMap,
     this.fontScale = 1.0,
   });
@@ -1215,6 +1219,10 @@ class DrumPanel extends StatelessWidget {
 
   /// Switches between the set and the song map; without it, only the set.
   final ValueChanged<DrumPanelView>? onView;
+
+  /// Shows or hides the live controls: the beat area takes no page taps and
+  /// a long set leaves no empty area for them (#2010).
+  final VoidCallback? onControls;
 
   /// The song map of the current song, shown for [DrumPanelView.songMap].
   final Widget? songMap;
@@ -1242,7 +1250,12 @@ class DrumPanel extends StatelessWidget {
       direction: direction,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(flex: 1, child: LargeBeat(index: current)),
+        Expanded(
+          child: LargeBeat(
+            index: current,
+            atBottom: direction == Axis.horizontal,
+          ),
+        ),
         if (direction == Axis.vertical)
           const Divider(height: 1)
         else
@@ -1255,24 +1268,22 @@ class DrumPanel extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                      child: SegmentedButton<DrumPanelView>(
-                        key: const Key('drum-panel-view'),
-                        showSelectedIcon: false,
-                        segments: [
-                          ButtonSegment(
-                            value: DrumPanelView.set,
-                            icon: const Icon(Icons.queue_music),
-                            label: Text(l10n.drumPanelSet),
+                      padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _DrumPanelSwitch(view: view, onView: onView),
                           ),
-                          ButtonSegment(
-                            value: DrumPanelView.songMap,
-                            icon: const Icon(Icons.view_agenda_outlined),
-                            label: Text(l10n.drumPanelSongMap),
-                          ),
+                          if (onControls case final onControls?) ...[
+                            const SizedBox(width: 4),
+                            IconButton(
+                              key: const Key('drum-panel-controls'),
+                              tooltip: l10n.liveZoneControls,
+                              onPressed: onControls,
+                              icon: const Icon(Icons.tune),
+                            ),
+                          ],
                         ],
-                        selected: {view},
-                        onSelectionChanged: (s) => onView(s.single),
                       ),
                     ),
                     Expanded(
@@ -1288,21 +1299,240 @@ class DrumPanel extends StatelessWidget {
   }
 }
 
+/// The switch between the set and the song map; without icons where the
+/// labels need the room (small phones).
+class _DrumPanelSwitch extends StatelessWidget {
+  const _DrumPanelSwitch({required this.view, required this.onView});
+
+  final DrumPanelView view;
+  final ValueChanged<DrumPanelView> onView;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final icons = constraints.maxWidth >= 340;
+        return SegmentedButton<DrumPanelView>(
+          key: const Key('drum-panel-view'),
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(
+              value: DrumPanelView.set,
+              icon: icons ? const Icon(Icons.queue_music) : null,
+              label: Text(l10n.drumPanelSet),
+            ),
+            ButtonSegment(
+              value: DrumPanelView.songMap,
+              icon: icons ? const Icon(Icons.view_agenda_outlined) : null,
+              label: Text(l10n.drumPanelSongMap),
+            ),
+          ],
+          selected: {view},
+          onSelectionChanged: (s) => onView(s.single),
+        );
+      },
+    );
+  }
+}
+
+/// The area of the large beat as one button (#2010): a touch anywhere in it
+/// starts or stops the beat of the item [index], so a drummer hits it while
+/// playing. It never turns a page; without a beat to start it does nothing.
+///
+/// It acts when the finger comes down, so a hasty, smeared tap counts too,
+/// and ignores a second touch within [guard]. On the web it acts on the tap:
+/// browsers unlock the audio only then.
+class BeatToggleArea extends StatefulWidget {
+  const BeatToggleArea({
+    super.key,
+    required this.index,
+    required this.child,
+    this.atBottom = false,
+  });
+
+  final int index;
+  final Widget child;
+
+  /// The area reaches the bottom of the stage, where holding the progress
+  /// bar jumps in the set (#979): there it acts on the tap, not on the
+  /// touch.
+  final bool atBottom;
+
+  /// A second touch within this time is a bounce or a double tap.
+  static const guard = Duration(milliseconds: 500);
+
+  @override
+  State<BeatToggleArea> createState() => _BeatToggleAreaState();
+}
+
+class _BeatToggleAreaState extends State<BeatToggleArea> {
+  Timer? _guard;
+
+  /// The current touch was handled when it came down.
+  bool _handled = false;
+
+  @override
+  void didUpdateWidget(BeatToggleArea old) {
+    super.didUpdateWidget(old);
+    if (old.index != widget.index) _guard?.cancel();
+  }
+
+  @override
+  void dispose() {
+    _guard?.cancel();
+    super.dispose();
+  }
+
+  void _toggle(LiveBeat beat) {
+    if (_guard?.isActive ?? false) return;
+    _guard = Timer(BeatToggleArea.guard, () {});
+    unawaited(beat.toggle(widget.index));
+  }
+
+  void _onDown(PointerDownEvent event, LiveBeat beat) {
+    final height = context.size?.height ?? 0;
+    _handled =
+        !kIsWeb &&
+        event.buttons == kPrimaryButton &&
+        !(widget.atBottom &&
+            event.localPosition.dy > height - SetProgressScrubber.touchHeight);
+    if (_handled) _toggle(beat);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final beat = LiveBeatScope.of(context);
+    if (beat == null || !beat.canBeat(widget.index)) {
+      // Takes the taps, so none turns a page by surprise.
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: () {},
+        child: widget.child,
+      );
+    }
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final running = beat.isRunning(widget.index);
+    return Semantics(
+      container: true,
+      button: true,
+      label: running ? l10n.beatStop : l10n.beatStart,
+      onTap: () => _toggle(beat),
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: Listener(
+          onPointerDown: (event) => _onDown(event, beat),
+          child: GestureDetector(
+            key: const Key('large-beat-toggle'),
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: () {
+              if (!_handled) _toggle(beat);
+            },
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: scheme.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: running ? scheme.primary : scheme.outlineVariant,
+                        width: running ? 4 : 2,
+                      ),
+                    ),
+                  ),
+                ),
+                widget.child,
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// What a touch on the beat area does, in the look of a button; the whole
+/// [BeatToggleArea] around it takes the touch.
+class _BeatToggleLabel extends StatelessWidget {
+  const _BeatToggleLabel({required this.running, required this.large});
+
+  final bool running;
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final color = running ? scheme.onPrimary : scheme.onSecondaryContainer;
+    return ExcludeSemantics(
+      child: Container(
+        height: large ? 64 : 40,
+        padding: EdgeInsets.symmetric(horizontal: large ? 24 : 16),
+        decoration: ShapeDecoration(
+          color: running ? scheme.primary : scheme.secondaryContainer,
+          shape: const StadiumBorder(),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              running ? Icons.stop : Icons.play_arrow,
+              size: large ? 32 : 24,
+              color: color,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              running ? l10n.beatStop : l10n.beatStart,
+              style:
+                  (large
+                          ? theme.textTheme.titleLarge
+                          : theme.textTheme.titleMedium)
+                      ?.copyWith(color: color),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// The beat of the current song, large (ADR-0026): tempo, time signature
 /// and grouping, the dots and start/stop. One above the other in the drum
 /// panel; side by side as the [band] across the top of the wide stage
 /// (#1719). The dots are as large as the room allows, in width and height,
-/// so they can be read from the drum kit.
+/// so they can be read from the drum kit. All of it is the button that
+/// starts and stops the beat ([BeatToggleArea], #2010).
 class LargeBeat extends StatelessWidget {
-  const LargeBeat({super.key, required this.index, this.band = false});
+  const LargeBeat({
+    super.key,
+    required this.index,
+    this.band = false,
+    this.atBottom = false,
+  });
 
   final int index;
 
   /// Side by side: tempo, dots and start in one row.
   final bool band;
 
+  /// Reaches the bottom of the stage ([BeatToggleArea.atBottom]).
+  final bool atBottom;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => BeatToggleArea(
+    index: index,
+    atBottom: atBottom,
+    child: _content(context),
+  );
+
+  Widget _content(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final beat = LiveBeatScope.of(context);
@@ -1328,18 +1558,7 @@ class LargeBeat extends StatelessWidget {
           : theme.textTheme.headlineSmall,
     );
     final toggle = beat.canBeat(index)
-        ? FilledButton.tonalIcon(
-            key: const Key('large-beat-toggle'),
-            onPressed: () => beat.toggle(index),
-            style: band
-                ? FilledButton.styleFrom(
-                    minimumSize: const Size(0, 64),
-                    textStyle: theme.textTheme.titleLarge,
-                  )
-                : null,
-            icon: Icon(running ? Icons.stop : Icons.play_arrow),
-            label: Text(running ? l10n.beatStop : l10n.beatStart),
-          )
+        ? _BeatToggleLabel(running: running, large: band)
         : null;
     final units = BeatDots.widthFactor(
       meter,
