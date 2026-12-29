@@ -8,6 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.32.0-beta.3] - 2026-12-29
+
+Third pre-release of 0.32.0 for testing (Google Play open testing, or Obtainium with *Include prereleases*). A set can be exported to ProPresenter as a playlist.
+
+### Added
+
+- **Export to ProPresenter:** the export dialog of a set creates a new playlist in a ProPresenter on the same network. A preview shows which presentation each song gets, and another one can be chosen by hand; markers become headers, songs without a presentation placeholders. Leaders and set planners switch it on per device under *Settings → Screen & live mode*, where the connection can be tested; not in the browser ([ADR-0086](docs/architecture/adr/0086-propresenter-playlist.md), [#1997](https://github.com/setDING/setDING/pull/1997))
+- **Arrangements in the ProPresenter test:** the test page of the developer mode checks whether ProPresenter accepts another arrangement for a song than its own ([ADR-0086](docs/architecture/adr/0086-propresenter-playlist.md), [#1993](https://github.com/setDING/setDING/pull/1993))
+
+### Fixed
+
+- **Closing bar line of chord grids:** `|.` is drawn as a thick line, in the song view and in the song PDF, instead of as its characters ([ADR-0012](docs/architecture/adr/0012-full-chordpro-support.md), [#1989](https://github.com/setDING/setDING/pull/1989))
+
 ## [0.32.0-beta.2] - 2026-12-28
 
 Second pre-release of 0.32.0 for testing (Google Play open testing, or Obtainium with *Include prereleases*). Beat display and click follow the eighths of 6/8, the song list sorts by the band's key, linked versions of a song are summed up in the play statistics, the editor names, renames and renumbers sections and gets a second toolbar row on tablets, live mode shows hidden parts with a tap, and song PDFs no longer freeze the app.
@@ -1218,6 +1231,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.32.0-beta.3]: https://github.com/setDING/setDING/compare/v0.32.0-beta.2...v0.32.0-beta.3
 [0.32.0-beta.2]: https://github.com/setDING/setDING/compare/v0.32.0-beta.1...v0.32.0-beta.2
 [0.32.0-beta.1]: https://github.com/setDING/setDING/compare/v0.31.0...v0.32.0-beta.1
 [0.31.0]: https://github.com/setDING/setDING/compare/v0.30.0...v0.31.0

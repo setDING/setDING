@@ -1,4 +1,16 @@
 {
+  "0.32.0-beta.3": {
+    "de": [
+      "Ein Set exportierst du als neue Playlist nach ProPresenter im selben Netzwerk. Leitung und Setplanung schalten das unter «Bildschirm & Live-Modus» in den Einstellungen ein.",
+      "Eine Vorschau zeigt, welche Präsentation jeder Song bekommt; eine andere wählst du von Hand.",
+      "Der Schlussstrich eines Akkordrasters erscheint als dicke Linie."
+    ],
+    "en": [
+      "You can export a set as a new playlist to ProPresenter on the same network. Leaders and set planners switch it on under “Screen & live mode” in the settings.",
+      "A preview shows which presentation each song gets; you can choose another one by hand.",
+      "The closing bar line of a chord grid is drawn as a thick line."
+    ]
+  },
   "0.32.0-beta.2": {
     "de": [
       "In 6/8, 9/8 und 12/8 zeigt die Taktanzeige alle Achtel, und der Klick spielt sie auch.",
