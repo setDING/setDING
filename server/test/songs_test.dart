@@ -197,6 +197,75 @@ void main() {
       expect(current.json['chordpro'], contains('Member version'));
     });
 
+    // Regression tests for #1958: the check has to see what a request that
+    // arrives at the same time saves. Several rounds, as a single one may
+    // happen to run one after the other.
+    test('of two simultaneous updates one is refused with 409', () async {
+      final f = await BandFixture.create(pb, memberIsLibrarian: true);
+      for (var round = 0; round < 25; round++) {
+        final song = await f.createSong(f.admin);
+        final texts = ['Admin version', 'Member version'];
+        final results = await Future.wait([
+          for (final (i, user) in [f.admin, f.member].indexed)
+            user.patch('songs', song['id'], {
+              'chordpro': '{title: Song}\n${texts[i]}',
+              'revision': song['revision'],
+            }),
+        ]);
+        expect(results.map((r) => r.status), unorderedEquals([200, 409]));
+        final winner = results.indexWhere((r) => r.status == 200);
+        final current = await f.admin.view('songs', song['id']);
+        expect(current.json['chordpro'], contains(texts[winner]));
+      }
+    });
+
+    for (final (field, value) in [
+      ('version_label', 'live'),
+      ('language', 'fr'),
+      ('work_id', null),
+      ('review_state', 'to_review'),
+    ]) {
+      test('a simultaneous change of $field and the text keeps both', () async {
+        final f = await BandFixture.create(pb, memberIsLibrarian: true);
+        for (var round = 0; round < 25; round++) {
+          final song = await f.createSong(f.admin);
+          final sent = value ?? uuid();
+          final results = await Future.wait([
+            f.admin.patch('songs', song['id'], {
+              'chordpro': '{title: Song}\nNew text',
+              'revision': song['revision'],
+            }),
+            f.member.patch('songs', song['id'], {field: sent}),
+          ]);
+          expect(results.map((r) => r.status), [200, 200]);
+          final current = await f.admin.view('songs', song['id']);
+          expect(current.json['chordpro'], contains('New text'));
+          expect(current.json[field], sent);
+          // The link change must not bring back the old content revision.
+          final stale = await f.admin.patch('songs', song['id'], {
+            'chordpro': '{title: Song}\nStale text',
+            'revision': song['revision'],
+          });
+          expect(stale.status, 409);
+        }
+      });
+    }
+
+    test('simultaneous changes of two link fields keep both', () async {
+      final f = await BandFixture.create(pb, memberIsLibrarian: true);
+      for (var round = 0; round < 25; round++) {
+        final song = await f.createSong(f.admin);
+        final results = await Future.wait([
+          f.admin.patch('songs', song['id'], {'version_label': 'live'}),
+          f.member.patch('songs', song['id'], {'language': 'fr'}),
+        ]);
+        expect(results.map((r) => r.status), [200, 200]);
+        final current = await f.admin.view('songs', song['id']);
+        expect(current.json['version_label'], 'live');
+        expect(current.json['language'], 'fr');
+      }
+    });
+
     test('an update without base revision is refused', () async {
       final f = await BandFixture.create(pb);
       final song = await f.createSong(f.admin);
