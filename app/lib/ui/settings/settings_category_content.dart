@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../data/database.dart' show NoteSpace, VerseChords;
 import '../../settings/settings.dart';
+import '../../platform/web_client.dart';
 import '../../projection/projection_controller.dart'
     show projectionSupportedProvider;
 import '../../sync/auth_providers.dart';
@@ -19,6 +20,7 @@ import 'midi_settings.dart';
 import '../live/page_turner.dart' show pageTurnerInUseProvider;
 import 'page_turner_settings.dart';
 import 'projection_settings.dart';
+import 'propresenter_settings.dart';
 import 'editor_settings.dart';
 import 'settings_layout.dart';
 import 'song_display_settings.dart';
@@ -572,6 +574,8 @@ class SettingsCategoryContent extends ConsumerWidget {
           // The lyrics projection (ADR-0068), native apps only.
           if (ref.watch(projectionSupportedProvider))
             const ProjectionSettings(),
+          // The export of a set to ProPresenter (ADR-0086), native apps only.
+          if (!ref.watch(webClientProvider)) const ProPresenterSettings(),
         ]),
       ],
       // MIDI program changes to a keyboard (ADR-0039).

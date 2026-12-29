@@ -1,0 +1,92 @@
+---
+title: Export to ProPresenter
+description: Turn a set into a playlist in ProPresenter, with the presentations you already have there.
+sidebar:
+  order: 6
+---
+
+import { Image } from 'astro:assets';
+import settings from '../../../../../../docs/screenshots/settings_propresenter.png';
+import format from '../../../../../../docs/screenshots/propresenter_format.png';
+import preview from '../../../../../../docs/screenshots/propresenter_preview.png';
+import choose from '../../../../../../docs/screenshots/propresenter_choose.png';
+import done from '../../../../../../docs/screenshots/propresenter_done.png';
+
+Does your church show the lyrics with ProPresenter? Then nobody has to build the
+playlist by hand: setDING creates it from the set. Songs get the presentations
+that are already in your ProPresenter, markers become headers.
+
+## What you need
+
+- **ProPresenter with its network switched on.** You find the IP address and the
+  port in its network settings.
+- **The same network** for ProPresenter and your device.
+- **The installed app.** It does not work in the browser.
+- **The right role:** band leaders, set planners and organization admins can
+  export.
+
+Tested with ProPresenter 22.1 on Windows.
+
+## Set it up
+
+1. Open **Settings** → **Screen & live mode** and switch on **Export to
+   ProPresenter**.
+2. Tap **Address of ProPresenter** and enter the IP address and the port, for
+   example `192.168.1.50:1025`.
+3. Tap **Test**. setDING shows the version of ProPresenter and how many
+   presentations it has. Nothing is exported.
+
+<Image src={settings} alt="The ProPresenter section of the settings: the export switched on, the address, a successful connection test with version and number of presentations, and the name of the playlist" />
+
+The switch and the address apply to this device only.
+
+### Playlist name
+
+The playlist is called like the set. Under **Playlist name** you can enter a
+pattern instead, for example `{yyyy}-{mm}-{dd}-{name}`: year, month and day of the
+set and its name. If a set has no date, its name alone is used. The pattern
+follows your account to your other devices.
+
+## Export a set
+
+1. In the set's ⋮ menu, tap **Export …**, choose **ProPresenter** and tap
+   **Continue**.
+
+<Image src={format} alt="The dialog «Export set» with ProPresenter chosen as the format" />
+
+2. setDING connects and shows which presentation each song gets. It looks for the
+   song title; upper and lower case, accents and punctuation do not matter.
+
+<Image src={preview} alt="The preview: name of the new playlist, 3 of 4 songs found, one song without a presentation becomes a placeholder" />
+
+3. Is a song missing, or is it the wrong presentation? Tap the song and choose
+   another one. setDING remembers your choice on this device.
+
+<Image src={choose} alt="The choice of a presentation for a song with a search field and the option Placeholder with the song title" />
+
+4. Tap **Create playlist**.
+
+Afterwards you see how many items ProPresenter took over. Below it are only the
+ones to check there: placeholders for songs without a presentation, and items
+ProPresenter refused.
+
+<Image src={done} alt="The result: the playlist was created, all items accepted, and one placeholder to replace in ProPresenter" />
+
+## Good to know
+
+- setDING always creates a **new playlist** and never changes existing playlists
+  or presentations. If the set changes, export it again and delete the old
+  playlist in ProPresenter.
+- setDING does not send any lyrics. Songs that are missing in ProPresenter have to
+  be created there.
+- ProPresenter chooses the arrangement of each presentation itself.
+
+## When it does not work
+
+- **ProPresenter cannot be reached:** Are both devices on the same network? Is the
+  network switched on in ProPresenter, and is the port right? Many guest Wi-Fis do
+  not let devices talk to each other.
+- **The export was interrupted:** An unfinished playlist may be left in
+  ProPresenter. Delete it there and export again.
+- **The format ProPresenter is missing in the dialog:** Switch the export on in the
+  settings of this device, and check your role in the band.

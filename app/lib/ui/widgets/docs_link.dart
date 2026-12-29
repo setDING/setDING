@@ -29,6 +29,7 @@ enum DocsPage {
   editor('songs/editor'),
   chordViews('songs/chord-views'),
   keyboard('live/keyboard'),
+  proPresenter('sets/propresenter'),
   account('settings/account'),
   settingsGeneral('settings/general'),
   settingsDisplay('settings/display'),

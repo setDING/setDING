@@ -278,6 +278,11 @@ map=(
   live_temporary_key 70_live_temporary_key
   live_temporary_key_menu 70b_live_temporary_key_menu
   live_temporary_order 70c_live_temporary_order
+  settings_propresenter 72_settings_propresenter
+  propresenter_format 72b_propresenter_format
+  propresenter_preview 72c_propresenter_preview
+  propresenter_choose 72d_propresenter_choose
+  propresenter_done 72e_propresenter_done
 )
 
 copied=0

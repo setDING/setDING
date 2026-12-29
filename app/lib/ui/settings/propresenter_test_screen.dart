@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/database.dart';
-import '../../data/set_dates.dart';
 import '../../data/set_providers.dart';
 import '../../data/set_repository.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -15,6 +14,7 @@ import '../account/account_section.dart' show isLocalHost;
 import '../sets/set_item_label.dart';
 import '../theme.dart';
 import '../widgets/dialogs.dart';
+import 'propresenter_settings.dart' show editProPresenterPlaylistName;
 import '../widgets/centered_spinner.dart';
 import '../widgets/page_width.dart';
 import '../widgets/section_header.dart';
@@ -103,51 +103,25 @@ class _ProPresenterTestScreenState
       onLog: _add,
     );
     await _run(() async {
-      final version = await client.version();
-      final libraries = await client.libraries();
-      final presentations = [
-        for (final library in libraries) ...await client.presentations(library),
-      ];
+      final found = await client.connect();
       if (!mounted) return;
       setState(() {
-        _host = '${version['host_description'] ?? version['name'] ?? ''}';
-        _libraries = libraries.length;
-        _presentations = presentations;
+        _host = found.version;
+        _libraries = found.libraries;
+        _presentations = found.presentations;
       });
     });
   }
 
   /// The name of the playlist for [set]: by the [pattern], or that of the
-  /// test with the time without one. Of several dates the next one counts.
-  String _playlistName(String pattern, SetlistEntry set) {
-    final now = DateTime.now();
-    return playlistName(pattern, set.name, set.nextDate(now) ?? set.lastDate) ??
-        'setDING Test – ${set.name} ${_time(now)}';
-  }
+  /// test with the time without one.
+  String _playlistName(String pattern, SetlistEntry set) =>
+      setPlaylistName(pattern, set) ??
+      'setDING Test – ${set.name} ${_time(DateTime.now())}';
 
   static String _time(DateTime t) {
     String two(int n) => '$n'.padLeft(2, '0');
     return '${two(t.hour)}:${two(t.minute)}';
-  }
-
-  Future<void> _editPlaylistName(String pattern) async {
-    final l10n = AppLocalizations.of(context);
-    final notifier = ref.read(settingsProvider.notifier);
-    final edited = await askText(
-      context,
-      title: l10n.proPresenterPlaylistName,
-      initial: pattern,
-      label: l10n.proPresenterPlaylistNameHint(
-        playlistNamePlaceholders.join(' '),
-      ),
-      hint: '{yyyy}-{mm}-{dd}-{name}',
-      allowEmpty: true,
-      maxLength: 100,
-    );
-    if (edited == null) return;
-    await notifier.update(
-      (s) => s.copyWith(proPresenterPlaylistName: edited.trim()),
-    );
   }
 
   Future<void> _test(SetSummary set, List<PlaylistEntry> entries) =>
@@ -357,7 +331,9 @@ class _ProPresenterTestScreenState
           title: Text(l10n.proPresenterPlaylistName),
           subtitle: Text(_playlistName(pattern, set.set)),
           trailing: const Icon(Icons.edit_outlined),
-          onTap: _busy ? null : () => _editPlaylistName(pattern),
+          onTap: _busy
+              ? null
+              : () => editProPresenterPlaylistName(context, ref),
         ),
       for (final e in entries)
         ListTile(

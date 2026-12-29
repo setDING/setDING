@@ -1,5 +1,7 @@
 import 'package:uuid/uuid.dart';
 
+import '../data/database.dart' show SetlistEntry;
+import '../data/set_dates.dart';
 import '../data/text.dart';
 import 'propresenter_client.dart';
 
@@ -73,6 +75,14 @@ String? playlistName(String pattern, String setName, DateTime? date) {
   );
   return dateMissing ? setName : name.trim();
 }
+
+/// The name of the playlist for [set] by [pattern]; of several dates the next
+/// one counts. Null for an empty pattern.
+String? setPlaylistName(String pattern, SetlistEntry set) => playlistName(
+  pattern,
+  set.name,
+  set.nextDate(DateTime.now()) ?? set.lastDate,
+);
 
 /// How an entry is written as a playlist item.
 enum PlaylistItemKind {
@@ -296,6 +306,83 @@ Future<Map<int, Map<String, Object?>>> _fill(
     if (stored != null)
       for (final (index, position) in kept.indexed) position: stored[index],
   };
+}
+
+/// What became of an entry of a set in ProPresenter.
+enum ExportedAs {
+  /// A song with its presentation, or a marker as a header.
+  itself,
+
+  /// A song without a presentation: a placeholder with its title, or a
+  /// header where ProPresenter refuses placeholders.
+  placeholder,
+
+  /// Left out, as ProPresenter refused it.
+  refused,
+}
+
+/// The playlist [exportPlaylist] created: every entry in order with what
+/// became of it.
+class PlaylistExport {
+  const PlaylistExport({required this.playlistName, required this.entries});
+
+  final String playlistName;
+  final List<(PlaylistEntry, ExportedAs)> entries;
+
+  int get stored => entries.where((e) => e.$2 != ExportedAs.refused).length;
+
+  /// The entries someone has to look at in ProPresenter.
+  Iterable<(PlaylistEntry, ExportedAs)> get attention =>
+      entries.where((e) => e.$2 != ExportedAs.itself);
+}
+
+/// Creates a **new** playlist with [entries] in ProPresenter (ADR-0086).
+/// Entries ProPresenter refuses are left out, as a partly filled playlist
+/// still saves most of the work. Throws [ProPresenterException] when the
+/// playlist cannot be created or ProPresenter stops answering.
+Future<PlaylistExport> exportPlaylist(
+  ProPresenterClient client,
+  String playlistName,
+  List<PlaylistEntry> entries,
+) async {
+  bool missing(PlaylistEntry e) => e.isSong && e.presentation == null;
+
+  List<Map<String, Object?>> items(PlaylistItemKind forMissing) => [
+    for (final (i, e) in entries.indexed)
+      playlistItem(
+        !e.isSong
+            ? PlaylistItemKind.header
+            : missing(e)
+            ? forMissing
+            : PlaylistItemKind.presentation,
+        e.name,
+        i,
+        presentation: e.presentation?.uuid,
+      ),
+  ];
+
+  final uuid = await client.createPlaylist(playlistName);
+  var stored = await _fill(client, uuid, items(PlaylistItemKind.placeholder));
+  final lost = entries.indexed.any(
+    (e) => missing(e.$2) && !stored.containsKey(e.$1),
+  );
+  if (lost) {
+    stored = await _fill(client, uuid, items(PlaylistItemKind.header));
+  }
+  return PlaylistExport(
+    playlistName: playlistName,
+    entries: [
+      for (final (i, e) in entries.indexed)
+        (
+          e,
+          !stored.containsKey(i)
+              ? ExportedAs.refused
+              : missing(e)
+              ? ExportedAs.placeholder
+              : ExportedAs.itself,
+        ),
+    ],
+  );
 }
 
 /// How an item names the arrangement it wants.

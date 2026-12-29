@@ -5547,6 +5547,72 @@
       }
     }
   },
+  "proPresenterTitle": "ProPresenter",
+  "proPresenterEnabled": "Export nach ProPresenter",
+  "proPresenterEnabledHint": "Leitung und Setplanung können ein Set als Playlist in ein ProPresenter im selben Netzwerk exportieren. Gilt für dieses Gerät.",
+  "proPresenterAddressLabel": "IP-Adresse und Port",
+  "proPresenterConnection": "Verbindung",
+  "proPresenterConnectionHint": "Prüft die Adresse, ohne etwas zu exportieren",
+  "proPresenterConnectionTest": "Testen",
+  "proPresenterConnecting": "Verbinde mit ProPresenter …",
+  "proPresenterUnreachable": "ProPresenter ist unter {address} nicht erreichbar.",
+  "@proPresenterUnreachable": {
+    "description": "Export of a set to ProPresenter (ADR-0086).",
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "proPresenterUnreachableHint": "Sind beide Geräte im selben Netzwerk, und ist das Netzwerk in den Einstellungen von ProPresenter eingeschaltet?",
+  "proPresenterPlaylistNameEmpty": "Name des Sets. Ein Muster gilt auf allen deinen Geräten.",
+  "proPresenterNotAvailable": "Der Export nach ProPresenter ist hier nicht verfügbar. Schalte ihn unter Einstellungen → Bildschirm & Live-Modus ein. Exportieren können Leitung und Setplanung in der installierten App.",
+  "proPresenterEnterAddress": "Adresse eingeben",
+  "proPresenterChangeAddress": "Adresse ändern",
+  "proPresenterExportTitle": "Nach ProPresenter exportieren",
+  "proPresenterExportStart": "Playlist anlegen",
+  "proPresenterExporting": "Die Playlist wird angelegt …",
+  "proPresenterExportFailed": "Der Export wurde abgebrochen",
+  "proPresenterExportFailedHint": "ProPresenter hat nicht mehr geantwortet oder die Playlist abgelehnt. Eine angefangene Playlist kannst du dort löschen.",
+  "proPresenterNewPlaylist": "Neue Playlist in ProPresenter",
+  "proPresenterSongsFound": "{found} von {songs} Songs gefunden",
+  "@proPresenterSongsFound": {
+    "description": "Export of a set to ProPresenter (ADR-0086).",
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "songs": {
+        "type": "int"
+      }
+    }
+  },
+  "proPresenterSongMissing": "Nicht gefunden, wird ein Platzhalter",
+  "proPresenterExported": "Playlist «{name}» angelegt",
+  "@proPresenterExported": {
+    "description": "Export of a set to ProPresenter (ADR-0086).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "proPresenterAttention": "In ProPresenter prüfen",
+  "proPresenterEntryRefused": "Von ProPresenter abgelehnt, fehlt in der Playlist",
+  "proPresenterEntryPlaceholder": "Platzhalter, in ProPresenter ersetzen",
+  "proPresenterChoose": "Präsentation für «{song}»",
+  "@proPresenterChoose": {
+    "description": "Export of a set to ProPresenter (ADR-0086).",
+    "placeholders": {
+      "song": {
+        "type": "String"
+      }
+    }
+  },
+  "proPresenterSearch": "Präsentation suchen",
+  "proPresenterUsePlaceholder": "Platzhalter mit dem Songtitel",
+  "exportFormatProPresenterHint": "Neue Playlist für die Liedtexte, im selben Netzwerk",
+  "setExportHintProPresenter": "Legt in ProPresenter eine neue Playlist mit den Songs und Hinweisen des Sets an. Zuerst siehst du, welche Präsentation jeder Song bekommt.",
   "proPresenterTestTitle": "ProPresenter-Test (Prototyp)",
   "proPresenterTestTileHint": "Aus einem Set eine neue Playlist in ProPresenter anlegen",
   "proPresenterTestHint": "Legt in einem ProPresenter im selben Netzwerk eine neue Playlist an und zeigt, was ProPresenter annimmt. Bestehende Playlists und Präsentationen bleiben unverändert. Im Browser funktioniert der Test nicht, nimm dafür die App.",
