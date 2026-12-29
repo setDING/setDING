@@ -87,8 +87,8 @@ Riverpod providers (`*_providers.dart`), navigation is `go_router`
 - `app/lib/audio/` – the pitch detection and the microphone of the tuner, the click
   of the drummer mode (one bar looped on the audio engine's clock).
 - `app/lib/midi/` – program changes to a keyboard in live mode, device profiles.
-- `app/lib/propresenter/` – the client of ProPresenter's network API and the test
-  that turns a set into a playlist (prototype in the developer mode).
+- `app/lib/propresenter/` – the client of ProPresenter's network API and the export
+  of a set as a playlist, with a test page in the developer mode.
 - `app/lib/projection/` – the lyrics projection: a local web server in the native
   app that serves the lyrics as slides (stub on web).
 - `app/lib/update/` – self-update of the Windows, Linux AppImage and macOS builds,

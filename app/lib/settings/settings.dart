@@ -96,6 +96,8 @@ class AppSettings {
     this.showLocalLibrary = true,
     this.openAfterImport = true,
     this.proPresenterPlaylistName = '',
+    this.proPresenterEnabled = false,
+    this.proPresenterAddress = '',
     this.midiOutputName = '',
     this.midiProfile = MidiProfileKind.nordStage3,
     this.midiChannel = 1,
@@ -347,8 +349,16 @@ class AppSettings {
 
   /// The pattern for the name of a playlist created in ProPresenter
   /// (ADR-0086, #1858), e.g. `{yyyy}-{mm}-{dd}-{name}`; empty for the
-  /// name of the test.
+  /// name of the set.
   final String proPresenterPlaylistName;
+
+  /// Sets can be exported to ProPresenter (ADR-0086); off by default, on
+  /// this device.
+  final bool proPresenterEnabled;
+
+  /// The address of ProPresenter with its port, e.g. `192.168.1.50:1025`;
+  /// empty until one is entered. Belongs to the place, so to this device.
+  final String proPresenterAddress;
 
   /// The MIDI output, remembered by its name (device ids change when it is
   /// plugged in again); empty for none.
@@ -568,6 +578,8 @@ class AppSettings {
     bool? showLocalLibrary,
     bool? openAfterImport,
     String? proPresenterPlaylistName,
+    bool? proPresenterEnabled,
+    String? proPresenterAddress,
     String? midiOutputName,
     MidiProfileKind? midiProfile,
     int? midiChannel,
@@ -653,6 +665,8 @@ class AppSettings {
     openAfterImport: openAfterImport ?? this.openAfterImport,
     proPresenterPlaylistName:
         proPresenterPlaylistName ?? this.proPresenterPlaylistName,
+    proPresenterEnabled: proPresenterEnabled ?? this.proPresenterEnabled,
+    proPresenterAddress: proPresenterAddress ?? this.proPresenterAddress,
     midiOutputName: midiOutputName ?? this.midiOutputName,
     midiProfile: midiProfile ?? this.midiProfile,
     midiChannel: midiChannel ?? this.midiChannel,

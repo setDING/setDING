@@ -57,6 +57,14 @@ typedef ProPresenterPresentation = ({
   List<ProPresenterArrangement> arrangements,
 });
 
+/// What a ProPresenter answers when setDING connects to it: its version as
+/// it calls itself, and what its libraries hold.
+typedef ProPresenterConnection = ({
+  String version,
+  int libraries,
+  List<ProPresenterItem> presentations,
+});
+
 /// The parts of ProPresenter's network API a playlist needs
 /// (https://openapi.propresenter.com/, ADR-0086, #1806). It only creates a
 /// playlist and sets the contents of a playlist; nothing else is changed.
@@ -76,6 +84,19 @@ class ProPresenterClient {
   final Duration timeout;
 
   void close() => _http.close();
+
+  /// Asks for the version and the presentations of all libraries.
+  Future<ProPresenterConnection> connect() async {
+    final info = await version();
+    final all = await libraries();
+    return (
+      version: '${info['host_description'] ?? info['name'] ?? ''}',
+      libraries: all.length,
+      presentations: [
+        for (final library in all) ...await presentations(library),
+      ],
+    );
+  }
 
   /// Name, platform and version of the running ProPresenter.
   Future<Map<String, Object?>> version() async =>

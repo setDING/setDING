@@ -25,6 +25,7 @@ import '../pdf/page_setup.dart';
 import '../widgets/section_header.dart';
 import '../routes.dart';
 import '../backup/skipped_files.dart';
+import 'propresenter_export_screen.dart' show proPresenterExportProvider;
 
 /// What the set list PDF holds (ADR-0074 §4, §7): its page and, with
 /// [attachSongs], the song sheets after it in [songOrientation], with the
@@ -37,8 +38,9 @@ typedef SetListPdfOptions = ({
 });
 
 /// Exports [set]: as the printable set list ([exportPdf], if given, on the
-/// chosen page and with the songs attached if chosen, ADR-0074 §4, §7) or
-/// as a setDING archive with options (ADR-0043 §1b, issue #870).
+/// chosen page and with the songs attached if chosen, ADR-0074 §4, §7),
+/// as a setDING archive with options (ADR-0043 §1b, issue #870) or, where
+/// that is on, as a playlist in ProPresenter (ADR-0086).
 Future<void> exportSet(
   BuildContext context,
   WidgetRef ref,
@@ -50,6 +52,7 @@ Future<void> exportSet(
   final formats = [
     if (exportPdf != null) ExportFormat.setListPdf,
     ExportFormat.archive,
+    if (ref.read(proPresenterExportProvider)) ExportFormat.proPresenter,
   ];
   final choice =
       await showDialog<(ExportFormat, SetArchiveOptions, SetListPdfOptions)>(
@@ -73,6 +76,11 @@ Future<void> exportSet(
   if (choice == null || !context.mounted) return;
   final (format, options, pdf) = choice;
   ref.read(lastSetExportFormatProvider.notifier).choose(format);
+  if (format == ExportFormat.proPresenter) {
+    // Its screen shows the preview before anything is sent.
+    await context.push(AppPaths.setProPresenter(set.id));
+    return;
+  }
   if (format == ExportFormat.setListPdf) {
     await ref.read(pageSetup.notifier).choose(pdf.setup);
     await ref.read(pdfAttachSongsProvider.notifier).choose(pdf.attachSongs);
@@ -149,7 +157,11 @@ class _ExportDialogState extends State<_ExportDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(archive ? l10n.setExportHint : l10n.setExportHintPdf),
+              Text(switch (_format) {
+                ExportFormat.archive => l10n.setExportHint,
+                ExportFormat.proPresenter => l10n.setExportHintProPresenter,
+                _ => l10n.setExportHintPdf,
+              }),
               ExportFormatChoice(
                 available: widget.formats,
                 value: _format,
@@ -247,7 +259,11 @@ class _ExportDialogState extends State<_ExportDialog> {
         FilledButton(
           key: const Key('set-export-start'),
           onPressed: () => Navigator.pop(context, (_format, _options, _pdf)),
-          child: Text(l10n.setExportStart),
+          child: Text(
+            _format == ExportFormat.proPresenter
+                ? l10n.joinContinue
+                : l10n.setExportStart,
+          ),
         ),
       ],
     );

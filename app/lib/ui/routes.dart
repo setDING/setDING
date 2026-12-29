@@ -20,6 +20,7 @@ import 'live/live_screen.dart';
 import 'overview/overview_screen.dart';
 import 'overview/recent_changes.dart' show RecentChangesScreen;
 import 'sets/other_band_sets_screen.dart';
+import 'sets/propresenter_export_screen.dart';
 import 'sets/repertoire_screen.dart';
 import 'sets/set_screen.dart';
 import 'sets/sets_screen.dart';
@@ -65,6 +66,9 @@ abstract final class AppPaths {
       if (firstSong) 'first': '1' else if (index > 0) 'index': '$index',
     },
   ).toString().replaceFirst(RegExp(r'\?$'), '');
+
+  /// The export of a set to ProPresenter (ADR-0086).
+  static String setProPresenter(String setId) => '/sets/$setId/propresenter';
 
   static const songNew = '/songs/new';
   static String song(String songId) => '/songs/$songId';
@@ -446,6 +450,13 @@ class _Routes {
           },
           // The browser's back button does not ask the PopScope (#1657).
           onExit: (_, _) => LiveScreen.mayLeaveOpenLive(),
+        ),
+        _page(
+          'propresenter',
+          (_, s) => LinkedRecord.set(
+            id: s.pathParameters['setId']!,
+            child: ProPresenterExportScreen(setId: s.pathParameters['setId']!),
+          ),
         ),
       ],
     ),

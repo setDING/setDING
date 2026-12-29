@@ -1,6 +1,6 @@
 # ADR-0086: Set as a playlist in ProPresenter
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-16
 
 ## Context
@@ -130,6 +130,8 @@ Most of the band's songs are already in the ProPresenter library.
   API description names `arrangement_name` only, not the arrangements of a presentation.
 - 2026-12-29: Status messages of the export and a connection test in the settings added to
   the design (owner request, #1994).
+- 2026-12-29: Accepted by the owner and implemented (#1996), without arrangements. A song
+  can also be made a placeholder by hand when its title finds the wrong presentation.
 
 ## Open points
 

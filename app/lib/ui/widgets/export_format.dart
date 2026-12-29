@@ -17,6 +17,9 @@ enum ExportFormat {
 
   /// A setDING archive with options (ADR-0043).
   archive,
+
+  /// A set as a new playlist in ProPresenter (ADR-0086).
+  proPresenter,
 }
 
 /// The format chosen last in an export dialog, for the running app.
@@ -85,12 +88,15 @@ class ExportFormatChoice extends StatelessWidget {
                     ExportFormat.setListPdf => l10n.exportFormatSetListPdf,
                     ExportFormat.songPdf => l10n.exportFormatSongPdf,
                     ExportFormat.archive => l10n.exportFormatArchive,
+                    ExportFormat.proPresenter => l10n.proPresenterTitle,
                   }, style: theme.textTheme.bodyMedium),
                   subtitle: Text(switch (format) {
                     ExportFormat.chordPro => l10n.exportFormatChordProHint,
                     ExportFormat.setListPdf => l10n.exportFormatSetListPdfHint,
                     ExportFormat.songPdf => l10n.exportFormatSongPdfHint,
                     ExportFormat.archive => l10n.exportFormatArchiveHint,
+                    ExportFormat.proPresenter =>
+                      l10n.exportFormatProPresenterHint,
                   }),
                 ),
             ],

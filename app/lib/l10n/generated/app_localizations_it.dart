@@ -8453,6 +8453,118 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get proPresenterTitle => 'ProPresenter';
+
+  @override
+  String get proPresenterEnabled => 'Esportazione in ProPresenter';
+
+  @override
+  String get proPresenterEnabledHint =>
+      'I responsabili e chi pianifica i set possono esportare un set come playlist in un ProPresenter nella stessa rete. Per questo dispositivo.';
+
+  @override
+  String get proPresenterAddressLabel => 'Indirizzo IP e porta';
+
+  @override
+  String get proPresenterConnection => 'Connessione';
+
+  @override
+  String get proPresenterConnectionHint =>
+      'Verifica l’indirizzo senza esportare nulla';
+
+  @override
+  String get proPresenterConnectionTest => 'Prova';
+
+  @override
+  String get proPresenterConnecting => 'Connessione a ProPresenter …';
+
+  @override
+  String proPresenterUnreachable(String address) {
+    return 'ProPresenter non è raggiungibile all’indirizzo $address.';
+  }
+
+  @override
+  String get proPresenterUnreachableHint =>
+      'I due dispositivi sono nella stessa rete e la rete è attivata nelle impostazioni di ProPresenter?';
+
+  @override
+  String get proPresenterPlaylistNameEmpty =>
+      'Nome del set. Un modello vale su tutti i tuoi dispositivi.';
+
+  @override
+  String get proPresenterNotAvailable =>
+      'L’esportazione in ProPresenter non è disponibile qui. Attivala in Impostazioni → Schermo e modalità live. I responsabili e chi pianifica i set possono esportare nell’app installata.';
+
+  @override
+  String get proPresenterEnterAddress => 'Inserisci indirizzo';
+
+  @override
+  String get proPresenterChangeAddress => 'Modifica indirizzo';
+
+  @override
+  String get proPresenterExportTitle => 'Esporta in ProPresenter';
+
+  @override
+  String get proPresenterExportStart => 'Crea playlist';
+
+  @override
+  String get proPresenterExporting => 'Creazione della playlist …';
+
+  @override
+  String get proPresenterExportFailed => 'L’esportazione è stata interrotta';
+
+  @override
+  String get proPresenterExportFailedHint =>
+      'ProPresenter non ha più risposto o ha rifiutato la playlist. Puoi eliminare lì una playlist incompleta.';
+
+  @override
+  String get proPresenterNewPlaylist => 'Nuova playlist in ProPresenter';
+
+  @override
+  String proPresenterSongsFound(int found, int songs) {
+    return '$found canzoni su $songs trovate';
+  }
+
+  @override
+  String get proPresenterSongMissing => 'Non trovato, diventa un segnaposto';
+
+  @override
+  String proPresenterExported(String name) {
+    return 'Playlist «$name» creata';
+  }
+
+  @override
+  String get proPresenterAttention => 'Da controllare in ProPresenter';
+
+  @override
+  String get proPresenterEntryRefused =>
+      'Rifiutato da ProPresenter, manca nella playlist';
+
+  @override
+  String get proPresenterEntryPlaceholder =>
+      'Segnaposto, da sostituire in ProPresenter';
+
+  @override
+  String proPresenterChoose(String song) {
+    return 'Presentazione per «$song»';
+  }
+
+  @override
+  String get proPresenterSearch => 'Cerca presentazioni';
+
+  @override
+  String get proPresenterUsePlaceholder =>
+      'Segnaposto con il titolo della canzone';
+
+  @override
+  String get exportFormatProPresenterHint =>
+      'Nuova playlist per i testi, nella stessa rete';
+
+  @override
+  String get setExportHintProPresenter =>
+      'Crea in ProPresenter una nuova playlist con le canzoni e i segnaposti del set. Prima vedi quale presentazione riceve ogni canzone.';
+
+  @override
   String get proPresenterTestTitle => 'Test ProPresenter (prototipo)';
 
   @override

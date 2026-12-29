@@ -1,0 +1,94 @@
+---
+title: Nach ProPresenter exportieren
+description: Mach aus einem Set eine Playlist in ProPresenter, mit den Präsentationen, die du dort schon hast.
+sidebar:
+  order: 6
+---
+
+import { Image } from 'astro:assets';
+import settings from '../../../../../docs/screenshots/settings_propresenter_de.png';
+import format from '../../../../../docs/screenshots/propresenter_format_de.png';
+import preview from '../../../../../docs/screenshots/propresenter_preview_de.png';
+import choose from '../../../../../docs/screenshots/propresenter_choose_de.png';
+import done from '../../../../../docs/screenshots/propresenter_done_de.png';
+
+Zeigt deine Kirche die Liedtexte mit ProPresenter? Dann muss niemand die Playlist
+von Hand zusammenstellen: setDING legt sie aus dem Set an. Songs bekommen die
+Präsentationen, die in deinem ProPresenter schon vorhanden sind, Hinweise werden zu
+Überschriften.
+
+## Was du brauchst
+
+- **ProPresenter mit eingeschaltetem Netzwerk.** IP-Adresse und Port findest du in
+  dessen Netzwerk-Einstellungen.
+- **Dasselbe Netzwerk** für ProPresenter und dein Gerät.
+- **Die installierte App.** Im Browser funktioniert es nicht.
+- **Die passende Rolle:** Leitung, Setplanung und Admins der Organisation können
+  exportieren.
+
+Getestet mit ProPresenter 22.1 auf Windows.
+
+## Einrichten
+
+1. Öffne **Einstellungen** → **Bildschirm & Live-Modus** und schalte **Export nach
+   ProPresenter** ein.
+2. Tippe auf **Adresse von ProPresenter** und gib IP-Adresse und Port ein, zum
+   Beispiel `192.168.1.50:1025`.
+3. Tippe auf **Testen**. setDING zeigt die Version von ProPresenter und wie viele
+   Präsentationen es hat. Exportiert wird dabei nichts.
+
+<Image src={settings} alt="Der Abschnitt ProPresenter in den Einstellungen: der Export eingeschaltet, die Adresse, ein erfolgreicher Verbindungstest mit Version und Anzahl Präsentationen und der Name der Playlist" />
+
+Schalter und Adresse gelten nur für dieses Gerät.
+
+### Name der Playlist
+
+Die Playlist heisst wie das Set. Unter **Name der Playlist** kannst du stattdessen
+ein Muster eingeben, zum Beispiel `{yyyy}-{mm}-{dd}-{name}`: Jahr, Monat und Tag des
+Sets und sein Name. Hat ein Set kein Datum, gilt nur sein Name. Das Muster folgt
+deinem Konto auf deine anderen Geräte.
+
+## Set exportieren
+
+1. Tippe im Menü ⋮ des Sets auf **Exportieren …**, wähle **ProPresenter** und tippe
+   auf **Weiter**.
+
+<Image src={format} alt="Der Dialog «Set exportieren» mit ProPresenter als gewähltem Format" />
+
+2. setDING verbindet sich und zeigt, welche Präsentation jeder Song bekommt. Gesucht
+   wird nach dem Songtitel; Gross- und Kleinschreibung, Akzente und Satzzeichen
+   spielen keine Rolle.
+
+<Image src={preview} alt="Die Vorschau: Name der neuen Playlist, 3 von 4 Songs gefunden, ein Song ohne Präsentation wird ein Platzhalter" />
+
+3. Fehlt ein Song, oder ist es die falsche Präsentation? Tippe auf den Song und wähle
+   eine andere. setDING merkt sich deine Wahl auf diesem Gerät.
+
+<Image src={choose} alt="Die Wahl einer Präsentation für einen Song mit Suchfeld und der Möglichkeit Platzhalter mit dem Songtitel" />
+
+4. Tippe auf **Playlist anlegen**.
+
+Danach siehst du, wie viele Einträge ProPresenter übernommen hat. Darunter stehen nur
+jene, die du dort prüfen solltest: Platzhalter für Songs ohne Präsentation und
+Einträge, die ProPresenter abgelehnt hat.
+
+<Image src={done} alt="Das Ergebnis: Die Playlist ist angelegt, alle Einträge sind übernommen, ein Platzhalter ist in ProPresenter zu ersetzen" />
+
+## Gut zu wissen
+
+- setDING legt immer eine **neue Playlist** an und ändert nie bestehende Playlists
+  oder Präsentationen. Ändert sich das Set, exportierst du es nochmals und löschst die
+  alte Playlist in ProPresenter.
+- setDING schickt keine Liedtexte. Songs, die in ProPresenter fehlen, musst du dort
+  anlegen.
+- Das Arrangement jeder Präsentation wählt ProPresenter selbst.
+
+## Wenn es nicht klappt
+
+- **ProPresenter ist nicht erreichbar:** Sind beide Geräte im selben Netzwerk? Ist das
+  Netzwerk in ProPresenter eingeschaltet, und stimmt der Port? Viele Gäste-WLANs
+  lassen Geräte nicht miteinander reden.
+- **Der Export wurde abgebrochen:** In ProPresenter kann eine angefangene Playlist
+  liegen. Lösche sie dort und exportiere nochmals.
+- **Das Format ProPresenter fehlt im Dialog:** Schalte den Export in den Einstellungen
+  dieses Geräts ein, und prüfe deine Rolle in der Band.

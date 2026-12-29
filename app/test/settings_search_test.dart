@@ -16,7 +16,12 @@ void main() {
 
     // Every option shown, as in settings_layout_test.dart.
     final setups = <String, Map<String, Object>>{
-      'drums': {'instrument': 'drums', 'click': true, 'developerMode': true},
+      'drums': {
+        'instrument': 'drums',
+        'click': true,
+        'developerMode': true,
+        'proPresenterEnabled': true,
+      },
       'keyboard': {'instrument': 'keyboard', 'midiEnabled': true},
       'bass': {'instrument': 'bass', 'bassStrings': 5},
       'violin': {'instrument': 'violin', 'violinChords': 'fullChord'},

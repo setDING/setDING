@@ -104,6 +104,7 @@ for creating an account, like every invitation.
 | See a band's sets, live mode, personal overlays | ✓ all bands | own bands | ✓ | ✓ | ✓ |
 | Create, edit, reorder, delete sets | ✓ all bands | – | ✓ | ✓ | – |
 | Restore sets from the trash or delete them permanently (ADR-0043, #866) | ✓ all bands | – | ✓ | ✓ | – |
+| Export a set to ProPresenter (ADR-0086; shown by the app only, the server takes no part) | ✓ all bands | – | ✓ | ✓ | – |
 | Band arrangement (follow-up ADR) | ✓ all bands | – | ✓ | ✓ | – |
 | Choose a set's lineup, add people of the organization to it (ADR-0061) | ✓ all bands | – | ✓ | ✓ | – |
 | Get the mail addresses of a set's lineup to notify it (ADR-0061) | ✓ all bands | – | ✓ | ✓ | – |

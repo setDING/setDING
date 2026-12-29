@@ -111,6 +111,9 @@ const settingSyncScopes = <String, SettingSyncScope>{
   'openAfterImport': SettingSyncScope.personal,
   // How the person names playlists in ProPresenter (ADR-0086, #1858).
   'proPresenterPlaylistName': SettingSyncScope.personal,
+  // The ProPresenter of the place, in its local network (ADR-0086).
+  'proPresenterEnabled': SettingSyncScope.device,
+  'proPresenterAddress': SettingSyncScope.device,
   'midiOutputName': SettingSyncScope.device,
   'midiProfile': SettingSyncScope.device,
   'midiChannel': SettingSyncScope.device,
@@ -210,6 +213,8 @@ extension on AppSettings {
     'showLocalLibrary': showLocalLibrary,
     'openAfterImport': openAfterImport,
     'proPresenterPlaylistName': proPresenterPlaylistName,
+    'proPresenterEnabled': proPresenterEnabled,
+    'proPresenterAddress': proPresenterAddress,
     'midiOutputName': midiOutputName,
     'midiProfile': midiProfile.name,
     'midiChannel': midiChannel,
@@ -399,6 +404,8 @@ AppSettings decodeSettings(Map<String, Object?> json) {
       'proPresenterPlaylistName',
       d.proPresenterPlaylistName,
     ),
+    proPresenterEnabled: flag('proPresenterEnabled', d.proPresenterEnabled),
+    proPresenterAddress: text('proPresenterAddress', d.proPresenterAddress),
     midiOutputName: text('midiOutputName', d.midiOutputName),
     midiProfile: pick(MidiProfileKind.values, 'midiProfile', d.midiProfile),
     midiChannel: (number('midiChannel')?.toInt() ?? d.midiChannel).clamp(1, 16),

@@ -55,6 +55,7 @@ not.
    | `language` | personal | Language of the person (changes ADR-0008) |
    | `firstDayOfWeek` | personal | First day of the week of the calendars (#1837): how the person reads a calendar, like the language |
    | `proPresenterPlaylistName` | personal | Pattern for the name of a playlist in ProPresenter (ADR-0086, #1858) |
+   | `proPresenterEnabled`, `proPresenterAddress` | device | The export to ProPresenter and its address in the local network (ADR-0086, #1996) |
    | `fontSize`, `editorFontSize` | device | Depend on the screen size |
    | `columns`, `autoFit`, `pageTurn` | device | Depend on the screen size and orientation |
    | `verseChords`, `stackedChoruses` | device | Default for songs without an own choice (ADR-0040, #1493); depends on the screen size |
@@ -197,6 +198,7 @@ not.
 - 2026-12-10: `noteSpace`, the default space for notes below the sequence in live mode (ADR-0082, #1714), is personal: the owner chose a synced default, like the choice per song.
 - 2026-12-19: `firstDayOfWeek` (*As language* / *Monday* / *Sunday*, #1837) is personal: it is how the person reads a calendar, like the language. The calendars take it through a Material localizations delegate that changes only the first day of the week.
 - 2026-12-20: `proPresenterPlaylistName`, the pattern for the name of a playlist in ProPresenter (ADR-0086, #1858), is personal (owner decision).
+- 2026-12-29: `proPresenterEnabled` and `proPresenterAddress` (ADR-0086, #1996) are device settings. The pattern is shown next to them in the live mode category; its hint says that it applies on all devices.
 - 2026-12-20: `editorFontSize`, the font size of the ChordPro editor (#1891), is a device setting like `fontSize`: a 4K screen needs another size than a phone.
 
 ## Open points

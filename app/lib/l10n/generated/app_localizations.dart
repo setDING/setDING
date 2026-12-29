@@ -12842,6 +12842,192 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 eigenes PDF} other{{count} eigene PDFs}} wiederhergestellt'**
   String backupResultMyPdfs(int count);
 
+  /// No description provided for @proPresenterTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'ProPresenter'**
+  String get proPresenterTitle;
+
+  /// No description provided for @proPresenterEnabled.
+  ///
+  /// In de, this message translates to:
+  /// **'Export nach ProPresenter'**
+  String get proPresenterEnabled;
+
+  /// No description provided for @proPresenterEnabledHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Leitung und Setplanung können ein Set als Playlist in ein ProPresenter im selben Netzwerk exportieren. Gilt für dieses Gerät.'**
+  String get proPresenterEnabledHint;
+
+  /// No description provided for @proPresenterAddressLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'IP-Adresse und Port'**
+  String get proPresenterAddressLabel;
+
+  /// No description provided for @proPresenterConnection.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbindung'**
+  String get proPresenterConnection;
+
+  /// No description provided for @proPresenterConnectionHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Prüft die Adresse, ohne etwas zu exportieren'**
+  String get proPresenterConnectionHint;
+
+  /// No description provided for @proPresenterConnectionTest.
+  ///
+  /// In de, this message translates to:
+  /// **'Testen'**
+  String get proPresenterConnectionTest;
+
+  /// No description provided for @proPresenterConnecting.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbinde mit ProPresenter …'**
+  String get proPresenterConnecting;
+
+  /// Export of a set to ProPresenter (ADR-0086).
+  ///
+  /// In de, this message translates to:
+  /// **'ProPresenter ist unter {address} nicht erreichbar.'**
+  String proPresenterUnreachable(String address);
+
+  /// No description provided for @proPresenterUnreachableHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Sind beide Geräte im selben Netzwerk, und ist das Netzwerk in den Einstellungen von ProPresenter eingeschaltet?'**
+  String get proPresenterUnreachableHint;
+
+  /// No description provided for @proPresenterPlaylistNameEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Name des Sets. Ein Muster gilt auf allen deinen Geräten.'**
+  String get proPresenterPlaylistNameEmpty;
+
+  /// No description provided for @proPresenterNotAvailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Export nach ProPresenter ist hier nicht verfügbar. Schalte ihn unter Einstellungen → Bildschirm & Live-Modus ein. Exportieren können Leitung und Setplanung in der installierten App.'**
+  String get proPresenterNotAvailable;
+
+  /// No description provided for @proPresenterEnterAddress.
+  ///
+  /// In de, this message translates to:
+  /// **'Adresse eingeben'**
+  String get proPresenterEnterAddress;
+
+  /// No description provided for @proPresenterChangeAddress.
+  ///
+  /// In de, this message translates to:
+  /// **'Adresse ändern'**
+  String get proPresenterChangeAddress;
+
+  /// No description provided for @proPresenterExportTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Nach ProPresenter exportieren'**
+  String get proPresenterExportTitle;
+
+  /// No description provided for @proPresenterExportStart.
+  ///
+  /// In de, this message translates to:
+  /// **'Playlist anlegen'**
+  String get proPresenterExportStart;
+
+  /// No description provided for @proPresenterExporting.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Playlist wird angelegt …'**
+  String get proPresenterExporting;
+
+  /// No description provided for @proPresenterExportFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Export wurde abgebrochen'**
+  String get proPresenterExportFailed;
+
+  /// No description provided for @proPresenterExportFailedHint.
+  ///
+  /// In de, this message translates to:
+  /// **'ProPresenter hat nicht mehr geantwortet oder die Playlist abgelehnt. Eine angefangene Playlist kannst du dort löschen.'**
+  String get proPresenterExportFailedHint;
+
+  /// No description provided for @proPresenterNewPlaylist.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Playlist in ProPresenter'**
+  String get proPresenterNewPlaylist;
+
+  /// Export of a set to ProPresenter (ADR-0086).
+  ///
+  /// In de, this message translates to:
+  /// **'{found} von {songs} Songs gefunden'**
+  String proPresenterSongsFound(int found, int songs);
+
+  /// No description provided for @proPresenterSongMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht gefunden, wird ein Platzhalter'**
+  String get proPresenterSongMissing;
+
+  /// Export of a set to ProPresenter (ADR-0086).
+  ///
+  /// In de, this message translates to:
+  /// **'Playlist «{name}» angelegt'**
+  String proPresenterExported(String name);
+
+  /// No description provided for @proPresenterAttention.
+  ///
+  /// In de, this message translates to:
+  /// **'In ProPresenter prüfen'**
+  String get proPresenterAttention;
+
+  /// No description provided for @proPresenterEntryRefused.
+  ///
+  /// In de, this message translates to:
+  /// **'Von ProPresenter abgelehnt, fehlt in der Playlist'**
+  String get proPresenterEntryRefused;
+
+  /// No description provided for @proPresenterEntryPlaceholder.
+  ///
+  /// In de, this message translates to:
+  /// **'Platzhalter, in ProPresenter ersetzen'**
+  String get proPresenterEntryPlaceholder;
+
+  /// Export of a set to ProPresenter (ADR-0086).
+  ///
+  /// In de, this message translates to:
+  /// **'Präsentation für «{song}»'**
+  String proPresenterChoose(String song);
+
+  /// No description provided for @proPresenterSearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Präsentation suchen'**
+  String get proPresenterSearch;
+
+  /// No description provided for @proPresenterUsePlaceholder.
+  ///
+  /// In de, this message translates to:
+  /// **'Platzhalter mit dem Songtitel'**
+  String get proPresenterUsePlaceholder;
+
+  /// No description provided for @exportFormatProPresenterHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Playlist für die Liedtexte, im selben Netzwerk'**
+  String get exportFormatProPresenterHint;
+
+  /// No description provided for @setExportHintProPresenter.
+  ///
+  /// In de, this message translates to:
+  /// **'Legt in ProPresenter eine neue Playlist mit den Songs und Hinweisen des Sets an. Zuerst siehst du, welche Präsentation jeder Song bekommt.'**
+  String get setExportHintProPresenter;
+
   /// No description provided for @proPresenterTestTitle.
   ///
   /// In de, this message translates to:

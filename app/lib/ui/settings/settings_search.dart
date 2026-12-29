@@ -26,6 +26,11 @@ List<SettingsSearchEntry> settingsSearchEntries(AppLocalizations l10n) {
     category: SettingsCategory.live,
     section: l10n.settingsHeadingProjection,
   );
+  SettingsSearchEntry proPresenter(String title) => (
+    title: title,
+    category: SettingsCategory.live,
+    section: l10n.proPresenterTitle,
+  );
   const general = SettingsCategory.general;
   const display = SettingsCategory.display;
   const songDisplay = SettingsCategory.songDisplay;
@@ -106,6 +111,10 @@ List<SettingsSearchEntry> settingsSearchEntries(AppLocalizations l10n) {
     projection(l10n.settingsProjectionSecondLanguage),
     projection(l10n.settingsProjectionCopyright),
     projection(l10n.settingsProjectionTurnsSlides),
+    e(live, l10n.proPresenterEnabled),
+    proPresenter(l10n.proPresenterTestAddress),
+    proPresenter(l10n.proPresenterConnection),
+    proPresenter(l10n.proPresenterPlaylistName),
     e(midi, l10n.settingsMidiEnabled),
     e(midi, l10n.settingsMidiOutput),
     e(midi, l10n.settingsMidiProfile),
