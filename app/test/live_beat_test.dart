@@ -849,4 +849,41 @@ void main() {
     beat.dispose();
     await app.dispose(tester);
   });
+
+  testWidgets('two quick turns: only the song on stage counts in', (
+    tester,
+  ) async {
+    // Regression test for #2017: the overlay of the song left finished
+    // loading last and started its beat.
+    final app = await TestApp.create(prefs: const {'language': 'en'});
+    final items = [
+      await song(tester, app, 'Song 1'),
+      await song(tester, app, 'Song 2'),
+    ];
+    final loading = {
+      for (final item in items) item.song!.id: Completer<SongOverlay?>(),
+    };
+    final out = FakeClickOutput();
+    final beat = LiveBeat(
+      metronome: Metronome(output: out),
+      items: items,
+      // Drums: the beat starts by itself.
+      settings: () => const AppSettings(instrument: 'drums'),
+      loadOverlay: (id) => loading[id]!.future,
+    );
+    final first = beat.onItemShown(0);
+    final second = beat.onItemShown(1);
+    loading[items[1].song!.id]!.complete(null);
+    await second;
+    expect(beat.activeIndex, 1);
+    expect(out.loops, hasLength(1));
+
+    loading[items[0].song!.id]!.complete(null);
+    await first;
+    expect(beat.activeIndex, 1);
+    expect(out.loops, hasLength(1));
+    expect(out.stops, isEmpty);
+    beat.dispose();
+    await app.dispose(tester);
+  });
 }
