@@ -5,7 +5,7 @@ import pathlib
 import subprocess
 import unittest
 
-from release_run import find
+from release_run import find, published
 
 HERE = pathlib.Path(__file__).resolve().parent
 TAG = "v0.25.0-beta.4"
@@ -57,6 +57,39 @@ class FindTest(unittest.TestCase):
         out = subprocess.run([str(HERE / "release_run.py"), TAG, SHA],
                              input="[]", capture_output=True, text=True, check=True)
         self.assertEqual(out.stdout, "")
+
+
+class PublishedTest(unittest.TestCase):
+    """#2001: the server deploy waits for the publish job only."""
+
+    @staticmethod
+    def run_with(status, *jobs):
+        return {"status": status, "jobs": [
+            {"name": n, "status": s, "conclusion": c} for n, s, c in jobs]}
+
+    def test_published_while_the_apple_jobs_wait_for_a_runner(self):
+        self.assertEqual(published(self.run_with(
+            "in_progress", ("macos", "queued", ""), ("ios", "queued", ""),
+            ("publish", "completed", "success"))), "success")
+
+    def test_waits_until_the_publish_job_is_done(self):
+        self.assertEqual(published(self.run_with(
+            "in_progress", ("linux", "in_progress", ""))), "waiting")
+        self.assertEqual(published(self.run_with(
+            "in_progress", ("publish", "in_progress", ""))), "waiting")
+
+    def test_a_failed_build_publishes_nothing(self):
+        self.assertEqual(published(self.run_with(
+            "in_progress", ("windows", "completed", "failure"),
+            ("publish", "completed", "skipped"))), "skipped")
+        self.assertEqual(published(self.run_with(
+            "completed", ("version", "completed", "failure"))), "missing")
+
+    def test_command_line(self):
+        out = subprocess.run([str(HERE / "release_run.py"), "--published"],
+                             input=json.dumps(self.run_with("queued")),
+                             capture_output=True, text=True, check=True)
+        self.assertEqual(out.stdout, "waiting\n")
 
 
 if __name__ == "__main__":

@@ -2370,6 +2370,15 @@
   "appUpdateInstallBody": "setDING wird geschlossen, die neue Version installiert und wieder gestartet. Deine Daten bleiben auf diesem Gerät.",
   "appUpdateDownloading": "Update wird heruntergeladen …",
   "appUpdateFailed": "Das Update konnte nicht installiert werden. Bitte versuche es später nochmals.",
+  "appUpdateNotReady": "setDING {version} ist für dieses System noch nicht bereit. Bitte versuche es später nochmals.",
+  "@appUpdateNotReady": {
+    "description": "The release has no file for this system yet (#2001).",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "whatsNewTitle": "Was ist neu",
   "whatsNewAvailable": "Neu in setDING {version}",
   "@whatsNewAvailable": {

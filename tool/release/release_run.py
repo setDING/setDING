@@ -12,6 +12,12 @@ GitHub's server-side filters of the run list (--branch, --event) are not
 reliable for tag runs: they missed the run of v0.25.0-beta.4 while the
 unfiltered list had it, and the script then watched the run "null". So the
 list is fetched unfiltered and filtered here.
+
+    gh run view <id> --json status,jobs | tool/release/release_run.py --published
+
+Prints how far the job that publishes the GitHub Release is: "waiting", or its
+conclusion ("success", "failure", "skipped", …; "missing" when the run ended
+without it). The Apple jobs of the run may still wait for a runner (#2001).
 """
 
 from __future__ import annotations
@@ -29,7 +35,18 @@ def find(runs: list[dict], tag: str, commit: str) -> str:
     return ""
 
 
+def published(run: dict) -> str:
+    for job in run.get("jobs") or []:
+        # GitHub lists a job only once the jobs it needs are done.
+        if job.get("name") == "publish" and job.get("status") == "completed":
+            return job.get("conclusion") or "none"
+    return "missing" if run.get("status") == "completed" else "waiting"
+
+
 def main(argv: list[str]) -> int:
+    if argv[1:] == ["--published"]:
+        print(published(json.load(sys.stdin)))
+        return 0
     if len(argv) != 3:
         print(__doc__.strip(), file=sys.stderr)
         return 2

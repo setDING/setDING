@@ -80,6 +80,22 @@ void main() {
       expect(update.sha256, 'a' * 64);
     });
 
+    // Regression test for #2001: the macOS files follow after the release.
+    test('a release without the file of this system is not ready', () {
+      expect(
+        fetchUpdate(
+          _github(sums: '${'1' * 64}  setding-0.9.0-android.apk\n'),
+          '0.9.0',
+          SelfUpdateKind.macos,
+        ),
+        throwsA(isA<UpdateNotReadyException>()),
+      );
+      expect(
+        fetchUpdate(_github(sumsStatus: 404), '0.9.0', SelfUpdateKind.macos),
+        throwsA(isNot(isA<UpdateNotReadyException>())),
+      );
+    });
+
     test('fails without a checksum for the setup or without SHA256SUMS', () {
       expect(
         fetchUpdate(

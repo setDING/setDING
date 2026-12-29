@@ -62,7 +62,14 @@ Future<void> installAppUpdate(BuildContext context, String version) async {
   } catch (e) {
     _log.warning('Update $version not installed', e);
     navigator.pop();
-    if (context.mounted) showMessage(context, l10n.appUpdateFailed);
+    if (context.mounted) {
+      showMessage(
+        context,
+        e is UpdateNotReadyException
+            ? l10n.appUpdateNotReady(version)
+            : l10n.appUpdateFailed,
+      );
+    }
   } finally {
     client.close();
   }

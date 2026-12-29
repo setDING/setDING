@@ -1,7 +1,10 @@
 # Release builds for setDING (ADR-0021, docs/development/releases.md).
 #
 # A tag vX.Y.Z on main builds the Linux, Android, Windows and macOS release and publishes
-# them as a GitHub Release; Obtainium installs and updates the Android app from
+# them as a GitHub Release. It does not wait for macOS, whose runners are often
+# not available: the job macos-files adds that build when it is done (#2001).
+# Without a runner, `gh run rerun <id> --failed` starts the Apple jobs again.
+# Obtainium installs and updates the Android app from
 # there, the Windows app updates itself from its setup (ADR-0035). A manual run
 # (workflow_dispatch) only builds the artifacts (a test build), it publishes
 # nothing. The build number is the run number of this workflow (git
@@ -900,9 +903,10 @@ jobs:
           if-no-files-found: error
 
   # Validates every SBOM against the CycloneDX specification (ADR-0037), also
-  # for test builds; their content was checked in the build jobs.
+  # for test builds; their content was checked in the build jobs. Those of
+  # macOS are validated in the job macos-files.
   sbom:
-    needs: [linux, android, windows, macos, server]
+    needs: [linux, android, windows, server]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -920,7 +924,7 @@ jobs:
 
   publish:
     if: github.ref_type == 'tag'
-    needs: [version, linux, android, windows, macos, server, sbom]
+    needs: [version, linux, android, windows, server, sbom]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -942,12 +946,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.version.outputs.version }}
         run: |
-          tool/release/changelog.py notes --downloads "$VERSION" > release-notes.md
+          tool/release/changelog.py notes --downloads --macos-pending "$VERSION" > release-notes.md
           # The AAB goes to Google Play only (play job), the IPA to TestFlight
           # only (testflight job): signed for the App Store, it cannot be
           # installed from a download. The ios job may or may not be done by
           # now, so its artifact is not always here.
           rm -f dist/*.aab dist/*.ipa
+          # The job macos-files adds the macOS build, also when it is done
+          # already, so there is one way for it into the release.
+          rm -f dist/*-macos.*
           cd dist
           # One archive of all SBOMs instead of a file per asset (ADR-0037):
           # the list of assets stays short for people who only want the app.
@@ -959,6 +966,40 @@ jobs:
           gh release create "$GITHUB_REF_NAME" \
             --repo "$GITHUB_REPOSITORY" --title "setDING $VERSION" \
             --notes-file ../release-notes.md --verify-tag "${prerelease[@]}" -- *
+
+  # Adds the macOS build to the published release (#2001): GitHub's macOS
+  # runners are often not available, and the other platforms do not wait for
+  # them. Its SBOMs are validated here, also for test builds. Running it
+  # again replaces the files.
+  macos-files:
+    if: >-
+      !cancelled() && needs.macos.result == 'success' &&
+      (github.ref_type != 'tag' || needs.publish.result == 'success')
+    needs: [version, macos, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download the macOS build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: macos
+          path: dist-macos
+
+      - name: Validate the SBOMs
+        run: tool/sbom/validate.sh dist-macos/*.cdx.json
+
+      - name: Add to the GitHub Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: tool/release/add-macos-files.sh "$VERSION" dist-macos
 
   # Google Play (ADR-0067): uploads the AAB to the internal track once the
   # GitHub Release exists; the owner promotes it in the Play Console.

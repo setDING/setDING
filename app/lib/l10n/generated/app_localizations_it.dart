@@ -4612,6 +4612,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile installare l\'aggiornamento. Riprova più tardi.';
 
   @override
+  String appUpdateNotReady(String version) {
+    return 'setDING $version non è ancora pronto per questo sistema. Riprova più tardi.';
+  }
+
+  @override
   String get whatsNewTitle => 'Novità';
 
   @override
