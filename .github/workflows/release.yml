@@ -3,7 +3,7 @@
 # A tag vX.Y.Z on main builds the Linux, Android, Windows and macOS release and publishes
 # them as a GitHub Release. It does not wait for macOS, whose runners are often
 # not available: the job macos-files adds that build when it is done (#2001).
-# Without a runner, `gh run rerun <id> --failed` starts the Apple jobs again.
+# Without a runner, apple-retry.yml starts the Apple jobs again (#2005).
 # Obtainium installs and updates the Android app from
 # there, the Windows app updates itself from its setup (ADR-0035). A manual run
 # (workflow_dispatch) only builds the artifacts (a test build), it publishes

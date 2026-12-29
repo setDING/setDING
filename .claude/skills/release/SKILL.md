@@ -56,7 +56,8 @@ gh run watch    # the Release workflow
 ```
 
 macOS and iOS do not hold up the release: the macOS files are added when their
-build is done. Without a runner, `gh run rerun <id> --failed` (same tag); the
+build is done. Without a runner, `apple-retry.yml` starts them again every hour;
+after another passing failure, `gh run rerun <id> --failed` (same tag). The
 release is complete only when they have passed.
 
 If another job fails nothing is published: fix in a normal PR and release the

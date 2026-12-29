@@ -42,6 +42,10 @@ app, so the APK must be signed with a stable release key, not a per-machine debu
   disk image and the zip, their checksums, SBOMs and links to the published release
   once they are built. `make server-release` waits for the `publish` job only; when
   the release requires an update (ADR-0029), it refuses until the macOS files are there.
+- **Apple jobs without a runner are started again** (#2005): the workflow
+  `apple-retry.yml` looks every hour at the newest published release (and at a newer
+  pre-release) and starts the Apple jobs again that never had a runner, for up to 7
+  days. A job that ran and failed is not repeated; it opens an issue.
 - **Android signing:** one release key (PKCS12, RSA 4096, alias `setding`), created
   once by the owner with `make android-keystore` (`tool/release/android-keystore.sh`),
   which stores it as the repository secrets `ANDROID_KEYSTORE_BASE64`,
@@ -108,6 +112,7 @@ app, so the APK must be signed with a stable release key, not a per-machine debu
 - 2026-12-10: **Only tags on `main` or a maintenance branch are built** (#1761): the `version` job, which every other job needs, runs `tool/release/tag-on-release-branch.sh` for a tag and fails when it is not on `origin/main` or `origin/release/*`. Before, only `make server-release` and `make server-site` checked this (#1532), while the workflow, which holds the signing keys and the store accounts, built and published any `v*` tag. A manual run (a test build, nothing published) is not restricted.
 - 2026-12-11: **The release secrets live in the environment `release`** (#1765, owner): the signing keys and store accounts moved from repository secrets to a GitHub environment that allows only `main`, `release/*` and tags `v*`; the jobs `android`, `macos`, `ios`, `play` and `testflight` (and `appstore.yml`) name it. Before, a manual run on any branch got the secrets, and the branch could change the workflow that reads them. Signed test builds now run from `main` or a maintenance branch only.
 - 2026-12-29: **The release does not wait for macOS** (#2001, owner decision): v0.32.0-beta.2 got no macOS runner three times, which held up all other platforms, Google Play and the server by over an hour. Its files are added to the published release later; until then the macOS app says that its update is not ready yet. Publishing macOS and iOS from a workflow of their own was rejected: the build number is the run number of this workflow, and a second workflow would count its own.
+- 2026-12-29: **Apple jobs without a runner are started again every hour** (#2005, owner decision). v0.32.0-beta.4 got none; a test on `macos-26` neither, where GitHub names capacity constraints of its arm64 Macs (#2004), so another image is no way out.
 
 ## Open points
 
