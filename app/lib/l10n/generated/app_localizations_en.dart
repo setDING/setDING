@@ -8488,6 +8488,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get proPresenterTestRefused => 'Not accepted';
 
   @override
+  String get proPresenterTestArrangementsRun => 'Test arrangements';
+
+  @override
+  String get proPresenterTestArrangementsHint =>
+      'Creates another new playlist: every song of the set that was found, once per arrangement it has in ProPresenter.';
+
+  @override
+  String get proPresenterTestArrangementsNone =>
+      'No song of the set has an arrangement in ProPresenter other than the one ProPresenter sets itself. Add a second one to a song there and test again.';
+
+  @override
+  String proPresenterTestArrangementsStored(int stored, int sent) {
+    return '$stored of $sent arrangements accepted';
+  }
+
+  @override
+  String proPresenterTestArrangementsLook(String name) {
+    return 'Open the playlist “$name” in ProPresenter and check that every item has the arrangement in its name. You can delete it there afterwards.';
+  }
+
+  @override
+  String proPresenterTestArrangementsWay(int variant) {
+    return 'Arrangement (variant $variant)';
+  }
+
+  @override
+  String get proPresenterTestArrangementsDefault =>
+      'set by ProPresenter itself';
+
+  @override
   String get tunerTitle => 'Tuner';
 
   @override

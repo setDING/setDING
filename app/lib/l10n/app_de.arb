@@ -5615,6 +5615,40 @@
   "proPresenterTestKindPlaceholder": "Platzhalter",
   "proPresenterTestAccepted": "Angenommen",
   "proPresenterTestRefused": "Nicht angenommen",
+  "proPresenterTestArrangementsRun": "Arrangements testen",
+  "proPresenterTestArrangementsHint": "Legt eine weitere neue Playlist an: jeden gefundenen Song des Sets einmal pro Arrangement, das er in ProPresenter hat.",
+  "proPresenterTestArrangementsNone": "Kein Song des Sets hat in ProPresenter ein anderes Arrangement als das, das ProPresenter selbst setzt. Lege dort bei einem Song ein zweites an und teste erneut.",
+  "proPresenterTestArrangementsStored": "{stored} von {sent} Arrangements übernommen",
+  "@proPresenterTestArrangementsStored": {
+    "description": "ProPresenter test of arrangements (ADR-0086).",
+    "placeholders": {
+      "stored": {
+        "type": "int"
+      },
+      "sent": {
+        "type": "int"
+      }
+    }
+  },
+  "proPresenterTestArrangementsLook": "Öffne in ProPresenter die Playlist «{name}» und prüfe, ob jeder Eintrag das Arrangement aus seinem Namen hat. Danach kannst du sie dort löschen.",
+  "@proPresenterTestArrangementsLook": {
+    "description": "ProPresenter test of arrangements (ADR-0086).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "proPresenterTestArrangementsWay": "Arrangement (Variante {variant})",
+  "@proPresenterTestArrangementsWay": {
+    "description": "ProPresenter test of arrangements (ADR-0086).",
+    "placeholders": {
+      "variant": {
+        "type": "int"
+      }
+    }
+  },
+  "proPresenterTestArrangementsDefault": "setzt ProPresenter selbst",
   "tunerTitle": "Stimmgerät",
   "tunerChromatic": "Chromatisch",
   "tunerBassStrings": "Bass, {count} Saiten",

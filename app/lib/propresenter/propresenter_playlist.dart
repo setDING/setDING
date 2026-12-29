@@ -153,8 +153,7 @@ Future<PlaylistTestResult> runPlaylistTest(
   final found = entries.map((e) => e.presentation).nonNulls.firstOrNull;
   if (found != null) {
     try {
-      final groups = await client.groups(found.uuid);
-      client.onLog?.call('  groups: ${groups.join(', ')}');
+      await client.presentation(found.uuid);
     } on ProPresenterException {
       // Only for information, already in the log.
     }
@@ -168,14 +167,8 @@ Future<PlaylistTestResult> runPlaylistTest(
   /// How many of [items] the playlist has afterwards, by type: an item can
   /// also be dropped without an error.
   Future<int> store(List<Map<String, Object?>> items) async {
-    try {
-      await client.setPlaylist(uuid, items);
-    } on ProPresenterException catch (e) {
-      // Refused; without any answer there is no point in going on.
-      if (e.status == null) rethrow;
-      return 0;
-    }
-    final stored = await client.playlist(uuid);
+    final stored = await _store(client, uuid, items);
+    if (stored == null) return 0;
     var same = 0;
     for (var i = 0; i < items.length && i < stored.length; i++) {
       if (stored[i]['type'] == items[i]['type']) same++;
@@ -237,28 +230,223 @@ Future<PlaylistTestResult> runPlaylistTest(
       ),
     );
   }
-  var stored = await store(items);
-  if (stored < items.length) {
-    // One by one, so that a single bad item does not keep the others out.
-    final kept = <Map<String, Object?>>[];
-    for (final item in items) {
-      final id = item['id']! as Map<String, Object?>;
-      final next = [
-        ...kept,
-        {
-          ...item,
-          'id': {...id, 'index': kept.length},
-        },
-      ];
-      if (await store(next) == next.length) kept.add(next.last);
-    }
-    // Once more, as the last attempt may have been refused.
-    stored = await store(kept);
-  }
+  final stored = await _fill(client, uuid, items);
   return PlaylistTestResult(
     playlistName: playlistName,
     accepted: accepted,
     total: entries.length,
-    stored: stored,
+    stored: stored.length,
   );
+}
+
+/// Replaces the contents of the playlist [uuid] with [items] and returns what
+/// it has afterwards, null when ProPresenter refused them.
+Future<List<Map<String, Object?>>?> _store(
+  ProPresenterClient client,
+  String uuid,
+  List<Map<String, Object?>> items,
+) async {
+  try {
+    await client.setPlaylist(uuid, items);
+  } on ProPresenterException catch (e) {
+    // Refused; without any answer there is no point in going on.
+    if (e.status == null) rethrow;
+    return null;
+  }
+  return client.playlist(uuid);
+}
+
+/// Fills the playlist [uuid] with [items] and leaves out those ProPresenter
+/// refuses. Returns the stored items by their position in [items].
+Future<Map<int, Map<String, Object?>>> _fill(
+  ProPresenterClient client,
+  String uuid,
+  List<Map<String, Object?>> items,
+) async {
+  Future<List<Map<String, Object?>>?> storeAll(List<int> positions) async {
+    final stored = await _store(client, uuid, [
+      for (final (index, position) in positions.indexed)
+        {
+          ...items[position],
+          'id': {
+            ...items[position]['id']! as Map<String, Object?>,
+            'index': index,
+          },
+        },
+    ]);
+    if (stored == null || stored.length != positions.length) return null;
+    for (final (index, position) in positions.indexed) {
+      if (stored[index]['type'] != items[position]['type']) return null;
+    }
+    return stored;
+  }
+
+  var kept = [for (var i = 0; i < items.length; i++) i];
+  var stored = await storeAll(kept);
+  if (stored == null) {
+    // One by one, so that a single bad item does not keep the others out.
+    kept = [];
+    for (var i = 0; i < items.length; i++) {
+      if (await storeAll([...kept, i]) != null) kept.add(i);
+    }
+    // Once more, as the last attempt may have been refused.
+    stored = await storeAll(kept);
+  }
+  return {
+    if (stored != null)
+      for (final (index, position) in kept.indexed) position: stored[index],
+  };
+}
+
+/// How an item names the arrangement it wants.
+enum ArrangementWay { nameAndUuid, uuid, name }
+
+/// What became of an arrangement sent in [runArrangementTest].
+class ArrangementCheck {
+  const ArrangementCheck({
+    required this.song,
+    required this.arrangement,
+    required this.isDefault,
+    required this.kept,
+  });
+
+  final String song;
+  final String arrangement;
+
+  /// ProPresenter chooses this one without being asked, so it proves nothing.
+  final bool isDefault;
+
+  /// The playlist has the song with this arrangement.
+  final bool kept;
+}
+
+/// What [runArrangementTest] found out.
+class ArrangementTestResult {
+  const ArrangementTestResult({
+    required this.playlistName,
+    required this.ways,
+    required this.checks,
+  });
+
+  final String playlistName;
+
+  /// Per way whether ProPresenter took an arrangement other than its own;
+  /// empty when no song has another one.
+  final Map<ArrangementWay, bool> ways;
+  final List<ArrangementCheck> checks;
+}
+
+/// Tests whether a song can get another arrangement than the one ProPresenter
+/// chooses itself (ADR-0086, #1992). Tries every [ArrangementWay] with the
+/// first such arrangement, then leaves a **new** playlist with every song once
+/// per arrangement, to be looked at in ProPresenter: the API may repeat an
+/// arrangement it does not use. Null, without a playlist, when no song of
+/// [entries] has an arrangement.
+Future<ArrangementTestResult?> runArrangementTest(
+  ProPresenterClient client,
+  String playlistName,
+  List<PlaylistEntry> entries,
+) async {
+  final songs = <(ProPresenterItem, List<ProPresenterArrangement>)>[];
+  final seen = <String>{};
+  for (final song in entries.map((e) => e.presentation).nonNulls) {
+    if (!seen.add(song.uuid)) continue;
+    client.onLog?.call('${song.name}:');
+    try {
+      final found = await client.presentation(song.uuid);
+      if (found.arrangements.isNotEmpty) songs.add((song, found.arrangements));
+    } on ProPresenterException catch (e) {
+      // One unreadable presentation does not end the test.
+      if (e.status == null) rethrow;
+    }
+  }
+  if (songs.isEmpty) return null;
+
+  final uuid = await client.createPlaylist(playlistName);
+  // First without an arrangement, to learn the ones ProPresenter chooses.
+  final defaults = await _fill(client, uuid, [
+    for (final (i, (song, _)) in songs.indexed)
+      playlistItem(
+        PlaylistItemKind.presentation,
+        song.name,
+        i,
+        presentation: song.uuid,
+      ),
+  ]);
+
+  final wanted = [
+    for (final (i, (song, arrangements)) in songs.indexed)
+      for (final a in arrangements)
+        (song: song, arrangement: a, isDefault: _has(defaults[i], a)),
+  ];
+
+  Map<String, Object?> item(
+    ({
+      ProPresenterItem song,
+      ProPresenterArrangement arrangement,
+      bool isDefault,
+    })
+    w,
+    ArrangementWay way,
+    int index,
+  ) => playlistItem(
+    PlaylistItemKind.presentationInfo,
+    '${w.song.name} – ${w.arrangement.name}',
+    index,
+    presentation: w.song.uuid,
+    info: {
+      // Always there, as ProPresenter refuses an item without (#1856).
+      'arrangement_name': way == ArrangementWay.uuid ? '' : w.arrangement.name,
+      if (way != ArrangementWay.name) 'arrangement_uuid': w.arrangement.uuid,
+    },
+  );
+
+  final ways = <ArrangementWay, bool>{};
+  final other = wanted.where((w) => !w.isDefault).firstOrNull;
+  if (other != null) {
+    for (final way in ArrangementWay.values) {
+      // Empty in between, so an item left from the last way does not count.
+      await _store(client, uuid, const []);
+      final stored = await _store(client, uuid, [item(other, way, 0)]);
+      ways[way] = _has(stored?.firstOrNull, other.arrangement);
+      client.onLog?.call('  ${way.name}: ${ways[way]! ? 'kept' : 'not kept'}');
+    }
+  }
+  final best = ArrangementWay.values.firstWhere(
+    (w) => ways[w] ?? false,
+    orElse: () => ArrangementWay.nameAndUuid,
+  );
+  final stored = await _fill(client, uuid, [
+    for (final (i, w) in wanted.indexed) item(w, best, i),
+  ]);
+  final checks = [
+    for (final (i, w) in wanted.indexed)
+      ArrangementCheck(
+        song: w.song.name,
+        arrangement: w.arrangement.name,
+        isDefault: w.isDefault,
+        kept: _has(stored[i], w.arrangement),
+      ),
+  ];
+  for (final (i, c) in checks.indexed) {
+    // The answer in the log is cut off, so each arrangement gets a line.
+    client.onLog?.call(
+      '  ${c.song} – ${c.arrangement}${c.isDefault ? ' (default)' : ''}: '
+      '${c.kept ? 'kept' : 'not kept'}, '
+      'stored ${stored[i]?['presentation_info']}',
+    );
+  }
+  return ArrangementTestResult(
+    playlistName: playlistName,
+    ways: ways,
+    checks: checks,
+  );
+}
+
+/// Whether the stored [item] has the arrangement [a]. By its UUID: a name
+/// alone may be repeated without being used.
+bool _has(Map<String, Object?>? item, ProPresenterArrangement a) {
+  final info = item?['presentation_info'];
+  final uuid = info is Map ? info['arrangement_uuid'] : null;
+  return uuid is String && uuid.toLowerCase() == a.uuid.toLowerCase();
 }

@@ -8539,6 +8539,35 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proPresenterTestRefused => 'No aceptado';
 
   @override
+  String get proPresenterTestArrangementsRun => 'Probar arreglos';
+
+  @override
+  String get proPresenterTestArrangementsHint =>
+      'Crea otra lista nueva: cada canción encontrada del set, una vez por cada arreglo que tiene en ProPresenter.';
+
+  @override
+  String get proPresenterTestArrangementsNone =>
+      'Ninguna canción del set tiene en ProPresenter un arreglo distinto del que elige el propio ProPresenter. Añade allí un segundo arreglo a una canción y repite la prueba.';
+
+  @override
+  String proPresenterTestArrangementsStored(int stored, int sent) {
+    return '$stored de $sent arreglos aceptados';
+  }
+
+  @override
+  String proPresenterTestArrangementsLook(String name) {
+    return 'Abre la lista «$name» en ProPresenter y comprueba que cada elemento tiene el arreglo indicado en su nombre. Después puedes eliminarla allí.';
+  }
+
+  @override
+  String proPresenterTestArrangementsWay(int variant) {
+    return 'Arreglo (variante $variant)';
+  }
+
+  @override
+  String get proPresenterTestArrangementsDefault => 'elegido por ProPresenter';
+
+  @override
   String get tunerTitle => 'Afinador';
 
   @override

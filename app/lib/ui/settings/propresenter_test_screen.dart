@@ -48,6 +48,10 @@ class _ProPresenterTestScreenState
 
   String? _setId;
   PlaylistTestResult? _result;
+  ArrangementTestResult? _arrangements;
+
+  /// The arrangement test found no arrangement to try.
+  var _noArrangements = false;
 
   @override
   void dispose() {
@@ -66,7 +70,7 @@ class _ProPresenterTestScreenState
     setState(() {
       _busy = true;
       _error = null;
-      _result = null;
+      _clearResults();
     });
     try {
       await action();
@@ -75,6 +79,12 @@ class _ProPresenterTestScreenState
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  void _clearResults() {
+    _result = null;
+    _arrangements = null;
+    _noArrangements = false;
   }
 
   Future<void> _connect() async {
@@ -111,9 +121,13 @@ class _ProPresenterTestScreenState
   /// test with the time without one. Of several dates the next one counts.
   String _playlistName(String pattern, SetlistEntry set) {
     final now = DateTime.now();
-    String two(int n) => '$n'.padLeft(2, '0');
     return playlistName(pattern, set.name, set.nextDate(now) ?? set.lastDate) ??
-        'setDING Test – ${set.name} ${two(now.hour)}:${two(now.minute)}';
+        'setDING Test – ${set.name} ${_time(now)}';
+  }
+
+  static String _time(DateTime t) {
+    String two(int n) => '$n'.padLeft(2, '0');
+    return '${two(t.hour)}:${two(t.minute)}';
   }
 
   Future<void> _editPlaylistName(String pattern) async {
@@ -145,6 +159,20 @@ class _ProPresenterTestScreenState
           entries,
         );
         if (mounted) setState(() => _result = result);
+      });
+
+  Future<void> _testArrangements(SetSummary set, List<PlaylistEntry> entries) =>
+      _run(() async {
+        final result = await runArrangementTest(
+          _client!,
+          'setDING Arrangements – ${set.set.name} ${_time(DateTime.now())}',
+          entries,
+        );
+        if (!mounted) return;
+        setState(() {
+          _arrangements = result;
+          _noArrangements = result == null || result.ways.isEmpty;
+        });
       });
 
   @override
@@ -218,6 +246,14 @@ class _ProPresenterTestScreenState
                 subtitle: Text(l10n.proPresenterTestErrorHint),
               ),
             if (_result case final result?) ..._resultSection(l10n, result),
+            if (_noArrangements)
+              ListTile(
+                key: const Key('propresenter-no-arrangements'),
+                leading: const Icon(Icons.info_outline),
+                title: Text(l10n.proPresenterTestArrangementsNone),
+              ),
+            if (_arrangements case final result?)
+              ..._arrangementSection(l10n, result),
             const Divider(),
             SectionHeader(
               l10n.midiTestLog,
@@ -310,7 +346,7 @@ class _ProPresenterTestScreenState
               ? null
               : (v) => setState(() {
                   _setId = v;
-                  _result = null;
+                  _clearResults();
                 }),
         ),
       ),
@@ -355,6 +391,24 @@ class _ProPresenterTestScreenState
           ),
         ),
       ),
+      ListTile(subtitle: Text(l10n.proPresenterTestArrangementsHint)),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: OutlinedButton.icon(
+            key: const Key('propresenter-run-arrangements'),
+            onPressed:
+                _busy ||
+                    set == null ||
+                    entries.every((e) => e.presentation == null)
+                ? null
+                : () => _testArrangements(set, entries),
+            icon: const Icon(Icons.format_list_numbered),
+            label: Text(l10n.proPresenterTestArrangementsRun),
+          ),
+        ),
+      ),
     ];
   }
 
@@ -375,6 +429,62 @@ class _ProPresenterTestScreenState
       return PlaylistEntry.song(l10n.songMissing, null);
     }
     return PlaylistEntry.marker(markerTitle(l10n, item.icon, item.note));
+  }
+
+  List<Widget> _arrangementSection(
+    AppLocalizations l10n,
+    ArrangementTestResult r,
+  ) {
+    final ok = StatusColors.of(context).success;
+    final refused = Theme.of(context).colorScheme.error;
+    ListTile tile(Key key, String title, bool accepted, {String? note}) =>
+        ListTile(
+          key: key,
+          dense: true,
+          leading: Icon(
+            accepted ? Icons.check : Icons.close,
+            color: accepted ? ok : refused,
+          ),
+          title: Text(title),
+          subtitle: Text(
+            [
+              accepted
+                  ? l10n.proPresenterTestAccepted
+                  : l10n.proPresenterTestRefused,
+              ?note,
+            ].join(' · '),
+          ),
+        );
+    final kept = r.checks.where((c) => c.kept).length;
+    return [
+      SectionHeader(l10n.proPresenterTestResult),
+      ListTile(
+        key: const Key('propresenter-arrangements-result'),
+        leading: Icon(
+          kept == r.checks.length
+              ? Icons.check_circle_outline
+              : Icons.error_outline,
+          color: kept == r.checks.length ? ok : refused,
+        ),
+        title: Text(
+          l10n.proPresenterTestArrangementsStored(kept, r.checks.length),
+        ),
+        subtitle: Text(l10n.proPresenterTestArrangementsLook(r.playlistName)),
+      ),
+      for (final MapEntry(key: way, value: accepted) in r.ways.entries)
+        tile(
+          Key('propresenter-way-${way.name}'),
+          l10n.proPresenterTestArrangementsWay(way.index + 1),
+          accepted,
+        ),
+      for (final (i, c) in r.checks.indexed)
+        tile(
+          Key('propresenter-arrangement-$i'),
+          '${c.song} – ${c.arrangement}',
+          c.kept,
+          note: c.isDefault ? l10n.proPresenterTestArrangementsDefault : null,
+        ),
+    ];
   }
 
   List<Widget> _resultSection(AppLocalizations l10n, PlaylistTestResult r) {

@@ -47,6 +47,16 @@ class ProPresenterException implements Exception {
 /// A library or a presentation of ProPresenter.
 typedef ProPresenterItem = ({String uuid, String name, int? index});
 
+/// An arrangement of a presentation: an order of its groups.
+typedef ProPresenterArrangement = ({String uuid, String name});
+
+/// The group names of a presentation in order, e.g. `Verse 1`, and its
+/// arrangements.
+typedef ProPresenterPresentation = ({
+  List<String> groups,
+  List<ProPresenterArrangement> arrangements,
+});
+
 /// The parts of ProPresenter's network API a playlist needs
 /// (https://openapi.propresenter.com/, ADR-0086, #1806). It only creates a
 /// playlist and sets the contents of a playlist; nothing else is changed.
@@ -84,8 +94,9 @@ class ProPresenterClient {
     return items;
   }
 
-  /// The group names of a presentation in order, e.g. `Verse 1`.
-  Future<List<String>> groups(String uuid) async {
+  /// The groups and arrangements of a presentation. The API description does
+  /// not mention the arrangements, so what they look like goes into the log.
+  Future<ProPresenterPresentation> presentation(String uuid) async {
     final answer = _map(
       await _request('GET', ['v1', 'presentation', uuid], logBody: false),
     );
@@ -94,12 +105,46 @@ class ProPresenterClient {
         ? _map(answer['presentation'])
         : answer;
     onLog?.call('  fields: ${presentation.keys.join(', ')}');
-    final groups = presentation['groups'];
-    return [
-      if (groups is List)
-        for (final g in groups)
-          if (g is Map) '${g['name']}',
+    final groups = [
+      if (presentation['groups'] case final List<Object?> list)
+        for (final g in list)
+          if (g is Map) (uuid: '${g['uuid']}', name: '${g['name']}'),
     ];
+    onLog?.call('  groups: ${groups.map((g) => g.name).join(', ')}');
+    final arrangements = <ProPresenterArrangement>[];
+    if (presentation['arrangements'] case final List<Object?> list) {
+      for (final a in list) {
+        if (a is! Map) continue;
+        // The groups of an arrangement are UUIDs; never log slides.
+        onLog?.call(
+          '  arrangement: ${jsonEncode({
+            for (final e in a.entries)
+              if (const {'id', 'uuid', 'name', 'index'}.contains(e.key)) '${e.key}': e.value,
+          })} fields: ${a.keys.join(', ')}',
+        );
+        final id = a['id'] is Map ? a['id'] as Map : a;
+        final uuid = id['uuid'], name = id['name'];
+        if (uuid is! String || uuid.isEmpty || name is! String) continue;
+        final order = [
+          if (a['groups'] case final List<Object?> ids)
+            for (final g in ids)
+              groups
+                      .where((x) => x.uuid == (g is Map ? g['uuid'] : g))
+                      .firstOrNull
+                      ?.name ??
+                  '?',
+        ];
+        onLog?.call('  $name: ${order.join(', ')}');
+        arrangements.add((uuid: uuid, name: name));
+      }
+    }
+    if (presentation['current_arrangement'] case final Object current) {
+      onLog?.call('  current arrangement: $current');
+    }
+    return (
+      groups: [for (final g in groups) g.name],
+      arrangements: arrangements,
+    );
   }
 
   /// Creates an empty playlist and returns its UUID.

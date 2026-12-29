@@ -113,10 +113,15 @@ Most of the band's songs are already in the ProPresenter library.
   playlist; missing songs are chosen by hand or become placeholders; address and matches
   stay on the device; the naming pattern stays personal; arrangements and lyrics files
   come later.
+- 2026-12-29: The prototype also tests arrangements (#1992): it sends every song of a set
+  once per arrangement it has in ProPresenter to a new playlist and compares what is
+  stored with what was sent, apart from the arrangement ProPresenter sets itself. The
+  API description names `arrangement_name` only, not the arrangements of a presentation.
 
 ## Open points
 
 - Other versions than 22.1, and macOS; a placeholder within a set (only tried alone).
-- Later: can the song's sequence choose an arrangement of the presentation? Needs a test
-  whether ProPresenter accepts another arrangement than its own.
+- Later: can the song's sequence choose an arrangement of the presentation? The
+  prototype tests whether ProPresenter accepts another arrangement than its own; the test
+  on site is open.
 - Later: export of the lyrics for songs missing in ProPresenter.

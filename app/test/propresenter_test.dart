@@ -28,6 +28,13 @@ class FakeProPresenter {
   /// Presentations need `presentation_info`.
   bool needsInfo = false;
 
+  /// The arrangements of the presentations by their UUID, name by UUID.
+  Map<String, Map<String, String>> arrangements = {};
+
+  /// Whether it takes the arrangement of an item by its UUID or its name;
+  /// otherwise it sets its own ("Standard").
+  bool takesUuid = true, takesName = true;
+
   final playlists = <String, List<Object?>>{'sunday': []};
   final requests = <String>[];
   final sentItems = <List<Object?>>[];
@@ -60,10 +67,20 @@ class FakeProPresenter {
             {'uuid': 'P2', 'name': 'Grosser Gott (Franz)', 'index': 1},
           ],
         });
-      case ('GET', ['v1', 'presentation', _]):
+      case ('GET', ['v1', 'presentation', final id]):
         return json({
+          'current_arrangement': '',
+          'arrangements': [
+            for (final MapEntry(:key, :value)
+                in (arrangements[id] ?? const {}).entries)
+              {
+                'id': {'uuid': key, 'name': value, 'index': 0},
+                'groups': ['G1', 'G1'],
+              },
+          ],
           'groups': [
             {
+              'uuid': 'G1',
               'name': 'Verse 1',
               'slides': [
                 {'text': 'How sweet the sound'},
@@ -104,11 +121,7 @@ class FakeProPresenter {
               {
                 ...i,
                 if (i['type'] == 'presentation')
-                  'presentation_info': {
-                    'presentation_uuid': (i['id'] as Map)['uuid'],
-                    'arrangement_name': 'Standard',
-                    'arrangement_uuid': 'A1',
-                  },
+                  'presentation_info': _info(i.cast<String, Object?>()),
               },
         ];
         return http.Response('', 204);
@@ -120,6 +133,24 @@ class FakeProPresenter {
     }
     return http.Response('', 404);
   });
+
+  Map<String, Object?> _info(Map<String, Object?> item) {
+    final uuid = (item['id']! as Map)['uuid'];
+    final sent = item['presentation_info'] as Map? ?? const {};
+    final own = arrangements[uuid] ?? const {};
+    final chosen = own.entries
+        .where(
+          (a) =>
+              takesUuid && a.key == sent['arrangement_uuid'] ||
+              takesName && a.value == sent['arrangement_name'],
+        )
+        .firstOrNull;
+    return {
+      'presentation_uuid': uuid,
+      'arrangement_name': chosen?.value ?? 'Standard',
+      'arrangement_uuid': chosen?.key ?? 'A1',
+    };
+  }
 }
 
 /// Prototype of a set as a ProPresenter playlist (ADR-0086, #1806).
@@ -378,6 +409,130 @@ void main() {
     });
   });
 
+  // #1992
+  group('arrangements', () {
+    late FakeProPresenter pro;
+    late List<String> log;
+    setUp(() {
+      pro = FakeProPresenter()
+        ..arrangements = {
+          'P1': {'A1': 'Standard', 'A2': 'Short'},
+        };
+      log = [];
+    });
+
+    const grace = PlaylistEntry.song('Amazing Grace', (
+      uuid: 'P1',
+      name: 'Amazing Grace',
+      index: 0,
+    ));
+    const gott = PlaylistEntry.song('Grosser Gott', (
+      uuid: 'P2',
+      name: 'Grosser Gott (Franz)',
+      index: 1,
+    ));
+
+    Future<ArrangementTestResult?> run([
+      List<PlaylistEntry> set = const [
+        PlaylistEntry.marker('Welcome'),
+        grace,
+        gott,
+        PlaylistEntry.song('Unknown', null),
+        grace,
+      ],
+    ]) => runArrangementTest(
+      ProPresenterClient(
+        pro.client,
+        Uri.parse('http://192.168.1.50:50001'),
+        onLog: log.add,
+      ),
+      'Test',
+      set,
+    );
+
+    List<(String, bool, bool)> checks(ArrangementTestResult r) => [
+      for (final c in r.checks) (c.arrangement, c.isDefault, c.kept),
+    ];
+
+    test('leaves every song once per arrangement in a new playlist', () async {
+      pro.playlists['sunday'] = ['untouched'];
+      final result = (await run())!;
+      expect(result.ways, {
+        ArrangementWay.nameAndUuid: true,
+        ArrangementWay.uuid: true,
+        ArrangementWay.name: true,
+      });
+      expect(checks(result), [
+        ('Standard', true, true),
+        ('Short', false, true),
+      ]);
+      expect(
+        [
+          for (final i in pro.playlists['new']!)
+            ((i! as Map)['id'] as Map)['name'],
+        ],
+        ['Amazing Grace – Standard', 'Amazing Grace – Short'],
+      );
+      expect(pro.playlists['sunday'], ['untouched']);
+      expect(pro.requests.where((r) => !r.startsWith('GET')).toSet(), {
+        'POST /v1/playlists',
+        'PUT /v1/playlist/new',
+      });
+    });
+
+    test('uses the way ProPresenter takes', () async {
+      pro.takesUuid = false;
+      final result = (await run())!;
+      expect(result.ways[ArrangementWay.uuid], isFalse);
+      expect(result.ways[ArrangementWay.name], isTrue);
+      expect(checks(result).last, ('Short', false, true));
+    });
+
+    test('only the default counts when ProPresenter ignores them', () async {
+      pro
+        ..takesUuid = false
+        ..takesName = false;
+      final result = (await run())!;
+      expect(result.ways.values, everyElement(isFalse));
+      expect(checks(result), [
+        ('Standard', true, true),
+        ('Short', false, false),
+      ]);
+    });
+
+    test('a refused item does not keep the others out', () async {
+      pro.refusedNames = {'Amazing Grace – Standard'};
+      final result = (await run())!;
+      expect(checks(result), [
+        ('Standard', true, false),
+        ('Short', false, true),
+      ]);
+    });
+
+    test('tries no way when there is only the default', () async {
+      pro.arrangements = {
+        'P1': {'A1': 'Standard'},
+      };
+      final result = (await run())!;
+      expect(result.ways, isEmpty);
+      expect(checks(result), [('Standard', true, true)]);
+    });
+
+    test('creates no playlist without any arrangement', () async {
+      pro.arrangements = {};
+      expect(await run(), isNull);
+      expect(pro.requests, everyElement(startsWith('GET')));
+    });
+
+    test('logs the arrangements with their groups, no lyrics', () async {
+      await run();
+      final text = log.join('\n');
+      expect(text, contains('Short: Verse 1, Verse 1'));
+      expect(text, contains('Amazing Grace – Short: kept'));
+      expect(text, isNot(contains('How sweet')));
+    });
+  });
+
   group('screen', () {
     Future<(TestApp, FakeProPresenter)> open(
       WidgetTester tester, {
@@ -437,6 +592,53 @@ void main() {
       expect(find.text('3 of 3 items accepted'), findsOneWidget);
       expect(find.text('Accepted'), findsNWidgets(4));
       expect(pro.playlists['new'], hasLength(3));
+      await app.dispose(tester);
+    });
+
+    Future<void> chooseSet(WidgetTester tester) async {
+      await tester.tap(find.byKey(const Key('propresenter-set')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sunday service').last);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('tests the arrangements (#1992)', (tester) async {
+      final (app, pro) = await open(tester);
+      pro
+        ..arrangements = {
+          'P1': {'A1': 'Standard', 'A2': 'Short'},
+        }
+        ..takesName = false;
+      await connect(tester, '192.168.1.50');
+      await chooseSet(tester);
+      await tester.tap(find.byKey(const Key('propresenter-run-arrangements')));
+      await tester.pumpAndSettle();
+      expect(find.text('2 of 2 arrangements accepted'), findsOneWidget);
+      expect(find.text('Amazing Grace – Short'), findsOneWidget);
+      expect(
+        find.text('Accepted · set by ProPresenter itself'),
+        findsOneWidget,
+      );
+      expect(find.text('Not accepted'), findsOneWidget);
+      expect(
+        pro.createdName,
+        startsWith('setDING Arrangements – Sunday service'),
+      );
+      await app.dispose(tester);
+    });
+
+    testWidgets('says when no song has another arrangement (#1992)', (
+      tester,
+    ) async {
+      final (app, _) = await open(tester);
+      await connect(tester, '192.168.1.50');
+      await chooseSet(tester);
+      await tester.tap(find.byKey(const Key('propresenter-run-arrangements')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('propresenter-no-arrangements')),
+        findsOneWidget,
+      );
       await app.dispose(tester);
     });
 
