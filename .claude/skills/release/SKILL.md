@@ -20,6 +20,9 @@ If a fix must reach production while `main` holds unreleased work, also ask
 whether to release from a maintenance branch `release/X.Y.x` (releases.md,
 "Patch release from a maintenance branch").
 
+Run `make triage` and show the owner every open issue without a label before
+going on: a reported bug may have to go into this release.
+
 ## 1. Version number
 
 `git describe --tags --abbrev=0`, then `git log --oneline vLAST..`. Highest bump

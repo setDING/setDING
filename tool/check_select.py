@@ -92,6 +92,8 @@ RULES = [
     ('tool/test_l10n.py', ['tools']),
     ('tool/build-site.sh', ['website']),
     ('tool/check-ops.sh', ['ops']),
+    ('tool/triage.py', ['tools']),
+    ('tool/test_triage.py', ['tools']),
     ('tool/upgrade_guard.py', ['tools']),
     ('tool/test_upgrade_guard.py', ['tools']),
     ('tool/test_server_targets.py', ['tools']),

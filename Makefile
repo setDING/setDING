@@ -117,7 +117,7 @@ BACKEND_REGISTRATION ?= open
 # database and PDFs, XDG_DATA_HOME for the settings (shared_preferences).
 TEST_ENV := SETDING_DATA_DIR=$(DATA_DIR)/app XDG_DATA_HOME=$(DATA_DIR)/xdg
 
-.PHONY: help setup dev start build web web-serve site site-dev deps upgrade upgrade-guard apk android-install android-keystore android-upload-keystore release release-linux release-check sbom changelog reset data-dir backend check check-full release-gate rules-golden test codegen l10n coverage coverage-ratchet fuzz android-test web-test e2e perf screenshots branding examples doctor clean \
+.PHONY: help setup dev start build web web-serve site site-dev deps triage upgrade upgrade-guard apk android-install android-keystore android-upload-keystore release release-linux release-check sbom changelog reset data-dir backend check check-full release-gate rules-golden test codegen l10n coverage coverage-ratchet fuzz android-test web-test e2e perf screenshots branding examples doctor clean \
 	server-target server-bundle server-image server-install server-release server-site server-status server-logs server-backup server-fetch-backup server-founder-invite server-ssh
 
 help: ## Show this help
@@ -222,6 +222,9 @@ site-dev: ## Serve the website with live reload on http://localhost:4321 (docs/d
 
 deps: ## Check that all external libraries are the newest versions
 	$(ROOT)/tool/check-deps.sh
+
+triage: ## List open issues and pull requests nobody has looked at yet (no label; docs/development/git-workflow.md section 2)
+	cd $(ROOT) && python3 tool/triage.py
 
 upgrade-guard: ## Stop if another session already changes dependencies (worktrees, open PRs, issues; UPGRADE_FORCE=1 overrides)
 	cd $(ROOT) && python3 tool/upgrade_guard.py
