@@ -1,0 +1,38 @@
+# Starts the Apple jobs of a release again that got no macOS runner (#2005,
+# ADR-0021, docs/development/releases.md): GitHub cancels them after 15
+# minutes, and the release is published without them (#2001). A job that ran
+# and failed is not repeated; it opens an issue. The rules are in
+# tool/release/retry_apple.py.
+name: Apple retry
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: apple-retry
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  retry:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      checks: read
+      contents: read
+      issues: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Start jobs without a runner again
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: tool/release/retry_apple.py

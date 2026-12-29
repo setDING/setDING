@@ -251,6 +251,7 @@ prints the runner's CPUs and memory.
 | `build` | Android build (APK); iOS and Windows builds at least on `main` | Planned (needs the Android SDK, a macOS and a Windows runner) |
 | `ios` | `ios.yml`: iOS (unsigned device build, simulator build) and macOS desktop builds on the image `xcode-27`, artifacts to test on a Mac ([apple-builds.md](apple-builds.md), ADR-0072) | **Every night** and by hand (not a required check) |
 | `nightly` | `nightly.yml`: `tool/check.sh` with `CHECK_FULL=1`, `make coverage` and the coverage ratchet on `main`, and in a second job the long fuzz run (`make fuzz`, 5000 sync convergence scenarios, #1267), summary on the run's page, issue on failure | **Every night** (not a required check) |
+| `retry` | `apple-retry.yml`: starts the Apple jobs of a release again that got no macOS runner ([releases.md](releases.md), #2005) | **Every hour** (not a required check) |
 | `commit-lint` | PR title follows Conventional Commits | Planned |
 
 **Upgrading Flutter:** set `FLUTTER_VERSION` in the `Makefile` in the same PR as the
@@ -327,8 +328,8 @@ Agents may create **proposals** for all of these (an ADR, a draft PR), just not 
   3. **The release build must pass:** the tag triggers `.github/workflows/release.yml`
      (ADR-0021), which builds Linux, Android and Windows and publishes the GitHub
      Release only if all three succeed. The macOS files are added to it later, iOS
-     goes to TestFlight; without a runner, `gh run rerun <id> --failed` starts them
-     again (#2001). Watch it (`gh run watch`). If one of the three fails, nothing
+     goes to TestFlight; without a runner, `apple-retry.yml` starts them again every
+     hour (#2005). Watch it (`gh run watch`). If one of the three fails, nothing
      is published: fix the cause in a normal PR and release the **next patch version**;
      a pushed tag is never moved or reused.
   4. **Update the server:** `make server-release` waits until the tag's build has

@@ -84,9 +84,13 @@ same time never read a half-written worker. The builds also never write the comm
    adds the two macOS files, their checksums and SBOMs and the full download
    table to the published release (`tool/release/add-macos-files.sh`) once the
    `macos` job is done; until then the table says that macOS follows, and the
-   macOS app that its update is not ready yet. If the `macos` or `ios` job got no
-   runner or failed for another passing reason, start only what is missing, with
-   the same tag and build number:
+   macOS app that its update is not ready yet. If the Apple jobs got no runner, the
+   workflow [`apple-retry.yml`](../../.github/workflows/apple-retry.yml) starts
+   them again every hour, for up to 7 days, as long as no newer version replaces
+   the release (#2005). A job that ran and failed is not repeated: the issue *ci: the
+   Apple build of vX.Y.Z is missing* opens. After a passing reason (e.g. Apple's
+   notary service was down), start only what is missing, with the same tag and build
+   number:
 
    ```bash
    gh run rerun <run id> --failed
