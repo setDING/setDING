@@ -31,6 +31,8 @@ import liveBattery from '../../../../../../docs/screenshots/live_battery.png';
 import liveTapZones from '../../../../../../docs/screenshots/live_tap_zones.png';
 import liveBackAgain from '../../../../../../docs/screenshots/live_back_again.png';
 import liveSetEnd from '../../../../../../docs/screenshots/live_set_end.png';
+import liveQuick from '../../../../../../docs/screenshots/live_quick_button.png';
+import liveQuickSettings from '../../../../../../docs/screenshots/settings_live_quick.png';
 import liveResume from '../../../../../../docs/screenshots/live_resume.png';
 import sequenceHeader from '../../../../../../docs/screenshots/drums.png';
 
@@ -214,6 +216,33 @@ without diagrams.
 <Image src={liveFont} alt="The Font menu in the control bar: Smaller text, Larger text and Fit to page" />
 
 <Image src={liveCapo} alt="The capo menu in the control bar: no capo and frets 1 to 9, each with the key of the shapes" />
+
+## Quick button
+
+A half transparent button (**⋯**) sits at the bottom right. A tap opens your quick
+actions as icons, at first **Exit live mode**, **Set overview** and **Control bar** from
+the top down, so you do not have to hit the middle of the screen for them.
+
+<Image src={liveQuick} alt="Live mode with the quick button open at the bottom right, from the top down the icons for Exit live mode, Set overview and Control bar" />
+
+- A long press on an icon shows the name of the action. With **Label quick actions** in
+  the settings, the name is always beside it.
+- A tap beside them, turning the page or the back gesture closes the actions again.
+- A tap right beside the button does not turn the page.
+- Actions that are not possible for the current item are left out, e.g. **Key** on a
+  break.
+- While the control bar or the drawing tools are open, the button is gone.
+
+Under **Settings › Display**, **Actions of the quick button** lets you choose one to
+five actions and drag them into your order. There are also **Draw
+annotations**, **Show and hide annotations**, **Key**, **Capo**, **Font size**,
+**Switch chord view**, **Start and stop the beat**, **Send program again**,
+**Project lyrics** and **Report a mistake …**. If you choose only one action, the
+button triggers it directly, without opening anything first. There you also move it to
+the left (**Quick button on the left**) or switch it off (**Show quick button**). The
+choice applies on all your devices.
+
+<Image src={liveQuickSettings} alt="The dialog Actions of the quick button: the chosen actions with a handle to move them, below them the other actions" />
 
 ## Hidden parts
 

@@ -80,7 +80,7 @@ void main() {
 
   Future<void> tapRight(WidgetTester tester) async {
     final page = tester.getRect(find.byType(PageView));
-    await tester.tapAt(Offset(page.right - 20, page.bottom - 20));
+    await tester.tapAt(Offset(page.right - 20, page.bottom - 120));
     await tester.pumpAndSettle();
   }
 

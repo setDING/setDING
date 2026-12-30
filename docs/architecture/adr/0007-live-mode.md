@@ -86,6 +86,21 @@ song, all tablets follow automatically. We evaluated whether this is needed.
     screen opens it again in one tap.
   - **End of the set:** a forward turn at the last page of the last item says *End of the set* (*End of the song* for
     a single song) with **Exit**, instead of doing nothing; a message that goes away by itself, nothing covers the page.
+- **Quick button (#2097):** a round button at the bottom right, half transparent (50 %, no setting), opens the
+  actions a person chose; the tap in the middle is easy to miss, and beside it the page turns.
+  - One to five actions, chosen and ordered in the settings; by default *Exit live mode*, *Set overview* and
+    *Control bar*, the way out furthest from the button. Also: draw, annotations on or off, key, capo, font (these
+    three open the control bar with their menu), chord view, beat, send the keyboard program again, project the
+    lyrics and report a mistake. What the item or the view on stage does not offer is left out. With **one** action
+    chosen, the button triggers it directly.
+  - The open actions are **icons only**, so they cover little of the page; a long press shows the name, and a
+    setting (off by default) puts the names beside the icons.
+  - **It never turns by accident:** a margin around the button takes near misses, and a tap beside the open actions
+    only closes them. Swipes turn everywhere. A turn, Escape and a back of the system close the actions too.
+  - *Exit live mode* leaves like the back arrow: at once, asking first only while the lyrics are projected.
+  - It gives way to the control bar, the drawing tools and the first-visit tap zones, and moves above the projection
+    bar where the stage is too narrow for both.
+  - On by default, can be switched off or moved to the bottom left; personal settings (ADR-0027).
 - **The controls close on a turn (#1660):** the control bar and the bar at the top stay open until the next tap in
   the middle, or until a turn: a tap on the left or right third, a swipe, a page turner or keyboard key, a jump to
   another item (set overview, set list of the wide song map). Whoever turns is playing again, and the bars cover
@@ -256,6 +271,9 @@ between devices – neither over the local network nor via the backend.
 - 2026-12-30: **The songs of the whole set are fitted ahead** (#2023): after the neighbours, live mode fits the other songs one by one in idle time, the nearest first, on a page that is laid out but never shown nor built (`LivePreparation.warming`), so a far jump finds its fit; the caches hold the whole set in both orientations. After a rotation or another change of the size only the song on stage is fitted in the frame, the others between frames. The adjustments and attachments of all songs are read when live mode opens, and no page is built before its own are there, so a transposed song never shows the wrong key for a frame. Pages further away than the neighbours are still not kept built, so memory stays bounded.
 - 2026-12-30: **A running sync stops when live mode opens** (#2025): the pause only kept new runs from starting; a run under way, and the one waiting for it, went on writing and downloading during the first songs. It now ends after its current step (ADR-0004), and the rest runs after live mode. What the stopped run changed is told together with the run after it, not on stage.
 - 2026-12-30: A sync started by hand in live mode (ADR-0089, #2087): the freeze covers automatic syncs only.
+- 2026-12-30: Owner decision (#2097): a floating quick button that opens up to five actions of one's own, or triggers
+  a single one directly; on by default, 50 % opaque, synced with the account. The open actions show only their icons,
+  names can be switched on.
 
 ## Open points
 

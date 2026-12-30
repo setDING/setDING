@@ -858,7 +858,7 @@ void main() {
 
     var labels = find.byIcon(Icons.repeat).evaluate().length;
     while (!lastPage()) {
-      await tester.tapAt(Offset(page.right - 20, page.bottom - 20));
+      await tester.tapAt(Offset(page.right - 20, page.bottom - 120));
       await tester.pumpAndSettle();
       labels += find.byIcon(Icons.repeat).evaluate().length;
     }

@@ -8907,4 +8907,56 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pickSongAgain => 'Nochmals hinzufügen';
+
+  @override
+  String get settingsHeadingLiveQuick => 'Schnelltaste im Live-Modus';
+
+  @override
+  String get settingsLiveQuickButton => 'Schnelltaste anzeigen';
+
+  @override
+  String get settingsLiveQuickButtonHint =>
+      'Ein halb durchsichtiger Knopf unten am Rand öffnet deine Aktionen. Mit nur einer Aktion löst er sie direkt aus.';
+
+  @override
+  String get settingsLiveQuickActions => 'Aktionen der Schnelltaste';
+
+  @override
+  String get settingsLiveQuickActionsHint =>
+      'Eine bis fünf Aktionen. Ziehe sie in deine Reihenfolge.';
+
+  @override
+  String get settingsLiveQuickLabels => 'Schnellaktionen beschriften';
+
+  @override
+  String get settingsLiveQuickLabelsHint =>
+      'Mit Namen neben dem Symbol. Ohne zeigt langes Drücken den Namen.';
+
+  @override
+  String get settingsLiveQuickButtonLeft => 'Schnelltaste links';
+
+  @override
+  String get settingsLiveQuickButtonLeftHint =>
+      'Unten links statt unten rechts.';
+
+  @override
+  String get liveQuickOpen => 'Schnellaktionen öffnen';
+
+  @override
+  String get liveQuickClose => 'Schnellaktionen schliessen';
+
+  @override
+  String get liveQuickMove => 'Aktion verschieben';
+
+  @override
+  String get liveQuickControls => 'Steuerleiste';
+
+  @override
+  String get liveQuickAnnotations => 'Notizen ein- und ausblenden';
+
+  @override
+  String get liveQuickChordView => 'Akkordansicht wechseln';
+
+  @override
+  String get liveQuickBeat => 'Takt starten und stoppen';
 }

@@ -26,6 +26,8 @@ import liveBattery from '../../../../../docs/screenshots/live_battery_de.png';
 import liveTapZones from '../../../../../docs/screenshots/live_tap_zones_de.png';
 import liveBackAgain from '../../../../../docs/screenshots/live_back_again_de.png';
 import liveSetEnd from '../../../../../docs/screenshots/live_set_end_de.png';
+import liveQuick from '../../../../../docs/screenshots/live_quick_button_de.png';
+import liveQuickSettings from '../../../../../docs/screenshots/settings_live_quick_de.png';
 import liveResume from '../../../../../docs/screenshots/live_resume_de.png';
 import scopeLiveKey from '../../../../../docs/screenshots/scope_live_key_de.png';
 import temporaryKey from '../../../../../docs/screenshots/live_temporary_key_de.png';
@@ -233,6 +235,35 @@ Eintrag.
 
 <Image src={liveCapo} alt="Das Kapo-Menü in der Steuerleiste: ohne Kapo und die Bünde 1 bis 9, jeweils mit der Tonart der Griffe" />
 
+## Schnelltaste
+
+Unten rechts liegt ein halb durchsichtiger Knopf (**⋯**). Ein Tipp öffnet deine
+Schnellaktionen als Symbole, von Anfang an von oben nach unten **Live-Modus beenden**,
+**Set-Übersicht** und **Steuerleiste**. So musst du dafür nicht die Mitte des
+Bildschirms treffen.
+
+<Image src={liveQuick} alt="Der Live-Modus mit offener Schnelltaste unten rechts, von oben nach unten die Symbole für Live-Modus beenden, Set-Übersicht und Steuerleiste" />
+
+- Drückst du lange auf ein Symbol, siehst du den Namen der Aktion. Mit
+  **Schnellaktionen beschriften** in den Einstellungen steht er immer daneben.
+- Ein Tipp daneben, Blättern oder die Zurück-Geste schliesst die Aktionen wieder.
+- Ein Tipp knapp neben den Knopf blättert nicht um.
+- Aktionen, die beim aktuellen Eintrag nicht gehen, fehlen, z. B. **Tonart** bei
+  einer Pause.
+- Solange die Steuerleiste oder die Zeichenwerkzeuge offen sind, ist der Knopf
+  weg.
+
+Unter **Einstellungen › Darstellung** wählst du mit **Aktionen der Schnelltaste**
+eine bis fünf Aktionen und ziehst sie in deine Reihenfolge. Es gibt auch
+**Freihand-Notizen zeichnen**, **Notizen ein- und ausblenden**, **Tonart**, **Kapo**,
+**Schriftgrösse**, **Akkordansicht wechseln**, **Takt starten und stoppen**,
+**Programm erneut senden**, **Liedtext projizieren** und **Fehler melden …**. Wählst
+du nur eine Aktion, löst der Knopf sie direkt aus, ohne zuerst etwas zu öffnen. Dort
+legst du ihn auch nach links (**Schnelltaste links**) oder schaltest ihn aus
+(**Schnelltaste anzeigen**). Die Wahl gilt auf allen deinen Geräten.
+
+<Image src={liveQuickSettings} alt="Der Dialog Aktionen der Schnelltaste: die gewählten Aktionen mit einem Griff zum Verschieben, darunter die weiteren Aktionen" />
+
 ## Ausgeblendete Teile
 
 Je nach deinen [Einstellungen](/settings/display/) blendet setDING Teile eines
@@ -255,6 +286,7 @@ Einstellungen bleiben, wie sie sind.
 
 - **←** oben links, in der Leiste, die mit der Steuerung erscheint (Mitte des
   Bildschirms antippen), oder die Taste **Escape** beendet den Live-Modus sofort.
+- **Live-Modus beenden** in der [Schnelltaste](#schnelltaste) unten rechts tut dasselbe.
 - Eine **Zurück-Geste oder die Zurück-Taste** des Geräts oder der Zurück-Knopf des
   Browsers beendet ihn nicht sofort: Auf der Bühne kann ein Wischen vom Rand aus
   aus Versehen eine sein. Die erste sagt nur **Nochmals zurück, um den Live-Modus

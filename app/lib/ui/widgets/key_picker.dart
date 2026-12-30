@@ -58,6 +58,7 @@ class KeyPicker extends StatelessWidget {
     this.onUseForBand,
     this.songOffset,
     this.setOffset,
+    this.menuKey,
   });
 
   final cp.Key? baseKey;
@@ -92,6 +93,9 @@ class KeyPicker extends StatelessWidget {
   /// the set's transposition from [baseKey], whose entry is named as the
   /// set's key, so one tap leads back to it. Needs [songOffset].
   final int? setOffset;
+
+  /// Opens the menu from elsewhere, with its `showButtonMenu` (#2097).
+  final GlobalKey<PopupMenuButtonState<int>>? menuKey;
 
   /// Menu value of [onUseForBand], outside the semitones.
   static const _useForBand = 100;
@@ -162,6 +166,7 @@ class KeyPicker extends StatelessWidget {
             );
 
     final picker = PopupMenuButton<int>(
+      key: menuKey,
       tooltip: tooltip,
       initialValue: selected,
       onSelected: (value) {

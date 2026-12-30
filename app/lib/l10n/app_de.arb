@@ -5886,5 +5886,27 @@
   "pickSongAgain": "Nochmals hinzufügen",
   "@pickSongAgain": {
     "description": "Tooltip of the + button in the song picker of a set that adds a chosen song once more (#1903)."
-  }
+  },
+  "settingsHeadingLiveQuick": "Schnelltaste im Live-Modus",
+  "settingsLiveQuickButton": "Schnelltaste anzeigen",
+  "settingsLiveQuickButtonHint": "Ein halb durchsichtiger Knopf unten am Rand öffnet deine Aktionen. Mit nur einer Aktion löst er sie direkt aus.",
+  "settingsLiveQuickActions": "Aktionen der Schnelltaste",
+  "settingsLiveQuickActionsHint": "Eine bis fünf Aktionen. Ziehe sie in deine Reihenfolge.",
+  "settingsLiveQuickLabels": "Schnellaktionen beschriften",
+  "settingsLiveQuickLabelsHint": "Mit Namen neben dem Symbol. Ohne zeigt langes Drücken den Namen.",
+  "settingsLiveQuickButtonLeft": "Schnelltaste links",
+  "settingsLiveQuickButtonLeftHint": "Unten links statt unten rechts.",
+  "liveQuickOpen": "Schnellaktionen öffnen",
+  "@liveQuickOpen": {
+    "description": "Tooltip of the floating button of live mode that opens the chosen actions (#2097)."
+  },
+  "liveQuickClose": "Schnellaktionen schliessen",
+  "liveQuickMove": "Aktion verschieben",
+  "@liveQuickMove": {
+    "description": "Label of the drag handle of an action of the quick button (#2097)."
+  },
+  "liveQuickControls": "Steuerleiste",
+  "liveQuickAnnotations": "Notizen ein- und ausblenden",
+  "liveQuickChordView": "Akkordansicht wechseln",
+  "liveQuickBeat": "Takt starten und stoppen"
 }

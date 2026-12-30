@@ -84,6 +84,9 @@ const _wideControlBar = 720.0;
 /// tablet in landscape the icons alone had to be remembered.
 const labelledControlBarWidth = 1100.0;
 
+/// A menu of the control bar that the quick button opens (#2097).
+enum LiveControlMenu { key, capo, font }
+
 /// The controls of live mode, shown on a tap in the middle of the stage
 /// (ADR-0007).
 class LiveControlBar extends ConsumerWidget {
@@ -107,6 +110,7 @@ class LiveControlBar extends ConsumerWidget {
     this.projecting = false,
     this.drummerView = false,
     required this.shownHiddenParts,
+    this.openMenu,
   });
 
   final LiveItem item;
@@ -157,6 +161,9 @@ class LiveControlBar extends ConsumerWidget {
   /// the drummer view (#1757), and the controls of the chord sheet are
   /// left out; the caller passes no [onAdjust] then.
   final bool drummerView;
+
+  /// Opened together with the bar (#2097).
+  final LiveControlMenu? openMenu;
 
   /// The songs whose hidden parts are shown for now (#1981).
   final ShownHiddenParts shownHiddenParts;
@@ -444,20 +451,26 @@ class LiveControlBar extends ConsumerWidget {
         (overlay == null || overlay.fontScale == 1.0);
     final capo = adjust == null || parsed == null
         ? null
-        : CapoPicker(
-            compact: true,
-            capoFret: overlay?.capoFret,
-            songCapo: parsed.capoFret,
-            formatter: ChordFormatter.forSong(
-              parsed,
-              // As the page shows the song (#1406).
-              transpose: item.transposeWith(overlay?.transpose ?? 0),
-              capo: overlay?.capoFret,
-              notation: notation,
+        : _OpensWithBar(
+            opens: openMenu == LiveControlMenu.capo,
+            create: MenuController.new,
+            open: (menu) => menu.open(),
+            builder: (menu) => CapoPicker(
+              controller: menu,
+              compact: true,
+              capoFret: overlay?.capoFret,
+              songCapo: parsed.capoFret,
+              formatter: ChordFormatter.forSong(
+                parsed,
+                // As the page shows the song (#1406).
+                transpose: item.transposeWith(overlay?.transpose ?? 0),
+                capo: overlay?.capoFret,
+                notation: notation,
+              ),
+              hasKey: parsed.key != null,
+              onChanged: (fret) =>
+                  adjust((o) => o.copyWith(capoFret: Value(fret))),
             ),
-            hasKey: parsed.key != null,
-            onChanged: (fret) =>
-                adjust((o) => o.copyWith(capoFret: Value(fret))),
           );
     void scaleFont(
       Future<void> Function(SongOverlay Function(SongOverlay)) adjust,
@@ -491,11 +504,17 @@ class LiveControlBar extends ConsumerWidget {
         );
     Widget drumFontMenu() {
       final shown = labels;
-      return _FontMenu(
-        onSmaller: () => scaleDrumFont(-0.1),
-        onLarger: () => scaleDrumFont(0.1),
-        wrap: (button, open) =>
-            labeled(button, l10n.liveLabelFont, onTap: open, shown: shown),
+      return _OpensWithBar(
+        opens: openMenu == LiveControlMenu.font,
+        create: MenuController.new,
+        open: (menu) => menu.open(),
+        builder: (menu) => _FontMenu(
+          menu: menu,
+          onSmaller: () => scaleDrumFont(-0.1),
+          onLarger: () => scaleDrumFont(0.1),
+          wrap: (button, open) =>
+              labeled(button, l10n.liveLabelFont, onTap: open, shown: shown),
+        ),
       );
     }
 
@@ -503,19 +522,25 @@ class LiveControlBar extends ConsumerWidget {
       Future<void> Function(SongOverlay Function(SongOverlay)) adjust,
     ) {
       final shown = labels;
-      return _FontMenu(
-        onSmaller: () => scaleFont(adjust, -0.1),
-        onLarger: () => scaleFont(adjust, 0.1),
-        // With fitting on, 100 % is the fitted size (ADR-0007).
-        onFit: fitDisabled ? null : onFit,
-        noteSpace: overlay?.noteSpace ?? noteSpaceSetting,
-        onNoteSpace: (space) => adjust(
-          (o) => o.copyWith(
-            noteSpace: Value(space == noteSpaceSetting ? null : space),
+      return _OpensWithBar(
+        opens: openMenu == LiveControlMenu.font,
+        create: MenuController.new,
+        open: (menu) => menu.open(),
+        builder: (menu) => _FontMenu(
+          menu: menu,
+          onSmaller: () => scaleFont(adjust, -0.1),
+          onLarger: () => scaleFont(adjust, 0.1),
+          // With fitting on, 100 % is the fitted size (ADR-0007).
+          onFit: fitDisabled ? null : onFit,
+          noteSpace: overlay?.noteSpace ?? noteSpaceSetting,
+          onNoteSpace: (space) => adjust(
+            (o) => o.copyWith(
+              noteSpace: Value(space == noteSpaceSetting ? null : space),
+            ),
           ),
+          wrap: (button, open) =>
+              labeled(button, l10n.liveLabelFont, onTap: open, shown: shown),
         ),
-        wrap: (button, open) =>
-            labeled(button, l10n.liveLabelFont, onTap: open, shown: shown),
       );
     }
 
@@ -527,35 +552,41 @@ class LiveControlBar extends ConsumerWidget {
           _markedForSet(
             inSet,
             canEditSet,
-            KeyPicker(
-              baseKey: originalKey,
-              transpose: inSet
-                  ? item.playedSetTranspose
-                  : overlay?.transpose ?? 0,
-              notation: notation,
-              tooltip: !inSet
-                  ? l10n.keyPickerPersonal
-                  : canEditSet
-                  ? l10n.keyPickerSet
-                  : l10n.keyPickerTemporary,
-              songOffset: inSet ? -item.bandTranspose : null,
-              setOffset: inSet && !canEditSet ? item.setTranspose : null,
-              onChanged: (value) => inSet
-                  ? onSetKey(value)
-                  : adjust((o) => o.copyWith(transpose: value)),
-              onUseForBand: !inSet || onUseKeyForBand == null
-                  ? null
-                  : () => onUseKeyForBand!(
-                      originalKey == null
-                          ? formatSemitones(
-                              normalizeSemitones(
-                                item.bandTranspose + item.setTranspose,
-                              ),
-                            )
-                          : originalKey
-                                .transpose(item.setTranspose)
-                                .format(notation),
-                    ),
+            _OpensWithBar(
+              opens: openMenu == LiveControlMenu.key,
+              create: GlobalKey<PopupMenuButtonState<int>>.new,
+              open: (menu) => menu.currentState?.showButtonMenu(),
+              builder: (menu) => KeyPicker(
+                menuKey: menu,
+                baseKey: originalKey,
+                transpose: inSet
+                    ? item.playedSetTranspose
+                    : overlay?.transpose ?? 0,
+                notation: notation,
+                tooltip: !inSet
+                    ? l10n.keyPickerPersonal
+                    : canEditSet
+                    ? l10n.keyPickerSet
+                    : l10n.keyPickerTemporary,
+                songOffset: inSet ? -item.bandTranspose : null,
+                setOffset: inSet && !canEditSet ? item.setTranspose : null,
+                onChanged: (value) => inSet
+                    ? onSetKey(value)
+                    : adjust((o) => o.copyWith(transpose: value)),
+                onUseForBand: !inSet || onUseKeyForBand == null
+                    ? null
+                    : () => onUseKeyForBand!(
+                        originalKey == null
+                            ? formatSemitones(
+                                normalizeSemitones(
+                                  item.bandTranspose + item.setTranspose,
+                                ),
+                              )
+                            : originalKey
+                                  .transpose(item.setTranspose)
+                                  .format(notation),
+                      ),
+              ),
             ),
           ),
           l10n.liveLabelKey,
@@ -757,8 +788,9 @@ class _MoreMenuState extends State<_MoreMenu> {
 
 /// The font size of the song in a menu (ADR-0007, #1491): smaller and
 /// larger keep it open, fit to page closes it.
-class _FontMenu extends StatefulWidget {
+class _FontMenu extends StatelessWidget {
   const _FontMenu({
+    required this.menu,
     required this.onSmaller,
     required this.onLarger,
     this.onFit,
@@ -782,21 +814,16 @@ class _FontMenu extends StatefulWidget {
   /// Adds the label, whose tap opens the menu as well (#1463).
   final Widget Function(Widget button, VoidCallback open) wrap;
 
-  @override
-  State<_FontMenu> createState() => _FontMenuState();
-}
+  final MenuController menu;
 
-class _FontMenuState extends State<_FontMenu> {
-  final _menu = MenuController();
-
-  void _toggle() => _menu.isOpen ? _menu.close() : _menu.open();
+  void _toggle() => menu.isOpen ? menu.close() : menu.open();
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return widget.wrap(
+    return wrap(
       MenuAnchor(
-        controller: _menu,
+        controller: menu,
         reservedPadding: menuReservedPadding(context),
         builder: (context, controller, _) => IconButton(
           key: const Key('live-font'),
@@ -809,21 +836,21 @@ class _FontMenuState extends State<_FontMenu> {
             key: const Key('live-font-smaller'),
             closeOnActivate: false,
             leadingIcon: const Icon(Icons.text_decrease),
-            onPressed: widget.onSmaller,
+            onPressed: onSmaller,
             child: Text(l10n.fontSmaller),
           ),
           MenuItemButton(
             key: const Key('live-font-larger'),
             closeOnActivate: false,
             leadingIcon: const Icon(Icons.text_increase),
-            onPressed: widget.onLarger,
+            onPressed: onLarger,
             child: Text(l10n.fontLarger),
           ),
-          if (widget.onNoteSpace case final onNoteSpace?) ...[
+          if (onNoteSpace case final onNoteSpace?) ...[
             MenuItemButton(
               key: const Key('live-font-fit'),
               leadingIcon: const Icon(Icons.fit_screen),
-              onPressed: widget.onFit,
+              onPressed: onFit,
               child: Text(l10n.fitToPage),
             ),
             SubmenuButton(
@@ -831,7 +858,7 @@ class _FontMenuState extends State<_FontMenu> {
               leadingIcon: const Icon(noteSpaceIcon),
               menuChildren: noteSpaceMenuItems(
                 l10n,
-                widget.noteSpace ?? NoteSpace.none,
+                noteSpace ?? NoteSpace.none,
                 onNoteSpace,
               ),
               child: Text(l10n.noteSpace),
@@ -842,6 +869,45 @@ class _FontMenuState extends State<_FontMenu> {
       _toggle,
     );
   }
+}
+
+/// A menu of the bar that opens with it when [opens] (#2097). The bar
+/// builds a variant with labels and one without, and lays out only the one
+/// that fits: only that one opens. [create] makes the handle of the menu,
+/// kept here, since each variant needs its own.
+class _OpensWithBar<T> extends StatefulWidget {
+  const _OpensWithBar({
+    required this.opens,
+    required this.create,
+    required this.open,
+    required this.builder,
+  });
+
+  final bool opens;
+  final T Function() create;
+  final void Function(T menu) open;
+  final Widget Function(T menu) builder;
+
+  @override
+  State<_OpensWithBar<T>> createState() => _OpensWithBarState<T>();
+}
+
+class _OpensWithBarState<T> extends State<_OpensWithBar<T>> {
+  late final T _menu = widget.create();
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.opens) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final box = context.findRenderObject();
+      if (box is RenderBox && box.hasSize) widget.open(_menu);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_menu);
 }
 
 /// Switches the current song between chord names, Nashville numbers and

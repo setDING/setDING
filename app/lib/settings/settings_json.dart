@@ -30,6 +30,11 @@ const settingSyncScopes = <String, SettingSyncScope>{
   // How the person reads a calendar (#1837).
   'firstDayOfWeek': SettingSyncScope.personal,
   'setProgress': SettingSyncScope.personal,
+  // The quick button of live mode (#2097): a habit of the person.
+  'liveQuickButton': SettingSyncScope.personal,
+  'liveQuickActions': SettingSyncScope.personal,
+  'liveQuickButtonLeft': SettingSyncScope.personal,
+  'liveQuickLabels': SettingSyncScope.personal,
   'chorusRepeat': SettingSyncScope.personal,
   'instrument': SettingSyncScope.personal,
   'bassStrings': SettingSyncScope.personal,
@@ -158,6 +163,11 @@ extension on AppSettings {
     'verseChords': verseChords.name,
     'stackedChoruses': stackedChoruses,
     'setProgress': setProgress,
+    'liveQuickButton': liveQuickButton,
+    // The names in one text: the stored preferences hold no lists.
+    'liveQuickActions': liveQuickActions.map((a) => a.name).join(','),
+    'liveQuickButtonLeft': liveQuickButtonLeft,
+    'liveQuickLabels': liveQuickLabels,
     'chorusRepeat': chorusRepeat.name,
     'instrument': instrument,
     'bassStrings': bassStrings,
@@ -299,6 +309,10 @@ AppSettings decodeSettings(Map<String, Object?> json) {
     verseChords: pick(VerseChords.values, 'verseChords', d.verseChords),
     stackedChoruses: flag('stackedChoruses', d.stackedChoruses),
     setProgress: flag('setProgress', d.setProgress),
+    liveQuickButton: flag('liveQuickButton', d.liveQuickButton),
+    liveQuickActions: _liveQuickActions(json['liveQuickActions']),
+    liveQuickButtonLeft: flag('liveQuickButtonLeft', d.liveQuickButtonLeft),
+    liveQuickLabels: flag('liveQuickLabels', d.liveQuickLabels),
     chorusRepeat: pick(ChorusRepeat.values, 'chorusRepeat', d.chorusRepeat),
     instrument: text('instrument', d.instrument),
     bassStrings: switch (json['bassStrings']) {
@@ -454,6 +468,20 @@ AppSettings decodeSettings(Map<String, Object?> json) {
       _ => d.songDisplay,
     },
   );
+}
+
+/// The actions of the quick button; one this version does not know (from a
+/// newer one) or a repeated one is dropped, and with none left the standard
+/// applies.
+List<LiveQuickAction> _liveQuickActions(Object? value) {
+  final byName = LiveQuickAction.values.asNameMap();
+  final actions = {
+    if (value is String)
+      for (final name in value.split(',')) ?byName[name],
+  }.take(AppSettings.maxLiveQuickActions);
+  return actions.isEmpty
+      ? AppSettings.defaultLiveQuickActions
+      : List.unmodifiable(actions);
 }
 
 /// The custom tunings stored as a JSON text; an entry that is not a valid

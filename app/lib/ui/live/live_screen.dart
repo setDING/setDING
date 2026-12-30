@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:chordpro/chordpro.dart' show ChordView;
+import 'package:drift/drift.dart' show Value;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,6 +55,7 @@ import 'live_info_bar.dart';
 import 'live_item_page.dart';
 import 'live_keys.dart';
 import 'live_projection.dart';
+import 'live_quick_button.dart';
 import 'live_stage_layout.dart';
 import 'live_stage_pages.dart';
 import 'live_turn_area.dart';
@@ -200,6 +203,10 @@ typedef LiveResume = ({
   DateTime playingSince,
 });
 
+/// Below this width of the stage the projection bar in the middle and the
+/// quick button in the corner do not fit side by side (#2097).
+const _projectionBesideQuick = 600.0;
+
 /// How soon a second back of the system must follow the first to leave
 /// live mode (#1657).
 const liveBackAgainWithin = Duration(seconds: 3);
@@ -223,10 +230,21 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
   final _view = GlobalKey();
   bool _controls = false;
 
+  /// The menu the quick button opened the control bar for (#2097).
+  LiveControlMenu? _controlMenu;
+
+  /// Whether the quick button shows its actions (#2097).
+  bool _quickOpen = false;
+
+  void _openQuick(bool open) {
+    if (_quickOpen != open) setState(() => _quickOpen = open);
+  }
+
   /// A turn closes the controls (#1660): whoever turns is playing again,
   /// and the bars at the top and the bottom cover the page.
   void _closeControls() {
     _hideZones();
+    _openQuick(false);
     if (_controls) setState(() => _controls = false);
   }
 
@@ -401,6 +419,10 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
   /// how to leave, a second one within [liveBackAgainWithin] leaves.
   Future<bool> _mayLeaveByBack() async {
     if (_leaving) return true;
+    if (_quickOpen) {
+      _openQuick(false);
+      return false;
+    }
     final now = ref.read(liveNowProvider)();
     final at = _backAt;
     if (at == null || now.difference(at) > liveBackAgainWithin) {
@@ -683,6 +705,8 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     escape: () {
       if (_annotations.active) {
         _annotations.active = false;
+      } else if (_quickOpen) {
+        _openQuick(false);
       } else {
         // Pressed on purpose: leaves at once, unlike a back of the
         // system (#1657).
@@ -724,8 +748,101 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
 
   void _toggleControls() {
     _hideZones();
-    setState(() => _controls = !_controls);
+    setState(() {
+      _controls = !_controls;
+      _controlMenu = null;
+    });
   }
+
+  /// Shows the control bar with [menu] open (#2097).
+  void _showControls([LiveControlMenu? menu]) {
+    setState(() {
+      _controls = true;
+      _controlMenu = menu;
+    });
+    // Once: a bar built anew (e.g. the tablet is turned) opens no menu.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _controlMenu = null);
+  }
+
+  /// What the chosen actions of the quick button do for the item on stage
+  /// (#2097), without those not available there; the button knows the beat
+  /// itself. [context] is below the stage theme.
+  Map<LiveQuickAction, VoidCallback> _quickActions(
+    BuildContext context,
+    List<LiveQuickAction> chosen, {
+    required bool showSongMap,
+    required bool midiEnabled,
+  }) {
+    final song = _items[_index].song;
+    // As in the control bar: not for the drummer view, which shows no
+    // chord sheet (#1757).
+    final sheet = song != null && !showSongMap;
+    VoidCallback? runOf(LiveQuickAction action) => switch (action) {
+      LiveQuickAction.controls => _showControls,
+      LiveQuickAction.overview => () => _showOverview(context),
+      LiveQuickAction.leave => _leave,
+      LiveQuickAction.draw when sheet => () => _annotations.active = true,
+      LiveQuickAction.annotations
+          when sheet &&
+              (ref.watch(annotationCountProvider(song.id)).value ?? 0) > 0 =>
+        () => ref
+            .read(settingsProvider.notifier)
+            .update((s) => s.copyWith(showAnnotations: !s.showAnnotations)),
+      LiveQuickAction.key when sheet => () => _showControls(
+        LiveControlMenu.key,
+      ),
+      LiveQuickAction.capo when sheet => () => _showControls(
+        LiveControlMenu.capo,
+      ),
+      LiveQuickAction.font when sheet || showSongMap => () => _showControls(
+        LiveControlMenu.font,
+      ),
+      LiveQuickAction.chordView
+          when sheet &&
+              parseChordProCached(
+                    song.chordproSource,
+                    selectors: ref.watch(selectorsProvider),
+                  ).key !=
+                  null =>
+        _nextChordView,
+      LiveQuickAction.sendProgram when midiEnabled && song != null =>
+        _midi.sendAgain,
+      LiveQuickAction.project when ref.watch(projectionSupportedProvider) =>
+        () => _project(context),
+      LiveQuickAction.report when song != null => () => _report(
+        context,
+        song.id,
+      ),
+      _ => null,
+    };
+    return {for (final action in chosen) action: ?runOf(action)};
+  }
+
+  /// Chords, Nashville numbers, numerals, in turn: the personal chord view
+  /// of the song, as in the control bar.
+  Future<void> _nextChordView() {
+    final device = ref.read(settingsProvider).chordView;
+    return _adjust((o) {
+      final views = ChordView.values;
+      final next = views[((o.chordView ?? device).index + 1) % views.length];
+      return o.copyWith(chordView: Value(next == device ? null : next));
+    });
+  }
+
+  /// Everyone may report a mistake (ADR-0060); stored now, synced after the
+  /// set.
+  void _report(BuildContext context, String songId) => reportMistake(
+    context,
+    ref,
+    songId: songId,
+    location: SongReportLocation(page: _stage.songPageFor(_index).page + 1),
+    captureKey: _view,
+  );
+
+  /// Starts the projection; while it is on, shows its links.
+  Future<void> _project(BuildContext context) => _projection.running
+      ? _showProjectionLinks(context)
+      : _startProjection(context);
 
   /// [context] is below the stage theme, which the sheet follows. In a
   /// set the items can be moved there (#1732).
@@ -1162,6 +1279,17 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
         (s) => (s.liveClock, s.liveClockFormat, s.liveElapsed, s.liveBattery),
       ),
     );
+    final quick = ref.watch(
+      settingsProvider.select(
+        (s) => (
+          s.liveQuickButton,
+          s.liveQuickActions,
+          s.liveQuickButtonLeft,
+          s.showAnnotations,
+          s.liveQuickLabels,
+        ),
+      ),
+    );
     // Small screens in landscape (ADR-0026): the set list shows what comes
     // next; the line below only shows for its notices, so the set has room.
     final screen = MediaQuery.sizeOf(context);
@@ -1197,7 +1325,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                   showBar: showProgress,
                   // The control bar and the drawing tools cover the bottom of
                   // the page and have their own long presses.
-                  enabled: !_controls && !_drawing,
+                  enabled: !_controls && !_drawing && !_quickOpen,
                   markers: [for (final item in items) item.song == null],
                   progress: _stage.progress,
                   labelOf: (i) => _nextLabel(i, l10n),
@@ -1487,6 +1615,35 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                                 ),
                               ),
                             ),
+                          // The quick button (#2097); the controls and
+                          // the drawing tools take its place.
+                          if (quick.$1 &&
+                              !_controls &&
+                              !_drawing &&
+                              !_zonesShown)
+                            Positioned.fill(
+                              child: LiveQuickButton(
+                                actions: quick.$2,
+                                run: _quickActions(
+                                  context,
+                                  quick.$2,
+                                  showSongMap: showSongMap,
+                                  midiEnabled: midi.enabled,
+                                ),
+                                index: _index,
+                                left: quick.$3,
+                                labels: quick.$5,
+                                raised:
+                                    _projection.running &&
+                                    outer.maxWidth < _projectionBesideQuick,
+                                open: _quickOpen,
+                                onOpen: _openQuick,
+                                onNext: _next,
+                                onPrevious: _previous,
+                                annotationsShown: quick.$4,
+                                projecting: _projection.running,
+                              ),
+                            ),
                           // Drawing mode (ADR-0032): the tools instead of the
                           // controls, until "Done".
                           if (_drawing)
@@ -1522,6 +1679,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                               right: 0,
                               bottom: 0,
                               child: LiveControlBar(
+                                openMenu: _controlMenu,
                                 shownHiddenParts: _shownHiddenParts,
                                 item: items[_index],
                                 index: _index,
@@ -1560,19 +1718,9 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                                     items[_index].song == null || showSongMap
                                     ? null
                                     : () => _annotations.active = true,
-                                // Everyone may report a mistake (ADR-0060);
-                                // stored now, synced after the set.
                                 onReport: switch (items[_index].song) {
                                   null => null,
-                                  final song => () => reportMistake(
-                                    context,
-                                    ref,
-                                    songId: song.id,
-                                    location: SongReportLocation(
-                                      page: _stage.songPageFor(_index).page + 1,
-                                    ),
-                                    captureKey: _view,
-                                  ),
+                                  final song => () => _report(context, song.id),
                                 },
                                 // By hand only (ADR-0089).
                                 onSync:
@@ -1597,9 +1745,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                                 onProject:
                                     !ref.watch(projectionSupportedProvider)
                                     ? null
-                                    : _projection.running
-                                    ? () => _showProjectionLinks(context)
-                                    : () => _startProjection(context),
+                                    : () => _project(context),
                                 projecting: _projection.running,
                               ),
                             ),

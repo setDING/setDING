@@ -17,6 +17,7 @@ import '../account/person_name_form.dart' show nameFormatLabel;
 import '../bands/bands_settings.dart';
 import 'click_sound_setting.dart';
 import 'latency_calibration.dart';
+import 'live_quick_settings.dart';
 import 'midi_settings.dart';
 import '../live/page_turner.dart' show pageTurnerInUseProvider;
 import 'page_turner_settings.dart';
@@ -387,6 +388,10 @@ class SettingsCategoryContent extends ConsumerWidget {
                     notifier.update((s) => s.copyWith(showAnnotations: v)),
               ),
             ],
+          ),
+          SettingsSection(
+            title: l10n.settingsHeadingLiveQuick,
+            children: const [LiveQuickSettings()],
           ),
         ]),
       ],

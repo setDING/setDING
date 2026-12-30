@@ -119,6 +119,24 @@ enum DrumPanelView {
   songMap,
 }
 
+/// What the quick button of live mode can do (ADR-0007, #2097), in the order
+/// offered in the settings. Stored by name.
+enum LiveQuickAction {
+  controls,
+  overview,
+  leave,
+  draw,
+  annotations,
+  key,
+  capo,
+  font,
+  chordView,
+  beat,
+  sendProgram,
+  project,
+  report,
+}
+
 /// When syncs start (ADR-0004); "Sync now" is always available.
 enum SyncMode {
   /// At start, after local changes, on server changes and periodically;

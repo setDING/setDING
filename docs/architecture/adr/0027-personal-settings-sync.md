@@ -50,6 +50,7 @@ not.
    | `displayMode` | personal | Lyrics and chords vs. lyrics only |
    | `chorusRepeat`, `diagrams`, `chordTones` | personal | Musical preference |
    | `setProgress` | personal | Preference for live mode, not screen-dependent |
+   | `liveQuickButton`, `liveQuickActions`, `liveQuickLabels`, `liveQuickButtonLeft` | personal | The quick button of live mode, its actions, their labels and its side (ADR-0007, #2097): a habit of the person |
    | `noteSpace` | personal | Space for notes in live mode for songs without an own choice (ADR-0082, #1714); follows the person like the choice of a song |
    | `themeMode`, `accent` | personal | Taste; `system` still follows the device |
    | `language` | personal | Language of the person (changes ADR-0008) |
