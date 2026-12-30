@@ -259,14 +259,29 @@ function createFounder(app, name, base) {
   };
 }
 
+/// The id in [field] of a request body, "" if it is missing. Anything but a
+/// string is refused: a list would match any of its ids in a permission
+/// check (`hashExp` makes it an `IN`), while a relation field stores its last
+/// one, so the id that is checked would not be the id that is stored.
+function idIn(body, field) {
+  const value = body[field];
+  if (value === undefined || value === null) return "";
+  if (typeof value !== "string") {
+    throw new BadRequestError("The " + field + " must be the id of one record.", {
+      [field]: new ValidationError("invalid_type", "Must be a string."),
+    });
+  }
+  return value;
+}
+
 /// Organization admins invite into the organization, optionally into one of
 /// its bands; band leaders invite into their band (ADR-0023).
 function create(e) {
   const userId = e.auth.id;
   const body = e.requestInfo().body || {};
-  const orgId = body.organization || "";
-  const bandId = body.band || "";
-  const contactId = body.contact || "";
+  const orgId = idIn(body, "organization");
+  const bandId = idIn(body, "band");
+  const contactId = idIn(body, "contact");
   if (orgId && isClosed(e.app, orgId)) {
     throw new BadRequestError("The organization is closed.", {
       organization: new ValidationError("closed", "The organization is closed."),
