@@ -3,7 +3,8 @@ import 'dart:math' as math;
 
 import 'package:chordpro/chordpro.dart' hide Key;
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/foundation.dart' show kIsWeb, listEquals;
+import 'package:flutter/foundation.dart'
+    show ValueListenable, kIsWeb, listEquals;
 import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
@@ -429,14 +430,7 @@ class LiveBeatScope extends InheritedNotifier<LiveBeat> {
 }
 
 /// The beat as seen now: the bar, the beat and whether it is lit.
-typedef _Shown = ({
-  int bar,
-  int beat,
-  bool lit,
-  int step,
-  bool stepLit,
-  int tick,
-});
+typedef _Shown = ({int bar, int beat, bool lit, int step, bool stepLit});
 
 /// Redraws while the beat of [index] (any item if null) runs, only when
 /// what is shown changes; the beat comes from the metronome's clock, so a
@@ -464,6 +458,11 @@ abstract class _BeatState<T extends StatefulWidget> extends State<T>
   /// Redraws per beat while [continuous].
   static const _ticksPerBeat = 60;
 
+  /// The position within the beat while [continuous], for painters that
+  /// repaint from it without a rebuild of the widget (#2020).
+  final flow = ValueNotifier<BeatPosition?>(null);
+  var _tick = 0;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -489,6 +488,7 @@ abstract class _BeatState<T extends StatefulWidget> extends State<T>
       _ticker.stop();
       position = null;
       _shown = null;
+      flow.value = null;
     }
   }
 
@@ -505,8 +505,16 @@ abstract class _BeatState<T extends StatefulWidget> extends State<T>
             step: step,
             // A subdivision stays lit for half of its step.
             stepLit: step > 0 && p.phase * steps - step < 0.5,
-            tick: continuous ? (p.phase * _ticksPerBeat).floor() : 0,
           );
+    if (!continuous || p == null) {
+      flow.value = null;
+    } else {
+      final tick = (p.phase * _ticksPerBeat).floor();
+      if (tick != _tick || shown != _shown || flow.value == null) {
+        _tick = tick;
+        flow.value = p;
+      }
+    }
     if (shown != _shown) {
       setState(() {
         position = p;
@@ -518,6 +526,7 @@ abstract class _BeatState<T extends StatefulWidget> extends State<T>
   @override
   void dispose() {
     _ticker.dispose();
+    flow.dispose();
     super.dispose();
   }
 }
@@ -753,7 +762,7 @@ class _BeatDotsState extends _BeatState<BeatDots> {
               painter: BeatPiePainter(
                 pieces: steps,
                 filled: here && !flowing ? p.stepOf(steps) + 1 : 0,
-                sweep: here && flowing ? p.phase : null,
+                flow: here && flowing ? flow : null,
                 beatColor: i == 0 ? one : scheme.primary,
                 pieceColor: scheme.primary.withValues(alpha: 0.55),
                 currentColor: scheme.primary,
@@ -885,8 +894,7 @@ class _BeatDotsState extends _BeatState<BeatDots> {
             top: arc,
             rowHeight: rowHeight,
             ballRadius: size * 0.22,
-            beat: p?.beat,
-            phase: p?.phase ?? 0,
+            flow: flow,
             steps: steps,
             ballColor: scheme.primary,
             markColor: scheme.outlineVariant,
@@ -896,9 +904,13 @@ class _BeatDotsState extends _BeatState<BeatDots> {
         ),
       );
     }
-    return Semantics(
-      label: AppLocalizations.of(context).beatDisplayLabel,
-      child: row,
+    // A layer of its own: the dots change with every beat, the ball with
+    // every frame, and the song around them is not painted again (#2020).
+    return RepaintBoundary(
+      child: Semantics(
+        label: AppLocalizations.of(context).beatDisplayLabel,
+        child: row,
+      ),
     );
   }
 }
@@ -914,13 +926,16 @@ class BeatBallPainter extends CustomPainter {
     required this.top,
     required this.rowHeight,
     required this.ballRadius,
-    required this.beat,
-    required this.phase,
+    int? beat,
+    double phase = 0,
+    this.flow,
     required this.steps,
     required this.ballColor,
     required this.markColor,
     required this.litMarkColor,
-  });
+  }) : _beat = beat, // ignore: prefer_initializing_formals
+       _phase = phase, // ignore: prefer_initializing_formals
+       super(repaint: flow);
 
   /// The horizontal centres and the diameters of the dots.
   final List<double> centres;
@@ -931,9 +946,16 @@ class BeatBallPainter extends CustomPainter {
   final double rowHeight;
   final double ballRadius;
 
+  /// The running position: the painter repaints from it, without a
+  /// rebuild of its widget. Without it the ball stands at the beat and
+  /// phase given.
+  final ValueListenable<BeatPosition?>? flow;
+  final int? _beat;
+  final double _phase;
+
   /// The beat the ball jumps from; null while the beat stands.
-  final int? beat;
-  final double phase;
+  int? get beat => flow == null ? _beat : flow!.value?.beat;
+  double get phase => flow == null ? _phase : flow!.value?.phase ?? 0;
   final int steps;
   final Color ballColor;
   final Color markColor;
@@ -988,8 +1010,9 @@ class BeatBallPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(BeatBallPainter old) =>
-      old.beat != beat ||
-      old.phase != phase ||
+      old.flow != flow ||
+      old._beat != _beat ||
+      old._phase != _phase ||
       old.steps != steps ||
       old.top != top ||
       old.ballRadius != ballRadius ||
@@ -1009,18 +1032,25 @@ class BeatPiePainter extends CustomPainter {
   const BeatPiePainter({
     required this.pieces,
     required this.filled,
-    required this.sweep,
+    double? sweep,
+    this.flow,
     required this.beatColor,
     required this.pieceColor,
     required this.currentColor,
     required this.offColor,
     required this.backgroundColor,
     required this.borderColor,
-  });
+  }) : _sweep = sweep, // ignore: prefer_initializing_formals
+       super(repaint: flow);
 
   final int pieces;
   final int filled;
-  final double? sweep;
+
+  /// The running position of the beat of this pie: it fills from it,
+  /// without a rebuild of its widget. Without it, [sweep] as given.
+  final ValueListenable<BeatPosition?>? flow;
+  final double? _sweep;
+  double? get sweep => flow == null ? _sweep : flow!.value?.phase;
   final Color beatColor;
   final Color pieceColor;
   final Color currentColor;
@@ -1038,6 +1068,7 @@ class BeatPiePainter extends CustomPainter {
     const top = -math.pi / 2;
     final piece = 2 * math.pi / pieces;
     canvas.drawCircle(center, inner, Paint()..color = offColor);
+    final sweep = this.sweep;
     Color colorOf(int k) => k == 0
         ? beatColor
         : sweep == null && k == filled - 1
@@ -1084,7 +1115,8 @@ class BeatPiePainter extends CustomPainter {
   bool shouldRepaint(BeatPiePainter old) =>
       old.pieces != pieces ||
       old.filled != filled ||
-      old.sweep != sweep ||
+      old.flow != flow ||
+      old._sweep != _sweep ||
       old.beatColor != beatColor ||
       old.pieceColor != pieceColor ||
       old.currentColor != currentColor ||
@@ -1119,39 +1151,43 @@ class _CountInOverlayState extends _BeatState<CountInOverlay> {
     final one =
         theme.extension<StageColors>()?.chord ?? theme.colorScheme.tertiary;
     return IgnorePointer(
-      child: AnimatedOpacity(
-        opacity: show ? 1 : 0,
-        duration: shortAnimation,
-        child: !show
-            ? const SizedBox.expand()
-            : ColoredBox(
-                color: theme.colorScheme.surface.withValues(alpha: 0.85),
-                child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      FittedBox(
-                        child: Text(
-                          '${p.beat + 1}',
-                          key: const Key('count-in-number'),
-                          style: theme.textTheme.displayLarge?.copyWith(
-                            fontSize: 200,
-                            fontWeight: FontWeight.w800,
-                            color: p.beat == 0
-                                ? one
-                                : theme.colorScheme.onSurface,
+      // A layer of its own: the page below is not painted again with
+      // every number (#2020).
+      child: RepaintBoundary(
+        child: AnimatedOpacity(
+          opacity: show ? 1 : 0,
+          duration: shortAnimation,
+          child: !show
+              ? const SizedBox.expand()
+              : ColoredBox(
+                  color: theme.colorScheme.surface.withValues(alpha: 0.85),
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        FittedBox(
+                          child: Text(
+                            '${p.beat + 1}',
+                            key: const Key('count-in-number'),
+                            style: theme.textTheme.displayLarge?.copyWith(
+                              fontSize: 200,
+                              fontWeight: FontWeight.w800,
+                              color: p.beat == 0
+                                  ? one
+                                  : theme.colorScheme.onSurface,
+                            ),
                           ),
                         ),
-                      ),
-                      Text(
-                        AppLocalizations.of(context)
-                            .countInBar(p.bar + 1, p.countInBars),
-                        style: theme.textTheme.titleLarge,
-                      ),
-                    ],
+                        Text(
+                          AppLocalizations.of(context)
+                              .countInBar(p.bar + 1, p.countInBars),
+                          style: theme.textTheme.titleLarge,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
+        ),
       ),
     );
   }
@@ -1186,17 +1222,21 @@ class _EdgeFlashState extends _BeatState<EdgeFlash> {
     final one =
         theme.extension<StageColors>()?.chord ?? theme.colorScheme.tertiary;
     return IgnorePointer(
-      child: DecoratedBox(
-        key: on ? const Key('edge-flash-on') : null,
-        decoration: BoxDecoration(
-          border: on
-              ? Border.all(
-                  color: p.beat == 0 ? one : theme.colorScheme.primary,
-                  width: 10,
-                )
-              : null,
+      // A layer of its own: the page below is not painted again with
+      // every flash (#2020).
+      child: RepaintBoundary(
+        child: DecoratedBox(
+          key: on ? const Key('edge-flash-on') : null,
+          decoration: BoxDecoration(
+            border: on
+                ? Border.all(
+                    color: p.beat == 0 ? one : theme.colorScheme.primary,
+                    width: 10,
+                  )
+                : null,
+          ),
+          child: const SizedBox.expand(),
         ),
-        child: const SizedBox.expand(),
       ),
     );
   }

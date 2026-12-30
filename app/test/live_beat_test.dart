@@ -359,6 +359,55 @@ void main() {
         tester.getTopLeft(find.byKey(const Key('beat-ball'))) +
         ball(tester).ball;
 
+    /// The layer that is painted again when [finder] changes.
+    RenderObject layerOf(WidgetTester tester, Finder finder) {
+      var render = tester.renderObject(finder);
+      while (!render.isRepaintBoundary) {
+        render = render.parent!;
+      }
+      return render;
+    }
+
+    testWidgets('ball and flowing pie move without a rebuild, in a layer of '
+        'the beat (#2020)', (tester) async {
+      var (app, out) = await start(tester, {
+        'beatSubdivision': 'sixteenths',
+        'beatSubdivisionStyle': 'ball',
+      });
+      final own = find.descendant(
+        of: find.byType(BeatDots),
+        matching: find.byType(RepaintBoundary),
+      );
+      // Both within the lit part of the first sixteenth of the beat.
+      await at(tester, out, 4010);
+      final widget = tester.widget(find.byKey(const Key('beat-ball')));
+      final from = ball(tester).ball;
+      await at(tester, out, 4100);
+      expect(tester.widget(find.byKey(const Key('beat-ball'))), same(widget));
+      expect(ball(tester).ball.dx, greaterThan(from.dx));
+      expect(
+        layerOf(tester, find.byKey(const Key('beat-ball'))),
+        same(tester.renderObject(own)),
+      );
+      await app.dispose(tester);
+
+      (app, out) = await start(tester, {
+        'beatSubdivision': 'eighths',
+        'beatSubdivisionStyle': 'pie',
+        'beatPieFlowing': true,
+      });
+      await at(tester, out, 4010);
+      final first = tester.widget(find.byKey(const Key('beat-pie-0')));
+      await at(tester, out, 4100);
+      expect(tester.widget(find.byKey(const Key('beat-pie-0'))), same(first));
+      expect(pie(tester, 0).sweep, closeTo(0.2, 0.05));
+      expect(
+        layerOf(tester, find.byKey(const Key('beat-pie-0'))),
+        same(tester.renderObject(own)),
+      );
+      await app.dispose(tester);
+    });
+
     testWidgets('ball: lands on the beat, the "and" at the top (#1746)', (
       tester,
     ) async {
@@ -884,6 +933,38 @@ void main() {
     expect(out.loops, hasLength(1));
     expect(out.stops, isEmpty);
     beat.dispose();
+    await app.dispose(tester);
+  });
+
+  testWidgets('the count-in and the edge flash are painted in layers of '
+      'their own (#2020)', (tester) async {
+    final (app, _) = await open(tester, prefs: {'instrument': 'drums'});
+    final out = app.clickOutput;
+    RenderObject layerOf(Finder finder) {
+      var render = tester.renderObject(finder);
+      while (!render.isRepaintBoundary) {
+        render = render.parent!;
+      }
+      return render;
+    }
+
+    RenderObject ownLayer(Type widget) => tester.renderObject(
+      find.descendant(
+        of: find.byType(widget),
+        matching: find.byType(RepaintBoundary),
+      ),
+    );
+
+    await at(tester, out, 0);
+    expect(
+      layerOf(find.byKey(const Key('count-in-number'))),
+      same(ownLayer(CountInOverlay)),
+    );
+    await at(tester, out, 4500);
+    expect(
+      layerOf(find.byKey(const Key('edge-flash-on'))),
+      same(ownLayer(EdgeFlash)),
+    );
     await app.dispose(tester);
   });
 }

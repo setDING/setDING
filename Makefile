@@ -281,7 +281,7 @@ web-test: ## Run the web integration tests in headless Chrome (or BROWSER=firefo
 e2e: ## Run the end-to-end tests: Linux desktop and web client at the same time against one local PocketBase (STORIES=…, BROWSER=firefox; docs/development/e2e-tests.md)
 	$(ROOT)/tool/e2e-test.sh
 
-perf: ## Measure performance on a USB-connected Android device (DEVICE=<id>; docs/development/performance.md)
+perf: ## Measure performance on a USB-connected Android device (DEVICE=<id>, ONLY=<scenarios>; docs/development/performance.md)
 	$(ROOT)/tool/perf.sh
 
 screenshots: ## Render screenshots with real fonts to app/build/screenshots/ and copy those of the README and website to docs/screenshots/ (ONLY="<test name regex>": only the matching tests, for a PR; all of them in the release PR)
