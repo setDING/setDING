@@ -297,7 +297,7 @@ class LiveBeat extends ChangeNotifier {
   }
 
   /// Start or stop: a tap on the tempo, a long press of the forward pedal
-  /// or Enter. The beat counts from [tappedAt], when the finger came down,
+  /// or Enter. The beat counts from [tappedAt], when the finger or foot came down,
   /// else from now.
   Future<void> toggle(int index, {Duration? tappedAt}) => isRunning(index)
       ? stop()
