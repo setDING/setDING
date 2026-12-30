@@ -1696,6 +1696,10 @@ class FakeSyncBackend implements SyncBackend {
   int fetchOtherBandSetsCalls = 0;
   bool otherBandSetsFail = false;
 
+  /// Runs with [fetchOtherBandSets], the last step before the downloads
+  /// (#2025).
+  void Function()? onFetchOtherBandSets;
+
   /// Like the server (ADR-0081): for the organizations in which the user
   /// leads a band or plans its sets and is no organization admin, the sets
   /// of the other bands with a gig date in the past 12 months or later,
@@ -1704,6 +1708,7 @@ class FakeSyncBackend implements SyncBackend {
   Future<OtherBandSets> fetchOtherBandSets() async {
     _requireUser();
     fetchOtherBandSetsCalls++;
+    onFetchOtherBandSets?.call();
     if (otherBandSetsFail) {
       throw const BackendException(BackendErrorKind.server);
     }
@@ -1887,12 +1892,16 @@ class FakeSyncBackend implements SyncBackend {
   /// record and takes the others (#2032).
   final songPushErrors = <String, BackendException>{};
 
+  /// Runs when a song is pushed (#2025).
+  void Function()? onPushSong;
+
   @override
   Future<RemoteSong> pushSong(RemoteSong song, {required bool create}) async {
     _requireUser();
     pushCount++;
     if (songPushError case final e?) throw e;
     if (songPushErrors[song.id] case final e?) throw e;
+    onPushSong?.call();
     _failCreate(create);
     final existing = songs[song.id];
     if (create && existing != null) throw duplicateId;

@@ -40,6 +40,7 @@ class SubstituteSync {
       _log.info('Substitute sets not fetched: ${e.kind.name}');
       return 0;
     }
+    store.checkStop();
     await apply(lineup, userId: backend.currentUser?.id ?? '');
     return lineup.sets.length;
   }

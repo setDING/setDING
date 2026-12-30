@@ -49,6 +49,7 @@ class SettingsSync {
     await settings.ensure(userId);
     final since = settings.get(userId)!.revision;
     final remote = await backend.pullUserSettings(since);
+    store.checkStop();
     // The account changed while the request ran: the settings of another
     // person, never stored as these (#1779).
     if (remote != null && remote.userId != userId) return (0, false);

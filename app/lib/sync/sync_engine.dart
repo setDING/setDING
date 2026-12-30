@@ -51,6 +51,7 @@ class SyncReport {
     this.refusedUploads = const [],
     this.undoneChanges = const [],
     this.error,
+    this.stopped = false,
   });
 
   final int pulled;
@@ -90,6 +91,30 @@ class SyncReport {
 
   /// Why the run stopped early (e.g. offline), or null.
   final BackendErrorKind? error;
+
+  /// The run ended before everything was synced because live mode was
+  /// opened (#2025); the rest is synced after it.
+  final bool stopped;
+
+  /// This run together with [earlier], a run that live mode stopped: what
+  /// the person is told covers both. How the run ended is this one's.
+  SyncReport after(SyncReport earlier) => SyncReport(
+    pulled: earlier.pulled + pulled,
+    pushed: earlier.pushed + pushed,
+    conflicts: earlier.conflicts + conflicts,
+    downloaded: earlier.downloaded + downloaded,
+    settingsTakenOver: earlier.settingsTakenOver || settingsTakenOver,
+    goneBands: [...earlier.goneBands, ...goneBands],
+    closedOrganizations: [
+      ...earlier.closedOrganizations,
+      ...closedOrganizations,
+    ],
+    changes: [...earlier.changes, ...changes],
+    refusedUploads: [...earlier.refusedUploads, ...refusedUploads],
+    undoneChanges: [...earlier.undoneChanges, ...undoneChanges],
+    error: error,
+    stopped: stopped,
+  );
 }
 
 /// Synchronizes songs and sets between the local database and the server
@@ -184,6 +209,12 @@ class SyncEngine {
   late final ArrangementSync _arrangements;
   late final SubstituteSync _substitutes;
 
+  /// Live mode is open (ADR-0007): the running sync stops after its current
+  /// step and a sync that waits for it does nothing (#2025). Their reports
+  /// say [SyncReport.stopped].
+  bool get paused => _store.paused;
+  set paused(bool value) => _store.paused = value;
+
   Future<SyncReport>? _running;
 
   /// The sync that runs once the running one ended, shared by every call
@@ -227,6 +258,8 @@ class SyncEngine {
   Future<SyncReport> _sync({required bool refreshBands}) async {
     final user = backend.currentUser;
     if (user == null) return const SyncReport();
+    if (paused) return const SyncReport(stopped: true);
+    _store.mayStop = true;
     // Personal PDFs of this account only (ADR-0083).
     _attachments.userId = user.id;
     var pulled = 0;
@@ -235,6 +268,21 @@ class SyncEngine {
     var downloaded = 0;
     var settingsTakenOver = false;
     var gone = const BandChanges();
+    SyncReport report({BackendErrorKind? error, bool stopped = false}) =>
+        SyncReport(
+          pulled: pulled,
+          pushed: pushed,
+          conflicts: conflicts,
+          downloaded: downloaded,
+          settingsTakenOver: settingsTakenOver,
+          goneBands: gone.goneBands,
+          closedOrganizations: gone.closedOrganizations,
+          changes: _changes.takeRun(),
+          refusedUploads: _attachments.takeRefused(),
+          undoneChanges: _undone.take(),
+          error: error,
+          stopped: stopped,
+        );
     try {
       _changes.takeRun(); // left over from a run that stopped early
       _attachments.takeRefused();
@@ -242,6 +290,7 @@ class SyncEngine {
       // Recent changes of the overview are kept for 30 days (ADR-0045).
       await _changes.log.prune();
       if (refreshBands) gone = await bands.refresh();
+      _store.checkStop();
       final visible = [
         for (final b in await bands.watchBands(user.id).first)
           if (!b.isLocal) b,
@@ -311,6 +360,7 @@ class SyncEngine {
         pulled += n;
         settingsTakenOver = takenOver;
       }
+      _store.checkStop();
       // Uploads refused for a full storage, once there is room (ADR-0070).
       for (final org in orgIds) {
         await _attachments.retryWhenRoom(org);
@@ -321,7 +371,9 @@ class SyncEngine {
       conflicts += p.$2;
       final notSent = p.$3;
       // The server's version of records whose change it refused (#1229,
-      // #1260, #1264); songs first, which the others need.
+      // #1260, #1264); songs first, which the others need. Not stopped for
+      // live mode: without refused changes there is nothing to do here.
+      _store.mayStop = false;
       pulled += await _songs.pullUndone(logChangesFor: user.id);
       pulled += await _reports.pullUndone();
       pulled += await _contacts.pullUndone();
@@ -329,6 +381,9 @@ class SyncEngine {
       pulled += await _attachments.pullUndone(logChangesFor: user.id);
       pulled += await _overlays.pullUndone(user.id);
       pulled += await _arrangements.pullUndone(logChangesFor: user.id);
+      _store
+        ..mayStop = true
+        ..checkStop();
       await _sets.resolveMissingSongs();
       // After the push, so this device's frozen plays are included.
       for (final org in orgIds) {
@@ -344,35 +399,14 @@ class SyncEngine {
         'Sync done: pulled $pulled, pushed $pushed, conflicts $conflicts, '
         'downloaded $downloaded',
       );
-      return SyncReport(
-        pulled: pulled,
-        pushed: pushed,
-        conflicts: conflicts,
-        downloaded: downloaded,
-        settingsTakenOver: settingsTakenOver,
-        goneBands: gone.goneBands,
-        closedOrganizations: gone.closedOrganizations,
-        changes: _changes.takeRun(),
-        refusedUploads: _attachments.takeRefused(),
-        undoneChanges: _undone.take(),
-        // The server failed on single records; the rest was sent (#2032).
-        error: notSent?.kind,
-      );
+      // The server failed on single records; the rest was sent (#2032).
+      return report(error: notSent?.kind);
     } on BackendException catch (e) {
       _log.warning('Sync stopped', e);
-      return SyncReport(
-        pulled: pulled,
-        pushed: pushed,
-        conflicts: conflicts,
-        downloaded: downloaded,
-        settingsTakenOver: settingsTakenOver,
-        goneBands: gone.goneBands,
-        closedOrganizations: gone.closedOrganizations,
-        changes: _changes.takeRun(),
-        refusedUploads: _attachments.takeRefused(),
-        undoneChanges: _undone.take(),
-        error: e.kind,
-      );
+      return report(error: e.kind);
+    } on SyncStopped {
+      _log.info('Sync stopped for live mode');
+      return report(stopped: true);
     }
   }
 
@@ -623,6 +657,8 @@ class SyncEngine {
                 .compareTo(order.indexOf(b.collection)),
           );
     for (final entry in entries) {
+      // The rest stays in the outbox for the sync after live mode.
+      if (paused) break;
       final before = pushed;
       if (await _waitsFor(entry, failedSongs, contactFailed: contactFailed)) {
         continue;
@@ -701,6 +737,7 @@ class SyncEngine {
       _log.info('Plays of organization $orgId not fetched: ${e.kind.name}');
       return;
     }
+    _store.checkStop();
     await db.transaction(() async {
       await (db.delete(
         db.orgPlays,
@@ -742,6 +779,7 @@ class SyncEngine {
       _log.info('Sets of other bands not fetched: ${e.kind.name}');
       return;
     }
+    _store.checkStop();
     await db
         .into(db.otherBandSetsCache)
         .insertOnConflictUpdate(

@@ -106,7 +106,8 @@ class SyncStatus {
 /// signing in and at start (unless manual); in automatic mode also a few
 /// seconds after local changes, on realtime events from the server and
 /// every few minutes. Paused while live mode is open, so nothing changes on
-/// stage (ADR-0007); a sync requested meanwhile runs afterwards.
+/// stage (ADR-0007): a running sync stops after its current step, and what
+/// it left out or was requested meanwhile runs afterwards.
 class SyncController extends Notifier<SyncStatus> {
   static const localDelay = Duration(seconds: 3);
   static const remoteDelay = Duration(seconds: 1);
@@ -118,6 +119,18 @@ class SyncController extends Notifier<SyncStatus> {
 
   /// The next run catches up on the syncs requested during live mode.
   bool _catchingUp = false;
+
+  /// The engine of the last run, to stop it when live mode opens (#2025).
+  SyncEngine? _engine;
+
+  /// What the runs that live mode stopped did: told with the run after it,
+  /// not on stage. [_lastStopped] is the last of them, as callers that
+  /// waited for the same run get the same report.
+  SyncReport? _held;
+  SyncReport? _lastStopped;
+
+  /// The report [_held] was added to, and the result.
+  (SyncReport, SyncReport)? _completed;
 
   /// Whether the scheduled (or deferred) sync must load the bands first.
   bool _refreshBands = false;
@@ -298,8 +311,15 @@ class SyncController extends Notifier<SyncStatus> {
     final bands = refreshBands || _refreshBands;
     _refreshBands = false;
     state = state.copyWith(running: true);
-    final report = await ref.read(syncEngineProvider).sync(refreshBands: bands);
+    final engine = ref.read(syncEngineProvider);
+    _engine = engine;
+    var report = await engine.sync(refreshBands: bands);
     if (!ref.mounted) return report;
+    if (report.stopped) {
+      _holdStopped(report, refreshBands: bands);
+      return report;
+    }
+    report = _withHeld(report);
     if (report.error == BackendErrorKind.updateRequired) {
       // Nothing works with this server until the app is updated
       // (ADR-0029): no automatic retries until the next start; the server
@@ -334,16 +354,53 @@ class SyncController extends Notifier<SyncStatus> {
     return report;
   }
 
-  /// Live mode opened.
-  void pause() => _paused++;
+  /// Live mode opened while the run of [report] was under way: the rest
+  /// runs once live mode is closed.
+  void _holdStopped(SyncReport report, {required bool refreshBands}) {
+    if (!identical(report, _lastStopped)) {
+      _lastStopped = report;
+      final held = _held;
+      _held = held == null ? report : report.after(held);
+    }
+    state = state.copyWith(running: false);
+    _requested = true;
+    _refreshBands |= refreshBands;
+    // Closed again before the run had stopped.
+    if (_paused == 0) _catchUp();
+  }
+
+  /// [report] with what the runs did that live mode stopped before it.
+  SyncReport _withHeld(SyncReport report) {
+    if (_completed case (final from, final result)
+        when identical(from, report)) {
+      return result;
+    }
+    final held = _held;
+    if (held == null) return report;
+    _held = null;
+    final result = report.after(held);
+    _completed = (report, result);
+    return result;
+  }
+
+  void _catchUp() {
+    _catchingUp = true;
+    _schedule(remoteDelay, refreshBands: _refreshBands);
+  }
+
+  /// Live mode opened: nothing changes on stage. A running sync stops after
+  /// its current step.
+  void pause() {
+    _paused++;
+    _engine?.paused = true;
+  }
 
   /// Live mode closed: catch up on requested syncs.
   void resume() {
     if (_paused > 0) _paused--;
-    if (_paused == 0 && _requested) {
-      _catchingUp = true;
-      _schedule(remoteDelay, refreshBands: _refreshBands);
-    }
+    if (_paused > 0) return;
+    _engine?.paused = false;
+    if (_requested) _catchUp();
   }
 }
 

@@ -8,6 +8,12 @@ import '../../data/outbox.dart';
 /// What happened to an outbox entry in a push.
 enum PushResult { done, skipped, conflict }
 
+/// The run ends here because live mode was opened (#2025, ADR-0007): what
+/// is left is synced after it. Not an error.
+class SyncStopped implements Exception {
+  const SyncStopped();
+}
+
 /// Shared state of the sync (ADR-0004): pull cursors, the outbox and
 /// lookups for batches of pulled records.
 class SyncStore {
@@ -17,6 +23,22 @@ class SyncStore {
 
   /// The account of the running sync (ADR-0078), set when it starts.
   String userId = '';
+
+  /// Live mode is open: the run stops at the next [checkStop].
+  bool paused = false;
+
+  /// False while the changes the server refused are undone: a run must not
+  /// stop in between, as a record the server does not send back is only
+  /// removed by the run that undid it.
+  bool mayStop = true;
+
+  /// Ends the run while live mode is open. Called between the steps of a
+  /// run and between reading records from the server and storing them, so
+  /// nothing changes on stage; the cursors stay, so the records are read
+  /// again by the next run.
+  void checkStop() {
+    if (paused && mayStop) throw const SyncStopped();
+  }
 
   /// Highest server revision pulled for [scope] (organization, band or
   /// user) and [collection]; 0 before the first pull.
