@@ -98,6 +98,7 @@ class OverlaySync {
   Future<Set<String>> _pull(String userId) async {
     final since = await store.cursor(userId, SyncCollection.overlays);
     final remote = await backend.pullOverlays(since);
+    store.checkStop();
     // Another person's adjustments: the account changed while the request
     // ran (#1779); this account's are pulled at its next sync.
     if (remote.isEmpty || remote.any((o) => o.userId != userId)) {

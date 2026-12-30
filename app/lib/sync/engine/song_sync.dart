@@ -72,6 +72,7 @@ class SongSync {
   }) async {
     final since = await store.cursor(orgId, SyncCollection.songs);
     final remote = await backend.pullSongs(orgId, since);
+    store.checkStop();
     if (remote.isEmpty) return (const <String>{}, 0);
     final metas = await songMetas([for (final s in remote) s.chordpro]);
     var conflicts = 0;

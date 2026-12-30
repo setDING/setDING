@@ -64,6 +64,7 @@ class ContactSync {
   Future<Set<String>> _pull(String orgId) async {
     final since = await store.cursor(orgId, SyncCollection.contacts);
     final remote = await backend.pullContacts(orgId, since);
+    store.checkStop();
     if (remote.isEmpty) return const {};
     await db.transaction(() async {
       final ids = [for (final c in remote) c.id];

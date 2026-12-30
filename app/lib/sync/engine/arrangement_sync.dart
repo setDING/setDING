@@ -54,6 +54,7 @@ class ArrangementSync {
   }) async {
     final since = await store.cursor(bandId, SyncCollection.arrangements);
     final remote = await backend.pullArrangements(bandId, since);
+    store.checkStop();
     if (remote.isEmpty) return const {};
     await db.transaction(() async {
       final songIds = [for (final a in remote) a.songId];

@@ -282,6 +282,7 @@ class AttachmentSync {
   }) async {
     final since = await store.cursor(orgId, cursor);
     final remote = await fetch(since);
+    store.checkStop();
     if (remote.isEmpty) return const {};
     final removedFiles = <String>[];
     await db.transaction(() async {
@@ -398,7 +399,7 @@ class AttachmentSync {
     // A few workers take the next missing file until all are done or the
     // network is gone.
     Future<void> worker() async {
-      while (offline == null && next < missing.length) {
+      while (offline == null && !store.paused && next < missing.length) {
         final (a, libraryId) = missing[next++];
         try {
           await storage.writeWith(a.fileName, (temp) async {
@@ -441,6 +442,8 @@ class AttachmentSync {
       if (count > 0) db.notifyUpdates({TableUpdate.onTable(db.attachments)});
     }
     if (offline case final e?) throw e;
+    // The files that are left are downloaded after live mode (#2025).
+    if (next < missing.length) store.checkStop();
     return count;
   }
 

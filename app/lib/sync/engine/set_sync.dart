@@ -50,6 +50,7 @@ class SetSync {
   }) async {
     final since = await store.cursor(bandId, SyncCollection.setlists);
     final remote = await backend.pullSets(bandId, since);
+    store.checkStop();
     if (remote.isEmpty) return const {};
     await db.transaction(() async {
       final ids = [for (final s in remote) s.id];

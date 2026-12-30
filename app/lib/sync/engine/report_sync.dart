@@ -79,6 +79,7 @@ class ReportSync {
     ({String userId, int scope})? rescan,
   }) async {
     final remote = await backend.pullSongReports(orgId, since);
+    store.checkStop();
     if (remote.isEmpty && rescan == null) return const {};
     final removedFiles = <String>[];
     await db.transaction(() async {
