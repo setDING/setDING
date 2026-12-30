@@ -25,7 +25,9 @@ described in detail in [`docs/development/git-workflow.md`](../../development/gi
 - **Test gate:** all tests of the areas a change affects must pass on the final,
   rebased state of the branch before every merge – no exceptions, no weakening of
   tests to get green. Every test runs for larger changes (`make check-full`) and
-  before every release (`make release-gate`, with the integration tests).
+  before every release (`make release-gate`, with the integration tests). The release
+  workflow runs the full check of the tagged commit before it builds or publishes
+  anything, so every release has a proof that does not come from a developer's machine.
 - Agents **may merge their own PRs** from the start, when the test gate is satisfied,
   CI is green (while it is a required check) and no human-decision rule applies.
 - Human decision required for: accepting/rejecting ADRs, store releases, secrets and
@@ -86,6 +88,7 @@ described in detail in [`docs/development/git-workflow.md`](../../development/gi
 - 2026-12-05: Patch releases from a maintenance branch (#1530, #1532; owner decision): when `main` is ahead of the last final release, a fix can be released as `vX.Y.(Z+1)` from `release/X.Y.x` (the tag of the last release plus the cherry-picked fix) instead of from `main`. First used for 0.25.1 (account deletion, #1525).
 - 2026-12-11: **Rulesets protect `main`, the maintenance branches and the release tags** (#1767, owner): the owner enabled the repository rulesets *Protect Main-Branch* (`main` and `release/*`: no deletion, no force push, pull request required without approval, squash only) and *Protect release tags* (`v*`: no update, no deletion), both without a bypass list. This resolves the open point "branch protection on `main`"; the required check `test` follows when CI runs on every PR again. Details: git-workflow.md, section 12.
 - 2026-12-29: **Issues without triage are pointed out** (#2008, owner request): #1958, reported from outside, went unnoticed for four days, because agents pick only `agent:ready` issues. `make triage` lists open issues and pull requests without a label, a passing `make check` ends with that list as a warning, and agents report it to the owner.
+- 2026-12-30: **The release workflow runs the full check first** (#2040, owner decision): job `check` of `release.yml` runs `tool/check.sh` with `CHECK_FULL=1` on the tagged commit; every build and every publishing job needs it. Pull requests stay as they are (local `make check`). The report of the nightly check now also opens its issue when a job ran into its timeout.
 
 ## Open points
 

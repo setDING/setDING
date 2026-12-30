@@ -63,8 +63,15 @@ same time never read a half-written worker. The builds also never write the comm
    *Protect release tags*, [git workflow](git-workflow.md), section 12): a
    wrong tag is followed by the next version, not corrected.
 
-3. The workflow [`release.yml`](../../.github/workflows/release.yml) builds and
-   publishes the GitHub Release `vX.Y.Z` with:
+3. The workflow [`release.yml`](../../.github/workflows/release.yml) first runs the
+   **full check** of the tagged commit (job `check`, `make check-full`, about half an
+   hour; #2040): when it fails, nothing is built or published. The fix is a normal PR
+   and the next version; only after a passing reason (e.g. a download that failed) start
+   it again with `gh run rerun <run id> --failed`. It fails, too, on a library older than
+   the grace period, as `make release-gate` does before the tag. A manual run (a test
+   build) skips the check, unless it uploads to TestFlight.
+
+   Then it builds and publishes the GitHub Release `vX.Y.Z` with:
 
    | File | Content |
    |---|---|

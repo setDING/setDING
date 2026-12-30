@@ -7,7 +7,8 @@
 # Obtainium installs and updates the Android app from
 # there, the Windows app updates itself from its setup (ADR-0035). A manual run
 # (workflow_dispatch) only builds the artifacts (a test build), it publishes
-# nothing. The build number is the run number of this workflow (git
+# nothing. Before the builds of a tag, the full check runs (make check-full,
+# #2040); when it fails, nothing is built. The build number is the run number of this workflow (git
 # workflow, section 10): releases and test builds share one counter, so the Android
 # versionCode grows with every build and identifies it. pubspec.yaml carries no
 # build number. Test build files are named with it (setding-0.8.0-build42-…).
@@ -134,9 +135,46 @@ jobs:
         if: github.ref_type == 'tag'
         run: tool/release/changelog.py check --version ${{ steps.version.outputs.version }}
 
+  # The full check of the released commit, on a machine that is not the
+  # developer's (ADR-0010, #2040). Everything below needs it: when it fails,
+  # nothing is built or published. A manual run is a test build that publishes
+  # nothing and skips it, unless it uploads to TestFlight. The job runs in
+  # every case, as jobs after a skipped one would be skipped too.
+  check:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      RUN_CHECK: ${{ github.ref_type == 'tag' || inputs.testflight }}
+    steps:
+      - name: Check out
+        if: env.RUN_CHECK == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # No cache: the builds of the same tag must not read what this job, which
+      # runs all tests, could have written.
+      - name: Set up Flutter
+        if: env.RUN_CHECK == 'true'
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ needs.version.outputs.flutter }}
+
+      - name: Set up Node.js
+        if: env.RUN_CHECK == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+
+      - name: Full check (make check-full)
+        if: env.RUN_CHECK == 'true'
+        env:
+          CHECK_FULL: '1'
+        run: tool/check.sh
+
   linux:
     if: ${{ !inputs.ios_only && !inputs.macos_only }}
-    needs: version
+    needs: [version, check]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -161,7 +199,7 @@ jobs:
 
   android:
     if: ${{ !inputs.ios_only && !inputs.macos_only }}
-    needs: version
+    needs: [version, check]
     runs-on: ubuntu-latest
     # The signing keys and store accounts are secrets of this environment,
     # which GitHub hands only to runs on main, release/* and tags v* (#1765).
@@ -312,7 +350,7 @@ jobs:
 
   windows:
     if: ${{ !inputs.ios_only && !inputs.macos_only }}
-    needs: version
+    needs: [version, check]
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
@@ -455,7 +493,7 @@ jobs:
   # next to a link to /Applications, signed, notarised and stapled itself.
   macos:
     if: ${{ !inputs.ios_only }}
-    needs: version
+    needs: [version, check]
     runs-on: xcode-27
     environment: release
     timeout-minutes: 60
@@ -736,7 +774,7 @@ jobs:
   # the iOS 27 SDK (ITMS-90725, #1576).
   ios:
     if: ${{ !inputs.macos_only }}
-    needs: version
+    needs: [version, check]
     runs-on: xcode-27
     environment: release
     timeout-minutes: 60
@@ -843,7 +881,7 @@ jobs:
   # tool/server-dist/release-test.sh (ADR-0063 §6).
   server:
     if: ${{ !inputs.ios_only && !inputs.macos_only }}
-    needs: version
+    needs: [version, check]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:

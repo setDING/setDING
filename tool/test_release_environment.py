@@ -31,6 +31,39 @@ def jobs(text):
     return found
 
 
+class ReleaseCheckTest(unittest.TestCase):
+    """Nothing of a release is built or published before the full check of
+    its commit passed (ADR-0010, #2040)."""
+
+    def setUp(self):
+        self.jobs = jobs((ROOT / ".github/workflows/release.yml").read_text())
+
+    def needs(self, name):
+        line = next((l for l in self.jobs[name] if l.startswith("    needs: ")), "")
+        return re.findall(r"[a-z-]+", line.removeprefix("    needs: "))
+
+    def test_every_job_waits_for_the_check(self):
+        def waits(name):
+            return "check" in self.needs(name) or any(waits(n) for n in self.needs(name))
+
+        for name, lines in self.jobs.items():
+            if name in ("version", "check"):
+                continue
+            with self.subTest(job=name):
+                self.assertTrue(waits(name))
+                # `always()` or `failure()` would run it after a failed check.
+                condition = next((l for l in lines if l.startswith("    if: ")), "")
+                for function in ("always()", "failure()", "cancelled()"):
+                    if function in condition:
+                        self.assertIn("needs.check.result == 'success'", condition)
+
+    def test_a_tag_runs_the_full_check(self):
+        text = "\n".join(self.jobs["check"])
+        self.assertIn("RUN_CHECK: ${{ github.ref_type == 'tag' || inputs.testflight }}", text)
+        self.assertIn("CHECK_FULL: '1'\n        run: tool/check.sh", text)
+        self.assertNotIn("continue-on-error", text)
+
+
 class ReleaseEnvironmentTest(unittest.TestCase):
     def test_a_job_that_reads_a_secret_names_the_environment(self):
         reading = []
