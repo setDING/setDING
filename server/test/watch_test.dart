@@ -1,5 +1,6 @@
-// The owner's watch host (tool/server/watch/, #2038): it fetches the backup
-// of the night from the server and keeps it encrypted. ssh is a stub that runs
+// The owner's watch host (tool/server/watch/, #2037, #2038): it fetches the
+// backup of the night from the server, keeps it encrypted, and mails when
+// something is wrong. ssh is a stub that runs
 // the real setding-remote. Needs sqlite3, zip, unzip and gpg.
 import 'dart:io';
 
@@ -167,6 +168,112 @@ void main() {
     Directory('$data/backups').createSync();
     Link('$data/backups/link.zip').createSync('/etc/passwd');
     expect((await watch('fetch')).stderr, contains('no backup'));
+  });
+
+  group('check', () {
+    late HttpServer health;
+    late int status;
+
+    setUp(() async {
+      status = 200;
+      health = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      health.listen((r) {
+        r.response.statusCode = status;
+        r.response.close();
+      });
+      addTearDown(() => health.close(force: true));
+      File('${root.path}/sendmail').writeAsStringSync(
+        '#!/bin/sh\n[ ! -e "${root.path}/no-mail" ] || exit 1\n'
+        'cat >>"${root.path}/mails"\n',
+      );
+      await ok('chmod', ['+x', '${root.path}/sendmail']);
+      File('${root.path}/config').writeAsStringSync(
+        'URL=http://127.0.0.1:${health.port}/api/health\n'
+        'MAIL_TO=owner@setding.test\nSENDMAIL="${root.path}/sendmail"\n'
+        'STATE="${root.path}/state"\nTRIES=2\nPAUSE=0\nDISK_MAX=100\n',
+        mode: FileMode.append,
+      );
+      await backup('nightly');
+      expect((await watch('fetch')).exitCode, 0);
+    });
+
+    /// The subjects of the mails sent since the last call.
+    Future<List<String>> check({int exitCode = 0}) async {
+      final r = await watch('check');
+      expect(r.exitCode, exitCode, reason: '${r.stdout}${r.stderr}');
+      final mails = File('${root.path}/mails');
+      if (!mails.existsSync()) return [];
+      final lines = mails.readAsLinesSync();
+      mails.deleteSync();
+      expect(lines, contains('To: owner@setding.test'));
+      return [
+        for (final l in lines)
+          if (l.startsWith('Subject: ')) l.substring(9),
+      ];
+    }
+
+    test('says nothing while all is fine', () async {
+      expect(await check(), isEmpty);
+    });
+
+    test('mails once when the server is down, again after a day, and when '
+        'it is back', () async {
+      status = 503;
+      expect(await check(), ['setDING: problem (server)']);
+      expect(await check(), isEmpty);
+      File(
+        '${root.path}/state',
+      ).setLastModifiedSync(DateTime.now().subtract(const Duration(hours: 25)));
+      expect(await check(), ['setDING: problem (server)']);
+      status = 200;
+      expect(await check(), ['setDING: all fine again']);
+      expect(await check(), isEmpty);
+    });
+
+    test('a mail that could not be sent is sent at the next check', () async {
+      status = 503;
+      final broken = File('${root.path}/no-mail')..createSync();
+      expect(await check(exitCode: 1), isEmpty);
+      broken.deleteSync();
+      expect(await check(), ['setDING: problem (server)']);
+    });
+
+    test('mails about the disk, an old backup, an old copy and a failed '
+        'purge', () async {
+      File(
+        '${root.path}/config',
+      ).writeAsStringSync('DISK_MAX=-1\n', mode: FileMode.append);
+      final old = DateTime.now().subtract(const Duration(hours: 40));
+      File('$data/backups/nightly.zip').setLastModifiedSync(old);
+      File('$copies/${stored().single}').setLastModifiedSync(old);
+      await ok('sqlite3', [
+        '$data/auxiliary.db',
+        'CREATE TABLE _logs (message TEXT, created TEXT); '
+            "INSERT INTO _logs VALUES ('Trash not purged completely', "
+            "strftime('%Y-%m-%d %H:%M:%fZ', 'now', '-7 hours'));",
+      ]);
+      expect(await check(), ['setDING: problem (backup copy disk purge)']);
+    });
+
+    test('mails when the server cannot be reached over SSH', () async {
+      File('${root.path}/ssh').writeAsStringSync('#!/bin/sh\nexit 255\n');
+      expect(await check(), ['setDING: problem (status)']);
+    });
+  });
+
+  test('the log entry of a failed purge is where the status looks for '
+      'it', () async {
+    final pb = await PocketBase.start();
+    addTearDown(pb.stop);
+    // The columns the query of setding-remote uses, in PocketBase's own log.
+    await ok('sqlite3', [
+      '${pb.dataDir}/auxiliary.db',
+      'SELECT message, created FROM _logs LIMIT 1',
+    ]);
+    expect(
+      File('pb_hooks/trash.pb.js').readAsStringSync(),
+      contains('"Trash not purged completely"'),
+    );
   });
 
   test('the server deletes the backups before updates but the newest '

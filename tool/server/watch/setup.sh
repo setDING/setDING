@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # Sets up setding-watch on the owner's Proxmox host or in a container there
-# (#2038; docs/operations/server.md, Off-site copy). Runs as root on that host,
+# (#2037, #2038;
+# docs/operations/server.md, Off-site copy and Monitoring). Runs as root on that host,
 # with the other files of this folder next to it; safe to run again. Started by
 # `make server-watch-setup`.
 #
-#   setup.sh <ssh-target-of-the-server> <public-gpg-key.asc>
+#   setup.sh <ssh-target-of-the-server> <public-gpg-key.asc> <mail-address>
 set -euo pipefail
 
-source_host="${1:?usage: setup.sh <ssh-target-of-the-server> <public-gpg-key.asc>}"
-key="${2:?usage: setup.sh <ssh-target-of-the-server> <public-gpg-key.asc>}"
+source_host="${1:?usage: setup.sh <ssh-target-of-the-server> <public-gpg-key.asc> <mail-address>}"
+key="${2:?usage: setup.sh <ssh-target-of-the-server> <public-gpg-key.asc> <mail-address>}"
+mail_to="${3:?usage: setup.sh <ssh-target-of-the-server> <public-gpg-key.asc> <mail-address>}"
 here="$(cd "$(dirname "$0")" && pwd)"
 etc=/etc/setding-watch
 home=/var/lib/setding-watch
@@ -18,6 +20,8 @@ home=/var/lib/setding-watch
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get -o DPkg::Lock::Timeout=300 install -y -q ca-certificates curl gnupg openssh-client sqlite3 unzip >/dev/null
+[ -x /usr/sbin/sendmail ] ||
+  echo "warning: no /usr/sbin/sendmail here; the mails need one (Proxmox has postfix)" >&2
 
 id setding-watch >/dev/null 2>&1 ||
   useradd --system --home-dir "$home" --shell /usr/sbin/nologin setding-watch
@@ -26,7 +30,7 @@ install -d -m 750 -o root -g setding-watch "$etc"
 install -m 755 "$here/setding-watch.sh" /usr/local/bin/setding-watch
 install -m 644 "$key" "$etc/recipient.asc"
 if [ ! -f "$etc/config" ]; then
-  printf 'SOURCE=%q\nBACKUP_DIR=%s/backups\nKEEP_DAYS=14\n' "$source_host" "$home" >"$etc/config"
+  printf 'SOURCE=%q\nBACKUP_DIR=%s/backups\nKEEP_DAYS=14\nMAIL_TO=%q\n' "$source_host" "$home" "$mail_to" >"$etc/config"
 fi
 if [ ! -f "$etc/id_ed25519" ]; then
   ssh-keygen -q -t ed25519 -N '' -C setding-watch -f "$etc/id_ed25519"
@@ -52,4 +56,5 @@ command="sudo -n /usr/local/bin/setding-remote \"\$SSH_ORIGINAL_COMMAND\"",restr
 Then try it here:
 
 systemctl start setding-watch-fetch.service; journalctl -u setding-watch-fetch -n 20
+runuser -u setding-watch -- setding-watch test
 EOF
