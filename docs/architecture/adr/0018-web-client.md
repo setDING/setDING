@@ -84,7 +84,9 @@ computers:
   open tab (`BroadcastChannel`). A **"Stay signed in"** checkbox, **unchecked
   by default**, keeps it in `localStorage` instead.
 - Signing out in one tab signs out all tabs (they reload), because all tabs
-  share one local database.
+  share one local database. That includes tabs that are closed: browsers restore
+  the `sessionStorage` of a tab that is reopened, so a session from before the last
+  sign-out in this browser is not used any more.
 - Signing out on web **deletes the local database** of that browser (unlike the
   native apps, which keep songs and sets on sign-out). A start without a
   session deletes leftover data too, e.g. after the last tab was closed:
@@ -219,6 +221,7 @@ Tracked in issue #27, each step a separate PR:
   token is in `localStorage` and invitation tokens are in URL paths.
   `index.html` has no inline script. The landing page has a policy without
   scripts. The API's responses are unchanged.
+- 2026-12-30: A tab reopened after a sign-out is signed out, too: sign-outs are counted in `localStorage`, and a session a tab stored before the last one is dropped. The token itself stays valid on the server until it expires, as PocketBase can only end all sessions of an account together.
 
 ## Open points
 
