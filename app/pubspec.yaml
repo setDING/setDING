@@ -41,7 +41,7 @@ dependencies:
   path: ^1.9.1
   path_provider: ^2.1.7
   pdf: ^3.14.0
-  pdfrx: ^3.9.1
+  pdfrx: ^3.9.2
   # Raised by hand with PB_VERSION, both to the newest release (ADR-0004);
   # make deps checks it. Pinned so that Renovate leaves it alone.
   pocketbase: 0.27.0
@@ -68,7 +68,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   drift_dev: ^2.36.0
   build_runner: ^2.17.2
-  sqlite3: ^3.9.4
+  sqlite3: ^3.9.5
   # Generates the native splash screens (make branding, docs/development/branding.md).
   flutter_native_splash: ^2.4.8
 
