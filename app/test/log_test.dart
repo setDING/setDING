@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:setding/sync/backend_errors.dart';
 import 'package:setding/util/app_version.dart';
 import 'package:setding/ui/settings_screen.dart';
 import 'package:setding/util/log.dart';
@@ -29,6 +31,36 @@ void main() {
     }
     expect(Log.recent, hasLength(Log.capacity));
     expect(Log.recent.last.message, 'entry ${Log.capacity + 9}');
+  });
+
+  test('keeps no tokens of URLs in failed requests', () {
+    const log = Log('sync');
+    final file = Uri.parse(
+      'https://api.example.org/api/files/attachments/a1/x.pdf?token=eyJ0.a-b_c',
+    );
+    log.warning(
+      'Attachment a1 not downloaded',
+      BackendException(
+        BackendErrorKind.network,
+        http.ClientException('Connection closed', file),
+      ),
+    );
+    log.error(
+      'Invitation',
+      http.ClientException(
+        'Failed host lookup',
+        Uri.parse(
+          'https://api.example.org/api/setding/invites/AbC123xyz/redeem',
+        ),
+      ),
+    );
+    log.info('Link setding://invite/AbC123xyz opened');
+    final text = Log.export();
+    expect(text, isNot(contains('eyJ0')));
+    expect(text, isNot(contains('a-b_c')));
+    expect(text, isNot(contains('AbC123xyz')));
+    expect(text, contains('/api/files/attachments/a1/x.pdf?token=…'));
+    expect(text, contains('/api/setding/invites/…/redeem'));
   });
 
   test('formats the app version with its build number', () {

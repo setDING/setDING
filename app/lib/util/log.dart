@@ -54,7 +54,18 @@ class Log {
     stackTrace,
   );
 
-  void _write(LogLevel level, String message, [StackTrace? stackTrace]) {
+  /// Secrets in URLs, which errors of failed requests contain: file tokens
+  /// (`?token=…`) and the tokens of invitation links (`/invite/…`,
+  /// `/api/setding/invites/…`). People copy the log for support.
+  static final _secrets = RegExp(
+    r'([?&]token=|/invites?/)[^\s/?&#,;)}\]"'
+    "'"
+    r']+',
+    caseSensitive: false,
+  );
+
+  void _write(LogLevel level, String text, [StackTrace? stackTrace]) {
+    final message = text.replaceAllMapped(_secrets, (m) => '${m[1]}…');
     final entry = LogEntry(DateTime.now(), level, name, message);
     _recent.add(entry);
     if (_recent.length > capacity) _recent.removeAt(0);
