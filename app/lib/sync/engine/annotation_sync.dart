@@ -47,7 +47,13 @@ class AnnotationSync {
       ]);
       final now = DateTime.now().millisecondsSinceEpoch;
       for (final r in remote) {
-        if (!songs.contains(r.songId)) continue; // the song is not here
+        if (!songs.contains(r.songId)) {
+          // The song is not here (yet): pulled again when one arrives.
+          if (!r.deleted) {
+            await store.skipped(userId, SyncCollection.annotations, r.revision);
+          }
+          continue;
+        }
         final target = r.attachmentId ?? '';
         if (r.deleted) {
           // With its song or attachment; changes not pushed yet stay.

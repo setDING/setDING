@@ -144,7 +144,11 @@ class OverlaySync {
               .go();
           continue;
         }
-        if (!songs.contains(o.songId)) continue; // the song is not here
+        if (!songs.contains(o.songId)) {
+          // The song is not here (yet): pulled again when one arrives.
+          await store.skipped(userId, SyncCollection.overlays, o.revision);
+          continue;
+        }
         final d = o.data;
         await db
             .into(db.personalOverlays)

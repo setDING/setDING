@@ -121,6 +121,11 @@ class SongSync {
           remote.last.revision,
         );
       }
+      // A song that is new here: what was pulled before it and left out
+      // is pulled again (#2030).
+      if (remote.any((s) => !locals.containsKey(s.id))) {
+        await store.retrySkipped();
+      }
     });
     return ({for (final s in remote) s.id}, conflicts);
   }
@@ -243,6 +248,9 @@ class SongSync {
         );
       }
       await db.customStatement('DELETE FROM songs WHERE id IN ($marks)', list);
+      // If one of them is shown again, what belongs to it is older than
+      // the cursors (#2030).
+      await store.skippedAll();
       return [
         for (final a in attachments) a.read<String>('file_name'),
         for (final r in reports) ?r.readNullable<String>('screenshot_file'),
