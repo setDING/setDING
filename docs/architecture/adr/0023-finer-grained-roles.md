@@ -254,6 +254,7 @@ sets of that band like any member; librarian rights concern the library only.
 - 2026-12-10: Personal PDFs (ADR-0083, #1720): their owner also purges their own deleted ones from the trash; nobody else can.
 - 2026-12-10: Personal PDFs in the app (ADR-0083, #1722): `LibraryView.canAddPersonalPdfs` (everyone in the organization, substitutes included) only shows *Add my PDF*; the server rules of #1724 enforce it.
 - 2026-12-16: Plays across the bands with the date of every play (ADR-0046, #1802): every member of the organization, as for the summary so far; nobody outside it. Still no set names, venues, notes or order.
+- 2026-12-30: The rules find the caller's memberships through **back-relations** instead of `@collection` joins (#2026). Who may do what does not change, so neither does the matrix: a test compares what every role lists and may update with the rules before and after the migration.
 
 ## Open points
 

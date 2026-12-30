@@ -46,6 +46,12 @@ rule change shows up as a readable diff in its PR.
   rebase onto a `main` with other rule changes, run it again.
 - Never edit the file by hand, and never update it to make the test pass
   without understanding the diff.
+- A rule finds the caller's memberships through a **back-relation**
+  (`band.memberships_via_band.user ?= @request.auth.id && band.memberships_via_band.deleted ?= false`),
+  never with `@collection.memberships:x`: that joins every record with every
+  membership on the server and times out at a few hundred people (#2026,
+  `test/membership_rules_test.dart`). Conditions on the same back-relation bind the
+  same row.
 - In a migration, edit an existing rule only with `replaceInRule(rule, from,
   to)` (defined in each migration that needs it), which throws if `from` is
   not in the rule, in the up and the down migration; a plain
