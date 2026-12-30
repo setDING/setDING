@@ -58,6 +58,9 @@ git tag -s vX.Y.Z -m "setDING X.Y.Z" && git push origin vX.Y.Z
 gh run watch    # the Release workflow
 ```
 
+The workflow first runs the full check of the tagged commit (job `check`, about
+half an hour, #2040) and builds nothing when it fails.
+
 macOS and iOS do not hold up the release: the macOS files are added when their
 build is done. Without a runner, `apple-retry.yml` starts them again every hour;
 after another passing failure, `gh run rerun <id> --failed` (same tag). The
