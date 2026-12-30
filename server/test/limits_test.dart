@@ -1,4 +1,4 @@
-// Limits on the number of records outside the storage limit and report
+// Limits on the number and the text of records outside the storage limit and report
 // screenshots counted against it (ADR-0070, issue #1619).
 import 'package:setding_server/pocketbase_harness.dart';
 import 'package:test/test.dart';
@@ -222,6 +222,148 @@ void main() {
         'annotations',
         _annotation(f.admin, fourth.json['id']),
       )).expectStatus(200);
+    });
+  });
+
+  group('with 1 MB of text', () {
+    late PocketBase pb;
+
+    setUpAll(
+      () async => pb = await PocketBase.start(
+        environment: {
+          'SETDING_MAX_SONG_TEXT_MB': '1',
+          'SETDING_MAX_SET_DATA_MB': '1',
+          'SETDING_MAX_PERSONAL_DATA_MB': '1',
+        },
+      ),
+    );
+    tearDownAll(() => pb.stop());
+
+    void expectRefused(Response r) {
+      expect(r.status, 400, reason: '${r.json}');
+      expect(r.field('data.id.code'), 'text_limit_reached');
+    }
+
+    Map<String, dynamic> song(BandFixture f, int bytes) => {
+      'id': uuid(),
+      'organization': f.orgId,
+      'title': 'Song',
+      // Two bytes each.
+      'chordpro': 'ä' * (bytes ~/ 2),
+    };
+
+    Map<String, dynamic> stroke(int bytes, [String id = 's1']) => {
+      id: {'tool': 'pen', 'color': 'red', 'pts': 'A' * bytes},
+    };
+
+    test('songs per organization: what grows is refused, tidying up is '
+        'not', () async {
+      final f = await BandFixture.create(pb);
+      final first = await f.admin.post('songs', song(f, 600 * _kb));
+      first.expectStatus(200);
+      expectRefused(await f.admin.post('songs', song(f, 600 * _kb)));
+      final second = await f.admin.post('songs', song(f, 400 * _kb));
+      second.expectStatus(200);
+      final id = second.json['id'] as String;
+      expectRefused(
+        await f.admin.patch('songs', id, {
+          'chordpro': 'x' * (500 * _kb),
+          'revision': second.json['revision'],
+        }),
+      );
+      final stored = await pb.superuser.view('songs', id);
+      expect((stored.json['chordpro'] as String).length, 200 * _kb);
+      // The operator lowered the limit, or wrote more.
+      (await pb.superuser.post('songs', song(f, 600 * _kb))).expectStatus(200);
+      final renamed = await f.admin.patch('songs', id, {
+        'title': 'Renamed',
+        'revision': second.json['revision'],
+      });
+      renamed.expectStatus(200);
+      (await f.admin.patch('songs', id, {
+        'chordpro': 'short',
+        'revision': renamed.json['revision'],
+      })).expectStatus(200);
+      // Other organizations are not affected.
+      final other = await BandFixture.create(pb);
+      (await other.admin.post(
+        'songs',
+        song(other, 600 * _kb),
+      )).expectStatus(200);
+    });
+
+    test('sets per band', () async {
+      final f = await BandFixture.create(pb);
+      Map<String, dynamic> set(int bytes) => {
+        ..._set(f.id),
+        'items': [
+          {'id': uuid(), 'type': 'break', 'title': 'x' * bytes},
+        ],
+      };
+      (await f.admin.post('setlists', set(600 * _kb))).expectStatus(200);
+      expectRefused(await f.admin.post('setlists', set(600 * _kb)));
+    });
+
+    test('annotations and adjustments of a person in an organization, also '
+        'strokes added later', () async {
+      final f = await BandFixture.create(pb);
+      final one = (await f.createSong(f.admin))['id'];
+      final two = (await f.createSong(f.admin))['id'];
+      final first = await f.member.post('annotations', {
+        ..._annotation(f.member, one),
+        'data': stroke(600 * _kb),
+      });
+      first.expectStatus(200);
+      expectRefused(
+        await f.member.post('annotations', {
+          ..._annotation(f.member, two),
+          'data': stroke(600 * _kb),
+        }),
+      );
+      final small = await f.member.post(
+        'annotations',
+        _annotation(f.member, two),
+      );
+      small.expectStatus(200);
+      // The server merges the strokes: each request is small enough alone.
+      Future<Response> add(String id) => f.member.patch(
+        'annotations',
+        small.json['id'] as String,
+        {'data': stroke(220 * _kb, id)},
+      );
+      (await add('s2')).expectStatus(200);
+      expectRefused(await add('s3'));
+      for (var i = 0; i < 2; i++) {
+        final r = await f.member.post('overlays', {
+          'id': uuid(),
+          'user': f.member.id,
+          'song': [one, two][i],
+          'data': {'note': 'x' * (90 * _kb)},
+        });
+        r.expectStatus(200);
+      }
+      final third = (await f.createSong(f.admin))['id'];
+      expectRefused(
+        await f.member.post('overlays', {
+          'id': uuid(),
+          'user': f.member.id,
+          'song': third,
+          'data': {'note': 'x' * (90 * _kb)},
+        }),
+      );
+      // Other people are not affected.
+      (await f.admin.post('annotations', {
+        ..._annotation(f.admin, one),
+        'data': stroke(600 * _kb),
+      })).expectStatus(200);
+    });
+
+    test('parallel creates: only as many as fit', () async {
+      final f = await BandFixture.create(pb);
+      final results = await Future.wait([
+        for (var i = 0; i < 6; i++) f.admin.post('songs', song(f, 300 * _kb)),
+      ]);
+      expect(results.where((r) => r.status == 200), hasLength(3));
     });
   });
 

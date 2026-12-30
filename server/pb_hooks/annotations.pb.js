@@ -28,6 +28,7 @@ onRecordUpdateRequest((e) => {
     const merged = Object.assign({}, parse(e.record.original()), parse(e.record));
     require(`${__hooks}/lib/annotations.js`).fit(merged, parse(e.record), e.record.collection());
     e.record.set("data", merged);
+    require(`${__hooks}/lib/limits.js`).checkText(e);
     e.next();
   });
 }, "annotations");

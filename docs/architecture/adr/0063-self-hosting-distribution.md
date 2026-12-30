@@ -329,6 +329,7 @@ web client excepted).
 - 2026-12-10: `SETDING_PERSONAL_STORAGE_LIMIT_MB` (default 5) and `SETDING_MAX_PERSONAL_PDFS_PER_SONG` (default 5) join the configuration for personal PDFs (ADR-0083, #1724); `0` or `off` for no limit, an invalid value stops the start, the personal limit is logged at every start.
 - 2026-12-30: Monitoring and alerting of the production server is decided in ADR-0014 (#2037): a second host of the owner checks it and sends mails.
 - 2026-12-30: The Caddyfile of the self-hosting docs also keeps the sign-in and the API of the superusers inside the network, tested in `server/test/superuser_paths_test.dart`.
+- 2026-12-30: `SETDING_MAX_SONG_TEXT_MB` (default 100), `SETDING_MAX_SET_DATA_MB` (20) and `SETDING_MAX_PERSONAL_DATA_MB` (20) join the configuration (ADR-0070).
 
 ## Open points
 

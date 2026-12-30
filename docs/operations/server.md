@@ -492,6 +492,12 @@ the tunnel creates its own CNAME records.
   ADR-0083, deleted ones do not count); `0` or
   `off` switches a limit off, an invalid value stops the start. They keep one
   account from filling the disk with records; no band comes near them.
+- **Text of the records** (ADR-0070): a record holds up to 1 MB, so the text is
+  limited too: 100 MB of songs per organization (`SETDING_MAX_SONG_TEXT_MB`), 20 MB
+  of set contents per band (`SETDING_MAX_SET_DATA_MB`) and 20 MB of annotations and
+  personal adjustments per person and organization (`SETDING_MAX_PERSONAL_DATA_MB`);
+  `0` or `off` for none. At the limit, only what grows is refused. For comparison:
+  a library of 264 songs takes 0.3 MB.
 - **Now and before updates:** `make server-backup` (and `install.sh` before every
   version change) runs `setding-backup-now`: SQLite's online backup of `data.db`
   (integrity checked) plus `storage/`, as a ZIP in the same format and folder, so

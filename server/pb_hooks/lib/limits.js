@@ -1,7 +1,7 @@
 /// <reference path="../../pb_data/types.d.ts" />
 
-// Limits on the number of records outside the storage limit (ADR-0070,
-// issue #1619): the storage limit counts files only, so without these one
+// Limits on the number and the text of records outside the storage limit
+// (ADR-0070, issue #1619): the storage limit counts files only, so without these one
 // member could fill the server's disk with songs, sets, reports or
 // annotations. The limits are far above what a band needs; the operator
 // changes them with environment variables.
@@ -16,14 +16,25 @@ const LIMITS = {
   personal_attachments: { env: "SETDING_MAX_PERSONAL_PDFS_PER_SONG", max: 5 },
 };
 
+const PERSONAL = { env: "SETDING_MAX_PERSONAL_DATA_MB", max: 20 };
+
+/// The most text in MB, as a record holds up to 1 MB: `fields` of all records
+/// of the same `scope` together. The annotations and the personal adjustments
+/// of a person in an organization share one limit.
+const TEXT_LIMITS = {
+  songs: { env: "SETDING_MAX_SONG_TEXT_MB", max: 100, scope: "organization", fields: ["chordpro"] },
+  setlists: { env: "SETDING_MAX_SET_DATA_MB", max: 20, scope: "band", fields: ["items"] },
+  annotations: { ...PERSONAL, fields: ["data"] },
+  overlays: { ...PERSONAL, fields: ["data", "midi", "midi_programs"] },
+};
+
 /// See [existing].
 const REPORT_DAYS = 30;
 
-/// The limit of [collection]: the default, the number from its environment
-/// variable, or `null` (no limit) with `0` or `off`. Throws on any other
+/// The value of a limit: the default [max], the number from its environment
+/// variable [env], or `null` (no limit) with `0` or `off`. Throws on any other
 /// value that is not a whole number.
-function limit(collection) {
-  const { env, max } = LIMITS[collection];
+function limit({ env, max }) {
   const raw = ($os.getenv(env) || "").trim();
   if (raw === "") return max;
   if (raw === "0" || raw.toLowerCase() === "off") return null;
@@ -35,7 +46,7 @@ function limit(collection) {
 
 /// Throws when one of the environment variables is invalid (at the start).
 function checkConfiguration() {
-  for (const collection of Object.keys(LIMITS)) limit(collection);
+  for (const it of Object.values(LIMITS).concat(Object.values(TEXT_LIMITS))) limit(it);
 }
 
 function count(app, sql, params) {
@@ -108,7 +119,7 @@ function existing(e, userId) {
 /// requests cannot both pass it.
 function checkCreate(e) {
   if (!(e.auth && e.auth.collection().name === "users")) return;
-  const max = limit(e.record.collection().name);
+  const max = limit(LIMITS[e.record.collection().name]);
   if (max === null) return;
   if (existing(e, e.auth.id) < max) return;
   throw new BadRequestError("The limit of records is reached.", {
@@ -119,4 +130,74 @@ function checkCreate(e) {
   });
 }
 
-module.exports = { LIMITS, limit, checkConfiguration, checkCreate };
+/// SQL for the bytes of the text [fields] of the table [alias].
+function bytesOf(alias, fields) {
+  return fields.map((f) => `COALESCE(octet_length(${alias}.${f}), 0)`).join(" + ");
+}
+
+/// The bytes that count together with [record], without its own.
+function otherText(app, record, userId) {
+  const { scope, fields } = TEXT_LIMITS[record.collection().name];
+  if (scope) {
+    const table = record.collection().name;
+    return count(
+      app,
+      `SELECT COALESCE(SUM(${bytesOf("t", fields)}), 0) AS n FROM ${table} t ` +
+        `WHERE t.${scope} = {:scope} AND t.id != {:id}`,
+      { scope: record.getString(scope), id: record.id },
+    );
+  }
+  let sum = 0;
+  for (const table of Object.keys(TEXT_LIMITS).filter((name) => !TEXT_LIMITS[name].scope)) {
+    sum += count(
+      app,
+      `SELECT COALESCE(SUM(${bytesOf("t", TEXT_LIMITS[table].fields)}), 0) AS n ` +
+        `FROM ${table} t JOIN songs s ON s.id = t.song ` +
+        "WHERE t.user = {:user} AND t.id != {:id} AND s.organization = " +
+        "(SELECT organization FROM songs WHERE id = {:song})",
+      { user: userId, id: record.id, song: record.getString("song") },
+    );
+  }
+  return sum;
+}
+
+/// The bytes of the text of [record] as they will be stored.
+function ownText(app, record) {
+  let sum = 0;
+  for (const field of TEXT_LIMITS[record.collection().name].fields) {
+    sum += count(app, "SELECT octet_length({:text}) AS n", { text: record.getString(field) });
+  }
+  return sum;
+}
+
+/// The bytes of the text of [record] as it is stored now.
+function storedText(app, record) {
+  const table = record.collection().name;
+  return count(
+    app,
+    `SELECT COALESCE(SUM(${bytesOf("t", TEXT_LIMITS[table].fields)}), 0) AS n ` +
+      `FROM ${table} t WHERE t.id = {:id}`,
+    { id: record.id },
+  );
+}
+
+/// A record of a user whose text grows is refused with `text_limit_reached`
+/// when the text of its scope goes over the limit ([TEXT_LIMITS]). What does
+/// not grow is always saved, so a full scope can still be tidied up. Runs in
+/// the write transaction, like [checkCreate].
+function checkText(e) {
+  if (!(e.auth && e.auth.collection().name === "users")) return;
+  const max = limit(TEXT_LIMITS[e.record.collection().name]);
+  if (max === null) return;
+  const own = ownText(e.app, e.record);
+  if (!e.record.isNew() && own <= storedText(e.app, e.record)) return;
+  if (own + otherText(e.app, e.record, e.auth.id) <= max * 1024 * 1024) return;
+  throw new BadRequestError("The limit of text is reached.", {
+    id: new ValidationError(
+      "text_limit_reached",
+      "The limit of text is reached. Delete what is no longer needed or ask the operator.",
+    ),
+  });
+}
+
+module.exports = { LIMITS, TEXT_LIMITS, checkConfiguration, checkCreate, checkText };
