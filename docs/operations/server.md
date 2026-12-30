@@ -340,7 +340,9 @@ to come from the tunnel and share one limit, and the server warns at every start
 it must be one the proxy sets or overwrites (`CF-Connecting-IP` behind Cloudflare,
 `X-Forwarded-For` behind Caddy), never one a client can send through unchanged
 (#1324). PocketBase's default rules stay active as well, e.g. `*:create` 20 requests
-per 5 s and `/api/` 300 per 10 s. The app waits and retries when it hits them during
+per 5 s and `/api/` 300 per 10 s; signed-in people may create 250 records per 10 s in
+each of the collections the app syncs (songs, sets, attachments, …), so an import of
+500 songs takes about 20 seconds (#2027). The app waits and retries when it hits them during
 sync (up to about half a minute per request), so a large import syncs more slowly
 but completes; signing in, signing up and invitations are not retried and say
 *Too many attempts* instead.
