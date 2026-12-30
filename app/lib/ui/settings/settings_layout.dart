@@ -315,7 +315,8 @@ class SettingsChoice<T> extends StatelessWidget {
   final void Function(T) onChanged;
   final String? hint;
 
-  /// Shown below the choices, e.g. a [DocsLink] to the documentation.
+  /// Shown below the choices, e.g. a [DocsLink] to the documentation or a
+  /// button that belongs to them.
   final Widget? link;
 
   @override

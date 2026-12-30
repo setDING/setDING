@@ -567,6 +567,7 @@
   "clickSoundClick": "Click",
   "clickSoundWoodblock": "Woodblock",
   "clickSoundBeep": "Beep",
+  "clickSoundListen": "Ascolta",
   "settingsClickSubdivision": "Suddivisioni",
   "settingsClickSubdivisionHint": "Click più leggeri tra i battiti. «Standard» suona tutte le crome in 6/8, 9/8 e 12/8, altrimenti solo i battiti. Ogni brano può averne di propri nei suoi adattamenti personali.",
   "settingsBeatSubdivision": "Mostra suddivisioni",

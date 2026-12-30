@@ -15,6 +15,7 @@ import '../../sync/auth_providers.dart';
 import '../account/account_section.dart';
 import '../account/person_name_form.dart' show nameFormatLabel;
 import '../bands/bands_settings.dart';
+import 'click_sound_setting.dart';
 import 'latency_calibration.dart';
 import 'midi_settings.dart';
 import '../live/page_turner.dart' show pageTurnerInUseProvider;
@@ -831,15 +832,8 @@ Widget _beatSection(
       ),
     ],
     if (s.playClick) ...[
-      SettingsChoice(
-        icon: Icons.surround_sound_outlined,
-        title: l10n.settingsClickSound,
-        value: s.clickSound,
-        options: {
-          ClickSound.click: l10n.clickSoundClick,
-          ClickSound.woodblock: l10n.clickSoundWoodblock,
-          ClickSound.beep: l10n.clickSoundBeep,
-        },
+      ClickSoundSetting(
+        settings: s,
         onChanged: (v) => notifier.update((s) => s.copyWith(clickSound: v)),
       ),
       SettingsSwitch(

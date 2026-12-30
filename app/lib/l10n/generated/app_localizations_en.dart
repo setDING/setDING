@@ -1862,6 +1862,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clickSoundBeep => 'Beep';
 
   @override
+  String get clickSoundListen => 'Listen';
+
+  @override
   String get settingsClickSubdivision => 'Subdivisions';
 
   @override

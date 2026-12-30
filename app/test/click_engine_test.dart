@@ -258,6 +258,20 @@ void main() {
       expect(m.position(), isNull);
     });
 
+    test('a stop right after the start cancels it (#2074)', () async {
+      final out = FakeClickOutput();
+      final m = Metronome(output: out);
+      final start = m.start(
+        meter: fourFour,
+        bpm: 120,
+        config: const ClickConfig(enabled: true),
+      );
+      await m.stop();
+      await start;
+      expect(m.running.value, isFalse);
+      expect(out.plays, isEmpty);
+    });
+
     test('the display follows the audio delay', () async {
       final out = FakeClickOutput();
       final m = Metronome(output: out);

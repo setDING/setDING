@@ -311,8 +311,12 @@ class Metronome {
     ClickConfig config = const ClickConfig(),
     Duration? tappedAt,
   }) async {
-    await stop();
-    final generation = ++_generation;
+    // A stop or another start while this one waits for the old sounds to be
+    // freed cancels it too (#2074).
+    final stopped = stop();
+    final generation = _generation;
+    await stopped;
+    if (generation != _generation) return;
     _config = config;
     _countInOnly = countInOnly && countInBars > 0;
     final clamped = bpm.clamp(minBpm, maxBpm);
