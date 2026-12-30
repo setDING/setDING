@@ -320,16 +320,9 @@ and are written by the release PR together with the changelog section:
 }
 ```
 
-- **One line per feature:** a line is about exactly one change, in one short sentence
-  (a second one only to explain the same change). Never put independent changes on one
-  line, neither as two sentences nor joined by "and", a comma or a semicolon; two
-  changes to the same screen are still two lines.
-- As many lines as there are changes worth telling, with no fixed number. If the list
-  gets too long, leave out the smallest changes (the changelog has them all) instead
-  of merging lines. Most important first: Google Play shows only the lines that fit
-  into 500 characters.
-- Write for band members: what they can do now, in plain words, without PR or ADR
-  references and without changes they do not notice.
+- Shorten the changelog section to about 3–5 sentences for band members: what they can
+  do now, in plain words, without PR or ADR references and without changes they do
+  not notice.
 - The same number of notes in de-CH (no "ß") and en.
 - An empty list (`"de": [], "en": []`) on purpose says nothing, e.g. for a patch
   without user-visible changes.

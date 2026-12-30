@@ -197,13 +197,26 @@ class _ChaosBackend extends FakeSyncBackend {
     final all = await super.pullSongs(organizationId, since);
     // The newest songs were saved just after this pull read the songs, so
     // what belongs to them is pulled before them (#2030).
+    var seen = all.length;
+    final sent = _sent[device] ??= {};
     if (all.isNotEmpty && random.nextDouble() < stale) {
-      final seen = random.nextInt(all.length);
-      log.add('  ! pullSongs read before ${all.length - seen} songs');
-      return all.sublist(0, seen);
+      seen = random.nextInt(all.length);
+      // Never a song the device got before in a version this pull asks for:
+      // the read would find that version, not nothing.
+      final known = all.lastIndexWhere((s) => (sent[s.id] ?? 0) > since);
+      seen = max(seen, known + 1);
+      if (seen < all.length) {
+        log.add('  ! pullSongs read before ${all.length - seen} songs');
+      }
     }
-    return all;
+    for (final s in all.take(seen)) {
+      sent[s.id] = s.revision;
+    }
+    return all.sublist(0, seen);
   }
+
+  /// The revisions of the songs each device got, by device and song.
+  final _sent = <String, Map<String, int>>{};
 
   @override
   Future<List<RemoteSet>> pullSets(String bandId, int since) {
@@ -248,7 +261,11 @@ class _ChaosBackend extends FakeSyncBackend {
         RefusedRecord.song.name,
         song.id,
         create,
-        () => super.pushSong(song, create: create),
+        () async {
+          final stored = await super.pushSong(song, create: create);
+          (_sent[device] ??= {})[stored.id] = stored.revision;
+          return stored;
+        },
       ),
     );
   }

@@ -37,6 +37,8 @@ void main() {
     final storage = FileAttachmentStorage(dir);
     server = FakeSyncBackend(user: _ann);
     server.addBand('b1', 'Rock', admin: _ann, organizationId: 'o1');
+    // Both edit the library, also each other's songs (ADR-0023).
+    server.addOrgMember('o1', _bob, OrgRole.librarian);
     server.addMember('b1', _bob, BandRole.admin);
     final bands = BandService(db, server);
     await bands.refresh();

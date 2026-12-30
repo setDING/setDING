@@ -280,6 +280,51 @@ class FakeSyncBackend implements SyncBackend {
             m.role == BandRole.admin,
       );
 
+  /// Whether the signed-in person is in the organization.
+  bool _isInOrg(String orgId) =>
+      orgMembers.any((m) => m.scopeId == orgId && m.user.id == user?.id);
+
+  /// Whether the signed-in person sees the band: its people and the admins
+  /// of the organization.
+  bool _seesBand(String bandId) =>
+      bands.containsKey(bandId) &&
+      (_isOrgAdmin(bands[bandId]!.organizationId) ||
+          members.any((m) => m.scopeId == bandId && m.user.id == user?.id));
+
+  /// Whether the signed-in person may change the band's sets and
+  /// arrangements: leaders, set planners and organization admins (ADR-0023).
+  bool _mayPlan(String bandId) =>
+      _seesBand(bandId) &&
+      (_isOrgAdmin(bands[bandId]!.organizationId) ||
+          members.any(
+            (m) =>
+                m.scopeId == bandId &&
+                m.user.id == user?.id &&
+                m.role != BandRole.member,
+          ));
+
+  /// Whether the signed-in person may edit [song] (ADR-0023): organization
+  /// admins and librarians, and a band leader their own song while nobody
+  /// else changed it.
+  bool _mayEditSong(RemoteSong song) =>
+      _mayDeleteSongs(song.organizationId) ||
+      (song.createdBy == user?.id &&
+          song.updatedBy == user?.id &&
+          _mayUpload(song.organizationId));
+
+  /// The refusal of a change by the rules of PocketBase: 404 for an update,
+  /// 400 for a create.
+  static BackendException _refusal({required bool create}) => create
+      ? const BackendException(BackendErrorKind.server, null, 400)
+      : const BackendException(BackendErrorKind.notAllowed);
+
+  /// The refusal to restore a purged record.
+  static const _purged = BackendException(BackendErrorKind.server, {
+    'data': {
+      'deleted': {'code': 'purged'},
+    },
+  }, 400);
+
   void _requireUser() {
     _check();
     if (user == null) throw const BackendException(BackendErrorKind.signedOut);
@@ -1010,7 +1055,8 @@ class FakeSyncBackend implements SyncBackend {
       id: song.id,
       organizationId: song.organizationId,
       title: song.title,
-      chordpro: song.chordpro,
+      // A purged song keeps nothing (ADR-0043).
+      chordpro: song.purged ? '' : song.chordpro,
       revision: revision,
       deleted: song.deleted,
       deletedAt: song.deleted ? song.deletedAt ?? DateTime.now() : null,
@@ -1038,9 +1084,28 @@ class FakeSyncBackend implements SyncBackend {
     );
     songs[song.id] = stored;
     // As the server (pb_hooks/songs.pb.js): deleting a song deletes the
-    // personal adjustments for it, restoring it restores those its deletion
-    // deleted (#1245).
+    // personal adjustments and band arrangements for it, restoring it
+    // restores those its deletion deleted (#1245).
     if (existing != null && existing.deleted != song.deleted) {
+      for (final a in arrangements.values.toList()) {
+        if (a.songId != song.id) continue;
+        final restores =
+            !song.deleted && a.deleted && a.revision > existing.revision;
+        if ((song.deleted && !a.deleted) || restores) {
+          putArrangement(
+            RemoteArrangement(
+              id: a.id,
+              bandId: a.bandId,
+              songId: a.songId,
+              transpose: a.transpose,
+              sequence: a.sequence,
+              tempo: a.tempo,
+              updatedBy: a.updatedBy,
+              deleted: song.deleted,
+            ),
+          );
+        }
+      }
       for (final o in overlays.values.toList()) {
         if (o.songId != song.id) continue;
         final restores =
@@ -1373,7 +1438,9 @@ class FakeSyncBackend implements SyncBackend {
   ) async {
     _requireUser();
     return arrangements.values
-        .where((a) => a.bandId == bandId && a.revision > since)
+        .where(
+          (a) => _seesBand(bandId) && a.bandId == bandId && a.revision > since,
+        )
         .toList()
       ..sort((a, b) => a.revision.compareTo(b.revision));
   }
@@ -1390,16 +1457,8 @@ class FakeSyncBackend implements SyncBackend {
     _requireUser();
     pushCount++;
     if (arrangementPushError case final e?) throw e;
-    final manager =
-        _isOrgAdmin(bands[arrangement.bandId]?.organizationId ?? '') ||
-        members.any(
-          (m) =>
-              m.scopeId == arrangement.bandId &&
-              m.user.id == user!.id &&
-              m.role != BandRole.member,
-        );
-    if (!manager || songs[arrangement.songId] == null) {
-      throw const BackendException(BackendErrorKind.notAllowed);
+    if (!_mayPlan(arrangement.bandId) || songs[arrangement.songId] == null) {
+      throw _refusal(create: create);
     }
     final existing = arrangements[arrangement.id];
     if (create && existing != null) throw duplicateId;
@@ -1479,7 +1538,7 @@ class FakeSyncBackend implements SyncBackend {
         !orgMembers.any(
           (m) => m.scopeId == song.organizationId && m.user.id == user!.id,
         )) {
-      throw const BackendException(BackendErrorKind.notAllowed);
+      throw _refusal(create: create);
     }
     final existing = annotations[a.id];
     if (create && existing != null) throw duplicateId;
@@ -1526,7 +1585,7 @@ class FakeSyncBackend implements SyncBackend {
         !orgMembers.any(
           (m) => m.scopeId == song.organizationId && m.user.id == user!.id,
         )) {
-      throw const BackendException(BackendErrorKind.notAllowed);
+      throw _refusal(create: create);
     }
     final existing = overlays[overlay.id];
     if (create && existing != null) throw duplicateId;
@@ -1873,7 +1932,10 @@ class FakeSyncBackend implements SyncBackend {
     final result =
         songs.values
             .where(
-              (s) => s.organizationId == organizationId && s.revision > since,
+              (s) =>
+                  _isInOrg(organizationId) &&
+                  s.organizationId == organizationId &&
+                  s.revision > since,
             )
             .toList()
           ..sort((a, b) => a.revision.compareTo(b.revision));
@@ -1889,7 +1951,9 @@ class FakeSyncBackend implements SyncBackend {
     _requireUser();
     onPullSets?.call();
     return sets.values
-        .where((s) => s.bandId == bandId && s.revision > since)
+        .where(
+          (s) => _seesBand(bandId) && s.bandId == bandId && s.revision > since,
+        )
         .toList()
       ..sort((a, b) => a.revision.compareTo(b.revision));
   }
@@ -1897,7 +1961,8 @@ class FakeSyncBackend implements SyncBackend {
   @override
   Future<RemoteSong?> fetchSong(String id) async {
     _requireUser();
-    return songs[id];
+    final song = songs[id];
+    return song != null && _isInOrg(song.organizationId) ? song : null;
   }
 
   /// When set, the next create of a song, set or personal adjustment fails
@@ -1937,11 +2002,19 @@ class FakeSyncBackend implements SyncBackend {
       if (existing == null) {
         throw const BackendException(BackendErrorKind.notAllowed);
       }
+      if (!_mayEditSong(existing) ||
+          (song.deleted != existing.deleted &&
+              !_mayDeleteSongs(existing.organizationId))) {
+        throw _refusal(create: false);
+      }
       if (existing.effectiveContentRevision > song.revision) {
         throw const BackendException(BackendErrorKind.conflict);
       }
+      if (existing.purged && !song.deleted) throw _purged;
+    } else if (!_mayUpload(song.organizationId)) {
+      throw _refusal(create: true);
     }
-    return putSong(song);
+    return putSong(song, by: user!.id);
   }
 
   @override
@@ -1952,9 +2025,8 @@ class FakeSyncBackend implements SyncBackend {
   ) async {
     _requireUser();
     pushCount++;
-    if (!songs.containsKey(songId)) {
-      throw const BackendException(BackendErrorKind.notAllowed);
-    }
+    final song = songs[songId];
+    if (song == null || !_mayEditSong(song)) throw _refusal(create: false);
     songLinkPushes.add((songId, field, value));
     return putSongLink(songId, field, value);
   }
@@ -1972,9 +2044,7 @@ class FakeSyncBackend implements SyncBackend {
     if (setPushError case final e?) throw e;
     beforePushSet?.call();
     _failCreate(create);
-    if (!bands.containsKey(set.bandId) || !_canManageBand(set.bandId)) {
-      throw const BackendException(BackendErrorKind.notAllowed);
-    }
+    if (!_mayPlan(set.bandId)) throw _refusal(create: create);
     if (create && sets.containsKey(set.id)) throw duplicateId;
     if (!create && !sets.containsKey(set.id)) {
       throw const BackendException(BackendErrorKind.notAllowed);
@@ -2026,6 +2096,7 @@ class FakeSyncBackend implements SyncBackend {
         .where(
           (a) =>
               !a.personal &&
+              _isInOrg(organizationId) &&
               a.organizationId == organizationId &&
               a.revision > since,
         )
@@ -2093,13 +2164,18 @@ class FakeSyncBackend implements SyncBackend {
       // The song relation fails the validation, as on the server.
       throw const BackendException(BackendErrorKind.server, null, 400);
     }
+    if (create && !attachments.containsKey(attachment.id)) {
+      if (attachmentUploadError case final e?) throw e;
+    }
     // Personal PDFs (ADR-0083): only one's own.
-    if (attachment.personal && attachment.ownerId != user?.id) {
-      throw const BackendException(BackendErrorKind.notAllowed);
+    if (attachment.personal
+        ? attachment.ownerId != user?.id
+        : !(_mayDeleteSongs(attachment.organizationId) ||
+              (_mayEditSong(songs[attachment.songId]!)))) {
+      throw _refusal(create: create);
     }
     if (create) {
       if (attachments.containsKey(attachment.id)) throw duplicateId;
-      if (attachmentUploadError case final e?) throw e;
       if (bytes == null || bytes.length > 1024 * 1024) {
         throw const BackendException(BackendErrorKind.server, {
           'data': {
@@ -2150,7 +2226,7 @@ class FakeSyncBackend implements SyncBackend {
         updatedBy: attachment.updatedBy,
         ownerId: attachment.ownerId,
       );
-      return putAttachment(attachment, bytes: bytes);
+      return putAttachment(attachment, bytes: bytes, by: user!.id);
     }
     final existing = attachments[attachment.id];
     if (existing == null ||
@@ -2162,11 +2238,7 @@ class FakeSyncBackend implements SyncBackend {
     // cannot be restored, and only who may delete songs purges one; a
     // `purged` on an attachment that stays undeleted is ignored.
     if (existing.purged && !attachment.deleted) {
-      throw const BackendException(BackendErrorKind.server, {
-        'data': {
-          'deleted': {'code': 'purged'},
-        },
-      }, 400);
+      throw _purged;
     }
     if (attachment.purged &&
         attachment.deleted &&
@@ -2192,6 +2264,7 @@ class FakeSyncBackend implements SyncBackend {
         purged: existing.purged || (attachment.purged && attachment.deleted),
         ownerId: existing.ownerId,
       ),
+      by: user!.id,
     );
   }
 

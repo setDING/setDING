@@ -220,7 +220,8 @@ the package boundaries below and the codemap.
   messages for support; logs contain no song content or credentials.
 - **Testing:** the `chordpro` package and the server rules have their own suites;
   the app has unit and widget tests, integration tests on Android and the
-  web, and end-to-end tests of two clients against one PocketBase. `make check` runs
+  web, and end-to-end tests of two clients against one PocketBase. A contract suite keeps
+  the fake server of the app's tests equal to the real one. `make check` runs
   the jobs a change affects (`docs/development/git-workflow.md`).
 - **Releases and versions:** one Semantic Version for apps, web client and server
   (ADR-0028); the flow is in `docs/development/releases.md`.

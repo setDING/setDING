@@ -399,6 +399,7 @@ void main() {
         app.dir.deleteSync(recursive: true);
       });
       app.backend.accounts['bob@x.test'] = 'pw';
+      app.backend.addOrganization('o1', 'Org', admin: ann);
       container.read(authProvider);
       final accounts = container.listen(rememberedAccountsProvider, (_, _) {});
       await pumpEventQueue(times: 20);
