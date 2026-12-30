@@ -15,6 +15,7 @@ import 'remove_account_dialog.dart';
 import 'change_password_dialog.dart';
 import 'delete_account_dialog.dart';
 import 'person_name_form.dart';
+import 'stuck_changes_list.dart';
 import 'sync_tile.dart';
 import '../routes.dart';
 
@@ -106,6 +107,7 @@ class AccountSection extends ConsumerWidget {
             },
           ),
           const SyncTile(),
+          const StuckChangesList(),
           if (!web) ...[
             SectionHeader(l10n.accountOthers),
             for (final account in others)

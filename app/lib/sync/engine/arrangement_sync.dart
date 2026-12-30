@@ -197,6 +197,7 @@ class ArrangementSync {
       deleted: arrangement.deleted,
     );
     try {
+      store.checkDiscarded(entry);
       RemoteArrangement stored;
       try {
         stored = await backend.pushArrangement(remote, create: create);

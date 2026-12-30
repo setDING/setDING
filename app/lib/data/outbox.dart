@@ -147,7 +147,8 @@ String overlayRecordId(String ownerId, String songId) => '$ownerId:$songId';
 /// before schema 52) takes the change too instead of a second entry.
 ///
 /// [automatic] marks a change the app made by itself (#2029); an entry stays
-/// automatic only while all of its changes are.
+/// automatic only while all of its changes are. A discarded change that has
+/// not been undone yet is sent after all, with the new one (#2060).
 Future<void> markDirty(
   AppDatabase db,
   String collection,
@@ -164,13 +165,17 @@ Future<void> markDirty(
     "THEN '' ELSE ?3 END, 1, ?4) "
     'ON CONFLICT (collection, record_id, user_id) '
     'DO UPDATE SET version = version + 1, '
-    'automatic = MIN(automatic, excluded.automatic)',
+    'automatic = MIN(automatic, excluded.automatic), discard = 0',
     [collection, recordId, db.outboxUser, automatic ? 1 : 0],
   );
   db.notifyUpdates({
     TableUpdate.onTable(db.syncOutbox, kind: UpdateKind.insert),
   });
 }
+
+/// From this many failed attempts in a row on, a change counts as stuck and
+/// is shown to the person (#2060).
+const stuckAfterFailures = 5;
 
 /// The outbox entries [userId] pushes (ADR-0078): its own and those
 /// without an account.

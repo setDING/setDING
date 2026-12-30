@@ -713,6 +713,15 @@ class SyncOutbox extends Table {
   /// another device (#2029). Sets only.
   TextColumn get sent => text().nullable()();
 
+  /// How often in a row the server failed on this record, and the last
+  /// error (the name of a `BackendErrorKind`; schema 68, #2060).
+  IntColumn get failures => integer().withDefault(const Constant(0))();
+  TextColumn get lastError => text().nullable()();
+
+  /// The person discarded the change (#2060): the next sync undoes it
+  /// instead of sending it. A new change of the record takes it back.
+  BoolColumn get discard => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column> get primaryKey => {collection, recordId, userId};
 }

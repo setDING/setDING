@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import { Image } from 'astro:assets';
+import stuckChanges from '../../../../../../docs/screenshots/stuck_changes.png';
 import settings from '../../../../../../docs/screenshots/settings.png';
 import syncHint from '../../../../../../docs/screenshots/sync_hint.png';
 import account from '../../../../../../docs/screenshots/account.png';
@@ -108,6 +109,20 @@ annotations and your personal settings stay on this device if the server does no
 accept them, and setDING tells you once, for example **The server did not accept
 your annotations on “Intro”. They stay on this device only.** No refused change
 holds up the sync of your other changes.
+
+### Changes not sent
+
+If the server cannot store a change five times in a row, e.g. because of an error on
+the server, it is listed under **Changes not sent** with the song, set or adjustment
+it belongs to. Your other changes are sent all the same, and setDING tries again with
+every sync. In the menu of the change you choose:
+
+- **Send again** – setDING tries right away, e.g. when the error is fixed.
+- **Discard** – your change is lost and you get back what is on the server. A new song
+  or PDF attachment the server does not have yet stays on this device only; a new set
+  is deleted. setDING asks first.
+
+<Image src={stuckChanges} alt="The list “Changes not sent” under “Account & sync” with a song and a set, the number of attempts, the error and the open menu with “Send again” and “Discard”" />
 
 <Image src={settings} alt="The “Account & sync” settings with account, sync and server" />
 

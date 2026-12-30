@@ -283,6 +283,7 @@ class ReportSync {
       revision: report.revision,
     );
     try {
+      store.checkDiscarded(entry);
       final stored = await backend.pushSongReport(
         remote,
         create: create,

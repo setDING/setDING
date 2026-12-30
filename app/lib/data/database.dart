@@ -62,7 +62,7 @@ class AppDatabase extends _$AppDatabase {
   String outboxUser = '';
 
   /// The schema version of this build.
-  static const currentSchemaVersion = 67;
+  static const currentSchemaVersion = 68;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -562,13 +562,17 @@ class AppDatabase extends _$AppDatabase {
       // account and are pushed by the next one that syncs.
       await _alterTable(
         m,
-        // With the columns of schema 66, which the rebuilt table has already.
+        // With the columns of schemas 66 and 68, which the rebuilt table
+        // has already.
         TableMigration(
           syncOutbox,
           newColumns: [
             syncOutbox.userId,
             syncOutbox.automatic,
             syncOutbox.sent,
+            syncOutbox.failures,
+            syncOutbox.lastError,
+            syncOutbox.discard,
           ],
         ),
       );
@@ -656,6 +660,13 @@ class AppDatabase extends _$AppDatabase {
     if (from < 67) {
       // What the server has of the personal adjustments (#2028).
       await _addColumn(m, personalOverlays, personalOverlays.syncedData);
+    }
+    if (from < 68 && from >= 5) {
+      // Changes the server keeps failing on (#2060); before schema 5 the
+      // outbox is created with the columns.
+      await _addColumn(m, syncOutbox, syncOutbox.failures);
+      await _addColumn(m, syncOutbox, syncOutbox.lastError);
+      await _addColumn(m, syncOutbox, syncOutbox.discard);
     }
   }
 

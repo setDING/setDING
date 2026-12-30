@@ -129,6 +129,7 @@ class ContactSync {
       deleted: contact.deleted,
     );
     try {
+      store.checkDiscarded(entry);
       final stored = await backend.pushContact(remote, create: create);
       await db.transaction(() async {
         await (db.update(

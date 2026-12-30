@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import { Image } from 'astro:assets';
+import stuckChanges from '../../../../../docs/screenshots/stuck_changes_de.png';
 import settings from '../../../../../docs/screenshots/settings_de.png';
 import syncHint from '../../../../../docs/screenshots/sync_hint_de.png';
 import account from '../../../../../docs/screenshots/account_de.png';
@@ -117,6 +118,21 @@ annimmt, und setDING meldet das einmal, zum Beispiel **Der Server hat deine
 Freihand-Notizen zu «Intro» nicht angenommen. Sie bleiben nur auf diesem Gerät.**
 Eine abgelehnte Änderung hält die Synchronisation deiner anderen Änderungen nicht
 auf.
+
+### Nicht gesendete Änderungen
+
+Kann der Server eine Änderung fünfmal hintereinander nicht speichern, zum Beispiel
+wegen eines Fehlers auf dem Server, steht sie unter **Nicht gesendete Änderungen**,
+mit dem Song, dem Set oder der Anpassung, zu der sie gehört. Deine anderen Änderungen
+werden trotzdem gesendet, und setDING versucht es bei jeder Synchronisation wieder.
+Im Menü der Änderung wählst du:
+
+- **Erneut senden** – setDING versucht es sofort, z. B. wenn der Fehler behoben ist.
+- **Verwerfen** – deine Änderung geht verloren, und du bekommst wieder, was auf dem
+  Server ist. Ein neuer Song oder PDF-Anhang, den der Server noch nicht hat, bleibt
+  nur auf diesem Gerät; ein neues Set wird gelöscht. setDING fragt vorher nach.
+
+<Image src={stuckChanges} alt="Die Liste «Nicht gesendete Änderungen» unter «Konto & Synchronisation» mit einem Song und einem Set, der Zahl der Versuche, dem Fehler und dem offenen Menü mit «Erneut senden» und «Verwerfen»" />
 
 <Image src={settings} alt="Die Einstellungen «Konto & Synchronisation» mit Konto, Synchronisation und Server" />
 

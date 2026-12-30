@@ -3601,6 +3601,69 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get stuckTitle => 'Nicht gesendete Änderungen';
+
+  @override
+  String get stuckHint =>
+      'Der Server konnte diese Änderungen mehrmals nicht speichern. setDING versucht es bei jeder Synchronisation wieder. Bleiben sie hier stehen, melde dich bei der Person, die den Server betreut.';
+
+  @override
+  String stuckKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'song': 'Song',
+      'set': 'Set',
+      'attachment': 'Anhang',
+      'adjustment': 'Persönliche Anpassungen',
+      'annotations': 'Notizen',
+      'arrangement': 'Arrangement',
+      'report': 'Fehlermeldung',
+      'contact': 'Person ohne Konto',
+      'settings': 'Persönliche Einstellungen',
+      'other': 'Song',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String stuckAttempts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Versuche',
+      one: '1 Versuch',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stuckSendAgain => 'Erneut senden';
+
+  @override
+  String get stuckDiscard => 'Verwerfen';
+
+  @override
+  String get stuckDiscardTitle => 'Änderung verwerfen?';
+
+  @override
+  String stuckDiscardServer(String name) {
+    return '«$name»: Deine Änderung geht verloren. Du bekommst wieder, was auf dem Server ist.';
+  }
+
+  @override
+  String stuckDiscardKept(String name) {
+    return '«$name» ist noch nicht auf dem Server. setDING sendet es nicht mehr; es bleibt nur auf diesem Gerät.';
+  }
+
+  @override
+  String stuckDiscardNew(String name) {
+    return '«$name» ist noch nicht auf dem Server und wird von diesem Gerät gelöscht.';
+  }
+
+  @override
+  String get stuckDiscarded =>
+      'Änderung verworfen. Die nächste Synchronisation holt den Stand des Servers.';
+
+  @override
   String get conflictBanner =>
       'Dieser Song wurde auf dem Server und auf diesem Gerät geändert.';
 

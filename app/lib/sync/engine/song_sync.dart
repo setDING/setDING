@@ -490,6 +490,7 @@ class SongSync {
       reviewReason: song.reviewReason,
     );
     try {
+      store.checkDiscarded(entry);
       final stored = await _pushSongOrRecover(remote, create: create);
       await db.transaction(() async {
         await (db.update(db.songs)..where((s) => s.id.equals(song.id))).write(
@@ -561,6 +562,7 @@ class SongSync {
       return PushResult.skipped; // sent with the song's create
     }
     try {
+      store.checkDiscarded(entry);
       final stored = await backend.pushSongLink(songId, field, switch (field) {
         SongLinkField.workId => song.workId,
         SongLinkField.language => song.language,
@@ -609,6 +611,7 @@ class SongSync {
       return PushResult.skipped; // sent with the song's create
     }
     try {
+      store.checkDiscarded(entry);
       final stored = await backend.pushSongReview(
         songId,
         song.reviewState,

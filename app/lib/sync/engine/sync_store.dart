@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import '../../data/database.dart';
 import '../../data/outbox.dart';
+import '../backend_errors.dart';
 
 /// What happened to an outbox entry in a push.
 enum PushResult { done, skipped, conflict }
@@ -198,17 +199,47 @@ class SyncStore {
       )..where((s) => s.id.equals(songId))).getSingleOrNull())?.deleted ==
       false;
 
+  Expression<bool> _same(SyncOutbox o, OutboxEntry entry) =>
+      o.collection.equals(entry.collection) &
+      o.recordId.equals(entry.recordId) &
+      o.userId.equals(entry.userId);
+
   /// Removes a pushed outbox entry, unless the record changed again while
   /// it was pushed (a newer version stays for the next push).
-  Future<void> done(OutboxEntry entry) =>
-      (db.delete(db.syncOutbox)..where(
-            (o) =>
-                o.collection.equals(entry.collection) &
-                o.recordId.equals(entry.recordId) &
-                o.userId.equals(entry.userId) &
-                o.version.equals(entry.version),
-          ))
-          .go();
+  Future<void> done(OutboxEntry entry) async {
+    final removed = await (db.delete(
+      db.syncOutbox,
+    )..where((o) => _same(o, entry) & o.version.equals(entry.version))).go();
+    if (removed == 0 && entry.failures > 0) {
+      await (db.update(db.syncOutbox)..where((o) => _same(o, entry))).write(
+        const SyncOutboxCompanion(failures: Value(0), lastError: Value(null)),
+      );
+    }
+  }
+
+  /// The server failed on the record of [entry] with [e], which may go away:
+  /// counted, so the person sees a change that is stuck (#2060).
+  Future<void> failed(OutboxEntry entry, BackendException e) async {
+    await (db.update(db.syncOutbox)..where((o) => _same(o, entry))).write(
+      SyncOutboxCompanion.custom(
+        failures: db.syncOutbox.failures + const Constant(1),
+        lastError: Constant(e.kind.name),
+      ),
+    );
+  }
+
+  /// Called before [entry] is sent: a change the person discarded (#2060) is
+  /// not sent but handled as if the server had refused it for good, which
+  /// brings the server's version back.
+  void checkDiscarded(OutboxEntry entry) {
+    if (entry.discard) {
+      throw const BackendException(
+        BackendErrorKind.server,
+        'discarded by the person',
+        400,
+      );
+    }
+  }
 
   /// After [entry] was pushed: removes the entries other accounts have for
   /// the same record. A record is pushed as a whole, so their changes went

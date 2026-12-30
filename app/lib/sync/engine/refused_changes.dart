@@ -78,6 +78,10 @@ class RefusedChanges {
 
   var _changes = <RefusedChange>[];
 
+  /// Changes the person discarded (#2060): undone like the others, but there
+  /// is nothing to tell.
+  final _discarded = <(RefusedRecord, String)>{};
+
   /// Scopes (organization, band, user) to pull again, by cursor collection.
   final _scopes = <String, Set<String>>{};
 
@@ -109,6 +113,7 @@ class RefusedChanges {
       await store.done(entry);
     });
     _scopes.putIfAbsent(collection, () => {}).add(scope);
+    if (entry.discard) _discarded.add((change.kind, change.id));
     if (tell &&
         !_changes.any((c) => c.kind == change.kind && c.id == change.id)) {
       _changes.add(change);
@@ -176,10 +181,15 @@ class RefusedChanges {
     return pulled.length;
   }
 
-  /// The changes undone since the last call, for the report of a sync run.
+  /// The changes undone since the last call, for the report of a sync run,
+  /// without those the person discarded.
   List<RefusedChange> take() {
-    final changes = _changes;
+    final changes = [
+      for (final c in _changes)
+        if (!_discarded.contains((c.kind, c.id))) c,
+    ];
     _changes = [];
+    _discarded.clear();
     _scopes.clear();
     return changes;
   }

@@ -1565,6 +1565,52 @@
       }
     }
   },
+  "stuckTitle": "Changes not sent",
+  "stuckHint": "The server could not store these changes several times. setDING tries again with every sync. If they stay here, contact the person who runs the server.",
+  "stuckKind": "{kind, select, song{Song} set{Set} attachment{Attachment} adjustment{Personal adjustments} annotations{Notes} arrangement{Arrangement} report{Mistake report} contact{Person without an account} settings{Personal settings} other{Song}}",
+  "@stuckKind": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "stuckAttempts": "{count, plural, =1{1 attempt} other{{count} attempts}}",
+  "@stuckAttempts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stuckSendAgain": "Send again",
+  "stuckDiscard": "Discard",
+  "stuckDiscardTitle": "Discard change?",
+  "stuckDiscardServer": "«{name}»: Your change will be lost. You get back what is on the server.",
+  "@stuckDiscardServer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stuckDiscardKept": "«{name}» is not on the server yet. setDING will no longer send it; it stays on this device only.",
+  "@stuckDiscardKept": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stuckDiscardNew": "«{name}» is not on the server yet and will be deleted from this device.",
+  "@stuckDiscardNew": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stuckDiscarded": "Change discarded. The next sync gets the version of the server.",
   "conflictBanner": "This song was changed on the server and on this device.",
   "conflictBannerDeleted": "This song was deleted on the server and changed on this device.",
   "conflictKeepMine": "Keep mine",

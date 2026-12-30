@@ -3613,6 +3613,69 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get stuckTitle => 'Modifications non envoyées';
+
+  @override
+  String get stuckHint =>
+      'Le serveur n’a pas pu enregistrer ces modifications à plusieurs reprises. setDING réessaie à chaque synchronisation. Si elles restent ici, contacte la personne qui gère le serveur.';
+
+  @override
+  String stuckKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'song': 'Morceau',
+      'set': 'Set',
+      'attachment': 'Pièce jointe',
+      'adjustment': 'Ajustements personnels',
+      'annotations': 'Notes',
+      'arrangement': 'Arrangement',
+      'report': 'Signalement d’erreur',
+      'contact': 'Personne sans compte',
+      'settings': 'Réglages personnels',
+      'other': 'Morceau',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String stuckAttempts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tentatives',
+      one: '1 tentative',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stuckSendAgain => 'Renvoyer';
+
+  @override
+  String get stuckDiscard => 'Abandonner';
+
+  @override
+  String get stuckDiscardTitle => 'Abandonner la modification ?';
+
+  @override
+  String stuckDiscardServer(String name) {
+    return '«$name» : ta modification sera perdue. Tu retrouves ce qui est sur le serveur.';
+  }
+
+  @override
+  String stuckDiscardKept(String name) {
+    return '«$name» n’est pas encore sur le serveur. setDING ne l’enverra plus ; il reste uniquement sur cet appareil.';
+  }
+
+  @override
+  String stuckDiscardNew(String name) {
+    return '«$name» n’est pas encore sur le serveur et sera supprimé de cet appareil.';
+  }
+
+  @override
+  String get stuckDiscarded =>
+      'Modification abandonnée. La prochaine synchronisation récupère la version du serveur.';
+
+  @override
   String get conflictBanner =>
       'Ce morceau a été modifié sur le serveur et sur cet appareil.';
 
