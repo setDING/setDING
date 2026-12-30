@@ -328,6 +328,7 @@ web client excepted).
   means the server does not start on encrypted settings until they are reset.
 - 2026-12-10: `SETDING_PERSONAL_STORAGE_LIMIT_MB` (default 5) and `SETDING_MAX_PERSONAL_PDFS_PER_SONG` (default 5) join the configuration for personal PDFs (ADR-0083, #1724); `0` or `off` for no limit, an invalid value stops the start, the personal limit is logged at every start.
 - 2026-12-30: Monitoring and alerting of the production server is decided in ADR-0014 (#2037): a second host of the owner checks it and sends mails.
+- 2026-12-30: The Caddyfile of the self-hosting docs also keeps the sign-in and the API of the superusers inside the network, tested in `server/test/superuser_paths_test.dart`.
 
 ## Open points
 
