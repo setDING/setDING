@@ -3823,6 +3823,12 @@ abstract class AppLocalizations {
   /// **'Deine Songs und Sets sind weiterhin auf diesem Gerät gespeichert. Schliesse setDING ganz und öffne es noch einmal. Hilft das nicht, installiere die neuste Version über die bestehende und schick das Diagnoseprotokoll der Person, die dir mit setDING hilft. Deinstalliere setDING nicht: Dabei geht verloren, was noch nicht synchronisiert ist.'**
   String get startFailedHint;
 
+  /// No description provided for @startFailedNewerHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Daten auf diesem Gerät stammen von einer neueren Version von setDING, und diese ältere Version kann sie nicht lesen. Installiere die neuste Version über die bestehende; deine Songs und Sets sind weiterhin gespeichert. Deinstalliere setDING nicht: Dabei geht verloren, was noch nicht synchronisiert ist.'**
+  String get startFailedNewerHint;
+
   /// No description provided for @settingsAbout.
   ///
   /// In de, this message translates to:

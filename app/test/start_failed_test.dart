@@ -126,6 +126,16 @@ void main() {
     expect(find.text('Diagnostic log copied'), findsOneWidget);
   });
 
+  testWidgets('a database of a newer version says to install the newest one '
+      '(#2047)', (tester) async {
+    await tester.pumpWidget(
+      const StartFailedApp(error: NewerDatabaseException(69, 68)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('a newer version of setDING'), findsOneWidget);
+    expect(find.textContaining('schema 69'), findsOneWidget);
+  });
+
   testWidgets('the screen fits a small phone with large text in every '
       'language', (tester) async {
     tester.view
@@ -136,13 +146,15 @@ void main() {
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     for (final locale in supportedUiLocales) {
       tester.platformDispatcher.localesTestValue = [locale];
-      await tester.pumpWidget(
-        StartFailedApp(key: ValueKey(locale), error: 'x' * 400),
-      );
-      await tester.pumpAndSettle();
       final l10n = await AppLocalizations.delegate.load(locale);
-      expect(find.text(l10n.startFailedTitle), findsOneWidget);
-      expect(tester.takeException(), isNull);
+      for (final error in ['x' * 400, const NewerDatabaseException(69, 68)]) {
+        await tester.pumpWidget(
+          StartFailedApp(key: ValueKey((locale, error)), error: error),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.startFailedTitle), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
     }
   });
 }

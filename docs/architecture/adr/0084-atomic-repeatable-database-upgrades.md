@@ -38,6 +38,14 @@ state cannot be repaired by the user.
    the same data; a new step that is not repeatable fails there without a test
    of its own. A rules test rejects the direct migrator calls and plain
    `INSERT` in the upgrade steps.
+4. **From databases that existed:** `app/test/schemas/v<N>.sql` holds the schema of
+   every released version, written by the code of its release, and of every version
+   from 68 on (`make schema-snapshot`). `schema_snapshots_test.dart` upgrades a
+   database of each with data and expects the schema of a new one. A snapshot that
+   is on a device never changes: a changed schema needs a new version.
+5. **Never backwards:** a database of a newer version is refused
+   (`NewerDatabaseException`) and left as it is; the start screen says to install
+   the newest version.
 
 ## Alternatives considered
 
@@ -59,6 +67,7 @@ state cannot be repaired by the user.
 - 2026-12-10: Proposed after #1735 (macOS app did not start after an interrupted upgrade).
 - 2026-12-10: Accepted by the owner; implemented with #1739.
 - 2026-12-30: A start that fails, e.g. because the upgrade fails again on every start, shows a screen with the error and the diagnostic log instead of staying on the splash screen, and errors nobody catches are written to that log (#2043). The database is opened first, so a failing upgrade is the error shown.
+- 2026-12-30: Upgrades are tested from the schemas of all 22 released versions instead of only from the current schema turned back, and a database of a newer version is refused (#2047). Drift calls `onUpgrade` for such a database too, so an older build stored its own version in it. `make check` fails when the generated database code is stale.
 
 ## Open points
 

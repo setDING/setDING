@@ -169,6 +169,8 @@ print('l10n: OK (%d keys)' % len(de))
 PY
   # The committed translations are what the ARB files generate (#1329).
   "$ROOT/tool/l10n.sh" --check
+  # The committed database code is what the tables generate (#2047).
+  "$ROOT/tool/codegen-check.sh"
   dart format --output=none --set-exit-if-changed lib test test_screenshots integration_test test_driver
   flutter analyze --fatal-infos
 }

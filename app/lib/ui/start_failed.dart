@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:material_ui/material_ui.dart';
 
+import '../data/database.dart' show NewerDatabaseException;
 import '../l10n/generated/app_localizations.dart';
 import '../settings/settings.dart';
 import '../util/log.dart';
@@ -70,7 +71,12 @@ class _StartFailedScreen extends StatelessWidget {
                     style: theme.textTheme.headlineSmall,
                   ),
                   const SizedBox(height: 16),
-                  Text(l10n.startFailedHint, style: theme.textTheme.bodyLarge),
+                  Text(
+                    error is NewerDatabaseException
+                        ? l10n.startFailedNewerHint
+                        : l10n.startFailedHint,
+                    style: theme.textTheme.bodyLarge,
+                  ),
                   const SizedBox(height: 16),
                   SelectableText(
                     '$error',

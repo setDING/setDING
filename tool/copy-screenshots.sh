@@ -198,6 +198,7 @@ map=(
   settings_auto_backup 43_settings_auto_backup
   settings_help 51_settings_help
   start_failed 73_start_failed
+  start_failed_newer 75_start_failed_newer
   stuck_changes 74_stuck_changes
   settings_support 64_settings_support
   introduction 65_introduction

@@ -815,6 +815,7 @@
   "settingsLogCopied": "Diagnostic log copied",
   "startFailedTitle": "setDING could not start",
   "startFailedHint": "Your songs and sets are still stored on this device. Close setDING completely and open it again. If that does not help, install the newest version over this one and send the diagnostic log to the person who helps you with setDING. Do not uninstall setDING: whatever is not synced yet would be lost.",
+  "startFailedNewerHint": "The data on this device was written by a newer version of setDING, which this older version cannot read. Install the newest version over this one; your songs and sets are still stored. Do not uninstall setDING: whatever is not synced yet would be lost.",
   "settingsAbout": "setDING runs locally on this device. All data is available offline.",
   "settingsVersion": "Version {version}",
   "@settingsVersion": {

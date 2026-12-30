@@ -26,6 +26,21 @@ const localBandId = '00000000-0000-4000-8000-000000000001';
 /// (ADR-0020).
 const localOwnerId = 'local';
 
+/// The database on this device was written by a newer version of the app
+/// (#2047), e.g. after an older one was installed over it. It is left as it
+/// is: an older build does not know its columns and would mark it as its own.
+class NewerDatabaseException implements Exception {
+  const NewerDatabaseException(this.found, this.known);
+
+  /// The schema version of the database, and the newest this build knows.
+  final int found;
+  final int known;
+
+  @override
+  String toString() =>
+      'The database has schema $found, this version knows schema $known';
+}
+
 @DriftDatabase(
   include: {'search.drift'},
   tables: [
@@ -103,6 +118,8 @@ class AppDatabase extends _$AppDatabase {
     // that an older build left half upgraded: columns, indexes and rows are
     // added only when missing, and a rebuilt table keeps the columns it has.
     onUpgrade: (m, from, to) => transaction(() async {
+      // Drift calls this for a database of a newer version, too.
+      if (from > to) throw NewerDatabaseException(from, to);
       await _upgrade(m, from);
       await afterUpgrade?.call(this);
       await customStatement('PRAGMA user_version = $to');
