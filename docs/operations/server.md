@@ -392,7 +392,16 @@ the tunnel creates its own CNAME records.
   `apt-get` call waits up to five minutes for the dpkg lock: when another
   `apt-get` runs on the host (unattended-upgrades), the install waits, and when a
   package step fails, the running version is untouched (#1643).
-- **Rollback:** point `/opt/setding/current` back to the previous bundle
+- **A version that does not answer goes back by itself** (#2039): when the health
+  check after an update fails, `install.sh` runs
+  [`rollback.sh`](../../tool/server/rollback.sh): it links the previous bundle (and
+  puts back the previous unit file), restores the `pre-update-…` backup if the new
+  version has migrated the data, restarts the service and checks it again. The
+  deploy still ends with an error that says which version runs now, and shows the
+  last log lines of the new one. If going back fails too, it says that the server is
+  down; replaced data is then kept in `pb_data/.replaced`. What devices had synced
+  between the backup and the restore is only on the devices.
+- **Rollback by hand:** point `/opt/setding/current` back to the previous bundle
   (`sudo ln -sfn /opt/setding/setding-server-<old> /opt/setding/current`), restore
   the `pre-update-…` backup ([Restore](#restore)) if the new version has migrated the
   data, `sudo systemctl restart setding`.

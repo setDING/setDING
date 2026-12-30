@@ -66,6 +66,11 @@ only on the server, so a mistake in them would otherwise show up there first.
   default name of a manual backup, and no backup without a database. The script
   takes `PB_DATA` and `OWNER` from the environment for this. Needs `sqlite3`, `zip`
   and `unzip`.
+- **Going back after a failed update** (`rollback_test.dart`, #2039): runs
+  `tool/server/rollback.sh` with a new bundle that does not start: with data the new
+  version has migrated and with data it left alone, with a damaged backup and with a
+  previous version that does not answer either. `systemctl` and `setding` are stubs;
+  the backup is one of `backup-now.sh`.
 - **Server targets** (`tool/test_server_targets.py`, job `tools`): which server
   `make server-*` works on (`TARGET`, `SERVER_PROD`, `SERVER_STAGING`,
   `SERVER_SITE`), that `server-install` needs `FORCE=1` for production, that remote

@@ -16,7 +16,7 @@
 #
 # Runs as root ON the server (directly or with sudo), started by
 # tool/server/deploy.sh, which copies a setup directory with:
-#   install.sh  backup-now.sh  setding.service  bundle.tar.gz
+#   install.sh  backup-now.sh  rollback.sh  setding.service  bundle.tar.gz
 #
 #   install.sh <setup-dir>
 set -euo pipefail
@@ -43,6 +43,10 @@ if systemctl is-active --quiet pocketbase.service 2>/dev/null; then
 fi
 
 restart=0
+# For the way back when the new version does not answer (rollback.sh).
+previous=""
+backup=""
+previous_unit=""
 
 # --- System packages and automatic security updates -------------------------
 # All package work comes first: when it fails, the running version is
@@ -176,7 +180,11 @@ if [ "$current" != "$dir" ]; then
     # A consistent backup before every update, restorable from the admin UI.
     old="$(cat "$current/VERSION" 2>/dev/null || echo unknown)"
     /usr/local/bin/setding-backup-now "pre-update-$old"
+    # The one just written.
+    backup="$(find "$DATA/backups" -maxdepth 1 -name 'pre-update-*.zip' \
+      -printf '%T@ %p\n' | sort -rn | head -n 1 | cut -d' ' -f2-)"
   fi
+  previous="$current"
   ln -sfn "$dir" "$OPT/current"
   echo "current -> setding-server-$version"
   restart=1
@@ -185,6 +193,10 @@ fi
 # --- systemd unit (the docs' example) -----------------------------------------
 step "systemd unit"
 if ! cmp -s "$SETUP/setding.service" /etc/systemd/system/setding.service; then
+  if [ -f /etc/systemd/system/setding.service ]; then
+    previous_unit="$SETUP/previous.service"
+    cp /etc/systemd/system/setding.service "$previous_unit"
+  fi
   install -m 644 "$SETUP/setding.service" /etc/systemd/system/setding.service
   echo "setding.service updated"
   restart=1
@@ -192,14 +204,9 @@ fi
 systemctl daemon-reload
 systemctl enable setding.service >/dev/null
 if [ "$restart" -eq 1 ] || ! systemctl is-active --quiet setding.service; then
-  systemctl restart setding.service
+  # A unit that fails at once is found by the health check below.
+  systemctl restart setding.service || true
 fi
-
-# --- Old bundles -----------------------------------------------------------------
-# Keep the newest few next to the current one, for a quick rollback.
-mapfile -t old < <(find "$OPT" -mindepth 1 -maxdepth 1 -type d -name 'setding-server-*' \
-  ! -path "$dir" -printf '%T@ %p\n' | sort -rn | tail -n +"$KEEP_BUNDLES" | cut -d' ' -f2-)
-for d in "${old[@]}"; do rm -rf "$d" && echo "removed $(basename "$d")"; done
 
 # --- Health check --------------------------------------------------------------
 step "Health check"
@@ -207,9 +214,25 @@ for _ in $(seq 1 30); do
   /usr/local/bin/setding healthcheck >/dev/null 2>&1 && break
   sleep 1
 done
-/usr/local/bin/setding healthcheck >/dev/null 2>&1 ||
-  fail "setDING does not answer; see: journalctl -u setding"
+if ! /usr/local/bin/setding healthcheck >/dev/null 2>&1; then
+  echo "setDING $version does not answer:" >&2
+  journalctl -u setding -n 30 --no-pager >&2 || true
+  if [ -z "$previous" ]; then
+    fail "setDING $version does not answer, and there is no previous version to go back to; see: journalctl -u setding"
+  fi
+  step "Going back to $(basename "$previous")"
+  bash "$SETUP/rollback.sh" "$previous" "$backup" "$previous_unit" ||
+    fail "setDING $version does not answer, and going back failed: the server is DOWN (docs/operations/server.md, Rollback)"
+  fail "setDING $version does not answer; $(basename "$previous") runs again. See: journalctl -u setding"
+fi
 echo "setDING $version is up on 127.0.0.1:8090"
+
+# --- Old bundles -----------------------------------------------------------------
+# Keep the newest few next to the current one, for a quick rollback.
+mapfile -t old < <(find "$OPT" -mindepth 1 -maxdepth 1 -type d -name 'setding-server-*' \
+  ! -path "$dir" -printf '%T@ %p\n' | sort -rn | tail -n +"$KEEP_BUNDLES" | cut -d' ' -f2-)
+for d in "${old[@]}"; do rm -rf "$d" && echo "removed $(basename "$d")"; done
+
 if systemctl is-active --quiet cloudflared; then
   echo "Cloudflare tunnel: running"
 else
