@@ -90,8 +90,8 @@ song, all tablets follow automatically. We evaluated whether this is needed.
   actions a person chose; the tap in the middle is easy to miss, and beside it the page turns.
   - One to five actions, chosen and ordered in the settings; by default *Exit live mode*, *Set overview* and
     *Control bar*, the way out furthest from the button. Also: draw, annotations on or off, key, capo, font (these
-    three open the control bar with their menu), chord view, beat, send the keyboard program again, project the
-    lyrics and report a mistake. What the item or the view on stage does not offer is left out. With **one** action
+    three open the control bar with their menu), chord view, beat, send the keyboard program again, sync now
+    (ADR-0089), project the lyrics and report a mistake. What the item or the view on stage does not offer is left out. With **one** action
     chosen, the button triggers it directly.
   - The open actions are **icons only**, so they cover little of the page; a long press shows the name, and a
     setting (off by default) puts the names beside the icons.
@@ -100,6 +100,8 @@ song, all tablets follow automatically. We evaluated whether this is needed.
   - *Exit live mode* leaves like the back arrow: at once, asking first only while the lyrics are projected.
   - It gives way to the control bar, the drawing tools and the first-visit tap zones, and moves above the projection
     bar where the stage is too narrow for both.
+  - **A new action of live mode is not offered by itself:** the owner decides each time whether it can be a quick
+    action ([UI design rules](../../development/ui-design.md), section 5).
   - On by default, can be switched off or moved to the bottom left; personal settings (ADR-0027).
 - **The controls close on a turn (#1660):** the control bar and the bar at the top stay open until the next tap in
   the middle, or until a turn: a tap on the left or right third, a swipe, a page turner or keyboard key, a jump to
@@ -274,6 +276,8 @@ between devices – neither over the local network nor via the backend.
 - 2026-12-30: Owner decision (#2097): a floating quick button that opens up to five actions of one's own, or triggers
   a single one directly; on by default, 50 % opaque, synced with the account. The open actions show only their icons,
   names can be switched on.
+- 2026-12-30: Owner decision (#2101): *Sync now* can be chosen as a quick action, and the owner decides for every new
+  action of live mode whether it can be one.
 
 ## Open points
 

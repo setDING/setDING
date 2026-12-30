@@ -23,6 +23,7 @@ String liveQuickActionLabel(AppLocalizations l10n, LiveQuickAction action) =>
       LiveQuickAction.chordView => l10n.liveQuickChordView,
       LiveQuickAction.beat => l10n.liveQuickBeat,
       LiveQuickAction.sendProgram => l10n.liveMidiSendAgain,
+      LiveQuickAction.sync => l10n.syncNow,
       LiveQuickAction.project => l10n.projectionStart,
       LiveQuickAction.report => l10n.reportMistakeMenu,
     };
@@ -39,6 +40,7 @@ IconData liveQuickActionIcon(LiveQuickAction action) => switch (action) {
   LiveQuickAction.chordView => Icons.numbers,
   LiveQuickAction.beat => Icons.play_arrow,
   LiveQuickAction.sendProgram => Icons.piano,
+  LiveQuickAction.sync => Icons.sync,
   LiveQuickAction.project => Icons.cast,
   LiveQuickAction.report => songReportedIcon,
 };

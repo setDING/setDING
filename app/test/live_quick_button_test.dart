@@ -314,6 +314,14 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('signed out there is no sync (#2101)', (tester) async {
+    final app = await open(tester, prefs: {'liveQuickActions': 'sync,leave'});
+    await tap(tester, find.byKey(button));
+    expect(action(LiveQuickAction.leave), findsOne);
+    expect(action(LiveQuickAction.sync), findsNothing);
+    await app.dispose(tester);
+  });
+
   testWidgets('gives way to the drawing tools', (tester) async {
     final app = await open(tester, prefs: {'liveQuickActions': 'draw'});
     await tap(tester, find.byKey(button));

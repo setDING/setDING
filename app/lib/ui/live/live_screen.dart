@@ -807,6 +807,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
         _nextChordView,
       LiveQuickAction.sendProgram when midiEnabled && song != null =>
         _midi.sendAgain,
+      LiveQuickAction.sync when _watchCanSync() => _syncNow,
       LiveQuickAction.project when ref.watch(projectionSupportedProvider) =>
         () => _project(context),
       LiveQuickAction.report when song != null => () => _report(
@@ -924,6 +925,10 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
       queue: queue,
     );
   }
+
+  /// [_canSync], followed by the build.
+  bool _watchCanSync() =>
+      widget.reload != null && ref.watch(authProvider.select((u) => u != null));
 
   bool get _canSync => widget.reload != null && ref.read(authProvider) != null;
 
@@ -1723,13 +1728,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                                   final song => () => _report(context, song.id),
                                 },
                                 // By hand only (ADR-0089).
-                                onSync:
-                                    widget.reload != null &&
-                                        ref.watch(
-                                          authProvider.select((u) => u != null),
-                                        )
-                                    ? _syncNow
-                                    : null,
+                                onSync: _watchCanSync() ? _syncNow : null,
                                 // Only while MIDI program changes are on
                                 // (ADR-0039).
                                 onSendProgram:
