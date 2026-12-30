@@ -105,7 +105,12 @@ class LiveBeat extends ChangeNotifier {
 
   AppSettings get settings => _settings();
 
+  /// Starts under way: the metronome stops a running beat before it starts
+  /// the new one, which is not the end of the beat (#2016).
+  var _starting = 0;
+
   void _onRunning() {
+    if (_starting > 0) return;
     // The count-in only stops by itself.
     if (!metronome.running.value && _active != null) {
       _active = null;
@@ -261,14 +266,21 @@ class LiveBeat extends ChangeNotifier {
     final s = settings;
     _active = index;
     notifyListeners();
-    await metronome.start(
-      meter: meterOf(index),
-      bpm: tempoOf(index)!,
-      countInBars: s.countInBars,
-      countInOnly: s.clickDuration == ClickDuration.countIn,
-      config: _configOf(index),
-      tappedAt: tappedAt,
-    );
+    _starting++;
+    try {
+      await metronome.start(
+        meter: meterOf(index),
+        bpm: tempoOf(index)!,
+        countInBars: s.countInBars,
+        countInOnly: s.clickDuration == ClickDuration.countIn,
+        config: _configOf(index),
+        tappedAt: tappedAt,
+      );
+    } finally {
+      _starting--;
+    }
+    // A start that did not get to run, or that a stop overtook.
+    if (!_disposed) _onRunning();
   }
 
   Future<void> stop() async {
