@@ -20,10 +20,6 @@ On 2026-11-29 the owner removed cosign signatures of the server image and of
 `SHA256SUMS` as overkill (ADR-0063). They were made by the release workflow itself,
 and nothing checked them. Here the app checks the signature before it runs a file.
 
-The version to install comes from the setDING server (ADR-0036), which reports it
-only after `make server-release`. So there is already a step on the owner's machine
-between the GitHub release and the moment the apps offer it.
-
 ## Decision
 
 ### What is signed
@@ -44,33 +40,52 @@ The release gets two more files:
 
 `SHA256SUMS` stays for downloads by hand and for the server bundles. It is not the
 signed file, because the macOS files are added to it after the release (#2001).
+`SHA256SUMS` lists the two new files like all others.
 
 ### The key
 
-- An **Ed25519 key pair made by the owner**, with a passphrase, on the owner's
-  machine and in an offline copy. It is never a GitHub secret, never in the
-  repository, and agents do not handle it (as in ADR-0014 §4).
-- A **second pair as a reserve**, made at the same time and kept offline only. The
-  app contains both public keys and accepts either.
-- *Lost key:* sign with the reserve and ship a new reserve key in that release.
+- An **Ed25519 key pair made by the owner**. The private key is the secret
+  `UPDATE_SIGNING_KEY` of a new GitHub environment **`update-signing`**, with an
+  offline copy at the owner's. It is never in the repository, and agents do not
+  handle it (as in ADR-0014 §4).
+- A **second pair as a reserve**, made at the same time and kept offline only, never
+  on GitHub. The app contains both public keys and accepts either.
+- *Lost key:* put the reserve into the environment and ship a new reserve key in
+  that release.
 - *Leaked key:* the same, and the release removes the leaked key. Apps that have not
   updated yet still accept it, so an attacker needs the key **and** the release.
 
+### The environment
+
+`update-signing` has these rules, set by the owner:
+
+- **Required reviewer:** the owner. *Prevent self-review* stays off, since the owner
+  also pushes the tags.
+- **No bypass** by administrators.
+- Only tags `v*` may use it.
+
+It is separate from the environment `release`: that one is used by five jobs that
+start at different times, so a reviewer there would have to approve several times
+per release. Here it is once.
+
 ### Signing
 
-`make release-sign VERSION=X.Y.Z`, run by the owner after the GitHub release is
-published and before `make server-release`:
+A new job **`sign-updates`** in `release.yml`, for tags only, after `linux` and
+`windows` and before `publish`:
 
-1. The tag must exist locally with a valid signature of the owner.
-2. It downloads the setup and the AppImage and checks their **build provenance**:
-   `publish` attests them with `actions/attest` (used for the image already), and
-   `gh attestation verify` demands `release.yml`, this tag and its commit. So a file
-   that was replaced after the build does not get signed.
-3. It writes `UPDATES`, signs it with `openssl` (which asks for the passphrase),
-   checks the signature with the public key of the app and uploads both files.
+1. It waits for the approval of the owner, who gets a mail from GitHub. Before
+   approving, the owner checks that it is the release they started: tag and commit.
+2. It takes the setup and the AppImage from the artifacts of this run, writes
+   `UPDATES`, signs it with the runner's `openssl` and checks the signature with the
+   public key in the app's source.
+3. `publish` needs this job, so **no release is published without a signature**.
 
-`make server-release` refuses a version without a valid `UPDATES.sig`, also for
-pre-releases. So no app offers an update it would then refuse.
+The job is the only one that gets the key. It runs only the checkout and the
+artifact download of GitHub, both pinned to a commit, and one script of the
+repository; it installs nothing.
+
+**Agents never approve** this job, also when they prepare the release: the approval
+is the point of this decision.
 
 ### The check in the app
 
@@ -82,8 +97,8 @@ On *Install* the app downloads `UPDATES` and `UPDATES.sig` and goes on only if
 - the file is listed, and the download has its checksum (as today).
 
 Otherwise nothing is installed and the installed app stays as it is. A missing
-signature says that the update is not ready yet, a wrong one that the update could
-not be verified, with the link to the release page. There is no way to skip the check.
+or wrong signature gives the message that the update could not be verified, with the
+link to the release page. There is no way to skip the check.
 
 The signature is checked in Dart with the package
 [`cryptography`](https://pub.dev/packages/cryptography) (Apache-2.0). macOS keeps
@@ -99,8 +114,10 @@ that release on, every release must be signed.
 | Option | Pros | Cons |
 |---|---|---|
 | Checksum only (status quo) | No work | A replaced release reaches every Windows and AppImage user who taps *Install* |
-| **Own key on the owner's machine** (chosen) | A stolen GitHub account or a changed workflow cannot sign; free; no account | A step with a passphrase for every release and pre-release; the owner must keep the key |
-| Own key as a GitHub secret | No manual step | A compromised release job signs its own files. Required approval of the environment `release` helps against a stolen token, not against a compromised tool in the job |
+| **Key as a GitHub secret with required approval** (chosen, owner) | One click per release, from any device; nothing to run; the other jobs never see the key | Whoever controls the owner's GitHub account can approve and sign |
+| Key on the owner's machine, signing by hand before `make server-release` | A stolen GitHub account cannot sign either | A command with a passphrase on one machine for every release and pre-release |
+| Key as a GitHub secret without approval | No step at all | Every pushed `v*` tag is signed, also by a stolen token |
+| Reviewer on the environment `release` instead of an own one | Also protects the Android key and the store accounts | Several approvals per release; five more jobs could read the key |
 | The app checks GitHub's build provenance itself | No key to keep | Needs Sigstore verification in Dart, and trusts the workflow of whoever controls the repository |
 | Authenticode certificate for Windows | Also removes the SmartScreen warning | Identity check, costs, not for Linux; can be added later (ADR-0035) |
 | GPG signature embedded in the AppImage | A known format | Needs `gpg` on the device or OpenPGP in Dart; not for Windows |
@@ -108,15 +125,22 @@ that release on, every release must be signed.
 
 ## Consequences
 
-- Replacing files of a release, or its checksums, no longer reaches the installed
-  Windows and AppImage apps.
-- **Not covered:** the first installation from the website or GitHub (still
-  *unknown publisher* on Windows), malicious code that is merged and released by the
-  owner, a compromised build runner or dependency, and downloads by hand.
-- Android stays as it is. Its key is a secret of the environment `release`, so a
-  required reviewer there is still worthwhile.
-- Every release needs the owner at the keyboard; an agent can prepare it but not
-  finish it.
+- Replacing files of a published release, or its checksums, no longer reaches the
+  installed Windows and AppImage apps. Neither does a release job other than
+  `sign-updates`, nor a stolen token without the right to approve.
+- **Not covered:**
+  - The owner's **GitHub account**, or a token of it with the scope `repo`: it can
+    approve through the API. Such a token of `gh` is on the development machine,
+    where agents work. Two-factor sign-in protects the account, not the token.
+  - A compromised `linux` or `windows` build of the same run: its file is signed
+    like any other.
+  - The first installation from the website or GitHub (still *unknown publisher* on
+    Windows), and downloads by hand.
+  - Malicious code that is merged and released.
+- Android stays as it is: its key is a secret of the environment `release`, without
+  a reviewer.
+- A release waits until the owner approves, also a pre-release; GitHub gives up
+  after 30 days. All platforms wait, since `publish` needs the job.
 - Without both keys no installed Windows or AppImage app can update itself again:
   everybody would have to install the next version by hand once.
 - One more package in the app and two more files in the release.
@@ -125,27 +149,32 @@ that release on, every release must be signed.
 
 Two PRs, in this order:
 
-1. The release side: provenance in `publish`, `tool/release/sign-updates.sh` with
-   `make release-sign` and `make release-keygen`, the check in `make server-release`.
-   Tests with throwaway keys and a stand-in `gh`, as in `tool/test_release_assets.py`.
-2. The app side: the public keys, the check in `app/lib/update/app_update.dart`, the
-   two messages in six languages. Tests: valid, changed text, wrong key, reserve
+1. The release side: the public keys, `tool/release/sign-updates.sh`, the job `sign-updates`, and
+   `make update-keygen` for the owner. Tests with throwaway keys, as in
+   `tool/test_release_assets.py`; one checks that no other job names the
+   environment and that `publish` needs this one.
+2. The app side: the check in `app/lib/update/app_update.dart`, the
+   message in six languages. Tests: valid, changed text, wrong key, reserve
    key, older version, missing signature, file not listed. A signature made with
    `openssl` is a test fixture, so both sides stay compatible.
 
-Between them the owner makes the two key pairs and gives the public keys. The
-documents to change are `releases.md`, the `release` skill, ADR-0021, ADR-0035,
-ADR-0038, ADR-0063 and the website page on installing.
+Before the first one is merged, the owner makes the two key pairs, sets up the
+environment and gives the public keys. The documents to change are `releases.md`,
+the `release` skill, ADR-0021, ADR-0035, ADR-0038, ADR-0063 and the website page on
+installing.
 
 ## Decision log
 
 - 2026-12-30: Proposed (#2129) after the owner asked for a plan. Tried with a throwaway
   key: a signature made with `openssl` 4.1 is accepted by `cryptography` 2.9.0 in
   Dart, and one changed bit is refused.
+- 2026-12-30: Owner decision: the key is a **GitHub secret and signing is automatic,
+  with a required approval**, instead of a key on the owner's machine with a command
+  per release. The environment is an own one, so there is one approval per release.
 
 ## Open points
 
-- Whether the owner accepts the manual step for every release (otherwise: the key as
-  a GitHub secret with a required reviewer).
-- Whether `make server-release` should check the provenance of the server bundle in
-  the same way; today it checks `SHA256SUMS` only.
+- Whether `UPDATES` should also list the server bundles, so `make server-release`
+  checks the signature; today it checks `SHA256SUMS` only.
+- Whether the environment `release` (Android key, store accounts) gets a reviewer,
+  too.
