@@ -39,6 +39,13 @@ bool isSvgFile(String fileName) => _extension(fileName) == 'svg';
 bool isSyncedFile(String fileName) =>
     isPdfFile(fileName) || isImageFile(fileName);
 
+/// The name of the local file of a server record: its [id] with [extension].
+/// The ID comes from the server the app is connected to and must not lead out
+/// of the attachment folder, so other characters than those of an ID become
+/// `_`.
+String localFileNameOf(String id, String extension) =>
+    '${id.replaceAll(RegExp('[^A-Za-z0-9_-]'), '_')}.$extension';
+
 /// The maximum size of the attachment file [fileName]: 1 MB for a PDF or an
 /// image (ADR-0070), [maxAttachmentBytes] for anything else.
 int maxAttachmentBytesFor(String fileName) => isPdfFile(fileName)

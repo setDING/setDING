@@ -12,7 +12,17 @@ class FileAttachmentStorage implements AttachmentStorage {
 
   final Directory directory;
 
-  File _file(String fileName) => File(p.join(directory.path, fileName));
+  /// The file [fileName] in [directory]; a name with a path (also a Windows
+  /// one, on every system) is refused.
+  File _file(String fileName) {
+    if (fileName.isEmpty ||
+        fileName == '.' ||
+        fileName == '..' ||
+        fileName.contains(RegExp(r'[/\\:\x00]'))) {
+      throw FileSystemException('Not a file name', fileName);
+    }
+    return File(p.join(directory.path, fileName));
+  }
 
   @override
   IoStoredFile file(String fileName) => IoStoredFile(_file(fileName));

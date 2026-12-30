@@ -237,7 +237,7 @@ class AttachmentSync {
     final dot = file.lastIndexOf('.');
     final ext = dot < 0 ? '' : file.substring(dot + 1).toLowerCase();
     final known = ext.isNotEmpty && isSyncedFile('file.$ext');
-    return '${remote.id}.${known ? ext : 'pdf'}';
+    return localFileNameOf(remote.id, known ? ext : 'pdf');
   }
 
   /// Changes by others than [logChangesFor] (the signed-in user) are

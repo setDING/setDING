@@ -18,6 +18,46 @@ void main() {
     'MemoryAttachmentStorage': MemoryAttachmentStorage.new,
   };
 
+  test('a file name that leads out of the folder is refused', () async {
+    final dir = Directory.systemTemp.createTempSync('setding_storage');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final storage = FileAttachmentStorage(Directory('${dir.path}/attachments'));
+    final outside = File('${dir.path}/x.pdf')..writeAsBytesSync([1]);
+    final bytes = Uint8List.fromList([2]);
+    final refused = throwsA(isA<FileSystemException>());
+    await storage.write('a.pdf', bytes);
+    for (final name in [
+      '../x.pdf',
+      r'..\x.pdf',
+      outside.path,
+      r'C:\x.pdf',
+      'x.pdf:stream',
+      'sub/x.pdf',
+      '..',
+      '',
+    ]) {
+      await expectLater(storage.write(name, bytes), refused, reason: name);
+      await expectLater(
+        storage.writeWith(name, (sink) async => sink.add(bytes)),
+        refused,
+        reason: name,
+      );
+      await expectLater(storage.copy('a.pdf', name), refused, reason: name);
+      await expectLater(
+        Future(() => storage.delete(name)),
+        refused,
+        reason: name,
+      );
+      expect(() => storage.file(name), refused, reason: name);
+    }
+    expect(outside.readAsBytesSync(), [1]);
+  });
+
+  test('the name of a local file holds only characters of an ID', () {
+    expect(localFileNameOf('0b1-Ab_9', 'pdf'), '0b1-Ab_9.pdf');
+    expect(localFileNameOf(r'../..\x:y', 'pdf'), '______x_y.pdf');
+  });
+
   for (final MapEntry(key: name, value: create) in variants.entries) {
     group(name, () {
       late AttachmentStorage storage;

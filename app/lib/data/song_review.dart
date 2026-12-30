@@ -486,8 +486,11 @@ class SongReviewRepository {
     if (remote == null || backend == null) return null;
     try {
       final bytes = await backend.fetchReportScreenshot(report.id, remote);
-      final ext = remote.contains('.') ? remote.split('.').last : 'webp';
-      final file = 'report-${report.id}.$ext';
+      final ext = remote.split('.').last.toLowerCase();
+      final file = localFileNameOf(
+        'report-${report.id}',
+        const ['webp', 'png', 'jpg', 'jpeg'].contains(ext) ? ext : 'webp',
+      );
       await storage.write(file, bytes);
       await (db.update(db.songReports)..where((r) => r.id.equals(report.id)))
           .write(SongReportsCompanion(screenshotFile: Value(file)));
