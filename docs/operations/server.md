@@ -114,14 +114,17 @@ tunnel.
 2. On the host, run the shown install command once:
    `sudo cloudflared service install <TOKEN>`.
 3. **Public hostname:** e.g. `api.setding.app` → service `HTTP` → `localhost:8090`.
-4. **Access:** create an Access application for the path `api.setding.app/_/*` only
-   (admin UI), allowing only the owner's email. Do not protect the whole hostname.
-   Every hostname of the tunnel serves the admin UI, so add `app.setding.app/_/*` to
-   the same application once the web client has its hostname (section 6). Check that
-   both redirect to the Access login:
+4. **Access:** create one Access application, allowing only the owner's email, for two
+   paths: `api.setding.app/_/*` (admin UI) and
+   `api.setding.app/api/collections/_superusers/*` (its sign-in; without it anyone can
+   try passwords without passing Access). Do not protect the whole hostname.
+   Every hostname of the tunnel serves both, so add the same two paths of
+   `app.setding.app` to the application once the web client has its hostname
+   (section 6). Check that all four redirect to the Access login, then that signing in
+   to the admin UI still works:
 
    ```bash
-   curl -sI https://api.setding.app/_/ https://app.setding.app/_/ | grep -i -E '^(HTTP|location)'
+   for h in api.setding.app app.setding.app; do curl -sI https://$h/_/ https://$h/api/collections/_superusers/auth-methods; done | grep -i -E '^(HTTP|location)'
    ```
 5. **Security → Bots:** make sure Bot Fight Mode or challenges do not apply to this
    hostname (add a WAF skip rule if needed).
@@ -170,7 +173,7 @@ Then `sudo systemctl restart setding` and check
 (ADR-0065) use the web client's hostname, so Android verifies the app there too. Without the file, both URLs
 return 404 and links still work through the landing page, the `setding://` scheme,
 pasting and the QR code. Cloudflare must not challenge `/invite/*`, `/reset-password/*`, `/confirm-email/*`, `/sets/*`, `/songs/*` and `/.well-known/*`
-(only `/_/*` is behind Access, see step 3).
+(only the paths of section 3, step 4 are behind Access).
 
 **Invitation key:** `install.sh` adds a random `SETDING_INVITE_KEY` to
 `/etc/setding/setding.env` once if it is missing. The server encrypts the stored
@@ -218,7 +221,7 @@ from, so no CORS setting is needed.
 
 1. Tunnel → **Public hostname:** `app.setding.app` → service `HTTP` →
    `localhost:8090` (the same PocketBase as `api.setding.app`). Access protects
-   only `app.setding.app/_/*` (section 3), not the whole hostname; the same bot
+   only the two paths of section 3, not the whole hostname; the same bot
    rules as for the API apply.
 2. Add the web client's URL to `/etc/setding/setding.env`:
 
@@ -351,7 +354,7 @@ up to twice a limit can get through around the end of a window; every limit is p
 full IP address, so an attacker with an IPv6 prefix (/64) gets many buckets (only a
 limit at the proxy or Cloudflare helps against that); sign-in counts per auth
 collection, so the admin UI sign-in (`_superusers`) has its own 20 per minute (keep
-`/_/` restricted at the proxy); and saving the settings (admin UI, or another
+it restricted at the proxy, section 3); and saving the settings (admin UI, or another
 PocketBase process on the same `pb_data`) resets all counters.
 
 ## 8. Website (owner, once)

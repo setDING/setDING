@@ -30,7 +30,8 @@ server details (OS, Docker, domain/HTTPS) and the backup concept. They are now k
    publishes PocketBase under a hostname of the owner's domain. No open ports, no port
    forwarding, TLS handled by Cloudflare. This replaces the reverse proxy (Caddy)
    mentioned in ADR-0004.
-   - Cloudflare Access protects **only the admin UI** (`/_/*`), on **every** hostname
+   - Cloudflare Access protects **only the admin UI** (`/_/*`) and the sign-in of the
+     superusers (`/api/collections/_superusers/*`), on **every** hostname
      of the tunnel (API and web client); the API stays open to the apps, which cannot
      complete an Access login. Nothing people need may be below `/_/` (ADR-0016).
    - Bot protection/challenges are disabled for this hostname, so they do not block
@@ -108,6 +109,7 @@ server details (OS, Docker, domain/HTTPS) and the backup concept. They are now k
 - 2026-12-30: **Encrypted off-site copy of the backups** (#2038, owner decision): a host of the owner (the Proxmox at home) fetches the newest backup and `setding.env` every night through a key that can run only `setding-remote`, checks the database, encrypts both for a GPG key whose private part is elsewhere, and keeps the copies for 14 days (`tool/server/watch/`). Pull, so production needs no access to that network. The server keeps only the newest three `pre-update` backups, none longer than the automatic ones.
 - 2026-12-30: **Monitoring by mail** (#2037, owner decision; resolves the open point here and in ADR-0063): the host that fetches the off-site copy also checks the public health address, the disk, the age of the backups and copies and the nightly purge every ten minutes, and mails when that changes. Accepted gap: no alert while that host is offline.
 - 2026-12-30: Body brought up to date with the decisions of the log (#2042): production on the VPS, server bundle, built-in backups. The guard in `install.sh` against the installation from before the bundles and the runbook of the finished move are removed.
+- 2026-12-30: The sign-in of the superusers (`/api/collections/_superusers/*`) belongs behind Access, too: it was reachable without it. The server answers it at this address only (`pb_hooks/superusers.pb.js`; PocketBase also takes the ID of the collection), so a rule in the proxy covers it. The owner adds the path in Cloudflare.
 
 ## Open points
 

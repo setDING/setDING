@@ -28,8 +28,9 @@ as it does the following.
 - **Do not buffer live connections** and do not close them after a short time: the
   apps listen for changes over a long-lived connection (server-sent events). If it
   is closed, they reconnect, but buffering delays the changes.
-- **Protect the admin UI `/_/`**, for example only from your network or with an
-  additional login. Do not protect the whole domain: the apps need the rest.
+- **Protect the admin UI `/_/` and its sign-in `/api/collections/_superusers/`**, for
+  example only from your network or with an additional login. Without the second path,
+  anyone can try passwords without opening the admin UI. Do not protect the whole domain: the apps need the rest.
 
 ## Example: Caddy
 
@@ -40,7 +41,7 @@ for `setding.example.org`, with the admin UI only from the own network:
 ```text title="Caddyfile"
 setding.example.org {
 	@admin {
-		path /_/*
+		path /_/* /api/collections/_superusers/* /api/backups* /api/settings* /api/logs* /api/crons*
 		not remote_ip private_ranges
 	}
 	respond @admin 403
@@ -65,5 +66,11 @@ curl https://setding.example.org/api/health
 curl https://setding.example.org/api/setding/config
 ```
 
-The first answer contains `"code":200`, the second your server's version. Then
-continue with the [setup](/en/self-hosting/operation/).
+The first answer contains `"code":200`, the second your server's version. From outside
+your network, the sign-in of the admin UI must be refused (`403` with the example above):
+
+```bash
+curl -i https://setding.example.org/api/collections/_superusers/auth-methods
+```
+
+Then continue with the [setup](/en/self-hosting/operation/).

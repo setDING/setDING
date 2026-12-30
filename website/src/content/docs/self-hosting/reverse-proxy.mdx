@@ -28,8 +28,9 @@ Hauptsache, er erfüllt die folgenden Punkte.
 - **Live-Verbindungen** nicht puffern und nicht nach kurzer Zeit trennen: Die Apps
   hören über eine lang offene Verbindung (Server-Sent Events) auf Änderungen. Wird
   sie getrennt, verbinden sie sich wieder, aber Puffern verzögert die Änderungen.
-- **Die Verwaltung `/_/` schützen**, zum Beispiel nur aus deinem Netz oder mit einem
-  zusätzlichen Login. Nicht die ganze Domain schützen: Die Apps brauchen den Rest.
+- **Die Verwaltung `/_/` und ihre Anmeldung `/api/collections/_superusers/` schützen**,
+  zum Beispiel nur aus deinem Netz oder mit einem zusätzlichen Login. Ohne den zweiten
+  Pfad kann jeder Passwörter ausprobieren, ohne die Verwaltung zu öffnen. Nicht die ganze Domain schützen: Die Apps brauchen den Rest.
 
 ## Beispiel: Caddy
 
@@ -40,7 +41,7 @@ weiter, puffert Live-Verbindungen nicht und hat kein Upload-Limit. Eine
 ```text title="Caddyfile"
 setding.example.org {
 	@admin {
-		path /_/*
+		path /_/* /api/collections/_superusers/* /api/backups* /api/settings* /api/logs* /api/crons*
 		not remote_ip private_ranges
 	}
 	respond @admin 403
@@ -65,5 +66,12 @@ curl https://setding.example.org/api/health
 curl https://setding.example.org/api/setding/config
 ```
 
-Die erste Antwort enthält `"code":200`, die zweite die Version deines Servers. Danach
-geht es weiter mit dem [Einrichten](/self-hosting/operation/).
+Die erste Antwort enthält `"code":200`, die zweite die Version deines Servers. Von
+ausserhalb deines Netzes muss die Anmeldung der Verwaltung abgelehnt werden (`403` mit
+dem Beispiel oben):
+
+```bash
+curl -i https://setding.example.org/api/collections/_superusers/auth-methods
+```
+
+Danach geht es weiter mit dem [Einrichten](/self-hosting/operation/).
