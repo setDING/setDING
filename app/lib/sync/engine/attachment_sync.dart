@@ -532,7 +532,14 @@ class AttachmentSync {
       });
       return PushResult.done;
     } on BackendException catch (e) {
-      if (!e.refused) {
+      // HTTP 413 from a proxy in front of the server, without the server's
+      // error body: the file is too large for it, whenever it is sent
+      // (#2032).
+      final tooLargeForProxy =
+          create &&
+          e.kind == BackendErrorKind.foreignResponse &&
+          e.statusCode == 413;
+      if (!e.refused && !tooLargeForProxy) {
         // A server error or a rate limit: the entry stays and is sent again
         // in the next sync; the other changes are sent meanwhile.
         if (e.kind == BackendErrorKind.server ||

@@ -1883,11 +1883,16 @@ class FakeSyncBackend implements SyncBackend {
   /// When set, pushes of songs fail with it, e.g. a refusal (#1260).
   BackendException? songPushError;
 
+  /// Pushes of these songs fail, by song ID: the server fails on one
+  /// record and takes the others (#2032).
+  final songPushErrors = <String, BackendException>{};
+
   @override
   Future<RemoteSong> pushSong(RemoteSong song, {required bool create}) async {
     _requireUser();
     pushCount++;
     if (songPushError case final e?) throw e;
+    if (songPushErrors[song.id] case final e?) throw e;
     _failCreate(create);
     final existing = songs[song.id];
     if (create && existing != null) throw duplicateId;
