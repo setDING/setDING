@@ -17,15 +17,19 @@ security update at once.
 - The check tools pinned in `tool/fetch-tool.sh` (ShellCheck, Caddy; issue
   #644) must be the latest GitHub release; raise them by hand
   ([operations tests](operations-tests.md)).
+- **PocketBase** (`PB_VERSION` in the `Makefile`, ADR-0004) and its Dart SDK
+  (`pocketbase` in `app/pubspec.yaml`) must be the latest release; raise both
+  by hand ([PocketBase](#pocketbase)).
 - Transitive dependencies must be the newest version the other packages
   allow.
 - Exceptions are deliberate pins only, marked in `pubspec.yaml` with a
-  `# Pinned …` comment directly above the line and a reason (e.g.
-  `pocketbase`, pinned to the server version, ADR-0004).
+  `# Pinned …` comment directly above the line and a reason. `pocketbase` is
+  pinned only so that Renovate does not raise it without the server; the check
+  still reports a newer release of it.
 
 `tool/check-deps.sh` enforces this (`make deps` runs it alone). It dates
 every outdated library by its **first newer release** (pub.dev, npm, GitHub
-Releases, the Gradle plugin portal; `tool/deps_age.py`) and, with
+Releases, the Gradle plugin portal, the Go module proxy; `tool/deps_age.py`) and, with
 `DEPS_GRACE_DAYS=<n>`, fails only on those released more than n days ago;
 younger ones are listed as pending with their due date. A date it cannot get
 counts as outdated, except the server image's new digest (distroless images
@@ -34,7 +38,7 @@ chooses the mode:
 
 | Run | Mode | Outdated library |
 |---|---|---|
-| The branch changes a `pubspec.yaml`/`pubspec.lock`, `package.json`/its lock, the SBOM's Gradle plugin or the `Dockerfile` (an upgrade PR, also with `make check-full`) | strict | fails, whatever its age: an upgrade takes every release there is |
+| The branch changes a `pubspec.yaml`/`pubspec.lock`, `package.json`/its lock, the SBOM's Gradle plugin, the `Dockerfile` or `tool/server/pocketbase.sha256` (an upgrade PR, also with `make check-full`) | strict | fails, whatever its age: an upgrade takes every release there is |
 | `make check-full`, `make release-gate`, the nightly check, and `make check` when it runs every job | grace (10 days) | fails only if released more than 10 days ago |
 | Any other `make check` | warn | warns, so a new upstream release does not block unrelated changes (#684) |
 
@@ -58,8 +62,8 @@ configuration is [`renovate.json`](../../renovate.json) in the repository root.
   the OSV database) get their PR at once, outside the schedule. No automerge.
 - The **10-day grace period** of the dependency check covers one weekly cycle
   plus a few days to merge; a release Renovate's PR did not bring in time
-  (e.g. a stuck major version, or ShellCheck and geckodriver, which stay by
-  hand) turns the nightly check red.
+  (e.g. a stuck major version, or PocketBase, ShellCheck and geckodriver,
+  which stay by hand) turns the nightly check red.
 - **Covered:** pub (the four `pubspec.yaml`, constraints raised like
   `make upgrade`, with `pubspec.lock`), npm (`website/`), the GitHub Actions
   (every action is pinned to a commit with the version as a comment,
@@ -68,12 +72,8 @@ configuration is [`renovate.json`](../../renovate.json) in the repository root.
   digests), the images of the QEMU and Buildx steps in `release.yml`
   (`BINFMT_IMAGE`, `BUILDKIT_IMAGE`: their digests), the SBOM's Gradle plugin, `FLUTTER_VERSION` in the
   `Makefile` and the Caddy version of `tool/fetch-tool.sh`.
-- **By hand:** the pinned packages (`ignoreDeps`), `PB_VERSION` (pinned with
-  the `pocketbase` package, ADR-0004, and with the SHA-256 sums of its release
-  files in `tool/server/pocketbase.sha256`: replace them with the lines of the
-  four platforms `linux_amd64`, `linux_arm64`, `darwin_amd64` and `darwin_arm64`
-  from the release's `checksums.txt`; `make check` fails while one is
-  missing), ShellCheck and geckodriver (their
+- **By hand:** the pinned packages (`ignoreDeps`), `PB_VERSION` with
+  the `pocketbase` package ([PocketBase](#pocketbase)), ShellCheck and geckodriver (their
   SHA-256 sums in `tool/fetch-tool.sh`), the Android build files in
   `app/android/` (they follow Flutter's template) and the pubspec SDK
   constraints. A file pattern in `renovate.json` only adds to Renovate's
@@ -110,7 +110,7 @@ make upgrade         # upgrade-guard, pub upgrade in all packages, then the chec
 - other local worktrees (`.worktrees/`) whose branch or uncommitted changes
   touch a dependency file (a `pubspec.yaml` or `pubspec.lock`,
   `website/package.json` or its lock, the SBOM's Gradle plugin,
-  `tool/fetch-tool.sh`, the server image's `Dockerfile`, the Linux release image's `linux.Dockerfile`),
+  `tool/fetch-tool.sh`, `tool/server/pocketbase.sha256`, the server image's `Dockerfile`, the Linux release image's `linux.Dockerfile`),
 - open pull requests that change such a file,
 - open `agent:in-progress` issues whose title is about dependencies
   (deps, dependency, upgrade, bump).
@@ -133,3 +133,37 @@ their own steps:
   ([web.md](web.md)).
 - `drift`: run `make codegen`; the web worker is compiled from the new
   version by `make web`.
+
+## PocketBase
+
+The server binary and the Dart SDK are upgraded by hand, together and in one
+PR (ADR-0004). Renovate and GitHub's security alerts do not know the binary,
+so **every dependency upgrade and every look at `make deps` includes
+PocketBase**, and a release that fixes a security issue is taken over at once,
+not within the grace period.
+
+1. Read the [changelog](https://ganigeorgiev.com/pocketbase/pocketbase/files/CHANGELOG.md)
+   from the pinned version up to the newest one: security fixes, breaking
+   changes (⚠️) and what they mean for `server/pb_hooks` and
+   `server/pb_migrations`. The page needs JavaScript; without a browser, read
+   the same file from the Go module proxy, which `make deps` asks as well:
+
+   ```bash
+   curl -fsS -o /tmp/pb.zip https://proxy.golang.org/ganigeorgiev.com/pocketbase/pocketbase/@v/v<version>.zip && unzip -p /tmp/pb.zip '*/CHANGELOG.md' | less
+   ```
+
+2. Read the [SDK's changelog](https://pub.dev/packages/pocketbase/changelog),
+   above all what it does with the session by itself: the app decides about
+   it (ADR-0016), and SDK 0.26 and 0.27 each added something to switch off
+   (`PocketBaseSession`).
+3. Raise `PB_VERSION` in the `Makefile` and replace the lines in
+   `tool/server/pocketbase.sha256` with those of `linux_amd64`, `linux_arm64`,
+   `darwin_amd64` and `darwin_arm64` from the release's `checksums.txt`
+   (`https://ganigeorgiev.com/meta/pocketbase/pocketbase/download/v<version>/checksums.txt`);
+   `make check` fails while one is missing.
+4. Raise `pocketbase` in `app/pubspec.yaml`, keep its `# Pinned …` line, and
+   run `flutter pub get` in `app/`.
+5. Run `make check-full`, and add an entry to the decision log of ADR-0004.
+6. The server gets it with the next release
+   ([server.md](../operations/server.md)). Tell the owner when it fixes a
+   security issue: they decide whether to release at once.

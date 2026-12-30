@@ -68,7 +68,9 @@ External libraries are always used in their **newest version**
 ([`docs/development/dependencies.md`](docs/development/dependencies.md)), taken over
 within **10 days** of a release (Renovate's weekly PR, ADR-0071); `make check-full` and the nightly check
 fail on releases older than that, `make check` on any outdated one when the branch changes a dependency file (otherwise it warns), `make upgrade` upgrades them. Only deliberate pins marked
-`# Pinned …` in `pubspec.yaml` are exempt.
+`# Pinned …` in `pubspec.yaml` are exempt. **PocketBase** (`PB_VERSION` and its
+Dart SDK) is checked too but raised by hand, a security release at once: read its
+changelog ([steps](docs/development/dependencies.md#pocketbase)).
 **Before raising a dependency, check that no other session is already doing it**:
 `make upgrade` runs `make upgrade-guard` first (other worktrees, open PRs,
 `agent:in-progress` issues); run it alone before raising one by hand, and

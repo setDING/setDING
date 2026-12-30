@@ -140,6 +140,7 @@ RULES = [
 DEPS = (
     'pubspec.yaml', 'pubspec.lock', 'package.json', 'package-lock.json',
     'cyclonedx.init.gradle', 'Dockerfile',
+    'pocketbase.sha256',  # changes with PB_VERSION in the Makefile
 )
 
 DEFAULT_THRESHOLD = 40

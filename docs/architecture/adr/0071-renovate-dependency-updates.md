@@ -145,6 +145,13 @@ Forces:
   `jni` and `jni_flutter` again.
 - 2026-12-17: The images of the QEMU and Buildx steps of the release workflow
   are pinned by digest (#1832, ADR-0019); a custom regex manager raises them.
+- 2026-12-30: **The dependency check covers PocketBase** (#2053, requested by
+  the owner): 0.43.2 fixed a security issue and nothing had reported the
+  releases since 0.42.3. `tool/check-deps.sh` compares `PB_VERSION` with the
+  newest release on the Go module proxy (PocketBase left GitHub, its site
+  needs JavaScript) and no longer exempts the `pocketbase` package, with the
+  same grace period. Both stay by hand and in `ignoreDeps`: they move together
+  and need new checksums, which Renovate cannot write.
 
 ## Open points
 

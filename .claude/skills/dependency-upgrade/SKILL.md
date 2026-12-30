@@ -40,8 +40,12 @@ branch; if it fails otherwise, fix on the branch or leave a comment.
    - `sqlite3`: update `app/web/sqlite3.wasm` and its pin ([web.md](../../../docs/development/web.md)).
    - `drift`: `make codegen`.
    - Flutter: `FLUTTER_VERSION` in the `Makefile`, with the code changes.
-   - `PB_VERSION` and the `pocketbase` package are pinned together (ADR-0004),
-     with the SHA-256 sums of the release files in `tool/server/pocketbase.sha256`.
+   - PocketBase: `PB_VERSION` and the `pocketbase` package together, after
+     reading both changelogs, with the SHA-256 sums in
+     `tool/server/pocketbase.sha256`; steps in
+     [dependencies.md, PocketBase](../../../docs/development/dependencies.md#pocketbase).
+     Renovate never brings it: check it with every upgrade, also when picking up
+     Renovate's PR. A security release at once; tell the owner about it.
    - ShellCheck, geckodriver, Caddy: version + SHA-256 in `tool/fetch-tool.sh`.
    - Gradle CycloneDX plugin: `tool/sbom/gradle/cyclonedx.init.gradle`.
    - Server base image: digest in `tool/server-dist/Dockerfile`; Linux release

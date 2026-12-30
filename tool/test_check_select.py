@@ -133,6 +133,7 @@ class SelectTest(unittest.TestCase):
         self.assertEqual(select(['app/pubspec.lock'])[1], 'strict')
         self.assertEqual(select(['website/package.json'])[1], 'strict')
         self.assertEqual(select(['server/pubspec.yaml'])[1], 'strict')
+        self.assertEqual(select(['Makefile', 'tool/server/pocketbase.sha256'])[1], 'strict')
 
     def test_full_runs_use_the_grace_period(self):
         # The nightly check of main and make check-full on main (ADR-0071).
