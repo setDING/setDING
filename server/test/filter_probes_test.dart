@@ -80,6 +80,24 @@ void main() {
     })).expectStatus(200);
   });
 
+  test('a visitor sees no accounts, also with memberships of deleted '
+      'accounts, which have no user', () async {
+    final gone = await pb.signUp('Gone');
+    final row = await BandFixture.addOrgMember(pb, a.orgId, gone);
+    final id = row['id'] as String;
+    (await pb.superuser.patch('org_memberships', id, {
+      'user': '',
+      'deleted': false,
+    })).expectStatus(200);
+    final stored = await pb.superuser.view('org_memberships', id);
+    expect(stored.json['user'], '');
+    expect(stored.json['deleted'], isFalse);
+    final visible = await probe(pb.guest, 'users', 'id != ""');
+    expect(visible ?? const <String>{}, isEmpty);
+    expect((await pb.guest.view('users', a.admin.id)).status, 404);
+    expect(await probe(both, 'users', 'id != ""'), contains(both.id));
+  });
+
   test('clients cannot join other collections at all', () async {
     for (final filter in [
       '@collection.songs.title ?= "$marker"',
