@@ -32,7 +32,7 @@ Forces:
   `make upgrade` and conflict in the lock files.
 - **Deliberate pins** are marked with a `# Pinned …` comment in `pubspec.yaml`
   (`pocketbase`); a bot does not read comments.
-- **Checksums:** `tool/fetch-tool.sh` pins ShellCheck and geckodriver with their
+- **Checksums:** `tool/fetch-tool.sh` pins ShellCheck, geckodriver and cyclonedx-cli with their
   SHA-256 sums; raising only the version breaks the download check.
 - **The local gate is binding** (ADR-0010): CI on PRs is manual, so a bot PR is
   only merged after a green local `make check`.
@@ -58,7 +58,7 @@ Forces:
   of the QEMU and BuildKit images in `release.yml`.
 - **Not covered, stay by hand:** the pinned packages (`pocketbase`;
   `ignoreDeps` in `renovate.json`), `PB_VERSION` (pinned with the
-  `pocketbase` package, ADR-0004), ShellCheck and geckodriver (checksums),
+  `pocketbase` package, ADR-0004), ShellCheck, geckodriver and cyclonedx-cli (checksums),
   the Android build files in `app/android/` (Android Gradle plugin, Kotlin;
   they follow Flutter) and the SDK constraints of the pubspecs.
   A test keeps the `ignoreDeps` list equal to the `# Pinned` lines of the

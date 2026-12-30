@@ -98,8 +98,9 @@ only on the server, so a mistake in them would otherwise show up there first.
 
 ShellCheck (GPL-3.0), Caddy (Apache-2.0) and geckodriver (MPL-2.0, for
 `make web-test BROWSER=firefox`, [web-tests.md](web-tests.md)) are pinned in
-[`tool/fetch-tool.sh`](../../tool/fetch-tool.sh), downloaded into the cache
-(`~/.cache/setding`) and verified (ShellCheck and geckodriver against SHA-256
+[`tool/fetch-tool.sh`](../../tool/fetch-tool.sh), like cyclonedx-cli (Apache-2.0, which
+validates the SBOMs of a release, ADR-0037), downloaded into the cache
+(`~/.cache/setding`) and verified (ShellCheck, geckodriver and cyclonedx-cli against SHA-256
 sums pinned in the script, Caddy against the release's `checksums.txt`). They only run on the
 development machine and in CI; nothing of them is copied into the repository or
 shipped (owner decision 2026-11-20). `CADDY_BIN` overrides the Caddy binary, as
@@ -109,7 +110,8 @@ shipped (owner decision 2026-11-20). `CADDY_BIN` overrides the Caddy binary, as
 releases. To raise ShellCheck, update `SHELLCHECK_VERSION` and the four
 SHA-256 sums (`sha256sum` of the release's `.tar.xz` archives). To raise
 geckodriver, update `GECKODRIVER_VERSION` and its four sums (the digests
-GitHub shows for the release's `.tar.gz` archives).
+GitHub shows for the release's `.tar.gz` archives); the same for cyclonedx-cli with
+`CYCLONEDX_VERSION` and the digests of its binaries.
 
 ## Not tested
 
