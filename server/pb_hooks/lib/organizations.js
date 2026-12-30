@@ -11,7 +11,7 @@
 function cascadeClose(app, org) {
   const at = org.getString("deleted_at");
   const by = org.getString("updated_by");
-  for (const collection of ["bands", "songs", "attachments"]) {
+  for (const collection of require(`${__hooks}/lib/collections.js`).WITH_ORGANIZATION) {
     for (const record of find(app, collection, "organization = {:org} && deleted = false", org.id)) {
       record.set("deleted", true);
       record.set("deleted_at", at);
@@ -31,7 +31,7 @@ function cascadeClose(app, org) {
 /// invitations stay revoked.
 function cascadeRestore(app, org, deletedAt) {
   const by = org.getString("updated_by");
-  for (const collection of ["bands", "songs", "attachments"]) {
+  for (const collection of require(`${__hooks}/lib/collections.js`).WITH_ORGANIZATION) {
     const records = app.findRecordsByFilter(
       collection,
       "organization = {:org} && deleted = true && purged = false && deleted_at = {:at}",
@@ -56,22 +56,7 @@ function cascadeRestore(app, org, deletedAt) {
 function purge(app, org) {
   app.runInTransaction((txApp) => {
     const byOrg = { org: org.id };
-    const steps = [
-      ["overlays", "song.organization = {:org}"],
-      ["annotations", "song.organization = {:org}"],
-      ["song_reports", "organization = {:org}"],
-      ["arrangements", "band.organization = {:org} || song.organization = {:org}"],
-      ["attachments", "organization = {:org}"],
-      ["personal_attachments", "organization = {:org}"],
-      ["setlists", "band.organization = {:org}"],
-      ["memberships", "band.organization = {:org}"],
-      ["invites", "organization = {:org}"],
-      ["contacts", "organization = {:org}"],
-      ["bands", "organization = {:org}"],
-      ["songs", "organization = {:org}"],
-      ["org_memberships", "organization = {:org}"],
-    ];
-    for (const [collection, filter] of steps) {
+    for (const [collection, filter] of require(`${__hooks}/lib/collections.js`).PURGED_WITH_ORGANIZATION) {
       for (const record of txApp.findRecordsByFilter(collection, filter, "", 0, 0, byOrg)) {
         txApp.delete(record);
       }

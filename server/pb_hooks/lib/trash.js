@@ -4,14 +4,6 @@
 /// Days a deleted song, set or attachment can be restored.
 const RETENTION_DAYS = 30;
 
-/// Collections whose deleted records a user may purge at once by setting
-/// `purged` (#866). A single deleted attachment can be purged too, so that
-/// its file stops counting against the storage limit (ADR-0070 §3); the
-/// update rules allow it to organization admins and librarians. Attachments
-/// are also purged with their song. Personal PDFs (ADR-0083) are purged by
-/// their owner the same way.
-const PURGEABLE = ["songs", "setlists", "attachments", "personal_attachments"];
-
 /// Keeps `deleted_at` and `purged` consistent for a write request of a user:
 /// `deleted_at` is taken from the client when the record is deleted (it may
 /// have been deleted offline; not in the future, now if missing), cleared on
@@ -38,7 +30,7 @@ function handleTrashRequest(e) {
     !wasPurged &&
     deleted &&
     e.record.getBool("purged") &&
-    PURGEABLE.includes(e.record.collection().name);
+    require(`${__hooks}/lib/collections.js`).TRASH.includes(e.record.collection().name);
   e.record.set("purged", wasPurged || purging);
   if (!deleted) {
     e.record.set("deleted_at", "");
@@ -109,7 +101,7 @@ function purgeTrash(app) {
   }
   // Personal PDFs of people who left the organization (ADR-0083).
   purgeLeftPersonal(app, cutoff, result);
-  for (const name of ["attachments", "personal_attachments", "setlists", "songs"]) {
+  for (const name of require(`${__hooks}/lib/collections.js`).TRASH) {
     const records = app.findRecordsByFilter(
       name,
       "deleted = true && purged = false && deleted_at != '' && deleted_at < {:cutoff}",
@@ -167,7 +159,7 @@ function attempt(app, record, result, purge) {
 /// the song, and brings them back with it), so they are purged with it.
 function purgeAttachmentsOf(app, song) {
   let count = 0;
-  for (const collection of ["attachments", "personal_attachments"]) {
+  for (const collection of require(`${__hooks}/lib/collections.js`).FILES) {
     const records = app.findRecordsByFilter(
       collection,
       "song = {:song} && purged = false",

@@ -12,7 +12,7 @@ onRecordCreateRequest((e) => {
     require(`${__hooks}/lib/storage.js`).checkUpload(e);
     e.next();
   });
-}, "attachments", "personal_attachments");
+}, ...require(`${__hooks}/lib/collections.js`).FILES);
 
 // `size_bytes` belongs to the file, which never changes (attachments.pb.js):
 // users cannot change it afterwards.
@@ -21,7 +21,7 @@ onRecordUpdateRequest((e) => {
     e.record.set("size_bytes", e.record.original().getInt("size_bytes"));
   }
   e.next();
-}, "attachments", "personal_attachments");
+}, ...require(`${__hooks}/lib/collections.js`).FILES);
 
 routerAdd("GET", "/api/setding/organizations/{id}/storage", (e) =>
   require(`${__hooks}/lib/storage.js`).storage(e), $apis.requireAuth("users"));
