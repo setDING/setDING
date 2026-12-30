@@ -1,9 +1,12 @@
+import 'dart:convert';
+
 import 'package:chordpro/chordpro.dart' show Subdivision;
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../data/database.dart';
 import '../../data/outbox.dart';
+import '../../data/song_repository.dart';
 import '../../util/log.dart';
 import '../sync_backend.dart';
 import 'refused_changes.dart';
@@ -13,7 +16,9 @@ const _log = Log('sync');
 const _uuid = Uuid();
 
 /// Sync of personal adjustments with the account (ADR-0020): delta pull per
-/// user, last writer wins, one server record per user and song.
+/// user, one server record per user and song. The fields of one adjustment are
+/// merged: a device sends which ones changed on it, and the server keeps its
+/// values of the others; for the same field the last one sent wins (#2028).
 class OverlaySync {
   OverlaySync(this.db, this.backend, this.store, {RefusedChanges? undone})
     : undone = undone ?? RefusedChanges(store);
@@ -120,21 +125,15 @@ class OverlaySync {
       for (final o in remote) {
         final local = locals[o.songId];
         if (local != null && o.revision <= local.revision) continue;
-        // Last writer wins: a pending local change is pushed afterwards.
         if (dirty.contains(overlayRecordId(userId, o.songId))) {
           // Not while its song is deleted here: the change is dropped then
           // and sent again as new once the song is back (#1267).
-          if (local != null &&
-              local.revision == 0 &&
-              await store.songLive(o.songId)) {
-            // On the server already (another device of the person, or a
-            // create whose answer got lost): the change is pushed on top of
-            // it as a change, so a refusal brings the server's version back
-            // instead of removing the adjustment here (#1267).
-            await (db.update(db.personalOverlays)..where(
-                  (x) => x.ownerId.equals(userId) & x.songId.equals(o.songId),
-                ))
-                .write(PersonalOverlaysCompanion(revision: Value(o.revision)));
+          if (local != null && !o.deleted && await store.songLive(o.songId)) {
+            // What changed here stays and is pushed on top of the server's
+            // version, also of an adjustment that is new here but on the
+            // server already (another device of the person, or a create
+            // whose answer got lost, #1267).
+            await _merge(local, o, since: _synced(local));
           }
           continue;
         }
@@ -150,47 +149,7 @@ class OverlaySync {
           await store.skipped(userId, SyncCollection.overlays, o.revision);
           continue;
         }
-        final d = o.data;
-        await db
-            .into(db.personalOverlays)
-            .insertOnConflictUpdate(
-              PersonalOverlaysCompanion.insert(
-                ownerId: Value(userId),
-                songId: o.songId,
-                transpose: Value((d['transpose'] as num?)?.toInt() ?? 0),
-                capoFret: Value((d['capo_fret'] as num?)?.toInt()),
-                fontScale: Value((d['font_scale'] as num?)?.toDouble() ?? 1.0),
-                notes: Value(d['notes'] as String?),
-                chordView: Value(chordViewOf(d['chord_view'], d['nashville'])),
-                liveView: Value(d['live_view'] as String?),
-                hideAnnotations: Value(d['hide_annotations'] == true),
-                verseChords: Value(verseChordsOf(d)),
-                stackedChoruses: Value(stackedChorusesOf(d)),
-                // Anything but a boolean counts as no choice.
-                diagrams: Value(switch (d['diagrams']) {
-                  final bool on => on,
-                  _ => null,
-                }),
-                cropPdf: Value(switch (d['crop_pdf']) {
-                  final bool on => on,
-                  _ => null,
-                }),
-                midi: Value(o.midi),
-                midiPrograms: Value(o.midiPrograms),
-                clickGrouping: Value(d['click_grouping'] as String?),
-                // Values of newer clients count as the personal setting.
-                clickSubdivision: Value(
-                  Subdivision.values.asNameMap()[d['click_subdivision']],
-                ),
-                clickAccent: Value(switch (d['click_accent']) {
-                  final bool on => on,
-                  _ => null,
-                }),
-                // Values of newer clients count as the personal setting.
-                noteSpace: Value(NoteSpace.values.asNameMap()[d['note_space']]),
-                revision: Value(o.revision),
-              ),
-            );
+        await _write(o);
       }
       await store.setCursor(
         userId,
@@ -199,6 +158,128 @@ class OverlaySync {
       );
     });
     return {for (final o in remote) o.songId};
+  }
+
+  /// Stores [o] on this device; [synced] is what the server has, unless it
+  /// is [o] itself.
+  Future<void> _write(RemoteOverlay o, {Map<String, dynamic>? synced}) => db
+      .into(db.personalOverlays)
+      .insertOnConflictUpdate(
+        _read(o)
+            .copyWith(
+              syncedData: Value(jsonEncode(synced ?? _fields(_read(o)))),
+            )
+            .toCompanion(false)
+            .copyWith(capo: const Value.absent()),
+      );
+
+  /// [o] as this device reads it: a value it does not know counts as none.
+  static SongOverlay _read(RemoteOverlay o) {
+    final d = o.data;
+    return SongRepository.defaultOverlay(o.songId, ownerId: o.userId).copyWith(
+      transpose: (d['transpose'] as num?)?.toInt() ?? 0,
+      capoFret: Value((d['capo_fret'] as num?)?.toInt()),
+      fontScale: (d['font_scale'] as num?)?.toDouble() ?? 1.0,
+      notes: Value(d['notes'] as String?),
+      chordView: Value(chordViewOf(d['chord_view'], d['nashville'])),
+      liveView: Value(d['live_view'] as String?),
+      hideAnnotations: d['hide_annotations'] == true,
+      verseChords: Value(verseChordsOf(d)),
+      stackedChoruses: Value(stackedChorusesOf(d)),
+      // Anything but a boolean counts as no choice.
+      diagrams: Value(switch (d['diagrams']) {
+        final bool on => on,
+        _ => null,
+      }),
+      cropPdf: Value(switch (d['crop_pdf']) {
+        final bool on => on,
+        _ => null,
+      }),
+      midi: Value(o.midi),
+      midiPrograms: Value(o.midiPrograms),
+      clickGrouping: Value(d['click_grouping'] as String?),
+      // Values of newer clients count as the personal setting.
+      clickSubdivision: Value(
+        Subdivision.values.asNameMap()[d['click_subdivision']],
+      ),
+      clickAccent: Value(switch (d['click_accent']) {
+        final bool on => on,
+        _ => null,
+      }),
+      // Values of newer clients count as the personal setting.
+      noteSpace: Value(NoteSpace.values.asNameMap()[d['note_space']]),
+      revision: o.revision,
+    );
+  }
+
+  /// All fields of an adjustment by the names the server knows them by:
+  /// those of [overlayData], and the keyboard programs. Compared as this
+  /// device reads them ([_read]), so a value it does not know, or an older
+  /// app wrote differently, is no change made here.
+  static Map<String, dynamic> _fields(SongOverlay o) => {
+    ...overlayData(o),
+    'midi': o.midi?.toJson(),
+    'midi_programs': o.midiPrograms?.toJson(),
+  };
+
+  /// The fields of [local] the server is known to have; those of an
+  /// adjustment without any for a new one; null when not known (before
+  /// schema 67).
+  static Map<String, dynamic>? _synced(SongOverlay local) =>
+      switch (local.syncedData) {
+        final json? => jsonDecode(json) as Map<String, dynamic>,
+        null when local.revision == 0 => _fields(
+          SongRepository.defaultOverlay(local.songId, ownerId: local.ownerId),
+        ),
+        null => null,
+      };
+
+  /// The fields of [local] that differ from [since]; all of them when that
+  /// is not known.
+  static Set<String> _changed(SongOverlay local, Map<String, dynamic>? since) {
+    final now = _fields(local);
+    return {
+      for (final key in {
+        ...now.keys,
+        ...?since?.keys,
+        // Left out when they do not apply ([overlayData]).
+        'verse_chords_chosen',
+        'stacked_choruses_chosen',
+      })
+        if (since == null || !_same(now[key], since[key])) key,
+    };
+  }
+
+  static bool _same(Object? a, Object? b) =>
+      a == b || (a is! num && b is! num && jsonEncode(a) == jsonEncode(b));
+
+  /// Stores the server's version [remote] with what changed on this device
+  /// [since] the fields it had in common with the server.
+  Future<void> _merge(
+    SongOverlay local,
+    RemoteOverlay remote, {
+    required Map<String, dynamic>? since,
+  }) {
+    final changed = _changed(local, since);
+    final now = _fields(local);
+    final server = _fields(_read(remote));
+    return _write(
+      RemoteOverlay(
+        id: remote.id,
+        userId: remote.userId,
+        songId: remote.songId,
+        data: {
+          for (final key in {...server.keys, ...now.keys})
+            key: changed.contains(key) ? now[key] : server[key],
+        },
+        midi: changed.contains('midi') ? local.midi : remote.midi,
+        midiPrograms: changed.contains('midi_programs')
+            ? local.midiPrograms
+            : remote.midiPrograms,
+        revision: remote.revision,
+      ),
+      synced: server,
+    );
   }
 
   /// Pulls the server's version of the adjustments of [userId] whose change
@@ -265,6 +346,7 @@ class OverlaySync {
       data: overlayData(overlay),
       midi: overlay.midi,
       midiPrograms: overlay.midiPrograms,
+      changedKeys: _changed(overlay, _synced(overlay)),
     );
     try {
       final create = overlay.revision == 0;
@@ -278,9 +360,14 @@ class OverlaySync {
         stored = await backend.pushOverlay(remote, create: false);
       }
       await db.transaction(() async {
-        await (db.update(db.personalOverlays)
-              ..where((o) => o.ownerId.equals(owner) & o.songId.equals(songId)))
-            .write(PersonalOverlaysCompanion(revision: Value(stored.revision)));
+        // With what another device had changed; a change made here while
+        // this one was sent stays.
+        final now =
+            await (db.select(db.personalOverlays)..where(
+                  (o) => o.ownerId.equals(owner) & o.songId.equals(songId),
+                ))
+                .getSingleOrNull();
+        if (now != null) await _merge(now, stored, since: _fields(overlay));
         await store.done(entry);
       });
       return PushResult.done;

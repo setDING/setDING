@@ -1006,8 +1006,11 @@ class SongRepository {
           overlay
               .copyWith(ownerId: owner)
               .toCompanion(false)
-              // The server revision is kept as stored.
-              .copyWith(revision: const Value.absent()),
+              // What the sync knows of the server is kept as stored.
+              .copyWith(
+                revision: const Value.absent(),
+                syncedData: const Value.absent(),
+              ),
         );
     if (owner != localOwnerId) {
       await markDirty(

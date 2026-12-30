@@ -176,7 +176,11 @@ void main() {
     });
     older.expectStatus(200);
     expect(older.json['midi'], program);
-    expect(older.json['data'], {'transpose': -1});
+    // The notes it does not send stay as well (#2028).
+    expect(older.json['data'], {
+      'transpose': -1,
+      'notes': 'Solo after the bridge',
+    });
     expect(
       older.json['revision'],
       greaterThan(created.json['revision'] as int),
@@ -266,5 +270,76 @@ void main() {
     final created = await f.member.post('overlays', overlay(f.member, song));
     created.expectStatus(200);
     expect(created.json['midi'], isNull);
+  });
+
+  group('merging the fields (#2028)', () {
+    late BandFixture f;
+    late String id;
+
+    setUp(() async {
+      f = await BandFixture.create(pb);
+      final song = (await f.createSong(f.admin))['id'] as String;
+      final r = await f.member.post('overlays', {
+        ...overlay(f.member, song),
+        'data': {'transpose': 1, 'notes': 'Old', 'future': true},
+      });
+      r.expectStatus(200);
+      id = r.json['id'] as String;
+    });
+
+    Future<Object?> data(Map<String, dynamic> body) async {
+      final r = await f.member.patch('overlays', id, body);
+      r.expectStatus(200);
+      return r.json['data'];
+    }
+
+    test('only the keys named as changed are taken over', () async {
+      expect(
+        await data({
+          'data': {'transpose': 5, 'notes': 'Mine'},
+          'data_keys': ['notes'],
+        }),
+        {'transpose': 1, 'notes': 'Mine', 'future': true},
+      );
+      // A changed key that is not sent is removed.
+      expect(
+        await data({
+          'data': {'transpose': 5},
+          'data_keys': ['notes'],
+        }),
+        {'transpose': 1, 'future': true},
+      );
+      expect(
+        await data({'data': <String, dynamic>{}, 'data_keys': <String>[]}),
+        {'transpose': 1, 'future': true},
+      );
+    });
+
+    test('an older app keeps the keys it does not know', () async {
+      expect(
+        await data({
+          'data': {'transpose': 2, 'notes': null},
+        }),
+        {'transpose': 2, 'notes': null, 'future': true},
+      );
+    });
+
+    test('simultaneous changes of two fields are both kept', () async {
+      for (var round = 0; round < 25; round++) {
+        final results = await Future.wait([
+          for (final (key, value) in [
+            ('transpose', round),
+            ('notes', '$round'),
+          ])
+            f.member.patch('overlays', id, {
+              'data': {'transpose': 1, 'notes': 'Old', key: value},
+              'data_keys': [key],
+            }),
+        ]);
+        expect(results.map((r) => r.status), [200, 200]);
+        final stored = (await f.member.view('overlays', id)).json['data'];
+        expect(stored, {'transpose': round, 'notes': '$round', 'future': true});
+      }
+    });
   });
 }

@@ -1507,6 +1507,9 @@ class FakeSyncBackend implements SyncBackend {
       ..sort((a, b) => a.revision.compareTo(b.revision));
   }
 
+  /// Awaited when an adjustment arrives, before it is stored.
+  Future<void> Function()? beforePushOverlay;
+
   @override
   Future<RemoteOverlay> pushOverlay(
     RemoteOverlay overlay, {
@@ -1515,6 +1518,7 @@ class FakeSyncBackend implements SyncBackend {
     _requireUser();
     pushCount++;
     if (overlayPushError case final e?) throw e;
+    await beforePushOverlay?.call();
     _failCreate(create);
     final song = songs[overlay.songId];
     if (overlay.userId != user!.id ||
@@ -1529,7 +1533,31 @@ class FakeSyncBackend implements SyncBackend {
     if (!create && existing == null) {
       throw const BackendException(BackendErrorKind.notAllowed);
     }
-    return putOverlay(overlay);
+    if (existing == null || existing.deleted) return putOverlay(overlay);
+    // Merged as by the server (overlays.pb.js, #2028).
+    final keys = overlay.changedKeys;
+    final data = {...existing.data};
+    for (final key in keys ?? overlay.data.keys.toSet()) {
+      if (overlay.data.containsKey(key)) {
+        data[key] = overlay.data[key];
+      } else {
+        data.remove(key);
+      }
+    }
+    bool sent(String key) => keys == null || keys.contains(key);
+    return putOverlay(
+      RemoteOverlay(
+        id: overlay.id,
+        userId: overlay.userId,
+        songId: overlay.songId,
+        data: data,
+        midi: sent('midi') ? overlay.midi : existing.midi,
+        midiPrograms: sent('midi_programs')
+            ? overlay.midiPrograms
+            : existing.midiPrograms,
+        deleted: overlay.deleted,
+      ),
+    );
   }
 
   /// Simulates a change of a set; [by] (or [RemoteSet.updatedBy]) is

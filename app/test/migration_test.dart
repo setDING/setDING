@@ -172,9 +172,16 @@ void downgradeToSchema61(Database raw) {
   raw.execute('ALTER TABLE set_items DROP COLUMN details');
 }
 
+/// Turns a current database back into schema 66: overlays without what the
+/// server has of them (#2028).
+void downgradeToSchema66(Database raw) {
+  raw.execute('ALTER TABLE personal_overlays DROP COLUMN synced_data');
+}
+
 /// Turns a current database back into schema 65: pending changes without
 /// whether the app made them and what was sent last (#2029).
 void downgradeToSchema65(Database raw) {
+  downgradeToSchema66(raw);
   raw.execute('ALTER TABLE sync_outbox DROP COLUMN automatic');
   raw.execute('ALTER TABLE sync_outbox DROP COLUMN sent');
 }

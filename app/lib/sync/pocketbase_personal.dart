@@ -20,10 +20,15 @@ mixin PocketBasePersonal on PocketBaseSession {
     RemoteOverlay overlay, {
     required bool create,
   }) => signedIn(() async {
+    final changed = create ? null : overlay.changedKeys;
     final body = {
+      // Always whole, for a server that does not know `data_keys` yet.
       'data': overlay.data,
-      'midi': overlay.midi?.toJson(),
-      'midi_programs': overlay.midiPrograms?.toJson(),
+      'data_keys': ?changed?.toList(),
+      if (changed == null || changed.contains('midi'))
+        'midi': overlay.midi?.toJson(),
+      if (changed == null || changed.contains('midi_programs'))
+        'midi_programs': overlay.midiPrograms?.toJson(),
       'deleted': overlay.deleted,
     };
     return from.overlay(
