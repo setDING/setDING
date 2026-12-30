@@ -122,35 +122,78 @@ void main() {
     expect((data['c'] as Map)['color'], 'green');
   });
 
-  test('old tombstones are pruned on the next write', () async {
-    final f = await BandFixture.create(pb);
-    final song = (await f.createSong(f.admin))['id'] as String;
-    final old = DateTime.now()
-        .subtract(const Duration(days: 91))
-        .millisecondsSinceEpoch;
-    final recent = DateTime.now()
-        .subtract(const Duration(days: 10))
-        .millisecondsSinceEpoch;
-    final created = await f.member.post(
-      'annotations',
-      record(
-        f.member,
-        song,
-        data: {
-          'old': {'deleted': true, 't': old},
-          'recent': {'deleted': true, 't': recent},
-        },
-      ),
-    );
-    created.expectStatus(200);
-    final updated = await f.member.patch('annotations', created.json['id'], {
-      'data': {'new': stroke('red')},
+  // Regression tests for #2061: tombstones were pruned 90 days after the
+  // time of the device that erased the stroke.
+  group('tombstones', () {
+    test('stay, however old they are and whatever the clock of the device '
+        'says', () async {
+      final f = await BandFixture.create(pb);
+      final song = (await f.createSong(f.admin))['id'] as String;
+      final created = await f.member.post(
+        'annotations',
+        record(f.member, song, data: {'a': stroke('red'), 'b': stroke('blue')}),
+      );
+      created.expectStatus(200);
+      final id = created.json['id'] as String;
+      final longAgo = DateTime.now()
+          .subtract(const Duration(days: 400))
+          .millisecondsSinceEpoch;
+      final erased = {
+        'a': {'deleted': true, 't': longAgo},
+        'b': {'deleted': true, 't': 5},
+      };
+      final erase = await f.member.patch('annotations', id, {'data': erased});
+      erase.expectStatus(200);
+      expect(erase.json['data'], erased);
+
+      // Another device draws: both are still known as erased.
+      final updated = await f.member.patch('annotations', id, {
+        'data': {'new': stroke('red')},
+      });
+      updated.expectStatus(200);
+      expect(updated.json['data'], {...erased, 'new': stroke('red')});
     });
-    updated.expectStatus(200);
-    expect(
-      (updated.json['data'] as Map).keys,
-      unorderedEquals(['recent', 'new']),
-    );
+
+    test('give way, oldest first, when the drawing would not fit any '
+        'more', () async {
+      final f = await BandFixture.create(pb);
+      final song = (await f.createSong(f.admin))['id'] as String;
+      Map<String, Object> big(int length) => {
+        ...stroke('red'),
+        'points': 'A' * length,
+      };
+      final created = await f.member.post(
+        'annotations',
+        record(
+          f.member,
+          song,
+          data: {
+            'big': big(900000),
+            for (var i = 0; i < 1000; i++) 'old$i': {'deleted': true, 't': i},
+          },
+        ),
+      );
+      created.expectStatus(200);
+      final r = await f.member.patch('annotations', created.json['id'], {
+        'data': {
+          'more': big(80000),
+          'just': {'deleted': true, 't': 0},
+        },
+      });
+      r.expectStatus(200);
+      final data = r.json['data'] as Map<String, dynamic>;
+      expect(data.keys, containsAll(['big', 'more', 'just', 'old999']));
+      expect(data.keys, isNot(contains('old0')));
+      expect(data.length, greaterThan(100));
+
+      // Strokes alone that do not fit are refused, as before.
+      expect(
+        (await f.member.patch('annotations', created.json['id'], {
+          'data': {'too much': big(200000)},
+        })).status,
+        400,
+      );
+    });
   });
 
   test('annotations of a PDF attachment of the song', () async {

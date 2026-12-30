@@ -149,7 +149,8 @@ A push sends only the strokes changed since the last sync; a server hook
 stroke), the same pattern as `user_settings` (ADR-0027). Two devices that
 annotated the same song offline therefore keep all strokes; an erase on one
 device and a move of the same stroke on another resolve by the later push.
-Tombstones older than 90 days are pruned by the hook on the next write.
+Tombstones stay for good (#2061); only when the record would outgrow the field
+does the hook drop the oldest ones.
 
 One record per song and target (instead of one per stroke) keeps the number
 of requests and records small: a song with 200 strokes is one request, which
@@ -264,6 +265,7 @@ release (ADR-0028); no minimum client version change (ADR-0029).
 
 - 2026-11-18: Proposed.
 - 2026-12-10: The layout fingerprint gets the space for notes below the sequence (ADR-0082, #1715): `noteSpace` (`notes` in the JSON, absent for none). Strokes from before count as none and keep their place.
+- 2026-12-30: **Tombstones of erased strokes are kept** (#2061, owner decision; replaces the pruning after 90 days). The 90 days counted from the clock of the erasing device, so with a clock far behind the tombstone was pruned with the very update that brought it, and a device that was offline for longer never learned of the erase; both brought the stroke back. A tombstone takes about 80 bytes of the 1 MB of a record. So that a drawing can always be saved, the hook drops the oldest tombstones when the merged record would not fit any more, never those of the request.
 
 ## Open points
 

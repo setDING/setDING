@@ -3,8 +3,10 @@
 // Personal freehand annotations (ADR-0032): an update merges the sent strokes
 // into the stored ones by stroke ID (last writer wins per stroke), so two
 // devices that annotated the same song offline keep all strokes. Tombstones
-// of erased strokes (`{"deleted": true, "t": <ms>}`) are pruned 90 days
-// after the erase.
+// of erased strokes (`{"deleted": true, "t": <ms>}`) stay for good (#2061): a
+// device that was offline for months, or whose clock is wrong, would bring
+// the stroke back. Only when the record would outgrow the field are the
+// oldest ones dropped, so the drawing itself can still be saved.
 // The merge and the save run in one write transaction on the record as it is
 // stored then, so of two simultaneous updates the second merges into what the
 // first saved (#2033); sync.pb.js runs the save in this transaction too.
@@ -13,8 +15,6 @@ onRecordUpdateRequest((e) => {
   e.app.runInTransaction((txApp) => {
     e.app = txApp;
     require(`${__hooks}/lib/sync.js`).rebaseOnStored(e);
-    // Handlers run isolated: no top-level constants.
-    const TOMBSTONE_DAYS = 90;
     const parse = (record) => {
       try {
         const value = JSON.parse(record.getString("data") || "{}");
@@ -26,13 +26,7 @@ onRecordUpdateRequest((e) => {
       }
     };
     const merged = Object.assign({}, parse(e.record.original()), parse(e.record));
-    const cutoff = Date.now() - TOMBSTONE_DAYS * 24 * 60 * 60 * 1000;
-    for (const id of Object.keys(merged)) {
-      const stroke = merged[id];
-      if (stroke && stroke.deleted === true && Number(stroke.t || 0) < cutoff) {
-        delete merged[id];
-      }
-    }
+    require(`${__hooks}/lib/annotations.js`).fit(merged, parse(e.record), e.record.collection());
     e.record.set("data", merged);
     e.next();
   });
