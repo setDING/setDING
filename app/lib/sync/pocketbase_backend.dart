@@ -198,9 +198,7 @@ class PocketBaseBackend extends PocketBaseSession
                   .collection('songs')
                   .update(song.id, body: {...body, 'revision': song.revision}),
       ),
-      map: (e) => e.statusCode == 409
-          ? BackendException(BackendErrorKind.conflict, e.response)
-          : backendExceptionFrom(e),
+      map: _conflictOr,
     );
   }
 
@@ -334,6 +332,12 @@ class PocketBaseBackend extends PocketBaseSession
         }
       });
 
+  /// The error of an update with a base revision: HTTP 409 when the record
+  /// was changed on the server meanwhile.
+  static BackendException _conflictOr(ClientException e) => e.statusCode == 409
+      ? BackendException(BackendErrorKind.conflict, e.response)
+      : backendExceptionFrom(e);
+
   @override
   Future<RemoteSet> pushSet(RemoteSet set, {required bool create}) async {
     return signedIn(() async {
@@ -373,7 +377,7 @@ class PocketBaseBackend extends PocketBaseSession
                   },
                 );
       return from.setlist(r);
-    });
+    }, map: _conflictOr);
   }
 
   @override
