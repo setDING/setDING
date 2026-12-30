@@ -10,6 +10,7 @@ import general from '../../../../../docs/screenshots/settings_general_de.png';
 import language from '../../../../../docs/screenshots/settings_language_de.png';
 import autoBackup from '../../../../../docs/screenshots/settings_auto_backup_de.png';
 import hideLocal from '../../../../../docs/screenshots/hide_local_library_de.png';
+import startFailed from '../../../../../docs/screenshots/start_failed_de.png';
 import help from '../../../../../docs/screenshots/settings_help_de.png';
 import search from '../../../../../docs/screenshots/settings_search_de.png';
 import editorSettings from '../../../../../docs/screenshots/settings_editor_de.png';
@@ -152,3 +153,17 @@ Seiten öffnen sich in der Sprache der App; ist sie keine der Sprachen dieser
 Dokumentation, auf Englisch.
 
 <Image src={help} alt="«Speicher & Info» auf einem Tablet: neben dem Titel das Buch-Symbol für die Hilfe, im Abschnitt «Hilfe & Info» der Eintrag «Anleitung» über «Diagnoseprotokoll kopieren» und der Version" />
+
+### setDING startet nicht
+
+Kann setDING nicht starten, z. B. weil der Speicher des Geräts voll ist, zeigt es
+den Fehler statt der Übersicht. Deine Songs und Sets sind dann weiterhin gespeichert:
+
+1. Schaffe Platz auf dem Gerät, wenn die Meldung einen vollen Speicher nennt.
+2. Schliesse setDING ganz und öffne es noch einmal.
+3. Hilft das nicht, installiere die neuste Version über die bestehende und schick
+   das Protokoll (**Diagnoseprotokoll kopieren**) der Person, die dir hilft.
+
+**Deinstalliere setDING nicht**: Dabei geht verloren, was noch nicht synchronisiert ist.
+
+<Image src={startFailed} alt="Die Meldung «setDING konnte nicht starten» mit dem Fehler «database or disk is full» und dem Knopf «Diagnoseprotokoll kopieren»" />

@@ -2159,6 +2159,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsLogCopied => 'Registo de diagnóstico copiado';
 
   @override
+  String get startFailedTitle => 'Não foi possível iniciar o setDING';
+
+  @override
+  String get startFailedHint =>
+      'As tuas músicas e sets continuam guardados neste dispositivo. Fecha completamente o setDING e abre-o de novo. Se não ajudar, instala a versão mais recente por cima desta e envia o registo de diagnóstico à pessoa que te ajuda com o setDING. Não desinstales o setDING: perder-se-ia o que ainda não está sincronizado.';
+
+  @override
   String get settingsAbout =>
       'O setDING funciona localmente neste dispositivo. Todos os dados estão disponíveis offline.';
 

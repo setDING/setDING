@@ -24,12 +24,21 @@ import 'sync/auth_providers.dart';
 import 'sync/update_check.dart';
 import 'update/whats_new.dart';
 import 'ui/introduction/introduction.dart';
+import 'ui/start_failed.dart';
 import 'ui/widgets/logo.dart';
 import 'util/log.dart';
+import 'util/uncaught_errors.dart';
 
 const _log = Log('app');
 
-Future<void> main() async {
+Future<void> main() => startSetding();
+
+/// Starts the app with the services of [open] (a parameter for the tests).
+/// When that fails, a screen says so; the app stayed on the splash screen
+/// before (#2043).
+Future<void> startSetding({
+  Future<PlatformServices> Function() open = openPlatformServices,
+}) async {
   // Path URLs on the web (`/sets/<id>`, not `/#/sets/<id>`), so a link
   // works in the browser and as an App Link (ADR-0065). No-op elsewhere.
   usePathUrlStrategy();
@@ -38,7 +47,20 @@ Future<void> main() async {
   // replaces the identical native / HTML splash; on Windows and Linux it is
   // the first thing the window shows.
   final splash = Stopwatch()..start();
+  logUncaughtErrors();
   runApp(const SplashScreen());
+  try {
+    await _start(splash, open);
+  } catch (e, stackTrace) {
+    _log.error('The app could not start', e, stackTrace);
+    runApp(StartFailedApp(error: e));
+  }
+}
+
+Future<void> _start(
+  Stopwatch splash,
+  Future<PlatformServices> Function() open,
+) async {
   // Font embedded in PDF set lists (ADR-0013).
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks([
@@ -61,10 +83,13 @@ Future<void> main() async {
     ], await rootBundle.loadString('assets/licenses/stb-LICENSE.txt'));
   });
 
-  final (:db, :storage, :sessionStore) = await openPlatformServices();
+  final (:db, :storage, :sessionStore) = await open();
   final prefs = await SharedPreferences.getInstance();
   // After a schema upgrade, fill new columns from the ChordPro sources.
   db.afterUpgrade = (db) => SongRepository(db, storage).refreshAllMetadata();
+  // Opens and upgrades the database here, so that a failing upgrade is the
+  // error to show and not one of the steps below.
+  await db.customSelect('SELECT 1').get();
   await sessionStore.load();
   // Sent with every request, so the server can ask for an update (ADR-0029).
   final info = await PackageInfo.fromPlatform();

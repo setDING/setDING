@@ -651,6 +651,8 @@
   "settingsLogCopy": "Copier le journal de diagnostic",
   "settingsLogCopyHint": "Les messages récents de l'app, p. ex. pourquoi une synchronisation a échoué – à coller dans un message au support.",
   "settingsLogCopied": "Journal de diagnostic copié",
+  "startFailedTitle": "setDING n’a pas pu démarrer",
+  "startFailedHint": "Tes morceaux et tes sets sont toujours enregistrés sur cet appareil. Ferme complètement setDING et ouvre-le à nouveau. Si cela ne suffit pas, installe la dernière version par-dessus celle-ci et envoie le journal de diagnostic à la personne qui t’aide avec setDING. Ne désinstalle pas setDING : ce qui n’est pas encore synchronisé serait perdu.",
   "settingsAbout": "setDING fonctionne localement sur cet appareil. Toutes les données sont disponibles hors ligne.",
   "settingsVersion": "Version {version}",
   "lilypondNotice": "Cette notation Lilypond utilise des fonctions que setDING ne sait pas dessiner. Source :",

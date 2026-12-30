@@ -10,6 +10,7 @@ import general from '../../../../../../docs/screenshots/settings_general.png';
 import language from '../../../../../../docs/screenshots/settings_language.png';
 import autoBackup from '../../../../../../docs/screenshots/settings_auto_backup.png';
 import hideLocal from '../../../../../../docs/screenshots/hide_local_library.png';
+import startFailed from '../../../../../../docs/screenshots/start_failed.png';
 import help from '../../../../../../docs/screenshots/settings_help.png';
 import search from '../../../../../../docs/screenshots/settings_search.png';
 import editorSettings from '../../../../../../docs/screenshots/settings_editor.png';
@@ -144,3 +145,17 @@ band's arrangement ([key and sequence](/en/sets/key-and-sequence/)). The pages o
 in the language of the app, or in English if this documentation does not have it.
 
 <Image src={help} alt="«Storage & info» on a tablet: next to the title the book icon for help, in the section «Help & info» the entry «User guide» above «Copy diagnostic log» and the version" />
+
+### setDING does not start
+
+If setDING cannot start, e.g. because the device's storage is full, it shows the
+error instead of the overview. Your songs and sets are still stored then:
+
+1. Free some space on the device if the message mentions a full disk.
+2. Close setDING completely and open it again.
+3. If that does not help, install the newest version over this one and send the log
+   (**Copy diagnostic log**) to the person who helps you.
+
+**Do not uninstall setDING**: whatever is not synced yet would be lost.
+
+<Image src={startFailed} alt="The message «setDING could not start» with the error «database or disk is full» and the button «Copy diagnostic log»" />

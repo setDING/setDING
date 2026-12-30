@@ -3799,6 +3799,18 @@ abstract class AppLocalizations {
   /// **'Diagnoseprotokoll kopiert'**
   String get settingsLogCopied;
 
+  /// No description provided for @startFailedTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'setDING konnte nicht starten'**
+  String get startFailedTitle;
+
+  /// No description provided for @startFailedHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Songs und Sets sind weiterhin auf diesem Gerät gespeichert. Schliesse setDING ganz und öffne es noch einmal. Hilft das nicht, installiere die neuste Version über die bestehende und schick das Diagnoseprotokoll der Person, die dir mit setDING hilft. Deinstalliere setDING nicht: Dabei geht verloren, was noch nicht synchronisiert ist.'**
+  String get startFailedHint;
+
   /// No description provided for @settingsAbout.
   ///
   /// In de, this message translates to:

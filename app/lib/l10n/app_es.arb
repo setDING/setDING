@@ -651,6 +651,8 @@
   "settingsLogCopy": "Copiar registro de diagnóstico",
   "settingsLogCopyHint": "Los mensajes recientes de la app, p. ej. por qué falló una sincronización, para pegarlos en un mensaje al soporte.",
   "settingsLogCopied": "Registro de diagnóstico copiado",
+  "startFailedTitle": "No se pudo iniciar setDING",
+  "startFailedHint": "Tus canciones y sets siguen guardados en este dispositivo. Cierra setDING por completo y vuelve a abrirlo. Si no ayuda, instala la versión más reciente encima de esta y envía el registro de diagnóstico a la persona que te ayuda con setDING. No desinstales setDING: se perdería lo que aún no está sincronizado.",
   "settingsAbout": "setDING funciona localmente en este dispositivo. Todos los datos están disponibles sin conexión.",
   "settingsVersion": "Versión {version}",
   "lilypondNotice": "Esta notación Lilypond usa funciones que setDING no puede dibujar. Fuente:",
