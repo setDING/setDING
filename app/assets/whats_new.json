@@ -1,4 +1,24 @@
 {
+  "0.32.0": {
+    "de": [
+      "Im Live-Modus holst du mit «Jetzt synchronisieren» die Änderungen der anderen auf die Bühne.",
+      "Eine Schnelltaste im Live-Modus führt die Aktionen aus, die du auswählst.",
+      "Der Takt startet genau in dem Moment, in dem du auf die Taktanzeige tippst.",
+      "In 6/8, 9/8 und 12/8 zeigt die Taktanzeige alle Achtel, und der Klick spielt sie auch.",
+      "Ein Set exportierst du als Playlist nach ProPresenter.",
+      "Der Editor beschriftet neue Abschnitte und benennt sie um.",
+      "Die Übersicht zeigt, ob alles synchronisiert ist."
+    ],
+    "en": [
+      "In live mode, “Sync now” brings the changes of the others onto the stage.",
+      "A quick button in live mode runs the actions you choose.",
+      "The beat starts at the very moment you tap the beat display.",
+      "In 6/8, 9/8 and 12/8 the beat display shows every eighth, and the click plays them too.",
+      "You can export a set to ProPresenter as a playlist.",
+      "The editor labels new sections and renames them.",
+      "The overview shows whether everything is synced."
+    ]
+  },
   "0.32.0-beta.4": {
     "de": [
       "Ein Set exportierst du als neue Playlist nach ProPresenter im selben Netzwerk. Leitung und Setplanung schalten das unter «Bildschirm & Live-Modus» in den Einstellungen ein.",
