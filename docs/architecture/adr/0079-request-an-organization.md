@@ -98,7 +98,9 @@ Used when the server can send mail (SMTP enabled) and the operator sets
   can withdraw it; the outcome arrives by mail and, for accounts, with the sync.
 - **Flood protection:** one pending request per account or mail address; a rate
   limit per IP on the route like the invitation routes; at most 20 pending
-  requests on the server, further ones are refused with a clear message; a
+  requests of accounts and 20 of people without one, of these at most 3 from
+  one network (an IPv4 address or an IPv6 /64, stored as a keyed hash until
+  the decision); further ones are refused with a clear message; a
   pending request expires after 7 days (#1706). Decided and expired requests are
   deleted after 30 days, so the mail address of a person without an account is
   not kept longer.
@@ -139,7 +141,7 @@ Used when the server can send mail (SMTP enabled) and the operator sets
   tests through the API for every refusal (not signed in where required, second
   request, limit reached, used or wrong token, closed by default).
 - A public write route on a closed server is new; the limits above bound what it
-  can store (20 short records).
+  can store (40 short records).
 - `docs/operations/server.md` describes both settings; `make server-install`
   keeps existing values.
 - ADR-0024 gets a decision log entry when this ADR is accepted.
@@ -234,6 +236,7 @@ Used when the server can send mail (SMTP enabled) and the operator sets
   request and its links are open for **7 days** instead of 30, checked when
   the page opens and when it decides, not only by the daily sweep. Decided
   and expired requests are still deleted 30 days after the decision.
+- 2026-12-30: The limit of 20 open requests holds for accounts and for people without one separately, and one network has at most 3 open requests without an account: twenty made-up addresses blocked everybody for 7 days. Confirming the address by a link was left out: the server would then mail any address somebody enters.
 
 ## Open points
 

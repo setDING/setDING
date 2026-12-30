@@ -298,7 +298,9 @@ decision you did not make yourself is noticed at once.
 You can decide in the admin UI too: open the request in the collection
 `org_requests` and set `status` to `approved` or `declined` (with `reason`).
 
-The server keeps at most 20 open requests and one per account or mail address. A
+The server keeps at most 20 open requests of accounts and 20 of people without one
+(at most 3 of them from one IP address or IPv6 /64 network), and one per account or
+mail address. A
 request without a decision expires after 7 days, and its links with it; decided and expired requests
 are deleted 30 days later (daily at 03:27, or at once with
 `POST /api/setding/organization-requests/sweep` as a superuser). If the mail to you

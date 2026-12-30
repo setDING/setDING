@@ -10,8 +10,14 @@
 
 const COLLECTION = "org_requests";
 
-/// Pending requests the server keeps at most; further ones are refused.
+/// Pending requests the server keeps at most, of accounts and of people
+/// without one separately, so nobody can block the accounts from outside;
+/// further ones are refused.
 const MAX_PENDING = 20;
+
+/// Pending requests of people without an account from one network: anyone can
+/// make up addresses, and one caller must not fill [MAX_PENDING].
+const MAX_PENDING_PER_NETWORK = 3;
 
 /// A pending request, and with it the links of the operator's mail,
 /// expires after this many days (issue #1706).
@@ -82,8 +88,41 @@ function pendingOf(app, field, value) {
   return found.length > 0 ? found[0] : null;
 }
 
-function pendingCount(app) {
-  return app.countRecords(COLLECTION, $dbx.hashExp({ status: "pending" }));
+/// Whether the server takes no more requests of accounts, or with a [network]
+/// of people without one from there.
+function isFull(app, network) {
+  const pending = (...conditions) =>
+    app.countRecords(COLLECTION, $dbx.hashExp({ status: "pending" }), ...conditions);
+  if (!network) return pending($dbx.not($dbx.hashExp({ user: "" }))) >= MAX_PENDING;
+  return (
+    pending($dbx.hashExp({ user: "" })) >= MAX_PENDING ||
+    pending($dbx.hashExp({ network: network })) >= MAX_PENDING_PER_NETWORK
+  );
+}
+
+/// The network of the caller as a keyed hash, so the address itself is not
+/// stored: an IPv4 address, or the first 64 bits of an IPv6 address (what one
+/// connection usually gets).
+function networkOf(e) {
+  const ip = e.realIP();
+  let network = ip;
+  if (ip.indexOf(".") >= 0) {
+    network = ip.substring(ip.lastIndexOf(":") + 1); // also ::ffff:192.0.2.1
+  } else {
+    const [head, tail] = ip.split("::");
+    const groups = head ? head.split(":") : [];
+    if (tail !== undefined) {
+      const last = tail ? tail.split(":") : [];
+      while (groups.length + last.length < 8) groups.push("0");
+      groups.push(...last);
+    }
+    network = groups
+      .slice(0, 4)
+      .map((group) => group.replace(/^0+(?=.)/, "").toLowerCase())
+      .join(":");
+  }
+  const key = e.app.findCollectionByNameOrId("users").authToken.secret;
+  return $security.hs256(network, key);
 }
 
 function escapeHtml(text) {
@@ -214,6 +253,7 @@ function create(e) {
   }
 
   const token = $security.randomString(TOKEN_LENGTH);
+  const network = auth ? "" : networkOf(e);
   let request = null;
   let refusal = "";
   e.app.runInTransaction((txApp) => {
@@ -221,7 +261,7 @@ function create(e) {
       refusal = "pending_exists";
       return;
     }
-    if (pendingCount(txApp) >= MAX_PENDING) {
+    if (isFull(txApp, network)) {
       refusal = "requests_full";
       return;
     }
@@ -232,6 +272,7 @@ function create(e) {
     if (auth) request.set("user", auth.id);
     request.set("requester_name", requesterName);
     request.set("email", email);
+    request.set("network", network);
     request.set("status", "pending");
     request.set("token_hash", $security.sha256(token));
     request.set("requested_at", new DateTime());
@@ -314,6 +355,7 @@ function markDecided(app, id, status, reason, inTransaction) {
     if (inTransaction) inTransaction(txApp, fresh);
     fresh.set("status", status);
     fresh.set("reason", reason);
+    fresh.set("network", "");
     fresh.set("decided_at", new DateTime());
     txApp.save(fresh);
   });
@@ -579,6 +621,7 @@ function sweep(app) {
   const limit = daysAgo(KEEP_DAYS);
   for (const request of old) {
     request.set("status", "expired");
+    request.set("network", "");
     request.set("decided_at", new DateTime());
     app.save(request);
   }
@@ -596,6 +639,7 @@ function sweep(app) {
 
 module.exports = {
   MAX_PENDING,
+  MAX_PENDING_PER_NETWORK,
   PENDING_DAYS,
   KEEP_DAYS,
   requested,
