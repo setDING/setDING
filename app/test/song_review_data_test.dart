@@ -334,6 +334,28 @@ void main() {
       expect(await review.screenshot(again), _png);
     });
 
+    test('a hostile ID and type of a screenshot stay in the folder', () async {
+      final id = await synced('A');
+      const report = r'x\..\..\evil';
+      server.putReport(
+        RemoteSongReport(
+          id: report,
+          songId: id,
+          organizationId: 'o1',
+          authorId: 'bob',
+          category: 'other',
+          screenshot: r'a.b\..\start.bat',
+        ),
+      );
+      server.screenshots[r'a.b\..\start.bat'] = _png;
+      await engine.sync();
+      expect(await review.screenshot(await localReport(report)), _png);
+      expect(
+        (await localReport(report)).screenshotFile,
+        'report-x_______evil.webp',
+      );
+    });
+
     test('a purged report loses its screenshot on this device', () async {
       final id = await synced('A');
       final r = await review.report(
