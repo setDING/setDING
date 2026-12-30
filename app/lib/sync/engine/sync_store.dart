@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:drift/drift.dart';
 
 import '../../data/database.dart';
+import '../../data/outbox.dart';
 
 /// What happened to an outbox entry in a push.
 enum PushResult { done, skipped, conflict }
@@ -46,6 +47,58 @@ class SyncStore {
           revision: Value(revision),
         ),
       );
+
+  /// The cursor that holds the lowest revision of the records of
+  /// [collection] that were pulled and left out because their song was not
+  /// on this device ([skipped]).
+  static String skippedCursor(String collection) => '$collection#skipped';
+
+  /// A record of [scope] and [collection] with [revision] was pulled before
+  /// its song (#2030): another device saved the song and the record while
+  /// this one pulled. The cursor moves on, so the records are not pulled
+  /// with every sync; [retrySkipped] sets it back once a song arrives.
+  Future<void> skipped(String scope, String collection, int revision) async {
+    final mark = skippedCursor(collection);
+    final known = await cursor(scope, mark);
+    if (known == 0 || revision < known) await setCursor(scope, mark, revision);
+  }
+
+  /// The collections of records that belong to a song and are left out
+  /// without it.
+  static const _ofSongs = [
+    SyncCollection.attachments,
+    SyncCollection.arrangements,
+    SyncCollection.overlays,
+    SyncCollection.annotations,
+  ];
+
+  /// Songs were removed from this device with what belongs to them: if one
+  /// comes back, its records are older than the cursors, so everything is
+  /// pulled again then ([retrySkipped]).
+  Future<void> skippedAll() => db.customStatement(
+    'INSERT OR REPLACE INTO sync_cursors (scope, collection, revision) '
+    "SELECT scope, collection || '#skipped', 1 FROM sync_cursors "
+    'WHERE collection IN (${_ofSongs.map((c) => "'$c'").join(', ')}) '
+    "OR collection LIKE '${SyncCollection.personalAttachments}:%' "
+    "AND collection NOT LIKE '%#skipped'",
+  );
+
+  /// A song was stored that was not on this device: the records left out
+  /// for a missing song ([skipped]) are pulled again, from the first one
+  /// left out.
+  Future<void> retrySkipped() async {
+    await db.customStatement(
+      'UPDATE sync_cursors SET revision = min(revision, (SELECT m.revision - 1 '
+      'FROM sync_cursors m WHERE m.scope = sync_cursors.scope '
+      "AND m.collection = sync_cursors.collection || '#skipped')) "
+      'WHERE EXISTS (SELECT 1 FROM sync_cursors m '
+      'WHERE m.scope = sync_cursors.scope '
+      "AND m.collection = sync_cursors.collection || '#skipped')",
+    );
+    await db.customStatement(
+      "DELETE FROM sync_cursors WHERE collection LIKE '%#skipped'",
+    );
+  }
 
   /// Rows for [ids], loaded in chunks (SQLite limits the variables of a
   /// statement), by ID.

@@ -89,7 +89,17 @@ class ArrangementSync {
           }
           continue;
         }
-        if (!songs.contains(a.songId)) continue; // the song is not here
+        if (!songs.contains(a.songId)) {
+          // The song is not here (yet): pulled again when one arrives.
+          if (!a.deleted) {
+            await store.skipped(
+              bandId,
+              SyncCollection.arrangements,
+              a.revision,
+            );
+          }
+          continue;
+        }
         if (ChangeRecorder.records(a.updatedBy, logChangesFor) &&
             !quiet.contains(arrangementRecordId(bandId, a.songId))) {
           await changes?.arrangement(local, a);

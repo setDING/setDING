@@ -5,8 +5,9 @@
 // random changes to songs, sets, attachments and personal adjustments, go
 // offline and online and sync in random order, while the server fails some
 // requests for a while (network, 5xx, 429), loses some answers after it
-// stored the change, and refuses some changes of songs, sets, attachments
-// and personal adjustments for good (#1260). After a final sync round of
+// stored the change, answers a pull of the songs as of a moment ago
+// (#2030), and refuses some changes of songs, sets, attachments and
+// personal adjustments for good (#1260). After a final sync round of
 // every device, each device must agree with the server, refused changes
 // must have been undone and reported, and personal adjustments must stay
 // with their person.
@@ -94,6 +95,7 @@ class _ChaosBackend extends FakeSyncBackend {
   double transient = 0;
   double lost = 0;
   double refuse = 0;
+  double stale = 0;
 
   /// Lasting refusals given, by device: attachment IDs.
   final refusedCreates = <String, Set<String>>{};
@@ -125,7 +127,7 @@ class _ChaosBackend extends FakeSyncBackend {
 
   final log = <String>[];
 
-  void quiet() => transient = lost = refuse = 0;
+  void quiet() => transient = lost = refuse = stale = 0;
 
   static const _transientErrors = [
     BackendException(BackendErrorKind.network),
@@ -183,9 +185,17 @@ class _ChaosBackend extends FakeSyncBackend {
   }
 
   @override
-  Future<List<RemoteSong>> pullSongs(String organizationId, int since) {
+  Future<List<RemoteSong>> pullSongs(String organizationId, int since) async {
     _before('pullSongs');
-    return super.pullSongs(organizationId, since);
+    final all = await super.pullSongs(organizationId, since);
+    // The newest songs were saved just after this pull read the songs, so
+    // what belongs to them is pulled before them (#2030).
+    if (all.isNotEmpty && random.nextDouble() < stale) {
+      final seen = random.nextInt(all.length);
+      log.add('  ! pullSongs read before ${all.length - seen} songs');
+      return all.sublist(0, seen);
+    }
+    return all;
   }
 
   @override
@@ -410,6 +420,7 @@ class _Scenario {
     server.transient = random.nextDouble() * 0.15;
     server.lost = random.nextDouble() * 0.1;
     server.refuse = random.nextDouble() * 0.1;
+    server.stale = 0.5;
     log.add(
       'faults: transient ${server.transient.toStringAsFixed(3)}, '
       'lost ${server.lost.toStringAsFixed(3)}, '

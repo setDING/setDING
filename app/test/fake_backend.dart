@@ -1830,13 +1830,22 @@ class FakeSyncBackend implements SyncBackend {
     );
   }
 
+  /// Runs after the songs were read for a pull: what another device saves
+  /// between the pull of the songs and the pulls after it (#2030).
+  void Function()? afterPullSongs;
+
   @override
   Future<List<RemoteSong>> pullSongs(String organizationId, int since) async {
     _requireUser();
-    return songs.values
-        .where((s) => s.organizationId == organizationId && s.revision > since)
-        .toList()
-      ..sort((a, b) => a.revision.compareTo(b.revision));
+    final result =
+        songs.values
+            .where(
+              (s) => s.organizationId == organizationId && s.revision > since,
+            )
+            .toList()
+          ..sort((a, b) => a.revision.compareTo(b.revision));
+    afterPullSongs?.call();
+    return result;
   }
 
   /// Runs when the sets are pulled, after the songs of a sync (#1431).

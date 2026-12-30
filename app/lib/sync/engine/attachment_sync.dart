@@ -297,6 +297,10 @@ class AttachmentSync {
         for (final a in remote) a.songId,
       ]);
       for (final a in remote) {
+        if (!songs.contains(a.songId) && !a.deleted) {
+          // The song is not here (yet): pulled again when one arrives.
+          await store.skipped(orgId, cursor, a.revision);
+        }
         final file = await _applyAttachment(
           a,
           local: locals[a.id],
