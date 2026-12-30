@@ -324,10 +324,10 @@ and are written by the release PR together with the changelog section:
   (a second one only to explain the same change). Never put independent changes on one
   line, neither as two sentences nor joined by "and", a comma or a semicolon; two
   changes to the same screen are still two lines.
-- As many lines as there are changes worth telling, with no fixed number. If the list
-  gets too long, leave out the smallest changes (the changelog has them all) instead
-  of merging lines. Most important first: Google Play shows only the lines that fit
-  into 500 characters.
+- **Only the most important features, at most 7 lines**, fewer for a small release. Leave
+  the others out instead of merging lines: *All changes* in the dialog opens the full
+  changelog. Most important first: Google Play shows only the lines that fit into 500
+  characters.
 - Write for band members: what they can do now, in plain words, without PR or ADR
   references and without changes they do not notice.
 - The same number of notes in de-CH (no "ß") and en.
