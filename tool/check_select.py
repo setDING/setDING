@@ -111,7 +111,9 @@ RULES = [
     # make release-gate (#1312): shellcheck and the test of its runner.
     ('tool/release-gate.sh', ['ops', 'tools']),
     ('tool/test_release_gate.py', ['tools']),
-    ('tool/', []),  # other tools (perf, branding, integration test runners)
+    # Other tools (perf, branding, integration test runners): select() adds
+    # ops for every shell script and tools for every Python script (#2041).
+    ('tool/', []),
     ('website/', ['website']),
     ('docs/screenshots/', ['website']),
     # The website shows the app's logo and its what's-new notes.
@@ -181,6 +183,8 @@ def select(files, threshold=DEFAULT_THRESHOLD):
             return JOBS, full, f'{f} matches no rule'
         if f.endswith('.sh'):
             jobs.add('ops')
+        if f.startswith('tool/') and f.endswith('.py'):
+            jobs.add('tools')
         if f.endswith('pubspec.yaml'):
             jobs.add('tools')  # a new or released pin (test_renovate_config)
     return [j for j in JOBS if j in jobs], 'strict' if full == 'strict' else 'warn', None

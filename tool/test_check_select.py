@@ -1,5 +1,6 @@
 """Tests of the job selection of make check (tool/check_select.py, #684)."""
 
+import pathlib
 import unittest
 
 from check_select import JOBS, select
@@ -35,6 +36,22 @@ class SelectTest(unittest.TestCase):
 
     def test_whats_new_reaches_the_website(self):
         self.assertIn('website', jobs('app/assets/whats_new.json'))
+
+    def test_a_tool_not_named_in_the_rules_is_checked(self):
+        # Regression test for #2041.
+        self.assertEqual(jobs('tool/copy-screenshots.sh'), ['ops'])
+        self.assertEqual(jobs('tool/some-new-tool.sh'), ['ops'])
+        self.assertEqual(jobs('tool/some_new_tool.py'), ['tools'])
+        self.assertEqual(jobs('tool/perf/some_new_tool.py'), ['tools'])
+        self.assertEqual(jobs('tool/release/some_new_tool.py'), ['changelog', 'tools'])
+
+    def test_every_test_of_a_tool_runs(self):
+        # check.sh names them one by one; a new one is easily forgotten.
+        root = pathlib.Path(__file__).resolve().parents[1]
+        check = (root / 'tool' / 'check.sh').read_text()
+        missing = [p.name for p in (root / 'tool').rglob('test_*.py')
+                   if p.stem not in check]
+        self.assertEqual(missing, [])
 
     def test_upgrade_guard_runs_its_tests(self):
         self.assertEqual(jobs('tool/upgrade_guard.py'), ['tools'])
