@@ -1334,6 +1334,7 @@
   "appUpdateInstallBody": "setDING si chiude, installa la nuova versione e si riavvia. I tuoi dati restano su questo dispositivo.",
   "appUpdateDownloading": "Download dell'aggiornamento …",
   "appUpdateFailed": "Impossibile installare l'aggiornamento. Riprova più tardi.",
+  "appUpdateNotVerified": "setDING {version} non è stato installato: la firma dell’aggiornamento manca o non è valida.",
   "appUpdateNotReady": "setDING {version} non è ancora pronto per questo sistema. Riprova più tardi.",
   "whatsNewTitle": "Novità",
   "whatsNewAvailable": "Novità in setDING {version}",

@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 
+import '../platform/http_client.dart';
 import '../platform/self_update.dart';
 import '../sync/auth_providers.dart';
 import '../sync/update_check.dart';
@@ -10,6 +12,11 @@ import 'app_update.dart';
 /// app (ADR-0072).
 final selfUpdateKindProvider = Provider<SelfUpdateKind?>(
   (ref) => detectSelfUpdateKind(),
+);
+
+/// Makes the client that downloads an update; the installation closes it.
+final updateHttpClientProvider = Provider<http.Client Function()>(
+  (ref) => createHttpClient,
 );
 
 /// The newer version this app can install itself, or null (ADR-0035,

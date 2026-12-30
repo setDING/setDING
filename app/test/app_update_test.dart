@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
+import 'package:cryptography/cryptography.dart' show SimpleKeyPair;
+import 'package:cryptography/dart.dart' show DartEd25519;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -14,75 +16,152 @@ import 'package:setding/sync/sync_backend.dart';
 import 'package:setding/sync/update_check.dart';
 import 'package:setding/ui/settings_screen.dart';
 import 'package:setding/update/app_update.dart';
+import 'package:setding/update/update_keys.dart';
 import 'package:setding/update/update_providers.dart';
 
 import 'sync_ui_test.dart' show syncNow;
 import 'test_app.dart';
 
-const _sums =
-    'https://github.com/setDING/setDING/releases/download/v0.9.0/'
-    'SHA256SUMS';
-const _setup =
-    'https://github.com/setDING/setDING/releases/download/v0.9.0/'
-    'setding-0.9.0-windows-x64-setup.exe';
+const _release = 'https://github.com/setDING/setDING/releases/download/v0.9.0';
+const _setup = '$_release/setding-0.9.0-windows-x64-setup.exe';
 final _setupBytes = utf8.encode('the setup');
 final _setupHash = sha256.convert(_setupBytes).toString();
+final _appImageHash = sha256.convert(utf8.encode('the AppImage')).toString();
 
-/// The GitHub release v0.9.0 with [sums] as its checksums.
-MockClient _github({String? sums, int sumsStatus = 200}) =>
-    MockClient((request) async {
-      final url = request.url.toString();
-      if (url == _sums) {
-        return http.Response(
-          sums ??
-              '${'0' * 64}  setding-0.9.0-windows-x64.zip\n'
-                  '$_setupHash  setding-0.9.0-windows-x64-setup.exe\n',
-          sumsStatus,
-        );
-      }
-      if (url == _setup) return http.Response.bytes(_setupBytes, 200);
-      return http.Response('not found', 404);
-    });
+/// What `tool/release/sign-updates.sh` (openssl) wrote for a release 0.9.0
+/// with a key made for this test; the private key is not kept.
+final _updates =
+    'setding-update 1\n'
+    'version 0.9.0\n'
+    '$_setupHash  setding-0.9.0-windows-x64-setup.exe\n'
+    '$_appImageHash  setding-0.9.0-linux-x64.AppImage\n';
+const _key = 'Sf4KNPV1ez1xyV/W1E5U4zNIggEPdazp2lNHxEvq0PQ=';
+const _signature =
+    'jY6an1OMDN1nsqEtr3zzSMsfe1kxd1hDCB4g6pCp+FfT'
+    'MXNP6fQhlU9YrX1gAQJcBQbu+XDjYES0ABxGukN+Bw==';
+
+/// The GitHub release v0.9.0 with these files; null for one it lacks.
+MockClient _github({
+  String? sums,
+  String? updates,
+  String? signature = _signature,
+  int status = 200,
+  List<String>? requested,
+}) => MockClient((request) async {
+  final url = request.url.toString();
+  requested?.add(url.split('/').last);
+  http.Response text(String? body) =>
+      body == null ? http.Response('', 404) : http.Response(body, status);
+  return switch (url) {
+    '$_release/SHA256SUMS' => text(sums),
+    '$_release/UPDATES' => text(updates ?? _updates),
+    '$_release/UPDATES.sig' => text(signature),
+    _setup => http.Response.bytes(_setupBytes, 200),
+    _ => http.Response('not found', 404),
+  };
+});
+
+/// A key pair of the tests: its public key and signatures in Base64.
+Future<SimpleKeyPair> _keyPair(int seed) =>
+    DartEd25519().newKeyPairFromSeed(List.filled(32, seed));
+
+Future<String> _public(SimpleKeyPair pair) async =>
+    base64.encode((await pair.extractPublicKey()).bytes);
+
+Future<String> _sign(SimpleKeyPair pair, String text) async => base64.encode(
+  (await DartEd25519().sign(utf8.encode(text), keyPair: pair)).bytes,
+);
 
 const _ann = AuthUser(id: 'ann', email: 'ann@example.test', name: 'Ann');
 
 /// Updates of the Windows app from the GitHub releases (ADR-0035).
 void main() {
   group('fetchUpdate', () {
-    test('finds the setup of the version and its checksum', () async {
-      final update = await fetchUpdate(
-        _github(),
-        '0.9.0',
-        SelfUpdateKind.windowsSetup,
-      );
-      expect(update.version, '0.9.0');
-      expect(update.setupName, 'setding-0.9.0-windows-x64-setup.exe');
-      expect(update.setupUrl, Uri.parse(_setup));
-      expect(update.sha256, _setupHash);
+    test('finds the setup and the AppImage with their signed checksums '
+        '(ADR-0035, ADR-0038, ADR-0090)', () async {
+      for (final (kind, name, hash) in [
+        (
+          SelfUpdateKind.windowsSetup,
+          'setding-0.9.0-windows-x64-setup.exe',
+          _setupHash,
+        ),
+        (
+          SelfUpdateKind.appImage,
+          'setding-0.9.0-linux-x64.AppImage',
+          _appImageHash,
+        ),
+      ]) {
+        final update = await fetchUpdate(
+          _github(),
+          '0.9.0',
+          kind,
+          keys: const [_key],
+        );
+        expect(update.version, '0.9.0');
+        expect(update.setupName, name);
+        expect(update.setupUrl, Uri.parse('$_release/$name'));
+        expect(update.sha256, hash);
+      }
     });
 
-    test('finds the AppImage of the version (ADR-0038)', () async {
-      final update = await fetchUpdate(
-        _github(
-          sums:
-              '$_setupHash  setding-0.9.0-windows-x64-setup.exe\n'
-              '${'a' * 64}  setding-0.9.0-linux-x64.AppImage\n',
+    test('refuses a release that is not signed, also with matching '
+        'SHA256SUMS', () async {
+      final sums = '$_setupHash  setding-0.9.0-windows-x64-setup.exe\n';
+      for (final client in [
+        _github(sums: sums, signature: null),
+        _github(sums: sums, signature: ''),
+        _github(sums: sums, updates: '$_updates\n'),
+      ]) {
+        await expectLater(
+          fetchUpdate(
+            client,
+            '0.9.0',
+            SelfUpdateKind.windowsSetup,
+            keys: const [_key],
+          ),
+          throwsA(isA<UpdateNotVerifiedException>()),
+        );
+      }
+      // The keys of the app do not accept the key of this test.
+      await expectLater(
+        fetchUpdate(_github(), '0.9.0', SelfUpdateKind.windowsSetup),
+        throwsA(isA<UpdateNotVerifiedException>()),
+      );
+    });
+
+    test('refuses a file that is not in the signed list', () async {
+      final pair = await _keyPair(1);
+      const text =
+          'setding-update 1\nversion 0.9.0\n'
+          '0000000000000000000000000000000000000000000000000000000000000000'
+          '  setding-0.9.0-linux-x64.AppImage\n';
+      await expectLater(
+        fetchUpdate(
+          _github(updates: text, signature: await _sign(pair, text)),
+          '0.9.0',
+          SelfUpdateKind.windowsSetup,
+          keys: [await _public(pair)],
         ),
-        '0.9.0',
-        SelfUpdateKind.appImage,
+        throwsA(isA<UpdateNotVerifiedException>()),
       );
-      expect(update.setupName, 'setding-0.9.0-linux-x64.AppImage');
+    });
+
+    test('a server error is no missing signature', () {
       expect(
-        update.setupUrl.toString(),
-        'https://github.com/setDING/setDING/releases/download/v0.9.0/'
-        'setding-0.9.0-linux-x64.AppImage',
+        fetchUpdate(_github(status: 503), '0.9.0', SelfUpdateKind.windowsSetup),
+        throwsA(
+          isA<UpdateException>().having(
+            (e) => e,
+            'kind',
+            isNot(isA<UpdateNotVerifiedException>()),
+          ),
+        ),
       );
-      expect(update.sha256, 'a' * 64);
     });
 
     // Regression test for #2001: the macOS files follow after the release.
-    test('a release without the file of this system is not ready', () {
-      expect(
+    test('a release without the macOS files is not ready', () async {
+      await expectLater(
         fetchUpdate(
           _github(sums: '${'1' * 64}  setding-0.9.0-android.apk\n'),
           '0.9.0',
@@ -90,29 +169,93 @@ void main() {
         ),
         throwsA(isA<UpdateNotReadyException>()),
       );
-      expect(
-        fetchUpdate(_github(sumsStatus: 404), '0.9.0', SelfUpdateKind.macos),
+      await expectLater(
+        fetchUpdate(_github(), '0.9.0', SelfUpdateKind.macos),
         throwsA(isNot(isA<UpdateNotReadyException>())),
       );
     });
+  });
 
-    test('fails without a checksum for the setup or without SHA256SUMS', () {
-      expect(
-        fetchUpdate(
-          _github(sums: '${'1' * 64}  other.exe\n'),
-          '0.9.0',
-          SelfUpdateKind.windowsSetup,
-        ),
-        throwsA(isA<UpdateException>()),
+  group('verifiedChecksums (ADR-0090)', () {
+    Future<Map<String, String>> verify(
+      String text,
+      String signature,
+      List<String> keys,
+    ) => verifiedChecksums(
+      utf8.encode(text),
+      signature,
+      version: '0.9.0',
+      keys: keys,
+    );
+    final refused = throwsA(isA<UpdateNotVerifiedException>());
+
+    test('reads the checksums of a valid signature', () async {
+      expect(await verify(_updates, '$_signature\n', [_key]), {
+        'setding-0.9.0-windows-x64-setup.exe': _setupHash,
+        'setding-0.9.0-linux-x64.AppImage': _appImageHash,
+      });
+    });
+
+    test('refuses a changed text or signature', () async {
+      await expectLater(
+        verify(_updates.replaceFirst('0.9.0-w', '0.9.1-w'), _signature, [_key]),
+        refused,
       );
-      expect(
-        fetchUpdate(
-          _github(sumsStatus: 404),
-          '0.9.0',
-          SelfUpdateKind.windowsSetup,
-        ),
-        throwsA(isA<UpdateException>()),
-      );
+      final bytes = base64.decode(_signature);
+      for (final i in [0, 31, 32, 63]) {
+        final changed = [...bytes]..[i] ^= 1;
+        await expectLater(
+          verify(_updates, base64.encode(changed), [_key]),
+          refused,
+        );
+      }
+      for (final signature in [
+        '',
+        'not base64!',
+        base64.encode(bytes.sublist(1)),
+        base64.encode([...bytes, 0]),
+        base64.encode(List.filled(64, 0)),
+      ]) {
+        await expectLater(verify(_updates, signature, [_key]), refused);
+      }
+    });
+
+    test('accepts any of the keys, but no other', () async {
+      final one = await _keyPair(1);
+      final two = await _keyPair(2);
+      final keys = [await _public(one), await _public(two)];
+      for (final pair in [one, two]) {
+        final signature = await _sign(pair, _updates);
+        expect(await verify(_updates, signature, keys), hasLength(2));
+      }
+      final other = await _sign(await _keyPair(3), _updates);
+      await expectLater(verify(_updates, other, keys), refused);
+      await expectLater(verify(_updates, other, const []), refused);
+    });
+
+    test('refuses another version or format, also when signed', () async {
+      final pair = await _keyPair(1);
+      final keys = [await _public(pair)];
+      for (final text in [
+        _updates.replaceFirst('version 0.9.0', 'version 0.8.0'),
+        _updates.replaceFirst('version 0.9.0', 'version 0.9.0-beta.1'),
+        _updates.replaceFirst('update 1', 'update 2'),
+        _updates.replaceFirst('setding-update 1\n', ''),
+        '',
+      ]) {
+        await expectLater(
+          verify(text, await _sign(pair, text), keys),
+          refused,
+          reason: text,
+        );
+      }
+    });
+
+    test('the app contains a key', () {
+      expect(updateKeys, isNotEmpty);
+      for (final key in updateKeys) {
+        expect(base64.decode(key), hasLength(32));
+      }
     });
   });
 
@@ -439,8 +582,11 @@ TeamIdentifier=not set
       bool supported = true,
       bool enabled = true,
       Widget? home,
+      http.Client? client,
     }) => ProviderScope(
       overrides: [
+        if (client != null)
+          updateHttpClientProvider.overrideWithValue(() => client),
         ...app.overrides,
         clientVersionProvider.overrideWithValue('0.8.0'),
         updateCheckEnabledProvider.overrideWithValue(enabled),
@@ -515,6 +661,31 @@ TeamIdentifier=not set
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('app-update-progress')), findsNothing);
+      await app.dispose(tester);
+    });
+
+    testWidgets('an update without a valid signature is not downloaded, and '
+        'the message links to the release (ADR-0090)', (tester) async {
+      final app = await create(tester);
+      final requested = <String>[];
+      await tester.pumpWidget(
+        build(app, client: _github(signature: null, requested: requested)),
+      );
+      await afterStartDelay(tester);
+      await tester.tap(install);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Install').last);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('app-update-progress')), findsNothing);
+      expect(
+        find.text(
+          'setDING 0.9.0 was not installed: the signature of the update is '
+          'missing or wrong.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Details'), findsOneWidget);
+      expect(requested, ['UPDATES', 'UPDATES.sig']);
       await app.dispose(tester);
     });
 
