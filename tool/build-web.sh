@@ -25,7 +25,7 @@ if ! command -v flutter >/dev/null 2>&1 && [ -x "$HOME/development/flutter/bin/f
 fi
 
 # Version pinned for web/sqlite3.wasm, and its SHA-256.
-SQLITE3_VERSION="3.9.4"
+SQLITE3_VERSION="3.9.5"
 SQLITE3_WASM_SHA256="fec1762150ee9d59a31c164b3b045fdf03f21e11420cb23c6ab174170e7918ca"
 
 fail() { echo "web: $*" >&2; exit 1; }
