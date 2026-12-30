@@ -244,6 +244,7 @@ Constraints and forces:
   the next page; both made the export fail before.
 - 2026-12-28: Owner decision (#1980): a part in another key (after
   `{transpose: +2}`) is no repeat and is printed (§11, ADR-0058 §3).
+- 2026-12-30: The spacing values (`SongSpacing`) moved out of the Material code into `app/lib/ui/render/song_spacing.dart`; the PDF uses them instead of repeating the numbers (#2045). The printed showcase is unchanged.
 
 ## Open points
 

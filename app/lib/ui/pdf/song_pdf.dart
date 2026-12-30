@@ -11,6 +11,7 @@ import '../render/diagram_data.dart';
 import '../render/line_pieces.dart';
 import '../render/song_blocks.dart';
 import '../render/song_grid.dart';
+import '../render/song_spacing.dart';
 import 'page_setup.dart';
 import 'pdf_branding.dart';
 
@@ -592,7 +593,7 @@ class _SongRenderer {
   /// The widgets of [block], one per line so that a long block may continue
   /// on the next page.
   List<pw.Widget> block(SongBlock block) {
-    final gap = pw.SizedBox(height: f * 0.8);
+    final gap = pw.SizedBox(height: f * SongSpacing.blockGap);
     if (block.text case final text?) {
       return [
         ...splitNotes ? _noteLines(text) : [_notes(text)],
@@ -641,7 +642,7 @@ class _SongRenderer {
   /// font size.
   double _frameUnits(SectionStyle style) {
     final bar = style.bar ? math.max(1.0, style.barWidth.units * f) : 0.0;
-    final left = (style.leftUnits + (style.tint ? 0.3 : 0)) * f - bar;
+    final left = SongSpacing.sectionLeft(style) * f - bar;
     return (bar + math.max(0, left)) / f;
   }
 
@@ -649,7 +650,7 @@ class _SongRenderer {
   /// grey background.
   pw.Widget _frame(SectionStyle style, pw.Widget child) {
     final bar = style.bar ? math.max(1.0, style.barWidth.units * f) : 0.0;
-    final left = (style.leftUnits + (style.tint ? 0.3 : 0)) * f - bar;
+    final left = SongSpacing.sectionLeft(style) * f - bar;
     if (bar == 0 && left <= 0 && !style.tint) return child;
     return pw.Container(
       padding: pw.EdgeInsets.only(left: math.max(0, left)),
@@ -704,11 +705,13 @@ class _SongRenderer {
       softWrap: false,
     ),
     GridLine g => _grid(g.row, style, grid),
-    EmptyLine() => pw.SizedBox(height: f * 0.6),
+    EmptyLine() => pw.SizedBox(height: f * SongSpacing.emptyLine),
     ImageLine i => _image(i),
     ChordDiagramLine c => switch (song.resolver?.forDefinition(c.definition)) {
       final data? => pw.Padding(
-        padding: pw.EdgeInsets.symmetric(vertical: f * 0.15),
+        padding: pw.EdgeInsets.symmetric(
+          vertical: f * SongSpacing.lineItemPadding,
+        ),
         child: _diagram(data),
       ),
       null => _muted(c.definition.display ?? c.definition.name),
@@ -721,7 +724,7 @@ class _SongRenderer {
     final lyrics = _lyrics(style);
     final chord = _chord(style);
     return pw.Padding(
-      padding: pw.EdgeInsets.only(top: f * 0.1),
+      padding: pw.EdgeInsets.only(top: f * SongSpacing.chordLineTop),
       child: pw.Wrap(
         crossAxisAlignment: pw.WrapCrossAlignment.end,
         children: [
@@ -760,7 +763,7 @@ class _SongRenderer {
       children: [
         pw.Padding(
           padding: pw.EdgeInsets.only(
-            right: piece.chord == null ? 0 : f * 0.35,
+            right: piece.chord == null ? 0 : f * SongSpacing.chordGap,
           ),
           child: pw.Text(piece.chord ?? ' ', style: chord),
         ),
@@ -779,7 +782,7 @@ class _SongRenderer {
           child: _GapHyphen(
             syllable: word(),
             hyphen: pw.Text('-', style: lyrics),
-            padding: f * 0.1,
+            padding: f * SongSpacing.hyphenMinPadding,
           ),
         ),
       ],
@@ -792,7 +795,7 @@ class _SongRenderer {
     final columns = stackedColumns(line);
     final small = pw.TextStyle(fontSize: f * 0.75, color: pdfMuted);
     return pw.Padding(
-      padding: pw.EdgeInsets.only(top: f * 0.1),
+      padding: pw.EdgeInsets.only(top: f * SongSpacing.chordLineTop),
       child: pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
@@ -801,10 +804,12 @@ class _SongRenderer {
             children: [
               pw.TableRow(
                 children: [
-                  pw.SizedBox(width: f * 1.6),
+                  pw.SizedBox(width: f * SongSpacing.stackedLabel),
                   for (final c in columns)
                     pw.Padding(
-                      padding: pw.EdgeInsets.only(right: f * 0.35),
+                      padding: pw.EdgeInsets.only(
+                        right: f * SongSpacing.chordGap,
+                      ),
                       child: _stackedChord(line, c, style, small),
                     ),
                 ],
@@ -831,7 +836,7 @@ class _SongRenderer {
               pw.Row(
                 children: [
                   pw.SizedBox(
-                    width: f * 1.6,
+                    width: f * SongSpacing.stackedLabel,
                     child: pw.Text('${row.verse}.', style: small),
                   ),
                   pw.Expanded(
@@ -880,7 +885,7 @@ class _SongRenderer {
   /// hyphen centred in the rest of the column joins the two, directly
   /// after the syllable when the column is just as wide (#532, #1547).
   pw.Widget _syllable(String cell, pw.TextStyle lyrics) {
-    final padding = f * 0.2;
+    final padding = f * SongSpacing.stackedHyphenPadding;
     pw.Widget text() => pw.RichText(text: _markup(cell, lyrics));
     pw.Widget hyphen() => pw.Text('-', style: lyrics);
     return pw.Stack(
@@ -913,8 +918,11 @@ class _SongRenderer {
   }
 
   pw.Widget _comment(CommentLine comment) => pw.Container(
-    margin: pw.EdgeInsets.symmetric(vertical: f * 0.15),
-    padding: pw.EdgeInsets.symmetric(horizontal: f * 0.4, vertical: f * 0.1),
+    margin: pw.EdgeInsets.symmetric(vertical: f * SongSpacing.commentMargin),
+    padding: pw.EdgeInsets.symmetric(
+      horizontal: f * SongSpacing.commentPaddingHorizontal,
+      vertical: f * SongSpacing.commentPaddingVertical,
+    ),
     decoration: pw.BoxDecoration(
       color: comment.style == CommentStyle.box ? null : _lightGrey,
       border: comment.style == CommentStyle.box
@@ -923,7 +931,10 @@ class _SongRenderer {
       borderRadius: const pw.BorderRadius.all(pw.Radius.circular(2)),
     ),
     child: pw.RichText(
-      text: _markup(comment.text, pw.TextStyle(fontSize: f * 0.85)),
+      text: _markup(
+        comment.text,
+        pw.TextStyle(fontSize: f * SongSpacing.smallText),
+      ),
     ),
   );
 
@@ -1009,7 +1020,9 @@ class _SongRenderer {
     );
     final height = width / image.aspect;
     return pw.Padding(
-      padding: pw.EdgeInsets.symmetric(vertical: f * 0.15),
+      padding: pw.EdgeInsets.symmetric(
+        vertical: f * SongSpacing.lineItemPadding,
+      ),
       child: image.svg
           ? pw.SvgImage(
               svg: String.fromCharCodes(image.bytes),
@@ -1039,19 +1052,22 @@ class _SongRenderer {
   };
 
   pw.Widget _notes(String text) => pw.Container(
-    padding: pw.EdgeInsets.all(f * 0.5),
+    padding: pw.EdgeInsets.all(f * SongSpacing.notesPadding),
     decoration: pw.BoxDecoration(
       border: pw.Border.all(color: PdfColors.grey600, width: 0.5),
       borderRadius: const pw.BorderRadius.all(pw.Radius.circular(3)),
     ),
-    child: pw.Text(text, style: pw.TextStyle(fontSize: f * 0.85)),
+    child: pw.Text(
+      text,
+      style: pw.TextStyle(fontSize: f * SongSpacing.smallText),
+    ),
   );
 
   /// The box of [_notes] as one widget per line, so that it may continue on
   /// the next page (#1959).
   List<pw.Widget> _noteLines(String text) {
     const side = pw.BorderSide(color: PdfColors.grey600, width: 0.5);
-    final padding = f * 0.5;
+    final padding = f * SongSpacing.notesPadding;
     final lines = text.split('\n');
     return [
       for (final (i, line) in lines.indexed)
@@ -1073,17 +1089,17 @@ class _SongRenderer {
           ),
           child: pw.Text(
             line.isEmpty ? ' ' : line,
-            style: pw.TextStyle(fontSize: f * 0.85),
+            style: pw.TextStyle(fontSize: f * SongSpacing.smallText),
           ),
         ),
     ];
   }
 
   pw.Widget _muted(String text) => pw.Padding(
-    padding: pw.EdgeInsets.symmetric(vertical: f * 0.15),
+    padding: pw.EdgeInsets.symmetric(vertical: f * SongSpacing.lineItemPadding),
     child: pw.Text(
       text,
-      style: pw.TextStyle(fontSize: f * 0.85, color: pdfMuted),
+      style: pw.TextStyle(fontSize: f * SongSpacing.smallText, color: pdfMuted),
     ),
   );
 
