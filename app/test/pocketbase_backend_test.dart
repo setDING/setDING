@@ -1130,4 +1130,62 @@ void main() {
       );
     });
   });
+
+  // Regression test for #2031: the pull paged by offset, so a record saved
+  // between two pages moved to the end and the next one was never read.
+  test('a pull of several pages misses no record when one is saved '
+      'meanwhile', () async {
+    // Contacts by ID with their revision, as the server lists them.
+    final revisions = {
+      for (var i = 1; i <= 1200; i++) 'c${i.toString().padLeft(4, '0')}': i,
+    };
+    var saved = false;
+    final b = backend(MemorySessionStore(_storedSession()), (r) async {
+      final q = r.url.queryParameters;
+      final since = int.parse(
+        RegExp(r'revision > (\d+)').firstMatch(q['filter']!)!.group(1)!,
+      );
+      final perPage = int.parse(q['perPage']!);
+      final page = int.parse(q['page'] ?? '1');
+      final rows = [
+        for (final e in revisions.entries)
+          if (e.value > since) e,
+      ]..sort((a, b) => a.value.compareTo(b.value));
+      final items = rows.skip((page - 1) * perPage).take(perPage).toList();
+      // Another device saves the first contact after the first page.
+      if (!saved) {
+        saved = true;
+        revisions['c0001'] = 5000;
+      }
+      return _json(200, {
+        'page': page,
+        'perPage': perPage,
+        'totalItems': q['skipTotal'] == '1' ? -1 : rows.length,
+        'totalPages': q['skipTotal'] == '1'
+            ? -1
+            : (rows.length / perPage).ceil(),
+        'items': [
+          for (final e in items)
+            {
+              'id': e.key,
+              'collectionId': 'contacts',
+              'collectionName': 'contacts',
+              'organization': 'o1',
+              'first_name': e.key,
+              'revision': e.value,
+            },
+        ],
+      });
+    });
+
+    final pulled = await b.pullContacts('o1', 0);
+    expect({for (final c in pulled) c.id}, revisions.keys.toSet());
+    // Oldest first, each record once, in its newest version.
+    expect(pulled, hasLength(1200));
+    expect(pulled.last.id, 'c0001');
+    expect(pulled.last.revision, 5000);
+    final order = [for (final c in pulled) c.revision];
+    expect(order, [...order]..sort());
+    expect(requests.length, greaterThan(1));
+  });
 }

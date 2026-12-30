@@ -5,7 +5,7 @@ library;
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show protected;
+import 'package:flutter/foundation.dart' show protected, visibleForTesting;
 import 'package:http/http.dart' as http;
 import 'package:pocketbase/pocketbase.dart';
 
@@ -531,8 +531,18 @@ abstract class PocketBaseSession implements SyncBackend {
     _changes.close();
   }
 
+  /// Records read per request of a pull.
+  @visibleForTesting
+  static const pullPageSize = 500;
+
   /// The records of [collection] in [scope] (by [scopeField]) changed after
   /// revision [since], oldest first.
+  ///
+  /// Read in pages by revision, each after the last one read (#2031): a
+  /// page by offset shifts when a record already read is saved meanwhile,
+  /// as it moves to the end, and the first record of the next page would
+  /// never be read. A record saved meanwhile comes again at the end; its
+  /// older version is left out.
   @protected
   Future<List<RecordModel>> recordsSince(
     String collection,
@@ -541,15 +551,32 @@ abstract class PocketBaseSession implements SyncBackend {
     int since,
   ) async {
     return signedIn(() async {
-      return await pb
-          .collection(collection)
-          .getFullList(
-            filter: pb.filter('$scopeField = {:scope} && revision > {:since}', {
-              'scope': scope,
-              'since': since,
-            }),
-            sort: 'revision',
-          );
+      final records = <String, RecordModel>{};
+      var after = since;
+      while (true) {
+        final page = await pb
+            .collection(collection)
+            .getList(
+              perPage: pullPageSize,
+              skipTotal: true,
+              filter: pb.filter(
+                '$scopeField = {:scope} && revision > {:since}',
+                {'scope': scope, 'since': after},
+              ),
+              sort: 'revision',
+            );
+        for (final r in page.items) {
+          // Moved to its place by its newest revision.
+          records.remove(r.id);
+          records[r.id] = r;
+        }
+        if (page.items.length < pullPageSize) break;
+        final last = page.items.last.getIntValue('revision');
+        // Never the same page again, whatever the server answers.
+        if (last <= after) break;
+        after = last;
+      }
+      return records.values.toList();
     });
   }
 }
