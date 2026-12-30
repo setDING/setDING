@@ -64,6 +64,21 @@ class ReleaseCheckTest(unittest.TestCase):
         self.assertNotIn("continue-on-error", text)
 
 
+class ReleaseCacheTest(unittest.TestCase):
+    """The release restores no cache: any workflow on main can write it."""
+
+    def test_no_job_uses_a_cache(self):
+        for name in ("release.yml", "appstore.yml"):
+            text = (ROOT / ".github/workflows" / name).read_text()
+            with self.subTest(workflow=name):
+                self.assertNotIn("actions/cache", text)
+                self.assertNotRegex(text, r"(?m)^\s+(pub-)?cache: (?!false)")
+                self.assertNotRegex(text, r"(?m)^\s+cache-(from|to): ")
+                gradle = re.findall(r"uses: gradle/actions/setup-gradle@.*\n(?:\s+with:\n)?(.*)", text)
+                for line in gradle:
+                    self.assertEqual(line.strip(), "cache-disabled: true")
+
+
 class ReleaseEnvironmentTest(unittest.TestCase):
     def test_a_job_that_reads_a_secret_names_the_environment(self):
         reading = []

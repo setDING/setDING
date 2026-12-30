@@ -25,8 +25,7 @@ app, so the APK must be signed with a stable release key, not a per-machine debu
     container with the ISA check as locally (ADR-0019) →
     `setding-<version>-linux-x64.tar.gz`.
   - **Android** with `flutter build apk --release --target-platform android-arm64`
-    (one arm64 APK) → `setding-<version>-android.apk`. The Gradle distribution,
-    dependencies and build cache are cached with `gradle/actions/setup-gradle`.
+    (one arm64 APK) → `setding-<version>-android.apk`.
   - **Windows** with `flutter build windows --release` on `windows-latest`, zipped
     together with the Visual C++ runtime DLLs → `setding-<version>-windows-x64.zip`,
     plus the installer `setding-<version>-windows-x64-setup.exe` (ADR-0035).
@@ -81,11 +80,10 @@ app, so the APK must be signed with a stable release key, not a per-machine debu
   with in-app updates; still unsigned.
 - Release APKs run only on arm64 devices (#407); 32-bit ARM tablets and x86
   emulators need a local `make apk`.
-- GitHub scopes caches by ref: a tag build restores only caches written on `main`.
-  The Gradle cache is written by manual test builds on `main`
-  (`gh workflow run release.yml --ref main`) and read by tag builds.
-- The tests (`make check`) are not re-run in the release workflow; the tag is on
-  `main`, where every merge passed the test gate.
+- The release restores no GitHub Actions cache: any workflow that runs on `main` can
+  write the caches a tag build would read, also one that runs third-party code. The
+  builds take a few minutes longer.
+- A tag runs the full check (`make check-full`) before anything is built (#2040).
 
 ## Decision log
 
@@ -113,6 +111,7 @@ app, so the APK must be signed with a stable release key, not a per-machine debu
 - 2026-12-11: **The release secrets live in the environment `release`** (#1765, owner): the signing keys and store accounts moved from repository secrets to a GitHub environment that allows only `main`, `release/*` and tags `v*`; the jobs `android`, `macos`, `ios`, `play` and `testflight` (and `appstore.yml`) name it. Before, a manual run on any branch got the secrets, and the branch could change the workflow that reads them. Signed test builds now run from `main` or a maintenance branch only.
 - 2026-12-29: **The release does not wait for macOS** (#2001, owner decision): v0.32.0-beta.2 got no macOS runner three times, which held up all other platforms, Google Play and the server by over an hour. Its files are added to the published release later; until then the macOS app says that its update is not ready yet. Publishing macOS and iOS from a workflow of their own was rejected: the build number is the run number of this workflow, and a second workflow would count its own.
 - 2026-12-29: **Apple jobs without a runner are started again every hour** (#2005, owner decision). v0.32.0-beta.4 got none; a test on `macos-26` neither, where GitHub names capacity constraints of its arm64 Macs (#2004), so another image is no way out.
+- 2026-12-30: The jobs of the release restore no GitHub Actions cache (Flutter SDK, pub, Gradle) any more, as every workflow on `main` can write one; `tool/test_release_environment.py` holds it.
 
 ## Open points
 

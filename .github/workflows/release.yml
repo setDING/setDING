@@ -215,20 +215,19 @@ jobs:
           distribution: temurin
           java-version: '25'
 
-      # Caches the Gradle distribution, dependencies and build cache. GitHub scopes
-      # caches by ref: a tag build can only restore caches written on main, so the
-      # action writes only on main (its default) and tag builds read them. A manual
-      # test build on main (gh workflow run release.yml --ref main) seeds or
-      # refreshes the cache.
+      # No cache here and in the other jobs of this workflow: every workflow
+      # that runs on main can write the caches a tag build would restore, also
+      # one that runs code of npm packages (the nightly check).
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-disabled: true
 
       - name: Set up Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
           flutter-version: ${{ needs.version.outputs.flutter }}
-          cache: true
 
       # The release key lives only in the repository secrets (created with
       # `make android-keystore`). Obtainium can only update an app signed with the
@@ -369,7 +368,6 @@ jobs:
         with:
           channel: stable
           flutter-version: ${{ needs.version.outputs.flutter }}
-          cache: true
 
       - name: Build
         working-directory: app
@@ -510,7 +508,6 @@ jobs:
         with:
           channel: stable
           flutter-version: ${{ needs.version.outputs.flutter }}
-          cache: true
 
       # Developer ID with the certificate and the App Store Connect key, ad
       # hoc without a certificate. The certificate and its key go into a
@@ -791,7 +788,6 @@ jobs:
         with:
           channel: stable
           flutter-version: ${{ needs.version.outputs.flutter }}
-          cache: true
 
       # altool finds the key in ~/.appstoreconnect/private_keys; removed at
       # the end of the job.
@@ -896,7 +892,6 @@ jobs:
         with:
           channel: stable
           flutter-version: ${{ needs.version.outputs.flutter }}
-          cache: true
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0

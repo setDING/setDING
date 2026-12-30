@@ -256,12 +256,11 @@ Only a run from `main` or a maintenance branch is signed
 ([Secrets of the release](#secrets-of-the-release)).
 Local builds (`make apk`, `make release`) have no meaningful build number.
 
-**Build caches:** GitHub scopes Actions caches by ref, so a tag build can only
-restore caches written on `main`. The Flutter SDK and the Gradle cache of the Android
-job are therefore written by a test build on `main`
-(`gh workflow run Release --ref main`). Run one after changing the Flutter version
-or the Android build setup, and when no release has run for a week (GitHub evicts
-unused caches after seven days).
+**No build caches:** the jobs of `release.yml` restore no GitHub Actions cache (Flutter
+SDK, pub, Gradle). A tag build could restore the caches written on `main`, and every
+workflow that runs there can write them, also the nightly check, which runs code of npm
+packages for the website. The builds take a few minutes longer for it.
+`tool/test_release_environment.py` fails when a job uses a cache.
 
 ## Changelog
 
