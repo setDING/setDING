@@ -112,6 +112,7 @@ app, so the APK must be signed with a stable release key, not a per-machine debu
 - 2026-12-29: **The release does not wait for macOS** (#2001, owner decision): v0.32.0-beta.2 got no macOS runner three times, which held up all other platforms, Google Play and the server by over an hour. Its files are added to the published release later; until then the macOS app says that its update is not ready yet. Publishing macOS and iOS from a workflow of their own was rejected: the build number is the run number of this workflow, and a second workflow would count its own.
 - 2026-12-29: **Apple jobs without a runner are started again every hour** (#2005, owner decision). v0.32.0-beta.4 got none; a test on `macos-26` neither, where GitHub names capacity constraints of its arm64 Macs (#2004), so another image is no way out.
 - 2026-12-30: The jobs of the release restore no GitHub Actions cache (Flutter SDK, pub, Gradle) any more, as every workflow on `main` can write one; `tool/test_release_environment.py` holds it.
+- 2026-12-30: The job `sign-updates` signs the checksums of the setup and the AppImage before `publish` (ADR-0090, #2131).
 
 ## Open points
 

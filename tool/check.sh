@@ -90,6 +90,8 @@ job_tools() {
   python3 -m unittest -q test_fetch_pocketbase
   # The release secrets are read in the environment release only (#1765).
   python3 -m unittest -q test_release_environment
+  # The updates of the apps are signed (ADR-0090).
+  python3 -m unittest -q test_sign_updates
   # The release build pulls no image from Docker Hub (#1832).
   python3 -m unittest -q test_release_images
   # Store builds (AAB, IPA) are no assets of the GitHub Release (#1686).

@@ -955,9 +955,50 @@ jobs:
       - name: Validate
         run: tool/sbom/validate.sh dist/*.cdx.json
 
+  # Signs the setup and the AppImage, which the installed apps update
+  # themselves with (ADR-0090). The only job that reads the key, from an
+  # environment of its own; so it runs nothing but GitHub's checkout and
+  # artifact actions and one script. Without it nothing is published.
+  sign-updates:
+    if: github.ref_type == 'tag'
+    needs: [version, linux, windows]
+    runs-on: ubuntu-latest
+    environment: update-signing
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download the AppImage
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: linux
+          path: dist
+
+      - name: Download the setup
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows
+          path: dist
+
+      - name: Sign
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: tool/release/sign-updates.sh "$VERSION" dist
+
+      - name: Upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: updates
+          path: |
+            dist/UPDATES
+            dist/UPDATES.sig
+          if-no-files-found: error
+
   publish:
     if: github.ref_type == 'tag'
-    needs: [version, linux, android, windows, server, sbom]
+    needs: [version, linux, android, windows, server, sbom, sign-updates]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
