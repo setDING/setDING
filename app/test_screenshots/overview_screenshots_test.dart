@@ -1,6 +1,8 @@
 // Screenshot of the overview with its cards (ADR-0045, #868).
 // See screenshot_support.dart.
 
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,10 +10,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:setding/platform/device_battery.dart';
 import 'package:setding/data/database.dart';
 import 'package:setding/platform/input_devices.dart';
+import 'package:setding/sync/sync_backend.dart';
 import 'package:setding/ui/widgets/app_info.dart';
 import 'package:setding/update/whats_new.dart';
 import 'package:setding/util/app_version.dart';
 
+import '../test/sync_ui_test.dart' show syncNow;
 import '../test/test_app.dart';
 
 import 'screenshot_support.dart';
@@ -94,6 +98,57 @@ void main() {
       expect(find.byKey(const Key('overview-version')), findsOneWidget);
       expect(find.byKey(const Key('overview-whats-new')), findsOneWidget);
       await shot(tester, '${lang}_44_overview');
+      await app.dispose(tester);
+    });
+  }
+
+  // The sync button with a waiting change, and the warning about old data
+  // with its own button (#2085).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('overview sync $lang', (tester) async {
+      tester.view.physicalSize = const Size(420, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      const ann = AuthUser(id: 'ann', email: 'ann@example.test', name: 'Ann');
+      final app = await TestApp.create(
+        user: ann,
+        prefs: {
+          'language': lang,
+          'themeMode': dark ? 'dark' : 'light',
+          'instrument': 'guitar',
+          'userName': 'Ann',
+          'currentBandId': 'b1',
+        },
+      );
+      app.backend.addBand('b1', 'Rock', admin: ann, organizationId: 'o1');
+      final now = TestApp.defaultSyncClock!();
+      app.syncClock = () => now.subtract(const Duration(days: 3));
+      await tester.pumpWidget(
+        RepaintBoundary(key: UniqueKey(), child: app.build()),
+      );
+      await syncNow(tester);
+      // The overview's stream queries need the fake time meanwhile.
+      var created = false;
+      unawaited(
+        TestApp.songsIn(app, 'o1')
+            .createSong(source: '{title: Amazing Grace}\n{key: G}\n[G]La')
+            .whenComplete(() => created = true),
+      );
+      for (var i = 0; i < 500 && !created; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 5)),
+        );
+        await tester.pump();
+      }
+      app.syncClock = () => now;
+      app.syncClockMoved(tester);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('overview-sync')), findsOneWidget);
+      expect(
+        find.byKey(const Key('overview-readiness-sync-now')),
+        findsOneWidget,
+      );
+      await shot(tester, '${lang}_44f_overview_sync');
       await app.dispose(tester);
     });
   }

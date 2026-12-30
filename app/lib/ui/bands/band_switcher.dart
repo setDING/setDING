@@ -13,7 +13,17 @@ import '../routes.dart';
 /// (ADR-0005). Hidden while there is only the local library and nobody is
 /// signed in, so the single-device app looks as before.
 class BandSwitcher extends ConsumerWidget {
-  const BandSwitcher({super.key});
+  const BandSwitcher({super.key, this.otherWidth = 0});
+
+  /// The width of the app bar's other actions; on a narrow screen the name
+  /// of the band gives way to them (#2085).
+  final double otherWidth;
+
+  /// The width of the button without the name.
+  static const _frameWidth = 96.0;
+
+  /// The room kept for the title of the app bar.
+  static const _titleWidth = 88.0;
 
   static const _manage = '\u0000manage';
 
@@ -103,7 +113,14 @@ class BandSwitcher extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 200),
+                constraints: BoxConstraints(
+                  maxWidth:
+                      (MediaQuery.sizeOf(context).width -
+                              otherWidth -
+                              _frameWidth -
+                              _titleWidth)
+                          .clamp(48.0, 200.0),
+                ),
                 child: Text(
                   current.id == noBandId
                       ? l10n.bandNone

@@ -9,6 +9,7 @@ import { Image } from 'astro:assets';
 import stuckChanges from '../../../../../../docs/screenshots/stuck_changes.png';
 import settings from '../../../../../../docs/screenshots/settings.png';
 import syncHint from '../../../../../../docs/screenshots/sync_hint.png';
+import overviewSync from '../../../../../../docs/screenshots/overview_sync.png';
 import account from '../../../../../../docs/screenshots/account.png';
 import resetPassword from '../../../../../../docs/screenshots/reset_password_page.png';
 import changePassword from '../../../../../../docs/screenshots/change_password.png';
@@ -81,6 +82,17 @@ Under **Sync** you choose when:
 **Sync** shows when the last sync was, whether changes are still waiting to go to the
 server and whether PDFs are still being downloaded. **Sync now** syncs right away;
 so does pulling down the list on **Sets** or **Songs**.
+
+The **Overview** shows the state at the top in the app bar, and a tap on the icon syncs
+right away. A message then tells you whether everything is on the server.
+
+- **Cloud with a check mark:** everything is synced.
+- **Cloud with an arrow and a number:** that many changes are not on the server yet.
+- **Crossed-out cloud:** there was no connection at the last sync.
+- **Orange arrows with an exclamation mark:** the last sync was more than a day ago or
+  failed, or a song has a conflict.
+
+<Image src={overviewSync} alt="The overview with the sync icon in the app bar showing one waiting change, and Ready to play warning about old data, with a button to sync" />
 
 Without a connection you keep working as usual. setDING says **No connection –
 changes will be sent later.** and catches up as soon as you are back online.

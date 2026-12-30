@@ -20,6 +20,7 @@ import '../../data/song_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../util/app_version.dart';
 import '../account/account_switcher.dart';
+import '../account/sync_button.dart';
 import '../account/sync_refresh.dart';
 import '../bands/band_switcher.dart';
 import '../bands/no_band_hint.dart';
@@ -196,7 +197,12 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.navOverview),
-        actions: const [AccountSwitcher(), BandSwitcher()],
+        actions: const [
+          SyncButton(),
+          AccountSwitcher(),
+          // Room for the two buttons before it on a phone (#2085).
+          BandSwitcher(otherWidth: 128),
+        ],
       ),
       body: SyncRefresh(
         // The footer sits at the bottom of the screen while the cards leave
@@ -585,7 +591,17 @@ class _ReadinessCardState extends ConsumerState<_ReadinessCard> {
             ),
             title: Text(item.title),
             subtitle: item.detail == null ? null : Text(item.detail!),
-            trailing: const Icon(Icons.chevron_right),
+            // Stale data is fixed right here (#2085).
+            trailing:
+                item.check == ReadinessCheck.sync &&
+                    item.level == ReadinessLevel.warning
+                ? IconButton(
+                    key: const Key('overview-readiness-sync-now'),
+                    tooltip: l10n.syncNow,
+                    icon: const Icon(Icons.sync),
+                    onPressed: () => syncWithMessage(context, ref),
+                  )
+                : const Icon(Icons.chevron_right),
             onTap: () => open(item),
           ),
         Padding(

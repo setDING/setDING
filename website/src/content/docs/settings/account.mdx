@@ -9,6 +9,7 @@ import { Image } from 'astro:assets';
 import stuckChanges from '../../../../../docs/screenshots/stuck_changes_de.png';
 import settings from '../../../../../docs/screenshots/settings_de.png';
 import syncHint from '../../../../../docs/screenshots/sync_hint_de.png';
+import overviewSync from '../../../../../docs/screenshots/overview_sync_de.png';
 import account from '../../../../../docs/screenshots/account_de.png';
 import resetPassword from '../../../../../docs/screenshots/reset_password_page_de.png';
 import changePassword from '../../../../../docs/screenshots/change_password_de.png';
@@ -84,6 +85,17 @@ Unter **Synchronisation** siehst du, wann zuletzt synchronisiert wurde, ob noch
 Änderungen auf den Server warten und ob noch PDFs geladen werden. **Jetzt
 synchronisieren** synchronisiert sofort; dasselbe tut das Herunterziehen der Liste
 unter **Sets** oder **Songs**.
+
+Auf der **Übersicht** siehst du den Stand oben in der Titelleiste, und ein Tipp auf das
+Symbol synchronisiert sofort. Danach sagt dir eine Meldung, ob alles auf dem Server ist.
+
+- **Wolke mit Häkchen:** Alles ist synchronisiert.
+- **Wolke mit Pfeil und einer Zahl:** So viele Änderungen sind noch nicht auf dem Server.
+- **Durchgestrichene Wolke:** Bei der letzten Synchronisation gab es keine Verbindung.
+- **Orange Pfeile mit Ausrufezeichen:** Die letzte Synchronisation ist mehr als einen Tag
+  her oder fehlgeschlagen, oder ein Song hat einen Konflikt.
+
+<Image src={overviewSync} alt="Die Übersicht mit dem Sync-Symbol in der Titelleiste, das eine wartende Änderung zeigt, und dem Bühnencheck, der vor alten Daten warnt, mit einem Knopf zum Synchronisieren" />
 
 Ohne Verbindung arbeitest du ganz normal weiter. setDING meldet **Keine Verbindung –
 Änderungen werden später übertragen.** und holt das nach, sobald du wieder online
