@@ -281,6 +281,7 @@ map=(
   band_key_undo 69c_band_key_undo
   live_temporary_key 70_live_temporary_key
   live_temporary_key_menu 70b_live_temporary_key_menu
+  live_sync 70d_live_sync
   live_temporary_order 70c_live_temporary_order
   settings_propresenter 72_settings_propresenter
   propresenter_format 72b_propresenter_format

@@ -9,7 +9,11 @@ import 'package:go_router/go_router.dart';
 import '../../platform/stage_wake_lock.dart';
 import '../../projection/projection_controller.dart';
 import '../../projection/projection_token_store.dart';
+import '../../sync/auth_providers.dart';
+import '../../sync/sync_backend.dart' show BackendErrorKind;
 import '../../sync/sync_controller.dart';
+import '../account/sign_in_screen.dart' show backendErrorText;
+import '../sync_hints.dart' show changesText;
 import '../../data/database.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../midi/live_midi_sender.dart';
@@ -54,6 +58,7 @@ import 'live_stage_pages.dart';
 import 'live_turn_area.dart';
 import 'live_item.dart';
 import 'live_loader.dart';
+import 'live_renew.dart';
 import 'live_reorder.dart';
 import 'live_set_overview.dart';
 
@@ -63,7 +68,8 @@ export 'song_page_controller.dart' show SongPageController;
 
 /// Performance mode (ADR-0007): full screen, screen stays on, page turning
 /// by tap, swipe, page turner or keyboard. The items are loaded once when
-/// live mode starts, so incoming changes never alter what is on stage.
+/// live mode starts, so incoming changes never alter what is on stage; only
+/// a sync the musician starts there loads them again (ADR-0089).
 class LiveScreen extends ConsumerStatefulWidget {
   const LiveScreen({
     super.key,
@@ -72,6 +78,7 @@ class LiveScreen extends ConsumerStatefulWidget {
     this.initialSongPage = 0,
     this.playingSince,
     this.onResume,
+    this.reload,
   });
 
   final List<LiveItem> items;
@@ -88,6 +95,10 @@ class LiveScreen extends ConsumerStatefulWidget {
   /// Opens live mode again where it was left (#1657); the message after
   /// leaving offers it. Null offers nothing (a single song).
   final void Function(LiveResume resume)? onResume;
+
+  /// Loads the items as they are in the database now, for a sync started in
+  /// live mode (ADR-0089); null offers none.
+  final Future<List<LiveItem>> Function()? reload;
 
   /// The live mode open now, asked by the browser's back button, which does
   /// not ask its [PopScope] (ADR-0065).
@@ -275,9 +286,14 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
 
   /// A number per item that moves with it (#1732): the key of its page,
   /// so a page keeps its state when the order changes.
-  late final List<int> _slots = [for (var i = 0; i < _items.length; i++) i];
+  late final List<int> _slots = [
+    for (var i = 0; i < _items.length; i++) _nextSlot++,
+  ];
 
-  /// Sync is paused on stage: nothing changes what is shown (ADR-0007).
+  int _nextSlot = 0;
+
+  /// The automatic sync is paused on stage: nothing changes what is shown by
+  /// itself (ADR-0007).
   late final SyncController _sync = ref.read(syncControllerProvider.notifier);
 
   /// Beat, count-in and click of this device (ADR-0026).
@@ -320,6 +336,8 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     }
     if (_drawing != _annotations.active) {
       setState(() => _drawing = _annotations.active);
+      // A sync that ended meanwhile (ADR-0089).
+      if (!_drawing) unawaited(_settle());
     }
   }
 
@@ -497,11 +515,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     reserveLiveFits(widget.items.length);
     // The personal adjustments and attachments of every song are read now
     // and kept, so a page never waits for them at a turn (#2023).
-    for (final id in {for (final item in widget.items) ?item.song?.id}) {
-      ref
-        ..listenManual(overlayProvider(id), (_, _) {})
-        ..listenManual(attachmentsProvider(id), (_, _) {});
-    }
+    _keepSongData();
     _preparation.focus(_index);
     // Created with the screen: it reads providers, which dispose must not.
     _projection;
@@ -520,6 +534,18 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     });
   }
 
+  final _keptSongs = <String>{};
+
+  void _keepSongData() {
+    for (final item in _items) {
+      final id = item.song?.id;
+      if (id == null || !_keptSongs.add(id)) continue;
+      ref
+        ..listenManual(overlayProvider(id), (_, _) {})
+        ..listenManual(attachmentsProvider(id), (_, _) {});
+    }
+  }
+
   /// The app went to the background (minimised, another app, the screen
   /// locked; not a split screen, where it stays visible).
   void _onHide() => _beat.onHide();
@@ -529,6 +555,10 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     super.didChangeDependencies();
     _route = ModalRoute.of(context);
     _messenger = ScaffoldMessenger.maybeOf(context);
+    // A sheet or menu over live mode closed: a sync may wait (ADR-0089).
+    if (_renewDue || _goneSlot != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _settle());
+    }
   }
 
   @override
@@ -710,7 +740,14 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
       canEditSet: ref.read(currentBandProvider).canManageSets,
     );
     if (target != null) _jumpTo(target);
+    if (_moved) {
+      _moved = false;
+      _offerSync();
+    }
   }
+
+  /// Whether the order of the set was changed in the open set overview.
+  bool _moved = false;
 
   /// Moves an item of the set (#1732). For those who may edit the set the
   /// set's order is stored, for the whole band, like a move in the set
@@ -721,13 +758,214 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     if (move.from == move.to) return;
     setState(() => _applyMove(move));
     if (!ref.read(currentBandProvider).canManageSets) return;
+    _moved = true;
+    // Without an item that only stays on stage (ADR-0089).
+    final ids = <String>[];
+    var position = 0;
     for (var i = 0; i < _items.length; i++) {
-      _items[i] = _items[i].withSetPosition(i);
+      if (_slots[i] == _goneSlot) continue;
+      _items[i] = _items[i].withSetPosition(position++);
+      if (_items[i].itemId case final id?) ids.add(id);
     }
-    await ref.read(setRepositoryProvider).reorderSome([
-      for (final item in _items) ?item.itemId,
-    ]);
+    await _store(() => ref.read(setRepositoryProvider).reorderSome(ids));
   }
+
+  /// The last change of the set stored here and how many there were, so a
+  /// sync that ends meanwhile does not show the set without them.
+  Future<void> _stored = Future.value();
+  int _changes = 0;
+
+  Future<T> _store<T>(Future<T> Function() change) {
+    _changes++;
+    final result = change();
+    final before = _stored;
+    _stored = () async {
+      await before;
+      try {
+        await result;
+      } catch (_) {
+        // Told by the caller.
+      }
+    }();
+    return result;
+  }
+
+  /// After an own change of the set for the band: the others see it only
+  /// once it is synced (ADR-0089).
+  void _offerSync({bool queue = false}) {
+    if (!mounted || !_canSync || ref.read(currentBandProvider).isLocal) return;
+    final l10n = AppLocalizations.of(context);
+    showMessageOn(
+      _messenger,
+      l10n.liveSyncOffer,
+      key: const Key('live-sync-offer'),
+      action: (
+        label: l10n.syncNow,
+        onPressed: _syncNow,
+        key: const Key('live-sync-offer-now'),
+      ),
+      queue: queue,
+    );
+  }
+
+  bool get _canSync => widget.reload != null && ref.read(authProvider) != null;
+
+  /// *Sync now* on stage (ADR-0089): one run, what it brought is shown at
+  /// once, and one message says how it ended.
+  Future<void> _syncNow() async {
+    if (!mounted) {
+      // The offer was tapped after leaving live mode.
+      await _sync.syncNow();
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    showMessageOn(
+      _messenger,
+      l10n.syncRunning,
+      key: const Key('live-sync-running'),
+    );
+    final report = await _sync.syncInLive(onStored: _renew);
+    if (!mounted || report == null || report.stopped) return;
+    // What was stored before an error, or changed after the first look.
+    _renew();
+    final error = report.error;
+    // Refused changes and lost bands have their own messages.
+    final told =
+        report.settingsTakenOver ||
+        report.goneBands.isNotEmpty ||
+        report.closedOrganizations.isNotEmpty ||
+        report.refusedUploads.isNotEmpty ||
+        report.undoneChanges.isNotEmpty;
+    // Also the one that the sync runs, when it still waits to be shown.
+    if (!told) _messenger?.clearSnackBars();
+    showMessageOn(
+      _messenger,
+      switch (error) {
+        null => changesText(l10n, report.changes) ?? l10n.liveSyncUpToDate,
+        BackendErrorKind.network => l10n.syncOffline,
+        final kind => backendErrorText(l10n, kind),
+      },
+      key: const Key('live-sync-done'),
+      queue: told,
+    );
+  }
+
+  /// Items were loaded again by a sync and wait to be shown.
+  bool _renewDue = false;
+  bool _renewing = false;
+
+  /// The page of an item that is no longer in the set; it goes with the
+  /// next turn.
+  int? _goneSlot;
+
+  void _renew() {
+    _renewDue = true;
+    unawaited(_settle());
+  }
+
+  /// Not while drawing, under an open sheet or menu (it knows the items by
+  /// their place), or during a turn.
+  bool get _maySettle =>
+      mounted &&
+      !_leaving &&
+      !_drawing &&
+      (_route?.isCurrent ?? true) &&
+      !_stage.turning;
+
+  /// Shows what a sync brought (ADR-0089) and drops an item that is gone,
+  /// as soon as nothing is in the way; called again when that may be.
+  Future<void> _settle() async {
+    if (_renewing) return;
+    _renewing = true;
+    try {
+      while (_maySettle) {
+        if (_goneSlot != null && _slots[_index] != _goneSlot) _dropGone();
+        if (!_renewDue) return;
+        _renewDue = false;
+        await _stored;
+        final changes = _changes;
+        final loaded = await widget.reload!();
+        if (!_maySettle || changes != _changes) {
+          _renewDue = true;
+          continue;
+        }
+        _show(
+          renewItems(
+            _items,
+            loaded,
+            current: _index,
+            keepOrder:
+                !ref.read(currentBandProvider).canManageSets &&
+                isTemporaryOrder(_items),
+          ),
+        );
+        _goneSlot =
+            loaded.isNotEmpty &&
+                _items[_index].itemId != null &&
+                loaded.every((l) => l.itemId != _items[_index].itemId)
+            ? _slots[_index]
+            : null;
+      }
+    } finally {
+      _renewing = false;
+    }
+    if (mounted && _stage.turning) _stage.afterTurn(_settle);
+  }
+
+  /// The item that is gone was turned away from.
+  void _dropGone() {
+    final kept = [
+      for (final (i, slot) in _slots.indexed)
+        if (slot != _goneSlot) i,
+    ];
+    _goneSlot = null;
+    if (kept.length == _items.length) return;
+    _show((items: [for (final i in kept) _items[i]], from: kept));
+  }
+
+  /// Puts [renewed] on stage: everything kept per item goes with it, and the
+  /// item on stage stays, at its place in the song.
+  void _show(RenewedItems renewed) {
+    final (:items, :from) = renewed;
+    final to = newIndexOf(from);
+    final before = _items[_index];
+    setState(() {
+      final slots = [
+        for (final old in from) old == null ? _nextSlot++ : _slots[old],
+      ];
+      _items
+        ..clear()
+        ..addAll(items);
+      _slots
+        ..clear()
+        ..addAll(slots);
+      _index = to(_index)!;
+      reserveLiveFits(_items.length);
+      _keepSongData();
+      _stage.renew(to);
+      _beat.renew(to);
+      _preparation.renew(to, length: _items.length, current: _index);
+      _midi.moved(_index);
+      _pageWidgets.clear();
+      _stage.place(_index, length: _items.length);
+    });
+    if (!_sameProjected(before, _items[_index])) {
+      // Once the song is laid out: the projection follows its page.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _projection.show(_index);
+      });
+    }
+  }
+
+  /// Whether the projection shows the same for [a] and [b]; showing it again
+  /// would start at the first slide.
+  static bool _sameProjected(LiveItem a, LiveItem b) =>
+      a.song?.chordproSource == b.song?.chordproSource &&
+      a.song?.title == b.song?.title &&
+      a.setSequence == b.setSequence &&
+      a.arrangement?.sequence == b.arrangement?.sequence &&
+      a.icon == b.icon &&
+      a.label == b.label;
 
   /// Puts the set's order back after an order for now (#1732).
   void _resetOrder() => setState(() {
@@ -797,7 +1035,10 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
       _items[_index] = item.withSetTranspose(transpose);
       _pageWidgets.remove(_index);
     });
-    await ref.read(setRepositoryProvider).setItemTranspose(id, transpose);
+    await _store(
+      () => ref.read(setRepositoryProvider).setItemTranspose(id, transpose),
+    );
+    _offerSync();
   }
 
   /// Makes the key of the current set item, shown as [keyLabel], the
@@ -806,8 +1047,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
   /// (#1932) brings back the old arrangement and this item's
   /// transposition.
   Future<void> _useKeyForBand(String keyLabel) async {
-    final index = _index;
-    final item = _items[index];
+    final item = _items[_index];
     final id = item.setItemId, song = item.song;
     if (id == null || song == null) return;
     final change = await useSetKeyForBand(
@@ -818,23 +1058,26 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
       onUndone: (change) => _showBandKey(
         change.band,
         song.id,
-        index: index,
+        itemId: id,
         setTranspose: change.itemTranspose,
       ),
     );
     if (change == null) return;
-    await _showBandKey(change.band, song.id, index: index, setTranspose: 0);
+    await _showBandKey(change.band, song.id, itemId: id, setTranspose: 0);
+    // After the message with Undo.
+    _offerSync(queue: true);
   }
 
   /// Shows the band's current arrangement of [songId] on every item of the
-  /// song in this set, and [setTranspose] as the item at [index]'s own.
+  /// song in this set, and [setTranspose] as the set item [itemId]'s own.
   Future<void> _showBandKey(
     String band,
     String songId, {
-    required int index,
+    required String itemId,
     required int setTranspose,
   }) async {
     if (!mounted) return;
+    _changes++;
     final arrangement = await ref
         .read(arrangementRepositoryProvider)
         .get(band, songId);
@@ -844,7 +1087,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
         if (other.song?.id != songId || other.setItemId == null) continue;
         _items[i] = other.withBandKey(
           arrangement,
-          setTranspose: i == index ? setTranspose : null,
+          setTranspose: other.setItemId == itemId ? setTranspose : null,
         );
         _pageWidgets.remove(i);
       }
@@ -1134,6 +1377,14 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                                           // Another item stops the beat (ADR-0026).
                                           unawaited(_beat.onItemShown(i));
                                         });
+                                        // An item that is gone was left
+                                        // (ADR-0089).
+                                        if (_goneSlot != null || _renewDue) {
+                                          WidgetsBinding.instance
+                                              .addPostFrameCallback(
+                                                (_) => _settle(),
+                                              );
+                                        }
                                       },
                                       itemBuilder: (context, i) =>
                                           _pageWidgets.putIfAbsent(
@@ -1323,6 +1574,14 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                                     captureKey: _view,
                                   ),
                                 },
+                                // By hand only (ADR-0089).
+                                onSync:
+                                    widget.reload != null &&
+                                        ref.watch(
+                                          authProvider.select((u) => u != null),
+                                        )
+                                    ? _syncNow
+                                    : null,
                                 // Only while MIDI program changes are on
                                 // (ADR-0039).
                                 onSendProgram:

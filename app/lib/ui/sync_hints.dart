@@ -29,6 +29,8 @@ void listenForSyncHints(
   ref.listen(syncControllerProvider, (previous, next) {
     final report = next.lastReport;
     if (report == null || identical(report, previous?.lastReport)) return;
+    // Started on stage, which tells it (ADR-0089).
+    if (next.inLive) return;
     final change = report.changes
         .where((c) => c.recordId == recordId && c.kind.isSet == isSet)
         // A deletion wins over a change in the same run.
@@ -109,8 +111,15 @@ String syncHintText(AppLocalizations l10n, SyncChange change, String? name) {
 }
 
 /// "While you were playing live: 1 song deleted, 2 songs changed", or null
-/// when nothing changed. A song or set counts once, deleted if it was.
+/// when nothing changed.
 String? liveSummaryText(AppLocalizations l10n, List<SyncChange> changes) {
+  final text = changesText(l10n, changes);
+  return text == null ? null : l10n.syncHintAfterLive(text);
+}
+
+/// "1 song deleted, 2 songs changed", or null when nothing changed. A song
+/// or set counts once, deleted if it was.
+String? changesText(AppLocalizations l10n, List<SyncChange> changes) {
   final deleted = {
     for (final c in changes)
       if (c.kind.isDeletion) (c.kind.isSet, c.recordId),
@@ -131,5 +140,5 @@ String? liveSummaryText(AppLocalizations l10n, List<SyncChange> changes) {
     ])
       if (n > 0) text(n),
   ];
-  return parts.isEmpty ? null : l10n.syncHintAfterLive(parts.join(', '));
+  return parts.isEmpty ? null : parts.join(', ');
 }

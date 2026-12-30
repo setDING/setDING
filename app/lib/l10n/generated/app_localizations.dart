@@ -2047,6 +2047,18 @@ abstract class AppLocalizations {
   /// **'Verschieben'**
   String get liveOrderMove;
 
+  /// No description provided for @liveSyncUpToDate.
+  ///
+  /// In de, this message translates to:
+  /// **'Alles ist aktuell.'**
+  String get liveSyncUpToDate;
+
+  /// No description provided for @liveSyncOffer.
+  ///
+  /// In de, this message translates to:
+  /// **'Die anderen sehen deine Änderung erst, wenn du synchronisierst.'**
+  String get liveSyncOffer;
+
   /// No description provided for @liveExit.
   ///
   /// In de, this message translates to:

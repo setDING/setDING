@@ -648,6 +648,8 @@
   "liveOrderTemporary": "Temporäre Reihenfolge",
   "liveOrderReset": "Zurück zur Set-Reihenfolge",
   "liveOrderMove": "Verschieben",
+  "liveSyncUpToDate": "Alles ist aktuell.",
+  "liveSyncOffer": "Die anderen sehen deine Änderung erst, wenn du synchronisierst.",
   "liveExit": "Live-Modus beenden",
   "liveZonePrevious": "Zurückblättern",
   "liveZoneControls": "Steuerung",

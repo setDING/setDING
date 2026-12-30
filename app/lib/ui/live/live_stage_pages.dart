@@ -8,6 +8,7 @@ import '../theme.dart';
 import 'live_chordpro_page.dart';
 import 'live_item.dart';
 import 'live_preparation.dart';
+import 'live_renew.dart';
 import 'live_reorder.dart';
 import 'pdf_spread_view.dart';
 import 'set_progress_bar.dart';
@@ -108,6 +109,60 @@ class LiveStagePages {
     moveInMap(_fit, move);
     moveInMap(_songPages, move);
     scheduleProgress();
+  }
+
+  /// The items were renewed (ADR-0089): the controllers go to where [to]
+  /// says their item stands now, those of items that are gone are disposed
+  /// once their pages are.
+  void renew(int? Function(int index) to) {
+    final gone = <ChangeNotifier>[
+      ...renewMap<ScrollController>(_scroll, to),
+      ...renewMap<PdfSpreadController>(_spread, to),
+      ...renewMap<SongPageController>(_songPages, to),
+    ];
+    renewMap(_pdf, to);
+    renewMap(_fit, to);
+    if (gone.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        for (final controller in gone) {
+          controller.dispose();
+        }
+      });
+    }
+    scheduleProgress();
+  }
+
+  /// Shows item [index] after the items changed, without a turn; there are
+  /// [length] now.
+  void place(int index, {required int length}) {
+    if (!pageView.hasClients || pageView.page?.round() == index) return;
+    final position = pageView.position;
+    final end = (length - 1) * position.viewportDimension;
+    // The page view learns of new items only with the next frame and would
+    // go back to its old end until then.
+    if (end > position.maxScrollExtent) {
+      position.applyContentDimensions(position.minScrollExtent, end);
+    }
+    pageView.jumpToPage(index);
+  }
+
+  /// Whether a turn to another item is still moving.
+  bool get turning =>
+      pageView.hasClients && pageView.position.isScrollingNotifier.value;
+
+  /// Runs [then] once the turn under way has ended.
+  void afterTurn(VoidCallback then) {
+    final moving = pageView.position.isScrollingNotifier;
+    late final VoidCallback listener;
+    listener = () {
+      if (moving.value) return;
+      moving.removeListener(listener);
+      // Not within the scrolling that ends now.
+      WidgetsBinding.instance
+        ..addPostFrameCallback((_) => then())
+        ..ensureVisualUpdate();
+    };
+    moving.addListener(listener);
   }
 
   /// Where the set and the current song stand, for the progress bar

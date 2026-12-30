@@ -215,6 +215,11 @@ class SyncEngine {
   bool get paused => _store.paused;
   set paused(bool value) => _store.paused = value;
 
+  /// Called in a run once the texts, sets and arrangements are stored and
+  /// the own changes sent, before files are downloaded: a sync by hand in
+  /// live mode shows them then (ADR-0089).
+  void Function()? onRecordsStored;
+
   Future<SyncReport>? _running;
 
   /// The sync that runs once the running one ended, shared by every call
@@ -391,6 +396,7 @@ class SyncEngine {
         ..mayStop = true
         ..checkStop();
       await _sets.resolveMissingSongs();
+      onRecordsStored?.call();
       // After the push, so this device's frozen plays are included.
       for (final org in orgIds) {
         await _pullOrgPlays(org);
