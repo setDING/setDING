@@ -8910,4 +8910,56 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pickSongAgain => 'Ajouter encore une fois';
+
+  @override
+  String get settingsHeadingLiveQuick => 'Bouton rapide en mode live';
+
+  @override
+  String get settingsLiveQuickButton => 'Afficher le bouton rapide';
+
+  @override
+  String get settingsLiveQuickButtonHint =>
+      'Un bouton à moitié transparent en bas de l\'écran ouvre tes actions. Avec une seule action, il la déclenche directement.';
+
+  @override
+  String get settingsLiveQuickActions => 'Actions du bouton rapide';
+
+  @override
+  String get settingsLiveQuickActionsHint =>
+      'Une à cinq actions. Fais-les glisser dans l\'ordre voulu.';
+
+  @override
+  String get settingsLiveQuickLabels => 'Libeller les actions rapides';
+
+  @override
+  String get settingsLiveQuickLabelsHint =>
+      'Avec le nom à côté de l\'icône. Sinon, un appui long affiche le nom.';
+
+  @override
+  String get settingsLiveQuickButtonLeft => 'Bouton rapide à gauche';
+
+  @override
+  String get settingsLiveQuickButtonLeftHint =>
+      'En bas à gauche au lieu d\'en bas à droite.';
+
+  @override
+  String get liveQuickOpen => 'Ouvrir les actions rapides';
+
+  @override
+  String get liveQuickClose => 'Fermer les actions rapides';
+
+  @override
+  String get liveQuickMove => 'Déplacer l\'action';
+
+  @override
+  String get liveQuickControls => 'Barre de commande';
+
+  @override
+  String get liveQuickAnnotations => 'Afficher et masquer les annotations';
+
+  @override
+  String get liveQuickChordView => 'Changer l\'affichage des accords';
+
+  @override
+  String get liveQuickBeat => 'Démarrer et arrêter la pulsation';
 }

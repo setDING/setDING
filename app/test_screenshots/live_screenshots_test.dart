@@ -1227,6 +1227,42 @@ void main() {
     });
   }
 
+  // The quick button of live mode, open, and its actions in the settings
+  // (#2097).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('live quick button $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      final items = await tester.runAsync(() async {
+        final id = await app.songs.createSong(source: demoSongSource);
+        return [LiveItem.song((await app.songs.getSong(id))!)];
+      });
+      Widget page(Widget home) => RepaintBoundary(
+        key: UniqueKey(),
+        child: app.build(home: home),
+      );
+      await tester.pumpWidget(page(LiveScreen(items: items!)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('live-quick-button')));
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_4o_live_quick_button');
+
+      await tester.pumpWidget(page(const SettingsScreen()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('settings-category-display')));
+      await tester.pumpAndSettle();
+      final actions = find.byKey(const Key('settings-live-quick-actions'));
+      await tester.ensureVisible(actions);
+      await tester.pumpAndSettle();
+      await tester.tap(actions);
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_4p_settings_live_quick');
+      await app.dispose(tester);
+    });
+  }
+
   // The tap zones drawn with the first-visit hint of live mode (#1662).
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('live tap zones $lang', (tester) async {

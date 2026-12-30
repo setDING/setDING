@@ -47,6 +47,10 @@ class AppSettings {
     this.verseChords = VerseChords.all,
     this.stackedChoruses = false,
     this.setProgress = true,
+    this.liveQuickButton = true,
+    this.liveQuickActions = defaultLiveQuickActions,
+    this.liveQuickButtonLeft = false,
+    this.liveQuickLabels = false,
     this.chorusRepeat = ChorusRepeat.auto,
     this.fontSize = 20,
     this.instrument = 'guitar',
@@ -164,6 +168,26 @@ class AppSettings {
   /// A progress bar of the set in live mode: the items of the set and the
   /// pages of the current song (ADR-0007).
   final bool setProgress;
+
+  /// The floating button of live mode that opens the [liveQuickActions]
+  /// (ADR-0007, #2097); with one action it triggers it directly.
+  final bool liveQuickButton;
+
+  /// One to [maxLiveQuickActions] actions, from the top down.
+  final List<LiveQuickAction> liveQuickActions;
+
+  /// The button at the bottom left instead of the bottom right.
+  final bool liveQuickButtonLeft;
+
+  /// The open actions with their names; otherwise only their icons.
+  final bool liveQuickLabels;
+
+  static const maxLiveQuickActions = 5;
+  static const defaultLiveQuickActions = [
+    LiveQuickAction.leave,
+    LiveQuickAction.overview,
+    LiveQuickAction.controls,
+  ];
   final ChorusRepeat chorusRepeat;
 
   /// Base font size for lyrics in logical pixels.
@@ -528,6 +552,10 @@ class AppSettings {
     VerseChords? verseChords,
     bool? stackedChoruses,
     bool? setProgress,
+    bool? liveQuickButton,
+    List<LiveQuickAction>? liveQuickActions,
+    bool? liveQuickButtonLeft,
+    bool? liveQuickLabels,
     ChorusRepeat? chorusRepeat,
     double? fontSize,
     String? instrument,
@@ -614,6 +642,10 @@ class AppSettings {
     verseChords: verseChords ?? this.verseChords,
     stackedChoruses: stackedChoruses ?? this.stackedChoruses,
     setProgress: setProgress ?? this.setProgress,
+    liveQuickButton: liveQuickButton ?? this.liveQuickButton,
+    liveQuickActions: liveQuickActions ?? this.liveQuickActions,
+    liveQuickButtonLeft: liveQuickButtonLeft ?? this.liveQuickButtonLeft,
+    liveQuickLabels: liveQuickLabels ?? this.liveQuickLabels,
     chorusRepeat: chorusRepeat ?? this.chorusRepeat,
     instrument: instrument ?? this.instrument,
     bassStrings: bassStrings ?? this.bassStrings,

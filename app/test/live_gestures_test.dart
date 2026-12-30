@@ -130,7 +130,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('1 / 2'), findsOneWidget);
 
-    await tester.tapAt(Offset(page.right - 20, page.bottom - 20));
+    await tester.tapAt(Offset(page.right - 20, page.bottom - 120));
     await tester.pumpAndSettle();
     expect(find.text('2 / 2'), findsOneWidget);
 
@@ -250,7 +250,7 @@ void main() {
     await tester.pumpAndSettle();
     final page = tester.getRect(find.byType(PageView));
     Future<void> tap(double x) async {
-      await tester.tapAt(Offset(x, page.bottom - 20));
+      await tester.tapAt(Offset(x, page.bottom - 120));
       await tester.pumpAndSettle();
     }
 

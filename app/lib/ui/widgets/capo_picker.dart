@@ -17,6 +17,7 @@ class CapoPicker extends StatelessWidget {
     required this.hasKey,
     required this.onChanged,
     this.compact = false,
+    this.controller,
   });
 
   /// The personal capo: null = as written in the song (`{capo}`), 0 =
@@ -36,6 +37,9 @@ class CapoPicker extends StatelessWidget {
   /// An icon button with the fret as a badge, for the live control bar.
   final bool compact;
 
+  /// Opens the menu from elsewhere (#2097).
+  final MenuController? controller;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -52,6 +56,7 @@ class CapoPicker extends StatelessWidget {
     };
     final fret = formatter.effectiveCapo;
     return MenuAnchor(
+      controller: controller,
       reservedPadding: menuReservedPadding(context),
       builder: (context, controller, _) {
         void toggle() =>

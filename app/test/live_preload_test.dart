@@ -81,7 +81,7 @@ void main() {
         .singleWhere((b) => b.song.title == title);
     final prepared = body('Second');
     final page = tester.getRect(find.byType(PageView));
-    await tester.tapAt(Offset(page.right - 20, page.bottom - 20));
+    await tester.tapAt(Offset(page.right - 20, page.bottom - 120));
     await tester.pumpAndSettle();
     expect(find.text('2 / 4'), findsOneWidget);
     expect(find.text('Second'), findsOneWidget);
@@ -93,7 +93,7 @@ void main() {
     expect(built('Third'), findsOneWidget);
     expect(built('Fourth'), findsNothing);
 
-    await tester.tapAt(Offset(page.right - 20, page.bottom - 20));
+    await tester.tapAt(Offset(page.right - 20, page.bottom - 120));
     await tester.pumpAndSettle();
     expect(find.text('3 / 4'), findsOneWidget);
     expect(built('First'), findsNothing);
@@ -118,13 +118,13 @@ void main() {
     await tester.pumpWidget(app.build(home: LiveScreen(items: items)));
     await tester.pumpAndSettle();
     final page = tester.getRect(find.byType(PageView));
-    await tester.tapAt(Offset(page.right - 20, page.bottom - 20));
+    await tester.tapAt(Offset(page.right - 20, page.bottom - 120));
     await tester.pumpAndSettle();
     expect(find.text('2 / 4'), findsOneWidget);
     expect(built('Tres'), findsOneWidget);
 
     final measured = debugMeasureBlocksCalls;
-    await tester.tapAt(Offset(page.right - 20, page.bottom - 20));
+    await tester.tapAt(Offset(page.right - 20, page.bottom - 120));
     // The frames of the turn: the song after next is only a placeholder,
     // the first song is not disposed.
     for (var t = 0; t < 300; t += 50) {
@@ -181,7 +181,7 @@ void main() {
 
     await tester.tapAt(page.center);
     await tester.pumpAndSettle();
-    await tester.tapAt(Offset(page.right - 20, page.bottom - 20));
+    await tester.tapAt(Offset(page.right - 20, page.bottom - 120));
     await tester.pumpAndSettle();
     expect(find.text('2 / 3'), findsOneWidget);
     expect(body('Alpha'), same(alpha));
@@ -218,7 +218,7 @@ void main() {
     );
 
     final page = tester.getRect(find.byType(PageView));
-    await tester.tapAt(Offset(page.right - 20, page.bottom - 20));
+    await tester.tapAt(Offset(page.right - 20, page.bottom - 120));
     await tester.pump();
     expect(tester.widget<Text>(indicator).data, startsWith('Page 2/'));
     expect(find.byType(SongBody), findsOneWidget);
@@ -269,7 +269,7 @@ void main() {
     // The same as built at once: all lines, in the fitted size.
     await tester.pumpAndSettle();
     final page = tester.getRect(find.byType(PageView));
-    await tester.tapAt(Offset(page.right - 20, page.bottom - 20));
+    await tester.tapAt(Offset(page.right - 20, page.bottom - 120));
     await tester.pumpAndSettle();
     expect(find.text('2 / 2'), findsOneWidget);
     for (var v = 1; v <= 6; v++) {
@@ -294,7 +294,7 @@ void main() {
     // Not prepared yet.
     expect(built('Second'), findsNothing);
     final page = tester.getRect(find.byType(PageView));
-    await tester.tapAt(Offset(page.right - 20, page.bottom - 20));
+    await tester.tapAt(Offset(page.right - 20, page.bottom - 120));
     await tester.pump();
     // Built at once in the first frame of the turn.
     expect(built('Second'), findsOneWidget);

@@ -310,7 +310,7 @@ void main() {
 
       // The touch zone reaches into the page, but taps go through to it.
       final page = tester.getRect(find.byType(PageView));
-      await tester.tapAt(Offset(page.right - 20, page.bottom - 12));
+      await tester.tapAt(Offset(page.right - 120, page.bottom - 12));
       await tester.pumpAndSettle();
       expect(progress(tester).index, 1);
       await app.dispose(tester);

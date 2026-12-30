@@ -8847,4 +8847,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pickSongAgain => 'Add again';
+
+  @override
+  String get settingsHeadingLiveQuick => 'Quick button in live mode';
+
+  @override
+  String get settingsLiveQuickButton => 'Show quick button';
+
+  @override
+  String get settingsLiveQuickButtonHint =>
+      'A half transparent button at the bottom edge opens your actions. With only one action it triggers it directly.';
+
+  @override
+  String get settingsLiveQuickActions => 'Actions of the quick button';
+
+  @override
+  String get settingsLiveQuickActionsHint =>
+      'One to five actions. Drag them into your order.';
+
+  @override
+  String get settingsLiveQuickLabels => 'Label quick actions';
+
+  @override
+  String get settingsLiveQuickLabelsHint =>
+      'With the name beside the icon. Without, a long press shows the name.';
+
+  @override
+  String get settingsLiveQuickButtonLeft => 'Quick button on the left';
+
+  @override
+  String get settingsLiveQuickButtonLeftHint =>
+      'At the bottom left instead of the bottom right.';
+
+  @override
+  String get liveQuickOpen => 'Open quick actions';
+
+  @override
+  String get liveQuickClose => 'Close quick actions';
+
+  @override
+  String get liveQuickMove => 'Move action';
+
+  @override
+  String get liveQuickControls => 'Control bar';
+
+  @override
+  String get liveQuickAnnotations => 'Show and hide annotations';
+
+  @override
+  String get liveQuickChordView => 'Switch chord view';
+
+  @override
+  String get liveQuickBeat => 'Start and stop the beat';
 }

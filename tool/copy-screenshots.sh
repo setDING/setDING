@@ -90,6 +90,8 @@ map=(
   live_back_again 4l_live_back_again
   live_set_end 4m_live_set_end
   live_resume 4n_live_resume
+  live_quick_button 4o_live_quick_button
+  settings_live_quick 4p_settings_live_quick
   live_tap_zones 4o_live_tap_zones
   annotations 17_annotations
   annotations_live 17b_annotations_live

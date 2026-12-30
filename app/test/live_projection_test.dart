@@ -406,6 +406,23 @@ void main() {
     // Still projecting: the bar shows once the controls are closed.
     await tapAt(tester, 0.5);
     expect(find.byKey(const Key('projection-bar')), findsOneWidget);
+
+    // The quick button too (#2097), beside or above the projection bar.
+    final button = find.byKey(const Key('live-quick-button'));
+    expect(
+      tester
+          .getRect(button)
+          .overlaps(tester.getRect(find.byKey(const Key('projection-bar')))),
+      isFalse,
+    );
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('live-quick-leave')));
+    await tester.pumpAndSettle();
+    expect(find.text('Leave live mode?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LiveScreen), findsOneWidget);
     await app.dispose(tester);
   });
 

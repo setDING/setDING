@@ -118,6 +118,26 @@ final _cases = <String, _Case>{
     set: (s, v) => s.copyWith(setProgress: v as bool),
     get: (s) => s.setProgress,
   ),
+  'liveQuickButton': (
+    value: false,
+    set: (s, v) => s.copyWith(liveQuickButton: v as bool),
+    get: (s) => s.liveQuickButton,
+  ),
+  'liveQuickActions': (
+    value: const [LiveQuickAction.key, LiveQuickAction.beat],
+    set: (s, v) => s.copyWith(liveQuickActions: v as List<LiveQuickAction>),
+    get: (s) => s.liveQuickActions,
+  ),
+  'liveQuickButtonLeft': (
+    value: true,
+    set: (s, v) => s.copyWith(liveQuickButtonLeft: v as bool),
+    get: (s) => s.liveQuickButtonLeft,
+  ),
+  'liveQuickLabels': (
+    value: true,
+    set: (s, v) => s.copyWith(liveQuickLabels: v as bool),
+    get: (s) => s.liveQuickLabels,
+  ),
   'chorusRepeat': (
     value: ChorusRepeat.values.last,
     set: (s, v) => s.copyWith(chorusRepeat: v as ChorusRepeat),

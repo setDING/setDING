@@ -4851,5 +4851,21 @@
       }
     }
   },
-  "pickSongAgain": "Add again"
+  "pickSongAgain": "Add again",
+  "settingsHeadingLiveQuick": "Quick button in live mode",
+  "settingsLiveQuickButton": "Show quick button",
+  "settingsLiveQuickButtonHint": "A half transparent button at the bottom edge opens your actions. With only one action it triggers it directly.",
+  "settingsLiveQuickActions": "Actions of the quick button",
+  "settingsLiveQuickActionsHint": "One to five actions. Drag them into your order.",
+  "settingsLiveQuickLabels": "Label quick actions",
+  "settingsLiveQuickLabelsHint": "With the name beside the icon. Without, a long press shows the name.",
+  "settingsLiveQuickButtonLeft": "Quick button on the left",
+  "settingsLiveQuickButtonLeftHint": "At the bottom left instead of the bottom right.",
+  "liveQuickOpen": "Open quick actions",
+  "liveQuickClose": "Close quick actions",
+  "liveQuickMove": "Move action",
+  "liveQuickControls": "Control bar",
+  "liveQuickAnnotations": "Show and hide annotations",
+  "liveQuickChordView": "Switch chord view",
+  "liveQuickBeat": "Start and stop the beat"
 }

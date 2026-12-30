@@ -2326,5 +2326,21 @@
   "tunerAddString": "Ajouter une corde",
   "tunerRemoveString": "Retirer la corde",
   "tunerTuningDeleted": "« {name} » supprimé",
-  "pickSongAgain": "Ajouter encore une fois"
+  "pickSongAgain": "Ajouter encore une fois",
+  "settingsHeadingLiveQuick": "Bouton rapide en mode live",
+  "settingsLiveQuickButton": "Afficher le bouton rapide",
+  "settingsLiveQuickButtonHint": "Un bouton à moitié transparent en bas de l'écran ouvre tes actions. Avec une seule action, il la déclenche directement.",
+  "settingsLiveQuickActions": "Actions du bouton rapide",
+  "settingsLiveQuickActionsHint": "Une à cinq actions. Fais-les glisser dans l'ordre voulu.",
+  "settingsLiveQuickLabels": "Libeller les actions rapides",
+  "settingsLiveQuickLabelsHint": "Avec le nom à côté de l'icône. Sinon, un appui long affiche le nom.",
+  "settingsLiveQuickButtonLeft": "Bouton rapide à gauche",
+  "settingsLiveQuickButtonLeftHint": "En bas à gauche au lieu d'en bas à droite.",
+  "liveQuickOpen": "Ouvrir les actions rapides",
+  "liveQuickClose": "Fermer les actions rapides",
+  "liveQuickMove": "Déplacer l'action",
+  "liveQuickControls": "Barre de commande",
+  "liveQuickAnnotations": "Afficher et masquer les annotations",
+  "liveQuickChordView": "Changer l'affichage des accords",
+  "liveQuickBeat": "Démarrer et arrêter la pulsation"
 }

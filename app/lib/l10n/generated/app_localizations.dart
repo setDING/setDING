@@ -13537,6 +13537,102 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Nochmals hinzufügen'**
   String get pickSongAgain;
+
+  /// No description provided for @settingsHeadingLiveQuick.
+  ///
+  /// In de, this message translates to:
+  /// **'Schnelltaste im Live-Modus'**
+  String get settingsHeadingLiveQuick;
+
+  /// No description provided for @settingsLiveQuickButton.
+  ///
+  /// In de, this message translates to:
+  /// **'Schnelltaste anzeigen'**
+  String get settingsLiveQuickButton;
+
+  /// No description provided for @settingsLiveQuickButtonHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein halb durchsichtiger Knopf unten am Rand öffnet deine Aktionen. Mit nur einer Aktion löst er sie direkt aus.'**
+  String get settingsLiveQuickButtonHint;
+
+  /// No description provided for @settingsLiveQuickActions.
+  ///
+  /// In de, this message translates to:
+  /// **'Aktionen der Schnelltaste'**
+  String get settingsLiveQuickActions;
+
+  /// No description provided for @settingsLiveQuickActionsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Eine bis fünf Aktionen. Ziehe sie in deine Reihenfolge.'**
+  String get settingsLiveQuickActionsHint;
+
+  /// No description provided for @settingsLiveQuickLabels.
+  ///
+  /// In de, this message translates to:
+  /// **'Schnellaktionen beschriften'**
+  String get settingsLiveQuickLabels;
+
+  /// No description provided for @settingsLiveQuickLabelsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit Namen neben dem Symbol. Ohne zeigt langes Drücken den Namen.'**
+  String get settingsLiveQuickLabelsHint;
+
+  /// No description provided for @settingsLiveQuickButtonLeft.
+  ///
+  /// In de, this message translates to:
+  /// **'Schnelltaste links'**
+  String get settingsLiveQuickButtonLeft;
+
+  /// No description provided for @settingsLiveQuickButtonLeftHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Unten links statt unten rechts.'**
+  String get settingsLiveQuickButtonLeftHint;
+
+  /// Tooltip of the floating button of live mode that opens the chosen actions (#2097).
+  ///
+  /// In de, this message translates to:
+  /// **'Schnellaktionen öffnen'**
+  String get liveQuickOpen;
+
+  /// No description provided for @liveQuickClose.
+  ///
+  /// In de, this message translates to:
+  /// **'Schnellaktionen schliessen'**
+  String get liveQuickClose;
+
+  /// Label of the drag handle of an action of the quick button (#2097).
+  ///
+  /// In de, this message translates to:
+  /// **'Aktion verschieben'**
+  String get liveQuickMove;
+
+  /// No description provided for @liveQuickControls.
+  ///
+  /// In de, this message translates to:
+  /// **'Steuerleiste'**
+  String get liveQuickControls;
+
+  /// No description provided for @liveQuickAnnotations.
+  ///
+  /// In de, this message translates to:
+  /// **'Notizen ein- und ausblenden'**
+  String get liveQuickAnnotations;
+
+  /// No description provided for @liveQuickChordView.
+  ///
+  /// In de, this message translates to:
+  /// **'Akkordansicht wechseln'**
+  String get liveQuickChordView;
+
+  /// No description provided for @liveQuickBeat.
+  ///
+  /// In de, this message translates to:
+  /// **'Takt starten und stoppen'**
+  String get liveQuickBeat;
 }
 
 class _AppLocalizationsDelegate
