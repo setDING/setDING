@@ -26,7 +26,10 @@ abstract interface class TabChannel {
 /// it is kept in `sessionStorage`, and a new tab asks the open tabs for it.
 /// With [keepSignedIn] (the "Stay signed in" checkbox, unchecked by default)
 /// it is kept in `localStorage` and survives closing the browser. Signing out
-/// in one tab signs out all tabs ([onSignedOutElsewhere]).
+/// in one tab signs out all tabs ([onSignedOutElsewhere]), also those that are
+/// closed: a browser that reopens a closed tab restores its `sessionStorage`,
+/// so every sign-out is counted in `localStorage`, and a session stored in a
+/// tab before the last one is not used any more.
 class BrowserSessionStore implements SessionStore {
   BrowserSessionStore({
     required this.tab,
@@ -39,6 +42,10 @@ class BrowserSessionStore implements SessionStore {
   }
 
   static const key = 'setding.session';
+
+  /// [persistent]: how often someone signed out in this browser; [tab]: that
+  /// number when the tab got its session.
+  static const signOutsKey = 'setding.signOuts';
   static const _request = 'session?';
   static const _reply = 'session:';
   static const _signedOut = 'signed-out';
@@ -61,6 +68,24 @@ class BrowserSessionStore implements SessionStore {
   /// in; restored by [load].
   bool keepSignedIn = false;
 
+  /// The sign-outs in this browser so far.
+  String get _signOuts => persistent.read(signOutsKey) ?? '0';
+
+  /// Whether the session of this tab is from before the last sign-out.
+  bool get _outdated => (tab.read(signOutsKey) ?? '0') != _signOuts;
+
+  void _writeTab(String value) {
+    // A refreshed token belongs to the session the tab has already.
+    final refreshed = tab.read(key) != null;
+    tab.write(key, value);
+    if (!refreshed) tab.write(signOutsKey, _signOuts);
+  }
+
+  void _removeTab() {
+    tab.remove(key);
+    tab.remove(signOutsKey);
+  }
+
   Completer<String>? _asking;
   String? _current;
 
@@ -79,6 +104,7 @@ class BrowserSessionStore implements SessionStore {
 
   @override
   Future<void> load() async {
+    if (tab.read(key) != null && _outdated) _removeTab();
     if (tab.read(key) case final value?) {
       _current = value;
       keepSignedIn = false;
@@ -87,7 +113,7 @@ class BrowserSessionStore implements SessionStore {
       keepSignedIn = true;
     } else {
       _current = await _askOtherTabs();
-      if (_current case final value?) tab.write(key, value);
+      if (_current case final value?) _writeTab(value);
     }
   }
 
@@ -115,7 +141,7 @@ class BrowserSessionStore implements SessionStore {
       }
     } else if (message == _signedOut && _current != null) {
       _current = null;
-      tab.remove(key);
+      _removeTab();
       onSignedOutElsewhere?.call();
     }
   }
@@ -125,9 +151,9 @@ class BrowserSessionStore implements SessionStore {
     _current = value;
     if (keepSignedIn) {
       persistent.write(key, value);
-      tab.remove(key);
+      _removeTab();
     } else {
-      tab.write(key, value);
+      _writeTab(value);
       persistent.remove(key);
     }
   }
@@ -136,9 +162,12 @@ class BrowserSessionStore implements SessionStore {
   Future<void> delete() async {
     final wasSignedIn = _current != null;
     _current = null;
-    tab.remove(key);
+    _removeTab();
     persistent.remove(key);
-    if (wasSignedIn) _channel?.post(_signedOut);
+    if (wasSignedIn) {
+      persistent.write(signOutsKey, '${(int.tryParse(_signOuts) ?? 0) + 1}');
+      _channel?.post(_signedOut);
+    }
   }
 
   /// Stops listening to the other tabs.

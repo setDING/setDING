@@ -98,7 +98,7 @@ void main() {
 
     await later.delete();
     expect(later.current, isNull);
-    expect(local.values, isEmpty);
+    expect(local.values.keys, [BrowserSessionStore.signOutsKey]);
   });
 
   test('a new tab gets the session of an open tab', () async {
@@ -125,6 +125,65 @@ void main() {
     await second.load();
     expect(second.current, isNull);
   });
+
+  test(
+    'a closed tab that is reopened after a sign-out is signed out',
+    () async {
+      final local = _Storage();
+      // Two tabs with the session; the browser keeps the storage of the closed
+      // one and restores it when the tab is reopened.
+      final closed = _Storage();
+      final first = BrowserSessionStore(tab: closed, persistent: local);
+      await first.load();
+      await first.write('token');
+      expect(closed.values[BrowserSessionStore.key], 'token');
+      final other = _tab(local);
+      await other.write('token');
+
+      // Closed and reopened without a sign-out: still signed in.
+      final reopened = BrowserSessionStore(tab: closed, persistent: local);
+      await reopened.load();
+      expect(reopened.current, 'token');
+
+      await other.delete();
+      final later = BrowserSessionStore(tab: closed, persistent: local);
+      await later.load();
+      expect(later.current, isNull);
+      expect(closed.values, isEmpty);
+
+      // Signing in again works, also after a reload of the tab.
+      await later.write('token-2');
+      final reloaded = BrowserSessionStore(tab: closed, persistent: local);
+      await reloaded.load();
+      expect(reloaded.current, 'token-2');
+    },
+  );
+
+  test('a tab that missed the sign-out does not renew its session', () async {
+    final local = _Storage();
+    final storage = _Storage();
+    final missed = BrowserSessionStore(tab: storage, persistent: local);
+    await missed.write('token');
+    final other = _tab(local);
+    await other.write('token');
+    await other.delete();
+
+    await missed.write('token-refreshed');
+    final reloaded = BrowserSessionStore(tab: storage, persistent: local);
+    await reloaded.load();
+    expect(reloaded.current, isNull);
+  });
+
+  test(
+    'a session stored by an older version is kept until a sign-out',
+    () async {
+      final local = _Storage();
+      final tab = _Storage()..values[BrowserSessionStore.key] = 'token';
+      final store = BrowserSessionStore(tab: tab, persistent: local);
+      await store.load();
+      expect(store.current, 'token');
+    },
+  );
 
   test('signing out in one tab signs out the others', () async {
     final channels = _Channels();
