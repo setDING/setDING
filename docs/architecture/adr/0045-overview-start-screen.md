@@ -282,6 +282,18 @@ Further rules:
   when the charger is connected or removed), independent of the device
   setting that shows the level in live mode; a tap leads to *Screen & live
   mode*.
+- 2026-12-30: Owner request (#2085): the app bar has a **sync button**
+  (`SyncButton`), left of the account and band switchers. Its icon shows how
+  the sync stands: up to date, running, changes waiting (their number in the
+  badge), offline, or in the warning colour a problem (conflicts, a failed
+  sync, the last one more than a day ago or none yet). A tap starts a sync
+  like *Sync now* and a message says how it ended, because the tooltip with
+  the details barely shows on tablets (#744). Hidden while signed out and in
+  the web client, like the sync line of *Ready to play*. The **warning about
+  stale data** there has its own *Sync now* button; a tap on the line still
+  opens the settings. A line of text above the cards was rejected: it would
+  push the next set down and mostly say that all is well. On phones the name
+  in the band switcher gives way, so the app bar fits from 320 px.
 
 ## Open points
 

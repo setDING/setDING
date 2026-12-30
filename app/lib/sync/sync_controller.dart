@@ -540,6 +540,11 @@ final conflictsProvider = StreamProvider<List<SongConflict>>(
       .watch(),
 );
 
+/// How many songs have a conflict right now; [conflictsProvider] may still
+/// show the state before a sync that has just ended.
+Future<int> openConflicts(AppDatabase db) =>
+    db.songConflicts.count().getSingle();
+
 /// The conflict of one song, or null.
 final songConflictProvider = StreamProvider.autoDispose
     .family<SongConflict?, String>((ref, songId) {

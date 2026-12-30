@@ -217,6 +217,7 @@ map=(
   tuner_tuning_editor 60d_tuner_tuning_editor
   overview_readiness 44c_overview_readiness
   overview_readiness_battery 44e_overview_readiness_battery
+  overview_sync 44f_overview_sync
   page_turner_offer 44d_page_turner_offer
   settings_page_turner 19b_settings_page_turner
   settings_space_beat 19c_settings_space_beat
