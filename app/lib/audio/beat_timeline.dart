@@ -140,6 +140,17 @@ class BeatTimeline {
     return barStart == time ? position.bar : position.bar + 1;
   }
 
+  /// Moves the latest tempo change one bar later, counted in the tempo
+  /// before it, and returns the new time: its click was not ready at the
+  /// bar line (#2018). Only after a [changeTempo].
+  Duration postponeChange() {
+    assert(_segments.length > 1);
+    final change = _segments.removeLast();
+    final at = change.start + barLength(_segments.last.bpm);
+    _segments.add(_Segment(at, change.bpm, change.firstBar + 1));
+    return at;
+  }
+
   /// Changes the tempo from the next bar line after [now] on; returns the
   /// time of that bar line. Changes not yet reached are replaced.
   Duration changeTempo(int bpm, {required Duration now}) {

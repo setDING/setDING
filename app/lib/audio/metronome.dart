@@ -411,21 +411,62 @@ class Metronome {
 
   /// Changes the tempo from the next bar line on (tempo on stage, only
   /// until live mode is left).
-  Future<void> setTempo(int bpm) async {
+  Future<void> setTempo(int bpm) {
+    if (_timeline == null) return Future.value();
+    final clamped = bpm.clamp(minBpm, maxBpm);
+    tempo.value = clamped;
+    return _changeBar(clamped);
+  }
+
+  /// How long before a bar line a new bar must be with the audio engine to
+  /// start on it; one that is ready later starts at the bar line after.
+  static const changeLead = Duration(milliseconds: 50);
+
+  /// The tempo asked for and not yet taken by [_changeBar].
+  int? _wanted;
+
+  /// The bar changes one after the other (#2018): a change that began
+  /// while another loaded its bar stopped the same old loop again and left
+  /// the loop of the first one playing.
+  Future<void> _changing = Future.value();
+
+  /// Renders the bar anew at [bpm], with the meter and the sound as they
+  /// are now, and plays it from the next bar line on. Of several calls
+  /// while a bar loads, the last one decides.
+  Future<void> _changeBar(int bpm) {
+    _wanted = bpm;
+    final generation = _generation;
+    return _changing = _changing.then((_) async {
+      final wanted = _wanted;
+      if (generation != _generation || wanted == null) return;
+      _wanted = null;
+      await _switchBar(wanted, generation);
+    });
+  }
+
+  Future<void> _switchBar(int bpm, int generation) async {
     final timeline = _timeline;
     if (timeline == null) return;
-    final clamped = bpm.clamp(minBpm, maxBpm);
-    final generation = _generation;
-    final at = timeline.changeTempo(clamped, now: _clock());
-    tempo.value = clamped;
-    final handle = _handle;
+    var at = timeline.changeTempo(bpm, now: _clock());
     final sounds = _sounds;
-    if (!_audio || sounds == null || handle == null) return;
+    if (!_audio || sounds == null || _handle == null) return;
     try {
-      final bar = await _output!.load(
-        _render(timeline.meter, clamped, _config),
-      );
-      if (generation != _generation) {
+      final bar = await _output!.load(_render(timeline.meter, bpm, _config));
+      final handle = _handle;
+      if (generation != _generation || handle == null) {
+        unawaited(_output.unload(bar));
+        return;
+      }
+      // The bar line passed while the bar loaded: a loop started now would
+      // play beside the display, so the change waits for the next bar
+      // line, and the display with it.
+      final ready = _clock() + changeLead;
+      while (at < ready) {
+        at = timeline.postponeChange();
+      }
+      // After a count-in that plays alone there is nothing to change.
+      final end = _end(timeline);
+      if (end != null && at >= end) {
         unawaited(_output.unload(bar));
         return;
       }
@@ -460,7 +501,7 @@ class Metronome {
     }
     timeline.meter = meter;
     _config = _config.copyWith(subdivision: subdivision, accent: accent);
-    await setTempo(timeline.bpm);
+    await _changeBar(_wanted ?? timeline.bpm);
   }
 
   /// Bars replaced by a tempo change, freed once their end has passed
@@ -489,13 +530,14 @@ class Metronome {
     }
     final timeline = _timeline;
     if (timeline != null && _config.gain != gain) {
-      await setTempo(timeline.bpm);
+      await _changeBar(_wanted ?? timeline.bpm);
     }
   }
 
   /// Stops the beat and the click at once.
   Future<void> stop() async {
     _generation++;
+    _wanted = null;
     final handle = _handle;
     final sounds = _sounds;
     final clicks = [..._clicks];

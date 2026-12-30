@@ -56,8 +56,13 @@ class FakeClickOutput implements ClickOutput {
   @override
   Duration now() => time;
 
+  /// While set, [load] waits for it (a bar that takes long to render and
+  /// load).
+  Completer<void>? loading;
+
   @override
   Future<Object> load(Uint8List wav) async {
+    await loading?.future;
     loaded.add(wav);
     return loaded.length - 1;
   }

@@ -319,6 +319,87 @@ void main() {
       await m.stop();
     });
 
+    group('tempo changes while the bar loads (#2018)', () {
+      // Regression tests for #2018.
+      late FakeClickOutput out;
+      late Metronome m;
+      late Duration start;
+      const ms = Duration(milliseconds: 1);
+
+      Future<void> begin({
+        int countInBars = 0,
+        bool countInOnly = false,
+      }) async {
+        out = FakeClickOutput();
+        m = Metronome(output: out);
+        await m.start(
+          meter: fourFour,
+          bpm: 120,
+          countInBars: countInBars,
+          countInOnly: countInOnly,
+          config: const ClickConfig(enabled: true),
+        );
+        start = out.plays.single.at;
+      }
+
+      test('two changes within one load leave one loop playing', () async {
+        await begin();
+        out.time = start + ms * 500;
+        out.loading = Completer<void>();
+        final first = m.setTempo(121);
+        final second = m.setTempo(122);
+        out.loading!.complete();
+        await Future.wait([first, second]);
+
+        expect(m.tempo.value, 122);
+        // Every loop but the last is stopped.
+        final stopped = {for (final s in out.loopStops) s.handle};
+        expect(stopped, {
+          for (var i = 0; i < out.loops.length - 1; i++) 'handle-$i',
+        });
+        expect(
+          out.wavOf(out.loops.last).length,
+          44 + barSamples(fourFour, 122) * 2,
+        );
+        expect(out.loops.last.at, start + ms * 2000);
+        await m.stop();
+      });
+
+      test('a bar loaded after its bar line waits for the next one, with '
+          'the display', () async {
+        await begin();
+        out.time = start + ms * 1900;
+        out.loading = Completer<void>();
+        final change = m.setTempo(100);
+        await Future<void>.delayed(Duration.zero);
+        // The bar line at two seconds passes while the bar loads.
+        out.time = start + ms * 2100;
+        out.loading!.complete();
+        await change;
+
+        final next = start + ms * 4000;
+        expect(out.loops.last.at, next);
+        expect(out.loopStops.single, (handle: 'handle-0', at: next));
+        out.time = start + ms * 3000;
+        expect(m.position()!.bpm, 120);
+        expect((m.position()!.bar, m.position()!.beat), (1, 2));
+        out.time = next + ms * 600;
+        expect(m.position()!.bpm, 100);
+        expect((m.position()!.bar, m.position()!.beat), (2, 1));
+        await m.stop();
+      });
+
+      test('count-in only: a change in the last count-in bar starts no '
+          'loop', () async {
+        await begin(countInBars: 1, countInOnly: true);
+        out.time = start + ms * 1000;
+        await m.setTempo(100);
+        expect(out.loops, hasLength(1));
+        expect(out.loops.single.until, start + ms * 2000);
+        await m.stop();
+      });
+    });
+
     test('a grouping or subdivision change switches the bar at the bar '
         'line, without changing its length (#698)', () async {
       final out = FakeClickOutput();
