@@ -1,6 +1,6 @@
 # ADR-0089: Sync by hand in live mode
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-30
 
 ## Context
@@ -33,6 +33,10 @@ Live mode gets **Sync now**. It runs one sync because the musician asked for it;
   because someone else tapped: this is no leader sync (ADR-0007).
 - Playing goes on meanwhile: turns, beat and page turner work, nothing waits for the
   network. A second tap during a run starts no other one.
+
+- **Offered after an own change:** when someone who may edit the set changes it for the
+  band in live mode (a moved item, the band's key), the message about it offers
+  *Sync now*, so sending it is not forgotten.
 
 ### Taking over the changes
 
@@ -85,15 +89,11 @@ decision waits until after live mode.
 - The tests need two devices in one set: a changed, moved, added and removed item, each
   with that item on stage, plus a sync without a connection.
 - Nothing changes on the server; no new permission.
-- Accepting this ADR changes the *Sync freeze* of ADR-0007 to "automatic syncs are
-  paused", with an entry in its decision log.
+- The *Sync freeze* of ADR-0007 now covers automatic syncs only.
 
 ## Decision log
 
 - 2026-12-30: Proposed (#2087). Owner decision: the open song is replaced at once and
   the place in the set stays.
-
-## Open points
-
-- Should a change made in live mode (a moved item, a new band key) offer *Sync now* in
-  its message, so it is not forgotten? Proposed: yes, for people who may edit the set.
+- 2026-12-30: **Accepted** by the owner, with *Sync now* offered after an own change of
+  the set.
