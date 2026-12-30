@@ -201,6 +201,7 @@ not.
 - 2026-12-29: `proPresenterEnabled` and `proPresenterAddress` (ADR-0086, #1996) are device settings. The pattern is shown next to them in the live mode category; its hint says that it applies on all devices.
 - 2026-12-20: `editorFontSize`, the font size of the ChordPro editor (#1891), is a device setting like `fontSize`: a 4K screen needs another size than a phone.
 - 2026-12-30: **The merge runs in the transaction of the save** (#2033): the hook merged the sent keys into the settings as PocketBase had loaded them before the transaction, so of two updates at the same moment the second dropped the keys of the first. It now reads the stored record inside the write transaction (`rebaseOnStored` in `lib/sync.js`, as for songs) and merges into that.
+- 2026-12-30: A test sets every setting to a value that is not its default and compares it after `copyWith` and the stored JSON; a new setting without such a value fails (#2048).
 
 ## Open points
 
