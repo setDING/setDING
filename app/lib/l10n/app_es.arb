@@ -567,6 +567,7 @@
   "clickSoundClick": "Clic",
   "clickSoundWoodblock": "Woodblock",
   "clickSoundBeep": "Pitido",
+  "clickSoundListen": "Escuchar",
   "settingsClickSubdivision": "Subdivisiones",
   "settingsClickSubdivisionHint": "Clics más suaves entre los tiempos. «Estándar» toca todas las corcheas en 6/8, 9/8 y 12/8, y si no, solo los tiempos. Cada canción puede tener las suyas en sus ajustes personales.",
   "settingsBeatSubdivision": "Mostrar subdivisiones",

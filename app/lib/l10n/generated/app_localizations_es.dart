@@ -1871,6 +1871,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clickSoundBeep => 'Pitido';
 
   @override
+  String get clickSoundListen => 'Escuchar';
+
+  @override
   String get settingsClickSubdivision => 'Subdivisiones';
 
   @override

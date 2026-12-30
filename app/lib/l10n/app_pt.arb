@@ -567,6 +567,7 @@
   "clickSoundClick": "Clique",
   "clickSoundWoodblock": "Woodblock",
   "clickSoundBeep": "Bipe",
+  "clickSoundListen": "Ouvir",
   "settingsClickSubdivision": "Subdivisões",
   "settingsClickSubdivisionHint": "Cliques mais suaves entre os tempos. «Padrão» toca todas as colcheias em 6/8, 9/8 e 12/8, caso contrário só os tempos. Cada música pode ter as suas nos seus ajustes pessoais.",
   "settingsBeatSubdivision": "Mostrar subdivisões",

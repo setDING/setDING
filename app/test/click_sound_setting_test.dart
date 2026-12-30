@@ -1,0 +1,153 @@
+import 'dart:async';
+
+import 'package:chordpro/chordpro.dart' hide Key;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:setding/audio/click_sound.dart';
+import 'package:setding/settings/settings.dart';
+import 'package:setding/ui/settings_screen.dart';
+
+import 'test_app.dart';
+
+/// The sample of the click sound in the settings (ADR-0026, #2074).
+void main() {
+  Future<TestApp> open(WidgetTester tester) async {
+    final app = await TestApp.create(
+      prefs: {
+        'language': 'en',
+        'instrument': 'drums',
+        'clickVolume': 0.5,
+        'clickAccent': false,
+        'clickSubdivision': 'eighths',
+      },
+    );
+    await tester.pumpWidget(app.build(home: const SettingsScreen()));
+    await tester.pumpAndSettle();
+    final category = find.byKey(const Key('settings-category-musician'));
+    await tester.tap(category);
+    await tester.pumpAndSettle();
+    final listen = find.byKey(const Key('settings-click-sound-listen'));
+    await tester.scrollUntilVisible(
+      listen,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    // The whole tile, with the choices above the button.
+    await tester.ensureVisible(find.byKey(const Key('settings-click-sound')));
+    await tester.pumpAndSettle();
+    return app;
+  }
+
+  // The bar as live mode plays it with these settings.
+  List<int> barOf(ClickSound sound) => renderClickBar(
+    Meter.common,
+    120,
+    sound: sound,
+    accent: false,
+    subdivision: Subdivision.eighths,
+  );
+
+  testWidgets('a tapped sound plays one bar, the button repeats it', (
+    tester,
+  ) async {
+    final app = await open(tester);
+    final out = app.clickOutput;
+    expect(out.plays, isEmpty);
+
+    await tester.tap(find.text('Woodblock'));
+    await tester.pump();
+    final play = out.plays.single;
+    expect(out.wavOf(play), barOf(ClickSound.woodblock));
+    expect(play.volume, 0.5);
+    expect(play.until! - play.at, const Duration(seconds: 2));
+
+    // Freed after the bar, without anybody asking for the position.
+    await tester.pump(const Duration(seconds: 3));
+    expect(out.unloaded, [play.bar]);
+
+    await tester.tap(find.byKey(const Key('settings-click-sound-listen')));
+    await tester.pump();
+    expect(out.plays, hasLength(2));
+    expect(out.wavOf(out.plays.last), barOf(ClickSound.woodblock));
+    await tester.pump(const Duration(seconds: 3));
+    expect(out.unloaded, hasLength(2));
+    await app.dispose(tester);
+  });
+
+  testWidgets('another sound stops the running sample', (tester) async {
+    final app = await open(tester);
+    final out = app.clickOutput;
+    await tester.tap(find.text('Woodblock'));
+    await tester.pump(const Duration(milliseconds: 1500));
+    await tester.tap(find.text('Beep'));
+    await tester.pump();
+    expect(out.stops.single.at, Duration.zero);
+    expect(out.wavOf(out.plays.last), barOf(ClickSound.beep));
+    // The end of the first sample does not cut the second one.
+    await tester.pump(const Duration(milliseconds: 1500));
+    expect(out.stops, hasLength(1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(out.stops, hasLength(2));
+    await app.dispose(tester);
+  });
+
+  testWidgets('of several sounds while one loads only the last plays', (
+    tester,
+  ) async {
+    final app = await open(tester);
+    final out = app.clickOutput;
+    final loading = out.loading = Completer<void>();
+    await tester.tap(find.text('Woodblock'));
+    await tester.pump();
+    await tester.tap(find.text('Beep'));
+    await tester.pump();
+    loading.complete();
+    await tester.pump();
+    expect(out.wavOf(out.plays.single), barOf(ClickSound.beep));
+    await tester.pump(const Duration(seconds: 3));
+    expect(out.unloaded, hasLength(2));
+    await app.dispose(tester);
+  });
+
+  testWidgets('leaving the settings stops the sample', (tester) async {
+    final app = await open(tester);
+    final out = app.clickOutput;
+    await tester.tap(find.text('Woodblock'));
+    await tester.pump();
+    expect(out.stops, isEmpty);
+    await tester.pumpWidget(app.build(home: const SizedBox()));
+    await tester.pumpAndSettle();
+    expect(out.stops, hasLength(1));
+    await app.dispose(tester);
+  });
+
+  testWidgets('nothing plays after leaving while the sample loads', (
+    tester,
+  ) async {
+    final app = await open(tester);
+    final out = app.clickOutput;
+    final loading = out.loading = Completer<void>();
+    await tester.tap(find.text('Woodblock'));
+    await tester.pump();
+    await tester.pumpWidget(app.build(home: const SizedBox()));
+    await tester.pumpAndSettle();
+    loading.complete();
+    await tester.pumpAndSettle();
+    // It was loading, then freed unplayed.
+    expect(out.loaded, hasLength(1));
+    expect(out.unloaded, hasLength(1));
+    expect(out.plays, isEmpty);
+    await app.dispose(tester);
+  });
+
+  testWidgets('says so without an audio output', (tester) async {
+    final app = await open(tester);
+    app.clickOutput.available = false;
+    await tester.tap(find.byKey(const Key('settings-click-sound-listen')));
+    await tester.pump();
+    await tester.pump();
+    expect(find.textContaining('no audio output'), findsOneWidget);
+    expect(app.clickOutput.plays, isEmpty);
+    await app.dispose(tester);
+  });
+}

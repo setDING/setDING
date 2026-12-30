@@ -3295,6 +3295,12 @@ abstract class AppLocalizations {
   /// **'Piep'**
   String get clickSoundBeep;
 
+  /// No description provided for @clickSoundListen.
+  ///
+  /// In de, this message translates to:
+  /// **'Anhören'**
+  String get clickSoundListen;
+
   /// No description provided for @settingsClickSubdivision.
   ///
   /// In de, this message translates to:

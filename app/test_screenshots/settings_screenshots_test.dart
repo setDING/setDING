@@ -1099,6 +1099,36 @@ void main() {
     });
   }
 
+  // The sound of the click with the button that plays a sample (#2074).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('settings click sound $lang', (tester) async {
+      tester.view.physicalSize = const Size(420, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final app = await TestApp.create(
+        prefs: {
+          'language': lang,
+          'themeMode': dark ? 'dark' : 'light',
+          'instrument': 'drums',
+        },
+      );
+      await tester.pumpWidget(
+        RepaintBoundary(key: UniqueKey(), child: app.build()),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('nav-settings')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('settings-category-musician')));
+      await tester.pumpAndSettle();
+      final tile = find.byKey(const Key('settings-click-sound'));
+      await tester.scrollUntilVisible(tile, 200);
+      await tester.ensureVisible(tile);
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_19g_settings_click_sound');
+      await app.dispose(tester);
+    });
+  }
+
   // Space starts the beat instead of turning (#969), switched on, in the
   // controls of the live settings of a drummer.
   for (final (lang, dark) in [('de', false), ('en', true)]) {
