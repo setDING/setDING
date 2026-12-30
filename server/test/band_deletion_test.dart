@@ -282,6 +282,19 @@ void main() {
 
     test('operators purge one band at once', () async {
       final b = await setUpBand();
+      // Someone without an account in the lineup (ADR-0064).
+      final contact = await b.f.admin.post('contacts', {
+        'id': uuid(),
+        'organization': b.f.orgId,
+        'first_name': 'Sub',
+        'last_name': 'Bassist',
+      });
+      contact.expectStatus(200);
+      (await b.leader.patch('setlists', b.set, {
+        'lineup': [b.f.member.id],
+        'lineup_contacts': [contact.json['id']],
+        'lineup_custom': true,
+      })).expectStatus(200);
       final live = await pb.superuser.send(
         'POST',
         '/api/setding/trash/purge',
@@ -305,7 +318,13 @@ void main() {
       r.expectStatus(200);
       expect(r.json['purged'], 2);
       expect((await view('bands', b.f.id))['purged'], isTrue);
-      expect((await view('setlists', b.set))['purged'], isTrue);
+      final set = await view('setlists', b.set);
+      expect(set['purged'], isTrue);
+      expect(set['items'], isEmpty);
+      // Regression test for #2035: the lineup, with its names, stayed.
+      expect(set['lineup'], isEmpty);
+      expect(set['lineup_contacts'], isEmpty);
+      expect(set['lineup_custom'], isFalse);
     });
   });
 }
