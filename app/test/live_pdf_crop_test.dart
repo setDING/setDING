@@ -11,6 +11,7 @@ import 'package:setding/ui/live/live_screen.dart';
 import 'package:setding/ui/live/pdf_crop.dart';
 import 'package:setding/ui/live/pdf_spread_view.dart';
 import 'package:setding/ui/songs/song_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'test_app.dart';
 
@@ -214,6 +215,68 @@ void main() {
     final whole = tester.getRect(pdfPage(1));
     expect(whole.height, closeTo(view.height - 16, 1));
     expect(whole.right, closeTo(view.center.dx - 4, 1));
+    await app.dispose(tester);
+    await settlePdf(tester);
+  });
+
+  // Regression tests for #2024: every page was read before the first one
+  // was shown, again on every visit.
+  testWidgets('the pages asked for are read first', (tester) async {
+    await tester.runAsync(() async {
+      await pdfrxFlutterInitialize();
+      final document = await PdfDocument.openData(_pdfWith(20));
+      try {
+        final scan = PdfCropScan.of(document);
+        expect(scan.cropNow([1, 2]), isNull);
+        var done = false;
+        final whole = scan.whole.then((_) => done = true);
+        final crop = await scan.cropFor([15, 16]);
+        expect(done, isFalse);
+        expect(crop.left, closeTo(_crop.left, 0.01));
+        // Neither waited for nor read: the pages before them.
+        expect(scan.cropNow([1, 2, 3, 4]), isNull);
+        await whole;
+        expect(scan.cropNow([1, 2, 3, 4]), isNotNull);
+        expect(scan.failed, isFalse);
+      } finally {
+        await document.dispose();
+      }
+    });
+  });
+
+  testWidgets('the crop is stored and used at once the next time', (
+    tester,
+  ) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    final item = await pdfSong(tester, app);
+    await tester.pumpWidget(app.build(home: LiveScreen(items: [item])));
+    await settlePdf(tester);
+    final attachment = (await tester.runAsync(
+      () => app.db.select(app.db.attachments).getSingle(),
+    ))!;
+    final prefs = await SharedPreferences.getInstance();
+    final store = PdfCropStore(prefs);
+    final found = store.lookup(attachment.id, attachment.sizeBytes)!;
+    expect(found.left, closeTo(_crop.left, 0.01));
+    expect(found.bottom, closeTo(_crop.bottom, 0.01));
+
+    // What is stored is shown, without reading the pages again.
+    await store.save(
+      attachment.id,
+      attachment.sizeBytes,
+      const Rect.fromLTRB(0, 0, 0.5, 0.5),
+    );
+    await tester.pumpWidget(const SizedBox());
+    await settlePdf(tester);
+    await tester.pumpWidget(app.build(home: LiveScreen(items: [item])));
+    await settlePdf(tester);
+    final view = tester.getRect(find.byType(PdfSpreadView));
+    expect(
+      tester.getRect(pdfPage(1)).height,
+      closeTo((view.height - 16) * 2, 1),
+    );
+    expect(store.lookup(attachment.id, attachment.sizeBytes)!.right, 0.5);
     await app.dispose(tester);
     await settlePdf(tester);
   });

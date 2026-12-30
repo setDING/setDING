@@ -233,6 +233,35 @@ void main() {
         );
         await _settle(tester);
       }
+      // A PDF of 50 pages (#2024): the time until its first page is shown,
+      // on the first visit and on the next one, which knows its crop.
+      if (_runs('pdf_open')) {
+        await SystemChrome.setPreferredOrientations([
+          DeviceOrientation.landscapeLeft,
+        ]);
+        await tester.pump(const Duration(seconds: 2));
+        final longPdf = await _seedLongPdf(services.db, services.storage);
+        final shown = <int>[];
+        await _trace(binding, 'pdf_open', 2, perPart: 1, (i) async {
+          final watch = Stopwatch()..start();
+          unawaited(LiveScreen.openSet(context, longPdf));
+          final page = find.byKey(const ValueKey('pdf-spread-page-1'));
+          while (page.evaluate().isEmpty && watch.elapsed.inSeconds < 20) {
+            await tester.pump(const Duration(milliseconds: 5));
+          }
+          shown.add(watch.elapsedMilliseconds);
+          // The rest of the pages is looked at.
+          await tester.pump(const Duration(seconds: 3));
+          await _press(
+            tester,
+            LogicalKeyboardKey.escape,
+            PhysicalKeyboardKey.escape,
+          );
+          await _settle(tester);
+        });
+        debugPrint('perf: pdf_open first page after $shown ms');
+        recordMemory('pdf_open');
+      }
       // A running beat (#2020), without the click so that only the display
       // is measured: the dots in the header of the chord sheet, then the
       // drummer view with the ball, which moves on every frame. Landscape,
@@ -439,6 +468,33 @@ Future<_Seed> _seed(
   final longSongId = ids[3];
   await prefs.setStringList(_seedKey, [setId, longSongId]);
   return (setId: setId, longSongId: longSongId);
+}
+
+/// A set with one song whose PDF has 50 pages of vector notes.
+Future<String> _seedLongPdf(AppDatabase db, AttachmentStorage storage) async {
+  final songs = SongRepository(db, storage);
+  final sets = SetRepository(db, storage);
+  final doc = pw.Document();
+  for (var p = 1; p <= 50; p++) {
+    doc.addPage(
+      pw.Page(
+        pageFormat: PdfPageFormat.a4,
+        build: (_) => pw.Column(
+          children: [
+            for (var staff = 0; staff < 10; staff++) ...[
+              for (var line = 0; line < 5; line++) pw.Divider(height: 6),
+              pw.Text('Page $p, staff $staff'),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+  final id = await songs.createSong(title: 'Long Score');
+  await songs.addAttachment(id, name: 'long.pdf', bytes: await doc.save());
+  final setId = await sets.createSet(name: 'Long PDF');
+  await sets.addSongs(setId, [id]);
+  return setId;
 }
 
 const _words = [
