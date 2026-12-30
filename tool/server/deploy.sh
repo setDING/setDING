@@ -61,7 +61,8 @@ else
   rm -rf "$setup/out"
 fi
 
-cp "$ROOT/tool/server/install.sh" "$ROOT/tool/server/backup-now.sh" "$ROOT/tool/server/rollback.sh" "$setup/"
+cp "$ROOT/tool/server/install.sh" "$ROOT/tool/server/backup-now.sh" "$ROOT/tool/server/rollback.sh" \
+  "$ROOT/tool/server/setding-remote.sh" "$setup/"
 # The unit the self-hosting docs show (the same in both languages).
 "$ROOT/tool/server-dist/doc-example.py" native setding.service >"$setup/setding.service"
 

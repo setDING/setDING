@@ -192,6 +192,29 @@ function applyBackupSettings(app) {
   );
 }
 
+/// Deletes backups written before an update (`pre-update-…`, install.sh),
+/// which PocketBase does not count among its own: all but the newest three,
+/// and those older than the automatic ones are kept, so the data of a purged
+/// organization is gone from them as well (#2038). Returns their names.
+function prunePreUpdateBackups(app, now) {
+  const dir = $filepath.join(app.dataDir(), "backups");
+  const oldest = (now || Date.now()) - backupConfig().keep * 24 * 60 * 60 * 1000;
+  let entries = [];
+  try {
+    entries = $os.readDir(dir);
+  } catch (_) {
+    return []; // no backup yet
+  }
+  const backups = entries
+    .filter((e) => !e.isDir() && /^pre-update-[a-z0-9_-]+\.zip$/.test(e.name()))
+    .map((e) => ({ name: e.name(), time: e.info().modTime().unixMilli() }))
+    .sort((a, b) => b.time - a.time);
+  const gone = backups.filter((b, i) => i >= 3 || b.time < oldest).map((b) => b.name);
+  for (const name of gone) $os.remove($filepath.join(dir, name));
+  if (gone.length > 0) app.logger().info("Backups before updates deleted", "names", gone.join(", "));
+  return gone;
+}
+
 /// The number of days PocketBase keeps its request logs, from SETDING_LOG_DAYS
 /// (default 7); 0 keeps no logs.
 function logDays() {
@@ -288,6 +311,7 @@ module.exports = {
   checkSettingsKey,
   encryptStoredSettings,
   applyBackupSettings,
+  prunePreUpdateBackups,
   logDays,
   applyLogSettings,
   trustedProxyHeaders,

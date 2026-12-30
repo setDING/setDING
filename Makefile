@@ -99,6 +99,8 @@ PB_VERSION      ?= 0.44.0
 SSH             ?= ssh -o ControlMaster=auto -o ControlPath=$(HOME)/.ssh/setding-%C -o ControlPersist=60
 SERVER_BACKUPS  := /var/lib/setding/pb_data/backups
 BACKUP_DIR      ?= $(ROOT)/.server-backups
+# Where the setup files stay on the watch host (make server-watch-setup).
+WATCH_DIR       := /usr/local/lib/setding-watch
 # Overridable for the tests of these targets (tool/test_server_targets.py).
 SERVER_DEPLOY   ?= $(ROOT)/tool/server/deploy.sh
 SERVER_RELEASE_DEPLOY ?= $(ROOT)/tool/release/deploy-server.sh
@@ -118,7 +120,7 @@ BACKEND_REGISTRATION ?= open
 TEST_ENV := SETDING_DATA_DIR=$(DATA_DIR)/app XDG_DATA_HOME=$(DATA_DIR)/xdg
 
 .PHONY: help setup dev start build web web-serve site site-dev deps triage upgrade upgrade-guard apk android-install android-keystore android-upload-keystore release release-linux release-check sbom changelog reset data-dir backend check check-full release-gate rules-golden test codegen l10n coverage coverage-ratchet fuzz android-test web-test e2e perf screenshots branding examples doctor clean \
-	server-target server-bundle server-image server-install server-release server-site server-status server-logs server-backup server-fetch-backup server-founder-invite server-ssh
+	server-target server-bundle server-image server-install server-release server-site server-status server-logs server-backup server-watch-setup server-fetch-backup server-founder-invite server-ssh
 
 help: ## Show this help
 	@echo "setDING – make targets"
@@ -346,6 +348,13 @@ server-logs: server-target ## Follow the setDING and tunnel logs of the server (
 
 server-backup: server-target ## Create a backup on the server now (TARGET=prod|staging)
 	$(SSH) $(SRV) '$(AS_ROOT) $$s /usr/local/bin/setding-backup-now'
+
+server-watch-setup: ## Set up the nightly encrypted copy of the production backup on SERVER_WATCH, e.g. the Proxmox at home (KEY=<public GPG key file>)
+	@test -n "$(SERVER_WATCH)" && test -n "$(SERVER_PROD)" || { echo "Set SERVER_WATCH and SERVER_PROD in local.mk (docs/operations/server.md)"; exit 1; }
+	@test -s "$(KEY)" || { echo "Usage: make server-watch-setup KEY=<file with the public GPG key>"; exit 1; }
+	@tar -cf - -C $(ROOT)/tool/server/watch . | $(SSH) $(SERVER_WATCH) 'install -d $(WATCH_DIR) && tar -C $(WATCH_DIR) --no-same-owner -xf -'
+	@$(SSH) $(SERVER_WATCH) 'cat >$(WATCH_DIR)/recipient.asc' <"$(KEY)"
+	@$(SSH) $(SERVER_WATCH) 'bash $(WATCH_DIR)/setup.sh "$(SERVER_PROD)" $(WATCH_DIR)/recipient.asc'
 
 server-fetch-backup: server-target ## Copy the latest backup of the server to BACKUP_DIR (off-host copy; TARGET=prod|staging)
 	@mkdir -p "$(BACKUP_DIR)"
