@@ -12,4 +12,4 @@ onRecordUpdate((e) => {
     });
   }
   e.next();
-}, "attachments", "personal_attachments");
+}, ...require(`${__hooks}/lib/collections.js`).FILES);

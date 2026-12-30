@@ -25,6 +25,13 @@ nobody may be able to do through the API what the app does not let them do.
 - **Client and server change together.** A change to a client permission check
   changes the server rules, their tests and ADR-0023's matrix in the same PR.
 
+## Lists of collections
+
+Every list of collections in the hooks is in `pb_hooks/lib/collections.js`, by
+purpose (synced, trash, deleted with its song, band or organization, …). Add a
+new collection to each list it belongs to; `test/collections_test.dart` compares
+them with the schema and refuses a list anywhere else.
+
 ## Golden file of the API rules (mandatory)
 
 [`test/golden/rules.txt`](test/golden/rules.txt) holds the effective API rules

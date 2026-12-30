@@ -15,7 +15,7 @@ function cascadeDelete(app, band) {
     set.set("updated_by", by);
     app.save(set);
   }
-  for (const collection of ["arrangements", "memberships"]) {
+  for (const collection of require(`${__hooks}/lib/collections.js`).WITH_BAND) {
     for (const record of active(app, collection, band.id)) {
       record.set("deleted", true);
       record.set("updated_by", by);
@@ -58,7 +58,7 @@ function cascadeRestore(app, band, deletedRevision, deletedAt) {
     app.save(set);
   }
   const members = require(`${__hooks}/lib/members.js`);
-  for (const collection of ["arrangements", "memberships"]) {
+  for (const collection of require(`${__hooks}/lib/collections.js`).WITH_BAND) {
     const records = app.findRecordsByFilter(
       collection,
       "band = {:band} && deleted = true && revision > {:since}",
@@ -83,7 +83,7 @@ function purge(app, band) {
   band.set("purged", true);
   app.runInTransaction((txApp) => {
     txApp.save(band);
-    for (const collection of ["memberships", "arrangements"]) {
+    for (const collection of require(`${__hooks}/lib/collections.js`).WITH_BAND) {
       const records = txApp.findRecordsByFilter(
         collection,
         "band = {:band}",
