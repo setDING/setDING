@@ -107,6 +107,7 @@ class AppSettings {
     this.midiChannel = 1,
     this.midiPreview = false,
     this.midiTakeOver = false,
+    this.projectionEnabled = false,
     this.projectionTheme = ProjectionTheme.dark,
     this.projectionFont = ProjectionFont.sans,
     this.projectionAlign = ProjectionAlign.center,
@@ -394,6 +395,10 @@ class AppSettings {
   /// The MIDI channel 1–16, the keyboard's global channel.
   final int midiChannel;
 
+  /// Live mode offers the lyrics projection (ADR-0068 §11, #2146); off by
+  /// default, on this device.
+  final bool projectionEnabled;
+
   /// The lyrics projection (ADR-0068 §11): device settings, as the
   /// projector belongs to the place, not to the person.
   final ProjectionTheme projectionTheme;
@@ -612,6 +617,7 @@ class AppSettings {
     int? midiChannel,
     bool? midiPreview,
     bool? midiTakeOver,
+    bool? projectionEnabled,
     ProjectionTheme? projectionTheme,
     ProjectionFont? projectionFont,
     ProjectionAlign? projectionAlign,
@@ -703,6 +709,7 @@ class AppSettings {
     midiChannel: midiChannel ?? this.midiChannel,
     midiPreview: midiPreview ?? this.midiPreview,
     midiTakeOver: midiTakeOver ?? this.midiTakeOver,
+    projectionEnabled: projectionEnabled ?? this.projectionEnabled,
     projectionTheme: projectionTheme ?? this.projectionTheme,
     projectionFont: projectionFont ?? this.projectionFont,
     projectionAlign: projectionAlign ?? this.projectionAlign,

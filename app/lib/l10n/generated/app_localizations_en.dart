@@ -1317,8 +1317,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsHeadingProjection => 'Projection';
 
   @override
-  String get settingsProjectionHint =>
-      'How the lyrics appear in the browser at the projector. For this device.';
+  String get settingsProjectionEnabled => 'Lyrics projection';
+
+  @override
+  String get settingsProjectionEnabledHint =>
+      'Shows the lyrics from live mode in the browser of a projector or TV on the same network. For this device.';
 
   @override
   String get settingsProjectionColours => 'Colours';

@@ -808,7 +808,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
       LiveQuickAction.sendProgram when midiEnabled && song != null =>
         _midi.sendAgain,
       LiveQuickAction.sync when _watchCanSync() => _syncNow,
-      LiveQuickAction.project when ref.watch(projectionSupportedProvider) =>
+      LiveQuickAction.project when ref.watch(projectionAvailableProvider) =>
         () => _project(context),
       LiveQuickAction.report when song != null => () => _report(
         context,
@@ -1739,10 +1739,10 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                                     midi.enabled && items[_index].song != null
                                     ? () => _editProgram(context)
                                     : null,
-                                // Native apps only (ADR-0068); while on, the
-                                // button shows the links.
+                                // Native apps, where switched on (ADR-0068);
+                                // while projecting it shows the links.
                                 onProject:
-                                    !ref.watch(projectionSupportedProvider)
+                                    !ref.watch(projectionAvailableProvider)
                                     ? null
                                     : () => _project(context),
                                 projecting: _projection.running,

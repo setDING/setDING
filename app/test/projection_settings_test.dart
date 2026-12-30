@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:setding/projection/projection_controller.dart';
@@ -10,6 +11,7 @@ import 'test_app.dart';
 /// The settings of the lyrics projection (ADR-0068 §11, #1170).
 void main() {
   const keys = [
+    'projectionEnabled',
     'projectionTheme',
     'projectionFont',
     'projectionAlign',
@@ -81,11 +83,15 @@ void main() {
     }
   });
 
-  Future<TestApp> openLive(WidgetTester tester, {bool supported = true}) async {
+  Future<TestApp> openLive(
+    WidgetTester tester, {
+    bool supported = true,
+    Map<String, Object> prefs = const {'projectionEnabled': true},
+  }) async {
     tester.view.physicalSize = const Size(1200, 2000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    final app = await TestApp.create(prefs: {'language': 'en'});
+    final app = await TestApp.create(prefs: {'language': 'en', ...prefs});
     await tester.pumpWidget(
       app.build(
         home: const SettingsScreen(),
@@ -127,6 +133,46 @@ void main() {
     await tester.tap(find.text('English').last);
     await tester.pumpAndSettle();
     expect(app.prefs.getString('projectionSecondLanguage'), 'en');
+    await app.dispose(tester);
+  });
+
+  testWidgets('off by default: only the switch, which brings the options '
+      '(#2146)', (tester) async {
+    final app = await openLive(tester, prefs: const {});
+    final enabled = find.byKey(const Key('settings-projection-enabled'));
+    final theme = find.byKey(const Key('settings-projection-theme'));
+    final renew = find.byKey(const Key('settings-projection-renew'));
+    await scrollTo(tester, enabled);
+    expect(theme, findsNothing);
+    expect(renew, findsNothing);
+    await tester.tap(enabled);
+    await tester.pumpAndSettle();
+    expect(app.prefs.getBool('projectionEnabled'), isTrue);
+    expect(app.personal().containsKey('projectionEnabled'), isFalse);
+    expect(theme, findsOneWidget);
+    await scrollTo(tester, renew);
+    expect(renew, findsOneWidget);
+    await app.dispose(tester);
+  });
+
+  testWidgets('a device that has projected before stays switched on until it '
+      'is switched off (#2146)', (tester) async {
+    final app = await openLive(
+      tester,
+      prefs: const {'projectionToken': 'Xq3vT0kLm9aB2cD4eF6gHw'},
+    );
+    final enabled = find.byKey(const Key('settings-projection-enabled'));
+    final theme = find.byKey(const Key('settings-projection-theme'));
+    await scrollTo(tester, enabled);
+    expect(theme, findsOneWidget);
+    await tester.tap(enabled);
+    await tester.pumpAndSettle();
+    expect(theme, findsNothing);
+    // Read again as at the next start: the choice wins over the address.
+    ProviderScope.containerOf(tester.element(find.byType(SettingsScreen)))
+        .invalidate(settingsProvider);
+    await tester.pumpAndSettle();
+    expect(theme, findsNothing);
     await app.dispose(tester);
   });
 

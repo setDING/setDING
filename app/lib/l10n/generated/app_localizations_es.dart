@@ -1323,8 +1323,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsHeadingProjection => 'Proyección';
 
   @override
-  String get settingsProjectionHint =>
-      'Cómo aparece la letra en el navegador del proyector. Para este dispositivo.';
+  String get settingsProjectionEnabled => 'Proyección de la letra';
+
+  @override
+  String get settingsProjectionEnabledHint =>
+      'Muestra la letra del modo en vivo en el navegador de un proyector o televisor de la misma red. Para este dispositivo.';
 
   @override
   String get settingsProjectionColours => 'Colores';

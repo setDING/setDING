@@ -21,6 +21,7 @@ void main() {
         'click': true,
         'developerMode': true,
         'proPresenterEnabled': true,
+        'projectionEnabled': true,
       },
       'keyboard': {'instrument': 'keyboard', 'midiEnabled': true},
       'bass': {'instrument': 'bass', 'bassStrings': 5},
@@ -126,7 +127,9 @@ void main() {
       ..physicalSize = size
       ..devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    final app = await TestApp.create(prefs: {'language': 'en'});
+    final app = await TestApp.create(
+      prefs: {'language': 'en', 'projectionEnabled': true},
+    );
     await tester.pumpWidget(app.build(home: const SettingsScreen()));
     await tester.pumpAndSettle();
     return app;

@@ -39,7 +39,11 @@ void main() {
     screenshotTest('projection live $lang', (tester) async {
       useTabletSize(tester);
       final app = await TestApp.create(
-        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+        prefs: {
+          'language': lang,
+          'themeMode': dark ? 'dark' : 'light',
+          'projectionEnabled': true,
+        },
       );
       final items = await tester.runAsync(() async {
         final id = await app.songs.createSong(source: demoSongSource);
@@ -80,6 +84,41 @@ void main() {
   }
 
   for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('projection switched off $lang', (tester) async {
+      tester.view.physicalSize = const Size(420, 420);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(
+            extra: [projectionSupportedProvider.overrideWithValue(true)],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('nav-settings')));
+      await tester.pumpAndSettle();
+      final live = find.byKey(const Key('settings-category-live'));
+      await tester.scrollUntilVisible(live, 100);
+      await tester.pumpAndSettle();
+      await tester.tap(live);
+      await tester.pumpAndSettle();
+      final section = find.byKey(const Key('settings-projection'));
+      await tester.scrollUntilVisible(section, 200);
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => Scrollable.ensureVisible(tester.element(section)),
+      );
+      await shot(tester, '${lang}_63f_settings_projection_off');
+      await app.dispose(tester);
+    });
+  }
+
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('projection settings $lang', (tester) async {
       tester.view.physicalSize = const Size(420, 900);
       tester.view.devicePixelRatio = 1;
@@ -88,6 +127,7 @@ void main() {
         prefs: {
           'language': lang,
           'themeMode': dark ? 'dark' : 'light',
+          'projectionEnabled': true,
           'projectionSecondLanguage': lang == 'de' ? 'en' : 'de',
         },
       );

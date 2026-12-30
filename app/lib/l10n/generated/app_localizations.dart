@@ -2293,11 +2293,17 @@ abstract class AppLocalizations {
   /// **'Projektion'**
   String get settingsHeadingProjection;
 
-  /// No description provided for @settingsProjectionHint.
+  /// No description provided for @settingsProjectionEnabled.
   ///
   /// In de, this message translates to:
-  /// **'Wie der Liedtext im Browser am Beamer erscheint. Gilt für dieses Gerät.'**
-  String get settingsProjectionHint;
+  /// **'Projektion des Liedtexts'**
+  String get settingsProjectionEnabled;
+
+  /// No description provided for @settingsProjectionEnabledHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeigt den Liedtext aus dem Live-Modus im Browser eines Beamers oder Fernsehers im selben Netzwerk. Gilt für dieses Gerät.'**
+  String get settingsProjectionEnabledHint;
 
   /// No description provided for @settingsProjectionColours.
   ///

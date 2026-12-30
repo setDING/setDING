@@ -59,6 +59,14 @@ final projectionSupportedProvider = Provider<bool>(
   (ref) => ProjectionServer.supported,
 );
 
+/// Whether live mode offers the projection: where the platform can project
+/// and it is switched on in the settings (ADR-0068 §11, #2146).
+final projectionAvailableProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(projectionSupportedProvider) &&
+      ref.watch(settingsProvider.select((s) => s.projectionEnabled)),
+);
+
 /// Makes the host of a projection; overridden in tests.
 final projectionHostProvider = Provider<ProjectionHost Function()>(
   (ref) => ServerProjectionHost.new,

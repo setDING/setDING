@@ -125,6 +125,7 @@ const settingSyncScopes = <String, SettingSyncScope>{
   'midiPreview': SettingSyncScope.device,
   'midiTakeOver': SettingSyncScope.device,
   // The lyrics projection (ADR-0068): the projector of the place.
+  'projectionEnabled': SettingSyncScope.device,
   'projectionTheme': SettingSyncScope.device,
   'projectionFont': SettingSyncScope.device,
   'projectionAlign': SettingSyncScope.device,
@@ -230,6 +231,7 @@ extension on AppSettings {
     'midiChannel': midiChannel,
     'midiPreview': midiPreview,
     'midiTakeOver': midiTakeOver,
+    'projectionEnabled': projectionEnabled,
     'projectionTheme': projectionTheme.name,
     'projectionFont': projectionFont.name,
     'projectionAlign': projectionAlign.name,
@@ -424,6 +426,7 @@ AppSettings decodeSettings(Map<String, Object?> json) {
     midiProfile: pick(MidiProfileKind.values, 'midiProfile', d.midiProfile),
     midiChannel: (number('midiChannel')?.toInt() ?? d.midiChannel).clamp(1, 16),
     midiPreview: flag('midiPreview', d.midiPreview),
+    projectionEnabled: flag('projectionEnabled', d.projectionEnabled),
     projectionTheme: pick(
       ProjectionTheme.values,
       'projectionTheme',

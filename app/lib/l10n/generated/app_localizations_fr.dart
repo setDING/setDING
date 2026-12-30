@@ -1325,8 +1325,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsHeadingProjection => 'Projection';
 
   @override
-  String get settingsProjectionHint =>
-      'L’aspect des paroles dans le navigateur du projecteur. Pour cet appareil.';
+  String get settingsProjectionEnabled => 'Projection des paroles';
+
+  @override
+  String get settingsProjectionEnabledHint =>
+      'Affiche les paroles du mode live dans le navigateur d’un projecteur ou d’un téléviseur du même réseau. Pour cet appareil.';
 
   @override
   String get settingsProjectionColours => 'Couleurs';
