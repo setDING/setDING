@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/database.dart' show localOwnerId;
+import '../projection/projection_token_store.dart' show ProjectionTokenStore;
 import '../sync/auth_providers.dart' show authProvider, sessionStoreProvider;
 import '../sync/session_store.dart' show sessionServer;
 import '../sync/sync_backend.dart' show defaultServerUrl;
@@ -94,6 +95,9 @@ class SettingsNotifier extends Notifier<AppSettings> {
   AppSettings _compose(String owner, String serverUrl) {
     final prefs = ref.read(sharedPreferencesProvider);
     return AppSettings.fromJson({
+      // A device that projected before the switch existed (#2146) has an
+      // address: it keeps the projection until it is switched off.
+      'projectionEnabled': prefs.containsKey(ProjectionTokenStore.key),
       ...AppSettings.readPrefs(
         prefs,
         AppSettings.keysOf(SettingSyncScope.device),

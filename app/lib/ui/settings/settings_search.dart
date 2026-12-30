@@ -104,6 +104,7 @@ List<SettingsSearchEntry> settingsSearchEntries(AppLocalizations l10n) {
     e(live, l10n.settingsClickVolume),
     e(live, l10n.settingsAudioLatency),
     e(live, l10n.audioLatencyCalibrate),
+    e(live, l10n.settingsProjectionEnabled),
     projection(l10n.settingsProjectionAddress),
     projection(l10n.settingsProjectionFont),
     projection(l10n.settingsProjectionColours),

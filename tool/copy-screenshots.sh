@@ -265,6 +265,7 @@ map=(
   live_projection_start 63_live_projection_start
   projection_sheet 63b_projection_sheet
   projection_bar 63c_projection_bar
+  settings_projection_off 63f_settings_projection_off
   settings_projection 63d_settings_projection
   settings_projection_turns 63e_settings_projection_turns
   chord_grid 57_chord_grid

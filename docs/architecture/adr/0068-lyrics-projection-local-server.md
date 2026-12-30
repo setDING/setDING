@@ -121,7 +121,10 @@ Forces:
     a small line beside the text. The QR dialog offers both links. A band using it
     sets *lines per slide* to 2–4, so the slides fit the band.
 
-11. **Settings.** Projection settings are **device settings** (ADR-0027):
+11. **Settings.** Projection settings are **device settings** (ADR-0027). A
+   switch, **off by default**, turns the projection on for the device; while it is
+   off, the settings show only the switch, and live mode does not offer *Project
+   lyrics* (as with the export to ProPresenter, ADR-0086). The others are the
    font, colours (black/white or white/black), alignment, lines per slide,
    copyright placement, markers as text, second language, next-slide preview on the page (for a confidence monitor, off
    by default). The page has no settings of its own besides full screen.
@@ -264,6 +267,11 @@ Forces:
   version whose language is only detected is paired, and a song detected in
   the second language is shown alone. Before, only the language set by hand
   counted.
+- 2026-12-30: Owner request (#2146): most users do not project, so the projection
+  is switched on per device in the settings (`projectionEnabled`, off by default),
+  which keeps the settings and the *More* menu of live mode short (§11). A device
+  that already has a projection address, so has projected before, stays switched
+  on until it is switched off.
 
 ## Open points
 

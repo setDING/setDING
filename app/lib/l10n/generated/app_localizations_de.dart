@@ -1324,8 +1324,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsHeadingProjection => 'Projektion';
 
   @override
-  String get settingsProjectionHint =>
-      'Wie der Liedtext im Browser am Beamer erscheint. Gilt für dieses Gerät.';
+  String get settingsProjectionEnabled => 'Projektion des Liedtexts';
+
+  @override
+  String get settingsProjectionEnabledHint =>
+      'Zeigt den Liedtext aus dem Live-Modus im Browser eines Beamers oder Fernsehers im selben Netzwerk. Gilt für dieses Gerät.';
 
   @override
   String get settingsProjectionColours => 'Farben';

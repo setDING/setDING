@@ -32,7 +32,9 @@ void main() {
     host = FakeProjectionHost(
       addresses: [Uri.parse('http://192.168.1.5:8231/p/token')],
     );
-    app = await TestApp.create(prefs: {'language': 'en', ...prefs});
+    app = await TestApp.create(
+      prefs: {'language': 'en', 'projectionEnabled': true, ...prefs},
+    );
     final items = (await tester.runAsync(() async {
       final items = <LiveItem>[];
       final ids = <String>[];
@@ -434,6 +436,31 @@ void main() {
     // The More menu still has the report, not the projection.
     await tester.tap(find.byKey(const Key('live-more')));
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('live-project')), findsNothing);
+    await app.dispose(tester);
+  });
+
+  testWidgets('not offered while switched off in the settings (#2146)', (
+    tester,
+  ) async {
+    await start(
+      tester,
+      sources: ['{title: One}\nLa'],
+      prefs: {
+        'projectionEnabled': false,
+        'liveQuickActions': 'project,leave,report',
+      },
+    );
+    await tester.tap(find.byKey(const Key('live-quick-button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('live-quick-leave')), findsOneWidget);
+    expect(find.byKey(const Key('live-quick-project')), findsNothing);
+    await tester.tapAt(const Offset(20, 300));
+    await tester.pumpAndSettle();
+    await tapAt(tester, 0.5);
+    await tester.tap(find.byKey(const Key('live-more')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('live-report')), findsOneWidget);
     expect(find.byKey(const Key('live-project')), findsNothing);
     await app.dispose(tester);
   });

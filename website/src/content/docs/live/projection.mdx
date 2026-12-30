@@ -13,6 +13,7 @@ import bar from '../../../../../docs/screenshots/projection_bar_de.png';
 import twoLanguages from '../../../../../docs/screenshots/projection_two_languages_de.png';
 import lowerThird from '../../../../../docs/screenshots/projection_lower_third_de.png';
 import settings from '../../../../../docs/screenshots/settings_projection_de.png';
+import off from '../../../../../docs/screenshots/settings_projection_off_de.png';
 import turns from '../../../../../docs/screenshots/settings_projection_turns_de.png';
 
 Bei kleinen Auftritten, Lobpreis oder Gottesdiensten soll das Publikum mitsingen.
@@ -34,20 +35,26 @@ WLAN sein.
 
 ## Projektion starten
 
-1. Starte den **Live-Modus** und tippe in die Mitte der Seite, damit die
+1. Schalte einmal pro Gerät unter **Einstellungen** → **Bildschirm &
+   Live-Modus** → **Projektion** die **Projektion des Liedtexts** ein. Hast du auf
+   dem Gerät schon einmal projiziert, ist sie bereits eingeschaltet.
+
+<Image src={off} alt="Der Abschnitt «Projektion» in den Einstellungen: nur der Schalter «Projektion des Liedtexts», ausgeschaltet" />
+
+2. Starte den **Live-Modus** und tippe in die Mitte der Seite, damit die
    Steuerleiste erscheint.
-2. Tippe am Ende der Steuerleiste auf **Mehr** (⋮) und dann auf **Liedtext
+3. Tippe am Ende der Steuerleiste auf **Mehr** (⋮) und dann auf **Liedtext
    projizieren**.
 
 <Image src={start} alt="Der Live-Modus mit offener Steuerleiste und dem Menü Mehr: Liedtext projizieren und Fehler melden" />
 
-3. setDING zeigt einen **QR-Code** und die Adressen. Öffne die Adresse unter
+4. setDING zeigt einen **QR-Code** und die Adressen. Öffne die Adresse unter
    **Vollbild** im Browser des Geräts am Beamer – mit dem QR-Code oder indem du
    sie abtippst. Mit dem Kopier-Knopf kannst du sie auch weiterschicken.
 
 <Image src={sheet} alt="Das Blatt «Liedtext projizieren» mit QR-Code, der Adresse für Vollbild und für die Bauchbinde und «Projektion beenden»" />
 
-4. Im Browser schaltet der Knopf unten rechts (er erscheint, wenn du die Maus
+5. Im Browser schaltet der Knopf unten rechts (er erscheint, wenn du die Maus
    bewegst) oder ein **Doppelklick** auf **Vollbild**.
 
 Die Seite zeigt den aktuellen Abschnitt so gross, wie er auf den Bildschirm passt,
@@ -137,11 +144,13 @@ unteren Rand, auf **durchsichtigem** Hintergrund. Füge sie in OBS (oder einer
 ## Einstellungen
 
 Unter **Einstellungen** → **Bildschirm & Live-Modus** → **Projektion** legst du
-fest, wie die Projektion aussieht. Die Einstellungen gelten für **dieses Gerät**
+fest, wie die Projektion aussieht, sobald sie eingeschaltet ist. Die Einstellungen gelten für **dieses Gerät**
 und wirken sofort, auch während projiziert wird.
 
-<Image src={settings} alt="Die Einstellungen «Projektion»: Farben, Schrift, Ausrichtung, Zeilen pro Folie, Copyright und Zweite Sprache" />
+<Image src={settings} alt="Die Einstellungen «Projektion»: der Schalter «Projektion des Liedtexts», eingeschaltet, darunter Farben, Schrift, Ausrichtung, Zeilen pro Folie, Copyright und Zweite Sprache" />
 
+- **Projektion des Liedtexts:** schaltet die Projektion ein oder aus. Ausgeschaltet
+  fehlen die übrigen Einstellungen und **Liedtext projizieren** im Live-Modus.
 - **Farben:** Weiss auf Schwarz oder Schwarz auf Weiss.
 - **Schrift** und **Ausrichtung** (zentriert oder links).
 - **Zeilen pro Folie:** Wie viele Zeilen höchstens auf einer Folie stehen.
@@ -158,6 +167,8 @@ und wirken sofort, auch während projiziert wird.
 
 ## Wenn es nicht klappt
 
+- **Liedtext projizieren fehlt im Menü:** Schalte die Projektion in den
+  [Einstellungen](#einstellungen) dieses Geräts ein.
 - **Die Seite lädt nicht:** Viele Gäste-WLANs lassen die Geräte nicht miteinander
   reden. Schalte am Tablet den **Hotspot** ein und verbinde das Beamer-Gerät damit,
   oder nimm einen eigenen Router mit.

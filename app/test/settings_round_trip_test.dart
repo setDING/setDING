@@ -420,6 +420,11 @@ final _cases = <String, _Case>{
     set: (s, v) => s.copyWith(midiTakeOver: v as bool),
     get: (s) => s.midiTakeOver,
   ),
+  'projectionEnabled': (
+    value: true,
+    set: (s, v) => s.copyWith(projectionEnabled: v as bool),
+    get: (s) => s.projectionEnabled,
+  ),
   'projectionTheme': (
     value: ProjectionTheme.values.last,
     set: (s, v) => s.copyWith(projectionTheme: v as ProjectionTheme),
