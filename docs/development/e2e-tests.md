@@ -10,7 +10,8 @@ clients on different platforms at the same time against one backend**: the
 **Linux desktop app** and the **web client** in a browser, so the clients
 change each other's data (issue #692). Like the other integration tests they
 are **not part of `make check`**. `make release-gate` runs them before a
-release.
+release, and the nightly check on GitHub runs them on `main` (#2139). Run them
+yourself for a change of the sync or of the conflict handling.
 
 ## Running
 
@@ -23,7 +24,8 @@ make e2e E2E_WINDOW=1          # show the browser and the desktop app
 
 Requirements: the ones of [`make web-test`](web-tests.md) (Chrome or Chromium
 with a matching chromedriver, or Firefox), plus the Linux desktop toolchain
-of `make dev`. The desktop app needs a display. With `xvfb-run` installed
+of `make dev` and a running UPower (package `upower`), which every Linux
+desktop has. The desktop app needs a display. With `xvfb-run` installed
 (Arch: `xorg-server-xvfb`, Debian: `xvfb`) it runs on a virtual display.
 Without it, it uses the session's display and its window opens while the
 test runs. On a machine without a display, `xvfb-run` is required.

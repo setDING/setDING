@@ -14,6 +14,10 @@ cases where a human must decide.
    **Nothing is merged unless all tests pass** – without exception (see section 6, "Test gate").
 2. **No direct commits to `main`.** Every change goes through a branch and a pull request (PR).
 3. **One task = one issue = one branch = one PR.** Small, focused, short-lived (ideally merged within a day).
+   **Related small fixes may share one PR** (#2139), so they need one run of the test gate: the
+   same area, each with its own commit, regression test and `Closes #n`, together within the
+   size of section 6. A feature, a change of permissions or of the data model, and an upgrade
+   stay on their own, as do fixes that somebody may want to revert separately.
 4. **Everything is in the repository or in issues/PRs.** No knowledge lives only in a chat session. An agent that stops mid-task leaves enough behind for another agent to continue.
 5. **Project language is English** (commits, branches, PRs, issues), see [AGENTS.md](../../AGENTS.md).
 
@@ -52,7 +56,8 @@ work on an issue labelled `agent:in-progress` by someone else.
 ## 3. Branches
 
 - Created from the latest `origin/main`.
-- Name: `<type>/<issue>-<short-slug>`, lower case, hyphens, English.
+- Name: `<type>/<issue>-<short-slug>`, lower case, hyphens, English; with several issues
+  (section 1) the number of the first one.
   - Examples: `feat/12-chordpro-parser`, `fix/31-transpose-flat-keys`, `docs/7-git-workflow`
   - Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `build`
   - Without an issue (only before a remote exists): omit the number, e.g. `docs/git-workflow`.
@@ -171,7 +176,7 @@ An agent runs all of the following and only continues when everything passes:
 
 - Opened as soon as the branch is pushed. As a **draft** while work is in progress (`gh pr create --draft`), marked **ready** when section 5 is complete (`gh pr ready`).
 - Title = the future squash commit message (Conventional Commit format).
-- Body follows [`.github/pull_request_template.md`](../../.github/pull_request_template.md) : summary, linked issue (`Closes #n`), affected ADRs, how it was tested, open points.
+- Body follows [`.github/pull_request_template.md`](../../.github/pull_request_template.md) : summary, linked issue (`Closes #n`, one line per issue), affected ADRs, how it was tested, open points.
 - Size: aim for **under ~400 changed lines** (generated files excluded). Larger work is split into several PRs, each leaving `main` working.
 - **Merge method: squash merge** only. The branch is deleted after the merge, on the
   remote (`gh pr merge --squash --delete-branch`) **and locally**: remove the
@@ -245,7 +250,8 @@ to be decided.
 > *ci: nightly full check failed* (`priority:high`, treat it as red CI on `main`
 > below) or comments on the open one; the next green night closes it. A second
 > job runs the fuzz tests longer (`make fuzz` and 5000 sync convergence scenarios,
-> [fuzz-tests.md](fuzz-tests.md), #1267).
+> [fuzz-tests.md](fuzz-tests.md), #1267), a third one the end-to-end tests
+> (`make e2e`, [e2e-tests.md](e2e-tests.md), #2139).
 
 CI runs as **GitHub Actions** (when enabled, on every PR and on every push to `main`):
 [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml), on a GitHub-hosted
@@ -261,7 +267,7 @@ prints the runner's CPUs and memory.
 | `test` | `tool/check.sh`: format (`dart format --set-exit-if-changed`), `analyze` without infos, `l10n` (all ARB keys in German and English, no "ß"), unit and widget tests of `packages/chordpro` and `app` | **Manual only** (required again towards version 1) |
 | `build` | Android build (APK); iOS and Windows builds at least on `main` | Planned (needs the Android SDK, a macOS and a Windows runner) |
 | `ios` | `ios.yml`: iOS (unsigned device build, simulator build) and macOS desktop builds on the image `xcode-27`, artifacts to test on a Mac ([apple-builds.md](apple-builds.md), ADR-0072) | **Every night** and by hand (not a required check) |
-| `nightly` | `nightly.yml`: `tool/check.sh` with `CHECK_FULL=1`, `make coverage` and the coverage ratchet on `main`, and in a second job the long fuzz run (`make fuzz`, 5000 sync convergence scenarios, #1267), summary on the run's page, issue on failure | **Every night** (not a required check) |
+| `nightly` | `nightly.yml`: `tool/check.sh` with `CHECK_FULL=1`, `make coverage` and the coverage ratchet on `main`, and in a second job the long fuzz run (`make fuzz`, 5000 sync convergence scenarios, #1267) and in a third the end-to-end tests (`make e2e`, #2139), summary on the run's page, issue on failure | **Every night** (not a required check) |
 | `retry` | `apple-retry.yml`: starts the Apple jobs of a release again that got no macOS runner ([releases.md](releases.md), #2005) | **Every hour** (not a required check) |
 | `commit-lint` | PR title follows Conventional Commits | Planned |
 
