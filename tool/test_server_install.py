@@ -43,6 +43,25 @@ class ServerInstallTest(unittest.TestCase):
         self.assertLess(max(apt_calls), switch[0], 'an apt call follows the switch of the bundle')
         self.assertLess(switch[0], restart[0])
 
+    def test_a_version_that_does_not_answer_is_rolled_back(self):
+        # Regression test for #2039 (rollback.sh itself: rollback_test.dart).
+        lines = list(code_lines())
+
+        def line_of(text):
+            found = [n for n, line in lines if text in line]
+            self.assertEqual(len(found), 1, text)
+            return found[0]
+
+        rollback = line_of('bash "$SETUP/rollback.sh" "$previous" "$backup" "$previous_unit"')
+        self.assertLess(line_of('previous="$current"'), line_of('ln -sfn "$dir" "$OPT/current"'))
+        self.assertLess(line_of('if ! /usr/local/bin/setding healthcheck'), rollback)
+        # The previous bundle is still there when it is needed.
+        self.assertLess(rollback, line_of("-name 'setding-server-*'"))
+        # A restart that fails must not end the script before the check.
+        self.assertIn('|| true', dict(lines)[line_of('systemctl restart setding.service')])
+        deploy = (SCRIPT.parent / 'deploy.sh').read_text()
+        self.assertIn('tool/server/rollback.sh', deploy)
+
 
 if __name__ == '__main__':
     unittest.main()
