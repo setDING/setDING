@@ -193,6 +193,13 @@ the others are checked in review.
 - Keyboard: Esc goes back, single-key shortcuts per screen with `PageShortcuts`
   (ADR-0049). A new frequent action gets a shortcut and a line in the *?* dialog.
 
+**Actions of live mode:** whenever live mode gets a new action (control bar, *More*
+menu, a gesture), **ask the owner whether it can also be chosen as an action of the
+quick button** (`LiveQuickAction`, ADR-0007), and record the answer in the issue or
+PR. Nothing adds it by itself. If yes: the enum value, its label and icon
+(`live_quick_button.dart`), what it does and where it is available (`_quickActions` in
+`live_screen.dart`), a test and the list on the website page.
+
 ## 6. Dialogs and confirmations
 
 - `AlertDialog` with a title that names the action ("Delete song?") and a message that
@@ -317,6 +324,7 @@ without trying it (#1581). Each scope has one icon and one sentence, in
 - [ ] Width limited with `PageWidth` on large screens, spacing in steps of 4.
 - [ ] Tooltips on icon buttons, texts in all ARB files.
 - [ ] A concept that needs more than a hint has a `DocsHelpButton` (section 10).
+- [ ] A new action of live mode: the owner decided whether it is a quick action (section 5).
 - [ ] Shortcuts and Esc behave (ADR-0049).
 - [ ] Has a path in `routes.dart` and opens with `context.push` (section 9).
 - [ ] A screenshot on the website page (AGENTS.md, "User documentation and screenshots").

@@ -120,7 +120,8 @@ enum DrumPanelView {
 }
 
 /// What the quick button of live mode can do (ADR-0007, #2097), in the order
-/// offered in the settings. Stored by name.
+/// offered in the settings. Stored by name. Whether a new action of live
+/// mode becomes one is the owner's decision (docs/development/ui-design.md).
 enum LiveQuickAction {
   controls,
   overview,
@@ -133,6 +134,7 @@ enum LiveQuickAction {
   chordView,
   beat,
   sendProgram,
+  sync,
   project,
   report,
 }

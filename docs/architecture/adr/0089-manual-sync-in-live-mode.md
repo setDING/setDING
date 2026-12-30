@@ -26,6 +26,8 @@ Live mode gets **Sync now**. It runs one sync because the musician asked for it;
 - An entry **Sync now** in the *More* menu (⋮) of the control bar, for everyone who is
   signed in. No page turner key, gesture or hint starts it, so it cannot happen by
   accident while playing.
+- Who wants it closer chooses it as an action of the quick button (ADR-0007, #2101); it is
+  not among the default ones.
 - It lifts the pause for **one run** and sets it again afterwards. Syncs requested
   meanwhile wait for the end of live mode, as today.
 - The run is a normal one: it **fetches and sends**. Who made a change in live mode
@@ -101,3 +103,4 @@ decision waits until after live mode.
   `renewItems` matches the items by their set item. The changes also wait while a sheet or
   menu is open over the stage or a turn is moving. The offer after moving items comes once
   the set overview is closed.
+- 2026-12-30: Owner decision (#2101): *Sync now* can be chosen as an action of the quick button.

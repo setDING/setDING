@@ -14,6 +14,8 @@ Go through every item; mark what does not apply with a reason in the PR body.
       `EmptyState`, `SidePanel`, `PageWidth`, `MenuAction`, `AppBarActions`.
 - [ ] Colours only from the colour scheme or `StatusColors`; spacing in steps of 4.
 - [ ] Tooltips on icon buttons; shortcuts and Esc behave (ADR-0049).
+- [ ] New action in live mode: **ask the owner** whether it can also be chosen as a
+      quick action (`LiveQuickAction`), and record the answer (ui-design.md §5).
 - [ ] New screen: path in `routes.dart`, opened with `context.push`.
 - [ ] Data only through `app/lib/data/`, no own database queries.
 - [ ] Song list / song picker changes go into `app/lib/ui/songs/song_list.dart`

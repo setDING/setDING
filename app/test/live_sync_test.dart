@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:setding/data/database.dart';
 import 'package:setding/l10n/generated/app_localizations.dart';
+import 'package:setding/settings/settings.dart';
 import 'package:setding/sync/sync_backend.dart';
 import 'package:setding/sync/sync_controller.dart';
 import 'package:setding/ui/home_screen.dart';
@@ -256,6 +257,26 @@ void main() {
     app.backend.putSong(song('Bravo', line: 'Two'), by: 'carl');
     await sync(tester);
     expect(shown('Bravo', line: 'Two'), findsOneWidget);
+    await app.dispose(tester);
+  });
+
+  testWidgets('from the quick button (#2101)', (tester) async {
+    final app = await start(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(LiveScreen)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(settingsProvider.notifier)
+          .update((s) => s.copyWith(liveQuickActions: [LiveQuickAction.sync])),
+    );
+    await tester.pumpAndSettle();
+    app.backend.putSong(song('Bravo', line: 'Two'), by: 'carl');
+    await tester.tap(find.byKey(const Key('live-quick-button')));
+    await until(tester, () => done.evaluate().isNotEmpty);
+    await tester.pumpAndSettle();
+    expect(shown('Bravo', line: 'Two'), findsOneWidget);
+    expect(find.text('1 song changed'), findsOneWidget);
     await app.dispose(tester);
   });
 
