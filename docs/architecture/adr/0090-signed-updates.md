@@ -1,6 +1,6 @@
 # ADR-0090: Signed updates of the Windows app and the AppImage
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-30
 
 ## Context
@@ -44,16 +44,16 @@ signed file, because the macOS files are added to it after the release (#2001).
 
 ### The key
 
-- An **Ed25519 key pair made by the owner**. The private key is the secret
+- One **Ed25519 key pair made by the owner**. The private key is the secret
   `UPDATE_SIGNING_KEY` of a new GitHub environment **`update-signing`**, with an
-  offline copy at the owner's. It is never in the repository, and agents do not
-  handle it (as in ADR-0014 §4).
-- A **second pair as a reserve**, made at the same time and kept offline only, never
-  on GitHub. The app contains both public keys and accepts either.
-- *Lost key:* put the reserve into the environment and ship a new reserve key in
-  that release.
-- *Leaked key:* the same, and the release removes the leaked key. Apps that have not
-  updated yet still accept it, so an attacker needs the key **and** the release.
+  offline copy at the owner's (GitHub does not show a secret again). It is never in
+  the repository, and agents do not handle it (as in ADR-0014 §4).
+- The app contains a **list** of public keys and accepts a signature of any of them,
+  so the key can be changed.
+- *Changing the key, also after a leak:* a release signed with the old key brings the
+  new public key into the app; the releases after it are signed with the new one,
+  and a later release removes the old one. Apps that have not updated yet still
+  accept a leaked key, so an attacker needs the key **and** the release.
 
 ### The environment
 
@@ -103,6 +103,7 @@ that release on, every release must be signed.
 
 | Option | Pros | Cons |
 |---|---|---|
+| A second key pair as a reserve, kept offline | Updates go on when the key and its copy are lost | One more key to keep; after a leak it helps no more than a new pair |
 | Checksum only (status quo) | No work | A replaced release reaches every Windows and AppImage user who taps *Install* |
 | **Key as a GitHub secret, signed automatically** (chosen, owner) | No step at all; the other jobs never see the key | Whoever can push a `v*` tag can get a file signed |
 | The same with a required approval by the owner | Also stops a pushed tag, unless the token may approve, too | A click for every release and pre-release, and all platforms wait for it |
@@ -131,7 +132,7 @@ that release on, every release must be signed.
   - Malicious code that is merged and released.
 - Android stays as it is: its key is a secret of the environment `release`, without
   a reviewer.
-- Without both keys no installed Windows or AppImage app can update itself again:
+- Without the key and its copy no installed Windows or AppImage app can update itself again:
   everybody would have to install the next version by hand once.
 - One more package in the app and two more files in the release.
 
@@ -139,17 +140,17 @@ that release on, every release must be signed.
 
 Two PRs, in this order:
 
-1. The release side: the public keys, `tool/release/sign-updates.sh`, the job `sign-updates`, and
+1. The release side: the list of public keys, `tool/release/sign-updates.sh`, the job `sign-updates`, and
    `make update-keygen` for the owner. Tests with throwaway keys, as in
    `tool/test_release_assets.py`; one checks that no other job names the
    environment and that `publish` needs this one.
 2. The app side: the check in `app/lib/update/app_update.dart`, the
-   message in six languages. Tests: valid, changed text, wrong key, reserve
-   key, older version, missing signature, file not listed. A signature made with
+   message in six languages. Tests: valid, changed text, wrong key, second
+   key of the list, older version, missing signature, file not listed. A signature made with
    `openssl` is a test fixture, so both sides stay compatible.
 
-Before the first one is merged, the owner makes the two key pairs, sets up the
-environment and gives the public keys. The documents to change are `releases.md`,
+Before the first one is merged, the owner makes the key pair, sets up the
+environment and gives the public key. The documents to change are `releases.md`,
 the `release` skill, ADR-0021, ADR-0035, ADR-0038, ADR-0063 and the website page on
 installing.
 
@@ -162,6 +163,8 @@ installing.
   automatic**, instead of a key on the owner's machine with a command per release. A
   required approval per release was proposed and rejected by the owner: no step by
   hand.
+- 2026-12-30: Accepted by the owner, with one key pair instead of a second one as a
+  reserve.
 
 ## Open points
 
