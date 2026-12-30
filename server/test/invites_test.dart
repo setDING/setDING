@@ -59,6 +59,69 @@ void main() {
       expect((await create(pb.guest, f.orgId)).status, 401);
     });
 
+    // A list as organization matched the admin's own organization in the
+    // permission check, while the invitation was stored for the last one.
+    test('only strings are accepted as ids, so no admin can create a link '
+        'into another organization', () async {
+      final own = await BandFixture.create(pb);
+      final other = await BandFixture.create(pb);
+      final contact = await other.admin.post('contacts', {
+        'id': uuid(),
+        'organization': other.orgId,
+        'first_name': 'Guest',
+        'last_name': 'Drummer',
+      });
+      contact.expectStatus(200);
+      final leader = await own.addLeader();
+      final before = (await pb.superuser.list('invites')).length;
+
+      for (final (client, field, body)
+          in <(Client, String, Map<String, dynamic>)>[
+            for (final ids in [
+              [own.orgId, other.orgId],
+              [other.orgId, own.orgId],
+              [own.orgId],
+              <String>[],
+            ])
+              (own.admin, 'organization', {'organization': ids}),
+            (
+              own.admin,
+              'organization',
+              {
+                'organization': {'id': other.orgId},
+              },
+            ),
+            (own.admin, 'organization', {'organization': 1}),
+            (own.admin, 'organization', {'organization': true}),
+            for (final client in [own.admin, leader])
+              (
+                client,
+                'band',
+                {
+                  'organization': own.orgId,
+                  'band': [own.id, other.id],
+                },
+              ),
+            (
+              own.admin,
+              'contact',
+              {
+                'organization': own.orgId,
+                'contact': [contact.json['id']],
+              },
+            ),
+          ]) {
+        final r = await client.send('POST', '/api/setding/invites', body: body);
+        expect(r.status, 400, reason: '$body: ${r.json}');
+        expect(r.field('data.$field.code'), 'invalid_type', reason: '$body');
+        expect(r.json.containsKey('token'), isFalse);
+      }
+
+      // The plain id of the other organization stays forbidden.
+      expect((await create(own.admin, other.orgId)).status, 403);
+      expect(await pb.superuser.list('invites'), hasLength(before));
+    });
+
     test('links cannot be created through the records API', () async {
       final f = await BandFixture.create(pb);
       final r = await f.admin.post('invites', {
