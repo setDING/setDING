@@ -229,6 +229,39 @@ void main() {
       expect([for (final i in remote.items) i.note], ['Break']);
     });
 
+    test('deletions sent weeks later stay in the trash for 30 days, and the '
+        'song comes back with its files', () async {
+      final setId = await sets.createSet(name: 'Gig');
+      final id = await songs.createSong(source: '{title: Song}');
+      await songs.addAttachment(id, name: 'Score', bytes: pdf);
+      await engine.sync();
+      await songs.deleteSong(id);
+      await sets.deleteSet(setId);
+      // The device was offline for five weeks.
+      final old = DateTime.now().subtract(const Duration(days: 35));
+      await db.update(db.songs).write(SongsCompanion(deletedAt: Value(old)));
+      await db
+          .update(db.setlists)
+          .write(SetlistsCompanion(deletedAt: Value(old)));
+      await db
+          .update(db.attachments)
+          .write(AttachmentsCompanion(deletedAt: Value(old)));
+      await engine.sync();
+
+      for (final at in [
+        server.songs[id]!.deletedAt!,
+        server.sets[setId]!.deletedAt!,
+      ]) {
+        expect(DateTime.now().difference(at).inMinutes, 0);
+      }
+      expect(await trash().watchSongs('o1').first, hasLength(1));
+      expect(await trash().watchSets('b1').first, hasLength(1));
+      await trash().restoreSong(id);
+      await engine.sync();
+      expect(await songs.getAttachments(id), hasLength(1));
+      expect(server.songs[id]!.deleted, isFalse);
+    });
+
     test('a set deleted on another device is in the trash with its items '
         'and can be restored', () async {
       final setId = await sets.createSet(name: 'Gig');
@@ -242,7 +275,7 @@ void main() {
           name: 'Gig',
           items: remote.items,
           deleted: true,
-          deletedAt: DateTime.now().subtract(const Duration(days: 2)),
+          deletedAt: DateTime.now().subtract(const Duration(hours: 2)),
         ),
       );
       await engine.sync();

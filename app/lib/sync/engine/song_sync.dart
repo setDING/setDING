@@ -401,7 +401,28 @@ class SongSync {
     // and pushes them.
     if (!remote.deleted && before != null && before.deleted) {
       await _restoreAttachmentsDeletedWith(before);
+    } else if (remote.deleted && before != null) {
+      await _takeDeletionTime(before, remote.deletedAt);
     }
+  }
+
+  /// The server counts a deletion it learns of late from then on (ADR-0043).
+  /// The attachments deleted with [song] get the same time [at], as restoring
+  /// the song finds them by it.
+  Future<void> _takeDeletionTime(SongEntry song, DateTime? at) async {
+    final before = song.deletedAt;
+    if (before == null || at == null) return;
+    if (at.difference(before).inSeconds.abs() < 2) return;
+    await (db.update(db.songs)
+          ..where((s) => s.id.equals(song.id) & s.deletedAt.equals(before)))
+        .write(SongsCompanion(deletedAt: Value(at)));
+    await (db.update(db.attachments)..where(
+          (a) =>
+              a.songId.equals(song.id) &
+              a.deleted.equals(true) &
+              a.deletedAt.equals(before),
+        ))
+        .write(AttachmentsCompanion(deletedAt: Value(at)));
   }
 
   /// Makes the next attachment pull of [song]'s organization send its
@@ -508,6 +529,7 @@ class SongSync {
                 : const Value.absent(),
           ),
         );
+        if (stored.deleted) await _takeDeletionTime(song, stored.deletedAt);
         await store.done(entry);
       });
       return PushResult.done;

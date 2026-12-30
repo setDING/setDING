@@ -336,6 +336,11 @@ class SetSync {
           SetlistsCompanion(
             revision: Value(stored.revision),
             updatedBy: Value(stored.updatedBy),
+            // The server counts a deletion it learns of late from then on
+            // (ADR-0043).
+            deletedAt: set.deleted
+                ? Value.absentIfNull(stored.deletedAt)
+                : const Value.absent(),
           ),
         );
         await store.done(entry);

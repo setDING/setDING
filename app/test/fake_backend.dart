@@ -1040,6 +1040,23 @@ class FakeSyncBackend implements SyncBackend {
     },
   }, 400);
 
+  /// `deleted_at` as the server stores it (ADR-0043): kept once set, and now
+  /// when the device sends none or one that is not from the last day.
+  static DateTime? _deletionTime(
+    bool deleted,
+    DateTime? sent,
+    DateTime? stored,
+  ) {
+    if (!deleted) return null;
+    if (stored != null) return stored;
+    final now = DateTime.now();
+    final recent =
+        sent != null &&
+        !sent.isAfter(now) &&
+        now.difference(sent) <= const Duration(days: 1);
+    return recent ? sent : now;
+  }
+
   /// Simulates a change by someone else.
   ///
   /// [by] (or [RemoteSong.updatedBy]) is recorded as the last editor, and as
@@ -1059,7 +1076,11 @@ class FakeSyncBackend implements SyncBackend {
       chordpro: song.purged ? '' : song.chordpro,
       revision: revision,
       deleted: song.deleted,
-      deletedAt: song.deleted ? song.deletedAt ?? DateTime.now() : null,
+      deletedAt: _deletionTime(
+        song.deleted,
+        song.deletedAt,
+        songs[song.id]?.deletedAt,
+      ),
       purged: song.purged,
       createdBy: existing?.createdBy ?? song.createdBy ?? editor,
       updatedBy: editor,
@@ -1634,7 +1655,11 @@ class FakeSyncBackend implements SyncBackend {
       items: set.items,
       revision: ++_serverRevision,
       deleted: set.deleted,
-      deletedAt: set.deleted ? set.deletedAt ?? DateTime.now() : null,
+      deletedAt: _deletionTime(
+        set.deleted,
+        set.deletedAt,
+        sets[set.id]?.deletedAt,
+      ),
       purged: set.purged,
       updatedBy: by ?? set.updatedBy,
       lineup: set.lineupCustom ? set.lineup : const [],
@@ -2076,7 +2101,11 @@ class FakeSyncBackend implements SyncBackend {
       sizeBytes: a.sizeBytes,
       revision: ++_serverRevision,
       deleted: a.deleted,
-      deletedAt: a.deleted ? a.deletedAt ?? DateTime.now() : null,
+      deletedAt: _deletionTime(
+        a.deleted,
+        a.deletedAt,
+        attachments[a.id]?.deletedAt,
+      ),
       purged: a.purged,
       updatedBy: by ?? a.updatedBy,
       ownerId: a.ownerId,

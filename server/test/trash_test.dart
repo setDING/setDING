@@ -34,7 +34,8 @@ void main() {
   test('deleting records the time, restoring clears it', () async {
     final f = await BandFixture.create(pb);
     final song = await f.createSong(f.admin);
-    final sent = DateTime.utc(2026, 11, 1, 12);
+    final now = DateTime.now().toUtc();
+    final sent = DateTime.utc(now.year, now.month, now.day, now.hour - 3);
     final deleted = await f.admin.patch('songs', song['id'], {
       'deleted': true,
       'deleted_at': sent.toIso8601String(),
@@ -68,6 +69,48 @@ void main() {
     deleted.expectStatus(200);
     final at = DateTime.parse(deleted.json['deleted_at'] as String);
     expect(at.difference(DateTime.now()).inMinutes.abs(), lessThan(5));
+  });
+
+  test('a deletion counts from now when the device says it is old: it stays '
+      'in the trash for 30 days', () async {
+    final f = await BandFixture.create(pb, memberIsLibrarian: true);
+    final song = await f.createSong(f.admin);
+    final set = await f.admin.post('setlists', {
+      'id': uuid(),
+      'band': f.id,
+      'name': 'Gig',
+      'items': [
+        {'id': uuid(), 'type': 'pause'},
+      ],
+    });
+    final id = song['id'] as String;
+    for (final (user, collection, record, revision) in [
+      (f.member, 'songs', id, song['revision']),
+      (f.admin, 'setlists', set.json['id'] as String, set.json['revision']),
+    ]) {
+      final deleted = await user.patch(collection, record, {
+        'deleted': true,
+        'deleted_at': '2020-01-01 00:00:00.000Z',
+        'revision': revision,
+      });
+      deleted.expectStatus(200);
+      final at = DateTime.parse(deleted.json['deleted_at'] as String);
+      expect(at.difference(DateTime.now()).inMinutes.abs(), lessThan(5));
+      // Nor can it be moved into the past afterwards.
+      final again = await user.patch(collection, record, {
+        'deleted': true,
+        'deleted_at': '2020-01-01 00:00:00.000Z',
+        'revision': deleted.json['revision'],
+      });
+      again.expectStatus(200);
+      expect(again.json['deleted_at'], deleted.json['deleted_at']);
+    }
+    await purge();
+    expect((await pb.superuser.view('songs', id)).json['chordpro'], isNotEmpty);
+    expect(
+      (await pb.superuser.view('setlists', set.json['id'])).json['items'],
+      hasLength(1),
+    );
   });
 
   test('clients cannot set purged', () async {

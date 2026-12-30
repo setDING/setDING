@@ -4,9 +4,16 @@
 /// Days a deleted song, set or attachment can be restored.
 const RETENTION_DAYS = 30;
 
+/// How long ago a deletion may have been according to the device: its time is
+/// kept for a deletion made offline, but the days in the trash are counted
+/// from it, so an older one (a device long offline, a wrong clock, a made-up
+/// time) counts from now.
+const MAX_OFFLINE_DAYS = 1;
+
 /// Keeps `deleted_at` and `purged` consistent for a write request of a user:
 /// `deleted_at` is taken from the client when the record is deleted (it may
-/// have been deleted offline; not in the future, now if missing), cleared on
+/// have been deleted offline; now if it is missing, in the future or more
+/// than [MAX_OFFLINE_DAYS] ago), cleared on
 /// restore and otherwise kept. `purged` sent on a deleted song, set or
 /// attachment (deleted before or with this request) deletes it permanently (#866): its
 /// content is cleared like by the daily purge; the update rules allow it to
@@ -39,7 +46,10 @@ function handleTrashRequest(e) {
   } else {
     const now = new DateTime();
     const sent = e.record.getDateTime("deleted_at");
-    if (sent.isZero() || sent.after(now)) e.record.set("deleted_at", now);
+    const oldest = now.addDate(0, 0, -MAX_OFFLINE_DAYS);
+    if (sent.isZero() || sent.after(now) || sent.before(oldest)) {
+      e.record.set("deleted_at", now);
+    }
   }
   if (purging) clearContent(e.record);
 }

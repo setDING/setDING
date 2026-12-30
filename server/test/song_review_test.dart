@@ -378,8 +378,10 @@ void main() {
       r.expectStatus(200);
       (await f.admin.patch('songs', s['id'] as String, {
         'deleted': true,
-        'deleted_at': '2000-01-01 00:00:00.000Z',
         'revision': s['revision'],
+      })).expectStatus(200);
+      (await pb.superuser.patch('songs', s['id'] as String, {
+        'deleted_at': '2000-01-01 00:00:00.000Z',
       })).expectStatus(200);
       (await pb.superuser.send(
         'POST',
