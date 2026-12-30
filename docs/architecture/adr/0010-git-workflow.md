@@ -17,7 +17,7 @@ We use **trunk-based development with short-lived branches and pull requests**, 
 described in detail in [`docs/development/git-workflow.md`](../../development/git-workflow.md):
 
 - Backlog as issues in the GitHub repository, with labels for agents (`agent:ready`, `agent:in-progress`, `needs-human`).
-- One issue = one branch (`<type>/<issue>-<slug>`) = one PR; no direct commits to `main`.
+- One issue = one branch (`<type>/<issue>-<slug>`) = one PR; related small fixes may share one PR; no direct commits to `main`.
 - Every branch lives in its own git worktree (`.worktrees/<branch>` inside the project folder, git-ignored); the main checkout always stays on `main` and is only fast-forwarded.
 - Conventional Commits, English, `Co-Authored-By` trailer naming Claude on every commit.
 - Local checks + self-review before a PR is marked ready. During early development the local test gate is binding and CI runs only on manual dispatch; required CI checks return when heading towards version 1.
@@ -89,6 +89,7 @@ described in detail in [`docs/development/git-workflow.md`](../../development/gi
 - 2026-12-11: **Rulesets protect `main`, the maintenance branches and the release tags** (#1767, owner): the owner enabled the repository rulesets *Protect Main-Branch* (`main` and `release/*`: no deletion, no force push, pull request required without approval, squash only) and *Protect release tags* (`v*`: no update, no deletion), both without a bypass list. This resolves the open point "branch protection on `main`"; the required check `test` follows when CI runs on every PR again. Details: git-workflow.md, section 12.
 - 2026-12-29: **Issues without triage are pointed out** (#2008, owner request): #1958, reported from outside, went unnoticed for four days, because agents pick only `agent:ready` issues. `make triage` lists open issues and pull requests without a label, a passing `make check` ends with that list as a warning, and agents report it to the owner.
 - 2026-12-30: **The release workflow runs the full check first** (#2040, owner decision): job `check` of `release.yml` runs `tool/check.sh` with `CHECK_FULL=1` on the tagged commit; every build and every publishing job needs it. Pull requests stay as they are (local `make check`). The report of the nightly check now also opens its issue when a job ran into its timeout.
+- 2026-12-30: **End-to-end tests every night, related small fixes in one PR** (#2139, owner decision, for faster development): `make check` before every merge stays, as a mistake found by the nightly check or after a tag costs more than its few minutes. Several related small fixes may share one PR and so one run. A third job `e2e` of `nightly.yml` runs `make e2e`: #2136 was found only by the release gate.
 
 ## Open points
 
