@@ -9,12 +9,20 @@
 #
 # The database is copied with SQLite's online backup API (safe while the
 # server runs, also in WAL mode) and checked; the stored files are added.
+# Started by root, it runs as OWNER: the data directory belongs to that user,
+# who could lead root to other files with a symlink there.
 # Environment (for the tests): PB_DATA (default /var/lib/setding/pb_data),
 # OWNER (default setding, if that user exists).
 set -euo pipefail
 
 PB_DATA="${PB_DATA:-/var/lib/setding/pb_data}"
 OWNER="${OWNER:-setding}"
+if [ "$(id -u)" = 0 ] && id "$OWNER" >/dev/null 2>&1 && [ "$OWNER" != root ]; then
+  self="$(readlink -f "$0")"
+  # root's directory and TMPDIR may not be readable for OWNER.
+  cd /
+  exec runuser -u "$OWNER" -- env -u TMPDIR PB_DATA="$PB_DATA" OWNER="$OWNER" "$self" "$@"
+fi
 # PocketBase accepts backup names of [a-z0-9_-] with .zip.
 name="$(printf '%s' "${1:-manual-$(date +%Y%m%d-%H%M%S)}" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9_-' '_')"
 archive="$PB_DATA/backups/$name.zip"
@@ -38,5 +46,4 @@ if [ -d "$PB_DATA/storage" ]; then
   (cd "$PB_DATA" && zip -q -r "$archive.part" storage)
 fi
 mv "$archive.part" "$archive"
-if id "$OWNER" >/dev/null 2>&1; then chown "$OWNER:" "$PB_DATA/backups" "$archive"; fi
 echo "backup written: $archive ($(du -h "$archive" | cut -f1))"
