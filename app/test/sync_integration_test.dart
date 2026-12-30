@@ -395,6 +395,35 @@ void main() {
     await bob.close();
   });
 
+  // Regression test for #2104: the app took the 409 for a missing permission.
+  test('sets: a change of an outdated version is undone and reported as '
+      'that (#2029)', () async {
+    final (ann, bob, org, band) = await twoDevices();
+    final members = (await ann.backend.fetchOrganizations())
+        .singleWhere((o) => o.id == org)
+        .bands
+        .single
+        .members;
+    await ann.backend.setMemberRole(
+      members
+          .singleWhere((m) => m.userId == bob.backend.currentUser!.id)
+          .membershipId,
+      BandRole.planner,
+    );
+    final set = await ann.sets(band).createSet(name: 'First');
+    await ann.sync();
+    await bob.sync();
+
+    await bob.sets(band).updateSet(set, name: 'Bob');
+    await ann.sets(band).updateSet(set, name: 'Ann');
+    await ann.sync();
+    final report = await bob.sync();
+    expect(report.undoneChanges.single.kind, RefusedRecord.outdatedSet);
+    expect((await bob.sets(band).watchSets().first).single.set.name, 'Ann');
+    await ann.close();
+    await bob.close();
+  });
+
   test(
     'the server refuses sets from members; the set is undone (#1260)',
     () async {
