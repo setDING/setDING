@@ -88,10 +88,17 @@ class ReleaseEnvironmentTest(unittest.TestCase):
                     continue
                 reading.append(f"{workflow.name}:{name}")
                 with self.subTest(workflow=workflow.name, job=name):
-                    self.assertIn("    environment: release", lines)
+                    # The key of the updates is in an environment of its own
+                    # (ADR-0090), which no other job names.
+                    environment = "update-signing" if name == "sign-updates" else "release"
+                    self.assertIn(f"    environment: {environment}", lines)
+                    self.assertEqual(
+                        any("UPDATE_SIGNING_KEY" in line for line in lines),
+                        name == "sign-updates")
         # The parsing finds the jobs: the ones known to hold keys are there.
         for job in ("release.yml:android", "release.yml:macos", "release.yml:ios",
-                    "release.yml:play", "release.yml:testflight", "appstore.yml:appstore"):
+                    "release.yml:play", "release.yml:testflight", "release.yml:sign-updates",
+                    "appstore.yml:appstore"):
             self.assertIn(job, reading)
 
     def test_no_secret_outside_a_job(self):

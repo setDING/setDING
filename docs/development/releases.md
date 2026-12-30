@@ -84,6 +84,7 @@ same time never read a half-written worker. The builds also never write the comm
    | `setding-X.Y.Z-macos.zip` | macOS app (`setDING.app`, universal, signed with Developer ID and notarised; ADR-0072, ADR-0080), which the installed app's self update downloads |
    | `setding-server-X.Y.Z-linux-amd64.tar.gz`, `…-arm64.tar.gz` | Server bundles ([Server bundle](#server-bundle), ADR-0063) |
    | `setding-X.Y.Z-sbom.zip` | The CycloneDX SBOM of each file above (`<file>.cdx.json`; [SBOM](#sbom), ADR-0037) |
+   | `UPDATES`, `UPDATES.sig` | The checksums of the AppImage and the Windows setup with their signature ([Update signing key](#update-signing-key-once-owner), ADR-0090) |
    | `SHA256SUMS` | Checksums of the files above |
 
    **macOS follows on its own (#2001).** GitHub's macOS runners are often not
@@ -236,6 +237,8 @@ Environments → release → Deployment branches and tags). A branch that change
 the workflow therefore cannot read them.
 
 - A new secret goes into the environment: `gh secret set <name> --env release`.
+- The key of the app updates is the exception: it has an environment of its own
+  ([Update signing key](#update-signing-key-once-owner)).
 - A job that reads a secret names the environment;
   `tool/test_release_environment.py` fails otherwise.
 - **A signed test build runs from `main`** (or a maintenance branch): on any
@@ -397,6 +400,32 @@ them; `key.properties` and `*.jks` are ignored by git.
 To sign a local `make apk` with the release key, copy that `key.properties` to
 `app/android/key.properties`. Without it, local builds use the machine's debug key;
 such an APK cannot be updated by a release APK (uninstall first).
+
+## Update signing key (once, owner)
+
+The job `sign-updates` signs the checksums of the Windows setup and the AppImage
+(`UPDATES`, ADR-0090), before `publish`: without a signature that the app accepts,
+no release is published. Its key is the secret `UPDATE_SIGNING_KEY` of the GitHub
+environment `update-signing`, which only tags `v*` may use. The owner creates it once:
+
+```bash
+make update-keygen
+```
+
+This writes the private key to `~/.local/share/setding/update-signing-key.pem`
+(override the path with `UPDATE_SIGNING_KEY_FILE=…`), creates the environment with the
+secret and adds the public key to `app/lib/update/update_keys.dart`; commit that file.
+**Back up the private key** (e.g. in a password manager): GitHub does not show it
+again, and without it the installed apps cannot update themselves any more.
+
+**Changing the key**, also when it may have leaked:
+
+1. Move the old key file aside and run `make update-keygen`. It adds the new public key
+   next to the old one and replaces the secret.
+2. Put the old key back into the secret for one more release, so the installed apps
+   accept it: `gh secret set UPDATE_SIGNING_KEY --env update-signing < <old key file>`.
+3. After that release, set the secret to the new key. A later release removes the old
+   public key.
 
 ## Installing on Android with Obtainium
 

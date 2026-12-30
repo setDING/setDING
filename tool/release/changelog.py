@@ -44,6 +44,8 @@ OTHER_DOWNLOADS = (
     ("server for amd64", "setding-server-{v}-linux-amd64.tar.gz"),
     ("server for arm64", "setding-server-{v}-linux-arm64.tar.gz"),
     ("checksums", "SHA256SUMS"),
+    ("signed checksums of the app updates", "UPDATES"),
+    ("their signature", "UPDATES.sig"),
     ("SBOMs", "setding-{v}-sbom.zip"),
 )
 
