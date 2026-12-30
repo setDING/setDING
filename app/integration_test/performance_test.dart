@@ -13,6 +13,9 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:async';
 
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
+import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -154,6 +157,75 @@ void main() {
           await _settle(tester);
         });
         recordMemory(name);
+        await _press(
+          tester,
+          LogicalKeyboardKey.escape,
+          PhysicalKeyboardKey.escape,
+        );
+        await _settle(tester);
+      }
+      // Far jumps in the set and a turn of the tablet (#2023): the songs
+      // of the whole set are fitted ahead, so neither measures songs in
+      // its frame.
+      if (_runs('live_jump') || _runs('live_rotate')) {
+        await SystemChrome.setPreferredOrientations([
+          DeviceOrientation.landscapeLeft,
+        ]);
+        await tester.pump(const Duration(seconds: 2));
+        await _settle(tester);
+        unawaited(LiveScreen.openSet(context, seed.setId));
+        // Time for the set to be fitted ahead, as before a first song.
+        await tester.pump(const Duration(seconds: 2));
+        await _settle(tester);
+        if (_runs('live_jump')) {
+          // Hold on the bar below the page, release on another item.
+          const targets = [27, 3, 18, 9, 29, 0, 14, 22, 6, 25];
+          await _trace(binding, 'live_jump', targets.length, perPart: 1, (
+            i,
+          ) async {
+            final at = tester
+                .getRect(
+                  find.descendant(
+                    of: find.byKey(const Key('live-set-progress')),
+                    matching: find.byKey(
+                      ValueKey('progress-item-${targets[i]}'),
+                    ),
+                  ),
+                )
+                .center;
+            final gesture = await tester.startGesture(at);
+            await tester.pump(
+              kLongPressTimeout + const Duration(milliseconds: 100),
+            );
+            await gesture.up();
+            await tester.pump(const Duration(milliseconds: 400));
+            await _settle(tester);
+          });
+          recordMemory('live_jump');
+        }
+        if (_runs('live_rotate')) {
+          // On a desktop the window takes the other shape instead.
+          final mobile =
+              defaultTargetPlatform == TargetPlatform.android ||
+              defaultTargetPlatform == TargetPlatform.iOS;
+          final size = tester.view.physicalSize / tester.view.devicePixelRatio;
+          await _trace(binding, 'live_rotate', 6, perPart: 1, (i) async {
+            final portrait = i.isEven;
+            if (mobile) {
+              await SystemChrome.setPreferredOrientations([
+                portrait
+                    ? DeviceOrientation.portraitUp
+                    : DeviceOrientation.landscapeLeft,
+              ]);
+            } else {
+              await binding.setSurfaceSize(portrait ? size.flipped : size);
+            }
+            await tester.pump(const Duration(seconds: 2));
+            await _settle(tester);
+          });
+          if (!mobile) await binding.setSurfaceSize(null);
+          recordMemory('live_rotate');
+        }
         await _press(
           tester,
           LogicalKeyboardKey.escape,

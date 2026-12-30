@@ -1,3 +1,4 @@
+import 'dart:developer' show Timeline;
 import 'dart:math' as math;
 
 import 'package:chordpro/chordpro.dart' hide Key;
@@ -200,6 +201,10 @@ class LiveChordProPage extends ConsumerWidget {
                   ].join('\n');
                   final locale = Localizations.localeOf(context);
                   final map = songMap;
+                  // Fitted ahead (#2023): only the song map needs no fit.
+                  if (map != null && preparation.warmOnly) {
+                    return const SizedBox.shrink();
+                  }
                   if (map != null) {
                     songPageController.attach(1);
                     fitController.fontScale = null;
@@ -296,13 +301,17 @@ class LiveChordProPage extends ConsumerWidget {
                     );
                     SongLayout? layout;
                     if (columns > 1) {
-                      layout = preparation.complete
-                          ? _layouts.get(layoutKey, measure)
+                      layout = preparation.fitsAtOnce
+                          ? _layouts.get(layoutKey, () {
+                              preparation.missed();
+                              return measure();
+                            })
                           : _layouts.lookup(layoutKey);
                       if (layout == null) {
                         return _later(() => _layouts.get(layoutKey, measure));
                       }
                     }
+                    if (preparation.warmOnly) return const SizedBox.shrink();
                     return _scrolling(
                       size,
                       noteSpace,
@@ -379,12 +388,16 @@ class LiveChordProPage extends ConsumerWidget {
                   );
                   // A page that is prepared ahead fits the song outside of
                   // frames (issue #296); the page on stage at once.
-                  final fit = preparation.complete
-                      ? _fits.get(fitKey, fitNow)
+                  final fit = preparation.fitsAtOnce
+                      ? _fits.get(fitKey, () {
+                          preparation.missed();
+                          return _countFit(fitNow);
+                        })
                       : _fits.lookup(fitKey);
                   if (fit == null) {
                     return _later(() => _fits.get(fitKey, fitNow));
                   }
+                  if (preparation.warmOnly) return const SizedBox.shrink();
                   if (!fit.fits) {
                     songPageController.attach(1);
                     return _scrolling(
@@ -535,9 +548,7 @@ class LiveChordProPage extends ConsumerWidget {
   /// Nothing below the header yet: [work] (fitting or measuring the song)
   /// runs outside of frames first (issue #296).
   Widget _later(VoidCallback work) {
-    preparation
-      ..pending = work
-      ..body.total = null;
+    preparation.later(work);
     return const SizedBox.shrink();
   }
 
@@ -651,11 +662,36 @@ class LiveChordProPage extends ConsumerWidget {
   );
 }
 
+/// Entries of the caches of fits outside of a set.
+const _defaultFits = 16;
+
 /// Results of [fitSong] for the songs of live mode.
-final _fits = LruCache<Object, SongFit>(16);
+final _fits = LruCache<Object, SongFit>(_defaultFits);
 
 /// Measured songs for scrolling with several columns.
-final _layouts = LruCache<Object, SongLayout>(16);
+final _layouts = LruCache<Object, SongLayout>(_defaultFits);
+
+/// Makes room for the fits of a set of [items] in live mode, in both
+/// orientations (null: as before), so a long set does not push out its own
+/// start (#2023).
+void reserveLiveFits(int? items) {
+  final capacity = items == null
+      ? _defaultFits
+      : math.max(_defaultFits, 2 * items + 4);
+  _fits.capacity = capacity;
+  _layouts.capacity = capacity;
+  reserveParsedSongs(items);
+}
+
+/// Songs fitted in the frame that showed them, for tests and profiling: a
+/// fit that was not prepared ahead.
+@visibleForTesting
+int debugFitsInFrame = 0;
+
+SongFit _countFit(SongFit Function() fit) {
+  debugFitsInFrame++;
+  return Timeline.timeSync('LiveChordProPage.fitInFrame', fit);
+}
 
 /// Most pages a song is split into to fit it in live mode (ADR-0007).
 const _maxSongPages = 4;

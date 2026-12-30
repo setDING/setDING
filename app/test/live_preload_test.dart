@@ -141,10 +141,10 @@ void main() {
     expect(debugMeasureBlocksCalls, measured);
     expect(built('Uno'), findsOneWidget);
 
-    // Then, in idle time: the next song is fitted and built, the first
-    // one is taken down.
+    // Then, in idle time: the next song is built, the first one is taken
+    // down. Its fit was measured ahead, with the rest of the set (#2023).
     await tester.pumpAndSettle();
-    expect(debugMeasureBlocksCalls, greaterThan(measured));
+    expect(debugMeasureBlocksCalls, measured);
     expect(built('Cuatro'), findsOneWidget);
     expect(built('Quattro'), findsOneWidget);
     expect(built('Uno'), findsNothing);
@@ -288,6 +288,8 @@ void main() {
       '{title: Second}\n[D]Two\n[G]Lines',
     ]);
     await tester.pumpWidget(app.build(home: LiveScreen(items: items)));
+    // The adjustments and attachments of the set are read (#2023).
+    await tester.pump();
     await tester.pump();
     // Not prepared yet.
     expect(built('Second'), findsNothing);

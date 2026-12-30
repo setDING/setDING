@@ -15,8 +15,17 @@ import 'live_reorder.dart';
 /// [pending]), then the song a few lines per frame ([body]). The page on
 /// stage and the target of a turn are always [complete].
 class PagePreparation extends ChangeNotifier {
+  PagePreparation({this.warmOnly = false});
+
+  /// A page that is only built to fit its song ahead, never shown
+  /// ([LivePreparation.warming]): it builds no song.
+  final bool warmOnly;
+
   bool _started = false;
   bool _complete = false;
+  bool _onStage = false;
+  VoidCallback? _onPending;
+  VoidCallback? _onMiss;
 
   /// Something of the page is built; otherwise it is an empty placeholder.
   bool get started => _started;
@@ -27,10 +36,42 @@ class PagePreparation extends ChangeNotifier {
   /// The blocks of the song body that are built.
   final body = BodyProgress();
 
+  /// Whether the page fits its song in the frame that needs it: the page
+  /// on stage and the target of a turn. Its neighbours wait for a step
+  /// outside of frames, also when they were complete before (a rotation,
+  /// another font size).
+  bool get fitsAtOnce => _complete && _onStage;
+
+  /// Whether the page still reads its data, so its layout cannot say yet
+  /// whether there is work [pending]. Set by the page.
+  bool loading = false;
+  int _waits = 0;
+
+  /// Steps a page is waited for while it is [loading].
+  static const _maxWaits = 60;
+
+  /// Whether a step waits for the page to read its data.
+  bool get _wait => loading && ++_waits <= _maxWaits;
+
   /// Work the page needs before it can be built further (fitting the song):
   /// run by [LivePreparation] outside of frames. Set while the page is laid
-  /// out; the page shows nothing below the header until it has run.
+  /// out ([later]); the page shows nothing below the header until it has
+  /// run.
   VoidCallback? pending;
+
+  /// The page needs [work] before it can be built further; called while
+  /// it is laid out.
+  void later(VoidCallback work) {
+    pending = work;
+    body.total = null;
+    // A page that was built already takes the step again.
+    _complete = false;
+    _onPending?.call();
+  }
+
+  /// The page on stage found no fit and measured the song in its frame:
+  /// the fits of the other songs are probably missing too.
+  void missed() => _onMiss?.call();
 
   /// Whether the page is built (it listens).
   bool get _mounted => hasListeners;
@@ -62,12 +103,17 @@ class LivePreparation {
     required this.length,
     required int current,
     this.linesPerStep = 4,
+    this.warmAhead = false,
   }) : _current = current {
     complete(current);
   }
 
   /// Number of pages.
   final int length;
+
+  /// Whether the songs further away are fitted ahead ([warming]); the live
+  /// screen builds the page for it.
+  final bool warmAhead;
 
   /// Lines of a song built (or taken down) per step and frame.
   final int linesPerStep;
@@ -81,13 +127,84 @@ class LivePreparation {
   static const _all = 1 << 30;
 
   /// The preparation of page [index].
-  PagePreparation operator [](int index) =>
-      _pages.putIfAbsent(index, PagePreparation.new);
+  PagePreparation operator [](int index) => _pages.putIfAbsent(
+    index,
+    () => PagePreparation()
+      .._onPending = _schedule
+      .._onMiss = _rewarm,
+  );
+
+  /// The page whose song is fitted ahead, or null: after the neighbours,
+  /// the songs of the whole set are fitted one by one, the nearest first,
+  /// so a jump from the set list finds its fit (#2023). The live screen
+  /// builds this page with [warmPage] where it is laid out like the page
+  /// on stage, but not shown.
+  final warming = ValueNotifier<int?>(null);
+
+  /// The preparation of the page [warming].
+  late final warmPage = PagePreparation(warmOnly: true)
+    .._started = true
+    .._onPending = _schedule;
+
+  final _warmed = <int>{};
+  void _rewarm() {
+    if (_warmed.isEmpty) return;
+    _warmed.clear();
+    _schedule();
+  }
+
+  int? _nextWarm() {
+    if (!warmAhead) return null;
+    for (var d = 2; d < length; d++) {
+      for (final i in [_current + d, _current - d]) {
+        if (i >= 0 && i < length && !_warmed.contains(i)) return i;
+      }
+    }
+    return null;
+  }
+
+  void _endWarm({required bool done}) {
+    if (done) _warmed.add(warming.value!);
+    warmPage
+      ..pending = null
+      ..loading = false
+      .._waits = 0;
+    warming.value = null;
+  }
+
+  /// Does one step of fitting the songs further away; with [dryRun] only
+  /// tells whether there is one.
+  bool _warmStep({bool dryRun = false}) {
+    final index = warming.value;
+    if (index == null) {
+      final next = _nextWarm();
+      if (next == null) return false;
+      if (dryRun) return true;
+      warming.value = next;
+      return true;
+    }
+    if (dryRun) return true;
+    if (wanted(index)) {
+      // A neighbour now: prepared as one.
+      _endWarm(done: false);
+    } else if (warmPage.pending case final work?) {
+      warmPage.pending = null;
+      Timeline.timeSync('LivePreparation.warm', work);
+      _endWarm(done: true);
+    } else if (!warmPage._wait) {
+      // Nothing to fit (a marker, a PDF, a fit that is there already).
+      _endWarm(done: true);
+    }
+    return true;
+  }
 
   /// The page on stage is now [index]: it is built at once, its neighbours
   /// are prepared in idle time and pages further away taken down.
   void focus(int index) {
     _current = index;
+    for (final e in _pages.entries) {
+      if (e.key != index) e.value._onStage = false;
+    }
     complete(index);
     _schedule();
   }
@@ -95,6 +212,7 @@ class LivePreparation {
   /// Builds page [index] at once (the page on stage or a turn's target).
   void complete(int index) {
     final page = this[index];
+    page._onStage = true;
     if (page._complete) return;
     // Timeline marker for profiling (docs/development/performance.md): a
     // page built at once, not prepared in idle time.
@@ -116,6 +234,8 @@ class LivePreparation {
   /// longer next to it taken down, in idle time.
   void move(LiveMove move, int current) {
     moveInMap(_pages, move);
+    if (warming.value != null) _endWarm(done: false);
+    _warmed.clear();
     focus(current);
   }
 
@@ -124,7 +244,8 @@ class LivePreparation {
 
   /// Whether some page still needs a step.
   bool get busy =>
-      _pages.entries.any((e) => _stepFor(e.key, e.value, dryRun: true));
+      _pages.entries.any((e) => _stepFor(e.key, e.value, dryRun: true)) ||
+      _warmStep(dryRun: true);
 
   void _schedule() {
     if (_scheduled || _disposed) return;
@@ -171,7 +292,7 @@ class LivePreparation {
       final page = _pages[i];
       if (page != null && _stepFor(i, page)) return true;
     }
-    return false;
+    return _warmStep();
   }
 
   /// Does one step on page [index]; with [dryRun] only tells whether there
@@ -194,6 +315,8 @@ class LivePreparation {
         page.pending = null;
         work();
         page._changed();
+      } else if (page._wait) {
+        // The page tells what it needs once its data is read.
       } else if (body.total == null || body.value >= body.total!) {
         // All lines built (or nothing to build in steps, e.g. a PDF).
         page._complete = true;
@@ -226,6 +349,8 @@ class LivePreparation {
 
   void dispose() {
     _disposed = true;
+    warming.dispose();
+    warmPage.dispose();
     for (final page in _pages.values) {
       page.dispose();
     }

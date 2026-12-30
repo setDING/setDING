@@ -132,12 +132,22 @@ class LiveItemPage extends ConsumerWidget {
             );
     }
 
+    final storedOverlay = ref.watch(overlayProvider(song.id));
+    final storedAttachments = ref.watch(attachmentsProvider(song.id));
+    // Nothing is built before both are read (#2023): with the defaults the
+    // song would be fitted, and for a frame shown, in the wrong key or
+    // without its PDF, and fitted again once they are there. The live
+    // screen reads them for the whole set when it opens, so a turn finds
+    // them.
+    if (!(storedOverlay.hasValue || storedOverlay.hasError) ||
+        !(storedAttachments.hasValue || storedAttachments.hasError)) {
+      preparation.loading = true;
+      return const SizedBox.expand(key: Key('live-page-loading'));
+    }
+    preparation.loading = false;
     final overlay =
-        ref.watch(overlayProvider(song.id)).value ??
-        SongRepository.defaultOverlay(song.id);
-    final attachments =
-        ref.watch(attachmentsProvider(song.id)).value ??
-        const <AttachmentEntry>[];
+        storedOverlay.value ?? SongRepository.defaultOverlay(song.id);
+    final attachments = storedAttachments.value ?? const <AttachmentEntry>[];
     // The web client loads the images for {image} now (#1227).
     watchWebImages(ref, attachments);
     final parsed = parseChordProCached(
@@ -152,6 +162,8 @@ class LiveItemPage extends ConsumerWidget {
       item.attachmentId ?? overlay.liveView,
       hasChordPro: parsed.hasContent,
     );
+    // A PDF is not fitted, and not opened ahead (#2023).
+    if (pdf != null && preparation.warmOnly) return const SizedBox.shrink();
     if (pdf != null) {
       songPageController.attach(1);
       var file = ref.watch(attachmentStorageProvider).file(pdf.fileName);
