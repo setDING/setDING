@@ -87,6 +87,31 @@ function status(invite) {
   return "valid";
 }
 
+/// The status of [invite] for [userId] ("" for guests): "revoked" also when
+/// their membership of its organization or band ended after it was created.
+/// Whoever left or was removed needs a new invitation, not a link they still
+/// have; for everyone else the link stays valid.
+function statusFor(app, invite, userId) {
+  const state = status(invite);
+  if (state !== "valid" || !userId) return state;
+  const ended = (collection, field) => {
+    const id = invite.getString(field);
+    if (!id) return false;
+    // The update that ended the membership is the last one of its record.
+    return app
+      .findAllRecords(collection, $dbx.hashExp({ user: userId, [field]: id, deleted: true }))
+      .some((m) => m.getDateTime("updated").string() >= invite.getDateTime("created").string());
+  };
+  return ended("org_memberships", "organization") || ended("memberships", "band") ? "revoked" : "valid";
+}
+
+function requireValid(state) {
+  if (state === "valid") return;
+  throw new ApiError(410, "The invitation is " + state + ".", {
+    token: new ValidationError(state, "The invitation is " + state + "."),
+  });
+}
+
 function newToken() {
   return $security.randomString(TOKEN_LENGTH);
 }
@@ -346,12 +371,7 @@ function link(e) {
   if (!invite || !e.app.canAccessRecord(invite, e.requestInfo(), rule)) {
     throw new NotFoundError("Unknown invitation.");
   }
-  const state = status(invite);
-  if (state !== "valid") {
-    throw new ApiError(410, "The invitation is " + state + ".", {
-      token: new ValidationError(state, "The invitation is " + state + "."),
-    });
-  }
+  requireValid(status(invite));
   const token = storedToken(invite);
   if (!token) {
     throw new ApiError(409, "The link of this invitation is not stored.", {
@@ -382,14 +402,15 @@ function preview(e) {
     "org_memberships",
     $dbx.hashExp({ user: userId, organization: org.id, deleted: false }),
   ) > 0 && (!bandId || isBandMember(e.app, userId, bandId));
+  const state = statusFor(e.app, invite, userId);
   return e.json(200, {
     organization: org,
     band: bandOf(e.app, invite),
-    status: status(invite),
+    status: state,
     member: member,
     founder: isFounder(invite),
     // For prefilling the sign-up; only to whoever holds the valid link.
-    contact: status(invite) === "valid" ? contactOf(e.app, invite) : null,
+    contact: state === "valid" ? contactOf(e.app, invite) : null,
   });
 }
 
@@ -463,8 +484,8 @@ function bandOf(app, invite) {
   }
 }
 
-/// Adds the user to the band as a member (or back, after leaving); keeps an
-/// existing membership and its role.
+/// Adds the user to the band as a member (or back, with an invitation from
+/// after they left; see statusFor); keeps an existing membership and its role.
 function joinBand(txApp, userId, bandId) {
   let membership = null;
   try {
@@ -519,17 +540,13 @@ function redeemFounder(e, invite, userId) {
 function redeem(e) {
   const invite = findByToken(e.app, e.request.pathValue("token"));
   if (!invite) throw new NotFoundError("Unknown invitation.");
-  const state = status(invite);
-  if (state !== "valid") {
-    throw new ApiError(410, "The invitation is " + state + ".", {
-      token: new ValidationError(state, "The invitation is " + state + "."),
-    });
-  }
+  requireValid(status(invite));
   const userId = e.auth.id;
   if (isFounder(invite)) return redeemFounder(e, invite, userId);
   const orgId = invite.getString("organization");
   let alreadyMember = false;
   e.app.runInTransaction((txApp) => {
+    requireValid(statusFor(txApp, invite, userId));
     let membership = null;
     try {
       membership = txApp.findFirstRecordByFilter(
