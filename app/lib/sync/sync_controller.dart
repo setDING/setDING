@@ -355,7 +355,14 @@ class SyncController extends Notifier<SyncStatus> {
     state = state.copyWith(running: true);
     final engine = ref.read(syncEngineProvider);
     _engine = engine;
-    var report = await engine.sync(refreshBands: bands);
+    SyncReport report;
+    try {
+      report = await engine.sync(refreshBands: bands);
+    } catch (_) {
+      // Not a refusal of the server but a bug: do not look busy for ever.
+      if (ref.mounted) state = state.copyWith(running: false);
+      rethrow;
+    }
     if (!ref.mounted) return report;
     if (report.stopped) {
       _holdStopped(report, refreshBands: bands);

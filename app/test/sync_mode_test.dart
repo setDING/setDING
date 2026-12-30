@@ -28,6 +28,9 @@ class _CountingEngine extends SyncEngine {
 
   int runs = 0;
 
+  /// Thrown by every run.
+  Object? error;
+
   /// `refreshBands` of each run.
   final refreshes = <bool>[];
 
@@ -35,6 +38,7 @@ class _CountingEngine extends SyncEngine {
   Future<SyncReport> sync({bool refreshBands = true}) async {
     runs++;
     refreshes.add(refreshBands);
+    if (error case final e?) throw e;
     return const SyncReport();
   }
 }
@@ -88,6 +92,14 @@ void main() {
     container.dispose();
     await db.close();
     dir.deleteSync(recursive: true);
+  });
+
+  test('a sync that ends with an unexpected error is not running', () async {
+    await start(SyncMode.manual);
+    engine.error = TypeError();
+    final controller = container.read(syncControllerProvider.notifier);
+    await expectLater(controller.syncNow(), throwsA(isA<TypeError>()));
+    expect(container.read(syncControllerProvider).running, isFalse);
   });
 
   const afterLocal = Duration(milliseconds: 3300);

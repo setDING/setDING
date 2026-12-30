@@ -484,6 +484,45 @@ void main() {
       expect((local.name, local.origin), ('Renamed', 'original'));
     });
 
+    test('a set with the item IDs of another set does not take its items '
+        'away', () async {
+      server.putSet(
+        const RemoteSet(
+          id: 'set1',
+          bandId: 'b1',
+          name: 'Gig',
+          items: [
+            RemoteSetItem(id: 'i1', type: SetItemType.marker, note: 'Mine'),
+            RemoteSetItem(id: 'i2', type: SetItemType.marker, note: 'Mine 2'),
+          ],
+        ),
+      );
+      await engine.sync();
+      server.putSet(
+        const RemoteSet(
+          id: 'set2',
+          bandId: 'b1',
+          name: 'Copy',
+          items: [
+            RemoteSetItem(id: 'i1', type: SetItemType.marker, note: 'Other'),
+            RemoteSetItem(id: 'i3', type: SetItemType.marker, note: 'Twice'),
+            RemoteSetItem(id: 'i3', type: SetItemType.marker, note: 'Twice 2'),
+          ],
+        ),
+      );
+      await engine.sync();
+      final first = await sets.getItems('set1');
+      expect(first.map((i) => (i.item.id, i.item.note)), [
+        ('i1', 'Mine'),
+        ('i2', 'Mine 2'),
+      ]);
+      final second = await sets.getItems('set2');
+      expect(second.map((i) => i.item.note), ['Other', 'Twice', 'Twice 2']);
+      expect(second[1].item.id, 'i3');
+      expect({for (final i in second) i.item.id}, hasLength(3));
+      expect(await outbox(), isEmpty);
+    });
+
     test('pulls sets; unknown songs become missing items', () async {
       server.putSong(remoteSong('s1', '{title: A}'));
       server.putSet(

@@ -6,6 +6,7 @@ import 'package:chordpro/chordpro.dart' as cp;
 import 'package:flutter/foundation.dart';
 
 import 'database.dart';
+import 'json_values.dart';
 import 'marker_icons.dart';
 
 // The sets of the other bands of the organization, read-only (ADR-0081):
@@ -31,13 +32,13 @@ class OtherBandSetItem {
     final kind = readItemType(json['type'], json['icon']);
     final song = kind.type == SetItemType.song;
     return OtherBandSetItem(
-      id: json['id'] as String? ?? '',
+      id: textOrNull(json['id']) ?? '',
       type: kind.type,
-      songId: song ? json['song'] as String? : null,
-      transpose: song ? (json['transpose'] as num?)?.toInt() ?? 0 : 0,
-      sequence: song ? json['sequence'] as String? : null,
+      songId: song ? textOrNull(json['song']) : null,
+      transpose: song ? intOrNull(json['transpose']) ?? 0 : 0,
+      sequence: song ? textOrNull(json['sequence']) : null,
       icon: kind.icon,
-      note: song ? null : json['note'] as String?,
+      note: song ? null : textOrNull(json['note']),
       played: switch (json['played']) {
         final Map<String, dynamic> p when song => PlayedValues.fromJson(p),
         _ => null,
