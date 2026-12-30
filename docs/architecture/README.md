@@ -430,7 +430,7 @@ See "Open points" in the individual ADRs. The most important:
 81. Where does a text that is read between two songs go? → ADR-0087 (accepted, #1813): in a notes field of the set marker, separate from its short title and from the notes of songs, no file import
 82. How does a church play one set in several services without keeping copies? → ADR-0088 (accepted, #1840): several dates per set, `gig_date` plus `extra_dates`, every date a play
 83. How does a band take over a change in the middle of a rehearsal, without leaving live mode? → ADR-0089 (accepted, #2087): *Sync now* in live mode, only by hand; the open song is replaced at once
-84. How does the Windows app or the AppImage recognise a forged update? → ADR-0090 (proposed, #2129): a list of checksums signed by the release workflow after the owner's approval
+84. How does the Windows app or the AppImage recognise a forged update? → ADR-0090 (proposed, #2129): a list of checksums signed by the release workflow
 
 ## 10. ADR index
 

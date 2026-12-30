@@ -57,24 +57,17 @@ signed file, because the macOS files are added to it after the release (#2001).
 
 ### The environment
 
-`update-signing` has these rules, set by the owner:
-
-- **Required reviewer:** the owner. *Prevent self-review* stays off, since the owner
-  also pushes the tags.
-- **No bypass** by administrators.
-- Only tags `v*` may use it.
-
-It is separate from the environment `release`: that one is used by five jobs that
-start at different times, so a reviewer there would have to approve several times
-per release. Here it is once.
+Only tags `v*` may use `update-signing`, and only the job below names it. It has no
+reviewer: a release needs no step by hand. It is separate from the environment
+`release`, so the five jobs there cannot read the key.
 
 ### Signing
 
 A new job **`sign-updates`** in `release.yml`, for tags only, after `linux` and
 `windows` and before `publish`:
 
-1. It waits for the approval of the owner, who gets a mail from GitHub. Before
-   approving, the owner checks that it is the release they started: tag and commit.
+1. Like every job it needs `version`, which refuses a tag that is not on `main` or a
+   maintenance branch (ADR-0021).
 2. It takes the setup and the AppImage from the artifacts of this run, writes
    `UPDATES`, signs it with the runner's `openssl` and checks the signature with the
    public key in the app's source.
@@ -83,9 +76,6 @@ A new job **`sign-updates`** in `release.yml`, for tags only, after `linux` and
 The job is the only one that gets the key. It runs only the checkout and the
 artifact download of GitHub, both pinned to a commit, and one script of the
 repository; it installs nothing.
-
-**Agents never approve** this job, also when they prepare the release: the approval
-is the point of this decision.
 
 ### The check in the app
 
@@ -114,10 +104,10 @@ that release on, every release must be signed.
 | Option | Pros | Cons |
 |---|---|---|
 | Checksum only (status quo) | No work | A replaced release reaches every Windows and AppImage user who taps *Install* |
-| **Key as a GitHub secret with required approval** (chosen, owner) | One click per release, from any device; nothing to run; the other jobs never see the key | Whoever controls the owner's GitHub account can approve and sign |
+| **Key as a GitHub secret, signed automatically** (chosen, owner) | No step at all; the other jobs never see the key | Whoever can push a `v*` tag can get a file signed |
+| The same with a required approval by the owner | Also stops a pushed tag, unless the token may approve, too | A click for every release and pre-release, and all platforms wait for it |
 | Key on the owner's machine, signing by hand before `make server-release` | A stolen GitHub account cannot sign either | A command with a passphrase on one machine for every release and pre-release |
-| Key as a GitHub secret without approval | No step at all | Every pushed `v*` tag is signed, also by a stolen token |
-| Reviewer on the environment `release` instead of an own one | Also protects the Android key and the store accounts | Several approvals per release; five more jobs could read the key |
+| Reviewer on the environment `release` instead of an own one | Also protects the Android key and the store accounts | Several approvals per release |
 | The app checks GitHub's build provenance itself | No key to keep | Needs Sigstore verification in Dart, and trusts the workflow of whoever controls the repository |
 | Authenticode certificate for Windows | Also removes the SmartScreen warning | Identity check, costs, not for Linux; can be added later (ADR-0035) |
 | GPG signature embedded in the AppImage | A known format | Needs `gpg` on the device or OpenPGP in Dart; not for Windows |
@@ -127,11 +117,13 @@ that release on, every release must be signed.
 
 - Replacing files of a published release, or its checksums, no longer reaches the
   installed Windows and AppImage apps. Neither does a release job other than
-  `sign-updates`, nor a stolen token without the right to approve.
+  `sign-updates`.
 - **Not covered:**
-  - The owner's **GitHub account**, or a token of it with the scope `repo`: it can
-    approve through the API. Such a token of `gh` is on the development machine,
-    where agents work. Two-factor sign-in protects the account, not the token.
+  - Whoever can **push a `v*` tag**, with the owner's GitHub account or a token of
+    it: the tag may point to a commit with a changed workflow, which gets the key.
+    The tests do not stop this, as that commit can change them, too. Today only the
+    owner has write access; a ruleset keeps existing `v*` tags from being moved or
+    deleted.
   - A compromised `linux` or `windows` build of the same run: its file is signed
     like any other.
   - The first installation from the website or GitHub (still *unknown publisher* on
@@ -139,8 +131,6 @@ that release on, every release must be signed.
   - Malicious code that is merged and released.
 - Android stays as it is: its key is a secret of the environment `release`, without
   a reviewer.
-- A release waits until the owner approves, also a pre-release; GitHub gives up
-  after 30 days. All platforms wait, since `publish` needs the job.
 - Without both keys no installed Windows or AppImage app can update itself again:
   everybody would have to install the next version by hand once.
 - One more package in the app and two more files in the release.
@@ -168,13 +158,13 @@ installing.
 - 2026-12-30: Proposed (#2129) after the owner asked for a plan. Tried with a throwaway
   key: a signature made with `openssl` 4.1 is accepted by `cryptography` 2.9.0 in
   Dart, and one changed bit is refused.
-- 2026-12-30: Owner decision: the key is a **GitHub secret and signing is automatic,
-  with a required approval**, instead of a key on the owner's machine with a command
-  per release. The environment is an own one, so there is one approval per release.
+- 2026-12-30: Owner decision: the key is a **GitHub secret and signing is
+  automatic**, instead of a key on the owner's machine with a command per release. A
+  required approval per release was proposed and rejected by the owner: no step by
+  hand.
 
 ## Open points
 
 - Whether `UPDATES` should also list the server bundles, so `make server-release`
   checks the signature; today it checks `SHA256SUMS` only.
-- Whether the environment `release` (Android key, store accounts) gets a reviewer,
-  too.
+- When a second person gets write access: limit who creates `v*` tags in the ruleset.
