@@ -171,8 +171,8 @@ binding).
   (ADR-0023).
 - **Sync is revision-based and never loses an edit silently.** The server stamps
   every change with a server-wide revision; clients pull since their last revision.
-  A song changed on both sides becomes a conflict for the user; sets and most other
-  records use last writer wins. A synced record is deleted by setting its
+  A song changed on both sides becomes a conflict for the user; of a set the newer
+  version stays and the person is told; most other records use last writer wins. A synced record is deleted by setting its
   `deleted` flag, so the deletion reaches every device (ADR-0004, ADR-0015).
 - **The local library ("On this device") is never synced.**
 - **Data, sync and settings do not depend on the UI.** No file in

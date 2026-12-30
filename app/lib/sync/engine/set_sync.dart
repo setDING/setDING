@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
@@ -15,7 +17,9 @@ const _log = Log('sync');
 const _uuid = Uuid();
 
 /// Sync of sets (ADR-0004, ADR-0015): delta pull per band, a set with its
-/// items as one record, last writer wins.
+/// items as one record. A change is sent with the revision it is based on;
+/// the server refuses one based on an older version, which is then undone in
+/// favour of the newer set (#2029).
 class SetSync {
   SetSync(
     this.db,
@@ -60,7 +64,10 @@ class SetSync {
             (db.select(db.setlists)..where((s) => s.id.isIn(chunk))).get(),
         (s) => s.id,
       );
-      final dirty = await store.dirty(SyncCollection.setlists, ids);
+      final pending = <String, List<OutboxEntry>>{};
+      for (final entry in await store.entries(SyncCollection.setlists, ids)) {
+        pending.putIfAbsent(entry.recordId, () => []).add(entry);
+      }
       final songs = await store.existingSongs([
         for (final s in remote)
           for (final item in s.items) ?item.songId,
@@ -69,7 +76,7 @@ class SetSync {
         await _applySet(
           set,
           local: locals[set.id],
-          dirty: dirty.contains(set.id),
+          pending: pending[set.id] ?? const [],
           songExists: songs.contains,
           log:
               !quiet.contains(set.id) &&
@@ -116,27 +123,43 @@ class SetSync {
     RemoteSet remote, {
     required SetlistEntry? local,
     required bool Function(String songId) songExists,
-  }) => _applySet(remote, local: local, dirty: false, songExists: songExists);
+  }) => _applySet(
+    remote,
+    local: local,
+    pending: const [],
+    songExists: songExists,
+  );
 
   Future<void> _applySet(
     RemoteSet remote, {
     required SetlistEntry? local,
-    required bool dirty,
+    required List<OutboxEntry> pending,
     required bool Function(String songId) songExists,
     bool log = false,
   }) async {
     if (local != null && remote.revision <= local.revision) return;
-    // Last writer wins: a pending local change is pushed afterwards.
-    if (local != null && dirty) {
-      if (local.revision == 0) {
-        // A set of this device that reached the server, whose answer got
-        // lost (#1245): the local change is pushed on top of it as a
-        // change, not as a new set, which would be dropped once the set is
-        // deleted here.
+    if (local != null && pending.isNotEmpty) {
+      final fingerprint = _fingerprint(remote);
+      // Sent by this device, or the same change was made on both sides.
+      final own =
+          pending.any((e) => e.sent == fingerprint) ||
+          _fingerprint(await _toRemote(local)) == fingerprint;
+      if (!own && local.revision > 0) {
+        // Someone else changed the set. A change of a person is still
+        // pushed, refused and told ([push]); what the app froze by itself
+        // gives way here and is frozen again after the pull (#2029).
+        if (!pending.every((e) => e.automatic)) return;
+        for (final entry in pending) {
+          await store.done(entry);
+        }
+      } else {
+        // This device's version reached the server, but the answer got
+        // lost (#1245, #2029): what changed here since is pushed on top of
+        // it, as a change also when the set was new.
         await (db.update(db.setlists)..where((s) => s.id.equals(remote.id)))
             .write(SetlistsCompanion(revision: Value(remote.revision)));
+        return;
       }
-      return;
     }
     if (log && changes != null) {
       final before = local == null
@@ -230,25 +253,31 @@ class SetSync {
     return n;
   }
 
-  Future<PushResult> push(OutboxEntry entry) async {
-    final set = await (db.select(
-      db.setlists,
-    )..where((s) => s.id.equals(entry.recordId))).getSingleOrNull();
-    if (set == null || set.bandId == localBandId) {
-      await store.done(entry);
-      return PushResult.skipped;
-    }
-    final create = set.revision == 0;
-    if (create && set.deleted) {
-      await store.done(entry);
-      return PushResult.skipped;
-    }
+  /// What a person sees of [set], to recognize a version this device sent:
+  /// without the fields the server fills in or orders itself.
+  static String _fingerprint(RemoteSet set) => jsonEncode([
+    set.name,
+    set.gigDate?.millisecondsSinceEpoch,
+    if (set.gigDate != null)
+      [for (final d in set.extraDates) d.millisecondsSinceEpoch],
+    set.venue ?? '',
+    [for (final i in set.items) i.toJson()],
+    set.deleted,
+    set.lineupCustom,
+    if (set.lineupCustom) ...[
+      [...set.lineup]..sort(),
+      [...set.lineupContacts]..sort(),
+    ],
+  ]);
+
+  /// The set as this device has it, with its items.
+  Future<RemoteSet> _toRemote(SetlistEntry set) async {
     final items =
         await (db.select(db.setItems)
               ..where((i) => i.setId.equals(set.id))
               ..orderBy([(i) => OrderingTerm.asc(i.position)]))
             .get();
-    final remote = RemoteSet(
+    return RemoteSet(
       id: set.id,
       bandId: set.bandId,
       name: set.name,
@@ -265,6 +294,23 @@ class SetSync {
       lineupContacts: set.lineupCustom ? set.lineupContacts : const [],
       lineupCustom: set.lineupCustom,
     );
+  }
+
+  Future<PushResult> push(OutboxEntry entry) async {
+    final set = await (db.select(
+      db.setlists,
+    )..where((s) => s.id.equals(entry.recordId))).getSingleOrNull();
+    if (set == null || set.bandId == localBandId) {
+      await store.done(entry);
+      return PushResult.skipped;
+    }
+    final create = set.revision == 0;
+    if (create && set.deleted) {
+      await store.done(entry);
+      return PushResult.skipped;
+    }
+    final remote = await _toRemote(set);
+    await store.sending(entry, _fingerprint(remote));
     try {
       RemoteSet stored;
       try {
@@ -286,14 +332,17 @@ class SetSync {
       });
       return PushResult.done;
     } on BackendException catch (e) {
-      if (e.refused) {
+      final outdated = e.kind == BackendErrorKind.conflict;
+      if (outdated || e.refused) {
         // No (longer) permission, or a validation error: sending it again
-        // gets the same answer, so the change is undone (#1260).
+        // gets the same answer, so the change is undone (#1260); the same
+        // for a change of a set someone else changed meanwhile (#2029).
         _log.warning('Set ${set.id} refused by the server, undone', e);
         await undone.undo(
           entry,
+          tell: !(outdated && entry.automatic),
           (
-            kind: RefusedRecord.set,
+            kind: outdated ? RefusedRecord.outdatedSet : RefusedRecord.set,
             id: set.id,
             name: set.name,
             songTitle: null,

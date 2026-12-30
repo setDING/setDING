@@ -698,6 +698,16 @@ class SyncOutbox extends Table {
   /// pushes.
   TextColumn get userId => text().withDefault(const Constant(''))();
 
+  /// Every pending change of the record was made by the app itself, not by
+  /// a person: the plays frozen on the gig day (ADR-0046, schema 66). Such
+  /// a change gives way to a newer version of the server (#2029).
+  BoolColumn get automatic => boolean().withDefault(const Constant(false))();
+
+  /// What was last sent of the record, as a fingerprint (schema 66): when
+  /// the answer got lost, the pull tells the own change from one of
+  /// another device (#2029). Sets only.
+  TextColumn get sent => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {collection, recordId, userId};
 }

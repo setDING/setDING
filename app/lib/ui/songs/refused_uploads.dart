@@ -118,6 +118,7 @@ String _undoneText(AppLocalizations l10n, List<RefusedChange> undone) =>
           c.songTitle ?? '',
         ),
         RefusedRecord.set => l10n.setChangeUndone(c.name),
+        RefusedRecord.outdatedSet => l10n.setChangeOutdated(c.name),
         RefusedRecord.adjustment => l10n.adjustmentChangeUndone(c.name),
         RefusedRecord.report => l10n.reportChangeUndone(c.name),
         RefusedRecord.contact => l10n.contactChangeUndone(c.name),

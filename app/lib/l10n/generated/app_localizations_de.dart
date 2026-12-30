@@ -8073,6 +8073,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String setChangeOutdated(String set) {
+    return 'Das Set «$set» wurde inzwischen auf einem anderen Gerät geändert. Deine Änderung wurde deshalb nicht übernommen.';
+  }
+
+  @override
   String adjustmentChangeUndone(String song) {
     return 'Der Server hat deine persönlichen Anpassungen an «$song» nicht angenommen. Sie wurden auf diesem Gerät rückgängig gemacht.';
   }

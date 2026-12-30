@@ -361,7 +361,17 @@ class PocketBaseBackend extends PocketBaseSession
           ? await pb
                 .collection('setlists')
                 .create(body: {'id': set.id, 'band': set.bandId, ...body})
-          : await pb.collection('setlists').update(set.id, body: body);
+          : await pb
+                .collection('setlists')
+                .update(
+                  set.id,
+                  body: {
+                    ...body,
+                    // The base of the change (#2029); unknown for a set
+                    // whose create the server had stored already.
+                    if (set.revision > 0) 'revision': set.revision,
+                  },
+                );
       return from.setlist(r);
     });
   }

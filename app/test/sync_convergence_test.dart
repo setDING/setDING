@@ -162,6 +162,13 @@ class _ChaosBackend extends FakeSyncBackend {
     try {
       return await call();
     } on BackendException catch (e) {
+      if (record == RefusedRecord.set.name &&
+          e.kind == BackendErrorKind.conflict) {
+        log.add('  ! $what refused, changed by someone else meanwhile');
+        refusedRecords
+            .putIfAbsent(device, () => {})
+            .add('${RefusedRecord.outdatedSet.name}:$id');
+      }
       if (!create && e.refused) {
         log.add('  ! $what refused by the server: $e');
         if (record == null) {

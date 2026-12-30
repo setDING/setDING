@@ -8071,6 +8071,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String setChangeOutdated(String set) {
+    return 'Le set « $set » a été modifié entre-temps sur un autre appareil. Ta modification n\'a donc pas été conservée.';
+  }
+
+  @override
   String adjustmentChangeUndone(String song) {
     return 'Le serveur n\'a pas accepté tes ajustements personnels de « $song ». Ils ont été annulés sur cet appareil.';
   }

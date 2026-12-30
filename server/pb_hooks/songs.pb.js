@@ -7,7 +7,7 @@
 // overwritten. A change of the version group, the language, the version
 // label or the review status alone needs no base revision: those fields are
 // last writer wins (ADR-0053, ADR-0077, ADR-0060).
-// Sets use last writer wins and are not checked.
+// Sets are checked as a whole in setlists.pb.js.
 // The check and the save run in one write transaction (PocketBase writes
 // through a single connection) on the song as it is stored then, so of two
 // simultaneous updates the second sees the first (#1958); sync.pb.js runs the

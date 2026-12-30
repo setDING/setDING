@@ -144,7 +144,7 @@ void main() {
     );
   });
 
-  test('sets use last writer wins (no base revision needed)', () async {
+  test('without a base revision the last writer wins (older apps)', () async {
     final f = await BandFixture.create(pb);
     final second = await pb.signUp();
     await BandFixture.addMember(pb, f.id, second, role: 'admin');
@@ -152,10 +152,7 @@ void main() {
     (await f.admin.patch('setlists', set.json['id'], {
       'name': 'B',
     })).expectStatus(200);
-    final last = await second.patch('setlists', set.json['id'], {
-      'name': 'C',
-      'revision': set.json['revision'],
-    });
+    final last = await second.patch('setlists', set.json['id'], {'name': 'C'});
     last.expectStatus(200);
     expect(last.json['name'], 'C');
   });
@@ -379,6 +376,64 @@ void main() {
       }
       final stored = await f.admin.view('setlists', set.json['id']);
       expect(stored.json['items'], [item]);
+    });
+  });
+
+  group('base revision (#2029)', () {
+    Future<Map<String, dynamic>> create(BandFixture f) async {
+      final r = await f.admin.post('setlists', {'band': f.id, 'name': 'Gig'});
+      r.expectStatus(200);
+      return r.json;
+    }
+
+    test('a change of an older version is refused with 409', () async {
+      final f = await BandFixture.create(pb);
+      final set = await create(f);
+      final id = set['id'] as String;
+      final newer = await f.admin.patch('setlists', id, {
+        'name': 'Newer',
+        'revision': set['revision'],
+      });
+      newer.expectStatus(200);
+
+      for (final base in [set['revision'], 0, 'x']) {
+        final r = await f.admin.patch('setlists', id, {
+          'name': 'Older',
+          'revision': base,
+        });
+        expect(r.status, 409, reason: '$base');
+        expect(r.field('data.revision.code'), 'conflict');
+      }
+      expect((await f.admin.view('setlists', id)).json['name'], 'Newer');
+
+      (await f.admin.patch('setlists', id, {
+        'name': 'Based on the newer one',
+        'revision': newer.json['revision'],
+      })).expectStatus(200);
+    });
+
+    test('apps that send no base revision still save', () async {
+      final f = await BandFixture.create(pb);
+      final id = (await create(f))['id'] as String;
+      for (final name in ['One', 'Two']) {
+        (await f.admin.patch('setlists', id, {'name': name})).expectStatus(200);
+      }
+    });
+
+    test('of two simultaneous updates one is refused', () async {
+      final f = await BandFixture.create(pb);
+      final leader = await f.addLeader();
+      for (var round = 0; round < 25; round++) {
+        final set = await create(f);
+        final results = await Future.wait([
+          for (final (name, user) in [('A', f.admin), ('B', leader)])
+            user.patch('setlists', set['id'], {
+              'name': name,
+              'revision': set['revision'],
+            }),
+        ]);
+        expect(results.map((r) => r.status), unorderedEquals([200, 409]));
+      }
     });
   });
 }

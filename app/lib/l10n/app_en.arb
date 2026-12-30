@@ -4218,6 +4218,15 @@
       }
     }
   },
+  "setChangeOutdated": "The set “{set}” was changed on another device meanwhile, so your change was not kept.",
+  "@setChangeOutdated": {
+    "description": "A change of a set that someone else had changed meanwhile; undone in favour of the newer version (#2029).",
+    "placeholders": {
+      "set": {
+        "type": "String"
+      }
+    }
+  },
   "adjustmentChangeUndone": "The server did not accept your personal adjustments to “{song}”. They were undone on this device.",
   "@adjustmentChangeUndone": {
     "description": "A change of the personal adjustments of a song the server refused for good; undone on this device (#1260).",

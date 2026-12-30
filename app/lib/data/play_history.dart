@@ -634,7 +634,13 @@ class PlayHistoryRepository {
           await (db.update(l)..where((s) => s.id.equals(setId))).write(
             SetlistsCompanion(updatedAt: Value(DateTime.now())),
           );
-          await markDirty(db, SyncCollection.setlists, setId, scope: bandId);
+          await markDirty(
+            db,
+            SyncCollection.setlists,
+            setId,
+            scope: bandId,
+            automatic: true,
+          );
         }
         return sets.length;
       });

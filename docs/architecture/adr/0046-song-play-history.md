@@ -193,6 +193,7 @@ the item JSON of `setlists.items` (ADR-0015) and in local columns:
 - 2026-12-19: A set with several dates (**ADR-0088**, #1840) is a play on each of its past dates, on the device and in the server route `plays`; its `played` values are frozen once, on its first date, and hold for all of them.
 - 2026-12-20: A date with a time of day counts as played two hours after its start, one without a time from the next day on, as before (owner, #1902). The server route `plays` sends every started date and the app filters them by this rule; the freezing of `played` on the gig day is unchanged.
 - 2026-12-28: The repertoire view sums up the versions of a song and lists them below it, in all three sections (owner, #1974). Computed on the device from `songs.work_id`; nothing new on the server.
+- 2026-12-30: Freezing no longer overwrites a newer version of the set (#2029, ADR-0004): the pending change is marked as made by the app and gives way when the pull brings a newer set, which is then frozen instead.
 
 ## Open points
 
