@@ -139,6 +139,31 @@ void main() {
     expect(report.pulled, 0);
   });
 
+  // Regression test for #2090: it was missing in the trash of this device.
+  test('a deleted attachment pulled before its song arrives with '
+      'it', () async {
+    await engine.sync();
+    server.afterPullSongs = () {
+      server.afterPullSongs = null;
+      server.putSong(song('s1'));
+      server.putAttachment(
+        const RemoteAttachment(
+          id: 'a1',
+          organizationId: 'o1',
+          songId: 's1',
+          name: 'Score',
+          deleted: true,
+        ),
+      );
+    };
+    await engine.sync();
+    expect(await db.select(db.attachments).get(), isEmpty);
+    await engine.sync();
+    final a = await db.select(db.attachments).getSingle();
+    expect((a.id, a.deleted), ('a1', true));
+    expect((await engine.sync()).pulled, 0);
+  });
+
   test('records of a song that never arrives are not pulled again with '
       'every sync', () async {
     await engine.sync();
