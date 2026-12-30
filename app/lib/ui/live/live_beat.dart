@@ -309,8 +309,11 @@ class LiveBeat extends ChangeNotifier {
     if (index >= 0 && index < _items.length) {
       await _ensureOverlay(index, reload: true);
     }
-    if (_disposed) return;
+    // Turned on meanwhile: the call for the item now on stage decides
+    // (#2017).
+    if (_disposed || index != _shownIndex) return;
     if (_active != null && _active != index) await _stop();
+    if (_disposed || index != _shownIndex) return;
     if (settings.beatStart == ClickStart.automatic &&
         _active != index &&
         canBeat(index)) {
