@@ -37,6 +37,12 @@ const _ann = AuthUser(id: 'ann', email: 'ann@example.test', name: 'Ann');
 
 /// The lasting refusals: no permission, and a validation error.
 const _forbidden = BackendException(BackendErrorKind.notAllowed, null, 403);
+
+/// A create refused by the rules of the server (#2107).
+const _denied = BackendException(BackendErrorKind.server, {
+  'data': <String, dynamic>{},
+}, 400);
+
 const _invalid = BackendException(BackendErrorKind.server, {
   'data': {
     'data': {'code': 'validation_invalid'},
@@ -406,6 +412,7 @@ void main() {
 
     for (final (label, refusal, reason) in [
       ('403', _forbidden, UploadRefusal.notAllowed),
+      ('400 of the rules', _denied, UploadRefusal.notAllowed),
       ('400', _invalid, UploadRefusal.refused),
     ]) {
       test(

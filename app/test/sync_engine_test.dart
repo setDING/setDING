@@ -945,6 +945,20 @@ void main() {
         expect((await attachment(id)).uploadRefused, UploadRefusal.notAllowed);
       });
 
+      // Regression test for #2107: the server refuses a create without
+      // permission with 400, not 403.
+      test('by the rules of the server names the permission', () async {
+        final id = await songs.createSong(source: '{title: Song}');
+        await engine.sync();
+        await songs.addAttachment(id, name: 'Score', bytes: pdf);
+        server.members.single.role = BandRole.member;
+        server.orgMembers.single.role = OrgRole.member;
+
+        final report = await engine.sync();
+        expect(report.refusedUploads.single.reason, UploadRefusal.notAllowed);
+        expect((await attachment(id)).uploadRefused, UploadRefusal.notAllowed);
+      });
+
       // Regression test for #1781: the copy kept the original's refusal,
       // was never uploaded and never reported.
       test('a copy made by keep both is uploaded on its own', () async {

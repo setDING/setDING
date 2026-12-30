@@ -135,6 +135,17 @@ class BackendException implements Exception {
   /// turned into the update's refusal (#1264, #1268).
   bool get retryCreateAsUpdate => kind == BackendErrorKind.server && refused;
 
+  /// Whether the server's rules refused a create: PocketBase answers it with
+  /// 400 like a validation error, but names no field in `data` (#2107), and
+  /// not with the 403 or 404 of a change without permission.
+  bool get createDenied =>
+      kind == BackendErrorKind.server &&
+      statusCode == 400 &&
+      switch (detail) {
+        {'data': final Map<Object?, Object?> data} => data.isEmpty,
+        _ => false,
+      };
+
   /// The error code the server gave for [field] of the record (a
   /// PocketBase validation error, e.g. `validation_file_size_limit`), or
   /// null.

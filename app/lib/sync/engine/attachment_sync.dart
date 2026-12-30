@@ -163,7 +163,9 @@ class AttachmentSync {
   /// Lasting answers that are not listed here are [UploadRefusal.refused]
   /// until they get a value of their own.
   static UploadRefusal refusalOf(BackendException e) {
-    if (e.kind == BackendErrorKind.notAllowed) return UploadRefusal.notAllowed;
+    if (e.kind == BackendErrorKind.notAllowed || e.createDenied) {
+      return UploadRefusal.notAllowed;
+    }
     // The organization's storage limit (ADR-0070).
     if (e.fieldCode('file') == 'storage_limit_reached') {
       return UploadRefusal.storageFull;

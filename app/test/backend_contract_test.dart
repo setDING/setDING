@@ -137,7 +137,8 @@ class ServerWorld extends World {
 }
 
 /// What the sync sees of a call: `ok`, or the kind of the error, whether it
-/// is a refusal for good, and the codes of the server's answer.
+/// is a refusal for good or of a create by the rules, and the codes of the
+/// server's answer.
 Future<String> outcome(Future<Object?> Function() call) async {
   try {
     await call();
@@ -149,11 +150,17 @@ Future<String> outcome(Future<Object?> Function() call) async {
           for (final MapEntry(:key, :value) in data.entries)
             if (value case {'code': final Object code}) '$key=$code',
     ];
-    return [e.kind.name, if (e.refused) 'refused', ...codes].join(' ');
+    return [
+      e.kind.name,
+      if (e.refused) 'refused',
+      if (e.createDenied) 'denied',
+      ...codes,
+    ].join(' ');
   }
 }
 
 const refused = 'notAllowed refused';
+const denied = 'server refused denied';
 const duplicate = 'server refused id=validation_pk_invalid';
 
 void main() {
@@ -340,7 +347,7 @@ void contract(Future<World> Function() create) {
       for (final p in [Person.bob, Person.pat, Person.eve]) {
         expect(
           await outcome(() => w.as(p).pushSong(song(newId()), create: true)),
-          'server refused',
+          denied,
           reason: '$p creates',
         );
         expect(
@@ -497,7 +504,7 @@ void contract(Future<World> Function() create) {
       for (final p in [Person.bob, Person.lib, Person.eve]) {
         expect(
           await outcome(() => w.as(p).pushSet(set(newId()), create: true)),
-          'server refused',
+          denied,
           reason: '$p creates',
         );
         expect(
@@ -602,6 +609,26 @@ void contract(Future<World> Function() create) {
       expect(renamed.revision, greaterThan(a.revision));
     });
 
+    test('a mistake report of a person outside the organization', () async {
+      final s = await newSong();
+      Future<String> report(Person p) => outcome(
+        () => w
+            .as(p)
+            .pushSongReport(
+              RemoteSongReport(
+                id: newId(),
+                songId: s.id,
+                organizationId: w.org,
+                category: 'chords',
+                comment: 'Wrong chord',
+              ),
+              create: true,
+            ),
+      );
+      expect(await report(Person.bob), 'ok');
+      expect(await report(Person.eve), denied);
+    });
+
     test('refusals: an unknown song, a second create, no permission, an '
         'unknown attachment', () async {
       final s = await newSong();
@@ -616,13 +643,11 @@ void contract(Future<World> Function() create) {
           );
       expect(
         await push(Person.ann, attachment(newId(), newId())),
-        startsWith('server refused'),
+        denied,
+        reason: 'the rules find no library of the song the person may edit',
       );
       expect(await push(Person.ann, attachment(a.id, s.id)), duplicate);
-      expect(
-        await push(Person.bob, attachment(newId(), s.id)),
-        'server refused',
-      );
+      expect(await push(Person.bob, attachment(newId(), s.id)), denied);
       expect(
         await push(Person.bob, attachment(a.id, s.id), create: false),
         refused,
@@ -711,7 +736,7 @@ void contract(Future<World> Function() create) {
               .as(Person.eve)
               .pushOverlay(overlay(Person.eve, s.id, const {}), create: true),
         ),
-        'server refused',
+        denied,
       );
     });
 

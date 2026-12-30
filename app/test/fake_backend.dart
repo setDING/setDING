@@ -314,9 +314,11 @@ class FakeSyncBackend implements SyncBackend {
           _mayUpload(song.organizationId));
 
   /// The refusal of a change by the rules of PocketBase: 404 for an update,
-  /// 400 for a create.
+  /// 400 without the error of a field for a create.
   static BackendException _refusal({required bool create}) => create
-      ? const BackendException(BackendErrorKind.server, null, 400)
+      ? const BackendException(BackendErrorKind.server, {
+          'data': <String, dynamic>{},
+        }, 400)
       : const BackendException(BackendErrorKind.notAllowed);
 
   /// The refusal to restore a purged record.
@@ -1357,6 +1359,14 @@ class FakeSyncBackend implements SyncBackend {
       // The relation to the song fails its validation, as on the server.
       throw const BackendException(BackendErrorKind.server, null, 400);
     }
+    if (create &&
+        !orgMembers.any(
+          (m) =>
+              m.scopeId == songs[report.songId]!.organizationId &&
+              m.user.id == user!.id,
+        )) {
+      throw _refusal(create: true);
+    }
     final existing = reports[report.id];
     if (create) return putReport(report, screenshot: screenshot);
     if (existing == null || refuseReportUpdates) {
@@ -2247,7 +2257,8 @@ class FakeSyncBackend implements SyncBackend {
     pushCount++;
     if (create) attachmentUploads++;
     if (!songs.containsKey(attachment.songId)) {
-      // The song relation fails the validation, as on the server.
+      // The rules find no library the person may edit, as on the server.
+      if (create) throw _refusal(create: true);
       throw const BackendException(BackendErrorKind.server, null, 400);
     }
     if (create && !attachments.containsKey(attachment.id)) {
