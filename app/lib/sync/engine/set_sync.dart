@@ -146,8 +146,10 @@ class SetSync {
           _fingerprint(await _toRemote(local)) == fingerprint;
       if (!own && local.revision > 0) {
         // Someone else changed the set. A change of a person is still
-        // pushed, refused and told ([push]); what the app froze by itself
-        // gives way here and is frozen again after the pull (#2029).
+        // pushed; the server takes it if the others only froze plays
+        // (#2136), else it is refused and told ([push]). What the app froze
+        // by itself gives way here and is frozen again after the pull
+        // (#2029).
         if (!pending.every((e) => e.automatic)) return;
         for (final entry in pending) {
           await store.done(entry);

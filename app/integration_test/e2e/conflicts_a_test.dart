@@ -5,8 +5,8 @@
 //
 // Anna changes and deletes songs while Carla changes the same songs
 // offline. Carla resolves each conflict differently (ADR-0004); Anna gets
-// the result of every resolution. Carla's offline queue (a new song, a set
-// renamed by both: last writer wins) reaches Anna as well.
+// the result of every resolution. Carla's offline queue (a new song) reaches
+// Anna as well; the set both renamed keeps Anna's newer name (#2029).
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -48,7 +48,7 @@ void main() {
       };
     }))!;
     final setId = (await tester.runAsync(() async {
-      final id = await sets.createSet(name: lwwSet);
+      final id = await sets.createSet(name: renamedSet);
       await sets.addSongs(id, [ids[keepMine]!]);
       return id;
     }))!;
@@ -112,10 +112,10 @@ void main() {
       () async => await songTitled(db, offlineSong) != null,
       reason: "the song Carla created offline did not reach Anna",
     );
-    await eventually(
-      tester,
-      () async => (await sets.getSet(setId))?.name == carlasSet,
-      reason: 'the set: the last writer (Carla) did not win',
+    expect(
+      (await tester.runAsync(() => sets.getSet(setId)))?.name,
+      annasSet,
+      reason: "the set: Carla's outdated change is refused",
     );
     await signal(tester, 'a-verified');
   });

@@ -829,6 +829,7 @@ fields:
   lineup_custom bool
   lineup_contacts relation collectionId=contacts maxSelect=200
   extra_dates json maxSize=4000
+  content_revision number hidden=true onlyInt=true
 
 ## song_reports (base)
 

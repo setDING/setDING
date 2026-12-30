@@ -31,4 +31,48 @@ function validate(e) {
   });
 }
 
-module.exports = { validate };
+/// Fields whose change is no change of the set's content.
+const SYNC_FIELDS = ["id", "revision", "content_revision", "updated_by", "created", "updated"];
+
+/// The items of [record] without the frozen plays (`played`, ADR-0046) and
+/// without empty values, which apps send or leave out.
+function itemsContent(record) {
+  let items;
+  try {
+    items = JSON.parse(record.getString("items") || "[]") || [];
+  } catch (_) {
+    return record.getString("items");
+  }
+  if (!Array.isArray(items)) return record.getString("items");
+  return JSON.stringify(
+    items.map((item) =>
+      isItem(item)
+        ? Object.keys(item)
+            .filter((k) => k !== "played" && item[k] !== null && item[k] !== "")
+            .sort()
+            .map((k) => [k, item[k]])
+        : item,
+    ),
+  );
+}
+
+/// True if an update changes more of a set than the plays an app froze by
+/// itself (#2136); the conflict check follows it (setlists.pb.js).
+function contentChanged(record) {
+  const original = record.original();
+  const value = (r, field) => {
+    const text = r.getString(field);
+    return JSON.stringify([
+      ["null", "[]", "{}"].includes(text) ? "" : text,
+      // The text of a relation to several records is always empty.
+      r.getStringSlice(field),
+    ]);
+  };
+  return record.collection().fields.fieldNames().some((field) => {
+    if (SYNC_FIELDS.includes(field)) return false;
+    if (field === "items") return itemsContent(record) !== itemsContent(original);
+    return value(record, field) !== value(original, field);
+  });
+}
+
+module.exports = { validate, contentChanged };

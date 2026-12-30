@@ -1,7 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:setding/data/database.dart' show SetItemType;
+import 'package:setding/data/database.dart' show PlayedValues, SetItemType;
 import 'package:setding/sync/sync_backend.dart';
 
 /// In-memory [SyncBackend] for widget tests.
@@ -1643,6 +1644,12 @@ class FakeSyncBackend implements SyncBackend {
   /// Simulates a change of a set; [by] (or [RemoteSet.updatedBy]) is
   /// recorded as the last editor, as the server does.
   RemoteSet putSet(RemoteSet set, {String? by}) {
+    final before = sets[set.id];
+    // An app that froze no plays leaves those of the stored items.
+    final played = {
+      for (final i in before?.items ?? const <RemoteSetItem>[]) i.id: i.played,
+    };
+    set = _withPlayed(set, (i) => i.played ?? played[i.id]);
     final stored = RemoteSet(
       id: set.id,
       bandId: set.bandId,
@@ -1667,8 +1674,56 @@ class FakeSyncBackend implements SyncBackend {
       lineupCustom: set.lineupCustom,
     );
     sets[set.id] = stored;
+    if (before == null || _setContent(before) != _setContent(stored)) {
+      _setContentRevision[set.id] = stored.revision;
+    }
     return stored;
   }
+
+  /// The revision of the last change of a set by more than its frozen plays
+  /// (`content_revision`, #2136).
+  final _setContentRevision = <String, int>{};
+
+  static RemoteSet _withPlayed(
+    RemoteSet set,
+    PlayedValues? Function(RemoteSetItem item) played,
+  ) => RemoteSet(
+    id: set.id,
+    bandId: set.bandId,
+    name: set.name,
+    gigDate: set.gigDate,
+    extraDates: set.extraDates,
+    venue: set.venue,
+    origin: set.origin,
+    items: [
+      for (final i in set.items)
+        RemoteSetItem.fromJson({
+          ...i.toJson()..remove('played'),
+          'played': ?played(i)?.toJson(),
+        }),
+    ],
+    revision: set.revision,
+    deleted: set.deleted,
+    deletedAt: set.deletedAt,
+    purged: set.purged,
+    updatedBy: set.updatedBy,
+    lineup: set.lineup,
+    lineupContacts: set.lineupContacts,
+    lineupCustom: set.lineupCustom,
+  );
+
+  static String _setContent(RemoteSet set) => jsonEncode([
+    set.name,
+    set.gigDate?.toUtc().toIso8601String(),
+    [for (final d in set.extraDates) d.toUtc().toIso8601String()],
+    set.venue ?? '',
+    [for (final i in _withPlayed(set, (_) => null).items) i.toJson()],
+    set.deleted,
+    set.purged,
+    set.lineupCustom,
+    set.lineup,
+    set.lineupContacts,
+  ]);
 
   /// Server state: people without an account by ID (ADR-0064).
   final contacts = <String, RemoteContact>{};
@@ -2074,7 +2129,9 @@ class FakeSyncBackend implements SyncBackend {
     if (!create && !sets.containsKey(set.id)) {
       throw const BackendException(BackendErrorKind.notAllowed);
     }
-    if (!create && set.revision > 0 && set.revision < sets[set.id]!.revision) {
+    if (!create &&
+        set.revision > 0 &&
+        set.revision < (_setContentRevision[set.id] ?? 0)) {
       throw const BackendException(BackendErrorKind.conflict);
     }
     return putSet(set, by: user!.id);

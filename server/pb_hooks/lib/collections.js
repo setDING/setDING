@@ -69,7 +69,12 @@ const PURGED_WITH_ORGANIZATION = [
   ["org_memberships", "organization = {:org}"],
 ];
 
+/// The synced collections with a `content_revision`, and the module whose
+/// `contentChanged` tells a change of the content (sync.pb.js).
+const CONTENT_MODULES = { songs: "songs", setlists: "set_items" };
+
 module.exports = {
+  CONTENT_MODULES,
   SYNCED,
   SOFT_DELETE,
   NEVER_DELETED,

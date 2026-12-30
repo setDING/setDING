@@ -31,7 +31,8 @@ String carlasVersion(String title) => '{title: $title}\n[D]Carla offline';
 /// Created by Carla while offline.
 const offlineSong = 'Offline Song';
 
-/// A set both rename: sets have no conflicts, the last writer wins.
-const lwwSet = 'LWW Set';
+/// A set both rename: Anna's newer version stays, Carla's change, based on
+/// the older one, is undone (#2029).
+const renamedSet = 'Renamed Set';
 const annasSet = 'Set by Anna';
 const carlasSet = 'Set by Carla';

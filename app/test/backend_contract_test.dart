@@ -537,6 +537,35 @@ void contract(Future<World> Function() create) {
       expect(forced.name, 'Third');
     });
 
+    test('plays frozen meanwhile are no conflict and stay (#2136)', () async {
+      const item = '11111111-1111-4111-8111-111111111111';
+      RemoteSet gig(String id, String name, int revision, {String? key}) =>
+          RemoteSet(
+            id: id,
+            bandId: w.band,
+            name: name,
+            revision: revision,
+            items: [
+              RemoteSetItem.fromJson({
+                'id': item,
+                'type': 'break',
+                'played': ?(key == null ? null : {'key': key}),
+              }),
+            ],
+          );
+      final s = await w
+          .as(Person.ann)
+          .pushSet(gig(newId(), 'Gig', 0), create: true);
+      await w
+          .as(Person.pat)
+          .pushSet(gig(s.id, 'Gig', s.revision, key: 'D'), create: false);
+      final byHand = await w
+          .as(Person.ann)
+          .pushSet(gig(s.id, 'By hand', s.revision), create: false);
+      expect(byHand.name, 'By hand');
+      expect(byHand.items.single.played?.key, 'D');
+    });
+
     test('a second create and an unknown set are told apart', () async {
       final s = await w.as(Person.ann).pushSet(set(newId()), create: true);
       expect(

@@ -87,8 +87,9 @@ revision is refused with 400 for users (superusers in the admin UI are exempt).
 The check runs in the transaction that saves the song and applies the sent fields
 to the song as stored at that moment, so simultaneous updates are neither both
 accepted nor undo each other's fields.
-A set is checked as a whole when the client sends a base revision (#2029); other
-collections use last writer wins.
+A set is checked as a whole when the client sends a base revision (#2029), against
+its `content_revision`: the last change of more than the frozen plays (`played`,
+ADR-0046; #2136). Other collections use last writer wins.
 
 ### Access rules (ADR-0005)
 
@@ -174,6 +175,7 @@ Who may do what is decided in the permission matrix of **ADR-0023**; the main li
 - 2026-12-30: **Memberships in rules are joined by key** (#2026, migration `1798600000_keyed_membership_rules.js`): each `@collection.memberships:x` or `@collection.org_memberships:x` was a join without a condition, so the cost of a list grew with all memberships on the server, squared or cubed with several of them. With 20 organizations of 15 people, 60 bands and 400 songs a pull ran into PocketBase's query timeout; with back-relations (`band.memberships_via_band`) it takes about 30 ms on the same machine, and about 130 ms with four times as many people (lists without a filter still go through all records once). All rules changed, also those for writing and the ones realtime checks for each connected client. `@collection` is no longer allowed in a rule (`server/AGENTS.md`, checked by a test).
 - 2026-12-30: Body brought up to date with the decisions of the log (#2042): organizations own songs and files, the roles of ADR-0023, the collections added since; entries that had slipped under *Open points* are back in this log. No behaviour changes.
 - 2026-12-30: The server checks the shape of `setlists.items` (a list of objects whose known fields have the right type; `pb_hooks/lib/set_items.js`), and the app leaves out what is malformed instead of ending the sync. An item whose ID another set on the device has gets a new ID there, so a set never takes the items of another one.
+- 2026-12-30: Frozen plays and the conflict check of sets (#2136): the server-maintained, hidden `setlists.content_revision` is the revision of the last change of a set by more than `played` (`contentChanged` in `pb_hooks/lib/set_items.js`; empty values and left out ones are the same). Migration `1799000000_setlist_content_revision.js` fills it with `revision`.
 
 ## Open points
 
