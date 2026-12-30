@@ -446,8 +446,8 @@ class AnnotationStroke {
   int get hashCode => Object.hash(id, jsonEncode(toJson()));
 }
 
-/// Tombstone of an erased stroke in the synced record; the server prunes it
-/// after 90 days ([t] = time of the erase in ms).
+/// Tombstone of an erased stroke in the synced record, which the server
+/// keeps ([t] = time of the erase in ms).
 Map<String, Object> annotationTombstone(int t) => {'deleted': true, 't': t};
 
 // Encoding ---------------------------------------------------------------------
