@@ -30,7 +30,7 @@ synced and displayed.
   there is no selective download. Files are never edited, only replaced (new revision = new file),
   so there are no file conflicts.
 - **"Offline ready"** for a set includes all PDF attachments of its songs (ADR-0001).
-- **Maximum file size: 20 MB** per PDF (enforced client- and server-side).
+- **Maximum file size: 1 MB** per PDF (ADR-0070; enforced client- and server-side).
 
 ### Phasing
 

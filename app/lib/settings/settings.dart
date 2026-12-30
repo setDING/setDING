@@ -490,7 +490,6 @@ class AppSettings {
   static const minDrumFontScale = 0.5;
   static const maxDrumFontScale = 2.5;
 
-  /// The locale to use, or null to follow the system.
   /// Highest column count allowed in live mode.
   int get maxColumns => switch (columns) {
     ColumnMode.auto => 4,
