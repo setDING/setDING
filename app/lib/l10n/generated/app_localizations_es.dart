@@ -2176,6 +2176,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tus canciones y sets siguen guardados en este dispositivo. Cierra setDING por completo y vuelve a abrirlo. Si no ayuda, instala la versión más reciente encima de esta y envía el registro de diagnóstico a la persona que te ayuda con setDING. No desinstales setDING: se perdería lo que aún no está sincronizado.';
 
   @override
+  String get startFailedNewerHint =>
+      'Los datos de este dispositivo son de una versión más reciente de setDING, que esta versión anterior no puede leer. Instala la versión más reciente encima de esta; tus canciones y sets siguen guardados. No desinstales setDING: se perdería lo que aún no está sincronizado.';
+
+  @override
   String get settingsAbout =>
       'setDING funciona localmente en este dispositivo. Todos los datos están disponibles sin conexión.';
 

@@ -24,6 +24,8 @@ and `_alterTable` (never `m.addColumn`, `m.createIndex` or `m.alterTable`),
 read or drop an old column only while it exists. Raise
 `AppDatabase.currentSchemaVersion` and add an upgrade test; the rerun test in
 `test/migration_test.dart` then checks the new step on a current database.
+Then run `make codegen` and `make schema-snapshot` and commit `database.g.dart` and the
+new file in `test/schemas/`; `make check` fails when one is missing or stale.
 
 ## The fake server
 

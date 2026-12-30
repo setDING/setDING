@@ -11,6 +11,7 @@ import language from '../../../../../docs/screenshots/settings_language_de.png';
 import autoBackup from '../../../../../docs/screenshots/settings_auto_backup_de.png';
 import hideLocal from '../../../../../docs/screenshots/hide_local_library_de.png';
 import startFailed from '../../../../../docs/screenshots/start_failed_de.png';
+import startFailedNewer from '../../../../../docs/screenshots/start_failed_newer_de.png';
 import help from '../../../../../docs/screenshots/settings_help_de.png';
 import search from '../../../../../docs/screenshots/settings_search_de.png';
 import editorSettings from '../../../../../docs/screenshots/settings_editor_de.png';
@@ -167,3 +168,9 @@ den Fehler statt der Übersicht. Deine Songs und Sets sind dann weiterhin gespei
 **Deinstalliere setDING nicht**: Dabei geht verloren, was noch nicht synchronisiert ist.
 
 <Image src={startFailed} alt="Die Meldung «setDING konnte nicht starten» mit dem Fehler «database or disk is full» und dem Knopf «Diagnoseprotokoll kopieren»" />
+
+Dasselbe Bild erscheint, wenn du eine **ältere Version** über eine neuere installiert
+hast: Sie kann die Daten der neueren nicht lesen und lässt sie unverändert. Installiere
+die neuste Version darüber, dann sind alle Songs und Sets wieder da.
+
+<Image src={startFailedNewer} alt="Die Meldung «setDING konnte nicht starten» mit dem Hinweis, dass die Daten von einer neueren Version stammen und die neuste Version zu installieren ist" />

@@ -271,6 +271,9 @@ fuzz: ## Run the fuzz tests of the ChordPro parser, the archive import, the atta
 codegen: ## Regenerate the drift database code
 	cd $(APP) && $(DART) run build_runner build
 
+schema-snapshot: ## Write the schema of the current database version to app/test/schemas/ (after raising it, ADR-0084)
+	cd $(APP) && WRITE_SCHEMA=1 $(FLUTTER) test test/schema_snapshots_test.dart --plain-name 'the snapshot of the current schema'
+
 l10n: ## Regenerate the translations from the ARB files into app/lib/l10n/generated/ (run after changing them; builds do not)
 	$(ROOT)/tool/l10n.sh
 

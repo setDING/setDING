@@ -11,6 +11,7 @@ import language from '../../../../../../docs/screenshots/settings_language.png';
 import autoBackup from '../../../../../../docs/screenshots/settings_auto_backup.png';
 import hideLocal from '../../../../../../docs/screenshots/hide_local_library.png';
 import startFailed from '../../../../../../docs/screenshots/start_failed.png';
+import startFailedNewer from '../../../../../../docs/screenshots/start_failed_newer.png';
 import help from '../../../../../../docs/screenshots/settings_help.png';
 import search from '../../../../../../docs/screenshots/settings_search.png';
 import editorSettings from '../../../../../../docs/screenshots/settings_editor.png';
@@ -159,3 +160,9 @@ error instead of the overview. Your songs and sets are still stored then:
 **Do not uninstall setDING**: whatever is not synced yet would be lost.
 
 <Image src={startFailed} alt="The message «setDING could not start» with the error «database or disk is full» and the button «Copy diagnostic log»" />
+
+The same screen appears when you installed an **older version** over a newer one: it
+cannot read the data of the newer one and leaves it unchanged. Install the newest
+version over it, and all songs and sets are back.
+
+<Image src={startFailedNewer} alt="The message «setDING could not start» with the hint that the data was written by a newer version and that the newest version has to be installed" />
