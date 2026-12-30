@@ -96,6 +96,7 @@ server details (OS, Docker, domain/HTTPS) and the backup concept. They are now k
   backups' other secret; a backup is restored only with the same key.
 - 2026-12-16: The Access application has to cover `/_/*` on the web client's hostname, too (#1801): the same PocketBase serves the admin UI there, reachable without Access until the owner adds the path (docs/operations/server.md, section 3). The links in account mails no longer lead below `/_/` (ADR-0016).
 - 2026-12-30: **A failed deploy goes back by itself** (#2039): when the new version does not answer after the switch, `install.sh` runs `rollback.sh`, which links the previous bundle again, restores the `pre-update` backup if the data was migrated, restarts and checks. Until then the server stayed down until someone did these steps by hand.
+- 2026-12-30: **Encrypted off-site copy of the backups** (#2038, owner decision): a host of the owner (the Proxmox at home) fetches the newest backup and `setding.env` every night through a key that can run only `setding-remote`, checks the database, encrypts both for a GPG key whose private part is elsewhere, and keeps the copies for 14 days (`tool/server/watch/`). Pull, so production needs no access to that network. The server keeps only the newest three `pre-update` backups, none longer than the automatic ones.
 
 ## Open points
 

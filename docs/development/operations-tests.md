@@ -71,6 +71,11 @@ only on the server, so a mistake in them would otherwise show up there first.
   version has migrated and with data it left alone, with a damaged backup and with a
   previous version that does not answer either. `systemctl` and `setding` are stubs;
   the backup is one of `backup-now.sh`.
+- **Off-site copy** (`watch_test.dart`, #2038): `setding-watch fetch` with the real
+  `setding-remote` behind a stub `ssh`: the copy can be decrypted and restored, old
+  copies go, a damaged, an old and a missing backup are reported, and the key of the
+  watch host can ask for nothing else. It also checks that the server keeps only the
+  newest three backups before updates. Needs `gpg`.
 - **Server targets** (`tool/test_server_targets.py`, job `tools`): which server
   `make server-*` works on (`TARGET`, `SERVER_PROD`, `SERVER_STAGING`,
   `SERVER_SITE`), that `server-install` needs `FORCE=1` for production, that remote

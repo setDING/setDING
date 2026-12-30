@@ -90,6 +90,18 @@ if command -v systemd-analyze >/dev/null 2>&1; then
   else
     echo "ops: systemd units: OK"
   fi
+  # The units of the owner's watch host (tool/server/watch/).
+  for unit in "$ROOT"/tool/server/watch/*.service "$ROOT"/tool/server/watch/*.timer; do
+    out="$(systemd-analyze verify --man=no "$unit" 2>&1 |
+      "$ROOT/tool/systemd_verify_filter.py" "$unit" || true)"
+    if [ -n "$out" ]; then
+      echo "$out"
+      echo "ops: $(basename "$unit"): problems found"
+      status=1
+    else
+      echo "ops: $(basename "$unit"): OK"
+    fi
+  done
 else
   echo "ops: systemd units: systemd-analyze not found, skipped" >&2
 fi

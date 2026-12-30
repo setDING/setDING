@@ -1,0 +1,15 @@
+[Unit]
+Description=Copy the setDING backup of the night to this host
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=setding-watch
+ExecStart=/usr/local/bin/setding-watch fetch
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+StateDirectory=setding-watch
+StateDirectoryMode=0700

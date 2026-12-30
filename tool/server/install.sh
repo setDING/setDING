@@ -16,7 +16,8 @@
 #
 # Runs as root ON the server (directly or with sudo), started by
 # tool/server/deploy.sh, which copies a setup directory with:
-#   install.sh  backup-now.sh  rollback.sh  setding.service  bundle.tar.gz
+#   install.sh  backup-now.sh  rollback.sh  setding-remote.sh  setding.service
+#   bundle.tar.gz
 #
 #   install.sh <setup-dir>
 set -euo pipefail
@@ -141,6 +142,8 @@ fi
 
 # --- Admin commands ------------------------------------------------------------
 install -m 755 "$SETUP/backup-now.sh" /usr/local/bin/setding-backup-now
+# What the owner's watch host may ask for (docs/operations/server.md).
+install -m 755 "$SETUP/setding-remote.sh" /usr/local/bin/setding-remote
 cat >/usr/local/bin/setding.new <<'EOF'
 #!/bin/sh
 # setDING admin commands (pocketbase … on the installed data), as in the

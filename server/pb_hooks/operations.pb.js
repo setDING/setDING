@@ -30,3 +30,8 @@ $app.rootCmd.addCommand(new Command({
     console.log(require(`${__hooks}/lib/operations.js`).healthcheck((args || [])[0]));
   },
 }));
+
+// Every night after the backup; see the function.
+cronAdd("setding_prune_backups", "45 3 * * *", () => {
+  require(`${__hooks}/lib/operations.js`).prunePreUpdateBackups($app);
+});

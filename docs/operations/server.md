@@ -515,6 +515,47 @@ PocketBase and checks records, users and attachment files
 [operations tests](../development/operations-tests.md)). Alternatively the admin UI
 restores a backup (Settings → Backups), and restarts the server itself.
 
+### Off-site copy (owner step, #2038)
+
+The backups are on the same disk as the data. A second host of the owner, the
+**watch host** (the Proxmox at home or a Debian container on it), therefore fetches
+the newest backup every night at 04:30, together with `/etc/setding/setding.env`,
+which a restore needs for `SETDING_SETTINGS_KEY`. It fetches (pull), so production
+has no access to that network. The scripts are in
+[`tool/server/watch/`](../../tool/server/watch/):
+
+- Before a copy is stored, it is unpacked and the database checked, so a damaged
+  backup is noticed the same night. A newest backup older than 26 hours is stored but
+  reported as a failure.
+- Copies are encrypted with GPG for a key of the owner. The private key is **not** on
+  the watch host: keep it safely, for example in the password manager; without it the
+  copies are worthless.
+- They are kept for 14 days (`KEEP_DAYS` in `/etc/setding-watch/config`). Old ones
+  are deleted only after a new one was stored.
+
+Set it up once, from the project folder:
+
+1. Create a key pair on your own computer, not on the watch host, and export it:
+   `gpg --quick-generate-key "setDING backup" default default never`, then
+   `gpg --armor --export "setDING backup" > setding-backup.asc`; store the output of
+   `gpg --armor --export-secret-keys "setDING backup"` safely.
+2. Add the watch host (root login) to `local.mk`: `SERVER_WATCH = root@<host>`.
+3. Deploy a version with `setding-remote` to production (`install.sh` installs it).
+4. `make server-watch-setup KEY=setding-backup.asc`. It ends with a line for
+   `~/.ssh/authorized_keys` on production. The key in it can run `setding-remote`,
+   which hands out the newest backup, and nothing else.
+5. On the watch host: `systemctl start setding-watch-fetch`, then
+   `journalctl -u setding-watch-fetch -n 20` shows the stored copy.
+
+**Restore from a copy:** `gpg --output copy.tar --decrypt <copy>.tar.gpg` and
+`tar -xf copy.tar` give the backup ZIP and `setding.env`. Put the ZIP into
+`/var/lib/setding/pb_data/backups/`, take over `SETDING_SETTINGS_KEY` and
+`SETDING_INVITE_KEY` in `/etc/setding/setding.env` and follow [Restore](#restore).
+
+**Every three months**, restore the newest copy on the test server this way and sign
+in there: only this proves that the private key and the steps still work. The test
+server then holds real data; install it afresh afterwards.
+
 ### Health check
 
 `sudo setding healthcheck` (or `pocketbase healthcheck [url]`, default
@@ -583,5 +624,9 @@ invitations and the memberships with names and roles. Only a tombstone of the
 organization without its name stays (`purged`); user accounts stay. A superuser
 closing an organization in the admin UI also only moves it to the trash; to purge one
 at once, send `{"collection": "organizations", "id": "<organization id>"}`. Because the
-backups are kept for 14 days (`SETDING_BACKUP_KEEP`), the data of a closed organization is
-gone from the server and its backups at the latest 30 + 14 days after the closing.
+backups are kept for 14 days (`SETDING_BACKUP_KEEP`; also those before updates, of which
+only the newest three stay, #2038) and the encrypted off-site copies for 14 days after they
+were fetched, the data of a closed organization is gone from the server and its backups at
+the latest 30 + 14 days after the closing and from the off-site copies a day later. Backups
+made by hand (`make server-backup`, `make server-fetch-backup`) are not deleted by
+themselves: delete them when they are no longer needed.
