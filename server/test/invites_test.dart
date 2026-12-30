@@ -252,6 +252,118 @@ void main() {
     });
   });
 
+  group('links from before a membership ended', () {
+    Future<String> link(
+      Client client,
+      BandFixture f, {
+      bool band = false,
+    }) async {
+      final r = await client.send(
+        'POST',
+        '/api/setding/invites',
+        body: {'organization': f.orgId, if (band) 'band': f.id},
+      );
+      r.expectStatus(200);
+      return r.json['token'] as String;
+    }
+
+    Future<Map<String, dynamic>> membership(
+      BandFixture f,
+      User user,
+      String collection,
+    ) async => (await pb.superuser.list(
+      collection,
+      filter:
+          'user = "${user.id}" && '
+          '${collection == 'memberships' ? 'band = "${f.id}"' : 'organization = "${f.orgId}"'}',
+    )).single;
+
+    Future<void> end(
+      Client by,
+      BandFixture f,
+      User user,
+      String collection,
+    ) async {
+      final m = await membership(f, user, collection);
+      (await by.patch(collection, m['id'] as String, {
+        'deleted': true,
+      })).expectStatus(200);
+    }
+
+    /// The link is refused, looks revoked to [user], and changes nothing.
+    Future<void> expectRefused(
+      BandFixture f,
+      User user,
+      String token,
+      List<String> ended,
+    ) async {
+      final r = await redeem(user, token);
+      expect(r.status, 410, reason: '${r.json}');
+      expect(r.field('data.token.code'), 'revoked');
+      final preview = await user.send('GET', '/api/setding/invites/$token');
+      expect(preview.json['status'], 'revoked');
+      for (final collection in ended) {
+        expect((await membership(f, user, collection))['deleted'], isTrue);
+      }
+    }
+
+    test('people removed from the organization need a new link', () async {
+      final f = await BandFixture.create(pb);
+      final old = await link(f.admin, f);
+      final oldBand = await link(f.admin, f, band: true);
+      await end(f.admin, f, f.member, 'org_memberships');
+
+      const both = ['org_memberships', 'memberships'];
+      await expectRefused(f, f.member, old, both);
+      await expectRefused(f, f.member, oldBand, both);
+      expect((await f.member.view('organizations', f.orgId)).status, 404);
+
+      // The links keep working for everyone else.
+      final newcomer = await pb.signUp();
+      final preview = await newcomer.send('GET', '/api/setding/invites/$old');
+      expect(preview.json['status'], 'valid');
+      (await redeem(newcomer, old)).expectStatus(200);
+
+      // A new link into the organization does not open the old band link.
+      (await redeem(f.member, await link(f.admin, f))).expectStatus(200);
+      await expectRefused(f, f.member, oldBand, ['memberships']);
+      (await redeem(
+        f.member,
+        await link(f.admin, f, band: true),
+      )).expectStatus(200);
+      expect(
+        (await membership(f, f.member, 'memberships'))['deleted'],
+        isFalse,
+      );
+    });
+
+    test('people removed from a band need a new link', () async {
+      final f = await BandFixture.create(pb);
+      final leader = await f.addLeader();
+      final old = await link(leader, f, band: true);
+      await end(leader, f, f.member, 'memberships');
+
+      await expectRefused(f, f.member, old, ['memberships']);
+      // They are still in the organization.
+      expect((await f.member.view('organizations', f.orgId)).status, 200);
+      (await redeem(
+        f.member,
+        await link(leader, f, band: true),
+      )).expectStatus(200);
+      expect(
+        (await membership(f, f.member, 'memberships'))['deleted'],
+        isFalse,
+      );
+    });
+
+    test('people who left need a new link too', () async {
+      final f = await BandFixture.create(pb);
+      final old = await link(f.admin, f);
+      await end(f.member, f, f.member, 'org_memberships');
+      await expectRefused(f, f.member, old, ['org_memberships']);
+    });
+  });
+
   group('band leaders (ADR-0023)', () {
     Future<Response> createForBand(Client client, BandFixture f) => client.send(
       'POST',
