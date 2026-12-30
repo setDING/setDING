@@ -4,7 +4,7 @@
 // Seeds a large local library on the first run (songs, a set of 30 songs
 // with PDF sheet music) and records timelines of the stage-relevant paths:
 // song list scrolling and search, live mode page turns in portrait and
-// landscape, and typing in the editor. The driver
+// landscape, a running beat, and typing in the editor. The driver
 // (test_driver/perf_driver.dart) writes the summaries to build/perf/.
 //
 // Runs in the app's own data directory: never run it on a device that has
@@ -87,41 +87,45 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
       await _settle(tester);
 
-      // Song list: scroll through the library.
-      await tester.tap(find.byKey(const Key('nav-songs')));
-      await _settle(tester);
-      final list = find
-          .descendant(
-            of: find.byType(SongsScreen),
-            matching: find.byType(Scrollable),
-          )
-          .first;
-      // A fling has many frames: four per part.
-      await _trace(binding, 'song_list_scroll', 12, perPart: 4, (i) async {
-        // Six flings down, then six up.
-        final down = i < 6;
-        await tester.fling(list, Offset(0, down ? -1200 : 1200), 4000);
+      if (_runs('song_list_scroll')) {
+        // Song list: scroll through the library.
+        await tester.tap(find.byKey(const Key('nav-songs')));
         await _settle(tester);
-      });
-      recordMemory('songList');
+        final list = find
+            .descendant(
+              of: find.byType(SongsScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first;
+        // A fling has many frames: four per part.
+        await _trace(binding, 'song_list_scroll', 12, perPart: 4, (i) async {
+          // Six flings down, then six up.
+          final down = i < 6;
+          await tester.fling(list, Offset(0, down ? -1200 : 1200), 4000);
+          await _settle(tester);
+        });
+        recordMemory('songList');
+      }
 
-      // Search: typed letter by letter, then cleared.
-      final field = find.descendant(
-        of: find.byType(SearchBar),
-        matching: find.byType(EditableText),
-      );
-      const queries = ['night', 'train home', 'zz', 'love'];
-      await _trace(binding, 'song_search', queries.length, (i) async {
-        final query = queries[i];
-        for (var n = 1; n <= query.length; n++) {
-          await tester.enterText(field, query.substring(0, n));
-          await tester.pump(const Duration(milliseconds: 120));
-        }
-        await tester.pump(const Duration(milliseconds: 600));
-        await tester.enterText(field, '');
-        await tester.pump(const Duration(milliseconds: 600));
-      });
-      recordMemory('search');
+      if (_runs('song_search')) {
+        // Search: typed letter by letter, then cleared.
+        final field = find.descendant(
+          of: find.byType(SearchBar),
+          matching: find.byType(EditableText),
+        );
+        const queries = ['night', 'train home', 'zz', 'love'];
+        await _trace(binding, 'song_search', queries.length, (i) async {
+          final query = queries[i];
+          for (var n = 1; n <= query.length; n++) {
+            await tester.enterText(field, query.substring(0, n));
+            await tester.pump(const Duration(milliseconds: 120));
+          }
+          await tester.pump(const Duration(milliseconds: 600));
+          await tester.enterText(field, '');
+          await tester.pump(const Duration(milliseconds: 600));
+        });
+        recordMemory('search');
+      }
 
       final context = tester.element(find.byType(HomeScreen));
 
@@ -130,6 +134,7 @@ void main() {
         ('live_portrait', [DeviceOrientation.portraitUp]),
         ('live_landscape', [DeviceOrientation.landscapeLeft]),
       ]) {
+        if (!_runs(name)) continue;
         await SystemChrome.setPreferredOrientations(orientations);
         await tester.pump(const Duration(seconds: 2));
         await _settle(tester);
@@ -156,33 +161,94 @@ void main() {
         );
         await _settle(tester);
       }
+      // A running beat (#2020), without the click so that only the display
+      // is measured: the dots in the header of the chord sheet, then the
+      // drummer view with the ball, which moves on every frame. Landscape,
+      // as on a music stand at the drums.
+      final settings = ProviderScope.containerOf(context)
+          .read(settingsProvider.notifier);
+      final settingsBefore = ProviderScope.containerOf(context)
+          .read(settingsProvider);
+      for (final (name, change)
+          in <(String, AppSettings Function(AppSettings))>[
+            (
+              'beat_chords',
+              (s) => s.copyWith(
+                beatDisplay: true,
+                click: false,
+                clickStart: ClickStart.automatic,
+                countInBars: 0,
+              ),
+            ),
+            (
+              'beat_drums',
+              (s) => s.copyWith(
+                instrument: 'drums',
+                click: false,
+                clickStart: ClickStart.automatic,
+                countInBars: 0,
+                beatSubdivision: BeatSubdivision.eighths,
+                beatSubdivisionStyle: BeatSubdivisionStyle.ball,
+              ),
+            ),
+          ]) {
+        if (!_runs(name)) continue;
+        await settings.update(change);
+        await SystemChrome.setPreferredOrientations([
+          DeviceOrientation.landscapeLeft,
+        ]);
+        await tester.pump(const Duration(seconds: 2));
+        await _settle(tester);
+        unawaited(LiveScreen.openSet(context, seed.setId));
+        // The beat starts by itself; a ticker runs from here on, so the
+        // frames never settle. Time for the pages of the set to be
+        // prepared, which would be measured with the beat otherwise.
+        await tester.pump(const Duration(seconds: 15));
+        // Twenty seconds of the beat, in parts of two.
+        await _trace(binding, name, 20, perPart: 2, (i) async {
+          await tester.pump(const Duration(seconds: 1));
+        });
+        recordMemory(name);
+        await _press(
+          tester,
+          LogicalKeyboardKey.escape,
+          PhysicalKeyboardKey.escape,
+        );
+        await tester.pump(const Duration(seconds: 1));
+        await _settle(tester);
+        // The settings are stored on the device: the next run starts from
+        // the ones it found.
+        await settings.update((_) => settingsBefore);
+      }
       await SystemChrome.setPreferredOrientations([]);
 
-      // Editor: typing into a long song with the live preview.
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => SongEditorScreen(songId: seed.longSongId),
-        ),
-      );
-      await _settle(tester);
-      final editor = find.byType(EditableText).first;
-      await tester.tap(editor);
-      await _settle(tester);
-      final start = tester.widget<EditableText>(editor).controller.text;
-      var text = start;
-      final typed = '\n[G]typing a new [D]line of [Em]lyrics'.split('');
-      await _trace(binding, 'editor_typing', typed.length + 1, (i) async {
-        if (i == typed.length) return _settle(tester);
-        text += typed[i];
-        tester.testTextInput.updateEditingValue(
-          TextEditingValue(
-            text: text,
-            selection: TextSelection.collapsed(offset: text.length),
+      if (_runs('editor_typing')) {
+        // Editor: typing into a long song with the live preview.
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => SongEditorScreen(songId: seed.longSongId),
           ),
         );
-        await tester.pump(const Duration(milliseconds: 80));
-      });
-      recordMemory('editor');
+        await _settle(tester);
+        final editor = find.byType(EditableText).first;
+        await tester.tap(editor);
+        await _settle(tester);
+        final start = tester.widget<EditableText>(editor).controller.text;
+        var text = start;
+        final typed = '\n[G]typing a new [D]line of [Em]lyrics'.split('');
+        await _trace(binding, 'editor_typing', typed.length + 1, (i) async {
+          if (i == typed.length) return _settle(tester);
+          text += typed[i];
+          tester.testTextInput.updateEditingValue(
+            TextEditingValue(
+              text: text,
+              selection: TextSelection.collapsed(offset: text.length),
+            ),
+          );
+          await tester.pump(const Duration(milliseconds: 80));
+        });
+        recordMemory('editor');
+      }
 
       binding.reportData = {...?binding.reportData, 'memory': memory};
     },
@@ -192,6 +258,13 @@ void main() {
     semanticsEnabled: false,
   );
 }
+
+/// The scenarios to run, e.g. `beat_chords,beat_drums` (`make perf
+/// ONLY=…`); all of them when empty.
+const _only = String.fromEnvironment('PERF_ONLY');
+
+bool _runs(String scenario) =>
+    _only.isEmpty || _only.split(',').contains(scenario);
 
 /// Timeline streams for the frame summaries: frames, build/layout events and
 /// the markers of the app, garbage collection. Not 'all': the API stream alone
@@ -267,19 +340,19 @@ Future<_Seed> _seed(
     final long = i % 10 == 3;
     ids.add(await songs.createSong(source: _songSource(random, i, long: long)));
   }
-  // Sheet music: a large scanned-looking PDF (close to the 20 MB limit)
-  // and a small one, as PDF-only songs in the set.
+  // Sheet music: a scanned-looking PDF close to the limit of a PDF and a
+  // small one, as PDF-only songs in the set.
   final bigPdf = await songs.createSong(title: 'Scanned Sheet Music');
   await songs.addAttachment(
     bigPdf,
     name: 'scan.pdf',
-    bytes: await _scannedPdf(random, maxBytes: maxAttachmentBytes),
+    bytes: await _scannedPdf(random, maxBytes: maxPdfBytes),
   );
   final smallPdf = await songs.createSong(title: 'Lead Sheet');
   await songs.addAttachment(
     smallPdf,
     name: 'lead.pdf',
-    bytes: await _scannedPdf(random, pages: 2, maxBytes: 3 * 1024 * 1024),
+    bytes: await _scannedPdf(random, pages: 2, maxBytes: maxPdfBytes ~/ 3),
   );
 
   final setIds = [...ids.take(_setSize - 2)];
@@ -366,7 +439,7 @@ Future<Uint8List> _scannedPdf(
   int pages = 6,
   required int maxBytes,
 }) async {
-  const width = 1240, height = 1754; // A4 at 150 dpi
+  var width = 1240, height = 1754; // A4 at 150 dpi
   while (true) {
     final doc = pw.Document();
     for (var p = 0; p < pages; p++) {
@@ -390,7 +463,14 @@ Future<Uint8List> _scannedPdf(
       );
     }
     final bytes = await doc.save();
-    if (bytes.length <= maxBytes || pages == 1) return bytes;
-    pages--;
+    if (bytes.length <= maxBytes) return bytes;
+    // Fewer pages first, then a coarser scan: a PDF is limited to 1 MB
+    // (ADR-0070).
+    if (pages > 2) {
+      pages--;
+    } else {
+      width = width * 4 ~/ 5;
+      height = height * 4 ~/ 5;
+    }
   }
 }

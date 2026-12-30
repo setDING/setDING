@@ -32,5 +32,6 @@ cd "$ROOT/app"
 rm -rf build/perf
 flutter drive --profile --no-dds ${DEVICE:+-d "$DEVICE"} \
   --driver=test_driver/perf_driver.dart \
-  --target=integration_test/performance_test.dart
+  --target=integration_test/performance_test.dart \
+  ${ONLY:+--dart-define=PERF_ONLY="$ONLY"}
 python3 "$ROOT/tool/perf-summary.py" build/perf

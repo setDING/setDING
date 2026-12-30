@@ -10,6 +10,7 @@ USB-connected Android device (issue #270).
 ```bash
 make perf                 # one device connected
 make perf DEVICE=<id>     # several devices: id from `adb devices`
+make perf ONLY=beat_chords,beat_drums   # only these scenarios
 ```
 
 - Turn on USB debugging on the device and accept the computer's key.
@@ -19,8 +20,8 @@ make perf DEVICE=<id>     # several devices: id from `adb devices`
   writes the timelines and summaries to `app/build/perf/`, and
   [`tool/perf-summary.py`](../../tool/perf-summary.py) prints a table.
 - The test runs in the app's **own data directory** on the device. The first
-  run seeds 400 songs, two PDF-only songs (a 6-page scan-like PDF close to the
-  20 MB limit and a small one) and a set of 30 songs; later runs reuse them.
+  run seeds 400 songs, two PDF-only songs (a scan-like PDF close to the
+  limit of 1 MB for a PDF, ADR-0070, and a small one) and a set of 30 songs; later runs reuse them.
   The script refuses to run when a setDING **release** build (not
   debuggable, e.g. installed with Obtainium) is on the device, because the test
   build would replace it together with its data.
@@ -46,12 +47,47 @@ make perf DEVICE=<id>     # several devices: id from `adb devices`
 | `song_search` | Four queries typed letter by letter (120 ms apart), each cleared, in portrait; the keyboard opens at the first letter |
 | `live_portrait` | Live mode of the set in portrait, 90 page turns with the arrow key |
 | `live_landscape` | The same in landscape (PDF spreads, more columns) |
+| `beat_chords` | Twenty seconds of a running beat in live mode, landscape: the dots in the header of the chord sheet, without the click (#2020) |
+| `beat_drums` | The same in the drummer view, with the ball over the dots, which moves on every frame |
 | `editor_typing` | Typing a line into a long song with the live preview |
 
 The budget per frame is 16.7 ms at 60 Hz, for the UI thread (build) and the
 raster thread each.
 
 ## Results
+
+### 2026-12-30: a running beat, on a Linux desktop only (#2020)
+
+Not the reference tablet: none was connected. Measured with the same test on
+a Linux desktop (Ryzen 9 7950X, profile build, 60 Hz), in a data directory of
+its own (`SETDING_DATA_DIR`, `XDG_DATA_HOME`), before and after the beat
+widgets got layers of their own and the ball and the flowing pie were drawn
+from a listenable instead of a rebuild. Frames stay far below the budget
+there, so the table gives the **work of the UI thread over the 20 seconds**
+(about 1220 frames), summed from the timeline, in ms:
+
+| Scenario | | builds | build | layout | paint | semantics |
+|---|---|---|---|---|---|---|
+| beat_chords | before | 119 | 5.7 | 8.9 | 35.0 | 94.2 |
+| beat_chords | after | 117 | 3.7 | 6.3 | 28.0 | 84.7 |
+| beat_drums | before | 1288 | 37.6 | 42.3 | 65.0 | 52.5 |
+| beat_drums | after | 164 | 7.4 | 9.7 | 37.8 | 24.1 |
+
+- **Drummer view with the ball:** the row of the dots was rebuilt on every
+  frame; now only when a beat or a subdivision lights. Build, layout, paint
+  and semantics together fall from about 197 ms to 79 ms.
+- **Chord sheet:** the dots change twice per beat, so there was little to
+  gain; paint falls by about 0.15 ms per change. On the desktop the costly
+  part of such a frame is the semantics update (up to 2.6 ms), which runs
+  there although the test switches it off; on a tablet it only runs with an
+  accessibility service.
+- Raster times were the same within the spread of the runs (0.6 to 1.0 ms
+  per frame).
+- A frame is still produced on every vsync while a beat runs, as every beat
+  widget has a ticker.
+
+**Open:** the same scenarios on the reference tablet (`make perf
+ONLY=beat_chords,beat_drums`).
 
 ### 2026-11-17: Samsung Galaxy Tab S5e (SM-T720)
 
