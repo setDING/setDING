@@ -55,7 +55,9 @@ whose owner is unknown.
    (`deleted`) like other synced records, so the delta pull carries the
    removal to the user's other devices. Overlays use the outbox and delta
    pull like other records
-   (ADR-0004), with the user as the pull scope, and **last writer wins**: an
+   (ADR-0004), with the user as the pull scope. The fields of an overlay are
+   **merged** (#2028): a device sends which ones changed on it, the server keeps
+   its values of the others, and for the same field the last writer wins; an
    overlay is personal, so there is no conflict dialog. `local` overlays are
    never synced.
 5. **Related behaviour:**
@@ -106,6 +108,7 @@ whose owner is unknown.
   server record ID is a UUID v5 of user and song, so a person's devices never
   create two records; delta pull with the user as scope; changes of another
   person on a shared device stay in the outbox until that person syncs.
+- 2026-12-30: **The fields of an overlay are merged** (#2028, owner decision; replaces last writer wins for the whole overlay): two devices of a person that changed different things of a song offline overwrote each other, and an older app erased the keys it did not know. The device keeps the fields it last had in common with the server (`personal_overlays.synced_data`, schema 67) and sends the names of those that changed since in `data_keys`, next to the whole `data` for a server that does not know them; the server merges only these (`pb_hooks/overlays.pb.js`, in the transaction of the save). A pull while a change is pending merges the same way on the device. Apps that send no `data_keys` write all of their keys, and the keys they do not know stay. For the same field the last one sent wins.
 
 ## Open points
 

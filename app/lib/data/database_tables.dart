@@ -586,6 +586,11 @@ class PersonalOverlays extends Table {
   /// Server revision; 0 = not on the server (schema 9, ADR-0020).
   IntColumn get revision => integer().withDefault(const Constant(0))();
 
+  /// The fields as this device last got them from the server or sent them
+  /// (JSON, schema 67): what differs from them changed here, and only that
+  /// is sent (#2028). Null = not known. Written by the sync only.
+  TextColumn get syncedData => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {ownerId, songId};
 }

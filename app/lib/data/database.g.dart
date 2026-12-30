@@ -6865,6 +6865,17 @@ class $PersonalOverlaysTable extends PersonalOverlays
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _syncedDataMeta = const VerificationMeta(
+    'syncedData',
+  );
+  @override
+  late final GeneratedColumn<String> syncedData = GeneratedColumn<String>(
+    'synced_data',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     ownerId,
@@ -6888,6 +6899,7 @@ class $PersonalOverlaysTable extends PersonalOverlays
     clickAccent,
     noteSpace,
     revision,
+    syncedData,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -7005,6 +7017,12 @@ class $PersonalOverlaysTable extends PersonalOverlays
         revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
       );
     }
+    if (data.containsKey('synced_data')) {
+      context.handle(
+        _syncedDataMeta,
+        syncedData.isAcceptableOrUnknown(data['synced_data']!, _syncedDataMeta),
+      );
+    }
     return context;
   }
 
@@ -7111,6 +7129,10 @@ class $PersonalOverlaysTable extends PersonalOverlays
         DriftSqlType.int,
         data['${effectivePrefix}revision'],
       )!,
+      syncedData: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}synced_data'],
+      ),
     );
   }
 
@@ -7217,6 +7239,11 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
 
   /// Server revision; 0 = not on the server (schema 9, ADR-0020).
   final int revision;
+
+  /// The fields as this device last got them from the server or sent them
+  /// (JSON, schema 67): what differs from them changed here, and only that
+  /// is sent (#2028). Null = not known. Written by the sync only.
+  final String? syncedData;
   const SongOverlay({
     required this.ownerId,
     required this.songId,
@@ -7239,6 +7266,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
     this.clickAccent,
     this.noteSpace,
     required this.revision,
+    this.syncedData,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -7306,6 +7334,9 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
       );
     }
     map['revision'] = Variable<int>(revision);
+    if (!nullToAbsent || syncedData != null) {
+      map['synced_data'] = Variable<String>(syncedData);
+    }
     return map;
   }
 
@@ -7358,6 +7389,9 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
           ? const Value.absent()
           : Value(noteSpace),
       revision: Value(revision),
+      syncedData: syncedData == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncedData),
     );
   }
 
@@ -7395,6 +7429,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
         serializer.fromJson<String?>(json['noteSpace']),
       ),
       revision: serializer.fromJson<int>(json['revision']),
+      syncedData: serializer.fromJson<String?>(json['syncedData']),
     );
   }
   @override
@@ -7432,6 +7467,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
         $PersonalOverlaysTable.$converternoteSpacen.toJson(noteSpace),
       ),
       'revision': serializer.toJson<int>(revision),
+      'syncedData': serializer.toJson<String?>(syncedData),
     };
   }
 
@@ -7457,6 +7493,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
     Value<bool?> clickAccent = const Value.absent(),
     Value<NoteSpace?> noteSpace = const Value.absent(),
     int? revision,
+    Value<String?> syncedData = const Value.absent(),
   }) => SongOverlay(
     ownerId: ownerId ?? this.ownerId,
     songId: songId ?? this.songId,
@@ -7485,6 +7522,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
     clickAccent: clickAccent.present ? clickAccent.value : this.clickAccent,
     noteSpace: noteSpace.present ? noteSpace.value : this.noteSpace,
     revision: revision ?? this.revision,
+    syncedData: syncedData.present ? syncedData.value : this.syncedData,
   );
   SongOverlay copyWithCompanion(PersonalOverlaysCompanion data) {
     return SongOverlay(
@@ -7523,6 +7561,9 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
           : this.clickAccent,
       noteSpace: data.noteSpace.present ? data.noteSpace.value : this.noteSpace,
       revision: data.revision.present ? data.revision.value : this.revision,
+      syncedData: data.syncedData.present
+          ? data.syncedData.value
+          : this.syncedData,
     );
   }
 
@@ -7549,7 +7590,8 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
           ..write('clickSubdivision: $clickSubdivision, ')
           ..write('clickAccent: $clickAccent, ')
           ..write('noteSpace: $noteSpace, ')
-          ..write('revision: $revision')
+          ..write('revision: $revision, ')
+          ..write('syncedData: $syncedData')
           ..write(')'))
         .toString();
   }
@@ -7577,6 +7619,7 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
     clickAccent,
     noteSpace,
     revision,
+    syncedData,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -7602,7 +7645,8 @@ class SongOverlay extends DataClass implements Insertable<SongOverlay> {
           other.clickSubdivision == this.clickSubdivision &&
           other.clickAccent == this.clickAccent &&
           other.noteSpace == this.noteSpace &&
-          other.revision == this.revision);
+          other.revision == this.revision &&
+          other.syncedData == this.syncedData);
 }
 
 class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
@@ -7627,6 +7671,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
   final Value<bool?> clickAccent;
   final Value<NoteSpace?> noteSpace;
   final Value<int> revision;
+  final Value<String?> syncedData;
   final Value<int> rowid;
   const PersonalOverlaysCompanion({
     this.ownerId = const Value.absent(),
@@ -7650,6 +7695,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
     this.clickAccent = const Value.absent(),
     this.noteSpace = const Value.absent(),
     this.revision = const Value.absent(),
+    this.syncedData = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PersonalOverlaysCompanion.insert({
@@ -7674,6 +7720,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
     this.clickAccent = const Value.absent(),
     this.noteSpace = const Value.absent(),
     this.revision = const Value.absent(),
+    this.syncedData = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : songId = Value(songId);
   static Insertable<SongOverlay> custom({
@@ -7698,6 +7745,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
     Expression<bool>? clickAccent,
     Expression<String>? noteSpace,
     Expression<int>? revision,
+    Expression<String>? syncedData,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -7722,6 +7770,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
       if (clickAccent != null) 'click_accent': clickAccent,
       if (noteSpace != null) 'note_space': noteSpace,
       if (revision != null) 'revision': revision,
+      if (syncedData != null) 'synced_data': syncedData,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -7748,6 +7797,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
     Value<bool?>? clickAccent,
     Value<NoteSpace?>? noteSpace,
     Value<int>? revision,
+    Value<String?>? syncedData,
     Value<int>? rowid,
   }) {
     return PersonalOverlaysCompanion(
@@ -7772,6 +7822,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
       clickAccent: clickAccent ?? this.clickAccent,
       noteSpace: noteSpace ?? this.noteSpace,
       revision: revision ?? this.revision,
+      syncedData: syncedData ?? this.syncedData,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -7856,6 +7907,9 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
     if (revision.present) {
       map['revision'] = Variable<int>(revision.value);
     }
+    if (syncedData.present) {
+      map['synced_data'] = Variable<String>(syncedData.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -7886,6 +7940,7 @@ class PersonalOverlaysCompanion extends UpdateCompanion<SongOverlay> {
           ..write('clickAccent: $clickAccent, ')
           ..write('noteSpace: $noteSpace, ')
           ..write('revision: $revision, ')
+          ..write('syncedData: $syncedData, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -19018,6 +19073,7 @@ typedef $$PersonalOverlaysTableCreateCompanionBuilder =
       Value<bool?> clickAccent,
       Value<NoteSpace?> noteSpace,
       Value<int> revision,
+      Value<String?> syncedData,
       Value<int> rowid,
     });
 typedef $$PersonalOverlaysTableUpdateCompanionBuilder =
@@ -19043,6 +19099,7 @@ typedef $$PersonalOverlaysTableUpdateCompanionBuilder =
       Value<bool?> clickAccent,
       Value<NoteSpace?> noteSpace,
       Value<int> revision,
+      Value<String?> syncedData,
       Value<int> rowid,
     });
 
@@ -19187,6 +19244,11 @@ class $$PersonalOverlaysTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get syncedData => $composableBuilder(
+    column: $table.syncedData,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$SongsTableFilterComposer get songId {
     final $$SongsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -19320,6 +19382,11 @@ class $$PersonalOverlaysTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get syncedData => $composableBuilder(
+    column: $table.syncedData,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$SongsTableOrderingComposer get songId {
     final $$SongsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -19430,6 +19497,11 @@ class $$PersonalOverlaysTableAnnotationComposer
   GeneratedColumn<int> get revision =>
       $composableBuilder(column: $table.revision, builder: (column) => column);
 
+  GeneratedColumn<String> get syncedData => $composableBuilder(
+    column: $table.syncedData,
+    builder: (column) => column,
+  );
+
   $$SongsTableAnnotationComposer get songId {
     final $$SongsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -19505,6 +19577,7 @@ class $$PersonalOverlaysTableTableManager
                 Value<bool?> clickAccent = const Value.absent(),
                 Value<NoteSpace?> noteSpace = const Value.absent(),
                 Value<int> revision = const Value.absent(),
+                Value<String?> syncedData = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PersonalOverlaysCompanion(
                 ownerId: ownerId,
@@ -19528,6 +19601,7 @@ class $$PersonalOverlaysTableTableManager
                 clickAccent: clickAccent,
                 noteSpace: noteSpace,
                 revision: revision,
+                syncedData: syncedData,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -19553,6 +19627,7 @@ class $$PersonalOverlaysTableTableManager
                 Value<bool?> clickAccent = const Value.absent(),
                 Value<NoteSpace?> noteSpace = const Value.absent(),
                 Value<int> revision = const Value.absent(),
+                Value<String?> syncedData = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PersonalOverlaysCompanion.insert(
                 ownerId: ownerId,
@@ -19576,6 +19651,7 @@ class $$PersonalOverlaysTableTableManager
                 clickAccent: clickAccent,
                 noteSpace: noteSpace,
                 revision: revision,
+                syncedData: syncedData,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

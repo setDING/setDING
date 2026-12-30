@@ -19,6 +19,7 @@ class RemoteOverlay {
     this.data = const {},
     this.midi,
     this.midiPrograms,
+    this.changedKeys,
     this.revision = 0,
     this.deleted = false,
   });
@@ -27,6 +28,11 @@ class RemoteOverlay {
   final String userId;
   final String songId;
   final Map<String, dynamic> data;
+
+  /// Sent with an update: the keys of [data], and `midi` and
+  /// `midi_programs`, that changed on this device; the server keeps its
+  /// values of the others (#2028). Null = everything.
+  final Set<String>? changedKeys;
 
   /// Keyboard program (`overlays.midi`); a separate field, so clients
   /// that only push [data] leave it untouched (ADR-0039).

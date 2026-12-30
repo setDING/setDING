@@ -62,7 +62,7 @@ class AppDatabase extends _$AppDatabase {
   String outboxUser = '';
 
   /// The schema version of this build.
-  static const currentSchemaVersion = 66;
+  static const currentSchemaVersion = 67;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -218,6 +218,7 @@ class AppDatabase extends _$AppDatabase {
               personalOverlays.clickSubdivision,
               personalOverlays.clickAccent,
               personalOverlays.noteSpace,
+              personalOverlays.syncedData,
             ],
             // The Nashville flag becomes the chord view (ADR-0055).
             columnTransformer: {
@@ -511,12 +512,14 @@ class AppDatabase extends _$AppDatabase {
           // The rebuilt table has the choice of the chord diagrams
           // (#1501, schema 48), of the PDF margin (#1578, schema 51), of
           // the accent on the 1 (#1666, schema 54) and of the note space
-          // (ADR-0082, schema 56) already.
+          // (ADR-0082, schema 56) and the synced fields (#2028, schema
+          // 67) already.
           newColumns: [
             personalOverlays.diagrams,
             personalOverlays.cropPdf,
             personalOverlays.clickAccent,
             personalOverlays.noteSpace,
+            personalOverlays.syncedData,
           ],
           columnTransformer: {
             personalOverlays.verseChords: const CustomExpression<String>(
@@ -649,6 +652,10 @@ class AppDatabase extends _$AppDatabase {
       // last (#2029).
       await _addColumn(m, syncOutbox, syncOutbox.automatic);
       await _addColumn(m, syncOutbox, syncOutbox.sent);
+    }
+    if (from < 67) {
+      // What the server has of the personal adjustments (#2028).
+      await _addColumn(m, personalOverlays, personalOverlays.syncedData);
     }
   }
 

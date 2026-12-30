@@ -228,6 +228,7 @@ class BandCopyService {
               // its song is there; the original's revision kept it back for
               // good (#1781).
               revision: 0,
+              syncedData: const Value(null),
               liveView: Value(
                 liveView == null ? null : attachmentCopies[liveView],
               ),
