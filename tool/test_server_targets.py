@@ -86,6 +86,21 @@ class ServerTargetsTest(unittest.TestCase):
         self.assertIn('sudo -n', out.stdout)
         self.assertIn('/usr/local/bin/setding-backup-now', out.stdout)
 
+    def test_fetched_backups_are_private(self):
+        ssh = pathlib.Path(self.tmp.name) / 'ssh'
+        ssh.write_text('#!/bin/sh\ncase "$*" in *"ls -1t"*) echo /b/x.zip ;; *) printf data ;; esac\n')
+        ssh.chmod(0o755)
+        folder = pathlib.Path(self.tmp.name) / 'backups'
+        # Also a folder from before, readable by everyone.
+        folder.mkdir()
+        folder.chmod(0o755)
+        out = self.make('server-fetch-backup', SSH=str(ssh), BACKUP_DIR=str(folder))
+        self.assertEqual(out.returncode, 0, out.stderr)
+        backup = folder / 'prod-x.zip'
+        self.assertEqual(backup.read_text(), 'data')
+        self.assertEqual(oct(backup.stat().st_mode & 0o777), '0o600')
+        self.assertEqual(oct(folder.stat().st_mode & 0o777), '0o700')
+
     def test_site_goes_to_the_site_server(self):
         out = self.make('server-site', VERSION='1.2.3')
         self.assertEqual(out.returncode, 0, out.stderr)

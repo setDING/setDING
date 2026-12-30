@@ -134,8 +134,9 @@ tunnel.
 ## 4. PocketBase superuser and settings (owner)
 
 1. Create the superuser on the host:
-   `sudo setding superuser upsert <email> <password>`
-   (or open the installer link from `journalctl -u setding` through an SSH tunnel:
+   `read -rs p; sudo setding superuser upsert <email> "$p"; unset p`
+   (`read` takes the password without showing it, so it does not end up in the shell's
+   history; or open the installer link from `journalctl -u setding` through an SSH tunnel:
    `ssh -L 8090:127.0.0.1:8090 <target>`).
 2. Log in at `https://api.setding.app/_/` and enable MFA for superusers.
 3. **Settings → Application:** set the application URL to `https://api.setding.app`.
@@ -498,7 +499,7 @@ the tunnel creates its own CNAME records.
   `SETDING_BACKUP_KEEP`: the server keeps the newest three written before an update,
   others are deleted by hand.
 - **Off-host:** `make server-fetch-backup` copies the newest backup to
-  `.server-backups/` on the development machine; do it regularly. The test server
+  `.server-backups/` on the development machine, readable by you only; do it regularly. The test server
   is also in the Proxmox backup job. Keep `SETDING_INVITE_KEY` and
   `SETDING_SETTINGS_KEY` safe separately; a backup is restored only with the same
   `SETDING_SETTINGS_KEY`.

@@ -361,8 +361,8 @@ server-watch-setup: ## Set up the nightly encrypted copy of the production backu
 	@$(SSH) $(SERVER_WATCH) 'bash $(WATCH_DIR)/setup.sh "$(SERVER_PROD)" $(WATCH_DIR)/recipient.asc "$(MAIL)"'
 
 server-fetch-backup: server-target ## Copy the latest backup of the server to BACKUP_DIR (off-host copy; TARGET=prod|staging)
-	@mkdir -p "$(BACKUP_DIR)"
-	@latest=$$($(SSH) $(SRV) '$(AS_ROOT) $$s sh -c "ls -1t $(SERVER_BACKUPS)/*.zip 2>/dev/null | head -n 1"'); \
+	@umask 077; mkdir -p "$(BACKUP_DIR)"; chmod 700 "$(BACKUP_DIR)"; \
+		latest=$$($(SSH) $(SRV) '$(AS_ROOT) $$s sh -c "ls -1t $(SERVER_BACKUPS)/*.zip 2>/dev/null | head -n 1"'); \
 		test -n "$$latest" || { echo "No backup on the server yet"; exit 1; }; \
 		printf '%s' "$$latest" | $(SSH) $(SRV) '$(AS_ROOT) p=$$(cat); $$s cat "$$p"' >"$(BACKUP_DIR)/$(T)-$$(basename $$latest)"; \
 		echo "Saved $(BACKUP_DIR)/$(T)-$$(basename $$latest)"
