@@ -395,4 +395,113 @@ void main() {
     final r = await f.admin.send('POST', '/api/setding/trash/purge');
     expect(r.status, anyOf(401, 403));
   });
+
+  // Regression test for #2034: the first record that could not be saved
+  // ended the run, every night at the same place.
+  test('a record that cannot be purged does not stop the others', () async {
+    // A server of its own: its schema refuses records named "Broken".
+    final own = await PocketBase.start();
+    addTearDown(own.stop);
+    final f = await BandFixture.create(own);
+    final old = DateTime.now()
+        .toUtc()
+        .subtract(const Duration(days: 31))
+        .toIso8601String()
+        .replaceFirst('T', ' ');
+    final broken = <String, String>{};
+    final fine = <String, String>{};
+    for (final (name, ids) in [('Broken', broken), ('Fine', fine)]) {
+      final band = await f.admin.post('bands', {
+        'name': name,
+        'organization': f.orgId,
+      });
+      band.expectStatus(200);
+      ids['bands'] = band.json['id'] as String;
+      final song = await f.createSong(f.admin, title: name);
+      ids['songs'] = song['id'] as String;
+      final set = await f.admin.post('setlists', {
+        'id': uuid(),
+        'band': f.id,
+        'name': name,
+      });
+      set.expectStatus(200);
+      ids['setlists'] = set.json['id'] as String;
+      final host = await f.createSong(f.admin, title: 'Host');
+      final file = await f.admin.postMultipart(
+        'attachments',
+        {
+          'id': uuid(),
+          'organization': f.orgId,
+          'song': host['id'],
+          'name': name,
+          'pages': '1',
+          'size_bytes': '${_pdf.length}',
+        },
+        fileField: 'file',
+        bytes: _pdf,
+        filename: 'score.pdf',
+        contentType: 'application/pdf',
+      );
+      file.expectStatus(200);
+      ids['attachments'] = file.json['id'] as String;
+      for (final MapEntry(key: collection, value: id) in ids.entries) {
+        (await own.superuser.patch(collection, id, {
+          'deleted': true,
+          'deleted_at': old,
+        })).expectStatus(200);
+      }
+    }
+    for (final collection in broken.keys) {
+      final path = '/api/collections/$collection';
+      final fields = (await own.superuser.send('GET', path)).json['fields'];
+      final label = collection == 'songs' ? 'title' : 'name';
+      for (final field in (fields as List).cast<Map<String, dynamic>>()) {
+        if (field['name'] == label) field['pattern'] = '^[^B]';
+      }
+      (await own.superuser.send(
+        'PATCH',
+        path,
+        body: {'fields': fields},
+      )).expectStatus(200);
+    }
+
+    final r = await own.superuser.send('POST', '/api/setding/trash/purge');
+    r.expectStatus(200);
+    expect(r.json, {'purged': fine.length, 'failed': broken.length});
+    for (final collection in broken.keys) {
+      expect(
+        (await own.superuser.view(
+          collection,
+          fine[collection]!,
+        )).json['purged'],
+        isTrue,
+        reason: collection,
+      );
+      expect(
+        (await own.superuser.view(
+          collection,
+          broken[collection]!,
+        )).json['purged'],
+        isFalse,
+        reason: collection,
+      );
+    }
+
+    // Every failure is in the log as an error, with collection and ID.
+    var logged = <Map<String, dynamic>>[];
+    for (var i = 0; i < 40 && logged.length < broken.length; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+      final logs = await own.superuser.send(
+        'GET',
+        '/api/logs?perPage=50&filter='
+            '${Uri.encodeQueryComponent("message='Record not purged'")}',
+      );
+      logged = (logs.json['items'] as List).cast<Map<String, dynamic>>();
+    }
+    expect({
+      for (final data in logged.map((l) => l['data'] as Map))
+        data['collection']: data['id'],
+    }, broken);
+    expect(logged.map((l) => l['level']).toSet(), {8});
+  });
 }

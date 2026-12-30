@@ -547,8 +547,12 @@ Deleted songs, sets and attachments stay restorable for 30 days (ADR-0043). A
 PocketBase cron job (`setding_trash_purge`, daily at 03:17, before the backup)
 then purges them: the song text, set items and attachment files are removed, the
 records stay as tombstones (`purged`) so that devices still learn about the
-deletion. The log shows `Trash purged` with the number of records. A superuser
-can run the purge at once with `POST /api/setding/trash/purge`. A file purged
+deletion. The log shows `Trash purged` with the number of records. A record that
+cannot be purged does not stop the others: the log shows an error `Record not
+purged` with its collection, ID and the reason, and `Trash not purged completely`
+at the end; the next run tries it again. A superuser can run the purge at once with
+`POST /api/setding/trash/purge`, which answers with the numbers `purged` and
+`failed`. A file purged
 from the trash is still in the backups of the last 14 days (`SETDING_BACKUP_KEEP`).
 
 Personal PDFs (ADR-0083) go through the same trash: deleted ones are purged after 30
