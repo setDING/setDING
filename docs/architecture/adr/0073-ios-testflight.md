@@ -37,7 +37,8 @@ macOS runners (ADR-0072), without a Mac keychain kept by hand.
   by hand** (#1641). A pre-release and its final release share the iOS version
   (Apple takes only `X.Y.Z`), so App Store Connect offers the builds of both.
   The workflow `appstore.yml` (started by hand with the final version) takes
-  the build number from the Release workflow run of the final tag, creates the
+  the build number from the Release workflow run of the final tag, whose iOS
+  build must be in TestFlight (macOS may still be missing), creates the
   App Store version if needed and attaches that build through the App Store
   Connect API (`tool/release/appstore_version.py`); it refuses a version with
   a suffix and never submits for review. Its check mode reports the build a
@@ -122,6 +123,7 @@ macOS runners (ADR-0072), without a Mac keychain kept by hand.
   were considered and dropped: all iOS testers are external. Not yet run
   against App Store Connect when this was written.
 - 2026-12-16: The tuner (ADR-0085) uses the microphone; the usage description says so.
+- 2026-12-30: **The App Store step no longer waits for macOS** (#2144, owner decision): `appstore.yml` needed a Release run that passed as a whole, so 0.32.0 was refused while only macOS had no runner. It needs the jobs `publish`, `ios` and `testflight` now (`release_run.py --jobs`).
 
 ## Open points
 

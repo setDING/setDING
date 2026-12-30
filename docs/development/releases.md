@@ -729,7 +729,8 @@ do not. TestFlight builds expire after 90 days.
 A pre-release and its final release are both in App Store Connect as version
 `X.Y.Z`, so the build of an App Store version is **never picked by hand**
 (#1641: version 0.27.0 went out with the build of 0.27.0-beta.1, which talks
-to the test server). After the release build of the final tag passed:
+to the test server). Once the job `testflight` of the final tag's release build
+passed (macOS may still be missing, #2144):
 
 ```bash
 gh workflow run appstore.yml -f version=X.Y.Z
