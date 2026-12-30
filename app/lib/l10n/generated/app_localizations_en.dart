@@ -4659,6 +4659,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'The update could not be installed. Please try again later.';
 
   @override
+  String appUpdateNotVerified(String version) {
+    return 'setDING $version was not installed: the signature of the update is missing or wrong.';
+  }
+
+  @override
   String appUpdateNotReady(String version) {
     return 'setDING $version is not ready for this system yet. Please try again later.';
   }

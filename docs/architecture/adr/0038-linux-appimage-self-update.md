@@ -34,7 +34,7 @@ work the same way.
   the "Please update" banner (ADR-0029), and nothing happens without a tap.
   - **Install** asks first, downloads the AppImage of the release `v<version>` next
     to the running file (`<file>.update`), checks it against the release's
-    `SHA256SUMS` (deleted on mismatch), makes it executable like the old file and
+    signed checksums (`UPDATES`, ADR-0090; deleted on mismatch), makes it executable like the old file and
     renames it over the old file in one step, so a failure never leaves a broken
     AppImage. The file keeps its name and place (desktop entries and launchers keep
     working).
@@ -69,16 +69,16 @@ work the same way.
 | AppImage with zsync update information and AppImageUpdate | Standard tooling, delta updates | Needs an extra tool; does not fit the app's own update flow (ADR-0035/0036) |
 | Flatpak on Flathub | Updates by the system, desktop integration, sandbox | Flathub review, build from source in their builder (awkward for Flutter), every release waits for Flathub |
 | .deb with an own APT repository | Native updates on Debian/Ubuntu | Only Debian-like distributions; a signed repository to host |
-| **AppImage with in-app update (chosen)** | One file, atomic replacement, same flow as Windows, no account or review | Needs FUSE on the system; the desktop entry is added from inside the app (#1006); not signed |
+| **AppImage with in-app update (chosen)** | One file, atomic replacement, same flow as Windows, no account or review | Needs FUSE on the system; the desktop entry is added from inside the app (#1006) |
 
 ## Consequences
 
 - Linux users who run the AppImage update from inside the app; the tar.gz still
   needs manual updates.
-- Every release must contain the AppImage and `SHA256SUMS` under the names above
+- Every release must contain the AppImage, `UPDATES` and `UPDATES.sig` under these names
   (the `publish` job uploads everything the Linux job builds).
-- As on Windows, the checksum comes from the same GitHub release: it protects
-  against broken downloads, not against a compromised repository.
+- As on Windows, the checksum is signed by the project (ADR-0090), so files replaced
+  in a release are refused.
 - The release image downloads two binaries from GitHub when it is built; their
   checksums are pinned, so a changed file fails the build. Newer versions are
   taken over by changing version and checksum together.
@@ -103,8 +103,8 @@ work the same way.
   ADR-0005): `MimeType=x-scheme-handler/setding;`, `%u` in `Exec`, registered
   with `xdg-mime default`; an entry from before is updated at start. The Linux
   app is single-instance (except isolated `SETDING_DATA_DIR` instances).
+- 2026-12-30: The app installs an update only with a valid signature of its checksum (ADR-0090, #2132). This closes the open point of signing the AppImage.
 
 ## Open points
 
-- Signing the AppImage (embedded GPG signature) together with the Windows signing
-  question of ADR-0035.
+- None.

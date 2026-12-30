@@ -166,6 +166,7 @@ installing.
 - 2026-12-30: Accepted by the owner, with one key pair instead of a second one as a
   reserve.
 - 2026-12-30: Release side implemented (#2131): job `sign-updates`, `tool/release/sign-updates.sh`, `make update-keygen`, which also creates the environment and writes the public key into the app's source.
+- 2026-12-30: App side implemented (#2132): `verifiedChecksums` in `app/lib/update/app_update.dart`. Only a missing file (HTTP 404) counts as a missing signature; another error of GitHub gives the usual message to try again.
 
 ## Open points
 

@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/generated/app_localizations.dart';
-import '../../platform/http_client.dart';
 import '../../platform/self_update.dart';
+import '../../sync/update_check.dart' show releasePageUrl;
 import '../../update/app_update.dart';
 import '../../update/update_providers.dart';
 import '../../util/log.dart';
@@ -17,10 +18,8 @@ const _log = Log('update');
 /// without a tap, so an update never restarts the app during a performance.
 Future<void> installAppUpdate(BuildContext context, String version) async {
   final l10n = AppLocalizations.of(context);
-  final kind = ProviderScope.containerOf(
-    context,
-    listen: false,
-  ).read(selfUpdateKindProvider);
+  final container = ProviderScope.containerOf(context, listen: false);
+  final kind = container.read(selfUpdateKindProvider);
   if (kind == null) return;
   final ok = await confirm(
     context,
@@ -49,7 +48,7 @@ Future<void> installAppUpdate(BuildContext context, String version) async {
       ),
     ),
   );
-  final client = createHttpClient();
+  final client = container.read(updateHttpClientProvider)();
   try {
     final update = await fetchUpdate(client, version, kind);
     _log.info('Installing $version (${kind.name})');
@@ -62,7 +61,18 @@ Future<void> installAppUpdate(BuildContext context, String version) async {
   } catch (e) {
     _log.warning('Update $version not installed', e);
     navigator.pop();
-    if (context.mounted) {
+    if (!context.mounted) return;
+    if (e is UpdateNotVerifiedException) {
+      showMessageWithAction(
+        context,
+        l10n.appUpdateNotVerified(version),
+        actionLabel: l10n.updateAvailableDetails,
+        onAction: () => launchUrl(
+          releasePageUrl(version),
+          mode: LaunchMode.externalApplication,
+        ),
+      );
+    } else {
       showMessage(
         context,
         e is UpdateNotReadyException

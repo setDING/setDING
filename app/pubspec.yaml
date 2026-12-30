@@ -13,6 +13,7 @@ dependencies:
   chordpro:
     path: ../packages/chordpro
   crypto: ^3.0.8
+  cryptography: ^2.9.0
   cupertino_ui: ^1.1.6
   drift: ^2.36.0
   drift_flutter: ^0.3.1

@@ -50,7 +50,7 @@ itself does not get it.
     setDING" banner (ADR-0029) offers *Install* instead of copying the link. No
     banner of its own.
   - **Install** asks first, then downloads `setding-<version>-windows-x64-setup.exe`
-    and `SHA256SUMS` from the GitHub release of the tag `v<version>` into a
+    and the signed checksums (`UPDATES`, ADR-0090) from the GitHub release of the tag `v<version>` into a
     temporary folder, checks the setup against its checksum (deleted on mismatch),
     starts it with
     `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART` and ends the app. The setup's `[Run]`
@@ -75,7 +75,7 @@ itself does not get it.
 | winget package | Command-line install and update without SmartScreen prompt | Users must run `winget upgrade`; manifest PRs per release |
 | Automatic silent update without asking | No tap needed | Could restart the app on stage; the person decides when |
 | Own update check against GitHub `releases/latest` at every start, with its own banner and settings tile (first version of this ADR) | Independent of the server | A second update signal next to ADR-0036, a request to GitHub at every start, another banner |
-| **Inno Setup + in-app update (chosen)** | No account or identity check, free, per-user install without admin rights, updates like Obtainium, works offline-first | One SmartScreen warning on the first install, publisher shown as unknown, relies on the update check (ADR-0036), GitHub releases and the checksum file of the same release |
+| **Inno Setup + in-app update (chosen)** | No account or identity check, free, per-user install without admin rights, updates like Obtainium, works offline-first | One SmartScreen warning on the first install, publisher shown as unknown, relies on the update check (ADR-0036), GitHub releases |
 
 ## Consequences
 
@@ -83,11 +83,10 @@ itself does not get it.
   inside the app; running a newer setup by hand works as well.
 - The app only talks to GitHub when the person taps *Install*; GitHub then sees
   the IP address. Knowing about a new version needs a server deployed from that
-  release (ADR-0036); every release must contain the setup and `SHA256SUMS` under
-  the names above.
-- The checksum comes from the same GitHub release as the setup: it protects against
-  broken or truncated downloads, not against a compromised repository. A signature
-  (e.g. SignPath) would add that later.
+  release (ADR-0036); every release must contain the setup, `UPDATES`
+  and `UPDATES.sig` under the names above.
+- The checksum is signed by the project (ADR-0090), so files replaced in a release
+  are refused. Windows does not know that signature: the publisher stays unknown.
 - Switching from the zip to the setup keeps the data: both use the same
   `%APPDATA%` folder. The old zip folder can be deleted.
 - The setup itself is only tested by a release build on GitHub Actions (there is no
@@ -109,6 +108,7 @@ itself does not get it.
 - 2026-11-18: Accepted by the owner after a successful test install of the setup
   on Windows (test build of #495); the in-app update is tested with the next
   release.
+- 2026-12-30: The app installs an update only with a valid signature of its checksum (ADR-0090, #2132).
 
 ## Open points
 

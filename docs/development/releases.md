@@ -571,8 +571,8 @@ setup installs per user without administrator rights and updates an existing
 installation in place. The installed app learns about a newer release from the
 update check (`latestClientVersion`, ADR-0036) and installs it after a tap: it
 downloads `setding-X.Y.Z-windows-x64-setup.exe` from the release of the tag
-`vX.Y.Z`, checks it against that release's `SHA256SUMS` and runs it silently. So
-every release must contain the setup **and** `SHA256SUMS` under these names (the
+`vX.Y.Z`, checks it against that release's signed `UPDATES` (ADR-0090) and runs it silently. So
+every release must contain the setup, `UPDATES` **and** `UPDATES.sig` under these names (the
 `publish` job does both), and the server is deployed from the tag only after the
 release exists (`make server-release` checks this).
 
@@ -955,7 +955,7 @@ which desktop distributions include.
 
 The AppImage updates itself: it learns about a newer release from the update check
 (`latestClientVersion`, ADR-0036), downloads `setding-X.Y.Z-linux-x64.AppImage` from
-the release of the tag `vX.Y.Z`, checks it against `SHA256SUMS`, replaces its own file
+the release of the tag `vX.Y.Z`, checks it against the signed `UPDATES` (ADR-0090), replaces its own file
 and restarts. Every release must therefore contain the AppImage under this name. The
 unpacked tar.gz never updates itself.
 

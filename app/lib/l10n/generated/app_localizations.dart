@@ -7729,6 +7729,12 @@ abstract class AppLocalizations {
   /// **'Das Update konnte nicht installiert werden. Bitte versuche es später nochmals.'**
   String get appUpdateFailed;
 
+  /// No description provided for @appUpdateNotVerified.
+  ///
+  /// In de, this message translates to:
+  /// **'setDING {version} wurde nicht installiert: Die Signatur des Updates fehlt oder stimmt nicht.'**
+  String appUpdateNotVerified(String version);
+
   /// The release has no file for this system yet (#2001).
   ///
   /// In de, this message translates to:

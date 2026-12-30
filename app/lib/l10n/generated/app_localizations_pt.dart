@@ -4682,6 +4682,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível instalar a atualização. Tenta novamente mais tarde.';
 
   @override
+  String appUpdateNotVerified(String version) {
+    return 'O setDING $version não foi instalado: a assinatura da atualização falta ou não é válida.';
+  }
+
+  @override
   String appUpdateNotReady(String version) {
     return 'O setDING $version ainda não está pronto para este sistema. Tenta novamente mais tarde.';
   }
