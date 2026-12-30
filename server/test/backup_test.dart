@@ -151,6 +151,48 @@ void main() {
     expect(names.single, matches(RegExp(r'^manual-\d{8}-\d{6}\.zip$')));
   });
 
+  // Root in a directory of the service user would follow the symlinks that
+  // user puts there. The commands are stand-ins, as the tests do not run as
+  // root.
+  test('started by root it runs as the owner of the data', () async {
+    final dir = await Directory.systemTemp.createTemp('setding-runuser-');
+    addTearDown(() => dir.delete(recursive: true));
+    void command(String name, String body) {
+      final file = File('${dir.path}/$name')
+        ..writeAsStringSync('#!/bin/sh\n$body\n');
+      Process.runSync('chmod', ['755', file.path]);
+    }
+
+    command('id', '[ "\$1" = -u ] && [ \$# = 1 ] && echo 0; exit 0');
+    command('runuser', 'pwd; printf "%s\\n" "\$@"');
+    for (final tool in ['sqlite3', 'zip', 'chown', 'mv', 'mkdir']) {
+      command(tool, 'echo "$tool as root"; exit 1');
+    }
+    final run = await Process.run(
+      _script,
+      ['pre-update-1'],
+      environment: {
+        'PATH': '${dir.path}:${Platform.environment['PATH']}',
+        'PB_DATA': '/data/pb_data',
+        'OWNER': 'setding',
+      },
+    );
+    expect(run.exitCode, 0, reason: '${run.stdout}${run.stderr}');
+    expect((run.stdout as String).trim().split('\n'), [
+      '/',
+      '-u',
+      'setding',
+      '--',
+      'env',
+      '-u',
+      'TMPDIR',
+      'PB_DATA=/data/pb_data',
+      'OWNER=setding',
+      _script,
+      'pre-update-1',
+    ]);
+  });
+
   test('without a database there is nothing to back up', () async {
     final pbData = await Directory.systemTemp.createTemp('setding-pbdata-');
     addTearDown(() => pbData.delete(recursive: true));
