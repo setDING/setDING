@@ -19,6 +19,7 @@ lines into outdated and pending ones and fails on the outdated ones.
 
 Usage:
     deps_age.py since github <owner/repo> <current> <target>
+    deps_age.py since go <module> <current> <target>
     deps_age.py since gradle <metadata-base-url> <current> <target>
     deps_age.py report <problems-file>
 """
@@ -93,6 +94,21 @@ def github_dates(repo):
         releases = json.load(response)
     return {r['tag_name'].removeprefix('v'): parse_time(r['published_at'])
             for r in releases if r.get('published_at') and not r.get('draft')}
+
+
+def go_dates(module, current, target):
+    """The releases of a Go module after `current` up to `target`, from the
+    module proxy, which dates each version in a file of its own."""
+    base = f'https://proxy.golang.org/{module}/@v'
+    with _get(f'{base}/list') as response:
+        versions = [v.removeprefix('v') for v in response.read().decode().split()]
+    low, high = _key(current), _key(target)
+    dates = {}
+    for version in versions:
+        if low < _key(version) <= high and not is_prerelease(version):
+            with _get(f'{base}/v{version}.info') as response:
+                dates[version] = parse_time(json.load(response)['Time'])
+    return dates
 
 
 def gradle_since(base, current, target):
@@ -183,6 +199,8 @@ def main(argv):
         kind, name, current, target = argv[1:]
         if kind == 'github':
             when = since(lambda: github_dates(name), current, target)
+        elif kind == 'go':
+            when = since(lambda: go_dates(name, current, target), current, target)
         elif kind == 'gradle':
             try:
                 when = gradle_since(name, current, target)

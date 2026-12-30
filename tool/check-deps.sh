@@ -3,7 +3,8 @@
 # (owner rule, see docs/development/dependencies.md):
 # - direct dependencies and dev_dependencies must be the latest release,
 #   unless the pubspec marks the line as a deliberate pin with a
-#   "# Pinned ..." comment directly above it (e.g. pocketbase, ADR-0004);
+#   "# Pinned ..." comment directly above it; pocketbase is pinned for
+#   Renovate, but must be the latest release too (ADR-0004, #2053);
 # - transitive dependencies must be the newest version the other packages
 #   allow (`pub upgrade` gets them there).
 # - npm packages of the website (website/package.json, ADR-0030) must be the
@@ -16,6 +17,8 @@
 # - the check tools pinned in tool/fetch-tool.sh (ShellCheck, Caddy,
 #   geckodriver) must be the latest GitHub release (raised by hand, with the
 #   ShellCheck and geckodriver sums).
+# - PocketBase itself (PB_VERSION in the Makefile, ADR-0004) must be the latest
+#   release (raised by hand, with its sums in tool/server/pocketbase.sha256).
 # Needs the pub.dev and npm registries; without network the check is skipped
 # with a warning.
 #
@@ -61,6 +64,10 @@ pinned = {
     for prev, line in zip(lines, lines[1:])
     if 'Pinned' in prev and (m := re.match(r'\s+([a-z0-9_]+):', line))
 }
+# Pinned so that Renovate does not raise it without the server, not to keep it
+# old: raised by hand together with PB_VERSION (#2053).
+by_hand = {'pocketbase': 'pinned; raise it with PB_VERSION, docs/development/dependencies.md'}
+pinned -= by_hand.keys()
 version = lambda p, k: (p.get(k) or {}).get('version')
 problems = []
 for p in data['packages']:
@@ -70,7 +77,8 @@ for p in data['packages']:
         continue
     if kind in ('direct', 'dev'):
         if name not in pinned and current != latest:
-            problems.append((name, current, latest, f'{kind}; raise the constraint in pubspec.yaml'))
+            hint = by_hand.get(name, 'raise the constraint in pubspec.yaml')
+            problems.append((name, current, latest, f'{kind}; {hint}'))
     elif current != resolvable:
         problems.append((name, current, resolvable, 'transitive; run pub upgrade'))
 if problems:
@@ -127,6 +135,20 @@ elif [ "$current" != "$latest" ]; then
     "$(since gradle "${metadata%/maven-metadata.xml}" "$current" "$latest")" fail
 else
   echo "deps: tool/sbom/gradle: OK"
+fi
+
+# PocketBase (ADR-0004, #2053). Its releases left GitHub and its site is only
+# readable with JavaScript; the Go module proxy lists the same releases.
+module=ganigeorgiev.com/pocketbase/pocketbase
+current="$(sed -n 's/^PB_VERSION *?= *//p' "$ROOT/Makefile")"
+if ! latest="$(curl -fsS "https://proxy.golang.org/$module/@latest" 2>/dev/null |
+  sed -n 's/.*"Version": *"v\([^"]*\)".*/\1/p')" || [ -z "$latest" ]; then
+  echo "deps: PB_VERSION: could not query the Go module proxy (offline?), skipped" >&2
+elif [ "$current" != "$latest" ]; then
+  problem PB_VERSION "PocketBase $current -> $latest (raise PB_VERSION in $ROOT/Makefile and its sums; a security fix at once: read https://$module/files/CHANGELOG.md)" \
+    "$(since go "$module" "$current" "$latest")" fail
+else
+  echo "deps: PB_VERSION: PocketBase $current OK"
 fi
 
 # Base image of the server image (ADR-0063): the pinned digest must be the

@@ -29,7 +29,8 @@ class DependencyFileTest(unittest.TestCase):
         for f in ('app/pubspec.yaml', 'packages/chordpro/pubspec.lock',
                   'website/package-lock.json', 'tool/fetch-tool.sh',
                   'tool/sbom/gradle/cyclonedx.init.gradle',
-                  'tool/server-dist/Dockerfile', 'tool/release/linux.Dockerfile'):
+                  'tool/server-dist/Dockerfile', 'tool/release/linux.Dockerfile',
+                  'tool/server/pocketbase.sha256'):
             self.assertTrue(is_dependency_file(f), f)
 
     def test_other_files(self):

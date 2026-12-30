@@ -23,13 +23,14 @@ import subprocess
 import sys
 
 # Files whose change raises (or adds) a dependency: the pubspecs and their
-# locks, the website's npm packages, the SBOM's Gradle plugin and the pinned
-# check tools (docs/development/dependencies.md).
+# locks, the website's npm packages, the SBOM's Gradle plugin, PocketBase and
+# the pinned check tools (docs/development/dependencies.md).
 EXACT = {
     'website/package.json',
     'website/package-lock.json',
     'tool/sbom/gradle/cyclonedx.init.gradle',
     'tool/fetch-tool.sh',
+    'tool/server/pocketbase.sha256',  # changes with PB_VERSION in the Makefile
     'tool/server-dist/Dockerfile',
     'tool/release/linux.Dockerfile',  # Flutter base and appimagetool pins
 }

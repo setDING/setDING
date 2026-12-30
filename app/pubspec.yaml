@@ -42,7 +42,8 @@ dependencies:
   path_provider: ^2.1.7
   pdf: ^3.14.0
   pdfrx: ^3.9.1
-  # Pinned like the server (PB_VERSION, ADR-0004); update deliberately.
+  # Raised by hand with PB_VERSION, both to the newest release (ADR-0004);
+  # make deps checks it. Pinned so that Renovate leaves it alone.
   pocketbase: 0.27.0
   qr_flutter: ^4.1.0
   record: ^7.2.0

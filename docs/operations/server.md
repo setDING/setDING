@@ -400,11 +400,12 @@ the tunnel creates its own CNAME records.
   `setding.dev`; `make server-release TARGET=staging` tries a release there first.
 - **PocketBase:** releases are published at
   <https://ganigeorgiev.com/pocketbase/pocketbase/releases> (the GitHub repository is
-  archived since v0.40.6, so watching it no longer announces updates). Read the release
-  notes, change `PB_VERSION` in the `Makefile` and the sums in
+  archived since v0.40.6, so watching it no longer announces updates); `make deps`
+  reports a new one. Read the
+  [changelog](https://ganigeorgiev.com/pocketbase/pocketbase/files/CHANGELOG.md), change `PB_VERSION` in the `Makefile` and the sums in
   `tool/server/pocketbase.sha256` in a PR (the bundle takes the version from
   there and refuses a download that does not match its sum,
-  [dependencies.md](../development/dependencies.md)); try it on the test server with `make server-install`; it reaches
+  [dependencies.md](../development/dependencies.md#pocketbase)); try it on the test server with `make server-install`; it reaches
   production with the next release. Its internal migrations cannot be undone by going
   back to the older binary, so the `pre-update-…` backup matters here.
 - **Hooks and migrations:** change `server/pb_hooks` / `server/pb_migrations` in a PR

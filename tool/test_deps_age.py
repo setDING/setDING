@@ -1,11 +1,13 @@
 """Tests of the grace period of the dependency check (tool/deps_age.py, ADR-0071)."""
 
 import datetime as dt
+import io
 import os
 import tempfile
 import unittest
+from unittest import mock
 
-from deps_age import first_newer, read_problems, report
+from deps_age import first_newer, go_dates, read_problems, report
 
 UTC = dt.timezone.utc
 NOW = dt.datetime(2026, 11, 28, 12, tzinfo=UTC)
@@ -49,6 +51,22 @@ class FirstNewerTest(unittest.TestCase):
         self.assertEqual(first_newer(dates, '0.8.13+10', '0.8.13+11'), day(8))
         self.assertEqual(first_newer(dates, '0.8.13', '0.8.13+9'), day(2))
         self.assertIsNone(first_newer(dates, '0.8.13+11', '0.8.13+11'))
+
+
+class GoDatesTest(unittest.TestCase):
+    """PocketBase's releases on the Go module proxy (#2053)."""
+
+    def test_dates_only_the_releases_after_current_up_to_the_target(self):
+        base = 'https://proxy.golang.org/example.org/pb/@v'
+        answers = {
+            f'{base}/list': 'v0.44.0\nv0.43.0-rc.1\nv0.42.3\nv0.43.0\nv0.45.0\n',
+            f'{base}/v0.43.0.info': '{"Version":"v0.43.0","Time":"2026-11-05T00:00:00Z"}',
+            f'{base}/v0.44.0.info': '{"Version":"v0.44.0","Time":"2026-11-20T00:00:00Z"}',
+        }
+        with mock.patch('deps_age._get', lambda url: io.BytesIO(answers[url].encode())):
+            dates = go_dates('example.org/pb', '0.42.3', '0.44.0')
+        self.assertEqual(dates, {'0.43.0': day(5), '0.44.0': day(20)})
+        self.assertEqual(first_newer(dates, '0.42.3', '0.44.0'), day(5))
 
 
 class ReportTest(unittest.TestCase):
