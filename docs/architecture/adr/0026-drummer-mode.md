@@ -105,6 +105,8 @@ with the idle-time preparation of the next song (#296).
 - **Pedal:** a press of the forward key held for **at least 0.6 s** starts or stops the
   click **and does not turn**; a shorter press turns as before. The rule "one press
   turns once" (ADR-0007) stays. Enter is added to the fixed mapping as start/stop.
+  The beat counts from the **press** (#2021); it is heard and seen once the long press is
+  recognized, so the first clicks, also of a count-in, are left out.
   A device setting *Space starts the beat* (off by default, #969) makes Space start and
   stop the beat like Enter instead of turning forward.
 
@@ -255,6 +257,7 @@ with the idle-time preparation of the next song (#296).
 - 2026-12-30: Tempo changes while a bar loads (#2018): rendering and loading the new bar takes a moment, and three cases went wrong in it. Changes of the bar (tempo, grouping, subdivision, accent, a volume above 100 %) now run **one after the other**, and of several asked for while one loads the last decides; before, two changes stopped the same old loop and the loop of the first kept playing beside the second. A bar that is not with the audio engine **50 ms before its bar line** (`Metronome.changeLead`) starts at the bar line after, and the display waits with it (`BeatTimeline.postponeChange`); before, it started late and stayed beside the display until the next change. After a count-in that plays alone no new loop is started. Found by reading the code, not heard on a device.
 - 2026-12-30: Latency calibration (#2019): while the dialog is open the clock of the audio engine is kept measured, as in live mode (`Metronome.holdClock` / `releaseClock`; live mode and the dialog each hold the device awake, it sleeps when both let go). Before, the dialog read the clock only at the taps, so the offset of #2012 came from a handful of readings and the measured delay was too small (simulated: about 7 ms in the median, up to 33 ms). A delay measured before is measured again, as after #2013.
 - 2026-12-30: Owner decision (#2074): the click sound can be **heard where it is chosen**. Tapping a sound in the musician settings selects it and plays it at once, a button *Listen* below plays it again: one bar of 4/4 at 120 BPM with the volume, accent and subdivision of the settings, played by the same `Metronome` as a count-in that plays alone. A stop or another start right after a start now cancels it reliably, also while it waits for the old sounds to be freed.
+- 2026-12-30: Owner decision (#2021): a start with a long press of the forward pedal counts from the press, like a touch (#2012), instead of from the end of the 0.6 s. The beat is heard and seen only once the long press is recognized, so the first clicks, also of a count-in, are left out.
 
 ## Open points
 

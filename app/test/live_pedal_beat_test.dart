@@ -15,9 +15,11 @@ void main() {
       'clickStart': 'manual',
     },
     String meta = '{tempo: 100}\n{time: 4/4}\n',
+    Duration Function()? touchClock,
   }) async {
     useTabletSize(tester);
     final app = await TestApp.create(prefs: {'language': 'en', ...prefs});
+    app.touchClock = touchClock;
     final items = (await tester.runAsync(() async {
       final items = <LiveItem>[];
       for (final title in ['One', 'Two']) {
@@ -69,6 +71,41 @@ void main() {
     );
     expect(find.text('2 / 2'), findsOneWidget);
     expect(out.loops, hasLength(1));
+    await app.dispose(tester);
+  });
+
+  // Regression test for #2021: the beat counted from the end of the 0.6 s.
+  testWidgets('the beat counts from the press of the pedal', (tester) async {
+    const ms = Duration(milliseconds: 1);
+    var touch = const Duration(seconds: 3);
+    final app = await open(
+      tester,
+      meta: '{tempo: 120}\n{time: 4/4}\n',
+      touchClock: () => touch,
+    );
+    final out = app.clickOutput..time = const Duration(seconds: 10);
+    const press = Duration(seconds: 10);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.pageDown);
+    await tester.pump(ms * 500);
+    expect(out.plays, isEmpty, reason: 'it may still be a turn');
+    // The long press is recognized 0.6 s after the press.
+    touch += ms * 600;
+    out.time += ms * 600;
+    await tester.pump(ms * 100);
+    await tester.pump();
+    // On the beats after the press: the clicks at 0 and 500 ms are gone, and
+    // the loop begins with the next bar.
+    expect(
+      [
+        for (final p in out.plays)
+          if (!p.loop) (p.at - press).inMilliseconds,
+      ],
+      [1000, 1500],
+    );
+    expect(out.loops.single.at - press, ms * 2000);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.pageDown);
+    await tester.pump();
     await app.dispose(tester);
   });
 

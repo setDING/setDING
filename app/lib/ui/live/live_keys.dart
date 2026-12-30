@@ -29,6 +29,7 @@ class LiveKeys {
     required this._current,
     required this._canBeat,
     required this._toggleBeat,
+    required this._touchTime,
     required this._next,
     required this._previous,
     required this._escape,
@@ -46,7 +47,10 @@ class LiveKeys {
   /// The item on stage.
   final int Function() _current;
   final bool Function(int index) _canBeat;
-  final void Function(int index) _toggleBeat;
+  final void Function(int index, {Duration? tappedAt}) _toggleBeat;
+
+  /// The time of a press now, for the start of the beat.
+  final Duration Function() _touchTime;
   final VoidCallback _next;
   final VoidCallback _previous;
 
@@ -81,14 +85,16 @@ class LiveKeys {
     if (next && _canBeat(_current())) {
       // With a beat, a forward key held for [beatLongPress] starts or stops
       // it and does not turn (ADR-0026); a shorter press turns when it is
-      // released. Key repeat is ignored as before.
+      // released. The beat counts from the press, so the foot can start it
+      // in time (#2021). Key repeat is ignored as before.
       if (event is KeyDownEvent) {
         _longPress?.cancel();
         _longPressed = false;
         final index = _current();
+        final pressedAt = _touchTime();
         _longPress = Timer(beatLongPress, () {
           _longPressed = true;
-          if (!_disposed) _toggleBeat(index);
+          if (!_disposed) _toggleBeat(index, tappedAt: pressedAt);
         });
       } else if (event is KeyUpEvent) {
         final pending = _longPress?.isActive ?? false;

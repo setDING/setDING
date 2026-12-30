@@ -647,6 +647,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     current: () => _index,
     canBeat: _beat.canBeat,
     toggleBeat: _beat.toggle,
+    touchTime: _beat.metronome.touchTime,
     next: _next,
     previous: _previous,
     escape: () {
