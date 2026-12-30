@@ -58,6 +58,7 @@ state cannot be repaired by the user.
 
 - 2026-12-10: Proposed after #1735 (macOS app did not start after an interrupted upgrade).
 - 2026-12-10: Accepted by the owner; implemented with #1739.
+- 2026-12-30: A start that fails, e.g. because the upgrade fails again on every start, shows a screen with the error and the diagnostic log instead of staying on the splash screen, and errors nobody catches are written to that log (#2043). The database is opened first, so a failing upgrade is the error shown.
 
 ## Open points
 
