@@ -133,6 +133,38 @@ void main() {
     expect(await b.db.select(b.db.syncOutbox).get(), isEmpty);
   });
 
+  // Regression test for #2136: B was in live mode while A's app froze the
+  // plays, then the person at B changed the order.
+  test('what another app froze does not undo a change by hand', () async {
+    final (a, b, set) = await shared();
+    final items = server.sets[set]!.items;
+    // The gig day has come; nobody has frozen the set yet.
+    server.putSet(
+      RemoteSet(
+        id: set,
+        bandId: 'b1',
+        name: 'Gig',
+        gigDate: DateTime.now(),
+        items: items,
+      ),
+    );
+    server.setPushError = const BackendException(BackendErrorKind.network);
+    await b.engine.sync();
+    server.setPushError = null;
+    await a.engine.sync();
+    expect(server.sets[set]!.items.first.played, isNotNull);
+
+    final reordered = (await b.items(set)).reversed.toList();
+    await b.sets.reorder(set, reordered);
+    final report = await b.engine.sync();
+    await a.engine.sync();
+    expect(report.undoneChanges, isEmpty);
+    expect([for (final i in server.sets[set]!.items) i.id], reordered);
+    expect(await a.items(set), reordered);
+    expect(await b.items(set), reordered);
+    expect(server.sets[set]!.items.every((i) => i.played != null), isTrue);
+  });
+
   test('a change by hand of an older version is undone and told', () async {
     final (a, b, set) = await shared();
     final reordered = (await a.items(set)).reversed.toList();

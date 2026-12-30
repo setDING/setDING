@@ -33,7 +33,9 @@ but contains no ChordPro logic.
   songs are **never silently overwritten**: the app shows both versions and lets the
   user choose (or saves the local one as a copy). A set (ordering) is
   checked the same way, but without a choice: the newer version stays, the outdated
-  change is undone on its device and told (#2029). Other records are *last writer
+  change is undone on its device and told (#2029). The plays an app freezes by
+  itself (ADR-0046) are no newer version in this sense: they never undo a change
+  made by hand (#2136). Other records are *last writer
   wins*.
 - **Files (PDF attachments, ADR-0009):** stored in PocketBase file fields. Metadata is
   synced like other records; files are downloaded in the background afterwards.
@@ -106,6 +108,7 @@ but contains no ChordPro logic.
 - 2026-12-30: **Changes the server keeps failing on** (#2060, owner decision): the outbox counts the failures in a row and keeps the last error (schema 68). From five on, a change counts as stuck: it is sent after all others, at most three of them fail per run, so it never keeps the others from being sent, and *Account & sync* lists it with the song, set or adjustment it belongs to. The person sends it again or discards it. A discarded change is handled like one the server refused for good, so the server's version comes back; annotations and settings are taken from the server too. What the server never got stays on this device where it does so after a refusal (songs, attachments, mistake reports). Only sets whose lineup names a contact that failed wait for it, no longer all sets.
 - 2026-12-30: **More creates per client for signed-in people** (#2027, owner decision): 250 per 10 seconds for each synced collection instead of PocketBase's default of 20 per 5 seconds, because the app sends one request per record. Measured with the app's client against a local server: 500 songs in 16 s (before: 120 songs in 35 s). Visitors, accounts, bands and memberships keep the default, all requests together stay at 300 per 10 seconds, and the number of records stays limited (ADR-0070). No batch API.
 - 2026-12-30: A contract suite (`app/test/backend_contract_test.dart`, #2046) runs the same assertions about the server against the fake of the app tests and a real PocketBase. It found that the fake enforced hardly any role of ADR-0023, and that the app took the 409 of a set for a missing permission (#2104).
+- 2026-12-30: **Frozen plays are no newer version of a set** (#2136, found by the end-to-end story `basics`): the app of everyone who may edit sets freezes the plays on the gig day (ADR-0046) and pushes the set, which raised its revision, so the base revision of #2029 undid a change made by hand on another device meanwhile, e.g. a new order right after live mode. The server now compares the base with `setlists.content_revision`, which such a push keeps.
 
 ## Open points
 

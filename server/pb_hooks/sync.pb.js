@@ -14,22 +14,26 @@ onRecordUpdateRequest(
   ...require(`${__hooks}/lib/collections.js`).SYNCED,
 );
 
-// Songs also keep the revision of their last content change (ADR-0053).
+// Songs and sets also keep the revision of their last content change
+// (ADR-0053, #2136), which the conflict checks compare with.
 onRecordCreateExecute((e) => {
   const revision = require(`${__hooks}/lib/sync.js`).nextRevision(e.app);
   e.record.set("revision", revision);
-  if (e.record.collection().name === "songs") e.record.set("content_revision", revision);
+  if (require(`${__hooks}/lib/collections.js`).CONTENT_MODULES[e.record.collection().name]) {
+    e.record.set("content_revision", revision);
+  }
   e.next();
 }, ...require(`${__hooks}/lib/collections.js`).SYNCED);
 
 onRecordUpdateExecute((e) => {
   const revision = require(`${__hooks}/lib/sync.js`).nextRevision(e.app);
   e.record.set("revision", revision);
-  if (e.record.collection().name === "songs") {
-    const songs = require(`${__hooks}/lib/songs.js`);
+  const content = require(`${__hooks}/lib/collections.js`).CONTENT_MODULES[e.record.collection().name];
+  if (content) {
+    const { contentChanged } = require(`${__hooks}/lib/${content}.js`);
     e.record.set(
       "content_revision",
-      songs.contentChanged(e.record) ? revision : e.record.original().getInt("content_revision"),
+      contentChanged(e.record) ? revision : e.record.original().getInt("content_revision"),
     );
   }
   e.next();

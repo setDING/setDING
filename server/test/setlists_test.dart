@@ -464,6 +464,85 @@ void main() {
       })).expectStatus(200);
     });
 
+    // Regression test for #2136: the apps of everyone who may edit sets
+    // freeze the plays on the gig day, without anyone doing anything.
+    test('plays frozen meanwhile do not refuse a change by hand', () async {
+      final f = await BandFixture.create(pb);
+      final item = {
+        'id': '11111111-1111-4111-8111-111111111111',
+        'type': 'break',
+        'note': 'Break',
+      };
+      final created = await f.admin.post('setlists', {
+        'band': f.id,
+        'name': 'Gig',
+        'gig_date': '2026-12-30 19:00:00.000Z',
+        'extra_dates': <String>[],
+        'items': [item],
+      });
+      created.expectStatus(200);
+      final id = created.json['id'] as String;
+      final base = created.json['revision'];
+      final played = {'key': 'D'};
+      final frozen = await f.admin.patch('setlists', id, {
+        'items': [
+          {...item, 'transpose': null, 'played': played},
+        ],
+        'revision': base,
+      });
+      frozen.expectStatus(200);
+      expect(frozen.json['revision'], greaterThan(base as int));
+      expect(frozen.json.containsKey('content_revision'), isFalse);
+
+      final byHand = await f.admin.patch('setlists', id, {
+        'name': 'Changed by hand',
+        'items': [item],
+        'revision': base,
+      });
+      byHand.expectStatus(200);
+      expect(byHand.json['name'], 'Changed by hand');
+      expect(((byHand.json['items'] as List).single as Map)['played'], played);
+
+      // Every other change is still a conflict for the same base.
+      (await f.admin.patch('setlists', id, {
+        'name': 'Older',
+        'revision': frozen.json['revision'],
+      })).expectStatus(409);
+    });
+
+    test('a change of the order, the lineup or a date is a conflict', () async {
+      final f = await BandFixture.create(pb);
+      Map<String, Object?> item(int n) => {
+        'id': '1111111$n-1111-4111-8111-111111111111',
+        'type': 'break',
+      };
+      for (final change in <Map<String, Object?>>[
+        {
+          'items': [item(2), item(1)],
+        },
+        {
+          'lineup_custom': true,
+          'lineup': [f.admin.id],
+        },
+        {'gig_date': '2026-12-31 19:00:00.000Z'},
+        {'deleted': true},
+      ]) {
+        final set = await f.admin.post('setlists', {
+          'band': f.id,
+          'name': 'Gig',
+          'items': [item(1), item(2)],
+        });
+        set.expectStatus(200);
+        final id = set.json['id'] as String;
+        (await f.admin.patch('setlists', id, change)).expectStatus(200);
+        final r = await f.admin.patch('setlists', id, {
+          'name': 'Older',
+          'revision': set.json['revision'],
+        });
+        expect(r.status, 409, reason: '$change');
+      }
+    });
+
     test('apps that send no base revision still save', () async {
       final f = await BandFixture.create(pb);
       final id = (await create(f))['id'] as String;

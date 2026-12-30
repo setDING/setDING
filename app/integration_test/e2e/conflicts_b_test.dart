@@ -52,7 +52,7 @@ void main() {
         if (song == null) return false;
         ids[title] = song.id;
       }
-      final found = await setNamed(db, lwwSet);
+      final found = await setNamed(db, renamedSet);
       if (found == null) return false;
       set = found;
       return true;
@@ -143,8 +143,8 @@ void main() {
     );
     expect(
       (await tester.runAsync(() => sets.getSet(set.id)))!.name,
-      carlasSet,
-      reason: "the set: Carla's later push wins",
+      annasSet,
+      reason: "the set: Anna's newer version stays",
     );
     await signal(tester, 'b-resolved');
     await barrier(tester, 'a-verified');
