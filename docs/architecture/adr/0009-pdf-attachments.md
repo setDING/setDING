@@ -86,6 +86,7 @@ synced and displayed.
   - *Display*: the spread view fits the cropped part to its space and clips the rest of the page. **Portrait** uses the same view with one page per turn, the cropped page fitted whole (owner's choice among: this, cropping in landscape only, or bending the library's viewer with a custom layout, which depends on its internals). Turning the device keeps the page.
   - *Annotations* (ADR-0032) stay normalized to the whole page and are laid over it, so existing strokes stay in place with and without the crop.
   - *Choice*: on by default; the switch *Cut off the white margin of PDFs* in the attachments of a song keeps the margin for that song and person (`personal_overlays.crop_pdf`, schema 51, null = cut off; `crop_pdf` in the server overlay's `data`, no server migration; part of the backup archive). With the margin kept, portrait shows the scrollable viewer as before.
+- 2026-12-30: **A PDF is shown before all of its pages were scanned** (#2024): the pages of the shown spread are scanned first and shown with the crop of the pages read so far; the others follow in the background. The crop stays while a spread is shown, so the size never changes under the eyes; until the scan is done, it can change with a turn. The crop of the whole document is then stored on the device per attachment and file size (`PdfCropStore`, in the preferences, neither synced nor part of a backup), so a PDF is scanned once instead of at every visit.
 
 ## Open points
 

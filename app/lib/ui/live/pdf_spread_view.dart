@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
@@ -85,6 +87,8 @@ class PdfSpreadView extends StatefulWidget {
     this.pageOverlay,
     this.single = false,
     this.crop = false,
+    this.knownCrop,
+    this.onCropFound,
   });
 
   /// One page at a time instead of two side by side (portrait).
@@ -93,6 +97,13 @@ class PdfSpreadView extends StatefulWidget {
   /// Cuts off the white margin around the content ([pdfContentCrop], #1578):
   /// the content is fitted to the space instead of the whole page.
   final bool crop;
+
+  /// The crop of this document as found before ([PdfCropStore]); null: its
+  /// pages are looked at, the shown ones first (#2024).
+  final Rect? knownCrop;
+
+  /// The crop of the whole document was found, to be stored.
+  final ValueChanged<Rect>? onCropFound;
 
   final PdfDocumentRef documentRef;
   final PdfSpreadController controller;
@@ -141,6 +152,45 @@ class _PdfSpreadViewState extends State<PdfSpreadView> {
   }
 
   void _changed() => setState(() {});
+
+  /// What the crop [_crop] was chosen for: it stays while the spread is
+  /// shown, so the pages do not change their size under the eyes when more
+  /// pages of the document are read.
+  (PdfDocument, int, bool)? _cropOf;
+  Rect? _crop;
+  PdfDocument? _scanned;
+
+  /// The crop for the spread that starts at page [first]; null while its
+  /// pages are looked at.
+  Rect? _cropFor(PdfDocument document, int first) {
+    final shown = (document, first, widget.single);
+    if (_cropOf == shown) return _crop;
+    _cropOf = shown;
+    if (widget.knownCrop case final known? when _scanned != document) {
+      return _crop = known;
+    }
+    final scan = PdfCropScan.of(document);
+    if (_scanned != document) {
+      _scanned = document;
+      final found = widget.onCropFound;
+      unawaited(
+        scan.whole.then((crop) {
+          if (!scan.failed) found?.call(crop);
+        }),
+      );
+    }
+    final pages = [
+      first,
+      if (!widget.single && first < document.pages.length) first + 1,
+    ];
+    if (scan.cropNow(pages) case final crop?) return _crop = crop;
+    unawaited(
+      scan.cropFor(pages).then((crop) {
+        if (mounted && _cropOf == shown) setState(() => _crop = crop);
+      }),
+    );
+    return _crop = null;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -207,17 +257,10 @@ class _PdfSpreadViewState extends State<PdfSpreadView> {
           );
 
           if (!widget.crop) return spread(wholePage);
-          // The pages are shown once their content is known, so they do
-          // not change their size under the eyes.
-          return FutureBuilder(
-            future: pdfContentCrop(document),
-            builder: (context, crop) => crop.hasData
-                ? spread(crop.data!)
-                // E.g. the document was closed while its pages were read.
-                : crop.hasError
-                ? spread(wholePage)
-                : const CenteredSpinner(),
-          );
+          // The pages are shown once their own content is known; the rest
+          // of the document is looked at meanwhile.
+          final crop = _cropFor(document, first);
+          return crop == null ? const CenteredSpinner() : spread(crop);
         },
       ),
     );

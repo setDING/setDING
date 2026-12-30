@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:setding/ui/live/pdf_crop.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// A white image of [width] × [height] pixels with [ink] rectangles (in
 /// pixels) in the grey [shade].
@@ -108,6 +109,47 @@ void main() {
       // The part itself: the full width, centered.
       expect(page.top + crop.top * page.height, 50);
       expect(page.top + crop.bottom * page.height, 250);
+    });
+  });
+
+  group('PdfCropStore (#2024)', () {
+    const crop = Rect.fromLTRB(0.1, 0.2, 0.8, 0.9);
+    late SharedPreferences prefs;
+    late PdfCropStore store;
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      prefs = await SharedPreferences.getInstance();
+      store = PdfCropStore(prefs);
+    });
+
+    test('keeps a crop per file', () async {
+      expect(store.lookup('a', 100), isNull);
+      await store.save('a', 100, crop);
+      expect(PdfCropStore(prefs).lookup('a', 100), crop);
+      // Another file has another content; its crop replaces the old one.
+      expect(store.lookup('a', 101), isNull);
+      await store.save('a', 101, wholePage);
+      expect(store.lookup('a', 100), isNull);
+      expect(store.lookup('a', 101), wholePage);
+    });
+
+    test('drops the oldest crops', () async {
+      for (var i = 0; i <= PdfCropStore.maxEntries; i++) {
+        await store.save('a$i', 1, crop);
+      }
+      expect(store.lookup('a0', 1), isNull);
+      expect(store.lookup('a1', 1), crop);
+      expect(store.lookup('a${PdfCropStore.maxEntries}', 1), crop);
+    });
+
+    test('ignores what it cannot read', () async {
+      await prefs.setString(PdfCropStore.key, '{"a/1":[0,0],"b/1":"x"}');
+      expect(store.lookup('a', 1), isNull);
+      expect(store.lookup('b', 1), isNull);
+      await prefs.setString(PdfCropStore.key, 'broken');
+      expect(store.lookup('a', 1), isNull);
+      await store.save('a', 1, crop);
+      expect(store.lookup('a', 1), crop);
     });
   });
 }

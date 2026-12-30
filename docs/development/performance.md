@@ -56,6 +56,21 @@ raster thread each.
 
 ## Results
 
+### 2026-12-30: opening a long PDF, on a Linux desktop only (#2024)
+
+Not the reference tablet: none was connected. The time from opening live mode
+to the first page of a PDF of 50 pages (vector lines and text, not a scan),
+measured by the scenario itself, one run each on the same desktop as below:
+
+| pdf_open | first visit | next visit |
+|---|---|---|
+| before: all pages scanned first | 172 ms | 157 ms |
+| after: the shown pages first, the crop stored | 79 ms | 56 ms |
+
+Each time includes the route to live mode. **Open:** the same on the
+reference tablet (`make perf ONLY=pdf_open`), also with a scanned PDF, whose
+pages take longer to render.
+
 ### 2026-12-30: a far jump and a rotation, on a Linux desktop only (#2023)
 
 Not the reference tablet: none was connected. Measured as for #2020 below

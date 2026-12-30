@@ -18,6 +18,7 @@ import '../platform/stored_file_view.dart';
 import '../render/render_cache.dart';
 import '../sets/set_item_label.dart';
 import 'live_preparation.dart';
+import 'pdf_crop.dart' show pdfCropStoreProvider;
 import 'pdf_spread_view.dart';
 import 'live_chordpro_page.dart';
 import 'song_page_controller.dart';
@@ -206,6 +207,7 @@ class LiveItemPage extends ConsumerWidget {
       // Without the white margin unless the person keeps it for this song
       // (#1578): then portrait shows the whole cropped page as well.
       final crop = overlay.cropPdf ?? true;
+      final crops = ref.watch(pdfCropStoreProvider);
       return LayoutBuilder(
         builder: (context, constraints) {
           final landscape = constraints.maxWidth > constraints.maxHeight;
@@ -217,6 +219,9 @@ class LiveItemPage extends ConsumerWidget {
                   pageOverlay: annotationsOn,
                   single: !landscape,
                   crop: crop,
+                  knownCrop: crop ? crops.lookup(pdf.id, pdf.sizeBytes) : null,
+                  onCropFound: (found) =>
+                      crops.save(pdf.id, pdf.sizeBytes, found),
                 )
               : _portraitPdf(
                   stored,
