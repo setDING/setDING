@@ -407,6 +407,71 @@ void main() {
         }
       });
 
+      // Regression test for #2027: an import waited for minutes.
+      test('creating records: 250 per 10 seconds for the synced collections '
+          'of signed-in people, 20 per 5 seconds for all else', () async {
+        final f = await BandFixture.create(pb);
+        Future<List<int>> create(
+          Client client,
+          String collection,
+          Map<String, dynamic> Function() body,
+          String ip,
+          int n,
+        ) async => [
+          for (var i = 0; i < n; i++)
+            (await client.send(
+              'POST',
+              '/api/collections/$collection/records',
+              body: body(),
+              headers: from(ip),
+            )).status,
+        ];
+        Map<String, dynamic> song() => {
+          'id': uuid(),
+          'organization': f.orgId,
+          'title': 'Song',
+          'chordpro': '{title: Song}',
+        };
+
+        final signedIn = await create(
+          f.admin,
+          'songs',
+          song,
+          '203.0.113.40',
+          260,
+        );
+        expect(signedIn.take(250).toSet(), {200});
+        expect(signedIn.skip(250), contains(429));
+        // Sets have their own count.
+        expect(
+          (await create(
+            f.admin,
+            'setlists',
+            () => {
+              'id': uuid(),
+              'band': f.id,
+              'name': 'Set',
+              'items': <dynamic>[],
+            },
+            '203.0.113.41',
+            40,
+          )).toSet(),
+          {200},
+        );
+        // Visitors, and collections that are not synced record by record.
+        final guest = await create(pb.guest, 'songs', song, '203.0.113.42', 40);
+        expect(guest, contains(429));
+        expect(guest, isNot(contains(200)));
+        final bands = await create(
+          f.member,
+          'bands',
+          () => {'id': uuid(), 'organization': f.orgId, 'name': 'Band'},
+          '203.0.113.43',
+          40,
+        );
+        expect(bands, contains(429));
+      });
+
       test('deleting the account: 5 per minute, so passwords cannot be '
           'guessed', () async {
         final user = await pb.signUp();

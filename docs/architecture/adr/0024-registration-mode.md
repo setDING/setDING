@@ -188,6 +188,7 @@ SETDING_EMAIL_VERIFICATION=off   # or: required
   invitations and the operator's approval stay the only way an organization
   comes about; the config route additionally returns the operator's contact
   address (`SETDING_OPERATOR_CONTACT`).
+- 2026-12-30: Signed-in people may create more records per client in the synced collections (#2027, ADR-0004); the limits against abuse of sign-up, sign-in and invitations are unchanged.
 
 ## Open points
 
