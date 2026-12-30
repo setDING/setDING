@@ -541,11 +541,12 @@ Set it up once, from the project folder:
    `gpg --armor --export-secret-keys "setDING backup"` safely.
 2. Add the watch host (root login) to `local.mk`: `SERVER_WATCH = root@<host>`.
 3. Deploy a version with `setding-remote` to production (`install.sh` installs it).
-4. `make server-watch-setup KEY=setding-backup.asc`. It ends with a line for
+4. `make server-watch-setup KEY=setding-backup.asc MAIL=<your address>`. It ends with a line for
    `~/.ssh/authorized_keys` on production. The key in it can run `setding-remote`,
    which hands out the newest backup, and nothing else.
 5. On the watch host: `systemctl start setding-watch-fetch`, then
    `journalctl -u setding-watch-fetch -n 20` shows the stored copy.
+   `runuser -u setding-watch -- setding-watch test` sends a test mail.
 
 **Restore from a copy:** `gpg --output copy.tar --decrypt <copy>.tar.gpg` and
 `tar -xf copy.tar` give the backup ZIP and `setding.env`. Put the ZIP into
@@ -555,6 +556,26 @@ Set it up once, from the project folder:
 **Every three months**, restore the newest copy on the test server this way and sign
 in there: only this proves that the private key and the steps still work. The test
 server then holds real data; install it afresh afterwards.
+
+### Monitoring (owner step, #2037)
+
+The same watch host checks production every ten minutes (`setding-watch check`) and
+mails when something is wrong, once a day while it lasts, and when all is fine again:
+
+| Name in the mail | What is wrong |
+|---|---|
+| `server` | `/api/health` does not answer at its public address in three tries: server, tunnel or DNS |
+| `status` | the status cannot be read over SSH |
+| `disk` | more than 80 % of the server's disk are in use (`DISK_MAX`) |
+| `backup` | the newest backup on the server is older than 26 hours, or there is none |
+| `copy` | no off-site copy was stored in the last 30 hours |
+| `purge` | the nightly purge of the trash had errors |
+
+It is set up together with the [off-site copy](#off-site-copy-owner-step-2038);
+settings are in `/etc/setding-watch/config`. The mails go through the host's own
+`sendmail` (Proxmox has postfix; many providers accept its mails only with a relay
+host): send the test mail and look for it in the spam folder. **Known gap**, accepted
+by the owner: while the watch host or its network is offline, nobody is told.
 
 ### Health check
 

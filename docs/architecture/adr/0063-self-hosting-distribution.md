@@ -225,7 +225,7 @@ web client excepted).
   the container's environment.
 - ADR-0014 (runtime, provisioning, backups) and ADR-0030 (website hosting) change
   accordingly; their decision logs record it.
-- Follow-up decisions: monitoring and alerting of the production server; whether the
+- Follow-up decision: whether the
   web client keeps its own hostname (`app.setding.app`) or moves to the API host.
 
 ## Decision log
@@ -327,6 +327,7 @@ web client excepted).
   and, like `SETDING_INVITE_KEY`, not generated into `pb_data`. A lost key
   means the server does not start on encrypted settings until they are reset.
 - 2026-12-10: `SETDING_PERSONAL_STORAGE_LIMIT_MB` (default 5) and `SETDING_MAX_PERSONAL_PDFS_PER_SONG` (default 5) join the configuration for personal PDFs (ADR-0083, #1724); `0` or `off` for no limit, an invalid value stops the start, the personal limit is logged at every start.
+- 2026-12-30: Monitoring and alerting of the production server is decided in ADR-0014 (#2037): a second host of the owner checks it and sends mails.
 
 ## Open points
 

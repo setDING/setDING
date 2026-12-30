@@ -349,12 +349,13 @@ server-logs: server-target ## Follow the setDING and tunnel logs of the server (
 server-backup: server-target ## Create a backup on the server now (TARGET=prod|staging)
 	$(SSH) $(SRV) '$(AS_ROOT) $$s /usr/local/bin/setding-backup-now'
 
-server-watch-setup: ## Set up the nightly encrypted copy of the production backup on SERVER_WATCH, e.g. the Proxmox at home (KEY=<public GPG key file>)
+server-watch-setup: ## Set up the nightly encrypted copy of the production backup on SERVER_WATCH, e.g. the Proxmox at home and the checks that mail (KEY=<public GPG key file> MAIL=<address>)
 	@test -n "$(SERVER_WATCH)" && test -n "$(SERVER_PROD)" || { echo "Set SERVER_WATCH and SERVER_PROD in local.mk (docs/operations/server.md)"; exit 1; }
-	@test -s "$(KEY)" || { echo "Usage: make server-watch-setup KEY=<file with the public GPG key>"; exit 1; }
+	@test -s "$(KEY)" || { echo "Usage: make server-watch-setup KEY=<file with the public GPG key> MAIL=<address>"; exit 1; }
+	@test -n "$(MAIL)" || { echo "Set MAIL=<address> that gets the alerts"; exit 1; }
 	@tar -cf - -C $(ROOT)/tool/server/watch . | $(SSH) $(SERVER_WATCH) 'install -d $(WATCH_DIR) && tar -C $(WATCH_DIR) --no-same-owner -xf -'
 	@$(SSH) $(SERVER_WATCH) 'cat >$(WATCH_DIR)/recipient.asc' <"$(KEY)"
-	@$(SSH) $(SERVER_WATCH) 'bash $(WATCH_DIR)/setup.sh "$(SERVER_PROD)" $(WATCH_DIR)/recipient.asc'
+	@$(SSH) $(SERVER_WATCH) 'bash $(WATCH_DIR)/setup.sh "$(SERVER_PROD)" $(WATCH_DIR)/recipient.asc "$(MAIL)"'
 
 server-fetch-backup: server-target ## Copy the latest backup of the server to BACKUP_DIR (off-host copy; TARGET=prod|staging)
 	@mkdir -p "$(BACKUP_DIR)"
