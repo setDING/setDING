@@ -479,7 +479,7 @@ the tunnel creates its own CNAME records.
   database.
 - **Numbers of records** (ADR-0070, #1619): a user cannot create more than
   10 000 songs per organization (`SETDING_MAX_SONGS_PER_ORGANIZATION`), 2 000 sets
-  per band (`SETDING_MAX_SETS_PER_BAND`), 200 open mistake reports
+  per band (`SETDING_MAX_SETS_PER_BAND`), 200 open or recently withdrawn mistake reports
   (`SETDING_MAX_OPEN_REPORTS_PER_MEMBER`) and 5 000 freehand annotations
   (`SETDING_MAX_ANNOTATIONS_PER_MEMBER`) per person and organization, and 5
   personal PDFs per person and song (`SETDING_MAX_PERSONAL_PDFS_PER_SONG`,

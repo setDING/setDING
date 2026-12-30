@@ -170,6 +170,24 @@ void main() {
       (await f.member.post('song_reports', refused)).expectStatus(200);
     });
 
+    test('reporting and withdrawing in turn does not get around the limit, '
+        'nor does resolving the own reports', () async {
+      final f = await BandFixture.create(pb, memberIsLibrarian: true);
+      final song = (await f.createSong(f.admin))['id'];
+      late String withdrawn;
+      for (final status in ['withdrawn', 'withdrawn', 'resolved']) {
+        final r = await f.member.post('song_reports', _report(f.orgId, song));
+        r.expectStatus(200);
+        withdrawn = r.json['id'] as String;
+        (await f.member.patch('song_reports', withdrawn, {
+          'status': status,
+        })).expectStatus(200);
+      }
+      _expectLimitReached(
+        await f.member.post('song_reports', _report(f.orgId, song)),
+      );
+    });
+
     test('annotations per member and organization', () async {
       final f = await BandFixture.create(pb);
       final songs = [
@@ -247,6 +265,32 @@ void main() {
       ),
     );
     tearDownAll(() => pb.stop());
+
+    test('withdrawing a report removes its screenshot', () async {
+      final f = await BandFixture.create(pb);
+      final song = (await f.createSong(f.admin))['id'];
+      final r = await _reportWithScreenshot(f.member, f.orgId, song, 300 * _kb);
+      r.expectStatus(200);
+      expect((await _storage(f.admin, f.orgId))['used_bytes'], 300 * _kb);
+      final id = r.json['id'] as String;
+      // Only by withdrawing.
+      final cleared = await f.member.patch('song_reports', id, {
+        'screenshot': '',
+      });
+      expect(cleared.status, 400);
+      final gone = await f.member.patch('song_reports', id, {
+        'status': 'withdrawn',
+      });
+      gone.expectStatus(200);
+      expect(gone.json['screenshot'], '');
+      expect(gone.json['screenshot_bytes'], 0);
+      expect((await _storage(f.admin, f.orgId))['used_bytes'], 0);
+      final file = await pb.superuser.send(
+        'GET',
+        '/api/files/song_reports/$id/${r.json['screenshot']}',
+      );
+      expect(file.status, 404);
+    });
 
     test('the size is set by the server and shows in the usage; a '
         'screenshot that does not fit is left out', () async {
