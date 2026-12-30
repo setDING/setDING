@@ -180,6 +180,7 @@ void contract(Future<World> Function() create) {
     int revision = 0,
     bool deleted = false,
     bool purged = false,
+    DateTime? deletedAt,
   }) => RemoteSong(
     id: id,
     organizationId: w.org,
@@ -187,6 +188,7 @@ void contract(Future<World> Function() create) {
     chordpro: text,
     revision: revision,
     deleted: deleted,
+    deletedAt: deletedAt,
     purged: purged,
   );
 
@@ -431,6 +433,29 @@ void contract(Future<World> Function() create) {
           .pushSong(song(s.id, revision: gone.revision), create: false);
       expect(back.deletedAt, isNull);
       expect(await deleted(), [false, false, false, false]);
+    });
+
+    test('the time of a deletion is kept from the last day only', () async {
+      final now = DateTime.now();
+      for (final (sent, kept) in [
+        (now.subtract(const Duration(hours: 3)), true),
+        (now.subtract(const Duration(days: 35)), false),
+        (now.add(const Duration(days: 2)), false),
+      ]) {
+        final s = await newSong();
+        final gone = await w
+            .as(Person.ann)
+            .pushSong(
+              song(s.id, revision: s.revision, deleted: true, deletedAt: sent),
+              create: false,
+            );
+        final expected = kept ? sent : DateTime.now();
+        expect(
+          gone.deletedAt!.difference(expected).inSeconds.abs(),
+          lessThan(60),
+          reason: '$sent',
+        );
+      }
     });
 
     test('a purged song keeps nothing and stays deleted', () async {

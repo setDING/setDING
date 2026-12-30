@@ -198,7 +198,8 @@ Deleted songs and sets can be **restored for 30 days**.
 
 - Songs, sets and attachments store when they were deleted (`deleted_at`),
   sent by the client (a deletion may happen offline; the server takes now if
-  it is missing or in the future). Restoring a song also restores the
+  it is missing, in the future or more than a day ago, so the 30 days count from
+  the time the server learns of it). Restoring a song also restores the
   attachments deleted together with it (same deletion time); the server
   restores the personal adjustments, arrangements and annotations the song's
   deletion removed, as for the undo (ADR-0015).
@@ -375,6 +376,7 @@ Deleted songs and sets can be **restored for 30 days**.
 - 2026-12-10: Personal PDFs (ADR-0083, #1720) go through the same trash: their owner purges deleted ones, the daily purge takes them after 30 days and with their song, and those of people who left the organization 30 days after the leaving.
 - 2026-12-10: Personal PDFs (ADR-0083, #1723): never in the backup of an organization; the person's own in the full backup (optional part `personalPdfs`, restored on request) and, when chosen, in set and song archives as ordinary attachments.
 - 2026-12-30: The daily purge handles **each record on its own** (#2034): a record that cannot be saved ended the run, every night at the same place, so nothing after it was purged. It is now logged as an error (`Record not purged`, with collection, ID and reason) and tried again the next night; the run goes on and ends with an error that names the number of failures. A song is purged together with its attachments and reports or not at all.
+- 2026-12-30: A deletion the device dates more than a day back counts from the time the server learns of it: a tablet offline for weeks, or with a wrong clock, had its deletions purged for everyone the next night. The app takes the server's time over, also for the attachments deleted with a song.
 
 ## Open points
 
