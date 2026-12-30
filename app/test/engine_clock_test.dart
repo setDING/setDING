@@ -101,6 +101,47 @@ void main() {
     }
   });
 
+  test('read only now and then, the time is behind; read every 15 ms it '
+      'is exact (#2019)', () {
+    // Regression test for #2019: the latency calibration read the clock
+    // only at its taps, so the delay it measured was too small.
+    Duration engineAt(int wallMs) {
+      var steps = 0;
+      while ((steps + 1) * 46 + ((steps + 1) * 13) % 41 <= wallMs) {
+        steps++;
+      }
+      return ms(steps * 46);
+    }
+
+    /// The errors at taps about 600 ms apart, with a read every [every] ms.
+    List<int> errorsAtTaps({required int every}) {
+      final clock = EngineClock(engine: () => engine, wall: () => wall);
+      final errors = <int>[];
+      // Not at 0, where the two clocks agree by construction.
+      for (var t = 1; t <= 6500; t++) {
+        final tap = t >= 700 && (t - 700) % 613 == 0;
+        if (!tap && t % every != 0) continue;
+        wall = ms(t);
+        engine = engineAt(t);
+        final now = clock.now();
+        if (tap) errors.add((now - wall).inMilliseconds);
+      }
+      // The calibration skips the first two taps too.
+      return errors.sublist(2)..sort();
+    }
+
+    final sparse = errorsAtTaps(every: 100000);
+    final dense = errorsAtTaps(every: 15);
+    expect(sparse, hasLength(8));
+    // The median of the taps is what the calibration stores.
+    int median(List<int> sorted) => (sorted[3] + sorted[4]) ~/ 2;
+    expect(median(sparse), lessThan(median(dense) - 10));
+    expect(sparse.last - sparse.first, greaterThan(20));
+    // Read often, every tap gets the same time.
+    expect(dense.first.abs(), lessThanOrEqualTo(6));
+    expect(dense.last.abs(), lessThanOrEqualTo(6));
+  });
+
   test('a standing engine is measured anew (#2012)', () {
     for (var t = 0; t <= 1000; t += 10) {
       wall = engine = ms(t);

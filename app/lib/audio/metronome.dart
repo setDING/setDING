@@ -164,6 +164,40 @@ class Metronome {
   @visibleForTesting
   BeatTimeline? get timeline => _timeline;
 
+  /// Who keeps the audio device awake and its clock measured: live mode
+  /// through [prepare], and [holdClock].
+  var _holds = 0;
+
+  void _hold() {
+    if (_holds++ == 0) _output?.keepAwake(true);
+  }
+
+  void _letGo() {
+    if (_holds == 0) return;
+    if (--_holds == 0) _output?.keepAwake(false);
+  }
+
+  var _clockHeld = false;
+
+  /// Keeps the clock of the audio engine measured until [releaseClock], for
+  /// the latency calibration: read only at the taps, the clock is behind,
+  /// and the measured delay too small (#2019).
+  void holdClock() {
+    if (_clockHeld) return;
+    _clockHeld = true;
+    _hold();
+  }
+
+  void releaseClock() {
+    if (!_clockHeld) return;
+    _clockHeld = false;
+    try {
+      _letGo();
+    } catch (e) {
+      _log.warning('Cannot release the clock of the click', e);
+    }
+  }
+
   /// The time of a touch now, for `tappedAt` of [start].
   Duration touchTime() => _wallClock();
 
@@ -179,8 +213,8 @@ class Metronome {
     if (!config.enabled) return release();
     final generation = ++_prepareGeneration;
     try {
+      if (!_awake) _hold();
       _awake = true;
-      output.keepAwake(true);
       final ready = await output.ensureReady().timeout(
         readyTimeout,
         onTimeout: () => false,
@@ -205,8 +239,9 @@ class Metronome {
     _prepared = null;
     try {
       // Without a click the audio engine is never touched.
-      if (_awake) _output?.keepAwake(false);
+      final awake = _awake;
       _awake = false;
+      if (awake) _letGo();
       if (old != null) await _unload(old);
     } catch (e) {
       _log.warning('Cannot release the click', e);

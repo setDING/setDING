@@ -336,6 +336,21 @@ void main() {
     await app.dispose(tester);
   });
 
+  // Regression test for #2019: the dialog read the clock of the audio
+  // engine only at the taps, so its offset was taken from a handful of
+  // readings and the delay came out too small.
+  testWidgets('the calibration keeps the clock of the click measured', (
+    tester,
+  ) async {
+    final app = await openCalibration(tester);
+    final out = app.clickOutput;
+    expect(out.awake, isTrue);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(out.awake, isFalse);
+    await app.dispose(tester);
+  });
+
   // Regression test for #2013: the tap counted when the finger was lifted,
   // so the time it stayed down was added to the delay.
   testWidgets('a tap of the calibration counts when it touches', (
