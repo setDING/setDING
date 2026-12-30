@@ -202,6 +202,10 @@ class BandCopyService {
               uploadRefused: const Value(null),
               revision: 0,
               updatedAt: DateTime.now(),
+              // The copy of a deleted song (keep both of a conflict) is in
+              // the trash with its attachments, like any song (#2094).
+              deleted: song.deleted,
+              deletedAt: Value(song.deletedAt),
             ),
           );
       attachmentCopies[a.id] = id;

@@ -1,15 +1,17 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:setding/data/arrangement_repository.dart';
 import 'package:setding/data/attachment_storage_io.dart';
 import 'package:setding/data/band_copy.dart';
 import 'package:setding/data/database.dart';
 import 'package:setding/data/outbox.dart';
 import 'package:setding/data/set_repository.dart';
 import 'package:setding/data/song_repository.dart';
+import 'package:setding/data/trash.dart';
 import 'package:setding/sync/band_service.dart';
 import 'package:setding/sync/sync_backend.dart';
 import 'package:setding/sync/sync_engine.dart';
@@ -130,6 +132,80 @@ void main() {
     expect(again.error, isNull);
     expect(again.pushed, 4);
     expect(await pending(), isEmpty);
+  });
+
+  group('a song deleted before its first sync (#2094)', () {
+    late String id;
+
+    setUp(() async {
+      id = await songs.createSong(source: '{title: New}');
+      await songs.addAttachment(
+        id,
+        name: 'Score',
+        bytes: Uint8List.fromList('%PDF-1.4 test'.codeUnits),
+      );
+      await songs.saveOverlay(
+        (await songs.getOverlay(id)).copyWith(transpose: 2),
+      );
+      await ArrangementRepository(db).save('b1', id, transpose: 1);
+    });
+
+    // Regression test for #2094: the attachment waited for its song for
+    // ever, as after "keep both" of a conflict with a deleted song.
+    test('leaves nothing pending, also when its attachment is not '
+        'deleted', () async {
+      await (db.update(db.songs)..where((s) => s.id.equals(id))).write(
+        const SongsCompanion(deleted: Value(true)),
+      );
+      await engine.sync();
+      expect(await pending(), isEmpty);
+      expect(server.songs, isEmpty);
+    });
+
+    // Regression test for #2094: "keep both" of a conflict whose local
+    // version is deleted.
+    test('copied, has its attachments in the trash with it', () async {
+      final song = (await songs.getSong(id))!;
+      await (db.update(db.songs)..where((s) => s.id.equals(id))).write(
+        SongsCompanion(
+          deleted: const Value(true),
+          deletedAt: Value(DateTime(2026)),
+        ),
+      );
+      final storage = FileAttachmentStorage(dir);
+      final copy = (await BandCopyService(
+        db,
+        storage,
+      ).copySongs([id], song.libraryId)).single;
+      Future<AttachmentEntry> attachment() => (db.select(
+        db.attachments,
+      )..where((a) => a.songId.equals(copy))).getSingle();
+      expect((await attachment()).deleted, isTrue);
+      await engine.sync();
+      expect(await pending(), isEmpty);
+
+      await TrashRepository(db, storage).restoreSong(copy);
+      expect((await attachment()).deleted, isFalse);
+      await engine.sync();
+      expect(server.songs.keys, [copy]);
+      expect(server.attachments, hasLength(1));
+    });
+
+    test('is sent with everything when it is restored after a '
+        'sync', () async {
+      final deleted = await songs.deleteSong(id);
+      await engine.sync();
+      expect(await pending(), isEmpty);
+
+      await songs.restoreSong(deleted);
+      await engine.sync();
+      await engine.sync();
+      expect(server.songs.keys, [id]);
+      expect(server.attachments, hasLength(1));
+      expect(server.overlays, hasLength(1));
+      expect(server.arrangements, hasLength(1));
+      expect(await pending(), isEmpty);
+    });
   });
 
   test('several records failing look like the server: the run '

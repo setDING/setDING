@@ -492,7 +492,12 @@ class AttachmentSync {
       return PushResult.skipped;
     }
     // The song must be on the server first (pushed in this run or before).
-    if (song.revision == 0) return PushResult.skipped;
+    if (song.revision == 0) {
+      // Deleted before it got there: it never does (#2094). Restored, the
+      // next sync finds the attachment as one that was never sent.
+      if (song.deleted) await store.done(entry);
+      return PushResult.skipped;
+    }
     List<int>? bytes;
     if (create) {
       if (!await storage.exists(a.fileName)) {
