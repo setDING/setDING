@@ -29,8 +29,12 @@ onRecordUpdateExecute((e) => {
 }, "songs");
 
 cronAdd("setding_trash_purge", "17 3 * * *", () => {
-  const purged = require(`${__hooks}/lib/trash.js`).purgeTrash($app);
-  if (purged > 0) $app.logger().info("Trash purged", "records", purged);
+  const { purged, failed } = require(`${__hooks}/lib/trash.js`).purgeTrash($app);
+  if (failed > 0) {
+    $app.logger().error("Trash not purged completely", "records", purged, "failed", failed);
+  } else if (purged > 0) {
+    $app.logger().info("Trash purged", "records", purged);
+  }
 });
 
 // With `{"collection": "bands" | "organizations", "id": "…"}` the operator
@@ -44,7 +48,7 @@ routerAdd(
     if (body.collection || body.id) {
       return e.json(200, { purged: require(`${__hooks}/lib/trash.js`).purgeNow(e.app, body.collection, body.id) });
     }
-    return e.json(200, { purged: require(`${__hooks}/lib/trash.js`).purgeTrash(e.app) });
+    return e.json(200, require(`${__hooks}/lib/trash.js`).purgeTrash(e.app));
   },
   $apis.requireSuperuserAuth(),
 );

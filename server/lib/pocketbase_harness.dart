@@ -141,6 +141,9 @@ class PocketBase {
       // As every installation starts it (issue #1621): the settings are
       // encrypted once `SETDING_SETTINGS_KEY` is in the environment.
       '--encryptionEnv=SETDING_SETTINGS_KEY',
+      // A test that changes a collection must not write a migration into the
+      // repository (#2034).
+      '--automigrate=false',
     ];
     return _launch(
       binary: binary,

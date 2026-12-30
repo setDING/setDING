@@ -374,6 +374,7 @@ Deleted songs and sets can be **restored for 30 days**.
   option only covered ChordPro files before.
 - 2026-12-10: Personal PDFs (ADR-0083, #1720) go through the same trash: their owner purges deleted ones, the daily purge takes them after 30 days and with their song, and those of people who left the organization 30 days after the leaving.
 - 2026-12-10: Personal PDFs (ADR-0083, #1723): never in the backup of an organization; the person's own in the full backup (optional part `personalPdfs`, restored on request) and, when chosen, in set and song archives as ordinary attachments.
+- 2026-12-30: The daily purge handles **each record on its own** (#2034): a record that cannot be saved ended the run, every night at the same place, so nothing after it was purged. It is now logged as an error (`Record not purged`, with collection, ID and reason) and tried again the next night; the run goes on and ends with an error that names the number of failures. A song is purged together with its attachments and reports or not at all.
 
 ## Open points
 

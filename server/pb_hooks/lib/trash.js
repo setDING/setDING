@@ -68,11 +68,13 @@ function clearContent(record) {
 
 /// Purges records deleted more than [RETENTION_DAYS] ago: song text, set
 /// items and attachment files are removed, the record stays as a tombstone
-/// (`purged`) with a new revision, so devices still learn about it. Returns
-/// the number of purged records.
+/// (`purged`) with a new revision, so devices still learn about it. A record
+/// that cannot be purged is logged and tried again by the next run; the
+/// others are purged all the same (#2034). Returns the numbers of `purged`
+/// and `failed` records.
 function purgeTrash(app) {
   const cutoff = new DateTime().addDate(0, 0, -RETENTION_DAYS);
-  let purged = 0;
+  const result = { purged: 0, failed: 0 };
   // Closed organizations first (ADR-0044): purged for good, with all their
   // records.
   const orgs = app.findRecordsByFilter(
@@ -84,8 +86,10 @@ function purgeTrash(app) {
     { cutoff: cutoff.string() },
   );
   for (const org of orgs) {
-    require(`${__hooks}/lib/organizations.js`).purge(app, org);
-    purged++;
+    attempt(app, org, result, () => {
+      require(`${__hooks}/lib/organizations.js`).purge(app, org);
+      return 1;
+    });
   }
   // Bands next (ADR-0044): their sets carry the band's `deleted_at` and
   // are purged below.
@@ -98,11 +102,13 @@ function purgeTrash(app) {
     { cutoff: cutoff.string() },
   );
   for (const band of bands) {
-    require(`${__hooks}/lib/bands.js`).purge(app, band);
-    purged++;
+    attempt(app, band, result, () => {
+      require(`${__hooks}/lib/bands.js`).purge(app, band);
+      return 1;
+    });
   }
   // Personal PDFs of people who left the organization (ADR-0083).
-  purged += purgeLeftPersonal(app, cutoff);
+  purgeLeftPersonal(app, cutoff, result);
   for (const name of ["attachments", "personal_attachments", "setlists", "songs"]) {
     const records = app.findRecordsByFilter(
       name,
@@ -113,19 +119,47 @@ function purgeTrash(app) {
       { cutoff: cutoff.string() },
     );
     for (const record of records) {
-      // A song's attachments first, so they are counted here; saving the
-      // purged song finds none left (trash.pb.js).
-      if (name === "songs") {
-        purged += purgeAttachmentsOf(app, record);
-        purgeReportsOf(app, record);
-      }
-      record.set("purged", true);
-      clearContent(record);
-      app.runInTransaction((txApp) => txApp.save(record));
-      purged++;
+      attempt(app, record, result, () => {
+        // A song's attachments first, so they are counted here; saving the
+        // purged song finds none left (trash.pb.js). All or nothing: a song
+        // whose attachment cannot be purged is tried again as a whole.
+        let count = 1;
+        app.runInTransaction((txApp) => {
+          if (name === "songs") {
+            count += purgeAttachmentsOf(txApp, record);
+            purgeReportsOf(txApp, record);
+          }
+          record.set("purged", true);
+          clearContent(record);
+          txApp.save(record);
+        });
+        return count;
+      });
     }
   }
-  return purged;
+  return result;
+}
+
+/// Runs [purge] for [record], which returns the number of records it
+/// purged, and counts them in [result]. An error is logged with the
+/// collection and ID of the record and counted as failed.
+function attempt(app, record, result, purge) {
+  try {
+    result.purged += purge();
+  } catch (error) {
+    result.failed++;
+    app
+      .logger()
+      .error(
+        "Record not purged",
+        "collection",
+        record.collection().name,
+        "id",
+        record.id,
+        "error",
+        String(error),
+      );
+  }
 }
 
 /// Attachments and personal PDFs (ADR-0083) of a purged song: a song's
@@ -162,8 +196,8 @@ function purgeAttachmentsOf(app, song) {
 /// storage. The time of leaving is the last change of the person's
 /// organization membership, a soft-deleted tombstone; one who comes back
 /// within the 30 days has an active membership again and keeps them.
-/// Returns the number of purged records.
-function purgeLeftPersonal(app, cutoff) {
+/// Counts them in [result] ([attempt]).
+function purgeLeftPersonal(app, cutoff, result) {
   const records = app.findRecordsByFilter(
     "personal_attachments",
     "purged = false",
@@ -171,7 +205,6 @@ function purgeLeftPersonal(app, cutoff) {
     0,
     0,
   );
-  let count = 0;
   for (const record of records) {
     const user = record.getString("user");
     const org = record.getString("organization");
@@ -192,10 +225,11 @@ function purgeLeftPersonal(app, cutoff) {
     }
     record.set("purged", true);
     record.set("file", "");
-    app.runInTransaction((txApp) => txApp.save(record));
-    count++;
+    attempt(app, record, result, () => {
+      app.runInTransaction((txApp) => txApp.save(record));
+      return 1;
+    });
   }
-  return count;
 }
 
 /// Mistake reports of a purged song (ADR-0060): they stay as tombstones
