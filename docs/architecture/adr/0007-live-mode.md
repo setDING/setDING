@@ -174,7 +174,7 @@ song, all tablets follow automatically. We evaluated whether this is needed.
   away are not kept, so memory stays bounded in long sets.
 - At the end of a song → next item in the set; footer preview "Next: *Title* (key)".
 - Quick jump to any song of the set (set overview), e.g. when the set order changes spontaneously on stage.
-- **Sync freeze:** Incoming changes are not applied in live mode: the sync is paused. After leaving live mode, one hint sums up what others changed meanwhile (#691).
+- **Sync freeze:** Nothing changes on stage by itself: automatic syncs are paused in live mode. After leaving it, one hint sums up what others changed meanwhile (#691). Only a sync the musician starts by hand, e.g. in a rehearsal, takes changes over on stage (ADR-0089).
 
 ### No leader sync
 
@@ -255,6 +255,7 @@ between devices – neither over the local network nor via the backend.
 - 2026-12-29: Owner decision (#2010): in the drummer view the area of the large beat is the start and stop button, not a tap zone; the zones take the rest of the stage, on small screens in landscape the half beside the beat (ADR-0026).
 - 2026-12-30: **The songs of the whole set are fitted ahead** (#2023): after the neighbours, live mode fits the other songs one by one in idle time, the nearest first, on a page that is laid out but never shown nor built (`LivePreparation.warming`), so a far jump finds its fit; the caches hold the whole set in both orientations. After a rotation or another change of the size only the song on stage is fitted in the frame, the others between frames. The adjustments and attachments of all songs are read when live mode opens, and no page is built before its own are there, so a transposed song never shows the wrong key for a frame. Pages further away than the neighbours are still not kept built, so memory stays bounded.
 - 2026-12-30: **A running sync stops when live mode opens** (#2025): the pause only kept new runs from starting; a run under way, and the one waiting for it, went on writing and downloading during the first songs. It now ends after its current step (ADR-0004), and the rest runs after live mode. What the stopped run changed is told together with the run after it, not on stage.
+- 2026-12-30: A sync started by hand in live mode (ADR-0089, #2087): the freeze covers automatic syncs only.
 
 ## Open points
 
