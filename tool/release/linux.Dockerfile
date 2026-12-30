@@ -10,7 +10,7 @@
 # image, not from whatever the tag points to that day. Renovate raises the
 # digest (ADR-0071). It comes from Amazon's copy of the Docker Official
 # Images: Docker Hub refused the GitHub runners during a release (#1832).
-FROM public.ecr.aws/docker/library/buildpack-deps:bookworm@sha256:a6dc188ea7bceef80df11e8a750580c5cc9f4a9a05fa343365b26d8b48109eb3
+FROM public.ecr.aws/docker/library/buildpack-deps:bookworm@sha256:7b33840603e93b1a5ce7bcca1ea536e8bfcc2c2916f176a361641678fb125e4a
 
 ARG FLUTTER_VERSION
 

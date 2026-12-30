@@ -21,6 +21,8 @@ Usage:
     deps_age.py since github <owner/repo> <current> <target>
     deps_age.py since go <module> <current> <target>
     deps_age.py since gradle <metadata-base-url> <current> <target>
+    deps_age.py since flutter stable <current> <target>
+    deps_age.py flutter-latest
     deps_age.py report <problems-file>
 """
 
@@ -94,6 +96,20 @@ def github_dates(repo):
         releases = json.load(response)
     return {r['tag_name'].removeprefix('v'): parse_time(r['published_at'])
             for r in releases if r.get('published_at') and not r.get('draft')}
+
+
+FLUTTER_RELEASES = 'https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json'
+
+
+def flutter_releases(data):
+    """The stable releases of Flutter and their dates, from its release list."""
+    return {r['version'].removeprefix('v'): parse_time(r['release_date'])
+            for r in data['releases'] if r['channel'] == 'stable'}
+
+
+def flutter_dates():
+    with _get(FLUTTER_RELEASES) as response:
+        return flutter_releases(json.load(response))
 
 
 def go_dates(module, current, target):
@@ -195,12 +211,17 @@ def _print(groups, heading):
 
 
 def main(argv):
+    if argv == ['flutter-latest']:
+        print(max(flutter_dates(), key=_key))
+        return 0
     if argv[:1] == ['since'] and len(argv) == 5:
         kind, name, current, target = argv[1:]
         if kind == 'github':
             when = since(lambda: github_dates(name), current, target)
         elif kind == 'go':
             when = since(lambda: go_dates(name, current, target), current, target)
+        elif kind == 'flutter':
+            when = since(flutter_dates, current, target)
         elif kind == 'gradle':
             try:
                 when = gradle_since(name, current, target)

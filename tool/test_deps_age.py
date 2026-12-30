@@ -2,12 +2,13 @@
 
 import datetime as dt
 import io
+import json
 import os
 import tempfile
 import unittest
 from unittest import mock
 
-from deps_age import first_newer, go_dates, read_problems, report
+from deps_age import first_newer, flutter_dates, go_dates, read_problems, report
 
 UTC = dt.timezone.utc
 NOW = dt.datetime(2026, 11, 28, 12, tzinfo=UTC)
@@ -67,6 +68,21 @@ class GoDatesTest(unittest.TestCase):
             dates = go_dates('example.org/pb', '0.42.3', '0.44.0')
         self.assertEqual(dates, {'0.43.0': day(5), '0.44.0': day(20)})
         self.assertEqual(first_newer(dates, '0.42.3', '0.44.0'), day(5))
+
+
+class FlutterDatesTest(unittest.TestCase):
+    """Flutter's own release list (#2142)."""
+
+    def test_only_stable_releases_count(self):
+        answer = json.dumps({'releases': [
+            {'channel': 'beta', 'version': '3.51.0-0.1.pre', 'release_date': '2026-11-25T00:00:00.000Z'},
+            {'channel': 'stable', 'version': '3.50.4', 'release_date': '2026-11-20T00:00:00.000Z'},
+            {'channel': 'stable', 'version': 'v3.50.3', 'release_date': '2026-11-05T00:00:00.000Z'},
+        ]})
+        with mock.patch('deps_age._get', lambda url: io.BytesIO(answer.encode())):
+            dates = flutter_dates()
+        self.assertEqual(dates, {'3.50.4': day(20), '3.50.3': day(5)})
+        self.assertEqual(first_newer(dates, '3.50.3', '3.50.4'), day(20))
 
 
 class ReportTest(unittest.TestCase):
