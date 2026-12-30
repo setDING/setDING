@@ -43,8 +43,11 @@ Use the `issue-to-merge` skill for branch, worktree, gate and merge. The PR:
       at the end. Categories in order: Update required, Added, Changed,
       Deprecated, Removed, Fixed, Security.
 - [ ] `app/assets/whats_new.json`: entry `"X.Y.Z"` (pre-release: its full
-      version, only what is new since the version before) with 3-5 plain
-      sentences, same count in `de` (de-CH, no "ß") and `en`.
+      version, only what is new since the version before) with **one
+      line per feature**: never two independent changes on one line, leave out
+      small ones instead of merging lines, most important first. Same count in
+      `de` (de-CH, no "ß") and `en`. Reread every line before committing: if it
+      names two changes, split it.
 - [ ] `make screenshots` (all, no `ONLY`), commit what changed.
 - [ ] `make release-gate` on the final branch state (takes long; run in the
       background). It replaces `make check` as the gate.
