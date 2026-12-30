@@ -102,8 +102,7 @@ root. It sets up:
 Besides that: `cloudflared`, unattended security updates, the time zone
 `Europe/Zurich`, SSH with keys only (only if the login user has an authorized key),
 a backup before every version change (`pre-update-<old version>`), and a health
-check at the end. It refuses to run next to the installation from before the
-bundles (`pocketbase.service`), which listens on the same port.
+check at the end.
 
 ## 3. Cloudflare tunnel (owner)
 
@@ -181,7 +180,7 @@ lost key only means that links created before cannot be shown again; they keep
 working. **The server does not start without it** (ADR-0063): `pocketbase serve`
 stops with `missing environment variable(s) SETDING_INVITE_KEY`; console commands
 such as `founder-invite` still work. A host that takes over existing data gets the
-key of the old host (see [Moving production](#moving-production-1055)).
+key of the old host.
 
 **Settings key** (issue #1621): `install.sh` also adds a random
 `SETDING_SETTINGS_KEY` (32 characters) once. The service and the `setding` command
@@ -491,7 +490,8 @@ the tunnel creates its own CNAME records.
   version change) runs `setding-backup-now`: SQLite's online backup of `data.db`
   (integrity checked) plus `storage/`, as a ZIP in the same format and folder, so
   the admin UI lists and restores it too. It is not counted against
-  `SETDING_BACKUP_KEEP`; delete old ones by hand.
+  `SETDING_BACKUP_KEEP`: the server keeps the newest three written before an update,
+  others are deleted by hand.
 - **Off-host:** `make server-fetch-backup` copies the newest backup to
   `.server-backups/` on the development machine; do it regularly. The test server
   is also in the Proxmox backup job. Keep `SETDING_INVITE_KEY` and
@@ -585,39 +585,11 @@ by the owner: while the watch host or its network is offline, nobody is told.
 `http://127.0.0.1:8090` or `SETDING_HEALTH_URL`) exits with 0 when the server answers
 `/api/health` and with 1 otherwise, e.g. for monitoring (ADR-0063).
 
-## Moving production (#1055)
-
-Production moves from the LXC (installation from before the bundles: `/opt/pocketbase`,
-`/var/lib/pocketbase`, `/etc/setding/pocketbase.env`, `pocketbase.service`) to the VPS;
-the LXC then becomes the test server. Plan and decisions:
-[#1055](https://github.com/setDING/setDING/issues/1055).
-
-1. **VPS installed:** `make server-release` (or, before the first release with
-   bundles, `make server-install TARGET=prod FORCE=1`); `make server-status`.
-2. **Settings:** copy every `SETDING_*` line of the LXC's
-   `/etc/setding/pocketbase.env` into the VPS's `/etc/setding/setding.env`, replacing
-   the generated `SETDING_INVITE_KEY` with the LXC's (otherwise existing invitation
-   links cannot be shown again).
-3. **Rehearsal** (production keeps running): on the LXC, `sqlite3 data.db ".backup …"`
-   plus `storage/` (or the newest `setding-*.tar.gz` of the old backup timer); unpack
-   it into an emptied `/var/lib/setding/pb_data` on the VPS, `chown -R setding:`,
-   restart; compare record counts, a sign-in and a PDF through
-   `ssh -L 8090:127.0.0.1:8090`. Reset the VPS's data afterwards.
-4. **Switch-over** (about 15 minutes without sync; tell the band): on the LXC
-   `systemctl stop pocketbase`, take the final backup as in step 3, restore it on the
-   VPS, start, check; then the owner moves the public hostnames `api.setding.app` and
-   `app.setding.app` (and the Access policy for `/_/*`) to the VPS's tunnel. Check
-   from outside: `/api/health`, `/api/setding/config`, the web client, a sync, an
-   invitation link.
-5. **Afterwards:** `systemctl disable pocketbase setding-backup.timer` on the LXC, but
-   keep `/var/lib/pocketbase` for 14 days (rollback: hostnames back, start
-   `pocketbase`). Then remove the old installation and set the LXC up as the test
-   server (`make server-install`, hostnames under `setding.dev`).
-
 ## Trash
 
 Deleted songs, sets and attachments stay restorable for 30 days (ADR-0043). A
-PocketBase cron job (`setding_trash_purge`, daily at 03:17, before the backup)
+PocketBase cron job (`setding_trash_purge`, daily at 03:17, after the automatic
+backup of 03:00)
 then purges them: the song text, set items and attachment files are removed, the
 records stay as tombstones (`purged`) so that devices still learn about the
 deletion. The log shows `Trash purged` with the number of records. A record that

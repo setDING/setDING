@@ -84,7 +84,7 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
-  /// Indexes of the local database (schema 7).
+  /// All indexes of the local database.
   List<Index> get localIndexes => [
     for (final e in allSchemaEntities)
       if (e is Index) e,

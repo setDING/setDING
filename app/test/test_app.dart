@@ -41,7 +41,6 @@ import 'fake_click_output.dart';
 import 'fake_input_devices.dart';
 import 'fake_midi_output.dart';
 
-/// App with an in-memory database for widget tests.
 /// Keeps the white margin of the PDFs of song [songId] (#1578): portrait
 /// then shows them in the PDF viewer, fitted to the width.
 Future<void> keepPdfMargin(
@@ -54,6 +53,7 @@ Future<void> keepPdfMargin(
   ),
 );
 
+/// App with an in-memory database for widget tests.
 class TestApp {
   TestApp._(
     this.db,

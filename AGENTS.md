@@ -34,7 +34,7 @@ Accepted ADRs are binding. Do not silently deviate from them.
 The documentation must always reflect the current state of the project:
 
 - **New architectural decision** (technology, library, data model, sync, security, platform, UX principle with structural impact): create a new ADR from [`adr/template.md`](docs/architecture/adr/template.md), using the next free number (`NNNN-short-title.md`).
-- **Change to an existing decision**: update the ADR and add a dated entry to its *Decision log*. If a decision is replaced, set the old ADR to `Superseded by ADR-XXXX` instead of deleting it.
+- **Change to an existing decision**: update the ADR and add a dated entry to its *Decision log*. A reversed or replaced decision is rewritten **in the body**; the log alone is not enough, as readers follow the body. If a decision is replaced, set the old ADR to `Superseded by ADR-XXXX` instead of deleting it.
 - **Implementation deviates from an ADR**: stop and clarify with the user first; then either adapt the code or update the ADR. Never leave the two out of sync.
 - **Open points**: when an open point in an ADR is resolved, move it to the *Decision log*.
 - **Always update the README** together with the ADR: the solution strategy table, the domain model, the roadmap, the open questions and the ADR index (number, title, status).

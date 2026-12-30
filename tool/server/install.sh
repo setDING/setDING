@@ -36,13 +36,6 @@ fail() { echo "install.sh: $*" >&2; exit 1; }
 . /etc/os-release
 [ "${ID:-}" = debian ] || echo "warning: tested on Debian only (found: ${PRETTY_NAME:-unknown})" >&2
 
-# The installation from before the bundles (/opt/pocketbase, pocketbase.service)
-# must not run next to this one: both listen on 127.0.0.1:8090. It is stopped
-# by hand when a host is migrated (#1055).
-if systemctl is-active --quiet pocketbase.service 2>/dev/null; then
-  fail "the old installation (pocketbase.service) still runs on this host; stop and disable it first (docs/operations/server.md, migration)"
-fi
-
 restart=0
 # For the way back when the new version does not answer (rollback.sh).
 previous=""

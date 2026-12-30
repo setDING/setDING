@@ -112,7 +112,8 @@ app on Android, the web and end-to-end against a local PocketBase),
 - `server/pb_hooks/` – server behaviour per area (`songs.pb.js`, `sync.pb.js`,
   `trash.pb.js`, `org_sets.pb.js`, …) with shared code in `pb_hooks/lib/`: the
   revision counter, soft deletes with cascades, storage limits, invitations,
-  custom routes under `/api/setding/`.
+  custom routes under `/api/setding/` and the pages mails and links open
+  (`/invite`, `/reset-password`, `/confirm-email`, `/organization-request`).
 - `server/test/` – Dart tests that start a real PocketBase with the migrations
   and hooks (`lib/pocketbase_harness.dart`) and check every rule through the API.
 - `server/bin/` – backends for the app's integration and end-to-end tests.
@@ -218,7 +219,7 @@ the package boundaries below and the codemap.
 - **Errors and logging:** named loggers in `app/lib/util/log.dart` keep the last
   messages for support; logs contain no song content or credentials.
 - **Testing:** the `chordpro` package and the server rules have their own suites;
-  the app has unit, widget and golden tests, integration tests on Android and the
+  the app has unit and widget tests, integration tests on Android and the
   web, and end-to-end tests of two clients against one PocketBase. `make check` runs
   the jobs a change affects (`docs/development/git-workflow.md`).
 - **Releases and versions:** one Semantic Version for apps, web client and server
