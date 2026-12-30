@@ -113,6 +113,20 @@ class SettingsSync {
     }
     // Not decided yet whether the server's settings win (see [pull]).
     if (current.adopting) return PushResult.skipped;
+    if (entry.discard) {
+      // The server's settings replace these with the next pull; without any
+      // on the server they stay as they are (#2060).
+      await settings.update(
+        userId,
+        (s) => s.copyWith(
+          dirty: const {},
+          revision: s.revision == 0 ? 0 : PersonalSettings.reload,
+        ),
+        notify: false,
+      );
+      await store.done(entry);
+      return PushResult.skipped;
+    }
     // Another account signed in meanwhile: sent with that session, the
     // server would refuse it and the change would be lost (#1779).
     if (backend.currentUser?.id != userId) return PushResult.skipped;

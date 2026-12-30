@@ -146,6 +146,20 @@ class AnnotationSync {
       await store.done(entry);
       return PushResult.skipped;
     }
+    if (entry.discard) {
+      // The server's strokes come back with the next pull ([pull]), which
+      // starts from the beginning (#2060).
+      await db.transaction(() async {
+        for (final r in rows) {
+          await (db.delete(db.annotations)
+                ..where((a) => a.id.equals(r.id) & a.pending.equals(r.pending)))
+              .go();
+        }
+        await store.setCursor(owner, SyncCollection.annotations, 0);
+        await store.done(entry);
+      });
+      return PushResult.skipped;
+    }
     final remote = RemoteAnnotations(
       id: serverId(owner, songId, target),
       userId: owner,

@@ -367,9 +367,14 @@ class SyncEngine {
       }
       await _enqueueUnsynced(visible, userId: user.id, orgIds: orgIds);
       final p = await _push(user.id);
-      pushed += p.$1;
-      conflicts += p.$2;
-      final notSent = p.$3;
+      pushed += p.pushed;
+      conflicts += p.conflicts;
+      final notSent = p.notSent;
+      // What the person discarded of their own (#2060): back to the server's.
+      if (p.discardedOwn) {
+        pulled += await _annotations.pull(user.id);
+        if (_settings case final s?) pulled += (await s.pull(user.id)).$1;
+      }
       // The server's version of records whose change it refused (#1229,
       // #1260, #1264); songs first, which the others need. Not stopped for
       // live mode: without refused changes there is nothing to do here.
@@ -381,6 +386,7 @@ class SyncEngine {
       pulled += await _attachments.pullUndone(logChangesFor: user.id);
       pulled += await _overlays.pullUndone(user.id);
       pulled += await _arrangements.pullUndone(logChangesFor: user.id);
+      if (notSent != null && p.ended) throw notSent;
       _store
         ..mayStop = true
         ..checkStop();
@@ -591,10 +597,10 @@ class SyncEngine {
   /// refuse it for good, and the refusal would undo it on this device.
   Future<bool> _waitsFor(
     OutboxEntry entry,
-    Set<String> failedSongs, {
-    required bool contactFailed,
-  }) async {
-    if (failedSongs.isEmpty && !contactFailed) return false;
+    Set<String> failedSongs,
+    Set<String> failedContacts,
+  ) async {
+    if (failedSongs.isEmpty && failedContacts.isEmpty) return false;
     final id = entry.recordId;
     Future<bool> has(String sql) async =>
         (await db.customSelect(sql, variables: [Variable.withString(id)]).get())
@@ -611,23 +617,45 @@ class SyncEngine {
       SyncCollection.songReports => await has(
         'SELECT song_id FROM song_reports WHERE id = ?',
       ),
-      // A lineup names contacts.
       SyncCollection.setlists =>
-        contactFailed ||
+        await _namesOneOf(id, failedContacts) ||
             await has('SELECT song_id FROM set_items WHERE set_id = ?'),
       _ => false,
     };
   }
 
-  /// Returns (pushed, new conflicts, the first error of a single record
-  /// the run went on after).
-  Future<(int, int, BackendException?)> _push(String userId) async {
+  /// Whether the lineup of the set [id] names one of [contacts].
+  Future<bool> _namesOneOf(String id, Set<String> contacts) async {
+    if (contacts.isEmpty) return false;
+    final set = await (db.select(
+      db.setlists,
+    )..where((s) => s.id.equals(id))).getSingleOrNull();
+    return set != null &&
+        set.lineupCustom &&
+        set.lineupContacts.any(contacts.contains);
+  }
+
+  /// Returns the numbers of pushed records and new conflicts, the first
+  /// error of a single record, whether the push ended because too many
+  /// records failed, and whether annotations or settings were discarded
+  /// (#2060), of which the server may have another version.
+  Future<
+    ({
+      int pushed,
+      int conflicts,
+      BackendException? notSent,
+      bool ended,
+      bool discardedOwn,
+    })
+  >
+  _push(String userId) async {
     var pushed = 0;
     var conflicts = 0;
     BackendException? notSent;
     var failures = 0;
-    final failedSongs = <String>{};
-    var contactFailed = false;
+    var stuckFailures = 0;
+    var discardedOwn = false;
+    var ended = false;
     // Songs first: attachments and overlays need their song on the server.
     const order = [
       SyncCollection.songs,
@@ -656,12 +684,39 @@ class SyncEngine {
                 .indexOf(a.collection)
                 .compareTo(order.indexOf(b.collection)),
           );
-    for (final entry in entries) {
+    // Changes the server keeps failing on come last (#2060), those tried
+    // least first: they are still sent with every sync, as the server may
+    // take them one day, but never keep the others from being sent. What
+    // needs a stuck song or contact waits for it.
+    bool stuck(OutboxEntry e) => e.failures >= stuckAfterFailures && !e.discard;
+    final last = [
+      for (final e in entries)
+        if (stuck(e)) e,
+    ]..sort((a, b) => a.failures.compareTo(b.failures));
+    final failedSongs = {
+      for (final e in last)
+        if (e.collection == SyncCollection.songs) e.recordId,
+    };
+    final failedContacts = {
+      for (final e in last)
+        if (e.collection == SyncCollection.contacts) e.recordId,
+    };
+    for (final entry in [
+      ...entries.where((e) => e.discard),
+      ...entries.where((e) => !e.discard && !stuck(e)),
+      ...last,
+    ]) {
       // The rest stays in the outbox for the sync after live mode.
       if (paused) break;
       final before = pushed;
-      if (await _waitsFor(entry, failedSongs, contactFailed: contactFailed)) {
+      if (!entry.discard &&
+          await _waitsFor(entry, failedSongs, failedContacts)) {
         continue;
+      }
+      if (entry.discard &&
+          (entry.collection == SyncCollection.annotations ||
+              entry.collection == SyncCollection.userSettings)) {
+        discardedOwn = true;
       }
       try {
         switch (entry.collection) {
@@ -701,7 +756,11 @@ class SyncEngine {
       } on BackendException catch (e) {
         // One record the server fails on does not keep the others from
         // being sent (#2032); it stays in the outbox for the next sync.
-        if (!_ofRecord(e) || ++failures >= maxPushFailures) rethrow;
+        if (!_ofRecord(e)) rethrow;
+        await _store.failed(entry, e);
+        final isStuck = stuck(entry);
+        // As many look like the server, not like the records: the run ends.
+        ended = !isStuck && ++failures >= maxPushFailures;
         _log.warning(
           '${entry.collection}/${entry.recordId} not pushed, trying again '
           'in the next sync',
@@ -712,12 +771,20 @@ class SyncEngine {
           case SyncCollection.songs:
             failedSongs.add(entry.recordId);
           case SyncCollection.contacts:
-            contactFailed = true;
+            failedContacts.add(entry.recordId);
         }
+        // The next sync goes on with the others of them.
+        if (ended || isStuck && ++stuckFailures >= maxPushFailures) break;
       }
       if (pushed > before) await _store.sent(entry);
     }
-    return (pushed, conflicts, notSent);
+    return (
+      pushed: pushed,
+      conflicts: conflicts,
+      notSent: notSent,
+      ended: ended,
+      discardedOwn: discardedOwn,
+    );
   }
 
   // Songs: storing server versions and resolving conflicts -------------------

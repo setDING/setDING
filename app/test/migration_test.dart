@@ -172,9 +172,18 @@ void downgradeToSchema61(Database raw) {
   raw.execute('ALTER TABLE set_items DROP COLUMN details');
 }
 
+/// Turns a current database back into schema 67: pending changes without
+/// their failures (#2060).
+void downgradeToSchema67(Database raw) {
+  raw.execute('ALTER TABLE sync_outbox DROP COLUMN failures');
+  raw.execute('ALTER TABLE sync_outbox DROP COLUMN last_error');
+  raw.execute('ALTER TABLE sync_outbox DROP COLUMN discard');
+}
+
 /// Turns a current database back into schema 66: overlays without what the
 /// server has of them (#2028).
 void downgradeToSchema66(Database raw) {
+  downgradeToSchema67(raw);
   raw.execute('ALTER TABLE personal_overlays DROP COLUMN synced_data');
 }
 
@@ -2523,6 +2532,26 @@ void main() {
             fetchedAt: DateTime(2026),
           ),
         );
+    await upgraded.close();
+  });
+
+  test('upgrades a schema 67 database: pending changes have not failed '
+      'yet (#2060)', () async {
+    final current = AppDatabase(NativeDatabase(file));
+    await markDirty(current, SyncCollection.setlists, 'set1', scope: 'b1');
+    await current.close();
+
+    final raw = sqlite3.open(file.path);
+    downgradeToSchema67(raw);
+    raw.execute('PRAGMA user_version = 67');
+    raw.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    final entry = await upgraded.select(upgraded.syncOutbox).getSingle();
+    expect(
+      (entry.recordId, entry.failures, entry.lastError, entry.discard),
+      ('set1', 0, null, false),
+    );
     await upgraded.close();
   });
 

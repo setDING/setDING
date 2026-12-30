@@ -6073,6 +6073,72 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 Song mit Konflikt – öffne ihn, um zu entscheiden.} other{{count} Songs mit Konflikt – öffne sie, um zu entscheiden.}}'**
   String syncConflicts(int count);
 
+  /// No description provided for @stuckTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht gesendete Änderungen'**
+  String get stuckTitle;
+
+  /// No description provided for @stuckHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Server konnte diese Änderungen mehrmals nicht speichern. setDING versucht es bei jeder Synchronisation wieder. Bleiben sie hier stehen, melde dich bei der Person, die den Server betreut.'**
+  String get stuckHint;
+
+  /// No description provided for @stuckKind.
+  ///
+  /// In de, this message translates to:
+  /// **'{kind, select, song{Song} set{Set} attachment{Anhang} adjustment{Persönliche Anpassungen} annotations{Notizen} arrangement{Arrangement} report{Fehlermeldung} contact{Person ohne Konto} settings{Persönliche Einstellungen} other{Song}}'**
+  String stuckKind(String kind);
+
+  /// No description provided for @stuckAttempts.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Versuch} other{{count} Versuche}}'**
+  String stuckAttempts(int count);
+
+  /// No description provided for @stuckSendAgain.
+  ///
+  /// In de, this message translates to:
+  /// **'Erneut senden'**
+  String get stuckSendAgain;
+
+  /// No description provided for @stuckDiscard.
+  ///
+  /// In de, this message translates to:
+  /// **'Verwerfen'**
+  String get stuckDiscard;
+
+  /// No description provided for @stuckDiscardTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Änderung verwerfen?'**
+  String get stuckDiscardTitle;
+
+  /// No description provided for @stuckDiscardServer.
+  ///
+  /// In de, this message translates to:
+  /// **'«{name}»: Deine Änderung geht verloren. Du bekommst wieder, was auf dem Server ist.'**
+  String stuckDiscardServer(String name);
+
+  /// No description provided for @stuckDiscardKept.
+  ///
+  /// In de, this message translates to:
+  /// **'«{name}» ist noch nicht auf dem Server. setDING sendet es nicht mehr; es bleibt nur auf diesem Gerät.'**
+  String stuckDiscardKept(String name);
+
+  /// No description provided for @stuckDiscardNew.
+  ///
+  /// In de, this message translates to:
+  /// **'«{name}» ist noch nicht auf dem Server und wird von diesem Gerät gelöscht.'**
+  String stuckDiscardNew(String name);
+
+  /// No description provided for @stuckDiscarded.
+  ///
+  /// In de, this message translates to:
+  /// **'Änderung verworfen. Die nächste Synchronisation holt den Stand des Servers.'**
+  String get stuckDiscarded;
+
   /// No description provided for @conflictBanner.
   ///
   /// In de, this message translates to:

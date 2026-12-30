@@ -1832,6 +1832,52 @@
       }
     }
   },
+  "stuckTitle": "Nicht gesendete Änderungen",
+  "stuckHint": "Der Server konnte diese Änderungen mehrmals nicht speichern. setDING versucht es bei jeder Synchronisation wieder. Bleiben sie hier stehen, melde dich bei der Person, die den Server betreut.",
+  "stuckKind": "{kind, select, song{Song} set{Set} attachment{Anhang} adjustment{Persönliche Anpassungen} annotations{Notizen} arrangement{Arrangement} report{Fehlermeldung} contact{Person ohne Konto} settings{Persönliche Einstellungen} other{Song}}",
+  "@stuckKind": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "stuckAttempts": "{count, plural, =1{1 Versuch} other{{count} Versuche}}",
+  "@stuckAttempts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stuckSendAgain": "Erneut senden",
+  "stuckDiscard": "Verwerfen",
+  "stuckDiscardTitle": "Änderung verwerfen?",
+  "stuckDiscardServer": "«{name}»: Deine Änderung geht verloren. Du bekommst wieder, was auf dem Server ist.",
+  "@stuckDiscardServer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stuckDiscardKept": "«{name}» ist noch nicht auf dem Server. setDING sendet es nicht mehr; es bleibt nur auf diesem Gerät.",
+  "@stuckDiscardKept": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stuckDiscardNew": "«{name}» ist noch nicht auf dem Server und wird von diesem Gerät gelöscht.",
+  "@stuckDiscardNew": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stuckDiscarded": "Änderung verworfen. Die nächste Synchronisation holt den Stand des Servers.",
   "conflictBanner": "Dieser Song wurde auf dem Server und auf diesem Gerät geändert.",
   "conflictBannerDeleted": "Dieser Song wurde auf dem Server gelöscht und auf diesem Gerät geändert.",
   "conflictKeepMine": "Meine Version behalten",

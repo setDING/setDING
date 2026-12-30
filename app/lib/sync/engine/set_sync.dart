@@ -312,6 +312,7 @@ class SetSync {
     final remote = await _toRemote(set);
     await store.sending(entry, _fingerprint(remote));
     try {
+      store.checkDiscarded(entry);
       RemoteSet stored;
       try {
         stored = await backend.pushSet(remote, create: create);

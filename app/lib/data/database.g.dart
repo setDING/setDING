@@ -9386,6 +9386,44 @@ class $SyncOutboxTable extends SyncOutbox
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _failuresMeta = const VerificationMeta(
+    'failures',
+  );
+  @override
+  late final GeneratedColumn<int> failures = GeneratedColumn<int>(
+    'failures',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lastErrorMeta = const VerificationMeta(
+    'lastError',
+  );
+  @override
+  late final GeneratedColumn<String> lastError = GeneratedColumn<String>(
+    'last_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _discardMeta = const VerificationMeta(
+    'discard',
+  );
+  @override
+  late final GeneratedColumn<bool> discard = GeneratedColumn<bool>(
+    'discard',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("discard" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     collection,
@@ -9394,6 +9432,9 @@ class $SyncOutboxTable extends SyncOutbox
     userId,
     automatic,
     sent,
+    failures,
+    lastError,
+    discard,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -9447,6 +9488,24 @@ class $SyncOutboxTable extends SyncOutbox
         sent.isAcceptableOrUnknown(data['sent']!, _sentMeta),
       );
     }
+    if (data.containsKey('failures')) {
+      context.handle(
+        _failuresMeta,
+        failures.isAcceptableOrUnknown(data['failures']!, _failuresMeta),
+      );
+    }
+    if (data.containsKey('last_error')) {
+      context.handle(
+        _lastErrorMeta,
+        lastError.isAcceptableOrUnknown(data['last_error']!, _lastErrorMeta),
+      );
+    }
+    if (data.containsKey('discard')) {
+      context.handle(
+        _discardMeta,
+        discard.isAcceptableOrUnknown(data['discard']!, _discardMeta),
+      );
+    }
     return context;
   }
 
@@ -9480,6 +9539,18 @@ class $SyncOutboxTable extends SyncOutbox
         DriftSqlType.string,
         data['${effectivePrefix}sent'],
       ),
+      failures: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}failures'],
+      )!,
+      lastError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_error'],
+      ),
+      discard: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}discard'],
+      )!,
     );
   }
 
@@ -9510,6 +9581,15 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
   /// the answer got lost, the pull tells the own change from one of
   /// another device (#2029). Sets only.
   final String? sent;
+
+  /// How often in a row the server failed on this record, and the last
+  /// error (the name of a `BackendErrorKind`; schema 68, #2060).
+  final int failures;
+  final String? lastError;
+
+  /// The person discarded the change (#2060): the next sync undoes it
+  /// instead of sending it. A new change of the record takes it back.
+  final bool discard;
   const OutboxEntry({
     required this.collection,
     required this.recordId,
@@ -9517,6 +9597,9 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
     required this.userId,
     required this.automatic,
     this.sent,
+    required this.failures,
+    this.lastError,
+    required this.discard,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -9529,6 +9612,11 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
     if (!nullToAbsent || sent != null) {
       map['sent'] = Variable<String>(sent);
     }
+    map['failures'] = Variable<int>(failures);
+    if (!nullToAbsent || lastError != null) {
+      map['last_error'] = Variable<String>(lastError);
+    }
+    map['discard'] = Variable<bool>(discard);
     return map;
   }
 
@@ -9540,6 +9628,11 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
       userId: Value(userId),
       automatic: Value(automatic),
       sent: sent == null && nullToAbsent ? const Value.absent() : Value(sent),
+      failures: Value(failures),
+      lastError: lastError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastError),
+      discard: Value(discard),
     );
   }
 
@@ -9555,6 +9648,9 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
       userId: serializer.fromJson<String>(json['userId']),
       automatic: serializer.fromJson<bool>(json['automatic']),
       sent: serializer.fromJson<String?>(json['sent']),
+      failures: serializer.fromJson<int>(json['failures']),
+      lastError: serializer.fromJson<String?>(json['lastError']),
+      discard: serializer.fromJson<bool>(json['discard']),
     );
   }
   @override
@@ -9567,6 +9663,9 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
       'userId': serializer.toJson<String>(userId),
       'automatic': serializer.toJson<bool>(automatic),
       'sent': serializer.toJson<String?>(sent),
+      'failures': serializer.toJson<int>(failures),
+      'lastError': serializer.toJson<String?>(lastError),
+      'discard': serializer.toJson<bool>(discard),
     };
   }
 
@@ -9577,6 +9676,9 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
     String? userId,
     bool? automatic,
     Value<String?> sent = const Value.absent(),
+    int? failures,
+    Value<String?> lastError = const Value.absent(),
+    bool? discard,
   }) => OutboxEntry(
     collection: collection ?? this.collection,
     recordId: recordId ?? this.recordId,
@@ -9584,6 +9686,9 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
     userId: userId ?? this.userId,
     automatic: automatic ?? this.automatic,
     sent: sent.present ? sent.value : this.sent,
+    failures: failures ?? this.failures,
+    lastError: lastError.present ? lastError.value : this.lastError,
+    discard: discard ?? this.discard,
   );
   OutboxEntry copyWithCompanion(SyncOutboxCompanion data) {
     return OutboxEntry(
@@ -9595,6 +9700,9 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
       userId: data.userId.present ? data.userId.value : this.userId,
       automatic: data.automatic.present ? data.automatic.value : this.automatic,
       sent: data.sent.present ? data.sent.value : this.sent,
+      failures: data.failures.present ? data.failures.value : this.failures,
+      lastError: data.lastError.present ? data.lastError.value : this.lastError,
+      discard: data.discard.present ? data.discard.value : this.discard,
     );
   }
 
@@ -9606,14 +9714,26 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
           ..write('version: $version, ')
           ..write('userId: $userId, ')
           ..write('automatic: $automatic, ')
-          ..write('sent: $sent')
+          ..write('sent: $sent, ')
+          ..write('failures: $failures, ')
+          ..write('lastError: $lastError, ')
+          ..write('discard: $discard')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(collection, recordId, version, userId, automatic, sent);
+  int get hashCode => Object.hash(
+    collection,
+    recordId,
+    version,
+    userId,
+    automatic,
+    sent,
+    failures,
+    lastError,
+    discard,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -9623,7 +9743,10 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
           other.version == this.version &&
           other.userId == this.userId &&
           other.automatic == this.automatic &&
-          other.sent == this.sent);
+          other.sent == this.sent &&
+          other.failures == this.failures &&
+          other.lastError == this.lastError &&
+          other.discard == this.discard);
 }
 
 class SyncOutboxCompanion extends UpdateCompanion<OutboxEntry> {
@@ -9633,6 +9756,9 @@ class SyncOutboxCompanion extends UpdateCompanion<OutboxEntry> {
   final Value<String> userId;
   final Value<bool> automatic;
   final Value<String?> sent;
+  final Value<int> failures;
+  final Value<String?> lastError;
+  final Value<bool> discard;
   final Value<int> rowid;
   const SyncOutboxCompanion({
     this.collection = const Value.absent(),
@@ -9641,6 +9767,9 @@ class SyncOutboxCompanion extends UpdateCompanion<OutboxEntry> {
     this.userId = const Value.absent(),
     this.automatic = const Value.absent(),
     this.sent = const Value.absent(),
+    this.failures = const Value.absent(),
+    this.lastError = const Value.absent(),
+    this.discard = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SyncOutboxCompanion.insert({
@@ -9650,6 +9779,9 @@ class SyncOutboxCompanion extends UpdateCompanion<OutboxEntry> {
     this.userId = const Value.absent(),
     this.automatic = const Value.absent(),
     this.sent = const Value.absent(),
+    this.failures = const Value.absent(),
+    this.lastError = const Value.absent(),
+    this.discard = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : collection = Value(collection),
        recordId = Value(recordId);
@@ -9660,6 +9792,9 @@ class SyncOutboxCompanion extends UpdateCompanion<OutboxEntry> {
     Expression<String>? userId,
     Expression<bool>? automatic,
     Expression<String>? sent,
+    Expression<int>? failures,
+    Expression<String>? lastError,
+    Expression<bool>? discard,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -9669,6 +9804,9 @@ class SyncOutboxCompanion extends UpdateCompanion<OutboxEntry> {
       if (userId != null) 'user_id': userId,
       if (automatic != null) 'automatic': automatic,
       if (sent != null) 'sent': sent,
+      if (failures != null) 'failures': failures,
+      if (lastError != null) 'last_error': lastError,
+      if (discard != null) 'discard': discard,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -9680,6 +9818,9 @@ class SyncOutboxCompanion extends UpdateCompanion<OutboxEntry> {
     Value<String>? userId,
     Value<bool>? automatic,
     Value<String?>? sent,
+    Value<int>? failures,
+    Value<String?>? lastError,
+    Value<bool>? discard,
     Value<int>? rowid,
   }) {
     return SyncOutboxCompanion(
@@ -9689,6 +9830,9 @@ class SyncOutboxCompanion extends UpdateCompanion<OutboxEntry> {
       userId: userId ?? this.userId,
       automatic: automatic ?? this.automatic,
       sent: sent ?? this.sent,
+      failures: failures ?? this.failures,
+      lastError: lastError ?? this.lastError,
+      discard: discard ?? this.discard,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -9714,6 +9858,15 @@ class SyncOutboxCompanion extends UpdateCompanion<OutboxEntry> {
     if (sent.present) {
       map['sent'] = Variable<String>(sent.value);
     }
+    if (failures.present) {
+      map['failures'] = Variable<int>(failures.value);
+    }
+    if (lastError.present) {
+      map['last_error'] = Variable<String>(lastError.value);
+    }
+    if (discard.present) {
+      map['discard'] = Variable<bool>(discard.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -9729,6 +9882,9 @@ class SyncOutboxCompanion extends UpdateCompanion<OutboxEntry> {
           ..write('userId: $userId, ')
           ..write('automatic: $automatic, ')
           ..write('sent: $sent, ')
+          ..write('failures: $failures, ')
+          ..write('lastError: $lastError, ')
+          ..write('discard: $discard, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -20667,6 +20823,9 @@ typedef $$SyncOutboxTableCreateCompanionBuilder = SyncOutboxCompanion Function({
   Value<String> userId,
   Value<bool> automatic,
   Value<String?> sent,
+  Value<int> failures,
+  Value<String?> lastError,
+  Value<bool> discard,
   Value<int> rowid,
 });
 typedef $$SyncOutboxTableUpdateCompanionBuilder = SyncOutboxCompanion Function({
@@ -20676,6 +20835,9 @@ typedef $$SyncOutboxTableUpdateCompanionBuilder = SyncOutboxCompanion Function({
   Value<String> userId,
   Value<bool> automatic,
   Value<String?> sent,
+  Value<int> failures,
+  Value<String?> lastError,
+  Value<bool> discard,
   Value<int> rowid,
 });
 
@@ -20715,6 +20877,21 @@ class $$SyncOutboxTableFilterComposer
 
   ColumnFilters<String> get sent => $composableBuilder(
     column: $table.sent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get failures => $composableBuilder(
+    column: $table.failures,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastError => $composableBuilder(
+    column: $table.lastError,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get discard => $composableBuilder(
+    column: $table.discard,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -20757,6 +20934,21 @@ class $$SyncOutboxTableOrderingComposer
     column: $table.sent,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get failures => $composableBuilder(
+    column: $table.failures,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastError => $composableBuilder(
+    column: $table.lastError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get discard => $composableBuilder(
+    column: $table.discard,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SyncOutboxTableAnnotationComposer
@@ -20787,6 +20979,15 @@ class $$SyncOutboxTableAnnotationComposer
 
   GeneratedColumn<String> get sent =>
       $composableBuilder(column: $table.sent, builder: (column) => column);
+
+  GeneratedColumn<int> get failures =>
+      $composableBuilder(column: $table.failures, builder: (column) => column);
+
+  GeneratedColumn<String> get lastError =>
+      $composableBuilder(column: $table.lastError, builder: (column) => column);
+
+  GeneratedColumn<bool> get discard =>
+      $composableBuilder(column: $table.discard, builder: (column) => column);
 }
 
 class $$SyncOutboxTableTableManager
@@ -20826,6 +21027,9 @@ class $$SyncOutboxTableTableManager
                 Value<String> userId = const Value.absent(),
                 Value<bool> automatic = const Value.absent(),
                 Value<String?> sent = const Value.absent(),
+                Value<int> failures = const Value.absent(),
+                Value<String?> lastError = const Value.absent(),
+                Value<bool> discard = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SyncOutboxCompanion(
                 collection: collection,
@@ -20834,6 +21038,9 @@ class $$SyncOutboxTableTableManager
                 userId: userId,
                 automatic: automatic,
                 sent: sent,
+                failures: failures,
+                lastError: lastError,
+                discard: discard,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -20844,6 +21051,9 @@ class $$SyncOutboxTableTableManager
                 Value<String> userId = const Value.absent(),
                 Value<bool> automatic = const Value.absent(),
                 Value<String?> sent = const Value.absent(),
+                Value<int> failures = const Value.absent(),
+                Value<String?> lastError = const Value.absent(),
+                Value<bool> discard = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SyncOutboxCompanion.insert(
                 collection: collection,
@@ -20852,6 +21062,9 @@ class $$SyncOutboxTableTableManager
                 userId: userId,
                 automatic: automatic,
                 sent: sent,
+                failures: failures,
+                lastError: lastError,
+                discard: discard,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

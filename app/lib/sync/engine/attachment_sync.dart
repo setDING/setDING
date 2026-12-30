@@ -517,6 +517,7 @@ class AttachmentSync {
       ownerId: a.ownerId,
     );
     try {
+      store.checkDiscarded(entry);
       final stored = await _pushOrRecover(remote, create: create, bytes: bytes);
       await db.transaction(() async {
         await (db.update(
@@ -548,6 +549,9 @@ class AttachmentSync {
         if (e.kind == BackendErrorKind.server ||
             e.kind == BackendErrorKind.rateLimited) {
           _log.warning('Attachment ${a.id} not pushed, trying again later', e);
+          if (e.kind == BackendErrorKind.server && e.statusCode != 429) {
+            await store.failed(entry, e);
+          }
           return PushResult.skipped;
         }
         rethrow; // no network, signed out, update needed
@@ -563,6 +567,7 @@ class AttachmentSync {
               .write(AttachmentsCompanion(uploadRefused: Value(reason)));
           await store.done(entry);
         });
+        if (entry.discard) return PushResult.skipped;
         _refused.add((
           attachmentId: a.id,
           name: a.name,

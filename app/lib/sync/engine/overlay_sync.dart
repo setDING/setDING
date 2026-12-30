@@ -349,6 +349,7 @@ class OverlaySync {
       changedKeys: _changed(overlay, _synced(overlay)),
     );
     try {
+      store.checkDiscarded(entry);
       final create = overlay.revision == 0;
       RemoteOverlay stored;
       try {
