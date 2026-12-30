@@ -191,6 +191,7 @@ As required by AGENTS.md "Permissions on the server" (#632), server tests call t
     - After a sync, members get the one-time message "X was closed by Y". `removeOrganizationData` deletes the organization's rows, pending changes, sync cursors and attachment files from the device; restoring brings them back with the next sync.
     - A refresh fetches the closed organizations only when an organization disappeared; an organization the person left keeps its data hidden, as before.
   - **Known limit:** people of a closed organization still appear to each other in the `users` collection while their memberships exist (the 30 days). The `users` list rule does not look at the organization's state; their names were visible before the closing anyway.
+- 2026-12-30: The operator's immediate purge of a band clears the same as the nightly one (#2035): it left the lineup of the band's sets, i.e. names and contacts, although it is the purge for a deletion request. Every purge now clears a record with the same function (`clearContent`).
 
 ## Open points
 

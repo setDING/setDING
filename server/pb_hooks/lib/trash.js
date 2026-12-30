@@ -182,7 +182,7 @@ function purgeAttachmentsOf(app, song) {
         record.set("deleted_at", song.getString("deleted_at"));
       }
       record.set("purged", true);
-      record.set("file", "");
+      clearContent(record);
       app.runInTransaction((txApp) => txApp.save(record));
     }
     count += records.length;
@@ -224,7 +224,7 @@ function purgeLeftPersonal(app, cutoff, result) {
       record.set("deleted_at", left ? left : new DateTime());
     }
     record.set("purged", true);
-    record.set("file", "");
+    clearContent(record);
     attempt(app, record, result, () => {
       app.runInTransaction((txApp) => txApp.save(record));
       return 1;
@@ -286,7 +286,7 @@ function purgeNow(app, collection, id) {
   );
   for (const record of records) {
     record.set("purged", true);
-    record.set("items", []);
+    clearContent(record);
     app.runInTransaction((txApp) => txApp.save(record));
     sets++;
   }
