@@ -70,6 +70,22 @@ onRecordUpdateRequest((e) => {
   e.next();
 }, "setlists");
 
+// The items are free JSON that every device of the band reads: `items` must
+// be a list of objects whose known fields have the right type.
+onRecordCreateRequest((e) => {
+  require(`${__hooks}/lib/set_items.js`).validate(e);
+  e.next();
+}, "setlists");
+
+onRecordUpdateRequest((e) => {
+  // Not for a change of other fields: a set stored before this check can
+  // still be renamed or deleted.
+  if ("items" in (e.requestInfo().body || {})) {
+    require(`${__hooks}/lib/set_items.js`).validate(e);
+  }
+  e.next();
+}, "setlists");
+
 // Several dates for one set (ADR-0088, #1840): checks `extra_dates`.
 onRecordCreateRequest((e) => {
   require(`${__hooks}/lib/set_dates.js`).validate(e);

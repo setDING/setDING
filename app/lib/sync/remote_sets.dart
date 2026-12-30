@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import '../data/database.dart' show PlayedValues, SetItemEntry, SetItemType;
+import '../data/json_values.dart';
 import '../data/marker_icons.dart';
 
 /// A band arrangement as stored on the server (ADR-0025).
@@ -140,13 +141,13 @@ class RemoteSetItem {
   factory RemoteSetItem.fromJson(Map<String, dynamic> json) {
     final kind = readItemType(json['type'], json['icon']);
     return RemoteSetItem(
-      id: json['id'] as String? ?? '',
+      id: textOrNull(json['id']) ?? '',
       type: kind.type,
       icon: kind.icon,
-      songId: json['song'] as String?,
-      transpose: (json['transpose'] as num?)?.toInt() ?? 0,
-      sequence: json['sequence'] as String?,
-      note: json['note'] as String?,
+      songId: textOrNull(json['song']),
+      transpose: intOrNull(json['transpose']) ?? 0,
+      sequence: textOrNull(json['sequence']),
+      note: textOrNull(json['note']),
       details: switch (json['details']) {
         final String details
             when kind.type == SetItemType.marker && details.isNotEmpty =>

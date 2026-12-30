@@ -115,8 +115,10 @@ RemoteSet setlist(RecordModel r) {
     origin: nonEmptyOrNull(r.getStringValue('origin')),
     items: items is List
         ? [
+            // Written by other people through the API: an entry that is no
+            // object is left out instead of stopping the sync.
             for (final i in items)
-              RemoteSetItem.fromJson((i as Map).cast<String, dynamic>()),
+              if (i is Map) RemoteSetItem.fromJson(i.cast<String, dynamic>()),
           ]
         : const [],
     revision: r.getIntValue('revision'),

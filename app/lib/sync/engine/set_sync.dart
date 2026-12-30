@@ -204,6 +204,14 @@ class SetSync {
     await (db.delete(
       db.setItems,
     )..where((i) => i.setId.equals(remote.id))).go();
+    // The items are written by people of the band through the API, so an ID
+    // may be that of an item in another set, also of another band. It must
+    // not take that item away: this one gets a new ID.
+    final taken = (await SyncStore.byId(
+      [for (final i in remote.items) i.id],
+      (chunk) => (db.select(db.setItems)..where((i) => i.id.isIn(chunk))).get(),
+      (i) => i.id,
+    )).keys.toSet();
     // A deleted set keeps its items for the trash (ADR-0043).
     for (final (position, item) in remote.items.indexed) {
       var songId = item.songId;
@@ -218,7 +226,9 @@ class SetSync {
           .into(db.setItems)
           .insert(
             SetItemsCompanion.insert(
-              id: item.id.isEmpty ? _uuid.v4() : item.id,
+              id: item.id.isNotEmpty && taken.add(item.id)
+                  ? item.id
+                  : _uuid.v4(),
               setId: remote.id,
               songId: Value(songId),
               missingSongId: Value(missingSongId),
@@ -232,7 +242,6 @@ class SetSync {
               played: Value(item.played),
               extra: Value(item.extraJson),
             ),
-            mode: InsertMode.insertOrReplace,
           );
     }
   }

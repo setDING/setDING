@@ -36,6 +36,58 @@ void main() {
     expect(seen.json['items'], items.reversed.toList());
   });
 
+  test('items that are no list of set items are refused', () async {
+    final f = await BandFixture.create(pb);
+    final good = {'id': uuid(), 'type': 'pause', 'note': null, 'future': 1};
+    final set = await f.admin.post('setlists', {
+      'band': f.id,
+      'name': 'Gig',
+      'items': [good],
+    });
+    set.expectStatus(200);
+    for (final bad in <Object>[
+      [1],
+      [null],
+      [
+        [good],
+      ],
+      {'0': good},
+      'text',
+      for (final MapEntry(:key, :value) in {
+        'id': 1,
+        'type': true,
+        'song': 1,
+        'sequence': <Object>[],
+        'note': 5,
+        'icon': <String, Object>{},
+        'details': 1,
+        'transpose': '2',
+        'played': 'D',
+      }.entries)
+        [
+          {...good, key: value},
+        ],
+    ]) {
+      final created = await f.admin.post('setlists', {
+        'band': f.id,
+        'name': 'Bad',
+        'items': bad,
+      });
+      expect(created.status, 400, reason: '$bad');
+      final updated = await f.admin.patch('setlists', set.json['id'], {
+        'items': bad,
+      });
+      expect(updated.status, 400, reason: '$bad');
+    }
+    final stored = await f.member.view('setlists', set.json['id']);
+    expect(stored.json['items'], [good]);
+    for (final empty in <Object?>[null, <Object>[]]) {
+      (await f.admin.patch('setlists', set.json['id'], {
+        'items': empty,
+      })).expectStatus(200);
+    }
+  });
+
   test('the origin of an imported set is stored and kept on updates '
       'without it (#707)', () async {
     final f = await BandFixture.create(pb);
