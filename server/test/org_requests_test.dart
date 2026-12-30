@@ -13,6 +13,8 @@ const _on = {
   'SETDING_REGISTRATION': 'invite_only',
   'SETDING_OPERATOR_CONTACT': _operator,
   'SETDING_ORG_REQUESTS': 'on',
+  // The tests ask from several addresses.
+  'SETDING_TRUSTED_PROXY_HEADER': 'X-Real-IP',
 };
 
 const _route = '/api/setding/organization-requests';
@@ -319,27 +321,76 @@ void main() {
       expect(mail.raw.split('\r\n\r\n').first, isNot(contains('\nBcc:')));
     });
 
-    test('at most 20 open requests on the server', () async {
+    /// Asks without an account from [ip].
+    Future<Response> askFrom(String ip, int person) => pb.guest.send(
+      'POST',
+      _route,
+      body: {
+        'name': 'Org $person',
+        'requesterName': 'Person $person',
+        'email': 'person$person@example.org',
+      },
+      headers: {'X-Real-IP': ip},
+    );
+
+    test('at most 20 open requests of people without an account; accounts '
+        'can still ask', () async {
       for (var i = 0; i < 20; i++) {
-        (await ask(pb.guest, {
-          'name': 'Org $i',
-          'requesterName': 'Person $i',
-          'email': 'person$i@example.org',
-        })).expectStatus(204);
+        (await askFrom('192.0.2.$i', i)).expectStatus(204);
       }
       smtp.take();
-      final user = await pb.signUp();
-      final full = await ask(user, {'name': 'One more'});
-      expect(full.status, 409);
-      expect(full.field('data.name.code'), 'requests_full');
-      final guest = await ask(pb.guest, {
-        'name': 'One more',
-        'requesterName': 'Late',
-        'email': 'late@example.org',
-      });
+      final guest = await askFrom('192.0.2.99', 99);
       expect(guest.status, 409);
+      expect(guest.field('data.name.code'), 'requests_full');
       expect(await requests(), hasLength(20));
       expect(smtp.take(), isEmpty);
+      final user = await pb.signUp();
+      (await ask(user, {'name': 'One more'})).expectStatus(200);
+      expect(smtp.take(), hasLength(1));
+    });
+
+    test(
+      'at most 20 open requests of accounts; others can still ask',
+      () async {
+        for (var i = 0; i < 20; i++) {
+          (await ask(await pb.signUp(), {'name': 'Org $i'})).expectStatus(200);
+        }
+        final full = await ask(await pb.signUp(), {'name': 'One more'});
+        expect(full.status, 409);
+        expect(full.field('data.name.code'), 'requests_full');
+        (await askFrom('192.0.2.1', 1)).expectStatus(204);
+      },
+    );
+
+    test('at most 3 open requests from one network', () async {
+      for (final [first, same, other] in [
+        ['192.0.2.1', '192.0.2.1', '192.0.2.2'],
+        ['2001:db8:1:2::1', '2001:DB8:1:2:ffff:0:0:9', '2001:db8:1:3::1'],
+        ['2001:db8::1', '2001:db8:0:0:5::', '2001:db8:0:1::1'],
+      ]) {
+        for (final r in await requests()) {
+          await pb.superuser.delete('org_requests', r['id'] as String);
+        }
+        for (var i = 0; i < 3; i++) {
+          (await askFrom(first, i)).expectStatus(204);
+        }
+        final full = await askFrom(same, 3);
+        expect(full.status, 409, reason: same);
+        expect(full.field('data.name.code'), 'requests_full');
+        (await askFrom(other, 4)).expectStatus(204);
+      }
+    });
+
+    test('the network is stored hashed and only while the request is '
+        'open', () async {
+      smtp.take();
+      (await askFrom('192.0.2.7', 7)).expectStatus(204);
+      final open = (await requests()).single;
+      expect(open['network'], matches(RegExp(r'^[0-9a-f]{64}$')));
+      (await pb.superuser.patch('org_requests', open['id'] as String, {
+        'status': 'declined',
+      })).expectStatus(200);
+      expect((await requests()).single['network'], '');
     });
 
     test('a superuser token does not ask', () async {

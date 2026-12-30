@@ -607,6 +607,7 @@ fields:
   decided_at date
   created autodate onCreate=true
   updated autodate onCreate=true onUpdate=true
+  network text hidden=true max=64
 
 ## organizations (base)
 
