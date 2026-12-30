@@ -1934,11 +1934,15 @@ class FakeSyncBackend implements SyncBackend {
   /// When set, pushes of sets fail with it.
   BackendException? setPushError;
 
+  /// Called when a set push arrives, before it is checked.
+  void Function()? beforePushSet;
+
   @override
   Future<RemoteSet> pushSet(RemoteSet set, {required bool create}) async {
     _requireUser();
     pushCount++;
     if (setPushError case final e?) throw e;
+    beforePushSet?.call();
     _failCreate(create);
     if (!bands.containsKey(set.bandId) || !_canManageBand(set.bandId)) {
       throw const BackendException(BackendErrorKind.notAllowed);
@@ -1946,6 +1950,9 @@ class FakeSyncBackend implements SyncBackend {
     if (create && sets.containsKey(set.id)) throw duplicateId;
     if (!create && !sets.containsKey(set.id)) {
       throw const BackendException(BackendErrorKind.notAllowed);
+    }
+    if (!create && set.revision > 0 && set.revision < sets[set.id]!.revision) {
+      throw const BackendException(BackendErrorKind.conflict);
     }
     return putSet(set, by: user!.id);
   }

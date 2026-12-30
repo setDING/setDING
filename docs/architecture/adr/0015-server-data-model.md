@@ -77,7 +77,8 @@ revision is refused with 400 for users (superusers in the admin UI are exempt).
 The check runs in the transaction that saves the song and applies the sent fields
 to the song as stored at that moment, so simultaneous updates are neither both
 accepted nor undo each other's fields.
-Sets and other collections use last writer wins.
+A set is checked as a whole when the client sends a base revision (#2029); other
+collections use last writer wins.
 
 ### Access rules (ADR-0005)
 

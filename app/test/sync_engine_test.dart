@@ -614,20 +614,17 @@ void main() {
       expect((await local.getSet(localId))!.updatedBy, isNull);
     });
 
-    test(
-      'last writer wins: a pending local change is kept and pushed',
-      () async {
-        server.putSet(const RemoteSet(id: 'set1', bandId: 'b1', name: 'Old'));
-        await engine.sync();
-        await sets.updateSet('set1', name: 'Mine');
-        server.putSet(
-          const RemoteSet(id: 'set1', bandId: 'b1', name: 'Theirs'),
-        );
-        await engine.sync();
-        expect(server.sets['set1']!.name, 'Mine');
-        expect((await sets.watchSets().first).single.set.name, 'Mine');
-      },
-    );
+    test('a pending change of an older version gives way to the newer one '
+        '(#2029)', () async {
+      server.putSet(const RemoteSet(id: 'set1', bandId: 'b1', name: 'Old'));
+      await engine.sync();
+      await sets.updateSet('set1', name: 'Mine');
+      server.putSet(const RemoteSet(id: 'set1', bandId: 'b1', name: 'Theirs'));
+      final report = await engine.sync();
+      expect(report.undoneChanges.single.kind, RefusedRecord.outdatedSet);
+      expect(server.sets['set1']!.name, 'Theirs');
+      expect((await sets.watchSets().first).single.set.name, 'Theirs');
+    });
 
     test('a set whose answer got lost and that is pulled before it is sent '
         'again keeps later changes (#1245)', () async {

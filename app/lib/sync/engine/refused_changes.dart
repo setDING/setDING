@@ -11,6 +11,10 @@ import 'sync_store.dart';
 enum RefusedRecord {
   song,
   set,
+
+  /// A change of a set that someone else had changed meanwhile, undone in
+  /// favour of the newer version (#2029).
+  outdatedSet,
   attachment,
   adjustment,
   keptSong,
@@ -81,7 +85,8 @@ class RefusedChanges {
   /// revision on this device (0 for a record the server never had), which
   /// [setRevision] lowers; [collection] and [scope] name the pull cursor,
   /// unless [cursor] names another cursor of the same pull (personal PDFs,
-  /// ADR-0083, are pulled with the attachments).
+  /// ADR-0083, are pulled with the attachments). Without [tell] the change is
+  /// not reported: the app made it by itself.
   Future<void> undo(
     OutboxEntry entry,
     RefusedChange change, {
@@ -90,6 +95,7 @@ class RefusedChanges {
     required int revision,
     required Future<void> Function(int before) setRevision,
     String? cursor,
+    bool tell = true,
   }) async {
     final cursorName = cursor ?? collection;
     await store.db.transaction(() async {
@@ -103,7 +109,8 @@ class RefusedChanges {
       await store.done(entry);
     });
     _scopes.putIfAbsent(collection, () => {}).add(scope);
-    if (!_changes.any((c) => c.kind == change.kind && c.id == change.id)) {
+    if (tell &&
+        !_changes.any((c) => c.kind == change.kind && c.id == change.id)) {
       _changes.add(change);
     }
   }

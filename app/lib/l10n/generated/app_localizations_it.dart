@@ -8059,6 +8059,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String setChangeOutdated(String set) {
+    return 'Il set “$set” è stato modificato nel frattempo su un altro dispositivo. La tua modifica non è stata quindi mantenuta.';
+  }
+
+  @override
   String adjustmentChangeUndone(String song) {
     return 'Il server non ha accettato i tuoi adattamenti personali di “$song”. Sono stati annullati su questo dispositivo.';
   }

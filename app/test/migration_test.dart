@@ -172,9 +172,17 @@ void downgradeToSchema61(Database raw) {
   raw.execute('ALTER TABLE set_items DROP COLUMN details');
 }
 
+/// Turns a current database back into schema 65: pending changes without
+/// whether the app made them and what was sent last (#2029).
+void downgradeToSchema65(Database raw) {
+  raw.execute('ALTER TABLE sync_outbox DROP COLUMN automatic');
+  raw.execute('ALTER TABLE sync_outbox DROP COLUMN sent');
+}
+
 /// Turns a current database back into schema 64: conflicts without the
 /// person who changed the song on the server (#1895).
 void downgradeToSchema64(Database raw) {
+  downgradeToSchema65(raw);
   raw.execute('ALTER TABLE song_conflicts DROP COLUMN updated_by');
 }
 
@@ -2508,6 +2516,26 @@ void main() {
             fetchedAt: DateTime(2026),
           ),
         );
+    await upgraded.close();
+  });
+
+  test('upgrades a schema 65 database: pending changes count as made by '
+      'hand (#2029)', () async {
+    final current = AppDatabase(NativeDatabase(file));
+    await markDirty(current, SyncCollection.setlists, 'set1', scope: 'b1');
+    await current.close();
+
+    final raw = sqlite3.open(file.path);
+    downgradeToSchema65(raw);
+    raw.execute('PRAGMA user_version = 65');
+    raw.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    final entry = await upgraded.select(upgraded.syncOutbox).getSingle();
+    expect(
+      (entry.recordId, entry.automatic, entry.sent),
+      ('set1', false, null),
+    );
     await upgraded.close();
   });
 

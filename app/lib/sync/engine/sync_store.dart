@@ -153,6 +153,32 @@ class SyncStore {
         (o) => o.recordId,
       )).keys.toSet();
 
+  /// The pending changes of the records [ids] of [collection], of every
+  /// account.
+  Future<List<OutboxEntry>> entries(String collection, List<String> ids) async {
+    final result = <OutboxEntry>[];
+    for (var i = 0; i < ids.length; i += 500) {
+      final chunk = ids.sublist(i, math.min(i + 500, ids.length));
+      result.addAll(
+        await (db.select(db.syncOutbox)..where(
+              (o) => o.collection.equals(collection) & o.recordId.isIn(chunk),
+            ))
+            .get(),
+      );
+    }
+    return result;
+  }
+
+  /// Keeps what is about to be sent of [entry] ([SyncOutbox.sent]).
+  Future<void> sending(OutboxEntry entry, String fingerprint) =>
+      (db.update(db.syncOutbox)..where(
+            (o) =>
+                o.collection.equals(entry.collection) &
+                o.recordId.equals(entry.recordId) &
+                o.userId.equals(entry.userId),
+          ))
+          .write(SyncOutboxCompanion(sent: Value(fingerprint)));
+
   /// Which of [ids] are songs on this device (also deleted ones).
   Future<Set<String>> existingSongs(List<String> ids) async => (await byId(
     ids.toSet().toList(),

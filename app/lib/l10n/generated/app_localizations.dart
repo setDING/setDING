@@ -12309,6 +12309,12 @@ abstract class AppLocalizations {
   /// **'Der Server hat die Änderung am Set «{set}» nicht angenommen. Sie wurde auf diesem Gerät rückgängig gemacht.'**
   String setChangeUndone(String set);
 
+  /// A change of a set that someone else had changed meanwhile; undone in favour of the newer version (#2029).
+  ///
+  /// In de, this message translates to:
+  /// **'Das Set «{set}» wurde inzwischen auf einem anderen Gerät geändert. Deine Änderung wurde deshalb nicht übernommen.'**
+  String setChangeOutdated(String set);
+
   /// A change of the personal adjustments of a song the server refused for good; undone on this device (#1260).
   ///
   /// In de, this message translates to:

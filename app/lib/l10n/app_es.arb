@@ -2095,6 +2095,7 @@
   "attachmentChangesUndone": "{count, plural, =1{El servidor no aceptó el cambio de 1 adjunto. Se deshizo en este dispositivo.} other{El servidor no aceptó los cambios de {count} adjuntos. Se deshicieron en este dispositivo.}}",
   "songChangeUndone": "El servidor no aceptó el cambio de la canción “{song}”. Se deshizo en este dispositivo.",
   "setChangeUndone": "El servidor no aceptó el cambio del set “{set}”. Se deshizo en este dispositivo.",
+  "setChangeOutdated": "El set “{set}” se modificó mientras tanto en otro dispositivo, por lo que tu cambio no se conservó.",
   "adjustmentChangeUndone": "El servidor no aceptó tus ajustes personales de “{song}”. Se deshicieron en este dispositivo.",
   "syncChangesUndone": "{count, plural, =1{El servidor no aceptó 1 cambio. Se deshizo en este dispositivo.} other{El servidor no aceptó {count} cambios. Se deshicieron en este dispositivo.}}",
   "songKeptOnDevice": "El servidor no aceptó la canción nueva “{song}”. Se conservó en “En este dispositivo”.",

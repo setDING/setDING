@@ -145,22 +145,27 @@ String overlayRecordId(String ownerId, String songId) => '$ownerId:$songId';
 ///
 /// A pending entry of the record without an account (made signed out or
 /// before schema 52) takes the change too instead of a second entry.
+///
+/// [automatic] marks a change the app made by itself (#2029); an entry stays
+/// automatic only while all of its changes are.
 Future<void> markDirty(
   AppDatabase db,
   String collection,
   String recordId, {
   required String scope,
+  bool automatic = false,
 }) async {
   if (scope == localBandId) return;
   // One statement, so a caller's write and its entry fail together.
   await db.customStatement(
-    'INSERT INTO sync_outbox (collection, record_id, user_id, version) '
+    'INSERT INTO sync_outbox (collection, record_id, user_id, version, automatic) '
     'VALUES (?1, ?2, CASE WHEN EXISTS (SELECT 1 FROM sync_outbox '
     "WHERE collection = ?1 AND record_id = ?2 AND user_id = '') "
-    "THEN '' ELSE ?3 END, 1) "
+    "THEN '' ELSE ?3 END, 1, ?4) "
     'ON CONFLICT (collection, record_id, user_id) '
-    'DO UPDATE SET version = version + 1',
-    [collection, recordId, db.outboxUser],
+    'DO UPDATE SET version = version + 1, '
+    'automatic = MIN(automatic, excluded.automatic)',
+    [collection, recordId, db.outboxUser, automatic ? 1 : 0],
   );
   db.notifyUpdates({
     TableUpdate.onTable(db.syncOutbox, kind: UpdateKind.insert),

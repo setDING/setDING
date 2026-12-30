@@ -12,6 +12,30 @@
 // - `details` (ADR-0087): the notes of a set marker, like `icon`. Newer
 //   apps send an empty string when a marker has none, which clears them.
 
+//
+// A set is saved as a whole, so a change based on an older version than the
+// stored one would undo what someone else changed meanwhile (#2029): a client
+// sends the revision its change is based on in `revision`, and an outdated
+// one is refused with 409, as for songs. Apps before 0.32.0 send none; their
+// change still wins. The check, the merge and the save run in one write
+// transaction on the set as it is stored then (see `rebaseOnStored`).
+
+onRecordUpdateRequest((e) => {
+  e.app.runInTransaction((txApp) => {
+    e.app = txApp;
+    const sync = require(`${__hooks}/lib/sync.js`);
+    sync.rebaseOnStored(e);
+    const base = (e.requestInfo().body || {})["revision"];
+    if (base !== undefined && base !== null && base !== "" &&
+      !(Number(base) >= e.record.original().getInt("revision"))) {
+      throw new ApiError(409, "The set was changed on the server.", {
+        revision: new ValidationError("conflict", "The set was changed on the server."),
+      });
+    }
+    e.next();
+  });
+}, "setlists");
+
 onRecordUpdateRequest((e) => {
   const kept = ["played", "icon", "details"];
   const parse = (record) => {

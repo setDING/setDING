@@ -84,10 +84,11 @@ void main() {
       'name': 'Forged',
     });
     final u = await band.admin.patch('setlists', set.json['id'] as String, {
-      'revision': 1,
+      'revision': 999999,
       'updated_by': band.member.id,
     });
     u.expectStatus(200);
+    expect(u.json['revision'], lessThan(999999));
     expect(u.json['revision'], greaterThan(set.json['revision'] as int));
     expect(u.json['updated_by'], band.admin.id);
   });
