@@ -235,11 +235,13 @@ class _BackupImportDialogState extends ConsumerState<_BackupImportDialog> {
   void initState() {
     super.initState();
     final library = ref.read(currentLibraryProvider);
-    ref.read(backupServiceProvider).preview(widget.contents, library.id).then((
-      preview,
-    ) {
-      if (mounted) setState(() => _preview = preview);
-    });
+    unawaited(
+      ref.read(backupServiceProvider).preview(widget.contents, library.id).then(
+        (preview) {
+          if (mounted) setState(() => _preview = preview);
+        },
+      ),
+    );
   }
 
   /// Bands of the current library whose sets the person may manage.

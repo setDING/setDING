@@ -355,24 +355,28 @@ class _AnnotationLayerState extends State<AnnotationLayer> {
             lineWidth: editor.lineWidth(widget.font, tool: tool),
             pressure: pressure,
           );
-          editor.commit(widget.songId, widget.target, after: [stroke]);
+          unawaited(
+            editor.commit(widget.songId, widget.target, after: [stroke]),
+          );
         }
       case DrawingTool.stamp:
         final at = _downAt;
         if (at != null && (e.localPosition - at).distance < 16) {
-          editor.commit(
-            widget.songId,
-            widget.target,
-            after: [
-              placement.toStroke(
-                id: _uuid.v4(),
-                tool: AnnotationTool.stamp,
-                color: editor.color,
-                points: [at],
-                lineWidth: editor.stampSize(widget.font),
-                stamp: editor.stamp,
-              ),
-            ],
+          unawaited(
+            editor.commit(
+              widget.songId,
+              widget.target,
+              after: [
+                placement.toStroke(
+                  id: _uuid.v4(),
+                  tool: AnnotationTool.stamp,
+                  color: editor.color,
+                  points: [at],
+                  lineWidth: editor.stampSize(widget.font),
+                  stamp: editor.stamp,
+                ),
+              ],
+            ),
           );
         }
       case DrawingTool.text:
@@ -392,13 +396,15 @@ class _AnnotationLayerState extends State<AnnotationLayer> {
               for (final p in _placed)
                 if (_isSelected(p.stroke.id)) p,
             ];
-            editor.commit(
-              widget.songId,
-              widget.target,
-              before: [for (final p in selected) p.stroke],
-              after: [
-                for (final p in selected) placement.restore(p.moved(offset)),
-              ],
+            unawaited(
+              editor.commit(
+                widget.songId,
+                widget.target,
+                before: [for (final p in selected) p.stroke],
+                after: [
+                  for (final p in selected) placement.restore(p.moved(offset)),
+                ],
+              ),
             );
           }
         } else if (_lasso case final lasso? when lasso.length > 2) {
@@ -446,7 +452,14 @@ class _AnnotationLayerState extends State<AnnotationLayer> {
 
   void _commitErase(PagePlacement placement) {
     final (:before, :after) = _eraser.result(_placed, placement);
-    _editor!.commit(widget.songId, widget.target, before: before, after: after);
+    unawaited(
+      _editor!.commit(
+        widget.songId,
+        widget.target,
+        before: before,
+        after: after,
+      ),
+    );
   }
 
   // Text ------------------------------------------------------------------------
@@ -619,32 +632,37 @@ class _AnnotationLayerState extends State<AnnotationLayer> {
     switch (action) {
       case SelectionAction.delete:
         editor.selection = null;
-        editor.commit(widget.songId, widget.target, before: before);
+        unawaited(editor.commit(widget.songId, widget.target, before: before));
       case SelectionAction.recolour:
-        editor.commit(
-          widget.songId,
-          widget.target,
-          before: before,
-          after: [
-            for (final p in selected) placement.restore(p, color: editor.color),
-          ],
+        unawaited(
+          editor.commit(
+            widget.songId,
+            widget.target,
+            before: before,
+            after: [
+              for (final p in selected)
+                placement.restore(p, color: editor.color),
+            ],
+          ),
         );
       case SelectionAction.larger || SelectionAction.smaller:
         final factor = action == SelectionAction.larger ? 1.25 : 0.8;
         final center = _selectionBounds()!.center;
-        editor.commit(
-          widget.songId,
-          widget.target,
-          before: before,
-          after: [
-            for (final p in selected)
-              placement.restore(
-                p,
-                points: scaleAround(p.points, center, factor),
-                lineWidth: p.width * factor,
-                pressure: p.stroke.pressure,
-              ),
-          ],
+        unawaited(
+          editor.commit(
+            widget.songId,
+            widget.target,
+            before: before,
+            after: [
+              for (final p in selected)
+                placement.restore(
+                  p,
+                  points: scaleAround(p.points, center, factor),
+                  lineWidth: p.width * factor,
+                  pressure: p.stroke.pressure,
+                ),
+            ],
+          ),
         );
     }
   }

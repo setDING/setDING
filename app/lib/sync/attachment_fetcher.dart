@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart';
 
 import '../data/attachment_storage.dart';
@@ -23,7 +25,7 @@ class AttachmentFetcher {
   Future<StoredFile?> fetch(String attachmentId) =>
       _running[attachmentId] ??= _fetch(attachmentId).whenComplete(() {
         // A block: returning the removed future would wait for itself.
-        _running.remove(attachmentId);
+        unawaited(_running.remove(attachmentId));
       });
 
   Future<StoredFile?> _fetch(String attachmentId) async {

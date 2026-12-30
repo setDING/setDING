@@ -97,7 +97,9 @@ class MidiSettings extends ConsumerWidget {
                     ],
                     onChanged: (v) {
                       if (v != null) {
-                        notifier.update((s) => s.copyWith(midiProfile: v));
+                        unawaited(
+                          notifier.update((s) => s.copyWith(midiProfile: v)),
+                        );
                       }
                     },
                   ),
@@ -117,7 +119,9 @@ class MidiSettings extends ConsumerWidget {
                 ],
                 onChanged: (v) {
                   if (v != null) {
-                    notifier.update((s) => s.copyWith(midiChannel: v));
+                    unawaited(
+                      notifier.update((s) => s.copyWith(midiChannel: v)),
+                    );
                   }
                 },
               ),
@@ -168,12 +172,12 @@ class _OutputPickerState extends ConsumerState<_OutputPicker> {
     } catch (_) {
       // MIDI not available: the list stays empty.
     }
-    _load();
+    unawaited(_load());
   }
 
   @override
   void dispose() {
-    _changes?.cancel();
+    unawaited(_changes?.cancel());
     super.dispose();
   }
 
@@ -203,8 +207,8 @@ class _OutputPickerState extends ConsumerState<_OutputPicker> {
             tooltip: l10n.settingsMidiSearch,
             icon: const Icon(Icons.refresh),
             onPressed: () {
-              _load();
-              ref.read(midiConnectionProvider.notifier).retry();
+              unawaited(_load());
+              unawaited(ref.read(midiConnectionProvider.notifier).retry());
             },
           ),
         ),

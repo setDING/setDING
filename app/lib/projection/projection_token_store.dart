@@ -3,6 +3,8 @@
 /// renewed on demand.
 library;
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -28,7 +30,7 @@ class ProjectionTokenStore {
   /// Replaces the token: links with the old one stop working.
   String renew() {
     final token = newProjectionToken();
-    _prefs.setString(key, token);
+    unawaited(_prefs.setString(key, token));
     return token;
   }
 }

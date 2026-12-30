@@ -171,7 +171,7 @@ class SyncController extends Notifier<SyncStatus> {
     );
     _applyMode(mode);
     // At start and after signing in.
-    if (mode != SyncMode.manual) Future.microtask(syncNow);
+    if (mode != SyncMode.manual) unawaited(Future.microtask(syncNow));
     return initial;
   }
 

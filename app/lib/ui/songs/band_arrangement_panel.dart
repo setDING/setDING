@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:chordpro/chordpro.dart' as cp;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -201,7 +203,7 @@ class ArrangementBandChoice extends ConsumerWidget {
         ],
         onChanged: (id) {
           if (id == null || id == band.id) return;
-          ref.read(selectedBandIdProvider.notifier).select(id);
+          unawaited(ref.read(selectedBandIdProvider.notifier).select(id));
         },
       ),
     );

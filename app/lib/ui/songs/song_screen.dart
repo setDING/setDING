@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:chordpro/chordpro.dart' hide Key;
 import 'package:drift/drift.dart' show Value;
 import 'package:material_ui/material_ui.dart';
@@ -176,7 +178,9 @@ class _SongScreenState extends ConsumerState<SongScreen> {
             key: const Key('attachment-open-trash'),
             onPressed: () {
               if (!mounted) return;
-              context.push<void>(AppPaths.songsTrash(song!.libraryId));
+              unawaited(
+                context.push<void>(AppPaths.songsTrash(song!.libraryId)),
+              );
             },
           ),
         );

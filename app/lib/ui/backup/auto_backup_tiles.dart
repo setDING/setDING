@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -161,7 +163,7 @@ class AutoBackupTiles extends ConsumerWidget {
                   DropdownMenuItem(value: n, child: Text('$n')),
               ],
               onChanged: (n) {
-                if (n != null) controller.setKeep(n);
+                if (n != null) unawaited(controller.setKeep(n));
               },
             ),
           ),

@@ -190,7 +190,7 @@ class ProjectionServer {
       );
     final client = _Client(response);
     _clients.add(client);
-    client.done.then((_) => _clients.remove(client));
+    unawaited(client.done.then((_) => _clients.remove(client)));
     client.send('retry: 2000\n\n${_event(_state)}');
   }
 
@@ -259,7 +259,7 @@ class _Client {
         .catchError((_) {})
         .whenComplete(() => _closed = true);
     // The browser went away: end the stream instead of buffering for it.
-    _response.done.catchError((_) {}).whenComplete(close);
+    unawaited(_response.done.catchError((_) {}).whenComplete(close));
   }
 
   final HttpResponse _response;
@@ -272,6 +272,6 @@ class _Client {
   }
 
   void close() {
-    if (!_out.isClosed) _out.close();
+    if (!_out.isClosed) unawaited(_out.close());
   }
 }

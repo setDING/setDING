@@ -527,8 +527,8 @@ abstract class PocketBaseSession implements SyncBackend {
 
   @override
   void dispose() {
-    _subscription.cancel();
-    _changes.close();
+    unawaited(_subscription.cancel());
+    unawaited(_changes.close());
   }
 
   /// Records read per request of a pull.

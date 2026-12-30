@@ -86,12 +86,12 @@ class _DeepLinkListenerState extends ConsumerState<DeepLinkListener> {
     // On the web the router already opened the link of the page (ADR-0065).
     final router = GoRouter.of(context);
     if (router.state.uri.path == location) return;
-    router.push(location);
+    unawaited(router.push(location));
   }
 
   @override
   void dispose() {
-    _subscription?.cancel();
+    unawaited(_subscription?.cancel());
     super.dispose();
   }
 

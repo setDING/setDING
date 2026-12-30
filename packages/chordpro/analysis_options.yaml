@@ -9,6 +9,8 @@ analyzer:
 linter:
   rules:
     - unawaited_futures
+    # A future is awaited, handled or dropped on purpose with unawaited().
+    - discarded_futures
     - avoid_dynamic_calls
     - cancel_subscriptions
     - close_sinks

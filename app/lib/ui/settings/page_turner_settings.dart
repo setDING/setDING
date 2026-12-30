@@ -183,7 +183,7 @@ class _PairDialogState extends State<_PairDialog> {
   void initState() {
     super.initState();
     _sub = widget.keys.listen((device) {
-      _sub?.cancel();
+      unawaited(_sub?.cancel());
       _sub = null;
       if (mounted) Navigator.of(context).pop(device);
     });
@@ -191,7 +191,7 @@ class _PairDialogState extends State<_PairDialog> {
 
   @override
   void dispose() {
-    _sub?.cancel();
+    unawaited(_sub?.cancel());
     super.dispose();
   }
 

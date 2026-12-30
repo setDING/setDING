@@ -83,7 +83,7 @@ class MidiConnection extends Notifier<MidiStatus> {
     }
     ref.onDispose(() {
       session.active = false;
-      sub?.cancel();
+      unawaited(sub?.cancel());
       // The settings changed: let go of the device that was connected.
       if (session.connectedId case final id?) {
         unawaited(

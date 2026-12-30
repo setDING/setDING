@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
@@ -456,7 +457,9 @@ class _ImportDialogState extends ConsumerState<SongArchiveImportDialog> {
           targets.firstOrNull;
       // After this frame: _load calls setState.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _preview == null && !_loading) _load(preferred?.id);
+        if (mounted && _preview == null && !_loading) {
+          unawaited(_load(preferred?.id));
+        }
       });
     }
     final preview = _preview;

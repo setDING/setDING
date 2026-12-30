@@ -49,21 +49,23 @@ class _LatencyCalibrationDialogState
     final config = ClickConfig.of(s);
     // Read only at the taps, the clock of the click is behind (#2019).
     _metronome.holdClock();
-    _metronome.start(
-      meter: Meter.common,
-      bpm: _bpm,
-      config: ClickConfig(
-        enabled: true,
-        volume: config.volume,
-        sound: config.sound,
-        accent: config.accent,
+    unawaited(
+      _metronome.start(
+        meter: Meter.common,
+        bpm: _bpm,
+        config: ClickConfig(
+          enabled: true,
+          volume: config.volume,
+          sound: config.sound,
+          accent: config.accent,
+        ),
       ),
     );
   }
 
   @override
   void dispose() {
-    _metronome.stop();
+    unawaited(_metronome.stop());
     _metronome.releaseClock();
     super.dispose();
   }

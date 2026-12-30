@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -285,7 +286,7 @@ class _SetProgressScrubberState extends State<SetProgressScrubber> {
           );
     // Most moves stay on the same item: nothing to rebuild (#1403).
     if (_scrubbing && selected == _selected) return;
-    if (selected != null) HapticFeedback.selectionClick();
+    if (selected != null) unawaited(HapticFeedback.selectionClick());
     setState(() {
       _scrubbing = true;
       _selected = selected;

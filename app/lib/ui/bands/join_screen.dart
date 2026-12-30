@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -133,7 +135,9 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
 
     // Continue automatically after signing in (also into a further account).
     ref.listen(authProvider, (previous, next) {
-      if (next != null && previous?.id != next.id && _token != null) _check();
+      if (next != null && previous?.id != next.id && _token != null) {
+        unawaited(_check());
+      }
     });
 
     return Scaffold(

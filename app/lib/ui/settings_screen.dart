@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -73,7 +75,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (_wide) {
       setState(() => _selected = category);
     } else {
-      context.push(AppPaths.settingsCategory(category));
+      unawaited(context.push(AppPaths.settingsCategory(category)));
     }
   }
 
@@ -86,9 +88,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         _opened++;
       });
     } else {
-      context.push(
-        AppPaths.settingsCategory(category),
-        extra: {'option': ?option},
+      unawaited(
+        context.push(
+          AppPaths.settingsCategory(category),
+          extra: {'option': ?option},
+        ),
       );
     }
   }

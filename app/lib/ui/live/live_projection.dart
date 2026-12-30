@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:chordpro/chordpro.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
@@ -134,17 +136,19 @@ class LiveProjection extends ChangeNotifier {
         _languageOf(song) == language) {
       return;
     }
-    _languageVersions(song.id).then((versions) {
-      final version = secondLanguageVersion(song, versions, language);
-      if (version == null || _disposed) return;
-      final second = _parse(version.chordproSource);
-      // Paired by position in its own played order (ADR-0068 §9).
-      projection.pairWith(
-        item.song,
-        second,
-        sequence: parseSequence(second.metaValue('x_sequence') ?? ''),
-      );
-    });
+    unawaited(
+      _languageVersions(song.id).then((versions) {
+        final version = secondLanguageVersion(song, versions, language);
+        if (version == null || _disposed) return;
+        final second = _parse(version.chordproSource);
+        // Paired by position in its own played order (ADR-0068 §9).
+        projection.pairWith(
+          item.song,
+          second,
+          sequence: parseSequence(second.metaValue('x_sequence') ?? ''),
+        );
+      }),
+    );
   }
 
   /// Live mode turned to item [index]; turning [back] into a song whose

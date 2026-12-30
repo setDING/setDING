@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -195,7 +197,7 @@ class _ShortcutHelpKeyState extends State<ShortcutHelpKey> {
     if (route is! PageRoute || !routeOnTop(context)) {
       return KeyEventResult.ignored;
     }
-    showShortcutHelp(context);
+    unawaited(showShortcutHelp(context));
     return KeyEventResult.handled;
   }
 
