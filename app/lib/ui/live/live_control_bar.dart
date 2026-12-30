@@ -100,6 +100,7 @@ class LiveControlBar extends ConsumerWidget {
     this.onUseKeyForBand,
     this.onDraw,
     this.onReport,
+    this.onSync,
     this.onSendProgram,
     this.onEditProgram,
     this.onProject,
@@ -132,6 +133,10 @@ class LiveControlBar extends ConsumerWidget {
 
   /// Reports a mistake in the song (ADR-0060), from the overflow menu at
   /// the end of the bar (#1487); null without a song.
+  /// Starts a sync by hand (ADR-0089), e.g. in a rehearsal; null while
+  /// signed out.
+  final VoidCallback? onSync;
+
   final VoidCallback? onReport;
 
   /// Sends the song's keyboard program again (ADR-0039), on a long press
@@ -408,6 +413,7 @@ class LiveControlBar extends ConsumerWidget {
         : null;
     Widget? more() {
       if (onReport == null &&
+          onSync == null &&
           onProject == null &&
           onDiagrams == null &&
           onHiddenParts == null) {
@@ -421,6 +427,7 @@ class LiveControlBar extends ConsumerWidget {
         onDiagrams: onDiagrams,
         diagramsShown: diagramsShown,
         onReport: onReport,
+        onSync: onSync,
         onProject: onProject,
         projecting: projecting,
         wrap: (button, open) =>
@@ -643,6 +650,7 @@ class _MoreMenu extends StatefulWidget {
     required this.onDiagrams,
     required this.diagramsShown,
     required this.onReport,
+    required this.onSync,
     required this.onProject,
     required this.projecting,
     required this.wrap,
@@ -661,6 +669,9 @@ class _MoreMenu extends StatefulWidget {
   final bool diagramsShown;
 
   final VoidCallback? onReport;
+
+  /// Starts a sync by hand (ADR-0089); null while signed out.
+  final VoidCallback? onSync;
 
   /// Starts the lyrics projection (ADR-0068), or shows its links while it
   /// is [projecting]; a dot on ⋮ shows that it runs.
@@ -721,6 +732,13 @@ class _MoreMenuState extends State<_MoreMenu> {
                     : l10n.projectionStart,
                 active: widget.projecting,
                 onTap: project,
+              ),
+            if (widget.onSync case final sync?)
+              MenuAction(
+                key: const Key('live-sync-now'),
+                icon: Icons.sync,
+                label: l10n.syncNow,
+                onTap: sync,
               ),
             if (widget.onReport case final report?)
               MenuAction(

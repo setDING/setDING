@@ -27,23 +27,31 @@ void moveInMap<V>(Map<int, V> map, LiveMove move) {
 }
 
 /// Whether [items] stand in another order than the set's as loaded: an
-/// order for now (#1732).
+/// order for now (#1732). Items without a place in the set do not count.
 bool isTemporaryOrder(List<LiveItem> items) {
-  for (var i = 0; i < items.length; i++) {
-    final position = items[i].setPosition;
-    if (position != null && position != i) return true;
+  int? last;
+  for (final item in items) {
+    final position = item.setPosition;
+    if (position == null) continue;
+    if (last != null && position < last) return true;
+    last = position;
   }
   return false;
 }
 
 /// The moves that put [items] back into the set's order as loaded, in the
-/// order to apply them.
+/// order to apply them. Items without a place in the set keep theirs.
 List<LiveMove> movesToSetOrder(List<LiveItem> items) {
   final order = [for (final item in items) item.setPosition];
+  final sorted = order.nonNulls.toList()..sort();
+  final places = sorted.iterator;
+  final wanted = [
+    for (final p in order) p == null ? null : (places..moveNext()).current,
+  ];
   final moves = <LiveMove>[];
   for (var target = 0; target < order.length; target++) {
-    final from = order.indexWhere((p) => p != null && p == target, target);
-    if (from < 0 || from == target) continue;
+    if (order[target] == wanted[target]) continue;
+    final from = order.indexOf(wanted[target], target);
     final move = (from: from, to: target);
     moveInList(order, move);
     moves.add(move);

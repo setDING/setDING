@@ -505,7 +505,8 @@ void listenForReportAnswers(BuildContext context, WidgetRef ref) {
     final report = next.lastReport;
     if (report == null ||
         identical(report, previous?.lastReport) ||
-        next.afterLive) {
+        next.afterLive ||
+        next.inLive) {
       return;
     }
     final me = ref.read(authProvider)?.id;

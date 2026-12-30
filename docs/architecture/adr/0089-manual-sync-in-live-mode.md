@@ -97,3 +97,7 @@ decision waits until after live mode.
   the place in the set stays.
 - 2026-12-30: **Accepted** by the owner, with *Sync now* offered after an own change of
   the set.
+- 2026-12-30: Implemented (#2087). `SyncController.syncInLive` runs the one sync,
+  `renewItems` matches the items by their set item. The changes also wait while a sheet or
+  menu is open over the stage or a turn is moving. The offer after moving items comes once
+  the set overview is closed.

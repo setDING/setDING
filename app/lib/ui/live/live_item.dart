@@ -141,6 +141,25 @@ class LiveItem {
         )
       : _song(setPosition: position);
 
+  /// The item once it is no longer in the set and only stays on stage until
+  /// the next turn (ADR-0089).
+  LiveItem withoutSetPosition() => song == null
+      ? LiveItem.marker(
+          icon,
+          label,
+          details: details,
+          markerItemId: markerItemId,
+        )
+      : LiveItem.song(
+          song!,
+          arrangement: arrangement,
+          setTranspose: setTranspose,
+          setSequence: setSequence,
+          setItemId: setItemId,
+          attachmentId: attachmentId,
+          temporaryTranspose: temporaryTranspose,
+        );
+
   LiveItem _song({
     BandArrangement? Function()? arrangement,
     int? setTranspose,

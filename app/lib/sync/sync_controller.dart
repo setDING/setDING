@@ -78,6 +78,7 @@ class SyncStatus {
     this.lastSync,
     this.lastReport,
     this.afterLive = false,
+    this.inLive = false,
   });
 
   final bool running;
@@ -90,6 +91,10 @@ class SyncStatus {
   /// came in during the performance and are summed up once (#691).
   final bool afterLive;
 
+  /// [lastReport] is a run the musician started in live mode (ADR-0089),
+  /// which tells the result itself: the screens below say nothing.
+  final bool inLive;
+
   SyncStatus copyWith({
     bool? running,
     DateTime? lastSync,
@@ -99,6 +104,7 @@ class SyncStatus {
     lastSync: lastSync ?? this.lastSync,
     lastReport: lastReport ?? this.lastReport,
     afterLive: afterLive,
+    inLive: inLive,
   );
 }
 
@@ -107,7 +113,8 @@ class SyncStatus {
 /// seconds after local changes, on realtime events from the server and
 /// every few minutes. Paused while live mode is open, so nothing changes on
 /// stage (ADR-0007): a running sync stops after its current step, and what
-/// it left out or was requested meanwhile runs afterwards.
+/// it left out or was requested meanwhile runs afterwards. Only a sync the
+/// musician starts there runs ([syncInLive], ADR-0089).
 class SyncController extends Notifier<SyncStatus> {
   static const localDelay = Duration(seconds: 3);
   static const remoteDelay = Duration(seconds: 1);
@@ -308,6 +315,41 @@ class SyncController extends Notifier<SyncStatus> {
     _requested = false;
     final afterLive = _catchingUp;
     _catchingUp = false;
+    return _run(refreshBands: refreshBands, afterLive: afterLive);
+  }
+
+  Future<SyncReport?>? _byHand;
+
+  /// Runs one sync although live mode is open, because the musician asked
+  /// for it (ADR-0089); everything automatic stays paused. [onStored] is
+  /// called once the texts, sets and arrangements are stored, before files
+  /// are downloaded. A call while one runs gets that one.
+  Future<SyncReport?> syncInLive({void Function()? onStored}) =>
+      _byHand ??= _syncInLive(onStored).whenComplete(() => _byHand = null);
+
+  Future<SyncReport?> _syncInLive(void Function()? onStored) async {
+    final requested = _requested;
+    _requested = false;
+    final engine = ref.read(syncEngineProvider)
+      ..paused = false
+      ..onRecordsStored = onStored;
+    try {
+      final report = await _run(refreshBands: true, inLive: true);
+      // What waited for the end of live mode still does.
+      if (report?.error != null) _requested |= requested;
+      return report;
+    } finally {
+      engine
+        ..onRecordsStored = null
+        ..paused = _paused > 0;
+    }
+  }
+
+  Future<SyncReport?> _run({
+    required bool refreshBands,
+    bool afterLive = false,
+    bool inLive = false,
+  }) async {
     final bands = refreshBands || _refreshBands;
     _refreshBands = false;
     state = state.copyWith(running: true);
@@ -350,6 +392,8 @@ class SyncController extends Notifier<SyncStatus> {
       lastSync: lastSync,
       lastReport: report,
       afterLive: afterLive,
+      // Left meanwhile: the screens tell it as usual.
+      inLive: inLive && _paused > 0,
     );
     return report;
   }

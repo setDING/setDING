@@ -19,6 +19,7 @@ import '../render/render_cache.dart';
 import '../render/song_header.dart' show StageChip, tempoText;
 import '../render/song_style.dart' show StageColors;
 import 'live_item.dart';
+import 'live_renew.dart';
 import 'live_reorder.dart';
 import 'set_progress_bar.dart' show SetProgressScrubber;
 
@@ -86,6 +87,20 @@ class LiveBeat extends ChangeNotifier {
     if (_active case final active?) _active = movedIndex(active, move);
     if (_shownIndex case final shown?) _shownIndex = movedIndex(shown, move);
     notifyListeners();
+  }
+
+  /// The items were renewed (ADR-0089): the tempo for tonight and a running
+  /// beat go to where [to] says their item stands now. A running beat keeps
+  /// its tempo; a changed one of the song applies from the next start.
+  void renew(int? Function(int index) to) {
+    renewMap(_stageTempo, to);
+    if (_shownIndex case final shown?) _shownIndex = to(shown);
+    if (_active case final active?) {
+      _active = to(active);
+      if (_active == null) unawaited(metronome.stop());
+    }
+    notifyListeners();
+    _prepare();
   }
 
   final _tapTempo = TapTempo();

@@ -359,6 +359,8 @@
   "liveOrderTemporary": "Ordem temporária",
   "liveOrderReset": "Voltar à ordem do set",
   "liveOrderMove": "Mover",
+  "liveSyncUpToDate": "Está tudo atualizado.",
+  "liveSyncOffer": "Os outros só veem a tua alteração depois de sincronizares.",
   "liveExit": "Sair do modo ao vivo",
   "liveZonePrevious": "Página anterior",
   "liveZoneControls": "Controlos",

@@ -1193,6 +1193,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get liveOrderMove => 'Verschieben';
 
   @override
+  String get liveSyncUpToDate => 'Alles ist aktuell.';
+
+  @override
+  String get liveSyncOffer =>
+      'Die anderen sehen deine Änderung erst, wenn du synchronisierst.';
+
+  @override
   String get liveExit => 'Live-Modus beenden';
 
   @override

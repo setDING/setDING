@@ -573,30 +573,33 @@ class _LiveRouteState extends ConsumerState<LiveRoute> {
     }
   }
 
-  Future<void> _load() async {
+  Future<({List<LiveItem> items, int start})> _loadAll() async {
     final container = ProviderScope.containerOf(context, listen: false);
-    final List<LiveItem> items;
-    var start = 0;
     if (widget.setId case final setId?) {
-      final loaded = await LiveScreen.loadSet(
+      return LiveScreen.loadSet(
         container,
         setId,
         index: widget.index,
         firstSong: widget.firstSong,
       );
-      items = loaded.items;
-      start = loaded.start;
-    } else {
-      items = await LiveScreen.loadSong(
-        container,
-        widget.songId!,
-        attachmentId: widget.attachmentId,
-      );
     }
+    final items = await LiveScreen.loadSong(
+      container,
+      widget.songId!,
+      attachmentId: widget.attachmentId,
+    );
+    return (items: items, start: 0);
+  }
+
+  /// The items as they are in the database now (ADR-0089).
+  Future<List<LiveItem>> _read() async => (await _loadAll()).items;
+
+  Future<void> _load() async {
+    final loaded = await _loadAll();
     if (!mounted) return;
     setState(() {
-      _items = items;
-      _start = start;
+      _items = loaded.items;
+      _start = loaded.start;
     });
   }
 
@@ -619,6 +622,7 @@ class _LiveRouteState extends ConsumerState<LiveRoute> {
       initialIndex: _start,
       initialSongPage: _resumed?.songPage ?? 0,
       playingSince: _resumed?.playingSince,
+      reload: _read,
       // A set can be resumed where it was left; a single song is one tap
       // away on its screen (#1657).
       onResume: setId == null

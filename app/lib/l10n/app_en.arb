@@ -475,6 +475,8 @@
   "liveOrderTemporary": "Temporary order",
   "liveOrderReset": "Back to the set's order",
   "liveOrderMove": "Move",
+  "liveSyncUpToDate": "Everything is up to date.",
+  "liveSyncOffer": "The others only see your change once you sync.",
   "liveExit": "Exit live mode",
   "liveZonePrevious": "Previous page",
   "@liveZonePrevious": {"description": "Names of the three tap zones of live mode, drawn over the stage with the first-visit hint (#1662): liveZone*. Short, two words at most."},

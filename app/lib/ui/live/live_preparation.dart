@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../render/song_view.dart';
+import 'live_renew.dart';
 import 'live_reorder.dart';
 
 /// How far a page of live mode is built (issue #296, ADR-0007).
@@ -100,7 +101,7 @@ class PagePreparation extends ChangeNotifier {
 /// still shows the whole song.
 class LivePreparation {
   LivePreparation({
-    required this.length,
+    required this._length,
     required int current,
     this.linesPerStep = 4,
     this.warmAhead = false,
@@ -109,7 +110,8 @@ class LivePreparation {
   }
 
   /// Number of pages.
-  final int length;
+  int get length => _length;
+  int _length;
 
   /// Whether the songs further away are fitted ahead ([warming]); the live
   /// screen builds the page for it.
@@ -236,6 +238,29 @@ class LivePreparation {
     moveInMap(_pages, move);
     if (warming.value != null) _endWarm(done: false);
     _warmed.clear();
+    focus(current);
+  }
+
+  /// The items were renewed (ADR-0089): there are [length] now, each
+  /// standing where [to] says, [current] on stage. Every song is fitted
+  /// ahead again; fits that are still right are found at once.
+  void renew(
+    int? Function(int index) to, {
+    required int length,
+    required int current,
+  }) {
+    if (warming.value != null) _endWarm(done: false);
+    _warmed.clear();
+    _length = length;
+    final gone = renewMap(_pages, to);
+    if (gone.isNotEmpty) {
+      // Their pages still listen until the next frame.
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        for (final page in gone) {
+          page.dispose();
+        }
+      });
+    }
     focus(current);
   }
 

@@ -25,6 +25,7 @@ import liveClock from '../../../../../../docs/screenshots/live_clock.png';
 import scopeLiveKey from '../../../../../../docs/screenshots/scope_live_key.png';
 import temporaryKey from '../../../../../../docs/screenshots/live_temporary_key.png';
 import temporaryKeyMenu from '../../../../../../docs/screenshots/live_temporary_key_menu.png';
+import liveSync from '../../../../../../docs/screenshots/live_sync.png';
 import temporaryOrder from '../../../../../../docs/screenshots/live_temporary_order.png';
 import liveBattery from '../../../../../../docs/screenshots/live_battery.png';
 import liveTapZones from '../../../../../../docs/screenshots/live_tap_zones.png';
@@ -158,15 +159,31 @@ band changes the order in the middle of a rehearsal. The song on stage stays whe
 it is, and turning follows the new order.
 
 - **Leaders and set planners** change the order of the set itself, for the whole
-  band (**Moving songs changes the order of this set – for the whole band.**). It
-  reaches the others with the next sync after live mode: whoever is in live mode
-  meanwhile sees it the next time they start it.
+  band (**Moving songs changes the order of this set – for the whole band.**). When you
+  close the set overview, a message offers **Sync now**, so the others can
+  [take the change over](#syncing-in-a-rehearsal) at once. Otherwise it reaches them
+  after live mode.
 - **Everyone else** changes the order **for now** (**Moving changes the order for
   now – on this device only, until you leave live mode.**): the set does not change
   and nothing is synced. The overview then says **Temporary order**, and **Back to
   the set's order** puts it back.
 
 <Image src={temporaryOrder} alt="The set overview of a member in live mode: Last Call moved up to second place, Temporary order with the button Back to the set's order, a handle at each song" />
+
+### Syncing in a rehearsal
+
+In live mode nothing changes on stage by itself. When someone corrects a chord,
+changes the key or moves a song in the rehearsal, get the change with **More** (⋮) →
+**Sync now**, without leaving live mode. You need to be signed in and online.
+
+1. Whoever changed something syncs first: that sends the change.
+2. Then everyone else syncs on their device.
+
+<Image src={liveSync} alt="Live mode with the open More menu: Project lyrics, Sync now and Report a mistake" />
+
+The open song is replaced by the new version at once, and you stay at your place in
+the set. If it is no longer in the set, it stays until you turn on. A key or an order
+for now is kept, and a running beat goes on. A message tells you what changed.
 
 On a tablet in landscape each control has a short label below it (**Set**,
 **Draw**, **Key**, **Font**, …) and the chord view shows **Chords**,
