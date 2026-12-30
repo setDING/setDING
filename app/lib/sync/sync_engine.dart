@@ -319,6 +319,7 @@ class SyncEngine {
       final p = await _push(user.id);
       pushed += p.$1;
       conflicts += p.$2;
+      final notSent = p.$3;
       // The server's version of records whose change it refused (#1229,
       // #1260, #1264); songs first, which the others need.
       pulled += await _songs.pullUndone(logChangesFor: user.id);
@@ -354,6 +355,8 @@ class SyncEngine {
         changes: _changes.takeRun(),
         refusedUploads: _attachments.takeRefused(),
         undoneChanges: _undone.take(),
+        // The server failed on single records; the rest was sent (#2032).
+        error: notSent?.kind,
       );
     } on BackendException catch (e) {
       _log.warning('Sync stopped', e);
@@ -534,10 +537,63 @@ class SyncEngine {
     }
   }
 
-  /// Returns (pushed, new conflicts).
-  Future<(int, int)> _push(String userId) async {
+  /// Records the server may fail on in one run before the run ends: more
+  /// than these look like the server, not like the records.
+  static const maxPushFailures = 3;
+
+  /// Whether [e] may belong to the one record that was sent (#2032): a
+  /// server error (5xx) or an answer that did not come from the server,
+  /// e.g. the block page of a proxy for this request. The pulls before the
+  /// push went through, so the connection works. No network, a rate limit,
+  /// a needed update or a lost session concern every record.
+  static bool _ofRecord(BackendException e) => switch (e.kind) {
+    BackendErrorKind.foreignResponse => true,
+    BackendErrorKind.server => !e.refused && e.statusCode != 429,
+    _ => false,
+  };
+
+  /// Whether [entry] needs a record that was not sent in this run
+  /// ([failedSongs], or a contact): sent without it, the server would
+  /// refuse it for good, and the refusal would undo it on this device.
+  Future<bool> _waitsFor(
+    OutboxEntry entry,
+    Set<String> failedSongs, {
+    required bool contactFailed,
+  }) async {
+    if (failedSongs.isEmpty && !contactFailed) return false;
+    final id = entry.recordId;
+    Future<bool> has(String sql) async =>
+        (await db.customSelect(sql, variables: [Variable.withString(id)]).get())
+            .any((r) => failedSongs.contains(r.read<String?>('song_id')));
+    return switch (entry.collection) {
+      SyncCollection.songLinks ||
+      SyncCollection.songReview ||
+      SyncCollection.overlays ||
+      SyncCollection.annotations ||
+      SyncCollection.arrangements => id.split(':').any(failedSongs.contains),
+      SyncCollection.attachments => await has(
+        'SELECT song_id FROM attachments WHERE id = ?',
+      ),
+      SyncCollection.songReports => await has(
+        'SELECT song_id FROM song_reports WHERE id = ?',
+      ),
+      // A lineup names contacts.
+      SyncCollection.setlists =>
+        contactFailed ||
+            await has('SELECT song_id FROM set_items WHERE set_id = ?'),
+      _ => false,
+    };
+  }
+
+  /// Returns (pushed, new conflicts, the first error of a single record
+  /// the run went on after).
+  Future<(int, int, BackendException?)> _push(String userId) async {
     var pushed = 0;
     var conflicts = 0;
+    BackendException? notSent;
+    var failures = 0;
+    final failedSongs = <String>{};
+    var contactFailed = false;
     // Songs first: attachments and overlays need their song on the server.
     const order = [
       SyncCollection.songs,
@@ -568,43 +624,64 @@ class SyncEngine {
           );
     for (final entry in entries) {
       final before = pushed;
-      switch (entry.collection) {
-        case SyncCollection.songs:
-          final r = await _songs.push(entry);
-          if (r == PushResult.done) pushed++;
-          if (r == PushResult.conflict) conflicts++;
-        case SyncCollection.songLinks:
-          if (await _songs.pushLink(entry) == PushResult.done) pushed++;
-        case SyncCollection.songReview:
-          if (await _songs.pushReview(entry) == PushResult.done) pushed++;
-        case SyncCollection.songReports:
-          if (await _reports.push(entry, userId) == PushResult.done) {
-            pushed++;
-          }
-        case SyncCollection.contacts:
-          if (await _contacts.push(entry) == PushResult.done) pushed++;
-        case SyncCollection.setlists:
-          if (await _sets.push(entry) == PushResult.done) pushed++;
-        case SyncCollection.attachments:
-          if (await _attachments.push(entry) == PushResult.done) pushed++;
-        case SyncCollection.overlays:
-          if (await _overlays.push(entry, userId) == PushResult.done) {
-            pushed++;
-          }
-        case SyncCollection.annotations:
-          if (await _annotations.push(entry, userId) == PushResult.done) {
-            pushed++;
-          }
-        case SyncCollection.arrangements:
-          if (await _arrangements.push(entry) == PushResult.done) pushed++;
-        case SyncCollection.userSettings:
-          if (await _settings?.push(entry, userId) == PushResult.done) {
-            pushed++;
-          }
+      if (await _waitsFor(entry, failedSongs, contactFailed: contactFailed)) {
+        continue;
+      }
+      try {
+        switch (entry.collection) {
+          case SyncCollection.songs:
+            final r = await _songs.push(entry);
+            if (r == PushResult.done) pushed++;
+            if (r == PushResult.conflict) conflicts++;
+          case SyncCollection.songLinks:
+            if (await _songs.pushLink(entry) == PushResult.done) pushed++;
+          case SyncCollection.songReview:
+            if (await _songs.pushReview(entry) == PushResult.done) pushed++;
+          case SyncCollection.songReports:
+            if (await _reports.push(entry, userId) == PushResult.done) {
+              pushed++;
+            }
+          case SyncCollection.contacts:
+            if (await _contacts.push(entry) == PushResult.done) pushed++;
+          case SyncCollection.setlists:
+            if (await _sets.push(entry) == PushResult.done) pushed++;
+          case SyncCollection.attachments:
+            if (await _attachments.push(entry) == PushResult.done) pushed++;
+          case SyncCollection.overlays:
+            if (await _overlays.push(entry, userId) == PushResult.done) {
+              pushed++;
+            }
+          case SyncCollection.annotations:
+            if (await _annotations.push(entry, userId) == PushResult.done) {
+              pushed++;
+            }
+          case SyncCollection.arrangements:
+            if (await _arrangements.push(entry) == PushResult.done) pushed++;
+          case SyncCollection.userSettings:
+            if (await _settings?.push(entry, userId) == PushResult.done) {
+              pushed++;
+            }
+        }
+      } on BackendException catch (e) {
+        // One record the server fails on does not keep the others from
+        // being sent (#2032); it stays in the outbox for the next sync.
+        if (!_ofRecord(e) || ++failures >= maxPushFailures) rethrow;
+        _log.warning(
+          '${entry.collection}/${entry.recordId} not pushed, trying again '
+          'in the next sync',
+          e,
+        );
+        notSent ??= e;
+        switch (entry.collection) {
+          case SyncCollection.songs:
+            failedSongs.add(entry.recordId);
+          case SyncCollection.contacts:
+            contactFailed = true;
+        }
       }
       if (pushed > before) await _store.sent(entry);
     }
-    return (pushed, conflicts);
+    return (pushed, conflicts, notSent);
   }
 
   // Songs: storing server versions and resolving conflicts -------------------
