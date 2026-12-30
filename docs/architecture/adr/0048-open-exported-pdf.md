@@ -64,6 +64,7 @@ opened reliably:
   and limited the action to PDF exports.
 - 2026-11-21: Accepted by the owner; implemented in #721.
 - 2026-11-28: On the web client an SVG attachment is opened as an image on a page without scripts (`lib/platform/svg_viewer_page.dart`), not as an SVG document: a `blob:` URL has the app's origin, and synced SVGs come from other people (#1227, ADR-0009).
+- 2026-12-30: The opened copy keeps only letters, digits, spaces, `.`, `_` and `-` of its name, everything else becomes `_`: on Windows `open_filex` passes the path to `cmd /c start`, and the name comes from other people. The file the user saved keeps its name.
 
 ## Open points
 
