@@ -322,7 +322,7 @@ Agents may create **proposals** for all of these (an ADR, a draft PR), just not 
   0. **Ask the owner first whether it is a pre-release or a final release**, every
      time the owner asks for a release and before any other step. A pre-release
      (`vX.Y.Z-<pre>`, e.g. `-beta.1`, `-rc.1`) follows
-     [releases.md](releases.md#pre-releases) (ADR-0069): no "What's new" entry, test
+     [releases.md](releases.md#pre-releases) (ADR-0069): a "What's new" entry of its own, test
      server only, uploaded to Google Play's open testing track (with the
      production server as its default). Never decide this yourself from the
      wording of the request, the previous release or the state of `main`.

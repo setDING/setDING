@@ -163,6 +163,20 @@ void main() {
       );
     });
 
+    test('name only the most important features, at most 7', () {
+      for (final v in bundled) {
+        for (final notes in v.notes.values) {
+          expect(
+            notes.length,
+            lessThanOrEqualTo(7),
+            reason:
+                '${v.version}: leave out the less important features instead '
+                'of joining lines (ADR-0041).',
+          );
+        }
+      }
+    });
+
     test('are in de-CH and en, equally long, without ß', () {
       for (final v in bundled) {
         expect(v.notes.keys.toSet(), {'de', 'en'}, reason: v.version);
