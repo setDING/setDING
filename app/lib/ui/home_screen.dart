@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -119,7 +121,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
     if (widget.navigation.currentIndex != HomeTab.overview.index) return;
     if (!introductionDue(ref.read(sharedPreferencesProvider))) return;
-    context.push(AppPaths.introduction);
+    unawaited(context.push(AppPaths.introduction));
   }
 
   /// The hint to the support page, once and only while the main navigation
@@ -151,7 +153,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final current = ref.read(clientVersionProvider);
     final seen = ref.read(sharedPreferencesProvider).getString(whatsNewSeenKey);
     if (current == null || seen == current) return;
-    markWhatsNewSeen(ref);
+    unawaited(markWhatsNewSeen(ref));
     final notes = pending.notes;
     if (notes == null) return;
     final l10n = AppLocalizations.of(context);
@@ -252,7 +254,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final app = ref.read(clientVersionProvider);
     final prefs = ref.read(sharedPreferencesProvider);
     if (app == null || !shouldNotifyOlderServer(prefs, server, app)) return;
-    markOlderServerNotified(prefs, server, app);
+    unawaited(markOlderServerNotified(prefs, server, app));
     showMessageOn(
       ScaffoldMessenger.of(context),
       AppLocalizations.of(context).olderServerHint(server),
@@ -265,7 +267,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
     final check = ref.read(updateCheckProvider.notifier);
     if (!check.shouldNotify(version)) return;
-    check.markNotified(version);
+    unawaited(check.markNotified(version));
     final l10n = AppLocalizations.of(context);
     // Goes away by itself, despite the action: a hint, not a question.
     showMessageOn(

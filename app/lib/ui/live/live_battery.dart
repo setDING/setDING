@@ -29,7 +29,7 @@ class _LiveBatteryState extends ConsumerState<LiveBattery> {
   @override
   void initState() {
     super.initState();
-    _read();
+    unawaited(_read());
     _timer = Timer.periodic(LiveBattery.interval, (_) => _read());
     _changes = _platform.changes.listen((_) => _read());
   }
@@ -43,7 +43,7 @@ class _LiveBatteryState extends ConsumerState<LiveBattery> {
   @override
   void dispose() {
     _timer?.cancel();
-    _changes?.cancel();
+    unawaited(_changes?.cancel());
     super.dispose();
   }
 

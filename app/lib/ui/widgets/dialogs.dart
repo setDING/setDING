@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -377,8 +379,10 @@ void showUndo(
     ), undoDuration),
   );
   if (onGone != null) {
-    controller.closed.then((reason) {
-      if (reason != SnackBarClosedReason.action) return onGone();
-    });
+    unawaited(
+      controller.closed.then((reason) {
+        if (reason != SnackBarClosedReason.action) return onGone();
+      }),
+    );
   }
 }

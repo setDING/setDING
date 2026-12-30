@@ -122,13 +122,13 @@ final batteryReadingProvider = StreamProvider.autoDispose<BatteryReading?>((
     if (!readings.isClosed) readings.add(reading);
   }
 
-  read();
+  unawaited(read());
   final timer = Timer.periodic(const Duration(minutes: 1), (_) => read());
   final changes = platform.changes.listen((_) => read());
   ref.onDispose(() {
     timer.cancel();
-    changes.cancel();
-    readings.close();
+    unawaited(changes.cancel());
+    unawaited(readings.close());
   });
   return readings.stream;
 });

@@ -19,6 +19,9 @@ analyzer:
 linter:
   rules:
     - unawaited_futures
+    # A future is awaited, handled or dropped on purpose with unawaited();
+    # its error then goes to the diagnostic log (util/uncaught_errors.dart).
+    - discarded_futures
     - avoid_dynamic_calls
     - cancel_subscriptions
     - close_sinks

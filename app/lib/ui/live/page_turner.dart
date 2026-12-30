@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -79,9 +81,11 @@ class PageTurnerNotifier extends Notifier<PageTurnerState> {
     // One write a minute is enough for "last used".
     final last = state.lastUsed;
     if (last == null || now.difference(last).inMinutes >= 1) {
-      ref
-          .read(sharedPreferencesProvider)
-          .setString(lastUsedKey, now.toIso8601String());
+      unawaited(
+        ref
+            .read(sharedPreferencesProvider)
+            .setString(lastUsedKey, now.toIso8601String()),
+      );
       state = PageTurnerState(lastUsed: now, responded: responded);
     } else if (responded != state.responded) {
       state = PageTurnerState(lastUsed: last, responded: responded);

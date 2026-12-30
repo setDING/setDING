@@ -643,7 +643,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
 
   void _togglePreview({required bool wide}) {
     if (wide) {
-      ref.read(editorPreviewProvider.notifier).toggle();
+      unawaited(ref.read(editorPreviewProvider.notifier).toggle());
       return;
     }
     setState(() => _previewOnly = !_previewOnly);

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -200,7 +201,7 @@ class LiveStagePages {
     if (pdf != null && pdf.isReady) {
       final page = pdf.pageNumber ?? 1;
       if (page < pdf.pageCount) {
-        pdf.goToPage(pageNumber: page + 1);
+        unawaited(pdf.goToPage(pageNumber: page + 1));
         return;
       }
     }
@@ -235,7 +236,7 @@ class LiveStagePages {
     if (_spread[current]?.previous() ?? false) return;
     final pdf = _pdf[current];
     if (pdf != null && pdf.isReady && (pdf.pageNumber ?? 1) > 1) {
-      pdf.goToPage(pageNumber: pdf.pageNumber! - 1);
+      unawaited(pdf.goToPage(pageNumber: pdf.pageNumber! - 1));
       return;
     }
     if (current > 0) {

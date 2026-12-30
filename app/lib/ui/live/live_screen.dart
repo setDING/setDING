@@ -105,7 +105,7 @@ class LiveScreen extends ConsumerStatefulWidget {
     final location = AppPaths.setLive(setId, index: resume.index);
     _loaded[location] = resume.items;
     _resumed[location] = resume;
-    router.push<void>(location);
+    unawaited(router.push<void>(location));
   }
 
   /// Where live mode was left, for [resumeSet]; taken once.
@@ -312,9 +312,11 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     // Drawing with a finger is a device setting (ADR-0032).
     final finger = _annotations.fingerDraws;
     if (finger != ref.read(settingsProvider).annotationFinger) {
-      ref
-          .read(settingsProvider.notifier)
-          .update((s) => s.copyWith(annotationFinger: finger));
+      unawaited(
+        ref
+            .read(settingsProvider.notifier)
+            .update((s) => s.copyWith(annotationFinger: finger)),
+      );
     }
     if (_drawing != _annotations.active) {
       setState(() => _drawing = _annotations.active);
@@ -480,9 +482,8 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     if (widget.initialSongPage > 0) {
       _stage.songPageFor(_index).startAt(widget.initialSongPage);
     }
-    _wakeLock
-      ..addListener(_onWakeLockChanged)
-      ..acquire();
+    _wakeLock.addListener(_onWakeLockChanged);
+    unawaited(_wakeLock.acquire());
     // A lock that failed already, e.g. in the previous live view.
     WidgetsBinding.instance.addPostFrameCallback((_) => _reportWakeLock());
     _lifecycle = AppLifecycleListener(
@@ -490,7 +491,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
       onHide: _onHide,
       onShow: () => _beat.onShow(),
     );
-    _setFullScreen(true);
+    unawaited(_setFullScreen(true));
     _sync.pause();
     FocusManager.instance.addEarlyKeyEventHandler(_keys.handle);
     reserveLiveFits(widget.items.length);
@@ -508,13 +509,13 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     // With the automatic start the first song counts in.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _beat.onItemShown(_index);
+      unawaited(_beat.onItemShown(_index));
       // The first time on this device: how to turn pages (ADR-0076),
       // with the tap zones drawn while the hint shows (#1662).
       final hint = offerFirstVisitHint(context, ref, FirstVisitHint.live);
       if (hint != null) {
         setState(() => _zonesShown = true);
-        hint.then((_) => _hideZones());
+        unawaited(hint.then((_) => _hideZones()));
       }
     });
   }
@@ -537,10 +538,9 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     _keys.dispose();
     _sync.resume();
     _lifecycle.dispose();
-    _wakeLock
-      ..removeListener(_onWakeLockChanged)
-      ..release();
-    _setFullScreen(false);
+    _wakeLock.removeListener(_onWakeLockChanged);
+    unawaited(_wakeLock.release());
+    unawaited(_setFullScreen(false));
     _stage.dispose();
     _preparation.dispose();
     _warm.dispose();
@@ -656,7 +656,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
       } else {
         // Pressed on purpose: leaves at once, unlike a back of the
         // system (#1657).
-        _leave();
+        unawaited(_leave());
       }
     },
   );
@@ -880,7 +880,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     if (currentSong != null) {
       ref.listen(overlayProvider(currentSong.id), (_, next) {
         final overlay = next.value;
-        if (overlay != null) _beat.overlayChanged(overlay);
+        if (overlay != null) unawaited(_beat.overlayChanged(overlay));
       });
     }
     final (appearance, accent) = ref.watch(
@@ -1132,7 +1132,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                                           // song or a prepared neighbour (ADR-0039).
                                           _midi.show(i, items[i].song?.id);
                                           // Another item stops the beat (ADR-0026).
-                                          _beat.onItemShown(i);
+                                          unawaited(_beat.onItemShown(i));
                                         });
                                       },
                                       itemBuilder: (context, i) =>

@@ -2,6 +2,8 @@
 /// projected, following live mode or advanced by hand.
 library;
 
+import 'dart:async';
+
 import 'package:chordpro/chordpro.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -423,7 +425,7 @@ class ProjectionController extends ChangeNotifier {
 
   @override
   void dispose() {
-    _host.stop();
+    unawaited(_host.stop());
     super.dispose();
   }
 }

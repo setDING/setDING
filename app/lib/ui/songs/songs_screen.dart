@@ -109,9 +109,11 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
   void _takeRequestedTag(String? tag) {
     if (tag == null) return;
     setState(() => _filter = SongListFilter(tags: {tag}));
-    Future.microtask(() {
-      if (mounted) ref.read(requestedTagProvider.notifier).clear();
-    });
+    unawaited(
+      Future.microtask(() {
+        if (mounted) ref.read(requestedTagProvider.notifier).clear();
+      }),
+    );
   }
 
   @override

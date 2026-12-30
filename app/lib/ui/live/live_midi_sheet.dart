@@ -212,7 +212,7 @@ class _LiveMidiSheetState extends ConsumerState<_LiveMidiSheet> {
 
   @override
   void dispose() {
-    _sub?.cancel();
+    unawaited(_sub?.cancel());
     super.dispose();
   }
 

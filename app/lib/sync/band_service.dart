@@ -64,7 +64,7 @@ class BandService {
 
     controller = StreamController<T>(
       onListen: () {
-        emit();
+        unawaited(emit());
         sub = db.tableUpdates(tables).listen((_) => emit());
       },
       onCancel: () async {

@@ -117,13 +117,13 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen> {
     super.initState();
     ref.listenManual(homeTabProvider, (previous, next) {
       if (previous == HomeTab.overview && next != HomeTab.overview) {
-        ref.read(overviewLastShownProvider.notifier).markShown();
+        unawaited(ref.read(overviewLastShownProvider.notifier).markShown());
       }
     });
     _lifecycle = AppLifecycleListener(
       onHide: () {
         if (ref.read(homeTabProvider) == HomeTab.overview) {
-          ref.read(overviewLastShownProvider.notifier).markShown();
+          unawaited(ref.read(overviewLastShownProvider.notifier).markShown());
         }
       },
     );
@@ -433,7 +433,7 @@ class _ReadinessCardState extends ConsumerState<_ReadinessCard> {
 
   @override
   void dispose() {
-    _deviceKeys?.cancel();
+    unawaited(_deviceKeys?.cancel());
     FocusManager.instance.removeEarlyKeyEventHandler(_onKey);
     super.dispose();
   }
@@ -561,7 +561,7 @@ class _ReadinessCardState extends ConsumerState<_ReadinessCard> {
     };
     void open(ReadinessItem item) {
       if (item.setId case final id?) {
-        openSet(context, ref, id, wide: false);
+        unawaited(openSet(context, ref, id, wide: false));
       } else if (item.category case final category?) {
         ref.read(settingsJumpProvider.notifier).open(category);
         ref.read(homeTabProvider.notifier).select(HomeTab.settings);

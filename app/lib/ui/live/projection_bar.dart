@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -253,7 +255,7 @@ class _ProjectionSheetState extends State<_ProjectionSheet> {
                   icon: const Icon(Icons.cancel_presentation),
                   label: Text(l10n.projectionStop),
                   onPressed: () {
-                    controller.stop();
+                    unawaited(controller.stop());
                     Navigator.pop(context);
                   },
                 ),

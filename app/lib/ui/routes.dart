@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -567,7 +569,7 @@ class _LiveRouteState extends ConsumerState<LiveRoute> {
       _items = loaded;
       _start = widget.index;
     } else {
-      _load();
+      unawaited(_load());
     }
   }
 

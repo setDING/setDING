@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
@@ -545,7 +546,7 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
           targets.first;
       // After this frame: _load calls setState.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _band == null) _load(preferred.id);
+        if (mounted && _band == null) unawaited(_load(preferred.id));
       });
     }
     final preview = _preview;
@@ -831,9 +832,9 @@ class _ImportDialogState extends ConsumerState<_ImportDialog> {
             Navigator.pop(context);
             // The set belongs to the chosen band: switch to it first.
             if (band != null) {
-              ref.read(selectedBandIdProvider.notifier).select(band);
+              unawaited(ref.read(selectedBandIdProvider.notifier).select(band));
             }
-            router.push(AppPaths.set(result.setId));
+            unawaited(router.push(AppPaths.set(result.setId)));
           },
           child: Text(l10n.setImportOpen),
         ),

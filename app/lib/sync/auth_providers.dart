@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/account_cleanup.dart';
@@ -77,24 +79,26 @@ class AuthNotifier extends Notifier<AuthUser?> {
       final signedIn = user != null && state?.id != user.id;
       final signedOut = state != null && user == null;
       state = user;
-      if (signedOut) _clearWebData();
-      if (signedIn) _adoptOverlays(user.id);
-      if (signedIn) _ensureSettings(user.id);
-      if (signedIn && !_syncRefreshesBands) _refreshBands();
+      if (signedOut) unawaited(_clearWebData());
+      if (signedIn) unawaited(_adoptOverlays(user.id));
+      if (signedIn) unawaited(_ensureSettings(user.id));
+      if (signedIn && !_syncRefreshesBands) unawaited(_refreshBands());
     });
     ref.onDispose(subscription.cancel);
-    Future.microtask(() async {
-      // Data of an earlier session whose tab was closed (web only).
-      if (backend.currentUser == null) await _clearWebData();
-      if (backend.currentUser case final user?) {
-        await _adoptOverlays(user.id);
-        await _ensureSettings(user.id);
-      }
-      await backend.refreshSession();
-      if (backend.currentUser != null && !_syncRefreshesBands) {
-        await _refreshBands();
-      }
-    });
+    unawaited(
+      Future.microtask(() async {
+        // Data of an earlier session whose tab was closed (web only).
+        if (backend.currentUser == null) await _clearWebData();
+        if (backend.currentUser case final user?) {
+          await _adoptOverlays(user.id);
+          await _ensureSettings(user.id);
+        }
+        await backend.refreshSession();
+        if (backend.currentUser != null && !_syncRefreshesBands) {
+          await _refreshBands();
+        }
+      }),
+    );
     return backend.currentUser;
   }
 

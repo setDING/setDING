@@ -78,13 +78,13 @@ class _MidiTestScreenState extends ConsumerState<MidiTestScreen> {
     _subscriptions
       ..add(_midi.received.listen(_onReceived))
       ..add(_midi.changes.listen((_) => _refresh()));
-    _refresh();
+    unawaited(_refresh());
   }
 
   @override
   void dispose() {
     for (final s in _subscriptions) {
-      s.cancel();
+      unawaited(s.cancel());
     }
     for (final id in _connected) {
       unawaited(_midi.disconnect(id).catchError((Object _) {}));
