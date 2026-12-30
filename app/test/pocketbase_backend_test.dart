@@ -12,10 +12,10 @@ import 'package:setding/sync/sync_backend.dart';
 const _server = 'https://pb.example.test';
 
 /// An unsigned JWT that expires at [exp] (seconds since epoch).
-String _token({int exp = 4102444800}) {
+String _token({int exp = 4102444800, String? collection}) {
   String part(Map<String, Object> m) =>
       base64Url.encode(utf8.encode(jsonEncode(m))).replaceAll('=', '');
-  return '${part({'alg': 'HS256'})}.${part({'exp': exp, 'type': 'auth'})}.sig';
+  return '${part({'alg': 'HS256'})}.${part({'exp': exp, 'type': 'auth', 'collectionId': ?collection})}.sig';
 }
 
 Map<String, Object> _record({String name = 'Ann'}) => {
@@ -107,6 +107,61 @@ void main() {
     expect(b.currentUser, isNotNull);
     await b.refreshSession();
     expect(b.currentUser, isNotNull);
+  });
+
+  // Regression test for #2052: SDK 0.27 clears an expired session when its
+  // client is created.
+  test('an expired session stays stored when the app starts', () async {
+    final session = _storedSession(token: _token(exp: 1));
+    final store = MemorySessionStore(session);
+    final b = backend(
+      store,
+      (r) async => throw const SocketException('offline'),
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(b.currentUser?.id, 'user1');
+    expect(store.current, isNotNull);
+    expect(jsonDecode(store.current!), jsonDecode(session));
+  });
+
+  // Regression test for #2052: SDK 0.27 refreshes a session by itself shortly
+  // before it expires; only refreshSession decides about the session.
+  test('sends no refresh of its own before the session expires', () async {
+    final exp = DateTime.now().millisecondsSinceEpoch ~/ 1000 + 5;
+    final token = _token(exp: exp, collection: '_pb_users_auth_');
+    final b = backend(
+      MemorySessionStore(_storedSession(token: token)),
+      (r) async => _json(200, {'token': token, 'record': _record()}),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(requests, isEmpty);
+    await b.refreshSession();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(requests, hasLength(1));
+  });
+
+  // Regression test for #2052: PocketBase 0.44 answers a password change with
+  // tokenKeyChanged, on which SDK 0.27 clears the session; the web client
+  // deletes its data when that happens (ADR-0018).
+  test('changing the password never signs out on the way', () async {
+    final store = MemorySessionStore(_storedSession());
+    final fresh = _token(exp: 4102444801);
+    final b = backend(
+      store,
+      (r) async => r.method == 'PATCH'
+          ? _json(200, {..._record(), 'tokenKeyChanged': true})
+          : _json(200, {'token': fresh, 'record': _record()}),
+    );
+    final changes = <AuthUser?>[];
+    b.userChanges.listen(changes.add);
+    await b.changePassword(oldPassword: 'old', newPassword: 'new-password');
+    await Future<void>.delayed(Duration.zero);
+    expect(requests.map((r) => r.method), ['PATCH', 'POST']);
+    expect(requests.first.headers['Authorization'], _token());
+    expect(changes, isNotEmpty);
+    expect(changes, everyElement(isNotNull));
+    expect(b.currentUser?.id, 'user1');
+    expect(store.current, contains(fresh));
   });
 
   test('signs out an expired session once the server is reachable', () async {

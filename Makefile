@@ -92,7 +92,7 @@ ANDROID_UPLOAD_KEYSTORE ?= $(HOME)/.local/share/setding/play-upload.jks
 SERVER_PROD     ?=
 SERVER_STAGING  ?=
 SERVER_SITE     ?=
-PB_VERSION      ?= 0.42.3
+PB_VERSION      ?= 0.44.0
 # One SSH connection per server, reused for 60 s: deploys and targets open
 # several sessions, and the VPS's provider throttles many new connections in
 # a row (#1055).
