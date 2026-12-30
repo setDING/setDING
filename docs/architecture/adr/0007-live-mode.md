@@ -258,6 +258,7 @@ between devices – neither over the local network nor via the backend.
 
 ## Open points
 
+- A sync started by hand in live mode, e.g. in a rehearsal: ADR-0089 (proposed, #2087).
 - Remove the `upower` override in `app/pubspec.yaml` once a `battery_plus` release allows `upower ^0.8.0` (#1515).
 - Windows: `wakelock_plus` requests only `ES_DISPLAY_REQUIRED`. Check on a real Windows tablet that it does not go to
   sleep during a long song; if it does, additionally request `ES_SYSTEM_REQUIRED` (issue #294).

@@ -72,6 +72,7 @@ A user can be a member of several organizations and bands; roles are defined per
 | ProPresenter playlist | A set becomes a **new playlist in ProPresenter** through its network API in the local network, songs matched by title with the presentations already there or chosen by hand, missing ones as placeholders; a format of the set's export dialog for leaders and set planners, once switched on in the settings of the device, not on the web; accepted, implemented (#1996), a test page stays in the developer mode | [ADR-0086](adr/0086-propresenter-playlist.md) |
 | Marker notes | A set marker gets an optional **multi-line notes field** (plain text, up to 5000 characters, typed or pasted, no file import) next to its short title, e.g. for a reading between two songs; read by the whole band on the marker's page in live mode; not printed, never projected, not shown to other bands; stored as `details` in the set item JSON; accepted (#1813) | [ADR-0087](adr/0087-marker-notes.md) |
 | Several dates per set | One set for several services (e.g. Sunday 9:30 and 11:00): `gig_date` stays the **first** date, a new JSON field `extra_dates` holds the others, each with an optional time; the client keeps them sorted, old clients and the server routes keep working on the first date; every date counts as a play; the sets list shows the set once with all its dates | [ADR-0088](adr/0088-several-dates-per-set.md) |
+| Sync by hand in live mode | Proposed: *Sync now* in the *More* menu of live mode runs one sync, e.g. in a rehearsal; automatic syncs stay paused. The open song is replaced at once, the place in the set and everything set for now stay | [ADR-0089](adr/0089-manual-sync-in-live-mode.md) |
 | Localization | UI in **German (Swiss, `de-CH`), English, French, Italian, Spanish and Portuguese**, selectable in the settings | [ADR-0008](adr/0008-localization.md) |
 | Sheet music | **PDF attachments** per song, synced and available offline, shown in live mode with their white margin cut off automatically (#1578; kept per song and person if wanted); images for `{image}` synced the same way (#1227) | [ADR-0009](adr/0009-pdf-attachments.md) |
 | Chord display style | Suffix parsed into quality, extension and alterations; **device setting** *As written* / *Standard* / *Jazz* plus optional superscript, combinable with B/H and Nashville; source unchanged | [ADR-0022](adr/0022-chord-display-style.md) |
@@ -284,6 +285,7 @@ details are in the ADRs of the solution strategy (section 3) and in
 | **ProPresenter playlist** | ADR-0086 accepted (#1806): a set as a playlist in ProPresenter through its network API, implemented (#1996); open: a test of the export and of arrangements on site |
 | **Marker notes** | ADR-0087 accepted (#1813): longer texts on a set marker, shown in live mode; implementation: data #1815 (done), dialog and set editor #1816 (done), live mode #1817 (done) |
 | **Several dates per set** | ADR-0088 accepted (#1840): one set with several dates, each with an optional time; implemented (#1840) |
+| **Sync by hand in live mode** | ADR-0089 proposed (#2087); implementation after its acceptance |
 | **Later** | Configurable page turner key mapping, band annotations shared with the band (follow-up of ADR-0032), MIDI program change per song in live mode (ADR-0039, accepted: prototype #512, data #561, settings and connection #562, sending in live mode #564; the song's program field #563, manual test with the Nord on Android passed #558; the manual test with a Nord on Windows, Linux and Chrome open), keyboard programs per device profile with a Yamaha Motif XF profile (ADR-0042, accepted: Motif XF profile #591, storage per profile #593; the manual test on a Motif XF8 open), MIDI page turning |
 
 ### MVP status (2026-11-14)
@@ -426,6 +428,7 @@ See "Open points" in the individual ADRs. The most important:
 80. Can a set become a playlist in ProPresenter? → ADR-0086 (accepted, #1806): through its network API, with the presentations already in its libraries. Two tests with ProPresenter 22.1 on Windows stored a whole set with songs and headers, and a placeholder (#1856, #1990). Owner answers: for leaders and set planners, in the export dialog once switched on, always a new playlist, address and matches made by hand on the device, naming pattern personal. Open: other versions and macOS; later: arrangements, lyrics of missing songs
 81. Where does a text that is read between two songs go? → ADR-0087 (accepted, #1813): in a notes field of the set marker, separate from its short title and from the notes of songs, no file import
 82. How does a church play one set in several services without keeping copies? → ADR-0088 (accepted, #1840): several dates per set, `gig_date` plus `extra_dates`, every date a play
+83. How does a band take over a change in the middle of a rehearsal, without leaving live mode? → ADR-0089 (proposed, #2087): *Sync now* in live mode, only by hand; the open song is replaced at once
 
 ## 10. ADR index
 
@@ -518,5 +521,6 @@ See "Open points" in the individual ADRs. The most important:
 | [0086](adr/0086-propresenter-playlist.md) | Set as a playlist in ProPresenter | Accepted |
 | [0087](adr/0087-marker-notes.md) | Notes on set markers | Accepted |
 | [0088](adr/0088-several-dates-per-set.md) | Several dates for one set | Accepted |
+| [0089](adr/0089-manual-sync-in-live-mode.md) | Sync by hand in live mode | Proposed |
 
 New ADRs are based on the template [`adr/template.md`](adr/template.md). Documentation and ADRs are written in English.
