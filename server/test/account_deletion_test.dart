@@ -37,6 +37,31 @@ void main() {
         filter: 'organization = "$orgId" && user = "${user.id}"',
       )).single;
 
+  test('the memberships of a deleted account stay deleted', () async {
+    final f = await BandFixture.create(pb);
+    final inOrg = await orgMembership(f.orgId, f.member);
+    final inBand = (await pb.superuser.list(
+      'memberships',
+      filter: 'band = "${f.id}" && user = "${f.member.id}"',
+    )).single;
+    (await deleteAccount(f.member, f.member.id, password)).expectStatus(204);
+    for (final (collection, row) in [
+      ('org_memberships', inOrg),
+      ('memberships', inBand),
+    ]) {
+      final id = row['id'] as String;
+      final before = await pb.superuser.view(collection, id);
+      if (before.status == 404) continue; // not kept
+      expect(before.json['user'], '');
+      final r = await f.admin.patch(collection, id, {'deleted': false});
+      expect(r.status, 404, reason: collection);
+      expect((await record(collection, id))['deleted'], isTrue);
+    }
+    // Members without an account would show the others to visitors.
+    final guest = await pb.guest.list('users');
+    expect(guest, isEmpty);
+  });
+
   test('nobody deletes somebody else\'s account', () async {
     final f = await BandFixture.create(pb);
     final r = await deleteAccount(f.admin, f.member.id, password);

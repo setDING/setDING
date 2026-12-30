@@ -487,6 +487,24 @@ void main() {
       expect(await f.admin.list('invites'), hasLength(2));
     });
 
+    test('a revoked link stays revoked for every role', () async {
+      final f = await BandFixture.create(pb);
+      final leader = await f.addLeader();
+      final link = await createForBand(leader, f);
+      final id = link.json['id'] as String;
+      (await f.admin.patch('invites', id, {'revoked': true})).expectStatus(200);
+      for (final user in [leader, f.admin, f.member]) {
+        for (final value in [false, null, '', 0, 'false']) {
+          final r = await user.patch('invites', id, {'revoked': value});
+          expect(r.status, 404, reason: '$value');
+        }
+      }
+      final stored = await pb.superuser.view('invites', id);
+      expect(stored.json['revoked'], isTrue);
+      // Revoking again changes nothing and is no error.
+      (await leader.patch('invites', id, {'revoked': true})).expectStatus(200);
+    });
+
     test('set planners, members and other bands cannot invite', () async {
       final f = await BandFixture.create(pb);
       final planner = await f.addPlanner();
