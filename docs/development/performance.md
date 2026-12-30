@@ -56,6 +56,36 @@ raster thread each.
 
 ## Results
 
+### 2026-12-30: a far jump and a rotation, on a Linux desktop only (#2023)
+
+Not the reference tablet: none was connected. Measured as for #2020 below
+(Ryzen 9 7950X, profile build, own data directory), one run each, before and
+after the songs of the whole set were fitted ahead in idle time. Ten jumps
+across the set of 30 songs by the progress bar and six turns of the window
+between landscape and portrait; build time of the longest frames in ms, and
+the time spent fitting songs (`fitSong`) in them:
+
+| Scenario | | longest frames | songs fitted in a frame |
+|---|---|---|---|
+| live_jump | before | 78, 66, 64, 37, 37 | 7 frames, 4 to 30 ms each |
+| live_jump | after | 57, 56, 50, 31, 19 | none |
+| live_rotate, first turn | before | 135 | 3 songs, 29 ms |
+| live_rotate, first turn | after | 85 | 1 song, 33 ms |
+| live_rotate, later turns | before | 92 to 104 | none (fits still cached) |
+| live_rotate, later turns | after | 87 to 125 | none (fits still cached) |
+
+- **Far jump:** the fit is gone from the frame. What is left is the layout of
+  the new page (up to 50 ms for a long song), which a jump cannot prepare
+  without keeping every page built.
+- **Rotation:** only the song on stage is fitted in the frame of the first
+  turn; its neighbours follow between frames. The rest is the layout of the
+  whole window, the same as before.
+- Fitting one song ahead took 3 to 5 ms on average, 21 ms at most, between
+  frames.
+
+**Open:** the same scenarios on the reference tablet (`make perf
+ONLY=live_jump,live_rotate`), where a first `fitSong` took 42 ms (see below).
+
 ### 2026-12-30: a running beat, on a Linux desktop only (#2020)
 
 Not the reference tablet: none was connected. Measured with the same test on

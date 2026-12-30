@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:chordpro/chordpro.dart';
 
 import '../../data/database.dart' show VerseChords;
@@ -5,9 +7,18 @@ import '../../data/database.dart' show VerseChords;
 /// A small least-recently-used cache for results that are expensive to
 /// compute while rendering (parsing, fitting a song to the screen).
 class LruCache<K, V extends Object> {
-  LruCache(this.capacity);
+  LruCache(int capacity) : _capacity = capacity;
 
-  final int capacity;
+  /// Most entries kept; lowering it drops the least recently used ones.
+  int get capacity => _capacity;
+  int _capacity;
+  set capacity(int value) {
+    _capacity = value;
+    while (_entries.length > value) {
+      _entries.remove(_entries.keys.first);
+    }
+  }
+
   final _entries = <K, V>{};
 
   /// The cached value of [key], or the result of [create], which is cached.
@@ -29,7 +40,23 @@ class LruCache<K, V extends Object> {
   void clear() => _entries.clear();
 }
 
-final _parsed = LruCache<(String, String?, String?), Song>(32);
+/// Entries of the caches of parsed songs outside of live mode.
+const _defaultParsed = 32;
+
+final _parsed = LruCache<(String, String?, String?), Song>(_defaultParsed);
+
+/// Makes room for the [songs] of a set in live mode (null: as before): a
+/// song parsed again is another instance, which the caches keyed by it
+/// (the fit of a song) would not find. Each song is parsed twice, with the
+/// person's selectors for the page and without them for the beat.
+void reserveParsedSongs(int? songs) {
+  final capacity = math.max(_defaultParsed, 2 * (songs ?? 0) + 8);
+  _parsed.capacity = capacity;
+  _selected.capacity = capacity;
+  for (final cache in [_firstVerse, _stacked, _stackedChoruses, _chorusOnce]) {
+    cache.capacity = capacity;
+  }
+}
 
 /// [parseChordPro] with a cache: the same source and selectors give the same
 /// [Song] instance, so rebuilds do not parse again and later caches can use
@@ -43,7 +70,9 @@ Song parseChordProCached(
   selectors.user,
 ), () => parseChordPro(source, selectors: selectors));
 
-final _selected = LruCache<(Song, String, bool), SequenceSelection>(32);
+final _selected = LruCache<(Song, String, bool), SequenceSelection>(
+  _defaultParsed,
+);
 
 /// [filterBySequence] with a cache keyed by the [song] instance (see
 /// [parseChordProCached]), the raw [sequence] and [keepOutside].
@@ -57,9 +86,9 @@ SequenceSelection filterBySequenceCached(
       filterBySequence(song, parseSequence(sequence), keepOutside: keepOutside),
 );
 
-final _firstVerse = LruCache<Song, Song>(32);
-final _stacked = LruCache<Song, Song>(32);
-final _stackedChoruses = LruCache<Song, Song>(32);
+final _firstVerse = LruCache<Song, Song>(_defaultParsed);
+final _stacked = LruCache<Song, Song>(_defaultParsed);
+final _stackedChoruses = LruCache<Song, Song>(_defaultParsed);
 
 /// [firstVerseChordsOnly] with a cache keyed by the [song] instance (see
 /// [parseChordProCached]), so the result is the same instance, too.
@@ -89,7 +118,7 @@ Song songWithVerseChords(
   };
 }
 
-final _chorusOnce = LruCache<Song, Song>(32);
+final _chorusOnce = LruCache<Song, Song>(_defaultParsed);
 
 /// [withoutRepeatedChoruses] with a cache keyed by the [song] instance.
 Song withoutRepeatedChorusesCached(Song song) =>

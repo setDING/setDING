@@ -267,3 +267,19 @@ class LiveStagePages {
     }
   }
 }
+
+/// The controllers a page needs that is only laid out to fit its song ahead
+/// ([LivePreparation.warming]): it builds no song, so they stay unused.
+class WarmControllers {
+  final scroll = ScrollController();
+  final pdf = PdfViewerController();
+  final spread = PdfSpreadController();
+  final fit = LiveFitController();
+  final songPage = SongPageController();
+
+  void dispose() {
+    scroll.dispose();
+    spread.dispose();
+    songPage.dispose();
+  }
+}
