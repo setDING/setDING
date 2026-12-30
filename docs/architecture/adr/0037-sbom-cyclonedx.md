@@ -140,8 +140,8 @@ licence missing from the SPDX table.
   validates every SBOM against the schema in the `sbom` job of the release
   workflow, also for test builds.
 - External tools are used in their newest version (owner rule); `make check`
-  fails on an outdated Gradle plugin, `validate.sh` takes the newest
-  cyclonedx-cli release. They run in the release jobs and in `make sbom`, not
+  fails on an outdated Gradle plugin or cyclonedx-cli, which is pinned with its
+  checksum (`tool/fetch-tool.sh`), as it runs in jobs that write the release. They run in the release jobs and in `make sbom`, not
   inside the app.
 
 ### Evaluation on GitHub
@@ -222,6 +222,7 @@ GitHub on the same data, from the repository:
 - 2026-11-29: No storage record for the server image any more (#1345): `actions/attest@v4` could not create it ("no artifacts found"), and the organization does not use Linked Artifacts. The attestation sets `create-storage-record: false`, and the job no longer has `artifact-metadata: write`; the SBOM is still attested to the image.
 - 2026-11-29: The macOS app is a release asset with its own SBOM (`setding-<version>-macos.zip.cdx.json`, platform `macos`, the frameworks of the build hooks; ADR-0072, #1334).
 - 2026-12-09: The SBOMs of a release are one asset, `setding-<version>-sbom.zip`, instead of one `<asset>.cdx.json` file next to each asset (#1688, owner decision): 8 of the 17 assets of a release were SBOMs, which confused users looking for the app. Each SBOM is still generated and checked per asset in its build job and validated in the `sbom` job; the releases up to v0.28.0-beta.1 keep their single files. The release text ends with a download table (#1690).
+- 2026-12-30: cyclonedx-cli is pinned with its SHA-256 instead of downloaded in its newest release: it runs in release jobs with write tokens. `make check` reports a newer version.
 
 ## Open points
 

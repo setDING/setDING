@@ -15,8 +15,8 @@
 #   ADR-0063) must be pinned to the current digest of its tag, and no newer
 #   Debian series of it may exist (raised by hand).
 # - the check tools pinned in tool/fetch-tool.sh (ShellCheck, Caddy,
-#   geckodriver) must be the latest GitHub release (raised by hand, with the
-#   ShellCheck and geckodriver sums).
+#   geckodriver, cyclonedx-cli) must be the latest GitHub release (raised by hand, with the
+#   ShellCheck, geckodriver and cyclonedx-cli sums).
 # - PocketBase itself (PB_VERSION in the Makefile, ADR-0004) must be the latest
 #   release (raised by hand, with its sums in tool/server/pocketbase.sha256).
 # Needs the pub.dev and npm registries; without network the check is skipped
@@ -188,7 +188,7 @@ fi
 
 # Check tools of the test gate (tool/fetch-tool.sh, issue #644).
 fetch="$ROOT/tool/fetch-tool.sh"
-for entry in SHELLCHECK_VERSION:koalaman/shellcheck CADDY_VERSION:caddyserver/caddy GECKODRIVER_VERSION:mozilla/geckodriver; do
+for entry in SHELLCHECK_VERSION:koalaman/shellcheck CADDY_VERSION:caddyserver/caddy GECKODRIVER_VERSION:mozilla/geckodriver CYCLONEDX_VERSION:CycloneDX/cyclonedx-cli; do
   var="${entry%%:*}" repo="${entry#*:}"
   current="$(sed -n "s/^$var=//p" "$fetch")"
   if ! latest="$(curl -fsS "https://api.github.com/repos/$repo/releases/latest" 2>/dev/null |

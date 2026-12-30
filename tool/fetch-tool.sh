@@ -1,26 +1,28 @@
 #!/usr/bin/env bash
-# Downloads a pinned check tool of the test gate into a cache and prints the path
+# Downloads a pinned check tool of the test gate or the release into a cache and prints the path
 # of its binary (issue #644, docs/development/operations-tests.md):
 #
 #   fetch-tool.sh shellcheck   ShellCheck (GPL-3.0): lints the shell scripts
 #   fetch-tool.sh caddy        Caddy (Apache-2.0): validates and serves tool/site/Caddyfile
 #   fetch-tool.sh geckodriver  geckodriver (MPL-2.0): runs the web integration tests in Firefox (make web-test BROWSER=firefox)
+#   fetch-tool.sh cyclonedx    cyclonedx-cli (Apache-2.0): validates the SBOMs (tool/sbom/validate.sh, ADR-0037)
 #
 # The tools only run on the development machine and in CI; nothing of them is
 # copied into the repository or shipped. The cache is
 # ${SETDING_CACHE:-${XDG_CACHE_HOME:-~/.cache}/setding}. Downloads are verified:
-# ShellCheck and geckodriver against the SHA-256 sums pinned below,
+# ShellCheck, geckodriver and cyclonedx-cli against the SHA-256 sums pinned below,
 # Caddy against the release's checksums.txt. tool/check-deps.sh checks that the
-# pinned versions are the newest; raising a version needs the ShellCheck and
-# geckodriver sums updated (sha256sum of the release's archives, or the
+# pinned versions are the newest; raising a version needs the ShellCheck,
+# geckodriver and cyclonedx-cli sums updated (sha256sum of the release's archives, or the
 # digests GitHub shows for them).
 set -euo pipefail
 
 SHELLCHECK_VERSION=0.12.0
 CADDY_VERSION=2.11.9
 GECKODRIVER_VERSION=0.37.1
+CYCLONEDX_VERSION=0.33.1
 
-tool="${1:?usage: fetch-tool.sh shellcheck|caddy|geckodriver}"
+tool="${1:?usage: fetch-tool.sh shellcheck|caddy|geckodriver|cyclonedx}"
 
 case "$(uname -s)" in
   Linux) os=linux ;;
@@ -37,7 +39,8 @@ case "$tool" in
   shellcheck) version="$SHELLCHECK_VERSION" ;;
   caddy) version="$CADDY_VERSION" ;;
   geckodriver) version="$GECKODRIVER_VERSION" ;;
-  *) echo "unknown tool: $tool (shellcheck, caddy or geckodriver)" >&2; exit 1 ;;
+  cyclonedx) version="$CYCLONEDX_VERSION" ;;
+  *) echo "unknown tool: $tool (shellcheck, caddy, geckodriver or cyclonedx)" >&2; exit 1 ;;
 esac
 
 cache="${SETDING_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/setding}/$tool/$version"
@@ -88,6 +91,18 @@ case "$tool" in
     echo "$sum  $tmp/$archive" | sha256sum -c - >/dev/null
     tar -xzf "$tmp/$archive" -C "$tmp" geckodriver
     src="$tmp/geckodriver"
+    ;;
+  cyclonedx)
+    case "$os/$arch" in
+      linux/amd64) platform=linux-x64 sum=bfc8b2538da86fe239bc53658bbb63c1c8c510a293c1e6891aa5bea5d3c58746 ;;
+      linux/arm64) platform=linux-arm64 sum=b2e9fdf9665ef49868a2ec012171c6e785dcd69745bc5869e53e4f4bfb096a5f ;;
+      darwin/amd64) platform=osx-x64 sum=0ea92306fc7d7c30ed112a7463781a200585a3bf1cdaf77229181c5aabd1d4b6 ;;
+      darwin/arm64) platform=osx-arm64 sum=750c148780154833f6401f9067d08c5a4c31567b6ee3c26c062c3a95c62d741c ;;
+    esac
+    src="$tmp/cyclonedx-$platform"
+    curl -fsSL -o "$src" \
+      "https://github.com/CycloneDX/cyclonedx-cli/releases/download/v$version/cyclonedx-$platform"
+    echo "$sum  $src" | sha256sum -c - >/dev/null
     ;;
 esac
 

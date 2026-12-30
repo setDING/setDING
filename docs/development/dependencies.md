@@ -62,7 +62,7 @@ configuration is [`renovate.json`](../../renovate.json) in the repository root.
   the OSV database) get their PR at once, outside the schedule. No automerge.
 - The **10-day grace period** of the dependency check covers one weekly cycle
   plus a few days to merge; a release Renovate's PR did not bring in time
-  (e.g. a stuck major version, or PocketBase, ShellCheck and geckodriver,
+  (e.g. a stuck major version, or PocketBase, ShellCheck, geckodriver and cyclonedx-cli,
   which stay by hand) turns the nightly check red.
 - **Covered:** pub (the four `pubspec.yaml`, constraints raised like
   `make upgrade`, with `pubspec.lock`), npm (`website/`), the GitHub Actions
@@ -73,7 +73,7 @@ configuration is [`renovate.json`](../../renovate.json) in the repository root.
   (`BINFMT_IMAGE`, `BUILDKIT_IMAGE`: their digests), the SBOM's Gradle plugin, `FLUTTER_VERSION` in the
   `Makefile` and the Caddy version of `tool/fetch-tool.sh`.
 - **By hand:** the pinned packages (`ignoreDeps`), `PB_VERSION` with
-  the `pocketbase` package ([PocketBase](#pocketbase)), ShellCheck and geckodriver (their
+  the `pocketbase` package ([PocketBase](#pocketbase)), ShellCheck, geckodriver and cyclonedx-cli (their
   SHA-256 sums in `tool/fetch-tool.sh`), the Android build files in
   `app/android/` (they follow Flutter's template) and the pubspec SDK
   constraints. A file pattern in `renovate.json` only adds to Renovate's
