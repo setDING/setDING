@@ -669,6 +669,26 @@ void main() {
       });
     });
 
+    test('the clock stays measured while anyone holds it (#2019)', () async {
+      final out = FakeClickOutput();
+      final m = Metronome(output: out);
+      const config = ClickConfig(enabled: true);
+      await m.prepare(meter: fourFour, bpm: 120, config: config);
+      m.holdClock();
+      expect(out.awake, isTrue);
+      // Live mode lets go while the calibration still measures.
+      await m.release();
+      expect(out.awake, isTrue);
+      m.releaseClock();
+      expect(out.awake, isFalse);
+      // Without a hold there is nothing to let go.
+      m.releaseClock();
+      m.holdClock();
+      expect(out.awake, isTrue);
+      m.releaseClock();
+      expect(out.awake, isFalse);
+    });
+
     test('volume of a running click', () async {
       final out = FakeClickOutput();
       final m = Metronome(output: out);

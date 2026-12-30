@@ -47,6 +47,8 @@ class _LatencyCalibrationDialogState
     _metronome = ref.read(metronomeProvider);
     final s = ref.read(settingsProvider);
     final config = ClickConfig.of(s);
+    // Read only at the taps, the clock of the click is behind (#2019).
+    _metronome.holdClock();
     _metronome.start(
       meter: Meter.common,
       bpm: _bpm,
@@ -62,6 +64,7 @@ class _LatencyCalibrationDialogState
   @override
   void dispose() {
     _metronome.stop();
+    _metronome.releaseClock();
     super.dispose();
   }
 
