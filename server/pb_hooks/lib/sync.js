@@ -37,4 +37,24 @@ function handleWriteRequest(e) {
   });
 }
 
-module.exports = { nextRevision, requestUserId, handleWriteRequest };
+/// Applies the change of an update request to the record as it is stored now.
+/// PocketBase loads the record before the request's transaction starts, and
+/// saves all of its fields: without this, a request would write back the old
+/// values of the fields another one has just changed (#1958), and a hook that
+/// merges into `e.record.original()` would merge into data another request
+/// has replaced meanwhile (#2033). Must run in the transaction that saves the
+/// record; afterwards `e.record.original()` is the stored record.
+function rebaseOnStored(e) {
+  const loaded = e.record.original();
+  const stored = e.app.findRecordById(e.record.collection().name, e.record.id);
+  const body = e.requestInfo().body || {};
+  for (const name of e.record.collection().fields.fieldNames()) {
+    // The sync hooks set the revisions; `revision` in the body is the base.
+    if (name === "id" || name === "revision" || name === "content_revision") continue;
+    const changed = String(e.record.get(name)) !== String(loaded.get(name));
+    if (name in body || changed) stored.set(name, e.record.get(name));
+  }
+  e.record = stored;
+}
+
+module.exports = { nextRevision, requestUserId, handleWriteRequest, rebaseOnStored };

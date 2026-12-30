@@ -361,6 +361,7 @@ release (ADR-0028); no minimum client version change (ADR-0029).
   default**, so drawing works at once on devices without a stylus; with a
   stylus it is switched off for palm rejection. Settings saved before keep
   their stored value.
+- 2026-12-30: **The merge runs in the transaction of the save** (#2033): the hook merged the sent strokes into the record as PocketBase had loaded it before the transaction, so of two updates at the same moment the second dropped the strokes of the first. It now reads the stored record inside the write transaction (`rebaseOnStored` in `lib/sync.js`, as for songs) and merges into that. The pruning of tombstones after 90 days is unchanged.
 
 ## Open points
 
