@@ -19,6 +19,8 @@
 #   ShellCheck, geckodriver and cyclonedx-cli sums).
 # - PocketBase itself (PB_VERSION in the Makefile, ADR-0004) must be the latest
 #   release (raised by hand, with its sums in tool/server/pocketbase.sha256).
+# - Flutter itself (FLUTTER_VERSION in the Makefile) must be the latest stable
+#   release (raised by hand, #2142).
 # Needs the pub.dev and npm registries; without network the check is skipped
 # with a warning.
 #
@@ -149,6 +151,17 @@ elif [ "$current" != "$latest" ]; then
     "$(since go "$module" "$current" "$latest")" fail
 else
   echo "deps: PB_VERSION: PocketBase $current OK"
+fi
+
+# Flutter (#2142).
+current="$(sed -n 's/^FLUTTER_VERSION *?= *//p' "$ROOT/Makefile")"
+if ! latest="$(python3 "$ROOT/tool/deps_age.py" flutter-latest 2>/dev/null)" || [ -z "$latest" ]; then
+  echo "deps: FLUTTER_VERSION: could not query Flutter's releases (offline?), skipped" >&2
+elif [ "$current" != "$latest" ]; then
+  problem FLUTTER_VERSION "Flutter $current -> $latest (flutter upgrade, and raise FLUTTER_VERSION in $ROOT/Makefile)" \
+    "$(since flutter stable "$current" "$latest")" fail
+else
+  echo "deps: FLUTTER_VERSION: Flutter $current OK"
 fi
 
 # Base image of the server image (ADR-0063): the pinned digest must be the

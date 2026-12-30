@@ -29,7 +29,7 @@ security update at once.
 
 `tool/check-deps.sh` enforces this (`make deps` runs it alone). It dates
 every outdated library by its **first newer release** (pub.dev, npm, GitHub
-Releases, the Gradle plugin portal, the Go module proxy; `tool/deps_age.py`) and, with
+Releases, the Gradle plugin portal, the Go module proxy, Flutter's release list; `tool/deps_age.py`) and, with
 `DEPS_GRACE_DAYS=<n>`, fails only on those released more than n days ago;
 younger ones are listed as pending with their due date. A date it cannot get
 counts as outdated, except the server image's new digest (distroless images

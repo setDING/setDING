@@ -77,6 +77,10 @@ class ReleaseCacheTest(unittest.TestCase):
                 gradle = re.findall(r"uses: gradle/actions/setup-gradle@.*\n(?:\s+with:\n)?(.*)", text)
                 for line in gradle:
                     self.assertEqual(line.strip(), "cache-disabled: true")
+                # Caches the SDK unless told not to (from 1.9.0 on).
+                dart = re.findall(r"uses: dart-lang/setup-dart@.*\n(?:\s+with:\n)?(.*)", text)
+                for line in dart:
+                    self.assertEqual(line.strip(), "cache: false")
 
 
 class ReleaseEnvironmentTest(unittest.TestCase):

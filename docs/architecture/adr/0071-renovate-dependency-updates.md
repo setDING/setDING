@@ -152,6 +152,7 @@ Forces:
   needs JavaScript) and no longer exempts the `pocketbase` package, with the
   same grace period. Both stay by hand and in `ignoreDeps`: they move together
   and need new checksums, which Renovate cannot write.
+- 2026-12-30: The dependency check also reports a newer stable Flutter than `FLUTTER_VERSION` (#2142), dated by Flutter's own release list; before, only Renovate's PR showed it.
 
 ## Open points
 
