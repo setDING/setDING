@@ -986,7 +986,7 @@ class FakeSyncBackend implements SyncBackend {
   int pushCount = 0;
 
   /// PocketBase's answer to a create with the ID of a record that exists
-  /// (checked against PocketBase 0.42.3, #1245): HTTP 400 with
+  /// (checked against PocketBase 0.44.0, #1245): HTTP 400 with
   /// `validation_pk_invalid` on `id`, also when the record is not visible
   /// to the person.
   static const duplicateId = BackendException(BackendErrorKind.server, {

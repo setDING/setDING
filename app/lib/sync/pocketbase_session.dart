@@ -32,18 +32,17 @@ abstract class PocketBaseSession implements SyncBackend {
          httpClientFactory ?? createHttpClient,
          clientVersion,
        ) {
-    pb = PocketBase(
-      serverUrl,
-      authStore: AsyncAuthStore(
-        initial: _sessionFor(store.current, serverUrl),
+    pb = _newClient(
+      AsyncAuthStore(
         save: (data) => _store.write(_stored(data)),
         clear: _store.delete,
       ),
-      httpClientFactory: clientFactory,
     );
-    // The SDK would drop an expired token before every request, also while
-    // offline; refreshSession decides instead (offline-first, ADR-0001).
-    pb.autoClearAuthStore(false);
+    // Only now, not as the store's initial data: the SDK clears an expired
+    // session when it creates the client, also while offline (#2052).
+    if (_session(store.current) case (final token, final record)) {
+      pb.authStore.save(token, record);
+    }
     _subscription = pb.authStore.onChange.listen(
       (_) => _changes.add(currentUser),
     );
@@ -78,6 +77,19 @@ abstract class PocketBaseSession implements SyncBackend {
 
   late final StreamSubscription<AuthStoreEvent> _subscription;
   final _changes = StreamController<AuthUser?>.broadcast();
+
+  /// A client that leaves the session alone: the SDK would drop an expired
+  /// token before every request, also while offline, and refresh the token by
+  /// itself before it expires; [refreshSession] decides instead
+  /// (offline-first, ADR-0001, ADR-0016).
+  PocketBase _newClient([AuthStore? authStore]) =>
+      PocketBase(
+          serverUrl,
+          authStore: authStore,
+          httpClientFactory: clientFactory,
+        )
+        ..autoClearAuthStore(false)
+        ..autoAuthRefresh(false);
 
   /// The stored auth data, if it belongs to [serverUrl].
   static String? _sessionFor(String? stored, String serverUrl) {
@@ -158,10 +170,9 @@ abstract class PocketBaseSession implements SyncBackend {
         // A further account (ADR-0078): signed in on a client of its own,
         // so a wrong password leaves the signed-in account as it is, and
         // that account stays remembered.
-        final fresh = await PocketBase(
-          serverUrl,
-          httpClientFactory: clientFactory,
-        ).collection(_users).authWithPassword(email.trim(), password);
+        final fresh = await _newClient()
+            .collection(_users)
+            .authWithPassword(email.trim(), password);
         if (fresh.record.id != previous.id) await _park();
         pb.authStore.save(fresh.token, fresh.record);
       }
@@ -375,11 +386,8 @@ abstract class PocketBaseSession implements SyncBackend {
   }
 
   /// A client with the session [token] of [record], apart from [pb].
-  PocketBase _clientOf(String token, RecordModel record) => PocketBase(
-    serverUrl,
-    authStore: AuthStore()..save(token, record),
-    httpClientFactory: clientFactory,
-  );
+  PocketBase _clientOf(String token, RecordModel record) =>
+      _newClient()..authStore.save(token, record);
 
   @override
   Future<void> signOut() async {
@@ -413,7 +421,9 @@ abstract class PocketBaseSession implements SyncBackend {
     final user = currentUser;
     if (user == null) throw const BackendException(BackendErrorKind.signedOut);
     try {
-      await pb
+      // On a client of its own: the server answers that the tokens are
+      // invalid now, on which the SDK clears the session of its client.
+      await _clientOf(pb.authStore.token, pb.authStore.record!)
           .collection(_users)
           .update(
             user.id,
@@ -428,10 +438,9 @@ abstract class PocketBaseSession implements SyncBackend {
       // included. Sign in on a client without the old token and take over
       // its session: clearing the session first would sign out on the way
       // (the web client deletes its data then, ADR-0018).
-      final fresh = await PocketBase(
-        serverUrl,
-        httpClientFactory: clientFactory,
-      ).collection(_users).authWithPassword(user.email, newPassword);
+      final fresh = await _newClient()
+          .collection(_users)
+          .authWithPassword(user.email, newPassword);
       pb.authStore.save(fresh.token, fresh.record);
     } on ClientException catch (e) {
       throw backendExceptionFrom(e);

@@ -53,7 +53,9 @@ restarts and is a credential, so it must not be stored in plain text.
 - When the app starts and the server is reachable, the session is **refreshed**
   (sliding expiry). An expired token or a session the server rejects (401/403/404)
   signs the user out, but only once the server has answered; network errors never
-  sign out. The SDK's automatic clearing of expired tokens is disabled for this.
+  sign out. The SDK's automatic clearing of expired tokens and its automatic
+  refresh are disabled for this, and the stored session is handed to the SDK's
+  client only after its creation, which would clear an expired one.
 - User tokens are valid for **30 days** (server migration, PocketBase default: 5
   days), so a member who is offline for a few weeks does not have to sign in again.
 
@@ -89,6 +91,7 @@ restarts and is a credential, so it must not be stored in plain text.
 - 2026-12-06: **ADR-0078** (accepted): a device remembers the sessions of several accounts, one entry each in the secure storage, exactly one active; *Sign out* becomes *Remove account from this device*; the sessions of all remembered accounts are refreshed when the app starts online; changing the server URL forgets all of them. Not on web. Implemented with #1588–#1591.
 - 2026-12-06: Several sessions implemented (ADR-0078, #1590): `SessionStore` keeps the session of the active account and, as entries of their own, those of the other remembered accounts; `SyncBackend` adds, switches and forgets accounts; `refreshSession` refreshes all of them and forgets the ones the server rejects. A rejected session of the signed-in account signs out and keeps the remembered ones.
 - 2026-12-16: The links in account mails led into the admin UI behind Cloudflare Access, so nobody could reset a password (#1801). The server gets its own pages (`pb_hooks/account_links.pb.js`) in the app's languages, without scripts and with tokens kept out of the request log; the migration `1798400000_account_mail_links.js` replaces only the link in the mail templates. The mail to change an address still has PocketBase's link, as the app does not offer that yet.
+- 2026-12-30: SDK 0.27.0 (#2052) clears an expired session when a client is created, refreshes a session by itself 6 s before it expires and clears it when an update answers `tokenKeyChanged` (PocketBase 0.44, after a password change). All clients are created in one place (`PocketBaseSession`) that prevents the first two; changing the password runs on a client of its own, so it never signs out on the way (the web client would delete its data, ADR-0018).
 
 ## Open points
 
