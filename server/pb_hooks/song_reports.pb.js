@@ -5,7 +5,8 @@
 // server-maintained fields: the author is the person who reports, a new
 // report is open, and `resolved_by` / `resolved_at` name who resolved it
 // and when. A screenshot is added once (also after the create, when it was
-// uploaded later from a device that reported offline) and never replaced.
+// uploaded later from a device that reported offline) and never replaced;
+// withdrawing the report removes it, so it no longer takes up storage.
 
 // The screenshot counts against the organization's storage limit
 // (ADR-0070, #1619): the check and the save run in one write transaction,
@@ -49,6 +50,10 @@ onRecordUpdateRequest((e) => {
     const resolved = status === "resolved";
     e.record.set("resolved_by", resolved ? require(`${__hooks}/lib/sync.js`).requestUserId(e) : "");
     e.record.set("resolved_at", resolved ? new DateTime() : "");
+    if (status === "withdrawn") {
+      e.record.set("screenshot", "");
+      e.record.set("screenshot_bytes", 0);
+    }
   } else {
     e.record.set("resolved_by", original.getString("resolved_by"));
     e.record.set("resolved_at", original.getString("resolved_at"));
@@ -59,8 +64,10 @@ onRecordUpdateRequest((e) => {
 onRecordUpdate((e) => {
   const original = e.record.original();
   const purging = e.record.getBool("purged") && !original.getBool("purged");
+  const removed =
+    e.record.getString("status") === "withdrawn" && e.record.getString("screenshot") === "";
   const before = original.getString("screenshot");
-  if (!purging && before !== "" && e.record.getString("screenshot") !== before) {
+  if (!purging && !removed && before !== "" && e.record.getString("screenshot") !== before) {
     throw new BadRequestError("Screenshots cannot be replaced.", {
       screenshot: new ValidationError("immutable", "Screenshots cannot be replaced."),
     });

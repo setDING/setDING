@@ -16,6 +16,9 @@ const LIMITS = {
   personal_attachments: { env: "SETDING_MAX_PERSONAL_PDFS_PER_SONG", max: 5 },
 };
 
+/// See [existing].
+const REPORT_DAYS = 30;
+
 /// The limit of [collection]: the default, the number from its environment
 /// variable, or `null` (no limit) with `0` or `off`. Throws on any other
 /// value that is not a whole number.
@@ -45,7 +48,9 @@ function count(app, sql, params) {
 ///
 /// - songs of its organization and sets of its band, with those in the
 ///   trash (purged ones are empty tombstones and do not count);
-/// - the open reports of its author in its organization;
+/// - the reports of its author in its organization that are open, or that the
+///   author closed themself (withdrew or resolved) within [REPORT_DAYS] days of
+///   reporting: otherwise reporting and withdrawing in turn has no limit;
 /// - the annotations of its user on songs of the song's organization;
 /// - the personal PDFs of its user for its song that are not deleted
 ///   (ADR-0083): one in the trash does not take a place.
@@ -70,8 +75,13 @@ function existing(e, userId) {
       return count(
         e.app,
         "SELECT COUNT(*) AS n FROM song_reports WHERE organization = {:org} " +
-          "AND author = {:user} AND status = 'open'" + kept,
-        { org: record.getString("organization"), user: userId },
+          "AND author = {:user} AND (status = 'open' OR " +
+          "((status = 'withdrawn' OR resolved_by = {:user}) AND created > {:since}))" + kept,
+        {
+          org: record.getString("organization"),
+          user: userId,
+          since: new DateTime().addDate(0, 0, -REPORT_DAYS).string(),
+        },
       );
     case "annotations":
       return count(

@@ -97,7 +97,7 @@ Server collection `song_reports` (new migration, ADR-0015):
 | `category` | `chords` \| `lyrics` \| `key` \| `sequence` \| `tempo` \| `formatting` \| `sheet_music` \| `other` |
 | `comment` | text, at most 1000 characters, may be empty when a screenshot is attached |
 | `location` | JSON: section label and occurrence, source line, live page and whether a PDF attachment (and which page) was shown; filled by the client |
-| `screenshot` | optional file (see 4) |
+| `screenshot` | optional file (see 4); removed when the report is withdrawn |
 | `status` | `open` \| `resolved` \| `withdrawn` |
 | `resolution` | text of the person who resolved it, at most 1000 characters |
 | `resolved_by`, `resolved_at` | who resolved it and when |
@@ -334,6 +334,7 @@ Older clients that import songs do not set *to review*.
   (`SETDING_MAX_OPEN_REPORTS_PER_MEMBER`), and screenshots count against the
   organization's storage limit; one that does not fit is left out and the report
   is kept. The server's general rate limits stay as they are (ADR-0004).
+- 2026-12-30: Withdrawing a report removes its screenshot on the server, and the limit of 200 also counts the reports a person withdrew or resolved themself within 30 days of reporting: reporting and withdrawing in turn had no limit.
 
 ## Open points
 

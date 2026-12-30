@@ -328,7 +328,7 @@ limit, and that deleting does not free space until the purge. Therefore:
     |---|---|---|
     | Songs of an organization, with those in the trash | 10 000 | `SETDING_MAX_SONGS_PER_ORGANIZATION` |
     | Sets of a band, with those in the trash | 2 000 | `SETDING_MAX_SETS_PER_BAND` |
-    | Open mistake reports of one person in an organization | 200 | `SETDING_MAX_OPEN_REPORTS_PER_MEMBER` |
+    | Mistake reports of one person in an organization: open ones, and those they withdrew or resolved themself within 30 days of reporting | 200 | `SETDING_MAX_OPEN_REPORTS_PER_MEMBER` |
     | Freehand annotations of one person in an organization | 5 000 | `SETDING_MAX_ANNOTATIONS_PER_MEMBER` |
 
     The defaults are far above what a band uses, so the app shows no own message
@@ -348,6 +348,7 @@ limit, and that deleting does not free space until the purge. Therefore:
     limit was considered and left out: the limit is sized for files, and every
     save of a song would have to sum up the organization.
 - 2026-12-10: Personal PDFs (ADR-0083, #1724) count toward the organization's limit like band attachments, live and in the trash, and also toward a limit per person and organization, `SETDING_PERSONAL_STORAGE_LIMIT_MB` (default 5 MB, `0` or `off` for none), checked first in the same create hook (HTTP 400 `personal_storage_limit_reached` on `file`). At most 5 non-deleted personal PDFs per person and song (`SETDING_MAX_PERSONAL_PDFS_PER_SONG`, `record_limit_reached`). Every member of the organization reads their own use and the limit from `GET /api/setding/organizations/{id}/personal-storage`.
+- 2026-12-30: Withdrawing a report removes its screenshot on the server, and the limit of 200 also counts the reports a person withdrew or resolved themself within 30 days of reporting: reporting and withdrawing in turn had no limit.
 
 ## Open points
 
