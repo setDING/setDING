@@ -1,6 +1,7 @@
 import 'package:test/test.dart';
 
 import 'support/fixtures.dart';
+
 import 'package:setding_server/pocketbase_harness.dart';
 
 /// Personal settings per user, synced with the account (ADR-0027).
@@ -89,5 +90,36 @@ void main() {
       second.json['revision'],
       greaterThan(created.json['revision'] as int),
     );
+  });
+
+  // Regression test for #2033: see annotations_test.dart.
+  test('two simultaneous updates keep the settings of both', () async {
+    final f = await BandFixture.create(pb);
+    final created = await f.member.post('user_settings', {
+      'id': uuid(),
+      'user': f.member.id,
+      'data': {'instrument': 'bass'},
+    });
+    created.expectStatus(200);
+    final id = created.json['id'] as String;
+    for (var round = 0; round < 25; round++) {
+      final results = await Future.wait([
+        f.member.patch('user_settings', id, {
+          'data': {'tablet$round': round},
+        }),
+        f.member.patch('user_settings', id, {
+          'data': {'phone$round': round},
+        }),
+      ]);
+      expect(results.map((r) => r.status), [200, 200]);
+      final data =
+          (await f.member.view('user_settings', id)).json['data'] as Map;
+      expect(
+        data.keys,
+        containsAll(['tablet$round', 'phone$round']),
+        reason: 'round $round',
+      );
+      expect(data['instrument'], 'bass');
+    }
   });
 }

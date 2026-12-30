@@ -231,4 +231,39 @@ void main() {
     })).expectStatus(200);
     expect((await f.member.list('annotations')).single['deleted'], isFalse);
   });
+
+  // Regression test for #2033: the merge used the record as it was loaded
+  // before the transaction of the save, so of two updates at the same
+  // moment the second dropped the strokes of the first. Several rounds, as
+  // a single one may happen to run one after the other.
+  test('two simultaneous updates keep the strokes of both', () async {
+    final f = await BandFixture.create(pb);
+    final song = (await f.createSong(f.admin))['id'] as String;
+    for (var round = 0; round < 25; round++) {
+      final created = await f.member.post(
+        'annotations',
+        record(f.member, song, data: {'s0': stroke('red')})
+          ..['id'] = uuid()
+          ..['song'] = (await f.createSong(f.admin))['id'],
+      );
+      created.expectStatus(200);
+      final id = created.json['id'] as String;
+      final results = await Future.wait([
+        f.member.patch('annotations', id, {
+          'data': {'tablet': stroke('blue')},
+        }),
+        f.member.patch('annotations', id, {
+          'data': {'phone': stroke('green')},
+        }),
+      ]);
+      expect(results.map((r) => r.status), [200, 200]);
+      final current = await f.member.view('annotations', id);
+      expect(
+        (current.json['data'] as Map).keys,
+        unorderedEquals(['s0', 'tablet', 'phone']),
+        reason: 'round $round',
+      );
+    }
+    expect(song, isNotEmpty);
+  });
 }

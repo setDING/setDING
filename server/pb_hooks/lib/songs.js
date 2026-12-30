@@ -27,22 +27,10 @@ function contentChanged(record) {
   return CONTENT_FIELDS.some((f) => String(record.get(f)) !== String(original.get(f)));
 }
 
-/// Applies the change of an update request to the song as it is stored now.
-/// PocketBase loads the record before the request's transaction starts, and
-/// saves all of its fields: without this, a request would write back the old
-/// values of the fields another one has just changed (#1958). Must run in the
-/// transaction that saves the record.
+/// Applies the change of an update request to the song as it is stored now
+/// (#1958); see `rebaseOnStored` in sync.js.
 function rebaseOnStored(e) {
-  const loaded = e.record.original();
-  const stored = e.app.findRecordById("songs", e.record.id);
-  const body = e.requestInfo().body || {};
-  for (const name of e.record.collection().fields.fieldNames()) {
-    // The sync hooks set the revisions; `revision` in the body is the base.
-    if (name === "id" || name === "revision" || name === "content_revision") continue;
-    const changed = String(e.record.get(name)) !== String(loaded.get(name));
-    if (name in body || changed) stored.set(name, e.record.get(name));
-  }
-  e.record = stored;
+  require(`${__hooks}/lib/sync.js`).rebaseOnStored(e);
 }
 
 /// Refuses an update of the song's content that is based on an older content
