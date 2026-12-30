@@ -85,6 +85,8 @@ Check `serverVersion` in `https://api.setding.app/api/setding/config`
 
 ## 5. App Store (final releases only)
 
+Once the job `testflight` of the release run passed; it does not wait for macOS.
+
 ```bash
 gh workflow run appstore.yml -f version=X.Y.Z
 ```

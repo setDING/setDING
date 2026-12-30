@@ -18,6 +18,12 @@ list is fetched unfiltered and filtered here.
 Prints how far the job that publishes the GitHub Release is: "waiting", or its
 conclusion ("success", "failure", "skipped", …; "missing" when the run ended
 without it). The Apple jobs of the run may still wait for a runner (#2001).
+
+    gh run view <id> --json status,jobs | tool/release/release_run.py --jobs <name>...
+
+Prints the state of each named job that has not passed, one per line, and
+fails when there is one: the App Store version needs the iOS build, not the
+macOS one (#2144).
 """
 
 from __future__ import annotations
@@ -36,9 +42,13 @@ def find(runs: list[dict], tag: str, commit: str) -> str:
 
 
 def published(run: dict) -> str:
+    return job_state(run, "publish")
+
+
+def job_state(run: dict, name: str) -> str:
     for job in run.get("jobs") or []:
         # GitHub lists a job only once the jobs it needs are done.
-        if job.get("name") == "publish" and job.get("status") == "completed":
+        if job.get("name") == name and job.get("status") == "completed":
             return job.get("conclusion") or "none"
     return "missing" if run.get("status") == "completed" else "waiting"
 
@@ -47,6 +57,12 @@ def main(argv: list[str]) -> int:
     if argv[1:] == ["--published"]:
         print(published(json.load(sys.stdin)))
         return 0
+    if argv[1:2] == ["--jobs"] and len(argv) > 2:
+        run = json.load(sys.stdin)
+        states = {name: job_state(run, name) for name in argv[2:]}
+        left = [f"{name}: {state}" for name, state in states.items() if state != "success"]
+        print("\n".join(left), end="\n" if left else "")
+        return 1 if left else 0
     if len(argv) != 3:
         print(__doc__.strip(), file=sys.stderr)
         return 2

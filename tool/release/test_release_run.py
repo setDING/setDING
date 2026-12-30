@@ -91,6 +91,26 @@ class PublishedTest(unittest.TestCase):
                              capture_output=True, text=True, check=True)
         self.assertEqual(out.stdout, "waiting\n")
 
+    # Regression test for #2144: the App Store step of 0.32.0 was refused
+    # while only macOS waited for a runner.
+    def jobs(self, run):
+        out = subprocess.run([str(HERE / "release_run.py"), "--jobs", "publish", "ios", "testflight"],
+                             input=json.dumps(run), capture_output=True, text=True)
+        return out.returncode, out.stdout
+
+    def test_the_app_store_does_not_wait_for_macos(self):
+        done = [(n, "completed", "success") for n in ("publish", "ios", "testflight")]
+        for macos in (("macos", "queued", ""), ("macos", "completed", "cancelled")):
+            self.assertEqual(self.jobs(self.run_with("queued", *done, macos)), (0, ""))
+
+    def test_the_app_store_waits_for_testflight(self):
+        self.assertEqual(self.jobs(self.run_with(
+            "queued", ("publish", "completed", "success"), ("ios", "completed", "success"),
+            ("testflight", "queued", ""))), (1, "testflight: waiting\n"))
+        self.assertEqual(self.jobs(self.run_with(
+            "completed", ("publish", "completed", "success"), ("ios", "completed", "cancelled"))),
+            (1, "ios: cancelled\ntestflight: missing\n"))
+
 
 if __name__ == "__main__":
     unittest.main()

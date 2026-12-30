@@ -71,9 +71,15 @@ jobs:
           run="$(gh run list --workflow release.yml --limit 100 \
             --json databaseId,event,headBranch,headSha,status,conclusion |
             tool/release/release_run.py "$tag" "$commit")"
-          read -r id status conclusion <<<"$run"
-          if [ "$status" != completed ] || [ "$conclusion" != success ]; then
-            echo "::error::The release build of $tag did not pass (${run:-no run found})"
+          read -r id _ <<<"$run"
+          if [ -z "$id" ]; then
+            echo "::error::There is no release build of $tag"
+            exit 1
+          fi
+          # Not the whole run: macOS may still wait for a runner (#2144).
+          if ! left="$(gh run view "$id" --json status,jobs |
+            tool/release/release_run.py --jobs publish ios testflight)"; then
+            echo "::error::The iOS build of $tag is not in TestFlight yet (${left//$'\n'/, })"
             exit 1
           fi
           number="$(gh run view "$id" --json number --jq .number)"
