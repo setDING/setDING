@@ -36,12 +36,9 @@ before a gig (ADR-0007, ADR-0036).
   }
   ```
 
-- **One line per feature**, a short sentence in **de-CH and en**, the same
+- Per version a few (about 3–5) short sentences in **de-CH and en**, the same
   number in both, written for band members: what they can do now, not how it
-  was built. No PR or ADR references. Independent changes never share a line.
-  There is no fixed number of lines: small changes are left out rather than
-  merged into another line, and the most important come first, as Google Play
-  shows only what fits into 500 characters.
+  was built. No PR or ADR references.
 - An **empty list** deliberately says nothing (e.g. a patch without
   user-visible changes).
 - A **pre-release** (ADR-0069) has an entry of its own under its full version
@@ -120,10 +117,6 @@ before a gig (ADR-0007, ADR-0036).
   0.26.0 under *What's new*. The release PR of a pre-release now writes an
   entry `X.Y.Z-<pre>`, `make check` requires it, the app shows it only while
   it runs a pre-release, and the website and Google Play skip it.
-- 2026-12-30: One line per feature instead of about 3–5 sentences per version
-  (#2102, owner decision). The fixed number led to lines that joined
-  independent changes. The notes of 0.31.0 and of the 0.32.0 pre-releases
-  are split accordingly; older ones stay as they were.
 
 ## Open points
 

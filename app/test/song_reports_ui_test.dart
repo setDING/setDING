@@ -52,11 +52,18 @@ void main() {
     );
     app.backend.addBand('b1', 'Rock', admin: _ann, organizationId: 'o1');
     app.backend.addMember('b1', _bob, BandRole.member);
-    await tester.runAsync(
-      () => TestApp.songsIn(app, 'o1').createSong(source: '{title: Song}'),
+    // Ann's song: Bob, a member, only reads the library.
+    app.backend.putSong(
+      const RemoteSong(
+        id: 's1',
+        organizationId: 'o1',
+        title: 'Song',
+        chordpro: '{title: Song}',
+      ),
+      by: 'ann',
     );
     await tester.pumpWidget(app.build());
-    await tester.pumpAndSettle();
+    await syncNow(tester);
     await openSong(tester, 'Song');
 
     await tester.tap(find.byType(PopupMenuButton<String>));
@@ -131,8 +138,15 @@ void main() {
     await tester.pumpWidget(app.build());
     await tester.pumpAndSettle();
     await syncNow(tester);
-    await tester.runAsync(
-      () => TestApp.songsIn(app, 'o1').createSong(source: '{title: Song}'),
+    // Ann's song: Bob, a member, only reads the library.
+    app.backend.putSong(
+      const RemoteSong(
+        id: 's1',
+        organizationId: 'o1',
+        title: 'Song',
+        chordpro: '{title: Song}',
+      ),
+      by: 'ann',
     );
     await syncNow(tester);
     await tester.pumpAndSettle();

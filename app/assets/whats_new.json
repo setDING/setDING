@@ -15,78 +15,46 @@
     "de": [
       "In 6/8, 9/8 und 12/8 zeigt die Taktanzeige alle Achtel, und der Klick spielt sie auch.",
       "Ein Tippen im Live-Modus zeigt ausgeblendete Teile eines Songs.",
-      "Der Editor beschriftet neue Abschnitte und benennt sie um.",
-      "Der Editor nummeriert Strophen neu.",
-      "Auf Tablets hat der Editor eine zweite Werkzeugleiste.",
-      "Die Songliste sortierst du auch nach der Tonart der Band.",
-      "Die Spielstatistik zählt Versionen eines Songs zusammen.",
+      "Der Editor beschriftet neue Abschnitte, benennt sie um, nummeriert Strophen neu und hat auf Tablets eine zweite Werkzeugleiste.",
+      "Die Songliste sortierst du auch nach der Tonart der Band; die Spielstatistik zählt Versionen eines Songs zusammen.",
       "Song-PDFs blockieren die App nicht mehr."
     ],
     "en": [
       "In 6/8, 9/8 and 12/8 the beat display shows every eighth, and the click plays them too.",
       "A tap in live mode shows the hidden parts of a song.",
-      "The editor labels new sections and renames them.",
-      "The editor renumbers verses.",
-      "On tablets the editor has a second toolbar row.",
-      "You can also sort the song list by the band’s key.",
-      "The play statistics add up the versions of a song.",
+      "The editor labels new sections, renames them, renumbers verses and has a second toolbar row on tablets.",
+      "You can also sort the song list by the band’s key; the play statistics add up the versions of a song.",
       "Song PDFs no longer freeze the app."
     ]
   },
   "0.32.0-beta.1": {
     "de": [
       "Erste Vorabversion von 0.32.0 zum Testen.",
-      "Die Songsuche ist sofort bereit.",
-      "Ein Tippen ins Suchfeld markiert den alten Suchtext.",
-      "Das «T» im Suchfeld sucht nur in den Titeln.",
+      "Die Songsuche ist sofort bereit, ein Tippen markiert den alten Suchtext, und das «T» im Suchfeld sucht nur in den Titeln.",
       "In den Songdetails des Editors bearbeitest du die Links eines Songs.",
       "Eine im Set gewählte Tonart wird ohne Rückfrage zur Tonart der Band, wenn kein anderes Set den Song hat; «Rückgängig» macht es ungeschehen."
     ],
     "en": [
       "First pre-release of 0.32.0 for testing.",
-      "The song search is ready at once.",
-      "A tap on the search field selects the old search text.",
-      "The “T” in the search field searches titles only.",
+      "The song search is ready at once, a tap selects the old search text, and the “T” in the search field searches titles only.",
       "In the song details of the editor you edit the links of a song.",
       "A key chosen in a set becomes the band’s key without asking when no other set has the song; “Undo” takes it back."
     ]
   },
   "0.31.0": {
     "de": [
-      "Im überarbeiteten ChordPro-Editor setzt du Akkorde direkt in der Vorschau.",
-      "Ein Set kann mehrere Termine haben.",
-      "Ein Termin kann eine Uhrzeit haben.",
-      "Bei einem Sync-Konflikt vergleichst du beide Versionen und entscheidest, welche bleibt.",
-      "Ein neuer Song beginnt mit eingefügtem Text oder einer Vorlage.",
-      "Das Stimmgerät kennt Ukulele, Geige, weitere und eigene Stimmungen.",
-      "Notizen zeichnest du neu standardmässig mit dem Finger.",
-      "Eine Buchstabenleiste am rechten Rand der Songliste springt zum gewählten Buchstaben.",
-      "Die Songliste zeigt Tempo und Tags auf einer eigenen Zeile.",
-      "Im ⋮-Menü eines Sets lässt es sich duplizieren.",
-      "Im Song-Auswähler fügt das «+» einen Song ein zweites Mal hinzu.",
-      "Ein Warndreieck im Editor zeigt Probleme im Text.",
-      "Unter «Mehr» → «Gliederung» verschiebst du im Editor ganze Abschnitte.",
-      "«Akkorde übernehmen» kopiert im Editor die Akkorde eines Abschnitts auf andere.",
-      "«Transponieren» ändert im Editor die Akkorde und die Tonart im Text.",
-      "Die Schriftgrösse des Editors lässt sich einstellen."
+      "Der ChordPro-Editor ist überarbeitet: Akkorde setzt du direkt in der Vorschau, ein Warndreieck zeigt Probleme im Text, und unter «Mehr» findest du Gliederung, «Akkorde übernehmen», «Transponieren» und die Schriftgrösse.",
+      "Ein neuer Song beginnt mit eingefügtem Text oder einer Vorlage. Bei einem Sync-Konflikt vergleichst du beide Versionen und entscheidest, welche bleibt.",
+      "Ein Set kann mehrere Termine mit Uhrzeit haben, lässt sich im ⋮-Menü duplizieren, und im Song-Auswähler fügt das «+» einen Song ein zweites Mal hinzu.",
+      "Die Songliste hat am rechten Rand eine Buchstabenleiste und zeigt Tempo und Tags auf einer eigenen Zeile.",
+      "Das Stimmgerät kennt Ukulele, Geige, weitere und eigene Stimmungen. Notizen zeichnest du neu standardmässig mit dem Finger."
     ],
     "en": [
-      "In the reworked ChordPro editor you set chords right in the preview.",
-      "A set can have several dates.",
-      "A date can have a time of day.",
-      "In a sync conflict you compare both versions and decide which one stays.",
-      "A new song starts from pasted text or a template.",
-      "The tuner knows ukulele, violin, more tunings and your own.",
-      "Notes are now drawn with a finger by default.",
-      "An alphabet bar at the right edge of the song list jumps to the chosen letter.",
-      "The song list shows tempo and tags on a line of their own.",
-      "The ⋮ menu of a set duplicates it.",
-      "In the song picker the “+” adds a song a second time.",
-      "A warning triangle in the editor shows problems in the text.",
-      "Under “More” → “Outline” you move whole sections in the editor.",
-      "“Copy chords” in the editor copies the chords of one section to others.",
-      "“Transpose” in the editor changes the chords and the key in the text.",
-      "The font size of the editor can be set."
+      "The ChordPro editor is reworked: set chords right in the preview, a warning triangle shows problems in the text, and under “More” you find the outline, “Copy chords”, “Transpose” and the font size.",
+      "A new song starts from pasted text or a template. In a sync conflict you compare both versions and decide which one stays.",
+      "A set can have several dates with a time of day, the ⋮ menu duplicates it, and in the song picker the “+” adds a song a second time.",
+      "The song list has an alphabet bar at its right edge and shows tempo and tags on a line of their own.",
+      "The tuner knows ukulele, violin, more tunings and your own. Notes are now drawn with a finger by default."
     ]
   },
   "0.31.0-beta.3": {
