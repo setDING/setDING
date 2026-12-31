@@ -3,7 +3,9 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:chordpro/chordpro.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:setding/audio/click_output.dart';
 import 'package:setding/audio/beat_timeline.dart';
 import 'package:setding/audio/click_sound.dart';
 import 'package:setding/audio/metronome.dart';
@@ -13,6 +15,15 @@ import 'fake_click_output.dart';
 
 /// Click engine of the drummer mode (ADR-0026, #332).
 void main() {
+  test('Android mixes in small steps, the others as before (#2022)', () {
+    for (final platform in TargetPlatform.values) {
+      expect(
+        SoLoudClickOutput.bufferSizeOn(platform),
+        platform == TargetPlatform.android ? 512 : 2048,
+      );
+    }
+  });
+
   final fourFour = Meter.common;
   final sixEight = Meter.tryParse('6/8')!;
   final sevenEight = Meter.tryParse('7/8', grouping: '2+2+3')!;

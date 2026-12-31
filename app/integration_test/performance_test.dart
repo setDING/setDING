@@ -7,8 +7,8 @@
 // landscape, a running beat, and typing in the editor. The driver
 // (test_driver/perf_driver.dart) writes the summaries to build/perf/.
 //
-// Runs in the app's own data directory: never run it on a device that has
-// a setDING installation with real data.
+// Runs in the app's own data directory: `make perf` builds it as an
+// application of its own (app.setding.itest), next to any installation.
 import 'dart:io';
 import 'dart:math';
 import 'dart:async';
@@ -24,6 +24,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:setding/app.dart';
+import 'package:setding/audio/microphone.dart';
 import 'package:setding/bootstrap/platform_services.dart';
 import 'package:setding/data/attachment_storage.dart';
 import 'package:setding/data/database.dart';
@@ -37,6 +38,8 @@ import 'package:setding/ui/live/live_screen.dart';
 import 'package:setding/ui/songs/song_editor_screen.dart';
 import 'package:setding/ui/songs/songs_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'click_latency.dart';
 
 /// Songs in the library; the set uses the first ones.
 const _librarySize = 400;
@@ -306,9 +309,11 @@ void main() {
         // prepared, which would be measured with the beat otherwise.
         await tester.pump(const Duration(seconds: 15));
         // Twenty seconds of the beat, in parts of two.
+        final frames = _RequestedFrames(binding);
         await _trace(binding, name, 20, perPart: 2, (i) async {
-          await tester.pump(const Duration(seconds: 1));
+          await Future<void>.delayed(const Duration(seconds: 1));
         });
+        frames.stop();
         recordMemory(name);
         await _press(
           tester,
@@ -320,6 +325,44 @@ void main() {
         // The settings are stored on the device: the next run starts from
         // the ones it found.
         await settings.update((_) => settingsBefore);
+      }
+      // The click (#2022), only when asked for: it needs a quiet room and the
+      // microphone, or plays for minutes.
+      if (_asked('click_latency')) {
+        final microphone = RecordMicrophone();
+        await measureClickLatency(microphone);
+        await microphone.dispose();
+      }
+      if (_asked('click_stress') || _asked('click_touch')) {
+        // As on stage, page turns through the set while the click plays.
+        await SystemChrome.setPreferredOrientations([
+          DeviceOrientation.landscapeLeft,
+        ]);
+        await tester.pump(const Duration(seconds: 2));
+        unawaited(LiveScreen.openSet(context, seed.setId));
+        await tester.pump(const Duration(seconds: 2));
+        await _settle(tester);
+        var turns = 0;
+        Future<void> turn() async {
+          final back = (turns++ ~/ (_setSize * 2)).isOdd;
+          await _press(
+            tester,
+            back ? LogicalKeyboardKey.arrowLeft : LogicalKeyboardKey.arrowRight,
+            back
+                ? PhysicalKeyboardKey.arrowLeft
+                : PhysicalKeyboardKey.arrowRight,
+          );
+          await tester.pump(const Duration(seconds: 1));
+        }
+
+        if (_asked('click_stress')) await measureClickStress(turn);
+        if (_asked('click_touch')) await measureTouchDelay(turn);
+        await _press(
+          tester,
+          LogicalKeyboardKey.escape,
+          PhysicalKeyboardKey.escape,
+        );
+        await _settle(tester);
       }
       await SystemChrome.setPreferredOrientations([]);
 
@@ -366,6 +409,36 @@ const _only = String.fromEnvironment('PERF_ONLY');
 
 bool _runs(String scenario) =>
     _only.isEmpty || _only.split(',').contains(scenario);
+
+/// Whether a scenario was named in `ONLY=`, for those that never run on
+/// their own.
+bool _asked(String scenario) => _only.split(',').contains(scenario);
+
+/// Until [stop], only the frames that the app asks for are drawn (#2020). The
+/// test binding asks for another one after every frame, as if an animation
+/// always ran; it does not with the policy `benchmark`, which is set for
+/// just that moment, as it also ignores what the app asks for.
+class _RequestedFrames {
+  _RequestedFrames(this._binding) : _policy = _binding.framePolicy {
+    _next();
+  }
+
+  final LiveTestWidgetsFlutterBinding _binding;
+  final LiveTestWidgetsFlutterBindingFramePolicy _policy;
+  var _stopped = false;
+
+  void _next() => _binding.addPostFrameCallback((_) {
+    if (_stopped) return;
+    _binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.benchmark;
+    scheduleMicrotask(() => _binding.framePolicy = _policy);
+    _next();
+  });
+
+  void stop() {
+    _stopped = true;
+    _binding.scheduleFrame();
+  }
+}
 
 /// Timeline streams for the frame summaries: frames, build/layout events and
 /// the markers of the app, garbage collection. Not 'all': the API stream alone

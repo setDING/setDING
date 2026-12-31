@@ -58,6 +58,15 @@ class SoLoudClickOutput implements ClickOutput {
   /// More than the clicks of any bar, e.g. 24 for sixteenths in 12/8.
   static const _maxVoices = 64;
 
+  static const _bufferSize = 2048;
+
+  /// Frames the engine mixes at a time. On Android 512 let the click sound
+  /// 30 ms sooner than 2048, without gaps on the reference tablet (#2022);
+  /// not measured elsewhere, where a small one can crackle.
+  @visibleForTesting
+  static int bufferSizeOn(TargetPlatform platform) =>
+      platform == TargetPlatform.android ? 512 : _bufferSize;
+
   final SoLoud _soloud;
   Future<void>? _engine;
   late final _clock = EngineClock(engine: _soloud.getPlayheadTime);
@@ -83,7 +92,14 @@ class SoLoudClickOutput implements ClickOutput {
 
   Future<void> _init() async {
     try {
-      if (!_soloud.isInitialized) await _soloud.init(sampleRate: 44100);
+      if (!_soloud.isInitialized) {
+        await _soloud.init(
+          sampleRate: 44100,
+          bufferSize: kIsWeb
+              ? _bufferSize
+              : bufferSizeOn(defaultTargetPlatform),
+        );
+      }
       // The clicks of a whole bar can be scheduled one by one (#2012); a
       // voice above the engine's default of 16 would come late.
       _soloud.setMaxActiveVoiceCount(_maxVoices);
