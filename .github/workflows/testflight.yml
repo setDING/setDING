@@ -40,7 +40,7 @@ jobs:
       VERSION: ${{ inputs.version }}
       BUILD: ${{ inputs.build }}
       COMMAND: ${{ inputs.check_only && 'check' || 'release' }}
-      TESTFLIGHT_GROUP: ${{ vars.TESTFLIGHT_GROUP || 'Band' }}
+      TESTFLIGHT_GROUP: ${{ vars.TESTFLIGHT_GROUP || 'setDING testers' }}
       ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
     steps:

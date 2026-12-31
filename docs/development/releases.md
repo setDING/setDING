@@ -723,7 +723,7 @@ with it (for example a missing usage description, ITMS-90683).
 waits up to 90 minutes until Apple has processed the build. Then it fills
 *What to Test* (a text that is there already stays), has the testers notified,
 submits the build for Beta App Review when it needs one and adds it to the group
-of external testers: *Band*, or the name in the repository variable
+of external testers: *setDING testers*, or the name in the repository variable
 `TESTFLIGHT_GROUP`. The first build of every version goes through Beta App Review
 (about a day), with the demo account on the test server; later builds of the same
 version do not. TestFlight builds expire after 90 days.
