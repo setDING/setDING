@@ -867,6 +867,47 @@ void main() {
     });
   }
 
+  // Pre-releases by choice on Windows and Linux (#2156): the switch and the
+  // pre-release it found.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('settings beta versions $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {
+          'language': lang,
+          'themeMode': dark ? 'dark' : 'light',
+          'updateCheck.prereleases': true,
+          'updateCheck.latest': '0.24.0',
+          'updateCheck.newestRelease': '0.25.0-beta.1',
+          'updateCheck.notified': '0.25.0-beta.1',
+          'updateCheck.checkedAt': DateTime.now().millisecondsSinceEpoch,
+        },
+      );
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(
+            home: const SettingsScreen(),
+            extra: [
+              clientVersionProvider.overrideWithValue('0.24.0'),
+              updateCheckEnabledProvider.overrideWithValue(true),
+              prereleaseUpdatesSupportedProvider.overrideWithValue(true),
+              selfUpdateKindProvider.overrideWithValue(SelfUpdateKind.appImage),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await openSettingsCategory(tester, SettingsCategory.about);
+      final tile = find.byKey(const Key('settings-prerelease-updates'));
+      await tester.ensureVisible(tile);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('update-available')), findsOneWidget);
+      await shot(tester, '${lang}_62e_settings_beta_versions');
+      await app.dispose(tester);
+    });
+  }
+
   // The server is older than the app (#1947), e.g. a pre-release from
   // Google Play on the production server (ADR-0069): the entry under
   // *Storage & info*.

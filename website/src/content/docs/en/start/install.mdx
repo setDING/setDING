@@ -9,6 +9,7 @@ import { Image } from 'astro:assets';
 import menuEntry from '../../../../../../docs/screenshots/settings_app_menu_entry.png';
 import updatePlay from '../../../../../../docs/screenshots/settings_update_google_play.png';
 import checkUpdate from '../../../../../../docs/screenshots/settings_check_update.png';
+import betaVersions from '../../../../../../docs/screenshots/settings_beta_versions.png';
 import olderServer from '../../../../../../docs/screenshots/settings_older_server.png';
 import updateInstall from '../../../../../../docs/screenshots/settings_update_install.png';
 import GooglePlay from '../../../../components/GooglePlay.astro';
@@ -147,18 +148,38 @@ available, whether it is up to date or whether it cannot reach the server.
 
 <Image src={checkUpdate} alt="Settings, Storage & info: under Help & info the entry Check for update, at the bottom the message setDING is up to date (0.25.0)." />
 
+### Beta versions on Windows and Linux
+
+To try new features before everybody else, turn on **Offer beta versions, too** under
+**Settings → Storage & info**. setDING looks for beta versions right away and then
+once a day, and offers them like any other update, with **Install** for the setup and
+the AppImage. For this it also asks GitHub. Once the final version is out, you get it
+the same way.
+
+<Image src={betaVersions} alt="Settings, Storage & info: under Help & info the hint setDING 0.25.0-beta.1 is available with the button Install, and the switch Offer beta versions, too turned on" />
+
+Beta versions may still have bugs; make a backup first, and don't use one for the
+first time at a gig. If you turn the switch off, the installed beta version stays until
+a newer final version is out.
+
+### From Google Play
+
 If you installed setDING from Google Play, you update it there: the hint says so,
 and its link opens setDING in Google Play. Google Play sometimes offers a new
 version a little later than the releases on GitHub.
 
 <Image src={updatePlay} alt="Settings, Storage & info: under Help & info the hint setDING 0.24.0 is available, Installed: 0.23.1. Update it in Google Play." />
 
+### When the server is older
+
 If the server still runs an older version than your app, for example with a
-test version from Google Play or on a self-hosted server, setDING says so once
+beta version or on a self-hosted server, setDING says so once
 and shows it under **Settings → Storage & info**. The app's new features then
 work only once the server is updated.
 
 <Image src={olderServer} alt="Settings, Storage & info: under Help & info the entry The server runs setDING 0.24.2, This app is 0.25.0-beta.1. Its new features work only once the server is updated." />
+
+### What's new
 
 After an update, setDING briefly shows **New in setDING …** once; **Show**
 lists what is new in this version; older versions are on the [news](/en/news/) page. You can read it again any

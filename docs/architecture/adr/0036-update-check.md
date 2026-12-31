@@ -24,8 +24,16 @@ a banner in the middle of a set is not acceptable (ADR-0007).
   GitHub Release with the packages is published (ADR-0014, ADR-0029). A server
   deployed from a working tree (`x.y.z-dev+<commit>`), the local backend and older
   servers report nothing.
-- No request to GitHub or another third party: the app already talks to its
-  server, nobody else learns who uses setDING, and there are no rate limits.
+- By default no request to GitHub or another third party: the app already talks to
+  its server, nobody else learns who uses setDING, and there are no rate limits.
+- **Pre-releases by choice (Windows and Linux only, off by default):** the server in
+  production never names a pre-release (ADR-0069). With the switch *Offer beta
+  versions, too* under *Settings → Storage & info* the same check also asks the
+  GitHub API for the ten newest releases and takes the highest version, final or
+  not. The newer one of the server's and GitHub's answer counts; if one of them
+  fails, the other one's answer is used and the check is repeated at the next start.
+  The hint of the switch says that GitHub is asked. Switching it on checks at once,
+  switching it off withdraws a version only GitHub named.
 
 ### When the app asks
 
@@ -36,7 +44,8 @@ a banner in the middle of a set is not acceptable (ADR-0007).
   on the device (`shared_preferences`), so a known update is still shown while
   offline. Errors and missing network are silent.
 - An update is a version that is newer by SemVer precedence (ADR-0028);
-  pre-releases are only offered to people already running a pre-release.
+  pre-releases are only offered to people already running a pre-release or with the
+  switch above.
 
 ### How it is shown
 
@@ -92,6 +101,11 @@ a banner in the middle of a set is not acceptable (ADR-0007).
 - 2026-12-01: Not on iOS (ADR-0073, #1351): TestFlight and the App Store
   update the app, and a GitHub release cannot be installed there
   (`updateCheckEnabledFor`).
+
+- 2026-12-31: Owner decision (#2156): on Windows and Linux people can choose to be
+  offered pre-releases, too; only then the app asks GitHub. Alternatives: the server
+  asks GitHub and reports the newest pre-release (needs every server updated), or the
+  app asks the staging server (knows only what is deployed there).
 
 ## Open points
 

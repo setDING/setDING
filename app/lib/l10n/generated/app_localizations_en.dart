@@ -2939,6 +2939,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateCheckNowHint => 'setDING also checks once a day by itself.';
 
   @override
+  String get updatePrereleases => 'Offer beta versions, too';
+
+  @override
+  String get updatePrereleasesHint =>
+      'Test versions that may still have bugs. For them setDING also asks GitHub.';
+
+  @override
   String updateUpToDate(String version) {
     return 'setDING is up to date ($version).';
   }

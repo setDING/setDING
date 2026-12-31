@@ -1156,6 +1156,8 @@
   "updateAvailableDetails": "Details",
   "updateCheckNow": "Check for update",
   "updateCheckNowHint": "setDING also checks once a day by itself.",
+  "updatePrereleases": "Offer beta versions, too",
+  "updatePrereleasesHint": "Test versions that may still have bugs. For them setDING also asks GitHub.",
   "updateUpToDate": "setDING is up to date ({version}).",
   "@updateUpToDate": {
     "placeholders": {

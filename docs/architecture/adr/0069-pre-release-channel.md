@@ -55,7 +55,14 @@ differences:
    *final* tag and staging the newest tag, pre-releases included, ordered as
    semantic versions (`1.3.0-beta.2 < 1.3.0-beta.10 < 1.3.0`). Deploying stays a
    manual step from the owner's machine (ADR-0029); CI gets no server access.
-5. The server image of a pre-release is pushed under its version only, never as
+5. **Windows and Linux by choice.** With *Offer beta versions, too* (ADR-0036) an
+   installed app is offered the pre-releases and installs them like any other
+   update: the setup and the AppImage after a tap on *Install* (ADR-0035, ADR-0038),
+   the zip and the tar.gz by hand from the release page. The final release of the
+   same version is offered the same way. Switching it on in a final release stores
+   the current server as the chosen one, so the staging default of point 3 does not
+   move an installation without a session to the staging server.
+6. The server image of a pre-release is pushed under its version only, never as
    `X.Y` or `latest` (unchanged).
 
 ## Alternatives considered
@@ -107,6 +114,9 @@ differences:
   than the app is required first (#1947).
 - 2026-12-22: The hint exists (#1947, ADR-0029): one short message per server
   and app version and an entry under *Settings → Storage & info*.
+
+- 2026-12-31: Owner decision (#2156): the Windows and Linux apps offer pre-releases
+  by choice and install them after a tap, never by themselves.
 
 ## Open points
 

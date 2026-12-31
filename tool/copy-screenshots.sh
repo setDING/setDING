@@ -213,6 +213,7 @@ map=(
   settings_update_google_play 62_settings_update_google_play
   settings_update_install 62b_settings_update_install
   settings_check_update 62c_settings_check_update
+  settings_beta_versions 62e_settings_beta_versions
   settings_older_server 62d_settings_older_server
   overview 44_overview
   tuner 60_tuner

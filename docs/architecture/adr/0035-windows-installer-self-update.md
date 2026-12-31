@@ -41,7 +41,8 @@ itself does not get it.
 - **In-app update (Windows, installed with the setup only):**
   - **Which version** is current comes from the update check of ADR-0036 (the
     server's `latestClientVersion`, at most once a day, pre-releases only for
-    pre-release users); the app does not ask GitHub for the latest release. When
+    pre-release users); the app asks GitHub for the newest release only if the person
+    chose to be offered pre-releases (ADR-0036). When
     the server refuses this version (ADR-0029) before the check knew of a newer
     one, the version comes from the server config.
   - **Where it is offered:** the existing hints of ADR-0036 get an *Install*
@@ -81,8 +82,8 @@ itself does not get it.
 
 - Windows users install once (one SmartScreen confirmation) and then update from
   inside the app; running a newer setup by hand works as well.
-- The app only talks to GitHub when the person taps *Install*; GitHub then sees
-  the IP address. Knowing about a new version needs a server deployed from that
+- The app only talks to GitHub when the person taps *Install* or chose to be offered
+  pre-releases; GitHub then sees the IP address. Knowing about a new version needs a server deployed from that
   release (ADR-0036); every release must contain the setup, `UPDATES`
   and `UPDATES.sig` under the names above.
 - The checksum is signed by the project (ADR-0090), so files replaced in a release
@@ -109,6 +110,9 @@ itself does not get it.
   on Windows (test build of #495); the in-app update is tested with the next
   release.
 - 2026-12-30: The app installs an update only with a valid signature of its checksum (ADR-0090, #2132).
+
+- 2026-12-31: Pre-releases by choice, installed the same way (#2156, ADR-0036,
+  ADR-0069).
 
 ## Open points
 

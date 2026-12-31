@@ -1,16 +1,26 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:setding/app.dart';
+import 'package:setding/settings/settings.dart' show serverUrlProvider;
 import 'package:setding/sync/auth_providers.dart';
 import 'package:setding/sync/sync_backend.dart';
 import 'package:setding/sync/update_check.dart';
 import 'package:setding/ui/settings_screen.dart';
+import 'package:setding/update/app_update.dart';
+import 'package:setding/update/update_providers.dart';
 import 'package:setding/util/semver.dart';
 
 import 'test_app.dart';
 
 const _ann = AuthUser(id: 'ann', email: 'ann@example.test', name: 'Ann');
+
+/// GitHub's list of releases with these [tags].
+String _releases(List<String> tags) =>
+    '[${tags.map((t) => '{"tag_name": "$t"}').join(',')}]';
 
 /// Unobtrusive hint when a newer release exists (ADR-0036).
 void main() {
@@ -64,6 +74,11 @@ void main() {
       expect(isUpdate('1.0.0', '1.0.0-beta.1'), isTrue);
     });
 
+    test('pre-releases for people who want them', () {
+      expect(isUpdate('1.0.0-beta.1', '0.6.0', prereleases: true), isTrue);
+      expect(isUpdate('1.0.0-beta.1', '1.0.0', prereleases: true), isFalse);
+    });
+
     test('isPrerelease', () {
       expect(isPrerelease('1.0.0-rc.1'), isTrue);
       expect(isPrerelease('1.0.0+3'), isFalse);
@@ -75,6 +90,57 @@ void main() {
         'https://github.com/setDING/setDING/releases/tag/v0.7.0',
       );
     });
+  });
+
+  group('fetchNewestRelease', () {
+    Future<String?> fetch(String body, {int status = 200}) =>
+        fetchNewestRelease(
+          MockClient((request) async {
+            expect(request.url, newestReleasesUrl);
+            return http.Response(body, status);
+          }),
+        );
+
+    test('the highest version, not the last published one', () async {
+      expect(
+        await fetch(
+          _releases([
+            'v0.7.1',
+            'nightly',
+            'v0.8.0-beta.10',
+            'v0.8.0-beta.9',
+            'v0.7.0',
+          ]),
+        ),
+        '0.8.0-beta.10',
+      );
+      expect(await fetch(_releases(['v0.8.0-beta.1', 'v0.8.0'])), '0.8.0');
+    });
+
+    test('null without a release, throws on an error', () async {
+      expect(await fetch('[]'), isNull);
+      await expectLater(
+        fetch('{}', status: 403),
+        throwsA(isA<http.ClientException>()),
+      );
+    });
+  });
+
+  test('pre-releases can be chosen on Windows and Linux only', () {
+    for (final platform in TargetPlatform.values) {
+      expect(
+        prereleaseUpdatesSupportedFor(updateCheck: true, platform: platform),
+        platform == TargetPlatform.windows || platform == TargetPlatform.linux,
+        reason: '$platform',
+      );
+    }
+    expect(
+      prereleaseUpdatesSupportedFor(
+        updateCheck: false,
+        platform: TargetPlatform.linux,
+      ),
+      isFalse,
+    );
   });
 
   Widget build(TestApp app, {bool enabled = true, Widget? home}) =>
@@ -372,6 +438,190 @@ void main() {
       await openAbout(tester);
       expect(find.byKey(const Key('app-version')), findsOneWidget);
       expect(checkTile, findsNothing);
+      await app.dispose(tester);
+    });
+  });
+
+  /// Pre-releases by choice on Windows and Linux (#2156).
+  group('beta versions', () {
+    late int asked;
+    late String? releases;
+    setUp(() {
+      asked = 0;
+      releases = _releases(['v0.8.0-beta.1', 'v0.7.0']);
+    });
+
+    List<Override> overrides(
+      TestApp app, {
+      bool supported = true,
+      String version = '0.7.0',
+    }) => [
+      ...app.overrides,
+      clientVersionProvider.overrideWithValue(version),
+      updateCheckEnabledProvider.overrideWithValue(true),
+      prereleaseUpdatesSupportedProvider.overrideWithValue(supported),
+      selfUpdateKindProvider.overrideWithValue(SelfUpdateKind.appImage),
+      releasesHttpClientProvider.overrideWithValue(
+        () => MockClient((_) async {
+          asked++;
+          return releases == null
+              ? http.Response('', 503)
+              : http.Response(releases!, 200);
+        }),
+      ),
+    ];
+
+    ProviderContainer container(
+      TestApp app, {
+      bool supported = true,
+      String version = '0.7.0',
+    }) {
+      final container = ProviderContainer(
+        overrides: overrides(app, supported: supported, version: version),
+      );
+      addTearDown(container.dispose);
+      return container;
+    }
+
+    Future<TestApp> createApp({Map<String, Object> prefs = const {}}) async {
+      final app = await TestApp.create(
+        prefs: {
+          'updateCheck.checkedAt': DateTime.now().millisecondsSinceEpoch,
+          ...prefs,
+        },
+      );
+      app.backend.config = const ServerConfig(latestClientVersion: '0.7.0');
+      return app;
+    }
+
+    Future<String?> check(ProviderContainer c) =>
+        c.read(updateCheckProvider.notifier).checkNow();
+
+    testWidgets('off by default: GitHub is never asked', (tester) async {
+      final app = await createApp();
+      final c = container(app);
+      expect(await check(c), isNull);
+      expect(asked, 0);
+      await app.dispose(tester);
+    });
+
+    testWidgets('on: offered and installable; off: withdrawn', (tester) async {
+      final app = await createApp();
+      final c = container(app);
+      await c.read(prereleaseUpdatesProvider.notifier).set(true);
+      expect(await check(c), '0.8.0-beta.1');
+      expect(c.read(updateCheckProvider), '0.8.0-beta.1');
+      expect(c.read(installableUpdateProvider), '0.8.0-beta.1');
+
+      await c.read(prereleaseUpdatesProvider.notifier).set(false);
+      expect(c.read(updateCheckProvider), isNull);
+      expect(c.read(installableUpdateProvider), isNull);
+      await app.dispose(tester);
+    });
+
+    testWidgets('ignored where it cannot be chosen', (tester) async {
+      final app = await createApp(prefs: {'updateCheck.prereleases': true});
+      final c = container(app, supported: false);
+      expect(await check(c), isNull);
+      expect(asked, 0);
+      await app.dispose(tester);
+    });
+
+    testWidgets('the newer one of the server and GitHub', (tester) async {
+      final app = await createApp(prefs: {'updateCheck.prereleases': true});
+      app.backend.config = const ServerConfig(latestClientVersion: '0.8.0');
+      expect(await check(container(app)), '0.8.0');
+      await app.dispose(tester);
+    });
+
+    testWidgets('one of them failing does not hide the other', (tester) async {
+      final app = await createApp(prefs: {'updateCheck.prereleases': true});
+      final checkedAt = app.prefs.getInt('updateCheck.checkedAt');
+      final c = container(app);
+      app.backend.failWith = BackendErrorKind.network;
+      expect(await check(c), '0.8.0-beta.1');
+      // Asked again at the next start.
+      expect(app.prefs.getInt('updateCheck.checkedAt'), checkedAt);
+
+      app.backend.failWith = null;
+      app.backend.config = const ServerConfig(latestClientVersion: '0.9.0');
+      releases = null;
+      expect(await check(c), '0.9.0');
+      await app.dispose(tester);
+    });
+
+    testWidgets('not "up to date" when GitHub does not answer', (tester) async {
+      final app = await createApp(prefs: {'updateCheck.prereleases': true});
+      releases = null;
+      await expectLater(
+        check(container(app)),
+        throwsA(isA<http.ClientException>()),
+      );
+      await app.dispose(tester);
+    });
+
+    // A pre-release has the staging server as its default (ADR-0069).
+    testWidgets('keeps the server of a final release', (tester) async {
+      final app = await createApp();
+      final c = container(app);
+      final server = c.read(serverUrlProvider);
+      await c.read(prereleaseUpdatesProvider.notifier).set(true);
+      expect(app.prefs.getString('serverUrl'), server);
+      await app.dispose(tester);
+    });
+
+    testWidgets('a pre-release does not pin its staging server', (
+      tester,
+    ) async {
+      final app = await createApp();
+      await app.prefs.remove('serverUrl');
+      final c = container(app, version: '0.8.0-beta.1');
+      await c.read(prereleaseUpdatesProvider.notifier).set(true);
+      expect(app.prefs.getString('serverUrl'), isNull);
+      await app.dispose(tester);
+    });
+
+    testWidgets('the switch looks for one at once', (tester) async {
+      useTabletSize(tester);
+      final app = await createApp(prefs: {'language': 'en'});
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: overrides(app),
+          child: const SetdingApp(home: SettingsScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final about = find.byKey(const Key('settings-category-about'));
+      await tester.scrollUntilVisible(
+        about,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(about);
+      await tester.pumpAndSettle();
+      await tester.tap(about);
+      await tester.pumpAndSettle();
+      final tile = find.byKey(const Key('settings-prerelease-updates'));
+      await tester.ensureVisible(tile);
+      await tester.pumpAndSettle();
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(tile).value, isTrue);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('check-update-result')),
+          matching: find.text('setDING 0.8.0-beta.1 is available'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('update-available')),
+          matching: find.text('Install'),
+        ),
+        findsOneWidget,
+      );
+      expect(asked, 1);
       await app.dispose(tester);
     });
   });
