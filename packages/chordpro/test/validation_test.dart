@@ -175,6 +175,35 @@ void main() {
       );
     });
 
+    test('an added fourth written as (4) (#2152)', () {
+      const source =
+          '[F(4)]la [Eb(4)]li [Am7(4)]lo [F(4)/A]lu [(D(4))]le [AB]x\r\n'
+          '{soc} [G(4)]la\r\n';
+      const fixed =
+          '[F(add4)]la [Eb(add4)]li [Am7(add4)]lo [F(add4)/A]lu '
+          '[(D(add4))]le [AB]x\r\n'
+          '{soc}\r\n[G(add4)]la\r\n';
+      expect(fixChordProProblems(source), fixed);
+      // The chord nobody can guess stays a problem.
+      expect(problems(fixed), [(P.unknownChord, 1, '[AB]')]);
+      // The third stays, unlike in F(sus4).
+      expect(chordTones(Chord.tryParse('F(add4)')!).pitchClasses, {
+        5,
+        9,
+        10,
+        0,
+      });
+    });
+
+    test('a (4) without a clear correction is not fixed', () {
+      for (final source in ['[Xyz(4)]', '[F(4)(4)]', '[*Riff (4)]', '(4)']) {
+        expect(fixChordProProblems(source), source);
+      }
+      // A name from {define} is a chord, not a problem.
+      const defined = '{define: F(4) base-fret 1 frets 1 3 3 3 1 1}\n[F(4)]la';
+      expect(fixChordProProblems(defined), defined);
+    });
+
     test('other problems have no fix', () {
       final problem = validateChordPro('{title: T').single;
       expect(canFixChordProProblem(problem), isFalse);

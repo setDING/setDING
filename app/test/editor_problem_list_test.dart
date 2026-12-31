@@ -78,6 +78,19 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('corrects a chord with (4) (#2152)', (tester) async {
+    useTabletSize(tester);
+    final (app, controller) = await open(tester, '{title: T}\n[F(4)]la');
+    await tester.tap(triangle);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('editor-problems-fix')));
+    await tester.pumpAndSettle();
+    expect(controller.text, '{title: T}\n[F(add4)]la');
+    await tester.pump(const Duration(seconds: 1));
+    expect(triangle, findsNothing);
+    await app.dispose(tester);
+  });
+
   testWidgets('follows the text after a pause', (tester) async {
     useTabletSize(tester);
     final (app, controller) = await open(tester, '{title: T}\n[G]la');
