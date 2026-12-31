@@ -89,6 +89,26 @@ class OfflineTest(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertRegex(result.stdout, r'pocketbase 0\.1\.0 -> 0\.2\.0 \(direct; .*PB_VERSION')
 
+    # Regression test for #2160: GitHub sends some releases as JSON on one
+    # line instead of indented, and the check skipped them as unreachable.
+    def test_a_github_release_in_any_json_layout(self):
+        release = {'url': 'https://api.github.com/x', 'tag_name': 'v999.0.0', 'name': 'x'}
+        for indent in (None, 2):
+            with self.subTest(indent=indent):
+                body = json.dumps(release, indent=indent)
+                result = self.run_check('', 'case "$*" in *api.github.com*/releases/latest) '
+                                        f"printf %s '{body}';; *) exit 7;; esac")
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertNotIn('could not query GitHub', result.stderr)
+                self.assertRegex(result.stdout, r'mozilla/geckodriver \S+ -> 999\.0\.0 ')
+
+    def test_github_answers_with_no_json(self):
+        result = self.run_check('', 'case "$*" in *api.github.com*) echo unavailable;; '
+                                '*) exit 7;; esac')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotIn('Traceback', result.stderr)
+        self.assertIn('could not query GitHub for mozilla/geckodriver', result.stderr)
+
 
 if __name__ == '__main__':
     unittest.main()
