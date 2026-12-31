@@ -240,17 +240,12 @@ final _fallbackScheme = appColorScheme(Brightness.light);
 /// `<span size="14">`): 12 pt corresponds to the normal size of an item.
 const chordProReferencePoints = 12.0;
 
-/// Fonts with the flat and sharp signs (`♭`, `♯`) of the jazz chord style
-/// and Roman numerals (ADR-0022, ADR-0055), which Roboto lacks: chords fall
-/// back to them where the platform does not on its own (#915).
-const musicSignFallback = [
-  'Noto Sans Symbols',
-  'Noto Sans Symbols 2',
-  'Noto Music',
-  'DejaVu Sans',
-  'Segoe UI Symbol',
-  'Apple Symbols',
-];
+/// The bundled font with the flat and sharp signs (`♭`, `♯`) of the jazz
+/// chord style and Roman numerals (ADR-0022, ADR-0055), which Roboto lacks
+/// (#915). It holds nothing but accidentals: a system font listed here would
+/// also draw the letters, digits and `#` of chords where the app font is not
+/// installed (#2148).
+const musicSignFallback = ['NotoMusicAccidentals'];
 
 const _serifFallback = [
   'Noto Serif',

@@ -124,3 +124,8 @@ flutter:
     - family: NotoMusicNotes
       fonts:
         - asset: assets/fonts/NotoMusic-Notes.ttf
+    # Fallback for ♭ and ♯ in chords and note names (#2148), also in the PDF
+    # exports (#1366), built like the notes.
+    - family: NotoMusicAccidentals
+      fonts:
+        - asset: assets/fonts/NotoMusic-Accidentals.ttf
