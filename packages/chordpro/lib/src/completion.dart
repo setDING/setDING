@@ -146,7 +146,8 @@ bool _isNameChar(int c) =>
     c == 0x5f;
 
 /// Suggestions at [cursor] in [source]: directive names after `{`
-/// (including short forms, sections and `x_` directives), the labels of
+/// (including short forms, sections and `x_` directives) by the start of
+/// any of their words, the labels of
 /// the song's choruses after `{chorus: ` or `{chorus label="`, and chords after
 /// `[` (chords already used in the song and common chords in the song's
 /// key, sorted alphabetically), section names in the label of a section
@@ -323,13 +324,8 @@ List<Completion> _directives(
   // `{tit|: x}` – the argument is already there; only the name changes.
   final hasArgument = RegExp(r'^\s*:').hasMatch(rest);
   final closed = rest.trimLeft().startsWith('}');
-  final matches = chordProDirectives.where((d) => d.name.startsWith(partial));
-  final sorted = [
-    ...matches.where((d) => d.name == partial),
-    ...matches.where((d) => d.name != partial),
-  ];
   return [
-    for (final d in sorted)
+    for (final d in _matchingDirectives(partial))
       if (hasArgument)
         Completion(d.name, text: d.name, cursor: d.name.length)
       else if (d.argument)
@@ -347,6 +343,28 @@ List<Completion> _directives(
               ? d.name.length + rest.indexOf('}') + 1
               : d.name.length + 1,
         ),
+  ];
+}
+
+/// Directives with a word that starts with [partial], best match first: the
+/// exact name, the starts of sections named so (`ver` → `start_of_verse`,
+/// from three letters on), names starting with it, names with a later word
+/// starting with it (#2154).
+List<DirectiveInfo> _matchingDirectives(String partial) {
+  // `of` is in every section directive and says nothing.
+  final byWord = partial.isNotEmpty && !'of'.startsWith(partial);
+  int? rank(DirectiveInfo d) {
+    if (d.name == partial) return 0;
+    if (partial.length >= 3 && d.name.startsWith('start_of_$partial')) return 1;
+    if (d.name.startsWith(partial)) return 2;
+    return byWord && d.name.contains('_$partial') ? 3 : null;
+  }
+
+  final ranked = [for (final d in chordProDirectives) (rank(d), d)];
+  return [
+    for (var r = 0; r <= 3; r++)
+      for (final (rank, d) in ranked)
+        if (rank == r) d,
   ];
 }
 

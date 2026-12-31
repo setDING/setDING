@@ -240,6 +240,39 @@ void main() {
     });
   }
 
+  // Directives suggested by any word of their name (#2154).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('editor directive words $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      const source =
+          '{title: Amazing Grace}\n{key: G}\n\n{}\n'
+          'A[G]mazing [G7]grace, how [C]sweet the [G]sound\n';
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: const SongEditorScreen(initialSource: source)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+      final at = source.indexOf('{}') + 1;
+      tester.testTextInput.updateEditingValue(
+        TextEditingValue(
+          text: source.replaceRange(at, at, 'cho'),
+          selection: TextSelection.collapsed(offset: at + 3),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('start_of_chorus'), findsOneWidget);
+      await shot(tester, '${lang}_33f_editor_directive_words');
+      await app.dispose(tester);
+    });
+  }
+
   // Unsaved text offered again when the editor opens (#1860).
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('editor draft $lang', (tester) async {

@@ -21,6 +21,7 @@ import editorSectionLabel from '../../../../../docs/screenshots/editor_section_l
 import editorRenameSection from '../../../../../docs/screenshots/editor_rename_section_de.png';
 import editorRenumberVerses from '../../../../../docs/screenshots/editor_renumber_verses_de.png';
 import editorTags from '../../../../../docs/screenshots/editor_tags_de.png';
+import editorDirectiveWords from '../../../../../docs/screenshots/editor_directive_words_de.png';
 import editorTagSpelling from '../../../../../docs/screenshots/editor_tag_spelling_de.png';
 import songDetailsKey from '../../../../../docs/screenshots/song_details_key_de.png';
 import songDetailsSequence from '../../../../../docs/screenshots/song_details_sequence_de.png';
@@ -229,6 +230,12 @@ Ablauf eines Sets oder einer Band-Fassung bekommt keinen Vorschlag.
 Beim Tippen schlägt der Editor passende Akkorde und Direktiven vor.
 Akkorde erscheinen alphabetisch sortiert, nach einem getippten `[` und nach
 **Akkord** in der Leiste.
+
+Bei Direktiven genügt der Anfang eines beliebigen Worts im Namen: `{ver` schlägt
+`start_of_verse` vor, `{cho` `start_of_chorus`. Ab drei Buchstaben steht der
+Abschnittsanfang zuoberst; Enter oder Tab fügt ihn ein.
+
+<Image src={editorDirectiveWords} alt="Der Editor mit getipptem {cho} und den Vorschlägen darunter, zuoberst start_of_chorus" />
 
 Nach `{chorus: ` schlägt der Editor die Beschriftungen der Refrains im Song vor,
 damit eine Wiederholung gleich heisst wie ihr Refrain. `{chorus}` wiederholt immer

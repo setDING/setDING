@@ -125,6 +125,7 @@ map=(
   editor_auto_close 31_editor_auto_close
   editor_chorus_labels 33_editor_chorus_labels
   editor_tags 33b_editor_tags
+  editor_directive_words 33f_editor_directive_words
   editor_section_label 33c_editor_section_label
   editor_rename_section 33d_editor_rename_section
   editor_renumber_verses 33e_editor_renumber_verses

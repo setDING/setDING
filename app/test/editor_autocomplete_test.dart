@@ -49,6 +49,18 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('a section is inserted by its name alone (#2154)', (
+    tester,
+  ) async {
+    final (app, controller) = await pumpEditor(tester);
+    await type(tester, '{ver');
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(controller.text, startsWith('{start_of_verse'));
+    expect(controller.text, contains('{end_of_verse}'));
+    await app.dispose(tester);
+  });
+
   testWidgets('a chord suggestion is accepted with a tap', (tester) async {
     final (app, controller) = await pumpEditor(tester);
     await type(tester, '{key: G}\n[Em]la [E');
