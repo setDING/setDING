@@ -21,6 +21,7 @@ import editorSectionLabel from '../../../../../../docs/screenshots/editor_sectio
 import editorRenameSection from '../../../../../../docs/screenshots/editor_rename_section.png';
 import editorRenumberVerses from '../../../../../../docs/screenshots/editor_renumber_verses.png';
 import editorTags from '../../../../../../docs/screenshots/editor_tags.png';
+import editorDirectiveWords from '../../../../../../docs/screenshots/editor_directive_words.png';
 import editorTagSpelling from '../../../../../../docs/screenshots/editor_tag_spelling.png';
 import songDetailsKey from '../../../../../../docs/screenshots/song_details_key.png';
 import songDetailsSequence from '../../../../../../docs/screenshots/song_details_sequence.png';
@@ -215,6 +216,12 @@ set or a band arrangement gets no suggestion.
 
 While you type, the editor suggests matching chords and directives. Chords are suggested in
 alphabetical order, after typing `[` and after **Chord** in the bar.
+
+For directives, the start of any word in the name is enough: `{ver` suggests
+`start_of_verse`, `{cho` suggests `start_of_chorus`. From three letters on, the start
+of the section is at the top; Enter or Tab inserts it.
+
+<Image src={editorDirectiveWords} alt="The editor with {cho} typed and the suggestions below it, start_of_chorus at the top" />
 
 After `{chorus: ` the editor suggests the labels of the song's choruses, so a repeat
 has the same name as its chorus. `{chorus}` always repeats the last chorus before it;

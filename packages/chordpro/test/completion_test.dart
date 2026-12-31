@@ -112,6 +112,34 @@ void main() {
       expect(labels('  { |').first, 'title');
     });
 
+    test('suggests names by any of their words (#2154)', () {
+      expect(labels('{ver|'), ['start_of_verse', 'end_of_verse']);
+      expect(labels('{V|'), ['start_of_verse', 'end_of_verse']);
+      expect(labels('{bri|}').first, 'start_of_bridge');
+      expect(labels('{box|'), ['comment_box']);
+      expect(labels('{seq|'), ['x_sequence']);
+      // Not inside a word, and not by the filler word `of`.
+      expect(labels('{erse|'), isEmpty);
+      expect(labels('{o|'), isEmpty);
+      expect(labels('{of|'), isEmpty);
+    });
+
+    test('the start of a section comes first from three letters on', () {
+      expect(labels('{cho|').take(2), ['start_of_chorus', 'chorus']);
+      expect(labels('{cho|').last, 'end_of_chorus');
+      expect(labels('{tab|').first, 'start_of_tab');
+      expect(labels('{ta|').first, 'tag');
+      // A name typed in full stays first.
+      expect(labels('{chorus|').first, 'chorus');
+      expect(labels('{chord|').first, 'chord');
+    });
+
+    test('accepting replaces the typed word by the whole name', () {
+      expect(accept('{ver|', 'start_of_verse'), '{start_of_verse}|');
+      expect(accept('{cho|}', 'start_of_chorus'), '{start_of_chorus}|');
+      expect(accept('{ver|: x}', 'start_of_verse'), '{start_of_verse|: x}');
+    });
+
     test('the catalog matches the parser', () {
       final names = chordProDirectives.map((d) => d.name).toList();
       expect(names.toSet(), hasLength(names.length));
