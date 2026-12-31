@@ -6,8 +6,7 @@
 #
 # The app is built as its own application (app.setding.itest, "setDING Test"),
 # as in make android-test: a release or beta installation on the device and its
-# data are never touched. It stays installed, so a later run reuses the seeded
-# data; remove it with `adb uninstall app.setding.itest`.
+# data are never touched. It is removed after the run.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -37,10 +36,19 @@ fi
 
 cd "$ROOT/app"
 rm -rf build/perf
-SETDING_ANDROID_ITEST=1 flutter drive --profile --no-dds ${DEVICE:+-d "$DEVICE"} \
-  --driver=test_driver/perf_driver.dart \
+# Built first and handed over: `flutter drive` uninstalls the app at the end.
+# Without the finished APK it takes the ID from the project, app.setding, and
+# removes the user's own installation with its data.
+export SETDING_ANDROID_ITEST=1
+APK=build/app/outputs/flutter-apk/app-profile.apk
+rm -f "$APK"
+flutter build apk --profile \
   --target=integration_test/performance_test.dart \
   ${ONLY:+--dart-define=PERF_ONLY="$ONLY"} \
   ${CLICK_VARIANTS:+--dart-define=CLICK_VARIANTS="$CLICK_VARIANTS"} \
   ${CLICK_SECONDS:+--dart-define=CLICK_SECONDS="$CLICK_SECONDS"}
+flutter drive --profile --no-dds ${DEVICE:+-d "$DEVICE"} \
+  --driver=test_driver/perf_driver.dart \
+  --target=integration_test/performance_test.dart \
+  --use-application-binary="$APK"
 python3 "$ROOT/tool/perf-summary.py" build/perf

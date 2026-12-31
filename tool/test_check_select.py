@@ -96,7 +96,9 @@ class SelectTest(unittest.TestCase):
         self.assertEqual(jobs('ARCHITECTURE.md'), ['app-tests'])
 
     def test_shell_scripts_run_shellcheck(self):
-        self.assertEqual(jobs('tool/android-test.sh'), ['ops'])
+        self.assertEqual(jobs('tool/e2e-test.sh'), ['ops'])
+        # Also its own test: it never removes an installed release.
+        self.assertEqual(jobs('tool/android-test.sh'), ['ops', 'tools'])
         self.assertEqual(jobs('tool/site/Caddyfile'), ['server', 'ops'])
 
     def test_server_bundle_runs_its_tests(self):

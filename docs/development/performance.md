@@ -23,11 +23,13 @@ make perf ONLY=click_stress CLICK_VARIANTS=buffer512 CLICK_SECONDS=900
   [`tool/perf-summary.py`](../../tool/perf-summary.py) prints a table.
 - The test runs in the app's **own data directory** on the device. The first
   run seeds 400 songs, two PDF-only songs (a scan-like PDF close to the
-  limit of 1 MB for a PDF, ADR-0070, and a small one) and a set of 30 songs; later runs reuse them.
+  limit of 1 MB for a PDF, ADR-0070, and a small one) and a set of 30 songs.
 - The app is built as its own application **`app.setding.itest`** ("setDING
   Test"), as in `make android-test`: a release or beta installation on the
-  device and its data are never touched. It stays installed, so the next run
-  finds its data; `adb uninstall app.setding.itest` removes it.
+  device and its data are never touched. `flutter drive` removes the app after
+  the run, so every run seeds its data again. It must be given the finished
+  APK (`--use-application-binary`): on 2026-12-31 it took the ID from the
+  project instead and removed the release installed on the tablet.
 - Semantics are switched off in the test (the `testWidgets` default would add
   their cost to every frame); they only run when an accessibility service such
   as TalkBack is active.
