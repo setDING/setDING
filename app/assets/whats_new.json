@@ -1,4 +1,18 @@
 {
+  "0.33.0-beta.2": {
+    "de": [
+      "Auf Android hörst du den Klick rund 30 ms früher.",
+      "Hast du auf Android die Audio-Verzögerung gemessen, miss sie neu.",
+      "Ohne Betonung der 1 klingen in 6/8, 9/8 und 12/8 alle Achtel des Klicks gleich.",
+      "Die Taktanzeige belastet das Gerät weniger."
+    ],
+    "en": [
+      "On Android you hear the click about 30 ms sooner.",
+      "If you have measured the audio delay on Android, measure it again.",
+      "Without the accent on the 1, all eighths of the click sound the same in 6/8, 9/8 and 12/8.",
+      "The beat display gives the device less to do."
+    ]
+  },
   "0.33.0-beta.1": {
     "de": [
       "Unter Windows und Linux bietet setDING auf Wunsch auch Beta-Versionen an.",
