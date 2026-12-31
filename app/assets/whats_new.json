@@ -1,4 +1,20 @@
 {
+  "0.33.0-beta.1": {
+    "de": [
+      "Unter Windows und Linux bietet setDING auf Wunsch auch Beta-Versionen an.",
+      "Die Projektion der Liedtexte schaltest du in den Einstellungen pro Gerät ein.",
+      "Der Editor findet Direktiven nach jedem Wort ihres Namens.",
+      "Akkorde wie F(4) korrigiert setDING automatisch zu F(add4).",
+      "Das Kreuz in Akkorden wie F#m7 steht unter Linux ohne Lücken."
+    ],
+    "en": [
+      "On Windows and Linux, setDING also offers beta versions if you want them.",
+      "You switch the lyrics projection on per device in the settings.",
+      "The editor finds directives by any word of their name.",
+      "setDING automatically corrects chords such as F(4) to F(add4).",
+      "The sharp in chords such as F#m7 no longer has gaps around it on Linux."
+    ]
+  },
   "0.32.0": {
     "de": [
       "Im Live-Modus holst du mit «Jetzt synchronisieren» die Änderungen der anderen auf die Bühne.",
