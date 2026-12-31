@@ -66,6 +66,8 @@ job_tools() {
   python3 -m unittest -q test_upgrade_guard
   # The list of issues without triage (#2008).
   python3 -m unittest -q test_triage
+  # The device runs never remove an installed release.
+  python3 -m unittest -q test_perf
   # renovate.json ignores exactly the pinned packages (ADR-0071).
   python3 -m unittest -q test_renovate_config
   # Which server the make server-* targets work on (#1055).

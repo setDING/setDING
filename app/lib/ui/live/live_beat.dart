@@ -9,6 +9,7 @@ import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../audio/beat_timeline.dart' show barDuration;
 import '../../audio/metronome.dart';
 import '../../data/database.dart' show SongOverlay;
 import '../theme.dart';
@@ -449,10 +450,15 @@ typedef _Shown = ({int bar, int beat, bool lit, int step, bool stepLit});
 
 /// Redraws while the beat of [index] (any item if null) runs, only when
 /// what is shown changes; the beat comes from the metronome's clock, so a
-/// slow frame never shifts it.
+/// slow frame never shifts it. Between two changes no frame is asked for:
+/// each one draws the whole screen again on the raster thread, a full load
+/// on the reference tablet (#2020).
 abstract class _BeatState<T extends StatefulWidget> extends State<T>
     with SingleTickerProviderStateMixin {
   late final Ticker _ticker = createTicker(_onTick);
+
+  /// Until the next change, while the ticker rests.
+  Timer? _rest;
   LiveBeat? _beat;
   BeatPosition? position;
   _Shown? _shown;
@@ -497,9 +503,13 @@ abstract class _BeatState<T extends StatefulWidget> extends State<T>
         beat != null &&
         beat.activeIndex != null &&
         (index == null || beat.activeIndex == index);
+    final following = _ticker.isActive || _rest != null;
+    // Also from a rest: the tempo or what is drawn may have changed.
+    _rest?.cancel();
+    _rest = null;
     if (follow && !_ticker.isActive) {
       _ticker.start();
-    } else if (!follow && _ticker.isActive) {
+    } else if (!follow && following) {
       _ticker.stop();
       position = null;
       _shown = null;
@@ -536,10 +546,32 @@ abstract class _BeatState<T extends StatefulWidget> extends State<T>
         _shown = shown;
       });
     }
+    if (p != null && !continuous) _restUntilChange(p);
+  }
+
+  /// Stops the ticker until a beat or a step lights or goes out next. The
+  /// tempo changes at a bar line only, which is such a moment too.
+  void _restUntilChange(BeatPosition p) {
+    final steps = this.steps;
+    var next = p.phase < litFor ? litFor : 1.0;
+    // The lit halves of the steps, which begin after the beat itself.
+    final half = (p.phase * steps * 2).floor() + 1;
+    if (steps > 1) next = math.min(next, math.max(half, 2) / (steps * 2));
+    final beat = barDuration(p.meter, p.bpm) * (1 / p.meter.beatsPerBar);
+    _ticker.stop();
+    _rest = Timer(
+      // Just after the change, or the frame would come too early for it.
+      beat * (next - p.phase) + const Duration(milliseconds: 1),
+      () {
+        _rest = null;
+        if (mounted && !_ticker.isActive) _ticker.start();
+      },
+    );
   }
 
   @override
   void dispose() {
+    _rest?.cancel();
     _ticker.dispose();
     flow.dispose();
     super.dispose();

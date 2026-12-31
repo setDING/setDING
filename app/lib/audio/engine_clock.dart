@@ -20,8 +20,8 @@ class EngineClock {
     return () => watch.elapsed;
   }
 
-  /// How far the time runs ahead of the last engine time: about two audio
-  /// buffers (2048 frames at 44.1 kHz).
+  /// How far the time runs ahead of the last engine time: at least two
+  /// audio buffers (up to 2048 frames at 44.1 kHz).
   final Duration maxExtrapolation;
 
   final Duration Function() _engine;

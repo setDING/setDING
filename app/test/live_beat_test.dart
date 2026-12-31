@@ -57,11 +57,52 @@ void main() {
   }
 
   /// Moves the audio clock to [ms] after the first beat of the latest bar
-  /// played and draws a frame.
+  /// played and draws a frame. The audio clock jumps here, so a display
+  /// that rests until the next change (#2020) is woken by a whole beat.
   Future<void> at(WidgetTester tester, FakeClickOutput out, int ms) async {
     out.time = out.plays.last.at + Duration(milliseconds: ms);
+    await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(milliseconds: 16));
   }
+
+  // Regression test for #2020: a frame on every vsync kept the raster thread
+  // of the reference tablet busy, also when nothing changed.
+  testWidgets('the dots ask for a frame only when one changes', (tester) async {
+    final (app, _) = await open(
+      tester,
+      prefs: {
+        'beatDisplay': true,
+        'click': true,
+        'clickStart': 'automatic',
+        'countInBars': 0,
+      },
+    );
+    // Time for the pages to be prepared. The audio clock runs along.
+    final out = app.clickOutput;
+    Future<bool> frameAfter(int ms) async {
+      out.time += Duration(milliseconds: ms);
+      await tester.binding.delayed(Duration(milliseconds: ms));
+      final asked = tester.binding.hasScheduledFrame;
+      if (asked) await tester.pump();
+      return asked;
+    }
+
+    for (var i = 0; i < 300; i++) {
+      await frameAfter(16);
+    }
+    // Two seconds at 120 BPM: each of the four beats lights and goes out.
+    var frames = 0, changes = 0;
+    var lit = find.byKey(const Key('beat-dot-lit')).evaluate().isNotEmpty;
+    for (var i = 0; i < 125; i++) {
+      if (await frameAfter(16)) frames++;
+      final now = find.byKey(const Key('beat-dot-lit')).evaluate().isNotEmpty;
+      if (now != lit) changes++;
+      lit = now;
+    }
+    expect(changes, inInclusiveRange(7, 9));
+    expect(frames, lessThanOrEqualTo(2 * changes + 2));
+    await app.dispose(tester);
+  });
 
   testWidgets('drums: counts in automatically, then the dots follow', (
     tester,
@@ -955,7 +996,9 @@ void main() {
       ),
     );
 
-    await at(tester, out, 0);
+    // One frame only: once faded in, the number has a layer more.
+    out.time = out.plays.last.at;
+    await tester.pump(const Duration(milliseconds: 16));
     expect(
       layerOf(find.byKey(const Key('count-in-number'))),
       same(ownLayer(CountInOverlay)),

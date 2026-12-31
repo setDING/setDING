@@ -55,8 +55,8 @@ A release (`app.setding`) or beta (`app.setding.beta`) installation on the
 device and its data are never touched. The test app is uninstalled before
 and after the run, so every run starts like a fresh installation.
 
-`make perf` still runs as `app.setding` in profile mode and refuses to run
-next to a release installation ([performance.md](performance.md)).
+`make perf` builds the same application in profile mode and removes it after
+the run ([performance.md](performance.md)).
 
 ## Plain HTTP in debug builds
 

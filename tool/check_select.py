@@ -94,6 +94,8 @@ RULES = [
     ('tool/check-ops.sh', ['ops']),
     ('tool/triage.py', ['tools']),
     ('tool/test_triage.py', ['tools']),
+    ('tool/perf.sh', ['ops', 'tools']),
+    ('tool/android-test.sh', ['ops', 'tools']),
     ('tool/upgrade_guard.py', ['tools']),
     ('tool/test_upgrade_guard.py', ['tools']),
     ('tool/test_server_targets.py', ['tools']),

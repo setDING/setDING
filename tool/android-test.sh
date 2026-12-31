@@ -195,5 +195,13 @@ watcher_pid=$!
 cleanup_steps+=("pkill -P $watcher_pid 2>/dev/null; kill $watcher_pid 2>/dev/null")
 defines+=(--dart-define=SETDING_ITEST_LINKS=true)
 
+# `flutter test` uninstalls the app after each file, by the ID of the APK it
+# finds before it builds. Without one it takes app.setding from the project
+# and removes the user's own installation with its data, so the test app is
+# built first (as tool/perf.sh does).
+export SETDING_ANDROID_ITEST=1
+log "building the test app"
+flutter build apk --debug --target="${tests[0]}" "${defines[@]}"
+
 log "running ${tests[*]} on $serial"
-SETDING_ANDROID_ITEST=1 flutter test "${tests[@]}" -d "$serial" "${defines[@]}"
+flutter test "${tests[@]}" -d "$serial" "${defines[@]}"

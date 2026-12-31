@@ -11,6 +11,8 @@ USB-connected Android device (issue #270).
 make perf                 # one device connected
 make perf DEVICE=<id>     # several devices: id from `adb devices`
 make perf ONLY=beat_chords,beat_drums   # only these scenarios
+make perf ONLY=click_latency            # the way from a touch to the click
+make perf ONLY=click_stress CLICK_VARIANTS=buffer512 CLICK_SECONDS=900
 ```
 
 - Turn on USB debugging on the device and accept the computer's key.
@@ -21,10 +23,13 @@ make perf ONLY=beat_chords,beat_drums   # only these scenarios
   [`tool/perf-summary.py`](../../tool/perf-summary.py) prints a table.
 - The test runs in the app's **own data directory** on the device. The first
   run seeds 400 songs, two PDF-only songs (a scan-like PDF close to the
-  limit of 1 MB for a PDF, ADR-0070, and a small one) and a set of 30 songs; later runs reuse them.
-  The script refuses to run when a setDING **release** build (not
-  debuggable, e.g. installed with Obtainium) is on the device, because the test
-  build would replace it together with its data.
+  limit of 1 MB for a PDF, ADR-0070, and a small one) and a set of 30 songs.
+- The app is built as its own application **`app.setding.itest`** ("setDING
+  Test"), as in `make android-test`: a release or beta installation on the
+  device and its data are never touched. `flutter drive` removes the app after
+  the run, so every run seeds its data again. It must be given the finished
+  APK (`--use-application-binary`): on 2026-12-31 it took the ID from the
+  project instead and removed the release installed on the tablet.
 - Semantics are switched off in the test (the `testWidgets` default would add
   their cost to every frame); they only run when an accessibility service such
   as TalkBack is active.
@@ -50,11 +55,100 @@ make perf ONLY=beat_chords,beat_drums   # only these scenarios
 | `beat_chords` | Twenty seconds of a running beat in live mode, landscape: the dots in the header of the chord sheet, without the click (#2020) |
 | `beat_drums` | The same in the drummer view, with the ball over the dots, which moves on every frame |
 | `editor_typing` | Typing a line into a long song with the live preview |
+| `click_latency` | Only when named in `ONLY=`: eight starts of the click by a touch per variant of the audio engine, heard with the device's microphone (#2022) |
+| `click_stress` | Only when named: the click plays (almost silent) while pages turn, for `CLICK_SECONDS` (60) per variant |
+| `click_touch` | Only when named: how long after the finger a touch is handled, while pages turn; the touches come from a hand or `adb shell input tap` |
 
 The budget per frame is 16.7 ms at 60 Hz, for the UI thread (build) and the
 raster thread each.
 
+The beat scenarios draw only the frames that the app asks for. Flutter's test
+binding otherwise asks for another frame after every one, so all scenarios
+measured before 2026-12-31, and the others still, show 60 frames per second
+also where the app rests.
+
+### Measuring the click
+
+`make perf ONLY=click_latency` needs a quiet room and the media volume at
+about half. For in-ears, hold one of them to the device's microphone. The
+results are the lines `perf: click_latency …`:
+
+- *beats heard*: from the beat, counted from the touch, to its sound at the
+  microphone. The microphone's own delay is in it, the same in every variant,
+  so compare variants, not absolute values.
+- *first click behind the beat*: how much later than the beats the first
+  click comes, without the delay of the microphone.
+- `CLICK_VARIANTS=buffer2048,buffer512` limits the variants
+  ([`click_latency.dart`](../../app/integration_test/click_latency.dart)).
+- For the gaps in the sound, read the column *Underruns* of the app's track in
+  `adb shell dumpsys media.audio_flinger` while `click_stress` runs.
+
 ## Results
+
+### 2026-12-31: a running beat on the reference tablet (#2020)
+
+Galaxy Tab S5e (SM-T720, Android 15), profile build, twenty seconds of the
+beat, only the frames that the app asks for. Before: `2b0f3e52`, before the
+layers and the listenable painters of #2020; after: these and the rest
+between two changes. Totals in seconds, the rest in ms:
+
+| Scenario | | frames | build total | build avg | raster total | raster avg | raster p99 | raster >16ms |
+|---|---|---|---|---|---|---|---|---|
+| beat_chords | before | 1206 | 1.2 | 1.0 | 19.8 | 16.4 | 26.8 | 709 |
+| beat_chords | after, run 1 | 95 | 0.6 | 5.8 | 1.3 | 14.0 | 17.4 | 14 |
+| beat_chords | after, run 2 | 94 | 0.6 | 6.0 | 1.3 | 14.4 | 17.0 | 20 |
+| beat_drums | before | 1191 | 2.7 | 2.3 | 18.7 | 15.7 | 26.0 | 614 |
+| beat_drums | after, run 1 | 1193 | 1.7 | 1.4 | 18.7 | 15.7 | 30.0 | 571 |
+| beat_drums | after, run 2 | 1202 | 1.7 | 1.4 | 21.2 | 17.6 | 29.3 | 859 |
+
+- **Each frame draws the whole screen again** on the raster thread, about
+  15 ms here (Impeller with OpenGL ES), whatever changed in it. Layers of
+  their own spare the UI thread, not the raster thread.
+- **Chord sheet:** a ticker asked for 60 frames per second for a few dots
+  that light and go out, which kept the raster thread busy all the time. The
+  display now rests until the next change.
+- **Drummer view with the ball:** it moves on every frame, so the frames
+  stay; the UI thread needs about 40 % less per frame.
+
+### 2026-12-31: from the touch to the click (#2022)
+
+Galaxy Tab S5e (SM-T720, Android 15), profile build, the tablet's own speaker,
+`flutter_soloud` 5.6.1. Eight starts and sixteen beats per variant, median
+(range) in ms:
+
+| Audio engine | beats heard | first click behind the beat |
+|---|---|---|
+| buffer 2048 (until now) | 165.0 (164.4 to 165.0) | 2.0 (1.8 to 2.7) |
+| buffer 1024 | 143.4 (142.6 to 143.4) | 2.0 (1.6 to 2.9) |
+| **buffer 512** (now, on Android) | 135.6 (134.9 to 135.9) | 2.2 (1.7 to 2.6) |
+| buffer 256 | 124.5 (124.5 to 124.5) | 2.3 (2.0 to 2.6) |
+| render-ahead 4096, period 512 | 132.1 (131.3 to 132.1) | 90.7 (1.7 to 129.0) |
+| render-ahead 4096, period 256 | 123.7 (123.1 to 124.3) | 101.0 (2.1 to 112.2) |
+| buffer 2048 at 48 kHz | 165.3 (164.9 to 165.3) | 2.5 (1.7 to 3.1) |
+| buffer 512 at 48 kHz | 130.3 (129.9 to 130.3) | 2.0 (1.8 to 2.4) |
+| render-ahead 4096, period 256 at 48 kHz | 128.4 (127.2 to 128.4) | 84.2 (1.9 to 122.5) |
+
+- **The buffer is the lever.** 512 instead of 2048 frames brings every click
+  about 30 ms sooner, 256 about 40 ms.
+- **The first click fits the beats** within 3 ms in every variant without the
+  ring. The up to 46 ms expected from reading the code do not occur here:
+  Android asks for the sound in small pieces, whatever the buffer.
+- **The render-ahead ring** delays the first click by about 100 ms in most
+  starts.
+- **48 kHz**, the tablet's own rate, gives nothing: Android does not grant its
+  fast path either way.
+- `getHardwareOutputLatency()` read 94 to 110 ms once the sound ran, and 0 just
+  after a start; it does not contain the buffer. `startAudioDevice` took 2 to
+  4 ms, a whole `start()` the same.
+- **Touch:** handled 3.3 ms after the finger (median of 157 touches during
+  page turns; the slowest 18.8, 13.5 and 10.5 ms).
+- **Gaps:** 60 s of page turns with a buffer of 2048, 1024, 512 and 256 each,
+  and 15 minutes with 512: no underrun counted by Android (read during the
+  runs), and the engine lost no time against the wall clock.
+- The first start of the audio engine after the start of the app failed in 3
+  of 6 runs and worked at the second try (#2164).
+
+Not measured: wired and Bluetooth in-ears, an iPad.
 
 ### 2026-12-30: opening a long PDF, on a Linux desktop only (#2024)
 
@@ -128,11 +222,10 @@ there, so the table gives the **work of the UI thread over the 20 seconds**
   accessibility service.
 - Raster times were the same within the spread of the runs (0.6 to 1.0 ms
   per frame).
-- A frame is still produced on every vsync while a beat runs, as every beat
+- A frame was still produced on every vsync while a beat ran, as every beat
   widget has a ticker.
 
-**Open:** the same scenarios on the reference tablet (`make perf
-ONLY=beat_chords,beat_drums`).
+The tablet's figures are in the section of 2026-12-31 above.
 
 ### 2026-11-17: Samsung Galaxy Tab S5e (SM-T720)
 

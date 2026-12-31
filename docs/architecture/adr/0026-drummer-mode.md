@@ -73,6 +73,10 @@ with the idle-time preparation of the next song (#296).
   Without audio (click off or muted), the same phase is computed from a monotonic
   clock and a fixed start time, never accumulated, so a long frame delays only the
   drawing, never the beat.
+- The engine mixes 512 frames at a time on Android, 2048 on the other platforms (#2022).
+- **Between two changes the display rests:** it asks for a frame only when a beat or a
+  subdivision lights or goes out; only the bouncing ball and the flowing pie draw every
+  frame (#2020).
 - Settings: click on/off, volume (0–200 %), accent on 1, sound (click / woodblock
   / beep), eighth subdivision.
 - **Latency compensation** as a normal drummer setting with a **calibration aid**: the
@@ -260,6 +264,8 @@ with the idle-time preparation of the next song (#296).
 - 2026-12-30: Owner decision (#2074): the click sound can be **heard where it is chosen**. Tapping a sound in the musician settings selects it and plays it at once, a button *Listen* below plays it again: one bar of 4/4 at 120 BPM with the volume, accent and subdivision of the settings, played by the same `Metronome` as a count-in that plays alone. A stop or another start right after a start now cancels it reliably, also while it waits for the old sounds to be freed.
 - 2026-12-30: Owner decision (#2021): a start with a long press of the forward pedal counts from the press, like a touch (#2012), instead of from the end of the 0.6 s. The beat is heard and seen only once the long press is recognized, so the first clicks, also of a count-in, are left out.
 - 2026-12-31: Owner decision (#2161): without the accent on the 1 **all eighths of compound meters sound the same**; sixteenths in between stay quieter. Before, the main beats (the 1 and the 4 of 6/8) kept the level `ClickLevel.main` also without the accent (#1966), which "off" did not lead anyone to expect. With the accent nothing changes, and *main beats only* still plays the main beats alone. The pulse of 6/8 is then only seen, in the large dots.
+- 2026-12-31: Shorter way to the click, measured on the reference tablet (#2022, figures in [`performance.md`](../../development/performance.md)). **Taken, owner decision:** a buffer of **512 frames on Android** instead of 2048, 30 ms sooner without gaps; the other platforms keep 2048, as nothing was measured there. This replaces "the buffer size stays" of #2012. An audio delay calibrated on Android before is about 30 ms too large and is measured again. **Not taken:** 256 frames (10 ms more, less room on weaker tablets); the render-ahead ring (the first click mostly came about 100 ms late); 48 kHz (no gain); `getHardwareOutputLatency()` as the delay without a calibration (it reads 0 just after a start, leaves the buffer out, and was not checked with in-ears); `PointerEvent.timeStamp` (3 ms in the median, 19 ms at most); skipping `startAudioDevice` (2 to 4 ms, and it finds a device that does not start, #422). The owner closed the issue without the measurements with in-ears and on an iPad.
+- 2026-12-31: The beat display rests between changes (#2020). A ticker asked for a frame on every vsync, and each frame draws the whole screen again on the raster thread; now a timer wakes the ticker at the next change (`_BeatState._restUntilChange`). The ball and the flowing pie still draw every frame.
 
 ## Open points
 
