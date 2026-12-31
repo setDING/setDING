@@ -205,7 +205,8 @@ for entry in SHELLCHECK_VERSION:koalaman/shellcheck CADDY_VERSION:caddyserver/ca
   var="${entry%%:*}" repo="${entry#*:}"
   current="$(sed -n "s/^$var=//p" "$fetch")"
   if ! latest="$(curl -fsS "https://api.github.com/repos/$repo/releases/latest" 2>/dev/null |
-    sed -n 's/^ *"tag_name": *"v\{0,1\}\([^"]*\)".*/\1/p')" || [ -z "$latest" ]; then
+    python3 -c 'import json, sys; print(json.load(sys.stdin)["tag_name"].removeprefix("v"))' 2>/dev/null)" ||
+    [ -z "$latest" ]; then
     echo "deps: tool/fetch-tool.sh: could not query GitHub for $repo (offline or rate limit?), skipped" >&2
   elif [ "$current" != "$latest" ]; then
     problem tool/fetch-tool.sh "$repo $current -> $latest (raise $var in $fetch)" \
