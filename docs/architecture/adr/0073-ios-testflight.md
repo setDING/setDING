@@ -24,11 +24,17 @@ macOS runners (ADR-0072), without a Mac keychain kept by hand.
 ## Decision
 
 - **Distribution through TestFlight.** The Release workflow (ADR-0021) gets an
-  `ios` job that builds a signed IPA and uploads it to App Store Connect. The
-  owner releases a build to the TestFlight groups. **External testers** (up to
-  10,000, by e-mail or public link) are the band members; the first build of
+  `ios` job that builds a signed IPA and uploads it to App Store Connect.
+  **External testers** (up to 10,000, by e-mail or public link) are the band members; the first build of
   every version goes through Apple's Beta App Review, with the demo account on
   the test server.
+- **The build of every tag goes to the external testers by itself** (#2168): the
+  job `testflight-testers` waits until Apple has processed it, fills *What to
+  Test* from the version's notes (or an own text for TestFlight), submits it for
+  Beta App Review and adds it to the group of testers through the App Store
+  Connect API (`tool/release/testflight_release.py`). The owner's go for the tag
+  is the approval, as for Google Play's open testing. No other job waits for it.
+  `testflight.yml` repeats it by hand; the owner hands out test builds of manual runs.
 - **Pre-releases and final releases** (ADR-0069) both go to TestFlight;
   pre-release builds point at the test server, as on Android. Submitting a
   version to the **App Store** stays a manual owner step (outward-facing,
@@ -124,6 +130,11 @@ macOS runners (ADR-0072), without a Mac keychain kept by hand.
   against App Store Connect when this was written.
 - 2026-12-16: The tuner (ADR-0085) uses the microphone; the usage description says so.
 - 2026-12-30: **The App Store step no longer waits for macOS** (#2144, owner decision): `appstore.yml` needed a Release run that passed as a whole, so 0.32.0 was refused while only macOS had no runner. It needs the jobs `publish`, `ios` and `testflight` now (`release_run.py --jobs`).
+- 2026-12-31: **Builds go to the testers automatically** (#2168, owner decision),
+  resolving the open point on the group assignment: the owner entered *What to
+  Test*, chose the group and submitted for Beta App Review by hand for every
+  build. Plain API calls as in `appstore_version.py`, not fastlane (see the
+  alternatives). Not yet run against App Store Connect when this was written.
 
 ## Open points
 
@@ -131,4 +142,3 @@ macOS runners (ADR-0072), without a Mac keychain kept by hand.
   sizes, privacy labels) and when to do it.
 - Whether an API key with the role *App Manager* suffices for cloud-managed
   signing (the key in use is *Admin*).
-- Automating the TestFlight group assignment through the App Store Connect API.

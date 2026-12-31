@@ -152,6 +152,8 @@ job_changelog() {
   python3 -m unittest -q test_retry_apple
   # The App Store version gets the build of the final release (#1641).
   python3 -m unittest -q test_appstore_version
+  # TestFlight builds go to the external testers (#2168).
+  python3 -m unittest -q test_testflight_release
   ./changelog.py check --version pubspec
 }
 

@@ -22,7 +22,7 @@ import os
 import subprocess
 import sys
 
-APPLE = ("macos", "ios", "macos-files", "testflight")
+APPLE = ("macos", "ios", "macos-files", "testflight", "testflight-testers")
 NO_RUNNER = "not acquired by Runner"
 MAX_AGE = datetime.timedelta(days=7)
 

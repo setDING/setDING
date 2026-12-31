@@ -370,8 +370,9 @@ Agents may create **proposals** for all of these (an ADR, a draft PR), just not 
   production only with `TARGET=prod FORCE=1` in an emergency.
 - **Publishing to the stores requires human approval:** the release workflow uploads
   to Google Play's internal track (a pre-release to open testing, which goes out
-  after Google's review: the owner's go for the tag is the approval) and to TestFlight, and `appstore.yml` prepares the
-  App Store version; promoting in the Play Console and submitting to App Review are
+  after Google's review: the owner's go for the tag is the approval) and to TestFlight, where the build goes
+  to Beta App Review and the external testers with the same approval (ADR-0073), and
+  `appstore.yml` prepares the App Store version; promoting in the Play Console and submitting to App Review are
   the owner's steps. `make release` still builds the Linux package locally (in a
   container; ADR-0019).
 - Hotfixes follow the normal flow (`fix/…` branch, `priority:high`), then a patch release.

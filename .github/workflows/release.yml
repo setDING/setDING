@@ -1131,8 +1131,9 @@ jobs:
 
   # TestFlight (ADR-0073): the validated IPA of the ios job, uploaded after
   # the GitHub Release exists, for pre-releases and final releases alike; a
-  # manual run uploads only with the input `testflight`. The owner hands a
-  # build to the external testers in App Store Connect.
+  # manual run uploads only with the input `testflight`. The next job hands the
+  # build of a tag to the external testers; one of a manual run stays with the
+  # owner.
   testflight:
     if: >-
       !cancelled() && needs.ios.result == 'success' &&
@@ -1169,6 +1170,46 @@ jobs:
       - name: Remove the API key
         if: always()
         run: rm -rf "$HOME/.appstoreconnect"
+
+  # The external testers (ADR-0073, #2168): waits until Apple has processed the
+  # build, sets "What to Test", submits it for Beta App Review and adds it to
+  # the group of testers. Tags only: the owner's go for the tag is the approval.
+  # No job needs this one; testflight.yml repeats it by hand.
+  testflight-testers:
+    if: >-
+      !cancelled() && needs.testflight.result == 'success' &&
+      github.ref_type == 'tag'
+    needs: [version, testflight]
+    runs-on: ubuntu-latest
+    environment: release
+    timeout-minutes: 100
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      TESTFLIGHT_GROUP: ${{ vars.TESTFLIGHT_GROUP || 'Band' }}
+      ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: App Store Connect API key
+        env:
+          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+        run: |
+          umask 077
+          printf '%s\n' "$ASC_KEY" > "$RUNNER_TEMP/asc-key.p8"
+          echo "ASC_KEY_PATH=$RUNNER_TEMP/asc-key.p8" >> "$GITHUB_ENV"
+
+      # bash: with pipefail, so a failing script fails the step behind tee.
+      - name: Hand the build to the testers
+        shell: bash
+        run: |
+          tool/release/testflight_release.py release "$VERSION" "$GITHUB_RUN_NUMBER" "$TESTFLIGHT_GROUP" |
+            tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove the API key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/asc-key.p8"
 
   # The server image, built for amd64 and arm64 from the tested bundles of this
   # release and pushed to ghcr.io once the GitHub Release exists. Final
