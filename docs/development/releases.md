@@ -718,11 +718,39 @@ iOS 27 SDK (ITMS-90725), so the Apple jobs run on GitHub's image `xcode-27`
 build (a few minutes up to an hour) and mails the owner if something is wrong
 with it (for example a missing usage description, ITMS-90683).
 
-**Handing a build to the testers (owner):** App Store Connect → the app →
-*TestFlight* → the build → add it to the group of external testers (*Band*).
-The first build of every version goes through Beta App Review (about a day),
-with the demo account on the test server; later builds of the same version
-do not. TestFlight builds expire after 90 days.
+**Handing a build to the testers:** for every tag the job `testflight-testers`
+([`testflight_release.py`](../../tool/release/testflight_release.py), #2168)
+waits up to 90 minutes until Apple has processed the build. Then it fills
+*What to Test* (a text that is there already stays), has the testers notified,
+submits the build for Beta App Review when it needs one and adds it to the group
+of external testers: *Band*, or the name in the repository variable
+`TESTFLIGHT_GROUP`. The first build of every version goes through Beta App Review
+(about a day), with the demo account on the test server; later builds of the same
+version do not. TestFlight builds expire after 90 days.
+
+*What to Test* is the version's notes in `app/assets/whats_new.json`, in the
+languages of the app's TestFlight page (German, English). They cover all
+platforms, so when some of them tell nothing to people on an iPad (Android,
+Windows or Linux only) or the testers should try something in particular, the
+release PR adds an own text to
+[`testflight_notes.json`](../../tool/release/testflight_notes.json), in the same
+format under the same full version.
+
+No other job waits for this one. When it fails, `apple-retry.yml` opens an issue;
+Apple reviews one build of a version at a time, so a pre-release right after
+another can be refused until the first is reviewed. Repeat it, or only look at a
+build:
+
+```bash
+gh workflow run testflight.yml -f version=X.Y.Z-beta.N -f build=<build number>
+```
+
+```bash
+gh workflow run testflight.yml -f version=X.Y.Z-beta.N -f build=<build number> -f check_only=true
+```
+
+The build of a manual run is handed out by the owner in App Store Connect (the
+app → *TestFlight* → the build), or with this workflow.
 
 ### App Store
 

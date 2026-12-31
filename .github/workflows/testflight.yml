@@ -1,0 +1,67 @@
+# Hands a build that is already in TestFlight to the external testers
+# (ADR-0073, #2168, docs/development/releases.md#ios-and-testflight).
+#
+# The Release workflow does this for every tag (job testflight-testers). This
+# one is for repeating it by hand with the scripts of main, or for looking at
+# a build without changing anything:
+#   gh workflow run testflight.yml -f version=X.Y.Z-beta.N -f build=98
+#   gh workflow run testflight.yml -f version=X.Y.Z-beta.N -f build=98 -f check_only=true
+name: TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Full version of the release, X.Y.Z or X.Y.Z-beta.N
+        required: true
+        type: string
+      build:
+        description: Build number (run number of the Release workflow)
+        required: true
+        type: string
+      check_only:
+        description: Only check the build, change nothing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+jobs:
+  testflight-testers:
+    runs-on: ubuntu-latest
+    environment: release
+    timeout-minutes: 100
+    env:
+      VERSION: ${{ inputs.version }}
+      BUILD: ${{ inputs.build }}
+      COMMAND: ${{ inputs.check_only && 'check' || 'release' }}
+      TESTFLIGHT_GROUP: ${{ vars.TESTFLIGHT_GROUP || 'Band' }}
+      ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: App Store Connect API key
+        env:
+          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+        run: |
+          umask 077
+          printf '%s\n' "$ASC_KEY" > "$RUNNER_TEMP/asc-key.p8"
+          echo "ASC_KEY_PATH=$RUNNER_TEMP/asc-key.p8" >> "$GITHUB_ENV"
+
+      # bash: with pipefail, so a failing script fails the step behind tee.
+      - name: Hand the build to the testers
+        shell: bash
+        run: |
+          tool/release/testflight_release.py "$COMMAND" "$VERSION" "$BUILD" "$TESTFLIGHT_GROUP" |
+            tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove the API key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/asc-key.p8"

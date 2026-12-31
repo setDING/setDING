@@ -68,7 +68,7 @@ class ReleaseCacheTest(unittest.TestCase):
     """The release restores no cache: any workflow on main can write it."""
 
     def test_no_job_uses_a_cache(self):
-        for name in ("release.yml", "appstore.yml"):
+        for name in ("release.yml", "appstore.yml", "testflight.yml"):
             text = (ROOT / ".github/workflows" / name).read_text()
             with self.subTest(workflow=name):
                 self.assertNotIn("actions/cache", text)
@@ -102,6 +102,7 @@ class ReleaseEnvironmentTest(unittest.TestCase):
         # The parsing finds the jobs: the ones known to hold keys are there.
         for job in ("release.yml:android", "release.yml:macos", "release.yml:ios",
                     "release.yml:play", "release.yml:testflight", "release.yml:sign-updates",
+                    "release.yml:testflight-testers", "testflight.yml:testflight-testers",
                     "appstore.yml:appstore"):
             self.assertIn(job, reading)
 

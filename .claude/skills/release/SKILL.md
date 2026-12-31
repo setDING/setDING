@@ -49,6 +49,10 @@ Use the `issue-to-merge` skill for branch, worktree, gate and merge. The PR:
       merging lines, most important first. Same count in
       `de` (de-CH, no "ß") and `en`. Reread every line before committing: if it
       names two changes, split it.
+- [ ] `tool/release/testflight_notes.json`: an own "What to Test" for iPhone and
+      iPad under the same version (de and en, same count) when some of the
+      notes concern only Android, Windows or Linux; without an entry
+      TestFlight shows the general notes.
 - [ ] `make screenshots` (all, no `ONLY`), commit what changed.
 - [ ] `make release-gate` on the final branch state (takes long; run in the
       background). It replaces `make check` as the gate.
@@ -68,7 +72,9 @@ half an hour, #2040) and builds nothing when it fails.
 macOS and iOS do not hold up the release: the macOS files are added when their
 build is done. Without a runner, `apple-retry.yml` starts them again every hour;
 after another passing failure, `gh run rerun <id> --failed` (same tag). The
-release is complete only when they have passed.
+release is complete only when they have passed. The job `testflight-testers` then
+hands the iOS build to the external testers; when it fails, repeat it with
+`gh workflow run testflight.yml` (docs/development/releases.md, iOS and TestFlight).
 
 If another job fails nothing is published: fix in a normal PR and release the
 **next patch version**. Never move or reuse a pushed tag.
