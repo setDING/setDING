@@ -458,7 +458,7 @@ void main() {
       const source =
           '{title: Amazing Grace}\n{key: G}\n\n'
           '{start_of_verse: label="Verse 1"}\n'
-          'A[G]mazing [AB]grace, how [C]sweet the [G]sound\n'
+          'A[G]mazing [AB]grace, how [C(4)]sweet the [G]sound\n'
           'That saved a wretch like [D me\n{end_of_verse}\n';
       await tester.pumpWidget(
         RepaintBoundary(

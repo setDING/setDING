@@ -35,7 +35,8 @@ enum ChordProProblemKind {
   /// or `[Xyz]` (#1748): transposing, the chord views and the diagrams
   /// show it unchanged. The range is the chord with its brackets. Special
   /// chords (`[N.C.]`), annotations (`[*Riff]`) and names from `{define}`
-  /// are no problem.
+  /// are no problem. [fixChordProProblem] fixes `[F(4)]`, see
+  /// [ChordProProblem.correction].
   unknownChord,
 
   /// The chords under the first `{key}` clearly do not fit that key, such
@@ -57,6 +58,7 @@ class ChordProProblem {
     this.statedKey,
     this.fittingKeys,
     this.capo = 0,
+    this.correction,
   });
 
   final ChordProProblemKind kind;
@@ -78,6 +80,10 @@ class ChordProProblem {
   /// stated key is the sounding key of a fitting one, otherwise 0.
   final int capo;
 
+  /// For [ChordProProblemKind.unknownChord]: the chord with its brackets as
+  /// it is probably meant (`[F(add4)]` for `[F(4)]`), null if unclear.
+  final String? correction;
+
   @override
   bool operator ==(Object other) =>
       other is ChordProProblem &&
@@ -87,11 +93,20 @@ class ChordProProblem {
       other.line == line &&
       other.statedKey == statedKey &&
       other.fittingKeys == fittingKeys &&
-      other.capo == capo;
+      other.capo == capo &&
+      other.correction == correction;
 
   @override
-  int get hashCode =>
-      Object.hash(kind, start, end, line, statedKey, fittingKeys, capo);
+  int get hashCode => Object.hash(
+    kind,
+    start,
+    end,
+    line,
+    statedKey,
+    fittingKeys,
+    capo,
+    correction,
+  );
 
   @override
   String toString() => 'ChordProProblem(${kind.name}, line $line, $start–$end)';
@@ -132,6 +147,7 @@ List<ChordProProblem> validateChordPro(
           start: t.start,
           end: t.end,
           line: lineOf(t.start),
+          correction: _correctedChord(source.substring(t.start, t.end)),
         ),
   ];
 
@@ -221,6 +237,18 @@ List<ChordProProblem> validateChordPro(
   return problems;
 }
 
+/// The chord [bracketed] (`[F(4)]`) as it is probably meant, or null.
+///
+/// SongSelect writes an added fourth as `(4)` (#2152): `F(4)`, `Am7(4)`. It
+/// is no `sus4`, which SongSelect writes as `Fsus`: the third stays. The
+/// parentheses are kept, as the added note may be meant as optional.
+String? _correctedChord(String bracketed) {
+  if (!bracketed.contains('(4)')) return null;
+  final fixed = bracketed.replaceFirst('(4)', '(add4)');
+  final name = fixed.substring(1, fixed.length - 1);
+  return chordKind(name) == SourceTokenKind.chord ? fixed : null;
+}
+
 /// Start and end of the line around [offset], without the line break.
 (int, int) _lineAround(String source, int offset) {
   final start = offset == 0 ? 0 : source.lastIndexOf('\n', offset - 1) + 1;
@@ -232,7 +260,8 @@ List<ChordProProblem> validateChordPro(
 
 /// Whether [fixChordProProblem] can fix [problem].
 bool canFixChordProProblem(ChordProProblem problem) =>
-    problem.kind == ChordProProblemKind.textAfterDirective;
+    problem.kind == ChordProProblemKind.textAfterDirective ||
+    problem.correction != null;
 
 /// [source] with [problem] fixed, or null if it has no automatic fix.
 ///
@@ -240,8 +269,13 @@ bool canFixChordProProblem(ChordProProblem problem) =>
 /// into an italic comment before the directive, as a note such as
 /// "(first time a cappella)" belongs to what follows; chords, directives
 /// and remarks move to a line of their own after the directive.
+///
+/// A chord with a [ChordProProblem.correction] is replaced by it (#2152).
 String? fixChordProProblem(String source, ChordProProblem problem) {
   if (!canFixChordProProblem(problem)) return null;
+  if (problem.correction case final correction?) {
+    return source.replaceRange(problem.start, problem.end, correction);
+  }
   final (start, end) = _lineAround(source, problem.start);
   final line = source.substring(start, end);
   final trailing = splitTrailingText(line);

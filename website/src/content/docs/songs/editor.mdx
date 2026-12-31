@@ -520,11 +520,12 @@ die Stelle an: Die Erklärung steht dann unter dem Text.
 
 Solange der Text solche Stellen hat, steht oben rechts ein Warndreieck mit ihrer Anzahl.
 Ein Tipp darauf listet alle mit der Erklärung auf; ein Tipp auf eine springt zur Stelle im
-Text. **Automatisch korrigieren** behebt jene mit eindeutiger Korrektur.
+Text. **Automatisch korrigieren** behebt jene mit eindeutiger Korrektur, zum Beispiel
+Akkorde aus SongSelect mit einer Quarte in Klammern: Aus `[F(4)]` wird `[F(add4)]`.
 
-<Image src={editorProblems} alt="Der Editor mit zwei Problemen: oben rechts ein Warndreieck mit der Zahl 2" />
+<Image src={editorProblems} alt="Der Editor mit drei Problemen: oben rechts ein Warndreieck mit der Zahl 3" />
 
-<Image src={editorProblemList} alt="Das Panel Probleme im Text mit beiden Problemen und ihren Zeilen" />
+<Image src={editorProblemList} alt="Das Panel Probleme im Text mit drei Problemen, ihren Zeilen und Automatisch korrigieren" />
 
 setDING prüft auch, ob `{key}` zu den Akkorden passt. Gehören die Akkorde klar zu
 einer anderen Tonart, etwa `{key: Ab}` über Akkorden in G, wurde der Song
