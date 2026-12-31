@@ -130,15 +130,6 @@ void main() {
         sub,
         sub,
       ]);
-      // Without the accent on the 1 the main beats still stand out.
-      expect(levels(sixEight, accent: false), [
-        ClickLevel.main,
-        sub,
-        sub,
-        ClickLevel.main,
-        sub,
-        sub,
-      ]);
       expect(levels(Meter.tryParse('12/8')!), hasLength(12));
       // The main beats stay where they are: the 4 in the middle of the bar.
       final hits = clickHits(sixEight, 58, subdivision: standard);
@@ -148,6 +139,43 @@ void main() {
       // Other meters do not change.
       expect(levels(fourFour), hasLength(4));
       expect(levels(sevenEight), hasLength(7));
+    });
+
+    // Regression test for #2161.
+    test('compound meters without the accent: all eighths sound the same', () {
+      List<ClickLevel> levels(Meter meter, Subdivision subdivision) => [
+        for (final h in clickHits(
+          meter,
+          58,
+          accent: false,
+          subdivision: subdivision,
+        ))
+          h.level,
+      ];
+      for (final (name, eighths) in [('6/8', 6), ('9/8', 9), ('12/8', 12)]) {
+        final meter = Meter.tryParse(name)!;
+        for (final s in [Subdivision.standard, Subdivision.eighths]) {
+          expect(
+            levels(meter, s),
+            List.filled(eighths, ClickLevel.beat),
+            reason: '$name $s',
+          );
+        }
+        // Sixteenths in between stay quieter.
+        expect(levels(meter, Subdivision.sixteenths), [
+          for (var i = 0; i < eighths; i++) ...[
+            ClickLevel.beat,
+            ClickLevel.subdivision,
+          ],
+        ], reason: name);
+      }
+      // The subdivisions of other meters stay quieter than the beats.
+      expect(levels(fourFour, Subdivision.eighths), [
+        for (var i = 0; i < 4; i++) ...[
+          ClickLevel.beat,
+          ClickLevel.subdivision,
+        ],
+      ]);
     });
 
     test('rendered as a WAV exactly one bar long', () {

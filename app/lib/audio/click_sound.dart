@@ -17,7 +17,8 @@ enum ClickLevel {
   group,
 
   /// A main beat among the eighths of a compound meter, e.g. the 4 of 6/8
-  /// (#1966): between [bar] and [beat], so the bar stays clear.
+  /// (#1966): between [bar] and [beat], so the bar stays clear. Only with the
+  /// accent on the 1 (#2161).
   main,
   beat,
   subdivision,
@@ -33,7 +34,8 @@ int barSamples(Meter meter, int bpm, {int sampleRate = clickSampleRate}) =>
 /// The clicks of one bar (ADR-0026): every beat, accented on the 1 (and on
 /// the groups of an odd meter) when [accent] is on, and quieter
 /// [subdivision] clicks in between. The main beats of a compound meter are
-/// stressed among its subdivisions, also without [accent] (#1966).
+/// stressed among its subdivisions (#1966); without [accent] all its eighths
+/// sound the same (#2161).
 List<ClickHit> clickHits(
   Meter meter,
   int bpm, {
@@ -45,22 +47,23 @@ List<ClickHit> clickHits(
   final beats = meter.beatsPerBar;
   final steps = meter.stepsPerBeat(subdivision);
   final accents = meter.accents;
-  final beatLevel = meter.kind == MeterKind.compound && steps > 1
-      ? ClickLevel.main
-      : ClickLevel.beat;
+  final compound = meter.kind == MeterKind.compound && steps > 1;
+  // Steps from one eighth of a compound meter to the next.
+  final eighth = compound ? steps ~/ meter.subdivisions : steps;
   return [
     for (var beat = 0; beat < beats; beat++)
       for (var step = 0; step < steps; step++)
         (
           offset: (total * (beat * steps + step) / (beats * steps)).round(),
-          level: step > 0
+          level: !accent
+              ? (step % eighth == 0 ? ClickLevel.beat : ClickLevel.subdivision)
+              : step > 0
               ? ClickLevel.subdivision
-              : !accent
-              ? beatLevel
               : switch (accents[beat]) {
                   BeatAccent.bar => ClickLevel.bar,
                   BeatAccent.group => ClickLevel.group,
-                  BeatAccent.none => beatLevel,
+                  BeatAccent.none =>
+                    compound ? ClickLevel.main : ClickLevel.beat,
                 },
         ),
   ];
