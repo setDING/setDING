@@ -66,7 +66,7 @@ Future<void> _start(
     yield LicenseEntryWithLineBreaks([
       'Noto Sans',
     ], await rootBundle.loadString('assets/fonts/NotoSans-OFL.txt'));
-    // Fallback for ♭ and ♯ in the PDF exports (#1366).
+    // Fallback for ♭ and ♯ in chords and the PDF exports (#1366, #2148).
     yield LicenseEntryWithLineBreaks([
       'Noto Music',
     ], await rootBundle.loadString('assets/fonts/NotoMusic-OFL.txt'));

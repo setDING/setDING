@@ -1,6 +1,8 @@
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:chordpro/chordpro.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:setding/settings/settings.dart';
@@ -202,6 +204,52 @@ void main() {
       final format = FormatState();
       for (final style in [s.chordFor(format), s.gridChordFor(format)]) {
         expect(style.fontFamilyFallback, containsAll(musicSignFallback));
+      }
+    });
+
+    // Regression test for #2148: system fonts with ♭ and ♯ also hold letters,
+    // digits and a very wide #, which were used where the app font is not
+    // installed.
+    test('the fallback fonts hold nothing but signs', () async {
+      Future<void> load(String family, String file) =>
+          (FontLoader(family)..addFont(
+                Future.value(
+                  ByteData.sublistView(File(file).readAsBytesSync()),
+                ),
+              ))
+              .load();
+      await load(
+        'NotoMusicAccidentals',
+        'assets/fonts/NotoMusic-Accidentals.ttf',
+      );
+      // Stands for a system font that has a # of another width.
+      await load('Noto Sans Symbols', 'assets/fonts/NotoSans-Regular.ttf');
+      // Stands for the missing app font: it has no letters, so the fallback
+      // is asked (an unknown family would become the test font).
+      await load('No letters', 'assets/fonts/NotoMusic-Notes.ttf');
+
+      double width(String text, TextStyle style) {
+        final painter = TextPainter(
+          text: TextSpan(text: text, style: style),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        addTearDown(painter.dispose);
+        return painter.width;
+      }
+
+      final chord = styles()
+          .chordFor(FormatState())
+          .copyWith(fontFamily: 'No letters');
+      final plain = TextStyle(
+        fontFamily: 'No letters',
+        fontSize: chord.fontSize,
+        fontWeight: chord.fontWeight,
+      );
+      expect(width('#', chord), width('#', plain));
+      expect(width('F#m7', chord), width('F#m7', plain));
+      // The signs themselves come from the bundled font.
+      for (final sign in ['♭', '♯']) {
+        expect(width(sign, chord), lessThan(chord.fontSize! / 2));
       }
     });
 

@@ -121,6 +121,13 @@ while the ChordPro source stays unchanged. The chord style fits the same pattern
   symbol* the suffix behind the numeral follows the chord style, as for
   Nashville numbers.
 
+- 2026-12-31: `♭` and `♯` come from a bundled font that holds only accidentals
+  (`NotoMusic-Accidentals.ttf`, as in the PDF exports), no longer from a list of
+  system fonts (#2148): those also hold letters, digits and a very wide `#`,
+  which chords used on Linux where Roboto is not installed.
+  The signs of Noto Music are made for staves, so the cut enlarges them by 15 %
+  and centres them on the capitals, in the app and the PDF exports.
+
 ## Open points
 
 - None.
