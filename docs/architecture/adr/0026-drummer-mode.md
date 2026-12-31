@@ -127,7 +127,8 @@ with the idle-time preparation of the next song (#296).
   triplets of the felt pulse); the overlay overrides it per song. A 4/4 with eighths,
   or with triplets for a shuffle, is a preference, not another meter.
 - **Accent on the 1** (#1666): *as in the settings* / *on* / *off* per song; the
-  global personal setting `clickAccent` is the default. Like the subdivisions, a
+  global personal setting `clickAccent` is the default. Off means that no beat stands
+  out: in compound meters all eighths then sound the same (#2161). Like the subdivisions, a
   personal preference, not a property of the song.
 - The **meter** (`{time}`) stays in the song: it defines what the BPM refers to, and a
   wrong meter is fixed by the library.
@@ -258,6 +259,7 @@ with the idle-time preparation of the next song (#296).
 - 2026-12-30: Latency calibration (#2019): while the dialog is open the clock of the audio engine is kept measured, as in live mode (`Metronome.holdClock` / `releaseClock`; live mode and the dialog each hold the device awake, it sleeps when both let go). Before, the dialog read the clock only at the taps, so the offset of #2012 came from a handful of readings and the measured delay was too small (simulated: about 7 ms in the median, up to 33 ms). A delay measured before is measured again, as after #2013.
 - 2026-12-30: Owner decision (#2074): the click sound can be **heard where it is chosen**. Tapping a sound in the musician settings selects it and plays it at once, a button *Listen* below plays it again: one bar of 4/4 at 120 BPM with the volume, accent and subdivision of the settings, played by the same `Metronome` as a count-in that plays alone. A stop or another start right after a start now cancels it reliably, also while it waits for the old sounds to be freed.
 - 2026-12-30: Owner decision (#2021): a start with a long press of the forward pedal counts from the press, like a touch (#2012), instead of from the end of the 0.6 s. The beat is heard and seen only once the long press is recognized, so the first clicks, also of a count-in, are left out.
+- 2026-12-31: Owner decision (#2161): without the accent on the 1 **all eighths of compound meters sound the same**; sixteenths in between stay quieter. Before, the main beats (the 1 and the 4 of 6/8) kept the level `ClickLevel.main` also without the accent (#1966), which "off" did not lead anyone to expect. With the accent nothing changes, and *main beats only* still plays the main beats alone. The pulse of 6/8 is then only seen, in the large dots.
 
 ## Open points
 
