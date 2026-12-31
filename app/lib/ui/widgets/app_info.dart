@@ -8,6 +8,7 @@ import '../../sync/update_check.dart';
 import '../../update/older_server.dart';
 import '../../update/update_providers.dart';
 import '../../update/whats_new.dart';
+import '../settings/settings_layout.dart';
 import 'app_update.dart';
 import 'dialogs.dart';
 import 'whats_new_dialog.dart';
@@ -88,6 +89,46 @@ class OlderServerTile extends ConsumerWidget {
   }
 }
 
+/// Asks for a newer release now and shows the answer as a message.
+Future<void> _checkForUpdate(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final check = ref.read(updateCheckProvider.notifier);
+  final current = ref.read(clientVersionProvider) ?? '';
+  String message;
+  try {
+    final update = await check.checkNow();
+    message = update != null
+        ? l10n.updateAvailableTitle(update)
+        : l10n.updateUpToDate(current);
+  } catch (_) {
+    message = l10n.updateCheckFailed;
+  }
+  showMessageOn(messenger, message, key: const Key('check-update-result'));
+}
+
+/// Whether to be offered pre-releases, too (ADR-0069), on Windows and Linux.
+/// Switching it on looks for one at once. Under *Storage & info*.
+class PrereleaseUpdatesTile extends ConsumerWidget {
+  const PrereleaseUpdatesTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return SettingsSwitch(
+      tileKey: const Key('settings-prerelease-updates'),
+      icon: Icons.science_outlined,
+      title: l10n.updatePrereleases,
+      hint: l10n.updatePrereleasesHint,
+      value: ref.watch(prereleaseUpdatesProvider),
+      onChanged: (on) async {
+        await ref.read(prereleaseUpdatesProvider.notifier).set(on);
+        if (on && context.mounted) await _checkForUpdate(context, ref);
+      },
+    );
+  }
+}
+
 /// Asks the server for a newer release now (#1354), instead of waiting for
 /// the daily check (ADR-0036), and says what it found: a newer version (its
 /// [UpdateAvailableTile] appears), that setDING is up to date, or that the
@@ -104,21 +145,9 @@ class _CheckForUpdateTileState extends ConsumerState<CheckForUpdateTile> {
   bool _checking = false;
 
   Future<void> _check() async {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     setState(() => _checking = true);
-    String message;
-    try {
-      final update = await ref.read(updateCheckProvider.notifier).checkNow();
-      final current = ref.read(clientVersionProvider) ?? '';
-      message = update != null
-          ? l10n.updateAvailableTitle(update)
-          : l10n.updateUpToDate(current);
-    } catch (_) {
-      message = l10n.updateCheckFailed;
-    }
+    await _checkForUpdate(context, ref);
     if (mounted) setState(() => _checking = false);
-    showMessageOn(messenger, message, key: const Key('check-update-result'));
   }
 
   @override

@@ -49,6 +49,9 @@ bool isServerBehind(String server, String app) {
   return s[0] < a[0] || (s[0] == a[0] && s[1] < a[1]);
 }
 
+/// Whether [version] can be parsed, e.g. `1.0.0` or the tag `v1.0.0-beta.1`.
+bool isVersion(String version) => _pattern.hasMatch(version.trim());
+
 /// Whether [version] is a pre-release such as `1.0.0-beta.1`.
 bool isPrerelease(String version) => _parse(version).$2.isNotEmpty;
 

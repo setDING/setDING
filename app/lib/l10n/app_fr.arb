@@ -867,6 +867,8 @@
   "updateAvailableDetails": "Détails",
   "updateCheckNow": "Rechercher une mise à jour",
   "updateCheckNowHint": "setDING vérifie aussi de lui-même une fois par jour.",
+  "updatePrereleases": "Proposer aussi les versions bêta",
+  "updatePrereleasesHint": "Des versions de test qui peuvent encore contenir des erreurs. Pour cela, setDING interroge aussi GitHub.",
   "updateUpToDate": "setDING est à jour ({version}).",
   "updateCheckFailed": "Impossible de vérifier. Réessaie quand tu es en ligne.",
   "updateAvailableInstalled": "Installée : {current}.",

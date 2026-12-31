@@ -5095,6 +5095,18 @@ abstract class AppLocalizations {
   /// **'setDING prüft sonst einmal am Tag von selbst.'**
   String get updateCheckNowHint;
 
+  /// No description provided for @updatePrereleases.
+  ///
+  /// In de, this message translates to:
+  /// **'Auch Beta-Versionen anbieten'**
+  String get updatePrereleases;
+
+  /// No description provided for @updatePrereleasesHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Testversionen, die noch Fehler haben können. setDING fragt dafür zusätzlich bei GitHub nach.'**
+  String get updatePrereleasesHint;
+
   /// No description provided for @updateUpToDate.
   ///
   /// In de, this message translates to:

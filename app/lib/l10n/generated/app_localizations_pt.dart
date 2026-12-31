@@ -2957,6 +2957,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'O setDING também verifica sozinho uma vez por dia.';
 
   @override
+  String get updatePrereleases => 'Oferecer também versões beta';
+
+  @override
+  String get updatePrereleasesHint =>
+      'Versões de teste que ainda podem ter erros. Para isso, o setDING também consulta o GitHub.';
+
+  @override
   String updateUpToDate(String version) {
     return 'O setDING está atualizado ($version).';
   }

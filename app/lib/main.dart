@@ -146,6 +146,14 @@ Future<void> _start(
     googlePlay: fromGooglePlay,
   );
   if (supportLink) await countSupportStart(prefs, DateTime.now());
+  // New releases only for installed release builds, not on iOS (ADR-0036,
+  // ADR-0073).
+  final updateCheck = updateCheckEnabledFor(
+    web: kIsWeb,
+    releaseMode: kReleaseMode,
+    packageName: info.packageName,
+    platform: defaultTargetPlatform,
+  );
   await SplashScreen.waitForMinimum(splash);
   runApp(
     ProviderScope(
@@ -156,13 +164,11 @@ Future<void> _start(
         attachmentStorageProvider.overrideWithValue(storage),
         sessionStoreProvider.overrideWithValue(sessionStore),
         clientVersionProvider.overrideWithValue(version),
-        // New releases only for installed release builds, not on iOS
-        // (ADR-0036, ADR-0073).
-        updateCheckEnabledProvider.overrideWithValue(
-          updateCheckEnabledFor(
-            web: kIsWeb,
-            releaseMode: kReleaseMode,
-            packageName: info.packageName,
+        updateCheckEnabledProvider.overrideWithValue(updateCheck),
+        // Pre-releases by choice on Windows and Linux (ADR-0069).
+        prereleaseUpdatesSupportedProvider.overrideWithValue(
+          prereleaseUpdatesSupportedFor(
+            updateCheck: updateCheck,
             platform: defaultTargetPlatform,
           ),
         ),

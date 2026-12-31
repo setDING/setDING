@@ -105,6 +105,9 @@ work the same way.
   app is single-instance (except isolated `SETDING_DATA_DIR` instances).
 - 2026-12-30: The app installs an update only with a valid signature of its checksum (ADR-0090, #2132). This closes the open point of signing the AppImage.
 
+- 2026-12-31: Pre-releases by choice, installed the same way (#2156, ADR-0036,
+  ADR-0069).
+
 ## Open points
 
 - None.

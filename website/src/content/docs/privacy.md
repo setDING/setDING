@@ -9,7 +9,7 @@ standardmässig verbindet. Sie richtet sich nach dem Schweizer Datenschutzgesetz
 (DSG) und, soweit sie anwendbar ist, nach der Datenschutz-Grundverordnung der EU
 (DSGVO).
 
-Stand: 16. Dezember 2026
+Stand: 31. Dezember 2026
 
 ## Verantwortlich
 
@@ -38,6 +38,11 @@ Cloud-Anbieter, gelten dessen Datenschutzbestimmungen.
 Die installierte App fragt höchstens einmal am Tag den eingestellten Server nach
 der neuesten Version, um dir Updates anzuzeigen. Dabei wird keine Kennung deines Geräts übertragen; der Server
 sieht nur die technischen Angaben unter [Server-Protokolle](#server-protokolle).
+
+Schaltest du unter Windows oder Linux **Auch Beta-Versionen anbieten** ein, fragt die
+App dabei auch GitHub (GitHub, Inc., USA) nach der neuesten Version. Installierst du
+ein Update aus der App, lädt sie es von GitHub herunter. GitHub sieht dabei deine
+IP-Adresse; es gilt die Datenschutzerklärung von GitHub.
 
 Das **Stimmgerät** verwendet das Mikrofon, wenn du es erlaubst, und nur, solange es
 offen ist. Die App wertet den Ton auf deinem Gerät aus; er wird weder gespeichert noch
