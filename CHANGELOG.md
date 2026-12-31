@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.33.0-beta.2] - 2026-12-31
+
+The second test version of 0.33.0: the click is heard sooner on Android. If you have measured the audio delay on an Android device, measure it again.
+
+### Changed
+
+- **Click on Android:** every click is heard about 30 ms sooner. An audio delay measured before on Android is about 30 ms too large, so measure it again ([ADR-0026](docs/architecture/adr/0026-drummer-mode.md), [#2165](https://github.com/setDING/setDING/pull/2165))
+- **Beat display:** it redraws only when a beat or a subdivision changes, which gives the device less to do ([ADR-0026](docs/architecture/adr/0026-drummer-mode.md), [#2165](https://github.com/setDING/setDING/pull/2165))
+- **6/8, 9/8 and 12/8 without the accent:** with the accent on the 1 switched off, all eighths of the click sound the same; sixteenths in between stay quieter ([ADR-0026](docs/architecture/adr/0026-drummer-mode.md), [#2163](https://github.com/setDING/setDING/pull/2163))
+- The audio library `flutter_soloud` is raised to 5.6.2 ([#2167](https://github.com/setDING/setDING/pull/2167))
+
 ## [0.33.0-beta.1] - 2026-12-31
 
 The first test version of 0.33.0. The Windows and Linux apps offer beta versions by choice, the lyrics projection has a switch, and the editor finds directives by any word of their name.
@@ -1333,6 +1344,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.33.0-beta.2]: https://github.com/setDING/setDING/compare/v0.33.0-beta.1...v0.33.0-beta.2
 [0.33.0-beta.1]: https://github.com/setDING/setDING/compare/v0.32.0...v0.33.0-beta.1
 [0.32.0]: https://github.com/setDING/setDING/compare/v0.31.0...v0.32.0
 [0.32.0-beta.4]: https://github.com/setDING/setDING/compare/v0.32.0-beta.2...v0.32.0-beta.4
