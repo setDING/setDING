@@ -237,6 +237,15 @@ class TextTest(unittest.TestCase):
                 self.assertNotIn("ß", "".join(entry["de"]))
 
 
+class WorkflowTest(unittest.TestCase):
+    def test_both_workflows_name_the_group_in_app_store_connect(self):
+        # Regression test for #2170: they named a group that does not exist.
+        for name in ("release.yml", "testflight.yml"):
+            with self.subTest(workflow=name):
+                self.assertIn("TESTFLIGHT_GROUP: ${{ vars.TESTFLIGHT_GROUP || 'setDING testers' }}\n",
+                              (HERE.parents[1] / ".github/workflows" / name).read_text())
+
+
 class CommandLineTest(unittest.TestCase):
     def run_script(self, *args):
         return subprocess.run([str(HERE / "testflight_release.py"), *args],
