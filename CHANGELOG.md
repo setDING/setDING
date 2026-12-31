@@ -8,6 +8,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.33.0-beta.1] - 2026-12-31
+
+The first test version of 0.33.0. The Windows and Linux apps offer beta versions by choice, the lyrics projection has a switch, and the editor finds directives by any word of their name.
+
+### Added
+
+- **Beta versions on Windows and Linux:** *Offer beta versions, too* under *Settings → Storage & info* also offers test versions, which are installed like any other update after a tap on *Install*. It is off by default; only with it the app asks GitHub for the newest version ([ADR-0036](docs/architecture/adr/0036-update-check.md), [ADR-0069](docs/architecture/adr/0069-pre-release-channel.md), [#2157](https://github.com/setDING/setDING/pull/2157))
+- **Suggestions by any word:** the editor suggests directives by the start of any word of their name, so `{ver` finds `start_of_verse` ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#2155](https://github.com/setDING/setDING/pull/2155))
+- **Chords with (4):** *Fix automatically* writes chords such as `[F(4)]` from SongSelect as `[F(add4)]` ([#2153](https://github.com/setDING/setDING/pull/2153))
+
+### Changed
+
+- **Switch for the lyrics projection:** it is switched on per device in the settings; while it is off, live mode does not offer *Project lyrics*. A device that has projected before stays switched on ([ADR-0068](docs/architecture/adr/0068-lyrics-projection-local-server.md), [#2147](https://github.com/setDING/setDING/pull/2147))
+- External libraries are raised to their newest versions, among them Flutter 3.50.4 ([#2143](https://github.com/setDING/setDING/pull/2143), [#2150](https://github.com/setDING/setDING/pull/2150))
+
+### Fixed
+
+- **Sharps in chords:** chords such as `F#m7` are no longer drawn with gaps around the `#` on Linux, and accidentals stand at the height of the letters, also in PDFs ([#2151](https://github.com/setDING/setDING/pull/2151))
+- **Refused uploads** name the missing permission instead of a general error ([#2141](https://github.com/setDING/setDING/pull/2141))
+
 ## [0.32.0] - 2026-12-30
 
 Everything since 0.31.0, including what the pre-releases 0.32.0-beta.1 to 0.32.0-beta.4 tried. Live mode syncs by hand and gets a quick button with your own actions, the beat starts exactly on the tap and follows the eighths of 6/8, a set can be exported to ProPresenter, and the editor names, renames and renumbers sections. Syncing is more reliable when several devices change the same thing, and the server closes several security gaps, so operators should update soon.
@@ -1313,6 +1333,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.33.0-beta.1]: https://github.com/setDING/setDING/compare/v0.32.0...v0.33.0-beta.1
 [0.32.0]: https://github.com/setDING/setDING/compare/v0.31.0...v0.32.0
 [0.32.0-beta.4]: https://github.com/setDING/setDING/compare/v0.32.0-beta.2...v0.32.0-beta.4
 [0.32.0-beta.2]: https://github.com/setDING/setDING/compare/v0.32.0-beta.1...v0.32.0-beta.2
