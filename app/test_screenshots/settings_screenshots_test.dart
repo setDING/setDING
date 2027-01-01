@@ -1140,7 +1140,8 @@ void main() {
     });
   }
 
-  // The sound of the click with the button that plays a sample (#2074).
+  // The sound of the click with the button that plays a sample (#2074) and its
+  // pitch (#2185).
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('settings click sound $lang', (tester) async {
       tester.view.physicalSize = const Size(420, 900);
@@ -1151,6 +1152,7 @@ void main() {
           'language': lang,
           'themeMode': dark ? 'dark' : 'light',
           'instrument': 'drums',
+          'clickPitch': 3,
         },
       );
       await tester.pumpWidget(

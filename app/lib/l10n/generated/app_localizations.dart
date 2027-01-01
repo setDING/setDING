@@ -3337,6 +3337,18 @@ abstract class AppLocalizations {
   /// **'Anhören'**
   String get clickSoundListen;
 
+  /// No description provided for @settingsClickPitch.
+  ///
+  /// In de, this message translates to:
+  /// **'Tonhöhe'**
+  String get settingsClickPitch;
+
+  /// No description provided for @clickPitchReset.
+  ///
+  /// In de, this message translates to:
+  /// **'Tonhöhe zurücksetzen'**
+  String get clickPitchReset;
+
   /// No description provided for @settingsClickSubdivision.
   ///
   /// In de, this message translates to:

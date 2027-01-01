@@ -91,6 +91,15 @@ void main() {
     expect(loaded.showBeat, isTrue);
   });
 
+  test('the pitch of the click stays within an octave (#2185)', () {
+    int pitch(Object? v) => AppSettings.fromJson({'clickPitch': v}).clickPitch;
+    expect(AppSettings.fromJson(const {}).clickPitch, 0);
+    expect(pitch('high'), 0);
+    expect(pitch(7), 7);
+    expect(pitch(40), 12);
+    expect(pitch(-40), -12);
+  });
+
   test('the subdivision of older versions was a boolean (#698)', () {
     expect(
       AppSettings.fromJson({'clickSubdivision': true}).clickSubdivision,

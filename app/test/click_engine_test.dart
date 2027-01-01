@@ -296,6 +296,68 @@ void main() {
     }
   });
 
+  group('pitch (#2185)', () {
+    /// How often the sound crosses zero upwards in its first 20 ms.
+    int waves(Uint8List wav) {
+      final data = ByteData.sublistView(wav);
+      var count = 0;
+      for (var i = 1; i < clickSampleRate ~/ 50; i++) {
+        final before = data.getInt16(44 + (i - 1) * 2, Endian.little);
+        final v = data.getInt16(44 + i * 2, Endian.little);
+        if (before < 0 && v >= 0) count++;
+      }
+      return count;
+    }
+
+    test('an octave doubles or halves the tone of every level', () {
+      for (final sound in [ClickSound.click, ClickSound.beep]) {
+        for (final level in ClickLevel.values) {
+          int at(int pitch) =>
+              waves(renderClick(level, sound: sound, pitch: pitch));
+          expect(at(12), closeTo(2 * at(0), 2), reason: '$sound $level');
+          expect(at(-12), closeTo(at(0) / 2, 2), reason: '$sound $level');
+        }
+      }
+    });
+
+    test('changes every sound, and no pitch leaves it as it is', () {
+      for (final sound in ClickSound.values) {
+        final plain = renderClickBar(fourFour, 120, sound: sound);
+        expect(renderClickBar(fourFour, 120, sound: sound, pitch: 0), plain);
+        for (final pitch in [-12, -1, 1, 12]) {
+          final bar = renderClickBar(fourFour, 120, sound: sound, pitch: pitch);
+          expect(bar, hasLength(plain.length));
+          expect(bar, isNot(plain), reason: '$sound $pitch');
+        }
+      }
+    });
+
+    test(
+      'the loop and the single clicks get it, also after a change',
+      () async {
+        final out = FakeClickOutput();
+        final m = Metronome(output: out);
+        for (final pitch in [0, 5]) {
+          await m.prepare(
+            meter: fourFour,
+            bpm: 120,
+            config: ClickConfig(enabled: true, pitch: pitch),
+          );
+          expect(
+            out.loaded,
+            containsAll([
+              renderClickBar(fourFour, 120, pitch: pitch),
+              renderClick(ClickLevel.bar, pitch: pitch),
+              renderClick(ClickLevel.beat, pitch: pitch),
+            ]),
+            reason: '$pitch',
+          );
+        }
+        await m.release();
+      },
+    );
+  });
+
   group('Metronome', () {
     test('plays one looped bar, scheduled on the engine clock', () async {
       final out = FakeClickOutput()..time = const Duration(seconds: 10);
@@ -815,12 +877,15 @@ void main() {
           instrument: 'drums',
           clickVolume: 0.4,
           clickSound: ClickSound.beep,
+          clickPitch: 3,
           audioLatencyMs: 150,
         ),
       );
       expect(c.enabled, isTrue);
       expect(c.volume, 0.4);
       expect(c.sound, ClickSound.beep);
+      expect(c.pitch, 3);
+      expect(c.copyWith(accent: false).pitch, 3);
       expect(c.latency, const Duration(milliseconds: 150));
     });
   });

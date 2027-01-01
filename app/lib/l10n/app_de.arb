@@ -930,6 +930,8 @@
   "clickSoundWoodblock": "Woodblock",
   "clickSoundBeep": "Piep",
   "clickSoundListen": "Anhören",
+  "settingsClickPitch": "Tonhöhe",
+  "clickPitchReset": "Tonhöhe zurücksetzen",
   "settingsClickSubdivision": "Unterteilung",
   "settingsClickSubdivisionHint": "Leisere Klicks zwischen den Schlägen. «Standard» spielt in 6/8, 9/8 und 12/8 alle Achtel, sonst nur die Schläge. Jeder Song kann in den persönlichen Anpassungen eine eigene Unterteilung haben.",
   "settingsBeatSubdivision": "Unterteilung anzeigen",

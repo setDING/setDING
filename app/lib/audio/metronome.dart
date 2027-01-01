@@ -20,6 +20,7 @@ class ClickConfig {
     this.enabled = false,
     this.volume = 0.8,
     this.sound = ClickSound.click,
+    this.pitch = 0,
     this.accent = true,
     this.subdivision = Subdivision.standard,
     this.latency = Duration.zero,
@@ -29,6 +30,7 @@ class ClickConfig {
     enabled: s.playClick,
     volume: s.clickVolume,
     sound: s.clickSound,
+    pitch: s.clickPitch,
     accent: s.clickAccent,
     subdivision: s.clickSubdivision,
     latency: Duration(milliseconds: s.audioLatencyMs),
@@ -46,6 +48,9 @@ class ClickConfig {
   /// Volume of the audio engine: the volume up to 100 %, else 1.
   double get playVolume => math.min(1, volume);
   final ClickSound sound;
+
+  /// Semitones the sound is shifted by (#2185).
+  final int pitch;
   final bool accent;
   final Subdivision subdivision;
 
@@ -59,6 +64,7 @@ class ClickConfig {
     enabled: enabled,
     volume: volume ?? this.volume,
     sound: sound,
+    pitch: pitch,
     accent: accent ?? this.accent,
     subdivision: subdivision ?? this.subdivision,
     latency: latency,
@@ -73,6 +79,7 @@ typedef _SoundKey = ({
   Meter meter,
   int bpm,
   ClickSound sound,
+  int pitch,
   bool accent,
   Subdivision subdivision,
   double gain,
@@ -252,6 +259,7 @@ class Metronome {
     meter: meter,
     bpm: bpm,
     sound: c.sound,
+    pitch: c.pitch,
     accent: c.accent,
     subdivision: c.subdivision,
     gain: c.gain,
@@ -278,7 +286,12 @@ class Metronome {
         if (single)
           for (final level in {for (final h in hits) h.level})
             level: await _output.load(
-              renderClick(level, sound: config.sound, gain: config.gain),
+              renderClick(
+                level,
+                sound: config.sound,
+                pitch: config.pitch,
+                gain: config.gain,
+              ),
             ),
       },
     );
@@ -443,6 +456,7 @@ class Metronome {
     meter,
     bpm,
     sound: config.sound,
+    pitch: config.pitch,
     accent: config.accent,
     subdivision: config.subdivision,
     gain: config.gain,

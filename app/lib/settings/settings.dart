@@ -74,6 +74,7 @@ class AppSettings {
     this.clickVolume = 0.8,
     this.clickAccent = true,
     this.clickSound = ClickSound.click,
+    this.clickPitch = 0,
     this.clickSubdivision = Subdivision.standard,
     this.beatSubdivision = BeatSubdivision.off,
     this.beatSubdivisionStyle = BeatSubdivisionStyle.dots,
@@ -272,6 +273,10 @@ class AppSettings {
   final bool clickAccent;
   final ClickSound clickSound;
 
+  /// Semitones every click sound is shifted by, from -[maxClickPitch] to
+  /// [maxClickPitch] (#2185).
+  final int clickPitch;
+
   /// Quieter clicks between the beats; a song's personal overlay can
   /// choose another (#698).
   final Subdivision clickSubdivision;
@@ -443,6 +448,9 @@ class AppSettings {
   /// Highest click volume: 200 %.
   static const maxClickVolume = 2.0;
 
+  /// The click sounds can be shifted by an octave down or up.
+  static const maxClickPitch = 12;
+
   /// Whether the instrument is keyboard: only then the keyboard MIDI
   /// settings are offered and used (ADR-0039).
   bool get isKeyboard => instrument.trim().toLowerCase() == 'keyboard';
@@ -584,6 +592,7 @@ class AppSettings {
     double? clickVolume,
     bool? clickAccent,
     ClickSound? clickSound,
+    int? clickPitch,
     Subdivision? clickSubdivision,
     BeatSubdivision? beatSubdivision,
     BeatSubdivisionStyle? beatSubdivisionStyle,
@@ -675,6 +684,7 @@ class AppSettings {
     clickVolume: clickVolume ?? this.clickVolume,
     clickAccent: clickAccent ?? this.clickAccent,
     clickSound: clickSound ?? this.clickSound,
+    clickPitch: clickPitch ?? this.clickPitch,
     clickSubdivision: clickSubdivision ?? this.clickSubdivision,
     beatSubdivision: beatSubdivision ?? this.beatSubdivision,
     beatSubdivisionStyle: beatSubdivisionStyle ?? this.beatSubdivisionStyle,

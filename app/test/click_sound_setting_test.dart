@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:setding/audio/click_sound.dart';
 import 'package:setding/settings/settings.dart';
+import 'package:setding/ui/settings/click_sound_setting.dart';
 import 'package:setding/ui/settings_screen.dart';
 
 import 'test_app.dart';
@@ -39,10 +40,11 @@ void main() {
   }
 
   // The bar as live mode plays it with these settings.
-  List<int> barOf(ClickSound sound) => renderClickBar(
+  List<int> barOf(ClickSound sound, {int pitch = 0}) => renderClickBar(
     Meter.common,
     120,
     sound: sound,
+    pitch: pitch,
     accent: false,
     subdivision: Subdivision.eighths,
   );
@@ -71,6 +73,52 @@ void main() {
     expect(out.wavOf(out.plays.last), barOf(ClickSound.woodblock));
     await tester.pump(const Duration(seconds: 3));
     expect(out.unloaded, hasLength(2));
+    await app.dispose(tester);
+  });
+
+  testWidgets('the pitch is stored and plays when the slider is released', (
+    tester,
+  ) async {
+    final app = await open(tester);
+    final out = app.clickOutput;
+    final tile = find.byKey(const Key('settings-click-pitch'));
+    final slider = find.descendant(of: tile, matching: find.byType(Slider));
+    final reset = find.byKey(const Key('settings-click-pitch-reset'));
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
+    int stored() => tester
+        .widget<ClickSoundSetting>(find.byType(ClickSoundSetting))
+        .settings
+        .clickPitch;
+    expect(tester.widget<IconButton>(reset).onPressed, isNull);
+
+    final drag = await tester.startGesture(tester.getCenter(slider));
+    await drag.moveBy(const Offset(1000, 0));
+    await tester.pump();
+    expect(find.descendant(of: tile, matching: find.text('+12')), findsWidgets);
+    expect(stored(), 0);
+    expect(out.plays, isEmpty);
+    await drag.up();
+    await tester.pump();
+    expect(stored(), 12);
+    expect(out.wavOf(out.plays.single), barOf(ClickSound.click, pitch: 12));
+    await tester.pump(const Duration(seconds: 3));
+
+    // Another sound keeps the pitch.
+    await tester.ensureVisible(find.text('Woodblock'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Woodblock'));
+    await tester.pump();
+    expect(out.wavOf(out.plays.last), barOf(ClickSound.woodblock, pitch: 12));
+    await tester.pump(const Duration(seconds: 3));
+
+    await tester.ensureVisible(reset);
+    await tester.pumpAndSettle();
+    await tester.tap(reset);
+    await tester.pump();
+    expect(stored(), 0);
+    expect(out.wavOf(out.plays.last), barOf(ClickSound.woodblock));
+    await tester.pump(const Duration(seconds: 3));
     await app.dispose(tester);
   });
 

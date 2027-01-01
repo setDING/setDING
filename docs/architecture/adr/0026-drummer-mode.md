@@ -78,7 +78,7 @@ with the idle-time preparation of the next song (#296).
   subdivision lights or goes out; only the bouncing ball and the flowing pie draw every
   frame (#2020).
 - Settings: click on/off, volume (0–200 %), accent on 1, sound (click / woodblock
-  / beep), eighth subdivision.
+  / beep), its pitch (-12 to +12 semitones, #2185), eighth subdivision.
 - **Latency compensation** as a normal drummer setting with a **calibration aid**: the
   drummer taps along with the click, the app measures the mean offset and stores it per
   device. Wired/USB output needs little, Bluetooth in-ears 100–300 ms.
@@ -271,6 +271,7 @@ with the idle-time preparation of the next song (#296).
 - 2027-01-01: Owner request (#2176): above the song map the header shows **only the title**, on every screen size. Key, key note, capo, artist and subtitle are left out, as a drummer does not need them and on a phone they took the room of the parts. The header of the chord sheet keeps them, also for drums with the song map off.
 - 2027-01-01: Owner request (#2178): the title above the song map is **bold**, to be read from the kit. The title of the chord sheet stays as it was.
 - 2027-01-01: Drummer feedback (#2183): the **beep** seemed to come late, the click and the woodblock did not. All sounds are scheduled alike; the beep faded in over 3 ms and kept its level for 60 ms, so half of its energy came only after 30 ms (click 5 ms, woodblock 9 ms). It now fades in within 0.5 ms and decays like the woodblock (20 ms), half of its energy within about 10 ms. It is about 6 dB quieter than before in the mean level, at the same peak and still louder than the other two. Every click sound has to strike at once and die away (test in `click_engine_test.dart`).
+- 2027-01-01: Owner decision (#2185): the **pitch of the click is adjustable** instead of offering more sounds. One slider below the sounds shifts all three by -12 to +12 semitones, the accented and the other beats together, so the interval between them stays; 0 is the sound as before. Releasing the slider plays the sample of #2074, a button resets it. A personal setting (`clickPitch`), synced like the sound. Not taken: separate pitches for the 1 and the other beats, a pitch per sound or per song.
 
 ## Open points
 

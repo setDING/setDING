@@ -840,6 +840,8 @@ Widget _beatSection(
       ClickSoundSetting(
         settings: s,
         onChanged: (v) => notifier.update((s) => s.copyWith(clickSound: v)),
+        onPitchChanged: (v) =>
+            notifier.update((s) => s.copyWith(clickPitch: v)),
       ),
       SettingsSwitch(
         icon: Icons.looks_one_outlined,
