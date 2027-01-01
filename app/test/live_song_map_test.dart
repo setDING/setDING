@@ -136,10 +136,13 @@ void main() {
       await tester.pump();
       expect(find.byKey(const Key('song-map')), findsOneWidget);
       final header = find.byType(SongHeader);
-      expect(
-        find.descendant(of: header, matching: find.text('Credited')),
-        findsOneWidget,
+      final title = find.descendant(
+        of: header,
+        matching: find.text('Credited'),
       );
+      expect(title, findsOneWidget);
+      // Bold, to be read from the kit (#2178).
+      expect(tester.widget<Text>(title).style!.fontWeight, FontWeight.w700);
       expect(
         find.descendant(of: header, matching: find.byType(Text)),
         findsOneWidget,

@@ -64,6 +64,7 @@ class SongHeader extends StatelessWidget {
 
   /// Leaves out everything but the title and [hiddenParts]: above the song
   /// map of the drummer mode (ADR-0026), where the room belongs to the parts.
+  /// The title is bold then, to be read from the kit.
   final bool titleOnly;
 
   @override
@@ -111,9 +112,9 @@ class SongHeader extends StatelessWidget {
     ].join(' · ');
     final titleText = Text(
       title,
-      style: compact
-          ? theme.textTheme.titleLarge
-          : theme.textTheme.headlineSmall,
+      style:
+          (compact ? theme.textTheme.titleLarge : theme.textTheme.headlineSmall)
+              ?.copyWith(fontWeight: titleOnly ? FontWeight.w700 : null),
       maxLines: compact ? 1 : null,
       overflow: compact ? TextOverflow.ellipsis : null,
     );
