@@ -123,6 +123,10 @@ The song map stays for the instrument drums only (ADR-0026).
   place only by default, switchable to all parts of the same kind.
 - 2027-01-01: Accepted by the owner (#2172). Implementation: data and sync #2173, song
   map and dialog #2174.
+- 2027-01-01: Data and sync implemented (#2173): `personal_overlays.part_notes` (schema
+  69), one `part_note:` key per note, backup archive, `PartAnchor` in the `chordpro`
+  package. The upgrade loads all adjustments again, so a device that is updated later
+  also gets the notes written before.
 
 ## Open points
 

@@ -324,6 +324,42 @@ void main() {
       );
     });
 
+    test(
+      'notes on song parts of two devices are both kept (ADR-0091)',
+      () async {
+        for (final (key, text) in [
+          ('part_note:chorus||2', 'Break'),
+          ('part_note:verse|1|1', 'Hi-hat'),
+        ]) {
+          await data({
+            'data': {'transpose': 1, key: text},
+            'data_keys': [key],
+          });
+        }
+        // An app that does not know them, with and without `data_keys`.
+        await data({
+          'data': {'transpose': 2},
+          'data_keys': ['transpose'],
+        });
+        await data({
+          'data': {'transpose': 3},
+        });
+        // Deleted: named, but not sent.
+        expect(
+          await data({
+            'data': {'transpose': 3},
+            'data_keys': ['part_note:verse|1|1'],
+          }),
+          {
+            'transpose': 3,
+            'part_note:chorus||2': 'Break',
+            'notes': 'Old',
+            'future': true,
+          },
+        );
+      },
+    );
+
     test('simultaneous changes of two fields are both kept', () async {
       for (var round = 0; round < 25; round++) {
         final results = await Future.wait([

@@ -67,6 +67,7 @@ void main() {
         clickSubdivision: const Value(Subdivision.sixteenths),
         clickAccent: const Value(false),
         noteSpace: const Value(NoteSpace.small),
+        partNotes: const Value(PartNotes({'chorus||2': 'Break'})),
         stackedChoruses: const Value(true),
         // Chosen against the setting of the device (#1493).
         verseChords: const Value(VerseChords.all),
@@ -184,6 +185,7 @@ void main() {
     expect(overlay.clickSubdivision, Subdivision.sixteenths);
     expect(overlay.clickAccent, isFalse);
     expect(overlay.noteSpace, NoteSpace.small);
+    expect(overlay.partNotes, const PartNotes({'chorus||2': 'Break'}));
     expect(overlay.chordView, ChordView.numerals);
     expect(overlay.stackedChoruses, isTrue);
     expect(overlay.verseChords, VerseChords.all);

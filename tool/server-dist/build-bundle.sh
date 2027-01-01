@@ -71,9 +71,11 @@ dir="$tmp/$name"
 mkdir -p "$dir/LICENSES"
 
 install -m 755 "$pb" "$dir/pocketbase"
-cp -R "$SRC/server/pb_hooks" "$SRC/server/pb_migrations" "$dir/"
-# Local stamps and placeholders are not part of a bundle.
-rm -f "$dir/pb_hooks/setding-version.txt" "$dir/pb_hooks/.gitkeep" "$dir/pb_migrations/.gitkeep"
+# Local stamps and placeholders are not part of a bundle. They are not copied
+# at all: a test may remove its stamp at any moment.
+(cd "$SRC/server" &&
+  find pb_hooks pb_migrations ! -name setding-version.txt ! -name .gitkeep -type f -print0 |
+  xargs -0 cp --parents -t "$dir")
 echo "$version" >"$dir/pb_hooks/setding-version.txt"
 cp -R "$WEB_DIR" "$dir/pb_public"
 echo "$version" >"$dir/VERSION"

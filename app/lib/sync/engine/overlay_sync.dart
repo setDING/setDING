@@ -64,6 +64,8 @@ class OverlaySync {
     'crop_pdf': o.cropPdf,
     // Null follows the personal setting (ADR-0082).
     'note_space': o.noteSpace?.name,
+    // A key for each note, so those of two devices are merged (ADR-0091).
+    ...?o.partNotes?.toData(),
   };
 
   /// How verses show their chords in the server overlay's [data]:
@@ -208,6 +210,7 @@ class OverlaySync {
       }),
       // Values of newer clients count as the personal setting.
       noteSpace: Value(NoteSpace.values.asNameMap()[d['note_space']]),
+      partNotes: Value(PartNotes.fromData(d)),
       revision: o.revision,
     );
   }

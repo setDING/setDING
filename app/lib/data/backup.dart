@@ -549,6 +549,7 @@ class BackupService {
     'clickSubdivision': ?o.clickSubdivision?.name,
     'clickAccent': ?o.clickAccent,
     'noteSpace': ?o.noteSpace?.name,
+    'partNotes': ?o.partNotes?.toJson(),
     'diagrams': ?o.diagrams,
     'cropPdf': ?o.cropPdf,
   };

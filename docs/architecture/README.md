@@ -291,7 +291,7 @@ details are in the ADRs of the solution strategy (section 3) and in
 | **Several dates per set** | ADR-0088 accepted (#1840): one set with several dates, each with an optional time; implemented (#1840) |
 | **Sync by hand in live mode** | ADR-0089 accepted and implemented (#2087) |
 | **Signed updates** | ADR-0090 accepted (#2129); the release signs (#2131), the app checks (#2132) |
-| **Notes on song parts** | ADR-0091 accepted (#2172): personal typed notes on the blocks of the song map; implementation: data and sync #2173, song map and dialog #2174 |
+| **Notes on song parts** | ADR-0091 accepted (#2172): personal typed notes on the blocks of the song map; implementation: data and sync #2173 (done), song map and dialog #2174 |
 | **Later** | Configurable page turner key mapping, band annotations shared with the band (follow-up of ADR-0032), MIDI program change per song in live mode (ADR-0039, accepted: prototype #512, data #561, settings and connection #562, sending in live mode #564; the song's program field #563, manual test with the Nord on Android passed #558; the manual test with a Nord on Windows, Linux and Chrome open), keyboard programs per device profile with a Yamaha Motif XF profile (ADR-0042, accepted: Motif XF profile #591, storage per profile #593; the manual test on a Motif XF8 open), MIDI page turning |
 
 ### MVP status (2026-11-14)

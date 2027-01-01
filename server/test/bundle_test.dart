@@ -174,6 +174,50 @@ void main() {
     expect(File(printed).existsSync(), isTrue);
   });
 
+  // Regression test for #2182: compat_test.dart stamps the hooks for a moment,
+  // and the build failed on a stamp that was gone when it was copied. One
+  // that cannot be read shows the same without the race.
+  test('the build does not read a local version stamp', () async {
+    final dir = await Directory.systemTemp.createTemp('setding-bundle-src-');
+    addTearDown(() => dir.delete(recursive: true));
+    final src = Directory('${dir.path}/src/server')
+      ..createSync(recursive: true);
+    for (final folder in ['pb_hooks', 'pb_migrations']) {
+      Directory('${src.path}/$folder/lib').createSync(recursive: true);
+      File('${src.path}/$folder/lib/a.js').writeAsStringSync('// a');
+    }
+    File('${dir.path}/src/LICENSE').writeAsStringSync('MIT');
+    final stamp = File('${src.path}/pb_hooks/setding-version.txt')
+      ..writeAsStringSync('1.0.0');
+    Process.runSync('chmod', ['000', stamp.path]);
+    final web = Directory('${dir.path}/web')..createSync();
+    File('${web.path}/index.html').writeAsStringSync('<html></html>');
+    final build = await Process.run(
+      '$_root/tool/server-dist/build-bundle.sh',
+      [],
+      environment: {
+        'SRC': '${dir.path}/src',
+        'OUT': '${dir.path}/out',
+        'WEB_DIR': web.path,
+        'SERVER_VERSION': '9.8.7-stamp',
+      },
+    );
+    expect(build.exitCode, 0, reason: '${build.stdout}${build.stderr}');
+    final listed =
+        Process.runSync('tar', [
+              '-tzf',
+              (build.stdout as String).trim().split('\n').last,
+            ]).stdout
+            as String;
+    for (final file in [
+      'pb_hooks/lib/a.js',
+      'pb_hooks/setding-version.txt',
+      'pb_migrations/lib/a.js',
+    ]) {
+      expect(listed, contains('/$file\n'));
+    }
+  });
+
   group('with the example systemd unit', () {
     late List<String> exec;
 

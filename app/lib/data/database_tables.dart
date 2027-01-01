@@ -583,6 +583,11 @@ class PersonalOverlays extends Table {
   /// schema 56); null = the personal setting.
   TextColumn get noteSpace => textEnum<NoteSpace>().nullable()();
 
+  /// Notes on the parts of the song in the song map (ADR-0091, schema 69);
+  /// null = none.
+  TextColumn get partNotes =>
+      text().nullable().map(const PartNotesConverter())();
+
   /// Server revision; 0 = not on the server (schema 9, ADR-0020).
   IntColumn get revision => integer().withDefault(const Constant(0))();
 

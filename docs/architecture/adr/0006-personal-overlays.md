@@ -83,6 +83,7 @@ size/zoom setting is relevant.
 - 2026-12-08: New layer 3 field for the click of the drummer mode (#1666, [ADR-0026](0026-drummer-mode.md)): the **accent on the 1** (on, off; null = the personal setting), `personal_overlays.click_accent` (schema 54) and `click_accent` in the server overlay's `data`, no server migration; part of the backup archive; it counts as an adjustment (dot, reset).
 - 2026-12-10: New layer 3 field for live mode (#1714, [ADR-0082](0082-live-note-space.md)): the **space for notes** below the sequence (none, small, large; null = the personal setting), `personal_overlays.note_space` (schema 56) and `note_space` in the server overlay's `data`, no server migration; part of the backup archive.
 - 2026-12-28: Owner decision (#1980): with **chords in the first verse only**, the first verse of each key keeps its chords, so a verse after a modulation (`{transpose: +2}` or a new `{key}`) shows them.
+- 2027-01-01: New layer 3 field for the song map (#2173, [ADR-0091](0091-song-part-notes.md)): the **notes on song parts**, `personal_overlays.part_notes` (schema 69) and a `part_note:<anchor>` key per note in the server overlay's `data`, no server migration; part of the backup archive; like the note of the song, they do not count as an adjustment and a reset keeps them.
 
 ## Open points
 
