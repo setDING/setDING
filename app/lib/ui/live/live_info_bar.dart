@@ -1,4 +1,5 @@
 import 'package:chordpro/chordpro.dart' as cp show ChordNotation, Key;
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/database.dart';
@@ -10,11 +11,13 @@ import 'live_beat.dart';
 import 'live_clock.dart';
 import 'live_control_bar.dart';
 import 'live_item.dart';
+import 'set_progress_bar.dart' show StageProgress;
 import 'song_page_controller.dart';
 import '../render/song_header.dart' show tempoText;
 import '../widgets/dialogs.dart';
 
-/// The line below the stage (ADR-0007): what comes next, the notices (web,
+/// The line below the stage (ADR-0007): what comes next (the next page of the
+/// song before the next item, #2180), the notices (web,
 /// no audio for the click, no wake lock, MIDI), the page of the song and
 /// the position in the set, and on request the playing time, the battery
 /// level (#1515) and the time of day (#1505).
@@ -28,6 +31,7 @@ class LiveInfoBar extends StatelessWidget {
     required this.wakeLockFailed,
     required this.nextLabel,
     required this.songPages,
+    required this.progress,
     required this.song,
     required this.index,
     required this.count,
@@ -56,6 +60,9 @@ class LiveInfoBar extends StatelessWidget {
   /// The pages of the current song.
   final SongPageController songPages;
 
+  /// Where the current song stands, for the pages of a PDF.
+  final ValueListenable<StageProgress> progress;
+
   /// The current song, null for a marker.
   final SongEntry? song;
 
@@ -74,6 +81,24 @@ class LiveInfoBar extends StatelessWidget {
   /// Whether the battery level is shown (#1515).
   final bool battery;
 
+  /// Says that the next turn shows more of the song; null when it shows the
+  /// next item.
+  String? _continues(AppLocalizations l10n) {
+    if (songPages.count > 1) {
+      if (songPages.page + 1 >= songPages.count) return null;
+      final page = songPages.page + 2;
+      final parts = songPages.nextParts;
+      return parts.isEmpty
+          ? l10n.liveContinues(page)
+          : l10n.liveContinuesParts(page, parts);
+    }
+    // A PDF, without a number: two of its pages may be side by side.
+    final at = progress.value;
+    return at.index == index && at.page + 1 < at.pages
+        ? l10n.liveContinuesNext
+        : null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -91,21 +116,22 @@ class LiveInfoBar extends StatelessWidget {
       child: Container(
         key: const Key('live-info'),
         color: theme.colorScheme.surfaceContainer,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
         child: Row(
           children: [
             if (compactLandscape)
               const Spacer()
             else
               Expanded(
-                child: Text(
-                  switch (nextLabel) {
-                    null => l10n.liveEnd,
-                    final label => l10n.liveNext(label),
-                  },
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleSmall,
+                child: ListenableBuilder(
+                  listenable: Listenable.merge([songPages, progress]),
+                  builder: (context, _) => _NextTurn(
+                    continues: _continues(l10n),
+                    next: switch (nextLabel) {
+                      null => l10n.liveEnd,
+                      final label => l10n.liveNext(label),
+                    },
+                  ),
                 ),
               ),
             // Web: no offline guarantee (ADR-0018).
@@ -229,6 +255,48 @@ class LiveInfoBar extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// What the next turn shows; more of the song as a filled chip (#2180). Both
+/// have the same height, so the page keeps its size.
+class _NextTurn extends StatelessWidget {
+  const _NextTurn({required this.continues, required this.next});
+
+  final String? continues;
+  final String next;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final text = Text(
+      continues ?? next,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: theme.textTheme.titleSmall?.copyWith(
+        color: continues == null ? null : scheme.onPrimary,
+      ),
+    );
+    if (continues == null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: text,
+      );
+    }
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      heightFactor: 1,
+      child: Container(
+        key: const Key('live-continues'),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+        decoration: BoxDecoration(
+          color: scheme.primary,
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: text,
       ),
     );
   }

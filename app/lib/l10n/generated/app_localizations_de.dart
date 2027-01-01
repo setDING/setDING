@@ -1427,6 +1427,19 @@ class AppLocalizationsDe extends AppLocalizations {
       'Klein über dem Text, z.B. «Strophe 1» oder «Refrain».';
 
   @override
+  String liveContinues(int page) {
+    return 'Weiter auf Seite $page';
+  }
+
+  @override
+  String liveContinuesParts(int page, String parts) {
+    return 'Weiter auf Seite $page: $parts';
+  }
+
+  @override
+  String get liveContinuesNext => 'Weiter auf der nächsten Seite';
+
+  @override
   String liveSongPage(int page, int count) {
     return 'Seite $page/$count';
   }

@@ -1426,6 +1426,19 @@ class AppLocalizationsPt extends AppLocalizations {
       'Em pequeno sobre a letra, p. ex. «Estrofe 1» ou «Refrão».';
 
   @override
+  String liveContinues(int page) {
+    return 'Continua na página $page';
+  }
+
+  @override
+  String liveContinuesParts(int page, String parts) {
+    return 'Continua na página $page: $parts';
+  }
+
+  @override
+  String get liveContinuesNext => 'Continua na página seguinte';
+
+  @override
   String liveSongPage(int page, int count) {
     return 'Página $page/$count';
   }

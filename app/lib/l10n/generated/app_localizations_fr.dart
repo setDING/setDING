@@ -1429,6 +1429,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'En petit au-dessus des paroles, p. ex. « Couplet 1 » ou « Refrain ».';
 
   @override
+  String liveContinues(int page) {
+    return 'Suite à la page $page';
+  }
+
+  @override
+  String liveContinuesParts(int page, String parts) {
+    return 'Suite à la page $page : $parts';
+  }
+
+  @override
+  String get liveContinuesNext => 'Suite à la page suivante';
+
+  @override
   String liveSongPage(int page, int count) {
     return 'Page $page/$count';
   }

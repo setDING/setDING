@@ -165,7 +165,8 @@ class LiveStagePages {
     moving.addListener(listener);
   }
 
-  /// Where the set and the current song stand, for the progress bar
+  /// Where the set and the current song stand, for the progress bar and the
+  /// bottom bar
   /// (ADR-0007).
   late final progress = ValueNotifier<StageProgress>((
     index: current,
@@ -192,7 +193,8 @@ class LiveStagePages {
   StageProgress currentProgress() {
     StageProgress pages(int count, int page) =>
         (index: current, pages: count, page: page, scroll: null);
-    if (items[current].song == null) return pages(1, 0);
+    // Small screens of the drummer mode turn songs, never pages.
+    if (items[current].song == null || compact) return pages(1, 0);
     final sc = _scroll[current];
     if (sc != null && sc.hasClients && sc.position.hasContentDimensions) {
       final pos = sc.position;

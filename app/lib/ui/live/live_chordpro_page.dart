@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:developer' show Timeline;
 import 'dart:math' as math;
 
@@ -35,6 +36,7 @@ class LiveChordProPage extends ConsumerWidget {
     required this.songMap,
     required this.song,
     required this.parsed,
+    required this.fullSong,
     required this.chorusOnce,
     required this.hiddenParts,
     required this.hiddenPartsShown,
@@ -68,6 +70,10 @@ class LiveChordProPage extends ConsumerWidget {
   final List<SongMapEntry>? songMap;
   final SongEntry song;
   final Song parsed;
+
+  /// The song with all its parts as written, which names the parts as the
+  /// sequence does.
+  final Song fullSong;
 
   /// Whether [parsed] leaves out choruses written out again (#955): part
   /// of the layout annotations are drawn on.
@@ -446,6 +452,14 @@ class LiveChordProPage extends ConsumerWidget {
                   songPageController.attach(
                     pages.ends.length,
                     sections: _firstSections(fit.layout, pages.ends),
+                    parts: pages.ends.length == 1
+                        ? const []
+                        : pageParts(
+                            fullSong,
+                            fit.layout?.blocks ?? const [],
+                            pages.ends,
+                            outside: dimSection,
+                          ),
                   );
                   // All pages of the song are built (and prepared ahead),
                   // so turning a page of the song only shows another one.
@@ -711,6 +725,45 @@ List<int?> _firstSections(SongLayout? layout, List<int> ends) {
         }
         return null;
       }(),
+  ];
+}
+
+/// The parts of [song] on each page as sequence codes (`C2, Tag`, #2180),
+/// without those [outside] the sequence. [blocks] are shown, each page up to
+/// one of [ends]; they may leave out or stack sections of [song], so they are
+/// found by their source lines.
+@visibleForTesting
+List<String> pageParts(
+  Song song,
+  List<SongBlock> blocks,
+  List<int> ends, {
+  bool Function(Section section)? outside,
+}) {
+  final codes = SplayTreeMap<int, String>();
+  for (final (:part, :section) in playedParts(song, const [])) {
+    final line = section == null ? null : sourceLineOf(section);
+    if (line != null) codes[line] = part.code;
+  }
+  Iterable<String> partsOf(Section section) sync* {
+    if (codes[sourceLineOf(section)] case final code?) yield code;
+    // Stacked verses: each row is a line of its own verse.
+    for (final line in section.lines.whereType<StackedLine>()) {
+      for (final row in line.rows) {
+        final source = sourceLineOf(row.line);
+        final start = source == null ? null : codes.lastKeyBefore(source);
+        if (start != null) yield codes[start]!;
+      }
+    }
+  }
+
+  return [
+    for (final (page, end) in ends.indexed)
+      {
+        for (final block in blocks.sublist(page == 0 ? 0 : ends[page - 1], end))
+          if (block.shownSection case final section?
+              when !(outside?.call(section) ?? false))
+            ...partsOf(section),
+      }.join(', '),
   ];
 }
 

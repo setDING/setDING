@@ -19,6 +19,7 @@ import liveDiagrams from '../../../../../docs/screenshots/live_diagrams_menu_de.
 import liveMarker from '../../../../../docs/screenshots/live_marker_de.png';
 import liveMarkerNotes from '../../../../../docs/screenshots/live_marker_notes_de.png';
 import liveSetScrub from '../../../../../docs/screenshots/live_set_scrub_de.png';
+import liveContinues from '../../../../../docs/screenshots/live_continues_de.png';
 import wakeLock from '../../../../../docs/screenshots/live_wake_lock_de.png';
 import wakeLockIcon from '../../../../../docs/screenshots/live_wake_lock_icon_de.png';
 import liveClock from '../../../../../docs/screenshots/live_clock_de.png';
@@ -74,7 +75,11 @@ setDING passt jeden Song an den Bildschirm an: Die Abschnitte werden in Spalten
 angeordnet und die Schrift so gross wie möglich gewählt. Ein langer Song wird auf
 mehrere Seiten verteilt; «weiter» blättert zuerst durch die Seiten des Songs, dann
 zum nächsten Eintrag des Sets. Unten steht, wo du bist, z. B. **Seite 1/2**, und
-welcher Song als Nächster kommt.
+welcher Song als Nächster kommt. Geht der Song auf einer weiteren Seite weiter, steht
+dort stattdessen farbig hinterlegt, was folgt, z. B. **Weiter auf Seite 2: C2, Tag**,
+und im Fortschrittsbalken sind seine Seiten höher und nummeriert.
+
+<Image src={liveContinues} alt="Live-Modus mit einem Song auf zwei Seiten: im Fortschrittsbalken sind die Seiten 1 und 2 höher als die anderen Songs, darunter steht farbig hinterlegt Weiter auf Seite 2 mit den Teilen, die folgen" />
 
 ### Mit einem Fusspedal
 
@@ -320,7 +325,8 @@ Einstellungen bleiben, wie sie sind.
 
 - **Fortschrittsbalken:** Ein schmaler Balken über der Fusszeile zeigt die Songs des
   Sets und die Seiten des aktuellen Songs, gut sichtbar aus dem Augenwinkel.
-  Hinweise sind gestrichelt.
+  Hat der Song mehrere Seiten, sind sie höher und nummeriert. Hinweise sind
+  gestrichelt.
 - **Springen mit dem Fortschrittsbalken:** Halte den Finger kurz auf den Balken. Er
   wird grösser, und ein Schild zeigt den Song unter deinem Finger. Zieh entlang des
   Balkens, um einen anderen Song zu wählen, und lass los, um dorthin zu springen.

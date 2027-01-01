@@ -1270,7 +1270,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     final showProgress = ref.watch(
       settingsProvider.select((s) => s.setProgress),
     );
-    if (showProgress) _stage.scheduleProgress();
+    _stage.scheduleProgress();
     final showSongMap = ref.watch(
       settingsProvider.select((s) => s.showSongMap),
     );
@@ -1331,6 +1331,9 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                   // The control bar and the drawing tools cover the bottom of
                   // the page and have their own long presses.
                   enabled: !_controls && !_drawing && !_quickOpen,
+                  background: _controls || _drawing
+                      ? Theme.of(context).colorScheme.surfaceContainerHigh
+                      : null,
                   markers: [for (final item in items) item.song == null],
                   progress: _stage.progress,
                   labelOf: (i) => _nextLabel(i, l10n),
@@ -1407,7 +1410,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                           // scroll further or no longer scroll at all.
                           child: NotificationListener<ScrollMetricsNotification>(
                             onNotification: (_) {
-                              if (showProgress) _stage.scheduleProgress();
+                              _stage.scheduleProgress();
                               return false;
                             },
                             child: AnnotationZoom(
@@ -1763,6 +1766,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                 wakeLockFailed: _wakeLock.failed,
                 nextLabel: next == null ? null : _nextLabel(_index + 1, l10n),
                 songPages: _stage.songPageFor(_index),
+                progress: _stage.progress,
                 song: items[_index].song,
                 index: _index,
                 count: items.length,

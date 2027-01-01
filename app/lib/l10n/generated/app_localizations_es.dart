@@ -1427,6 +1427,19 @@ class AppLocalizationsEs extends AppLocalizations {
       'En pequeño sobre la letra, p. ej. «Estrofa 1» o «Estribillo».';
 
   @override
+  String liveContinues(int page) {
+    return 'Continúa en la página $page';
+  }
+
+  @override
+  String liveContinuesParts(int page, String parts) {
+    return 'Continúa en la página $page: $parts';
+  }
+
+  @override
+  String get liveContinuesNext => 'Continúa en la página siguiente';
+
+  @override
   String liveSongPage(int page, int count) {
     return 'Página $page/$count';
   }

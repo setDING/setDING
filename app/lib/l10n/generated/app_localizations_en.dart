@@ -1419,6 +1419,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Small above the lyrics, e.g. “Verse 1” or “Chorus”.';
 
   @override
+  String liveContinues(int page) {
+    return 'Continues on page $page';
+  }
+
+  @override
+  String liveContinuesParts(int page, String parts) {
+    return 'Continues on page $page: $parts';
+  }
+
+  @override
+  String get liveContinuesNext => 'Continues on the next page';
+
+  @override
   String liveSongPage(int page, int count) {
     return 'Page $page/$count';
   }

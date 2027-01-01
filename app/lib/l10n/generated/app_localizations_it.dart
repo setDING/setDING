@@ -1428,6 +1428,19 @@ class AppLocalizationsIt extends AppLocalizations {
       'In piccolo sopra il testo, ad es. «Strofa 1» o «Ritornello».';
 
   @override
+  String liveContinues(int page) {
+    return 'Continua a pagina $page';
+  }
+
+  @override
+  String liveContinuesParts(int page, String parts) {
+    return 'Continua a pagina $page: $parts';
+  }
+
+  @override
+  String get liveContinuesNext => 'Continua alla pagina successiva';
+
+  @override
   String liveSongPage(int page, int count) {
     return 'Pagina $page/$count';
   }

@@ -32,6 +32,18 @@ void main() {
     expect(pages.page, 1);
   });
 
+  testWidgets('names the parts of the next page (#2180)', (tester) async {
+    final pages = SongPageController();
+    addTearDown(pages.dispose);
+    pages.attach(2, parts: const ['V1, C1', 'C2, Tag']);
+    expect(pages.nextParts, 'C2, Tag');
+    pages.next();
+    expect(pages.nextParts, isEmpty);
+    pages.attach(1);
+    expect(pages.nextParts, isEmpty);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('finds the page of a section and clamps on fewer pages', (
     tester,
   ) async {
