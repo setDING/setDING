@@ -65,8 +65,19 @@ class Mail {
 
   static String _decode(String raw) {
     final out = StringBuffer();
-    // Every part: its headers, an empty line, its body up to a boundary.
-    final parts = raw.split(RegExp(r'\r\n--[^\r\n]+(\r\n|$)'));
+    // Every part: its headers, an empty line, its body up to a boundary. Only
+    // declared boundaries count: a line of the text may start with "--", too.
+    final boundaries = RegExp(
+      r'boundary=(?:"([^"]+)"|([^\s;"]+))',
+      caseSensitive: false,
+    ).allMatches(raw).map((m) => RegExp.escape(m[1] ?? m[2]!)).toSet();
+    final parts = boundaries.isEmpty
+        ? [raw]
+        : raw.split(
+            RegExp(
+              '\\r\\n--(?:${boundaries.join('|')})(?:--)?[ \\t]*(\\r\\n|\$)',
+            ),
+          );
     for (final part in parts) {
       final split = part.indexOf('\r\n\r\n');
       if (split < 0) continue;
