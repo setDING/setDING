@@ -21,8 +21,7 @@ class SongHeader extends StatelessWidget {
     this.stageTempo,
     this.stageBeat,
     this.stageKeyNote,
-    this.showBeat = true,
-    this.showSequence = true,
+    this.titleOnly = false,
   });
 
   final String title;
@@ -63,12 +62,9 @@ class SongHeader extends StatelessWidget {
   /// set, e.g. "temporary (set: D)" (#1602).
   final String? stageKeyNote;
 
-  /// On stage: shows tempo, time signature and [stageBeat]; off where the
-  /// drum panel shows them large (song map, ADR-0026, #1719).
-  final bool showBeat;
-
-  /// Shows the sequence; off where the parts are shown anyway (song map).
-  final bool showSequence;
+  /// Leaves out everything but the title and [hiddenParts]: above the song
+  /// map of the drummer mode (ADR-0026), where the room belongs to the parts.
+  final bool titleOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +76,9 @@ class SongHeader extends StatelessWidget {
     // On stage the values are chips; elsewhere a small line at the end.
     final infoChips = <Widget>[];
     final info = <String>[];
-    if (stage) {
+    if (titleOnly) {
+      // No values.
+    } else if (stage) {
       final key = keyText(l10n, formatter);
       final capo = capoText(l10n, formatter);
       infoChips.addAll([
@@ -88,18 +86,16 @@ class SongHeader extends StatelessWidget {
         if (stageKeyNote case final note?)
           StageChip(note, key: const Key('stage-key-note')),
         if (capo != null) StageChip(capo, key: const Key('stage-capo')),
-        if (showBeat) ...[
-          if (stageTempo != null)
-            KeyedSubtree(key: const Key('stage-tempo'), child: stageTempo!)
-          else if (tempo != null)
-            StageChip(
-              tempoText(l10n, tempo, song.meter),
-              key: const Key('stage-tempo'),
-            ),
-          if (song.time case final time?)
-            StageChip(time, key: const Key('stage-time')),
-          ?stageBeat,
-        ],
+        if (stageTempo != null)
+          KeyedSubtree(key: const Key('stage-tempo'), child: stageTempo!)
+        else if (tempo != null)
+          StageChip(
+            tempoText(l10n, tempo, song.meter),
+            key: const Key('stage-tempo'),
+          ),
+        if (song.time case final time?)
+          StageChip(time, key: const Key('stage-time')),
+        ?stageBeat,
       ]);
     } else {
       final keyAndCapo = keyAndCapoText(l10n, formatter);
@@ -131,7 +127,7 @@ class SongHeader extends StatelessWidget {
           titleText
         else if (infoChips.isNotEmpty)
           Wrap(spacing: 8, runSpacing: 6, children: infoChips),
-        if (subtitle.isNotEmpty)
+        if (!titleOnly && subtitle.isNotEmpty)
           Text(
             subtitle,
             style: theme.textTheme.bodyMedium?.copyWith(
@@ -140,7 +136,7 @@ class SongHeader extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-        if (showSequence && sequence.isNotEmpty)
+        if (!titleOnly && sequence.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: SongSequenceView(

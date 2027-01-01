@@ -163,7 +163,8 @@ with the idle-time preparation of the next song (#296).
   in another colour, for the corner of the eye while the drummer looks at the kit.
 - **Song map (drums only):** a layout instead of the chord sheet. The parts of the
   sequence (set item, band arrangement or `{x_sequence}`) as blocks with the first lyric
-  line as a cue and the drum notes from `-drums` sections and comments; the current
+  line as a cue and the drum notes from `-drums` sections and comments; above them only
+  the title, without key, capo and authors (#2176); the current
   tempo and meter large at the top; the footer shows the next song with tempo and time
   signature. No bar counts for now. A person can add their own typed notes to the blocks
   ([ADR-0091](0091-song-part-notes.md)). On wide screens a band across the top
@@ -267,6 +268,7 @@ with the idle-time preparation of the next song (#296).
 - 2026-12-31: Owner decision (#2161): without the accent on the 1 **all eighths of compound meters sound the same**; sixteenths in between stay quieter. Before, the main beats (the 1 and the 4 of 6/8) kept the level `ClickLevel.main` also without the accent (#1966), which "off" did not lead anyone to expect. With the accent nothing changes, and *main beats only* still plays the main beats alone. The pulse of 6/8 is then only seen, in the large dots.
 - 2026-12-31: Shorter way to the click, measured on the reference tablet (#2022, figures in [`performance.md`](../../development/performance.md)). **Taken, owner decision:** a buffer of **512 frames on Android** instead of 2048, 30 ms sooner without gaps; the other platforms keep 2048, as nothing was measured there. This replaces "the buffer size stays" of #2012. An audio delay calibrated on Android before is about 30 ms too large and is measured again. **Not taken:** 256 frames (10 ms more, less room on weaker tablets); the render-ahead ring (the first click mostly came about 100 ms late); 48 kHz (no gain); `getHardwareOutputLatency()` as the delay without a calibration (it reads 0 just after a start, leaves the buffer out, and was not checked with in-ears); `PointerEvent.timeStamp` (3 ms in the median, 19 ms at most); skipping `startAudioDevice` (2 to 4 ms, and it finds a device that does not start, #422). The owner closed the issue without the measurements with in-ears and on an iPad.
 - 2026-12-31: The beat display rests between changes (#2020). A ticker asked for a frame on every vsync, and each frame draws the whole screen again on the raster thread; now a timer wakes the ticker at the next change (`_BeatState._restUntilChange`). The ball and the flowing pie still draw every frame.
+- 2027-01-01: Owner request (#2176): above the song map the header shows **only the title**, on every screen size. Key, key note, capo, artist and subtitle are left out, as a drummer does not need them and on a phone they took the room of the parts. The header of the chord sheet keeps them, also for drums with the song map off.
 
 ## Open points
 

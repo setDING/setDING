@@ -5,7 +5,8 @@ import 'package:setding/ui/live/live_beat.dart'
     show BeatToggleArea, LargeBeat, StageTempoControls;
 import 'package:setding/ui/live/live_screen.dart';
 import 'package:setding/ui/widgets/key_picker.dart';
-import 'package:setding/ui/render/song_header.dart' show SongSequenceView;
+import 'package:setding/ui/render/song_header.dart'
+    show SongHeader, SongSequenceView;
 
 import 'test_app.dart';
 
@@ -32,11 +33,25 @@ void main() {
 ''';
   const second = '{title: Two}\n{tempo: 100}\n{time: 4/4}\n[D]Two';
 
+  const credited = '''
+{title: Credited}
+{subtitle: A subtitle}
+{artist: Some Writer}
+{key: D}
+{capo: 2}
+{tempo: 136}
+{time: 4/4}
+{start_of_verse}
+[D]Amazing grace
+{end_of_verse}
+''';
+
   Future<TestApp> open(
     WidgetTester tester,
     Map<String, Object> prefs, {
     bool landscape = true,
     bool phone = false,
+    List<String> sources = const [first, second],
   }) async {
     if (phone) {
       tester.view.physicalSize = landscape
@@ -50,7 +65,7 @@ void main() {
     final app = await TestApp.create(prefs: {'language': 'en', ...prefs});
     final items = (await tester.runAsync(() async {
       final items = <LiveItem>[];
-      for (final source in [first, second]) {
+      for (final source in sources) {
         final id = await app.songs.createSong(source: source);
         items.add(LiveItem.song((await app.songs.getSong(id))!));
       }
@@ -98,6 +113,53 @@ void main() {
     });
     expect(find.byKey(const Key('song-map')), findsNothing);
     await drums.dispose(tester);
+  });
+
+  for (final (name, phone, landscape) in [
+    ('phone in landscape', true, true),
+    ('phone in portrait', true, false),
+    ('tablet in landscape', false, true),
+  ]) {
+    testWidgets('$name: only the title above the song map, no key, capo or '
+        'authors (#2176)', (tester) async {
+      final app = await open(
+        tester,
+        {
+          'instrument': 'drums',
+          'clickStart': 'manual',
+          'drumPanelView': 'songMap',
+        },
+        phone: phone,
+        landscape: landscape,
+        sources: [credited, second],
+      );
+      await tester.pump();
+      expect(find.byKey(const Key('song-map')), findsOneWidget);
+      final header = find.byType(SongHeader);
+      expect(
+        find.descendant(of: header, matching: find.text('Credited')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: header, matching: find.byType(Text)),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('stage-key')), findsNothing);
+      expect(find.byKey(const Key('stage-capo')), findsNothing);
+      await app.dispose(tester);
+    });
+  }
+
+  testWidgets('drums with the chord sheet: the header keeps key and authors '
+      '(#2176)', (tester) async {
+    final app = await open(
+      tester,
+      {'instrument': 'drums', 'clickStart': 'manual', 'songMap': false},
+      sources: [credited, second],
+    );
+    expect(find.byKey(const Key('stage-key')), findsOneWidget);
+    expect(find.textContaining('Some Writer'), findsOneWidget);
+    await app.dispose(tester);
   });
 
   testWidgets('wide: the beat as a band on top, the set and the song map '
