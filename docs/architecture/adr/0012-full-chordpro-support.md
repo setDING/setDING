@@ -302,6 +302,7 @@ Each phase is a separate branch and merge (ADR-0010).
   (#1988, owner decision). Its characters were shown before, and the dot read like a held
   beat. All other bar lines stay text; the column widths are unchanged.
 - 2027-01-01: The song list shows `{subtitle}` below the title, at most two lines, and the search finds it, also when it looks only in the titles (#2202, owner's choice, no setting): imported songs name there the recording they follow or the translators. The text stays as written. Derived on the device (`songs.subtitle`, schema 70), not synced.
+- 2027-01-01: The song header shows the subtitle before the artist (#2205, owner's choice): behind several authors it was cut off. The song view and the editor preview give it a line of its own, at most two lines; live mode keeps one line for both, so that the chords keep their room.
 
 ## Open points
 
