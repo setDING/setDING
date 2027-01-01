@@ -8,6 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.34.0-beta.1] - 2027-01-01
+
+The first test version of 0.34.0. The song list shows and finds the subtitle and says how many songs it shows, the arrangement of a band marks what differs from the song, and the play history can show the whole organization. The server has no changes.
+
+### Added
+
+- **Subtitle in the song list:** the song list and the song picker of a set show the subtitle below the title. The search finds it and marks the hit, also when it looks only in the titles ([ADR-0012](docs/architecture/adr/0012-full-chordpro-support.md), [#2204](https://github.com/setDING/setDING/pull/2204))
+- **Number of songs:** a line above the filters says how many songs the list shows, and of how many while a search or filter narrows it. The song picker of a set has it too ([#2201](https://github.com/setDING/setDING/pull/2201))
+- **Esc clears the search** of the song list and of the song picker of a set, wherever the focus is. An open selection is closed first ([ADR-0049](docs/architecture/adr/0049-keyboard-shortcuts.md), [#2203](https://github.com/setDING/setDING/pull/2203))
+- **Play history of the whole organization:** the *Played* panel of a song can show the plays of all bands of the organization together ([ADR-0046](docs/architecture/adr/0046-song-play-history.md), [#2198](https://github.com/setDING/setDING/pull/2198))
+
+### Changed
+
+- **Arrangement of a band:** the panel always lists key, sequence and tempo. A value that differs from the song is marked and names the song's own one below ([ADR-0025](docs/architecture/adr/0025-band-arrangements.md), [#2197](https://github.com/setDING/setDING/pull/2197))
+- **Subtitle before the artist:** the song view and the editor preview show the subtitle in a line of its own above the artist, and live mode shows it first in their common line, so it is no longer cut off behind several authors ([ADR-0012](docs/architecture/adr/0012-full-chordpro-support.md), [#2206](https://github.com/setDING/setDING/pull/2206))
+
 ## [0.33.0] - 2027-01-01
 
 Everything since 0.32.0, including what the pre-releases 0.33.0-beta.1 and 0.33.0-beta.2 tried. Drummers write their own notes on the parts of the song map, each click sound has its own pitch, and live mode shows clearly when a song goes on on another page. The click is heard sooner on Android: if you have measured the audio delay on an Android device, measure it again.
@@ -1374,6 +1390,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.34.0-beta.1]: https://github.com/setDING/setDING/compare/v0.33.0...v0.34.0-beta.1
 [0.33.0]: https://github.com/setDING/setDING/compare/v0.32.0...v0.33.0
 [0.33.0-beta.2]: https://github.com/setDING/setDING/compare/v0.33.0-beta.1...v0.33.0-beta.2
 [0.33.0-beta.1]: https://github.com/setDING/setDING/compare/v0.32.0...v0.33.0-beta.1
