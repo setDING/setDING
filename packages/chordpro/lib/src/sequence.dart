@@ -5,6 +5,7 @@ library;
 import 'repeated_chorus.dart';
 import 'markup.dart';
 import 'parser.dart' show sourceLineOf;
+import 'part_anchor.dart';
 import 'song.dart';
 
 /// Kind of a part in a song sequence.
@@ -500,10 +501,18 @@ String _otherKey(String code) {
 /// One block of the song map of the drummer mode (ADR-0026): a part as it
 /// is played, with a cue from the lyrics and the notes of its section.
 class SongMapEntry {
-  const SongMapEntry({required this.part, this.cue, this.notes = const []});
+  const SongMapEntry({
+    required this.part,
+    required this.anchor,
+    this.cue,
+    this.notes = const [],
+  });
 
   /// The part (code, kind, number and repetitions).
   final SequenceItem part;
+
+  /// The place personal notes on this block hang on (ADR-0091).
+  final PartAnchor anchor;
 
   /// The first line of lyrics of the part, without chords and markup.
   final String? cue;
@@ -519,14 +528,39 @@ class SongMapEntry {
 /// (`V, C, V, C` → first verse, chorus, second verse, chorus). Without a
 /// sequence, or when it matches none of the song's parts, the parts of the
 /// song in document order (a chorus recall repeats the chorus).
-List<SongMapEntry> songMap(Song song, List<SequenceItem> sequence) => [
-  for (final (:part, :section) in playedParts(song, sequence))
-    SongMapEntry(
-      part: part,
-      cue: section == null ? null : _cue(section),
-      notes: section == null ? const [] : _notes(section),
-    ),
-];
+List<SongMapEntry> songMap(Song song, List<SequenceItem> sequence) {
+  final sections = _sectionParts(song);
+  final played = <(SequencePart, String, int?), int>{};
+  return [
+    for (final (:part, :section) in playedParts(song, sequence))
+      SongMapEntry(
+        part: part,
+        anchor: _anchor(part, sections[section], played),
+        cue: section == null ? null : _cue(section),
+        notes: section == null ? const [] : _notes(section),
+      ),
+  ];
+}
+
+/// The place of [item], which plays [section], with the times each part was
+/// [played] so far. The number is that of the section, so `V` and `V1` are
+/// the same place; a repetition (`C x2`) counts as one time.
+PartAnchor _anchor(
+  SequenceItem item,
+  _SectionPart? section,
+  Map<(SequencePart, String, int?), int> played,
+) {
+  final other = item.part == SequencePart.other;
+  // `|` separates the fields of a stored place.
+  final name = other ? _otherKey(item.code).replaceAll('|', ' ') : '';
+  var number = other ? null : item.number;
+  for (final n in section?.names ?? const <SequenceItem>[]) {
+    if (!other && n.part == item.part) number = n.number;
+  }
+  final place = (item.part, name, number);
+  final time = played[place] = (played[place] ?? 0) + 1;
+  return PartAnchor(item.part, name: name, number: number, time: time);
+}
 
 /// The parts of [song] in the order the band plays them, each with its
 /// section (null when a sequence item matches no section): the parts of

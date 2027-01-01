@@ -62,6 +62,72 @@ the sound
     expect(map[5].part.part, SequencePart.outro);
   });
 
+  group('places of personal notes (ADR-0091)', () {
+    List<String> places(Song song, String sequence) => [
+      for (final e in songMap(song, parseSequence(sequence))) e.anchor.key,
+    ];
+
+    test('part, number of its section and which time it is played', () {
+      final song = parseChordPro(source);
+      expect(places(song, ''), [
+        'intro||1',
+        'verse|1|1',
+        'chorus||1',
+        'verse|2|1',
+        'chorus||2',
+      ]);
+      // V and V1 are the same place, and C x2 is one time.
+      expect(places(song, 'V, C x2, V, C, V1, O'), [
+        'verse|1|1',
+        'chorus||1',
+        'verse|2|1',
+        'chorus||2',
+        'verse|1|2',
+        'outro||1',
+      ]);
+    });
+
+    test('a part with a name of its own', () {
+      final song = parseChordPro(
+        '{sov: Coda}\nLa\n{eov}\n{sov: A | B}\nLa\n{eov}\n',
+      );
+      expect(places(song, ''), ['other:coda||1', 'other:a   b||1']);
+      expect(places(song, 'CODA, Coda x2'), ['other:coda||1', 'other:coda||2']);
+      final anchor = songMap(song, const []).first.anchor;
+      expect(anchor.item.code, 'Coda');
+      expect(anchor.every.key, 'other:coda');
+    });
+
+    test('keys are read back; others are none', () {
+      for (final key in [
+        'chorus',
+        'chorus||2',
+        'verse|2|1',
+        'other:coda',
+        'other:coda||1',
+      ]) {
+        expect(PartAnchor.parse(key)?.key, key);
+      }
+      for (final key in [
+        '',
+        'other:',
+        'other',
+        'riff',
+        'chorus|2',
+        'chorus|x|1',
+        'chorus||0',
+        'chorus||',
+      ]) {
+        expect(PartAnchor.parse(key), isNull, reason: key);
+      }
+      expect(
+        PartAnchor.parse('chorus||2')!.every,
+        const PartAnchor(SequencePart.chorus),
+      );
+      expect(PartAnchor.parse('verse|2|1')!.item.code, 'V2');
+    });
+  });
+
   test('numbered parts and a sequence that matches nothing', () {
     final song = parseChordPro(source);
     expect(songMap(song, parseSequence('V2, V1')).map((e) => e.cue), [

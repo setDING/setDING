@@ -44,6 +44,7 @@ export 'src/section_heading.dart'
     show SectionRole, sectionRoleOf, sectionRoleOfName;
 export 'src/paste_song.dart';
 export 'src/repeated_chorus.dart';
+export 'src/part_anchor.dart';
 export 'src/sequence.dart';
 export 'src/song.dart';
 export 'src/songselect.dart';

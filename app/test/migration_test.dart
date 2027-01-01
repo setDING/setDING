@@ -172,9 +172,16 @@ void downgradeToSchema61(Database raw) {
   raw.execute('ALTER TABLE set_items DROP COLUMN details');
 }
 
+/// Turns a current database back into schema 68: no notes on song parts
+/// (ADR-0091).
+void downgradeToSchema68(Database raw) {
+  raw.execute('ALTER TABLE personal_overlays DROP COLUMN part_notes');
+}
+
 /// Turns a current database back into schema 67: pending changes without
 /// their failures (#2060).
 void downgradeToSchema67(Database raw) {
+  downgradeToSchema68(raw);
   raw.execute('ALTER TABLE sync_outbox DROP COLUMN failures');
   raw.execute('ALTER TABLE sync_outbox DROP COLUMN last_error');
   raw.execute('ALTER TABLE sync_outbox DROP COLUMN discard');
@@ -2532,6 +2539,52 @@ void main() {
             fetchedAt: DateTime(2026),
           ),
         );
+    await upgraded.close();
+  });
+
+  test('upgrades a schema 68 database: no notes on song parts, and the '
+      'adjustments are loaded again (ADR-0091, #2173)', () async {
+    final current = AppDatabase(NativeDatabase(file));
+    final storage = FileAttachmentStorage(dir);
+    final repo = SongRepository(current, storage);
+    final synced = await repo.createSong(source: '{title: Synced}');
+    final local = await repo.createSong(source: '{title: Local}');
+    for (final id in [synced, local]) {
+      await repo.saveOverlay(
+        (await repo.getOverlay(id)).copyWith(transpose: 2),
+      );
+    }
+    await current.close();
+
+    final raw = sqlite3.open(file.path);
+    downgradeToSchema68(raw);
+    raw.execute('UPDATE personal_overlays SET revision = 7 WHERE song_id = ?', [
+      synced,
+    ]);
+    raw.execute(
+      'INSERT INTO sync_cursors (scope, collection, revision) '
+      "VALUES ('u', 'overlays', 7), ('u', 'annotations', 7)",
+    );
+    raw.execute('PRAGMA user_version = 68');
+    raw.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    final songs = SongRepository(upgraded, storage);
+    var overlay = await songs.getOverlay(synced);
+    expect((overlay.transpose, overlay.partNotes), (2, null));
+    // Older than any on the server, but still known to be there.
+    expect(overlay.revision, -1);
+    expect((await songs.getOverlay(local)).revision, 0);
+    expect(
+      (await upgraded.select(upgraded.syncCursors).get()).map(
+        (c) => c.collection,
+      ),
+      ['annotations'],
+    );
+    const notes = PartNotes({'chorus||2': 'Break'});
+    await songs.saveOverlay(overlay.copyWith(partNotes: const Value(notes)));
+    overlay = await songs.getOverlay(synced);
+    expect(overlay.partNotes, notes);
     await upgraded.close();
   });
 

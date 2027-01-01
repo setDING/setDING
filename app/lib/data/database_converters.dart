@@ -7,6 +7,7 @@ import 'package:chordpro/chordpro.dart' show ChordView;
 import 'package:drift/drift.dart';
 
 import '../midi/midi_message.dart';
+import 'part_notes.dart';
 import 'played_values.dart';
 
 /// The chord view stored as [view] by name, reconciled with the Nashville
@@ -107,6 +108,26 @@ class MidiProgramsConverter extends TypeConverter<MidiPrograms?, String?> {
   @override
   String? toSql(MidiPrograms? value) =>
       value == null ? null : jsonEncode(value.toJson());
+}
+
+/// Stores [PartNotes] as their JSON (ADR-0091); no notes, or a value that
+/// cannot be read, are null.
+class PartNotesConverter extends TypeConverter<PartNotes?, String?> {
+  const PartNotesConverter();
+
+  @override
+  PartNotes? fromSql(String? fromDb) {
+    if (fromDb == null) return null;
+    try {
+      return PartNotes.fromJson(jsonDecode(fromDb));
+    } on FormatException {
+      return null;
+    }
+  }
+
+  @override
+  String? toSql(PartNotes? value) =>
+      value == null || value.isEmpty ? null : jsonEncode(value.toJson());
 }
 
 /// Stores a list of dates as a JSON array of milliseconds since the epoch

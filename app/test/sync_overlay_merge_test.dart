@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:chordpro/chordpro.dart' show PartAnchor;
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -145,6 +146,77 @@ void main() {
     final o = await settled();
     expect(o.midi, const MidiProgram(program: 5));
     expect(o.notes, 'Solo');
+  });
+
+  group('notes on song parts (ADR-0091)', () {
+    PartAnchor at(String key) => PartAnchor.parse(key)!;
+    Future<void> note(_Device d, String key, String text) => change(
+      d,
+      (o) => o.copyWith(
+        partNotes: Value((o.partNotes ?? const PartNotes()).put(at(key), text)),
+      ),
+    );
+
+    for (final existing in [true, false]) {
+      test('notes written on two devices are both kept '
+          '(${existing ? 'known to both' : 'new on both'})', () async {
+        if (existing) {
+          await note(tablet, 'bridge', 'Toms');
+          await settled();
+        }
+        await note(tablet, 'chorus||2', 'Break');
+        await note(phone, 'verse|1|1', 'Hi-hat');
+        final o = await settled();
+        expect(
+          o.partNotes,
+          PartNotes({
+            if (existing) 'bridge': 'Toms',
+            'chorus||2': 'Break',
+            'verse|1|1': 'Hi-hat',
+          }),
+        );
+      });
+    }
+
+    test('a deleted note stays deleted beside a new one', () async {
+      await note(tablet, 'chorus||2', 'Break');
+      await settled();
+      await note(tablet, 'chorus||2', '');
+      await note(phone, 'chorus', 'Ride');
+      expect((await settled()).partNotes, const PartNotes({'chorus': 'Ride'}));
+      expect(
+        server.overlays[id]!.data.keys.where((k) => k.startsWith('part_note')),
+        ['part_note:chorus'],
+      );
+    });
+
+    for (final pending in [false, true]) {
+      // The state the upgrade to schema 69 leaves (migration_test.dart).
+      test('a device that is updated later gets the notes of the other one'
+          '${pending ? ', also with a change to send' : ''}', () async {
+        await note(tablet, 'chorus||2', 'Break');
+        await settled();
+        await phone.db.customStatement(
+          'UPDATE personal_overlays SET revision = -1, part_notes = NULL, '
+          "synced_data = json_remove(synced_data, '\$.\"part_note:chorus||2\"')",
+        );
+        await phone.db.customStatement(
+          "DELETE FROM sync_cursors WHERE collection = 'overlays'",
+        );
+        if (pending) await change(phone, (o) => o.copyWith(transpose: 3));
+        final o = await settled();
+        expect(o.partNotes, const PartNotes({'chorus||2': 'Break'}));
+        expect(o.transpose, pending ? 3 : 0);
+      });
+    }
+
+    test('for the same note the last one sent wins', () async {
+      await note(tablet, 'chorus', 'Ride');
+      await settled();
+      await note(tablet, 'chorus', 'Crash');
+      await note(phone, 'chorus', 'Hi-hat');
+      expect((await settled()).partNotes![at('chorus')], 'Hi-hat');
+    });
   });
 
   test('fields of a newer app stay', () async {

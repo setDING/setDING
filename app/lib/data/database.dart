@@ -7,12 +7,14 @@ import '../midi/midi_message.dart';
 import 'band_role.dart';
 import 'database_converters.dart';
 import 'database_tables.dart';
+import 'part_notes.dart';
 import 'played_values.dart';
 
 export '../midi/midi_message.dart' show MidiProgram, MidiPrograms;
 export 'band_role.dart';
 export 'database_converters.dart';
 export 'database_tables.dart';
+export 'part_notes.dart';
 export 'played_values.dart';
 
 part 'database.g.dart';
@@ -77,7 +79,7 @@ class AppDatabase extends _$AppDatabase {
   String outboxUser = '';
 
   /// The schema version of this build.
-  static const currentSchemaVersion = 68;
+  static const currentSchemaVersion = 69;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -235,6 +237,7 @@ class AppDatabase extends _$AppDatabase {
               personalOverlays.clickSubdivision,
               personalOverlays.clickAccent,
               personalOverlays.noteSpace,
+              personalOverlays.partNotes,
               personalOverlays.syncedData,
             ],
             // The Nashville flag becomes the chord view (ADR-0055).
@@ -536,6 +539,7 @@ class AppDatabase extends _$AppDatabase {
             personalOverlays.cropPdf,
             personalOverlays.clickAccent,
             personalOverlays.noteSpace,
+            personalOverlays.partNotes,
             personalOverlays.syncedData,
           ],
           columnTransformer: {
@@ -684,6 +688,19 @@ class AppDatabase extends _$AppDatabase {
       await _addColumn(m, syncOutbox, syncOutbox.failures);
       await _addColumn(m, syncOutbox, syncOutbox.lastError);
       await _addColumn(m, syncOutbox, syncOutbox.discard);
+    }
+    if (from < 69) {
+      // Personal notes on song parts (ADR-0091, #2173). A device that got
+      // an adjustment before this version left out the notes of a newer app
+      // in it: the next sync loads all adjustments again (-1 is older than
+      // any on the server, 0 would mean not on the server).
+      await _addColumn(m, personalOverlays, personalOverlays.partNotes);
+      await customStatement(
+        'UPDATE personal_overlays SET revision = -1 WHERE revision > 0',
+      );
+      await customStatement(
+        "DELETE FROM sync_cursors WHERE collection = 'overlays'",
+      );
     }
   }
 

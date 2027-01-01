@@ -807,6 +807,7 @@ SongOverlay _overlayFrom(
     _ => null,
   }),
   noteSpace: Value(NoteSpace.values.asNameMap()[o['noteSpace']]),
+  partNotes: Value(PartNotes.fromJson(o['partNotes'])),
 );
 
 /// The attachment [a] of [song] in [contents] as it is reported when it
