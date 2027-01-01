@@ -50,6 +50,7 @@ class SongsScreen extends ConsumerStatefulWidget {
 }
 
 class _SongsScreenState extends ConsumerState<SongsScreen> {
+  final _search = TextEditingController();
   final _searchFocus = FocusNode();
   String _query = '';
 
@@ -124,6 +125,7 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
 
   @override
   void dispose() {
+    _search.dispose();
     _searchFocus.dispose();
     super.dispose();
   }
@@ -233,16 +235,15 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
       if (previous?.id != next.id) setState(() => _selected = null);
     });
 
-    return PageShortcuts(
-      // / or Ctrl+F: search (#729); Esc closes the selection like the X
-      // (#739), also from the search field.
-      bindings: {
-        for (final a in searchShortcuts) a: _searchFocus.requestFocus,
-        closeSelectionShortcut: selected == null
-            ? null
-            : () => setState(() => _selected = null),
-      },
-      whileTyping: const {closeSelectionShortcut},
+    return SongSearchShortcuts(
+      search: _search,
+      // Esc closes the selection like the X (#739), also from the search
+      // field, before it clears the search.
+      onEscape: selected == null
+          ? null
+          : () => setState(() => _selected = null),
+      // / or Ctrl+F: search (#729).
+      bindings: {for (final a in searchShortcuts) a: _searchFocus.requestFocus},
       child: Scaffold(
         appBar: AppBar(
           leading: selected == null
@@ -262,6 +263,7 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: SongSearchBar(
+                controller: _search,
                 focusNode: _searchFocus,
                 onQuery: (query) => setState(() => _query = query),
               ),
