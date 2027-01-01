@@ -42,7 +42,7 @@ dependencies:
   path: ^1.9.1
   path_provider: ^2.1.7
   pdf: ^3.14.0
-  pdfrx: ^3.9.2
+  pdfrx: ^3.10.0
   # Raised by hand with PB_VERSION, both to the newest release (ADR-0004);
   # make deps checks it. Pinned so that Renovate leaves it alone.
   pocketbase: 0.27.0
