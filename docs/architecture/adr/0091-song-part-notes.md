@@ -127,6 +127,10 @@ The song map stays for the instrument drums only (ADR-0026).
   69), one `part_note:` key per note, backup archive, `PartAnchor` in the `chordpro`
   package. The upgrade loads all adjustments again, so a device that is updated later
   also gets the notes written before.
+- 2027-01-01: Song map and dialog implemented (#2174): a personal note is a tinted box
+  (`secondaryContainer`) with the icon of one sheet, or of several for every part of the
+  kind; the note button is at the end of the block and offers the scope that is still
+  free. The control bar gets no action, so there is none for the quick button.
 
 ## Open points
 

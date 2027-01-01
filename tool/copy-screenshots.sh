@@ -32,6 +32,8 @@ map=(
   drums_subdivision_pie 11e_live_drums_subdivision_pie
   drums_subdivision_ball 11f_live_drums_subdivision_ball
   drums_font 11g_live_drums_font
+  drums_notes 11i_live_drums_notes
+  drums_note_dialog 11j_live_drums_note_dialog
   live_click 25_live_click
   live_capo 25b_live_capo
   live_font_menu 25c_live_font_menu

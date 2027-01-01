@@ -13675,6 +13675,108 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Takt starten und stoppen'**
   String get liveQuickBeat;
+
+  /// No description provided for @partNoteAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Notiz zu diesem Teil'**
+  String get partNoteAdd;
+
+  /// No description provided for @partNoteTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Notiz: {part}'**
+  String partNoteTitle(String part);
+
+  /// No description provided for @partNoteHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. Break vor der letzten Zeile'**
+  String get partNoteHint;
+
+  /// No description provided for @partNoteAll.
+  ///
+  /// In de, this message translates to:
+  /// **'{part} (alle)'**
+  String partNoteAll(String part);
+
+  /// No description provided for @partNotePass.
+  ///
+  /// In de, this message translates to:
+  /// **'{part}, {time}. Mal'**
+  String partNotePass(String part, int time);
+
+  /// No description provided for @partNoteEvery.
+  ///
+  /// In de, this message translates to:
+  /// **'Für alle gleichen Teile'**
+  String get partNoteEvery;
+
+  /// No description provided for @partNoteEveryOn.
+  ///
+  /// In de, this message translates to:
+  /// **'Erscheint bei jedem Teil «{part}»'**
+  String partNoteEveryOn(String part);
+
+  /// No description provided for @partNoteEveryOff.
+  ///
+  /// In de, this message translates to:
+  /// **'Erscheint nur an dieser Stelle'**
+  String get partNoteEveryOff;
+
+  /// No description provided for @partNoteTooLong.
+  ///
+  /// In de, this message translates to:
+  /// **'Dort steht schon eine Notiz. Zusammen sind sie länger als {max} Zeichen.'**
+  String partNoteTooLong(int max);
+
+  /// No description provided for @partNoteDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Notiz gelöscht'**
+  String get partNoteDeleted;
+
+  /// No description provided for @partNotesLost.
+  ///
+  /// In de, this message translates to:
+  /// **'Notizen ohne ihren Teil'**
+  String get partNotesLost;
+
+  /// No description provided for @partNoteBreak.
+  ///
+  /// In de, this message translates to:
+  /// **'Break'**
+  String get partNoteBreak;
+
+  /// No description provided for @partNoteFill.
+  ///
+  /// In de, this message translates to:
+  /// **'Fill'**
+  String get partNoteFill;
+
+  /// No description provided for @partNoteStop.
+  ///
+  /// In de, this message translates to:
+  /// **'Stopp'**
+  String get partNoteStop;
+
+  /// No description provided for @partNoteAccent.
+  ///
+  /// In de, this message translates to:
+  /// **'Betonung'**
+  String get partNoteAccent;
+
+  /// No description provided for @partNoteSofter.
+  ///
+  /// In de, this message translates to:
+  /// **'leiser'**
+  String get partNoteSofter;
+
+  /// No description provided for @partNoteLouder.
+  ///
+  /// In de, this message translates to:
+  /// **'lauter'**
+  String get partNoteLouder;
 }
 
 class _AppLocalizationsDelegate

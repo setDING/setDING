@@ -44,6 +44,22 @@ void main() {
     expect(PartNotes.fromJson('Break'), isNull);
   });
 
+  test('a note moved to another scope is joined with the one there', () {
+    final notes = const PartNotes().put(second, 'Break')!.put(every, 'Ride')!;
+    expect(
+      notes.move(from: second, to: every, text: 'Break!'),
+      const PartNotes().put(every, 'Ride\nBreak!'),
+    );
+    expect(
+      notes.move(from: second, to: second, text: 'Stop'),
+      const PartNotes().put(second, 'Stop')!.put(every, 'Ride'),
+    );
+    expect(
+      notes.move(from: second, to: every, text: ' '),
+      const PartNotes().put(every, 'Ride'),
+    );
+  });
+
   test('a full song takes no further place', () {
     PartNotes? notes;
     for (var i = 1; i <= PartNotes.maxNotes; i++) {

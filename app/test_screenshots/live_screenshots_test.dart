@@ -67,6 +67,58 @@ void main() {
     });
   }
 
+  // Personal notes on the parts of the song map (ADR-0091): for one place
+  // and for every chorus, and the dialog that writes them.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('drummer part notes $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {
+          'language': lang,
+          'themeMode': dark ? 'dark' : 'light',
+          'instrument': 'drums',
+          'clickStart': 'manual',
+        },
+      );
+      final de = lang == 'de';
+      final items = await tester.runAsync(() async {
+        final items = <LiveItem>[];
+        for (final source in [
+          de ? _drumsDe : _drums,
+          _drumsNext,
+          demoSongSource,
+        ]) {
+          final id = await app.songs.createSong(source: source);
+          items.add(LiveItem.song((await app.songs.getSong(id))!));
+        }
+        await app.songs.updateOverlay(
+          items.first.song!.id,
+          (o) => o.copyWith(
+            partNotes: Value(
+              PartNotes({
+                'verse|1|1': de
+                    ? 'Break vor der letzten Zeile'
+                    : 'Break before the last line',
+                'chorus': de ? 'Betonung auf 2 und 4' : 'Accent on 2 and 4',
+              }),
+            ),
+          ),
+        );
+        return items;
+      });
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: LiveScreen(items: items!)),
+        ),
+      );
+      await shot(tester, '${lang}_11i_live_drums_notes');
+      await tester.tap(find.byKey(const ValueKey('part-note-verse|1|1')));
+      await shot(tester, '${lang}_11j_live_drums_note_dialog');
+      await app.dispose(tester);
+    });
+  }
+
   // The control bar of the drummer view (#1757): no controls of the chord
   // sheet, and the font menu, which scales the set and the song map.
   for (final (lang, dark) in [('de', false), ('en', true)]) {

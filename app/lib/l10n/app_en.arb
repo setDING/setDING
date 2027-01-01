@@ -4874,5 +4874,22 @@
   "liveQuickControls": "Control bar",
   "liveQuickAnnotations": "Show and hide annotations",
   "liveQuickChordView": "Switch chord view",
-  "liveQuickBeat": "Start and stop the beat"
+  "liveQuickBeat": "Start and stop the beat",
+  "partNoteAdd": "Note on this part",
+  "partNoteTitle": "Note: {part}",
+  "partNoteHint": "e.g. break before the last line",
+  "partNoteAll": "{part} (all)",
+  "partNotePass": "{part}, pass {time}",
+  "partNoteEvery": "For all parts of this kind",
+  "partNoteEveryOn": "Shows on every part “{part}”",
+  "partNoteEveryOff": "Shows only at this place",
+  "partNoteTooLong": "There is already a note there. Together they are longer than {max} characters.",
+  "partNoteDeleted": "Note deleted",
+  "partNotesLost": "Notes without their part",
+  "partNoteBreak": "Break",
+  "partNoteFill": "Fill",
+  "partNoteStop": "Stop",
+  "partNoteAccent": "Accent",
+  "partNoteSofter": "softer",
+  "partNoteLouder": "louder"
 }

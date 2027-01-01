@@ -35,6 +35,29 @@ class PartNotes {
     return _orNull(texts);
   }
 
+  /// The note on [to] when the one on [from] is saved there as [text]: below
+  /// the one that is already there, if it is another.
+  String joined({
+    required PartAnchor from,
+    required PartAnchor to,
+    required String text,
+  }) => [if (from != to) ?this[to], text.trim()].join('\n');
+
+  /// With the note on [from] (if there is one) changed to [text] and put on
+  /// [to], see [joined]; an empty text deletes it.
+  PartNotes? move({
+    required PartAnchor from,
+    required PartAnchor to,
+    required String text,
+  }) {
+    final rest = put(from, '');
+    if (text.trim().isEmpty) return rest;
+    return (rest ?? const PartNotes()).put(
+      to,
+      joined(from: from, to: to, text: text),
+    );
+  }
+
   /// The notes whose place is not in the song map [entries], in a fixed
   /// order: the part is gone, or played fewer times.
   List<(PartAnchor, String)> without(List<SongMapEntry> entries) {
