@@ -167,6 +167,18 @@ final bandSongsProvider = StreamProvider.autoDispose
           ),
     );
 
+/// How many songs the library chosen on the songs tab has, whatever the
+/// list is narrowed to (#2199).
+final songCountProvider = StreamProvider.autoDispose<int>(
+  (ref) => ref.watch(songRepositoryProvider).watchSongCount(),
+);
+
+/// How many songs the current band's library has, for the song picker of a
+/// set (#2199).
+final bandSongCountProvider = StreamProvider.autoDispose<int>(
+  (ref) => ref.watch(bandSongRepositoryProvider).watchSongCount(),
+);
+
 /// Where the search text matched the songs of the current band's library,
 /// for the song picker of a set (#884).
 final bandSearchHitsProvider = StreamProvider.autoDispose

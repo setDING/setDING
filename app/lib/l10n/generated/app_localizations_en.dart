@@ -6047,6 +6047,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get songsFilterEmpty => 'No songs left in this filter.';
 
   @override
+  String songsShown(int shown, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total songs',
+      one: '1 song',
+    );
+    return '$shown of $_temp0';
+  }
+
+  @override
   String get playHistory => 'Played';
 
   @override

@@ -494,6 +494,9 @@ void main() {
           )
           .first;
       Future<void> scrollTo(String title) async {
+        // From the top: scrollUntilVisible only scrolls down.
+        tester.state<ScrollableState>(songList).position.jumpTo(0);
+        await tester.pump();
         await tester.scrollUntilVisible(
           find.text(title),
           100,

@@ -221,6 +221,11 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
           byBandKey: sort == SongSort.bandKey ? arrangements : null,
         );
 
+    final list = switch (results.value) {
+      (:final songs, hits: _, :final sort) => shownSongs(songs, sort),
+      null => const <SongListEntry>[],
+    };
+
     final gigs = ref.watch(upcomingGigsProvider(library.id)).value ?? const {};
     final selected = _selected;
     // Leave selection mode when switching libraries.
@@ -407,6 +412,10 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
               ),
         body: Column(
           children: [
+            SongCount(
+              shown: results.hasValue ? list.length : null,
+              total: ref.watch(songCountProvider).value,
+            ),
             SongFilters(
               filter: filter,
               onChanged: (filter) => setState(() => _filter = filter),
@@ -421,7 +430,6 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
                 value: results,
                 data: (results) {
                   final (songs: all, :hits, :sort) = results;
-                  final list = shownSongs(all, sort);
                   if (list.isEmpty) {
                     return SyncRefresh(
                       scrollable: false,

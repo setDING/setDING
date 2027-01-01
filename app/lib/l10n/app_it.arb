@@ -1637,6 +1637,7 @@
   "songsConverted": "{count, plural, =1{1 brano convertito} other{{count} brani convertiti}}",
   "songConverted": "“{title}” convertito",
   "songsFilterEmpty": "Nessun brano rimasto in questo filtro.",
+  "songsShown": "{shown} di {total, plural, =1{1 brano} other{{total} brani}}",
   "playHistory": "Suonato",
   "playHistoryOf": "Suonato da {band}",
   "playHistoryNone": "{band} non ha ancora suonato questo brano in un set passato.",

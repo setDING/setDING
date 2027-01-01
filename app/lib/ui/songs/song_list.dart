@@ -524,6 +524,48 @@ class _SongSearchBarState extends ConsumerState<SongSearchBar> {
   }
 }
 
+/// The line between the search field and the filters (#2199): how many
+/// songs the list shows, and of how many while a search or filter narrows
+/// it. Always there, so that nothing moves when the list changes.
+class SongCount extends StatelessWidget {
+  const SongCount({super.key, required this.shown, required this.total});
+
+  /// The songs the list shows, null while they load.
+  final int? shown;
+
+  /// The songs of the library, null while they load.
+  final int? total;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(
+          switch ((shown, total)) {
+            (final shown?, final total?) when shown < total => l10n.songsShown(
+              shown,
+              total,
+            ),
+            (final shown?, _?) => l10n.overviewSongCount(shown),
+            // Keeps the height of the line.
+            _ => ' ',
+          },
+          key: const Key('song-count'),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// From this width the song list has two columns (#251).
 const songListTwoColumnWidth = 900.0;
 

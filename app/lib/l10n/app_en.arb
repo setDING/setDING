@@ -3068,6 +3068,18 @@
     }
   },
   "songsFilterEmpty": "No songs left in this filter.",
+  "songsShown": "{shown} of {total, plural, =1{1 song} other{{total} songs}}",
+  "@songsShown": {
+    "description": "Above the song list while a search or filter narrows it (#2199): how many of the library's songs it shows.",
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "playHistory": "Played",
   "playHistoryOf": "Played by {band}",
   "@playHistoryOf": {

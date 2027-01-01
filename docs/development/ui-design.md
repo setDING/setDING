@@ -81,7 +81,7 @@ the others are checked in review.
   the bar; `ui_rules_test.dart` fails on one without it.
 - **Song lists are one list.** The song list (Songs tab) and the song picker of a
   set (`ui/sets/song_picker.dart`) are built from the same parts in
-  `ui/songs/song_list.dart`: `SongSearchBar`, `SongListFilter` with
+  `ui/songs/song_list.dart`: `SongSearchBar`, `SongCount`, `SongListFilter` with
   `SongFilters` (`song_list_filters.dart`), `SongListView` (sections and
   columns) and `SongTile` (`song_tile.dart`); `song_list.dart` exports both. A change to
   the search, an order, a filter, the sections, the columns or the tile is made

@@ -1637,6 +1637,7 @@
   "songsConverted": "{count, plural, =1{1 canción convertida} other{{count} canciones convertidas}}",
   "songConverted": "“{title}” convertida",
   "songsFilterEmpty": "No quedan canciones en este filtro.",
+  "songsShown": "{shown} de {total, plural, =1{1 canción} other{{total} canciones}}",
   "playHistory": "Tocada",
   "playHistoryOf": "Tocada por {band}",
   "playHistoryNone": "{band} aún no ha tocado esta canción en un set pasado.",

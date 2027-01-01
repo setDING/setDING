@@ -10,9 +10,10 @@ import 'package:setding/ui/songs/songs_screen.dart';
 import 'sync_ui_test.dart' show syncNow;
 import 'test_app.dart';
 
-/// What a screen shows: the offered filter chips with their menu items,
+/// What a screen shows: the line with the number of songs, the offered filter chips with their menu items,
 /// the section headers and the songs in order.
 typedef Shown = ({
+  String count,
   Map<String, List<String>> filters,
   List<String> sections,
   List<String> songs,
@@ -54,6 +55,7 @@ void main() {
       await tester.pumpAndSettle();
     }
     return (
+      count: tester.widget<Text>(find.byKey(const Key('song-count'))).data!,
       filters: filters,
       sections: [
         for (final h in tester.widgetList<SongSectionHeader>(
@@ -215,6 +217,12 @@ void main() {
       expect(picker.sections, list.sections);
       expect(picker.songs, list.songs);
       expect(list.songs, isNotEmpty, reason: 'the case shows songs');
+      // How many songs are shown, of how many when it is not all (#2199).
+      expect(picker.count, list.count);
+      expect(
+        list.count,
+        list.songs.length == 5 ? '5 songs' : '${list.songs.length} of 5 songs',
+      );
       await app.dispose(tester);
     });
   }
