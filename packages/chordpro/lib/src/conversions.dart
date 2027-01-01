@@ -11,6 +11,8 @@
 /// - the plain-text CCLI footer of SongSelect files (`removeCcliFooters`,
 ///   #785);
 /// - CCLI bar lines that become grid sections (`convertCcliGrids`, #481);
+/// - other bar lines and beat marks in chord brackets, such as `[|]` between
+///   lyrics, which become annotations (`convertBarMarks`, #2213);
 /// - grid rows of more than four bars, split at bar lines into rows of
 ///   about equal length (`splitLongGridRows`, #1426);
 /// - section labels in the short form (`convertLegacySectionLabels`, #672);
@@ -21,6 +23,7 @@
 ///   English (ADR-0008). This one also changes what is shown.
 library;
 
+import 'bar_marks.dart';
 import 'ccli_footer.dart';
 import 'ccli_grid.dart';
 import 'comment_headings.dart';
@@ -35,6 +38,7 @@ int countChordProConversions(String source) =>
     countSongSelectDirectives(source) +
     findCcliFooters(source).length +
     findCcliGrids(source).length +
+    findBarMarks(source).length +
     findLongGridRows(source).length +
     findLegacySectionLabels(source).length +
     findCommentHeadings(source).length +
@@ -44,12 +48,14 @@ int countChordProConversions(String source) =>
 /// first, so the footer sees `{x_ccli}` and does not add a second one; the
 /// grids come before the comment headings, so a heading over bar lines
 /// becomes the grid label, and before the long grid rows, so converted
-/// bar lines are split too; the labels are translated last, so the labels
+/// bar lines are split too; the bar marks that are left become annotations
+/// after the grids; the labels are translated last, so the labels
 /// of the new environments are English too.
 String applyChordProConversions(String source) {
   var text = normalizeSongSelectDirectives(source);
   text = removeCcliFooters(text);
   text = convertCcliGrids(text);
+  text = convertBarMarks(text);
   text = splitLongGridRows(text);
   text = convertLegacySectionLabels(text);
   text = convertCommentHeadings(text);

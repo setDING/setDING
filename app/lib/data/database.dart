@@ -79,7 +79,7 @@ class AppDatabase extends _$AppDatabase {
   String outboxUser = '';
 
   /// The schema version of this build.
-  static const currentSchemaVersion = 70;
+  static const currentSchemaVersion = 71;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -707,6 +707,9 @@ class AppDatabase extends _$AppDatabase {
       if (from >= 4) await _addColumn(m, songs, songs.subtitle);
       await createSongSearch(m);
     }
+    // Schema 71: bar lines and beat marks in chord brackets such as [|] are
+    // a conversion (#2213). No new column: afterUpgrade (refreshAllMetadata)
+    // counts the conversions of every song again.
   }
 
   /// Moves the `details` of set items from the unknown fields (`extra`)

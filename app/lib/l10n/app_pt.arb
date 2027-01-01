@@ -692,6 +692,8 @@
   "convertCcliGrids": "Converter barras de compasso em grelhas de acordes",
   "ccliGridsHint": "{count, plural, =1{Um bloco de barras de compasso pode} other{{count} blocos de barras de compasso podem}} ser mostrados como grelha de acordes.",
   "convertCommentHeadings": "Converter títulos em comentário em secções",
+  "convertBarMarks": "Converter barras de compasso entre parênteses retos em anotações",
+  "barMarksHint": "{count, plural, =1{Uma barra de compasso ou um tempo está escrito} other{{count} barras de compasso ou tempos estão escritos}} como acorde, p. ex. [|]. A conversão escreve-os como anotações [*|], segundo a especificação ChordPro; a música fica com o mesmo aspeto.",
   "splitLongGridRows": "Dividir as linhas longas da grelha em linhas de quatro compassos",
   "longGridRowsHint": "{count, plural, =1{Uma linha da grelha tem} other{{count} linhas da grelha têm}} mais de quatro compassos. Dividir escreve-as em linhas mais curtas nas barras de compasso, como o PDF as imprime.",
   "split": "Dividir",

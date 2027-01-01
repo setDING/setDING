@@ -86,7 +86,8 @@ Resulting changes in the `chordpro` package and the app:
   pre-chorus, intro, outro, tag, interlude, solo, …) at the start of a paragraph become
   labelled sections; ordinary comments stay comments.
 - Optional chords in parentheses are transposed and formatted (notation, Nashville) and keep
-  their parentheses; bar/beat marks stay as written.
+  their parentheses; bar/beat marks stay as written
+  (since #2213 offered as annotations, see the decision log).
 - `ccli`, `ccli_license` and `footer` are read as metadata (since #777: `ccli` is renamed to `x_ccli` and `ccli_license` removed on import, see the decision log).
 - Live-mode fitting lets lines without chords (such as the copyright paragraph) wrap instead
   of shrinking the font, and measures with the same font as the display.
@@ -94,6 +95,7 @@ Resulting changes in the `chordpro` package and the app:
 - 2026-11-26: `{footer: …}` of SongSelect files (the terms-of-use line) is no ChordPro directive either: `normalizeSongSelectDirectives` renames it to the custom directive `{x_ccli_footer: …}` (also in the `{meta: footer …}` form), and `countSongSelectDirectives` counts it for the editor hint. It is kept as metadata, not shown.
 - 2026-11-26: Comment headings other than chorus and bridge become labelled verses (`{start_of_verse: label="Intro"}`) instead of an environment of their own name (#1093), like the editor's Sections menu inserts them; `{start_of_interlude}` and the like are not defined by the ChordPro specification. The label keeps the display role (ADR-0033), so the song still renders the same.
 - 2026-12-19: Bar lines inside a verse, chorus or bridge are offered as a chord grid too (#1852, owner decision; until now every environment was skipped). Only a section that holds nothing but bar lines is converted, as a whole: the grid takes over its label, or the name of the environment without one. Sections with lyrics or comments, a selector or further attributes, a chorus that `{chorus}` recalls, and all other environments stay unchanged.
+- 2027-01-01: Bar lines and beat marks in chord brackets that cannot become a grid, mostly between lyrics (`[|]`, `[|:]`, `[:|]`, `[.]`), are offered as annotations `[*|]` (#2213, owner request): the ChordPro specification has the asterisk for text that is no chord, and the song shows the same. Only signs of bars and beats are converted; anything with a letter or digit could be a mistyped chord and stays a problem. Offered like the other conversions (`findBarMarks`/`convertBarMarks` in the `chordpro` package, counted by `countChordProConversions`), after the grids, which keep their lines. Nothing is converted automatically on import. Schema 71 counts the conversions of every song again.
 
 ## Open points
 

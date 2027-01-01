@@ -15,6 +15,7 @@ import editorCcliFooter from '../../../../../docs/screenshots/editor_ccli_footer
 import editorHeadings from '../../../../../docs/screenshots/editor_headings_de.png';
 import editorEnglishLabels from '../../../../../docs/screenshots/editor_english_labels_de.png';
 import editorGridRows from '../../../../../docs/screenshots/editor_grid_rows_de.png';
+import editorBarMarks from '../../../../../docs/screenshots/editor_bar_marks_de.png';
 import editorAutoClose from '../../../../../docs/screenshots/editor_auto_close_de.png';
 import editorChorusLabels from '../../../../../docs/screenshots/editor_chorus_labels_de.png';
 import editorSectionLabel from '../../../../../docs/screenshots/editor_section_label_de.png';
@@ -344,7 +345,7 @@ der Text bleibt dann, wie er ist.
 <Image src={editorTranspose} alt="Der Dialog Transponieren mit der neuen Tonart A und Knöpfen für einen Halbton höher und tiefer" />
 
 **Mehr → Umwandeln** sammelt die Umwandlungen der folgenden Abschnitte: Akkorde über dem
-Text, Taktzeilen, lange Grid-Zeilen, Kommentar-Überschriften und deutsche Beschriftungen.
+Text, Taktzeilen, Taktstriche im Liedtext, lange Grid-Zeilen, Kommentar-Überschriften und deutsche Beschriftungen.
 
 ## Suchen und ersetzen
 
@@ -383,6 +384,19 @@ unverändert, ebenso ein Refrain, den `{chorus}` wiederholt. Für einzelne Blöc
 Chord-Grid umwandeln** wählen. Mit ✕ blendest du den Hinweis aus.
 
 <Image src={editorCcli} alt="Der Editor mit zwei gepunktet markierten Blöcken CCLI-Taktzeilen und dem Hinweis mit dem Knopf Umwandeln" />
+
+## Taktstriche im Liedtext
+
+SongSelect schreibt Taktstriche und Schläge auch zwischen dem Liedtext in
+Akkordklammern, z. B. `[|]`, `[|:]`, `[:|]` oder `[.]`. Das sind keine Akkorde, darum
+markiert der Editor sie rot. Die ChordPro-Spezifikation schreibt solchen Text als
+Anmerkung mit einem Stern: **Umwandeln** im Hinweis über dem Text macht aus `[|]` ein
+`[*|]`. Der Song sieht danach gleich aus. Zeilen, die ein Chord-Grid werden können,
+bleiben der Umwandlung oben überlassen. Für einzelne Zeilen: markieren und im Menü
+Umwandeln **Taktstriche in Akkordklammern in Anmerkungen umwandeln** wählen. Mit ✕
+blendest du den Hinweis aus.
+
+<Image src={editorBarMarks} alt="Der Editor mit Taktstrichen in Akkordklammern zwischen dem Liedtext und dem Hinweis darüber mit dem Knopf Umwandeln" />
 
 ## Lange Grid-Zeilen
 

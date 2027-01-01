@@ -1144,6 +1144,15 @@
       }
     }
   },
+  "convertBarMarks": "Taktstriche in Akkordklammern in Anmerkungen umwandeln",
+  "barMarksHint": "{count, plural, =1{Ein Takt- oder Schlagzeichen steht} other{{count} Takt- oder Schlagzeichen stehen}} als Akkord im Text, z. B. [|]. Umwandeln schreibt sie nach der ChordPro-Spezifikation als Anmerkung [*|]; der Song sieht gleich aus.",
+  "@barMarksHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "splitLongGridRows": "Lange Grid-Zeilen in Zeilen zu vier Takten aufteilen",
   "longGridRowsHint": "{count, plural, =1{Eine Grid-Zeile hat} other{{count} Grid-Zeilen haben}} mehr als vier Takte. Aufteilen schreibt sie an den Taktstrichen in kürzere Zeilen, wie sie das PDF druckt.",
   "@longGridRowsHint": {

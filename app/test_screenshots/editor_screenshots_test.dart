@@ -1080,6 +1080,29 @@ void main() {
     });
   }
 
+  // Bar lines in chord brackets between lyrics (#2213): the hint above the
+  // editor that writes them as annotations.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('bar marks $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(
+            home: const SongEditorScreen(initialSource: _barMarks),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _expectImprovement(tester, 'improvement-barMarks');
+      await shot(tester, '${lang}_24i_editor_bar_marks');
+      await app.dispose(tester);
+    });
+  }
+
   // Section labels in the short form (#672): the editor hint and the import
   // report that offer to convert them to label="…"; the CCLI bar line hint
   // (#481).
@@ -1508,6 +1531,20 @@ const _germanLabels = '''{title: Grosser Gott, wir loben dich}
 
 {start_of_verse: label="Strophe 2"}
 [F]Alles, was dich [C]preisen [F]kann
+{end_of_verse}
+''';
+
+const _barMarks = '''{title: Highway Lights}
+{key: Bb}
+{tempo: 120}
+
+{start_of_verse: label="Verse 1"}
+[Bb]Down the highway, [Eb]engine roaring
+[F]Every mile a [Bb]new beginning
+{end_of_verse}
+
+{start_of_verse: label="Interlude"}
+[|:] [Eb]Whoa [Gm7]oh [|] [F]Carry me [Bb]home [:|]
 {end_of_verse}
 ''';
 

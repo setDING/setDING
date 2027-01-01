@@ -4039,6 +4039,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Ein Block mit Taktzeilen kann} other{{count} Blöcke mit Taktzeilen können}} als Chord-Grid dargestellt werden.'**
   String ccliGridsHint(int count);
 
+  /// No description provided for @convertBarMarks.
+  ///
+  /// In de, this message translates to:
+  /// **'Taktstriche in Akkordklammern in Anmerkungen umwandeln'**
+  String get convertBarMarks;
+
+  /// No description provided for @barMarksHint.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Ein Takt- oder Schlagzeichen steht} other{{count} Takt- oder Schlagzeichen stehen}} als Akkord im Text, z. B. [|]. Umwandeln schreibt sie nach der ChordPro-Spezifikation als Anmerkung [*|]; der Song sieht gleich aus.'**
+  String barMarksHint(int count);
+
   /// No description provided for @splitLongGridRows.
   ///
   /// In de, this message translates to:

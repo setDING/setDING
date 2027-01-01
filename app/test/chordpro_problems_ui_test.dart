@@ -626,6 +626,40 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('the editor offers to write bar lines as annotations (#2213)', (
+    tester,
+  ) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    const source = '{title: T}\n[|:] [Eb](You) Whoa [Gm7] [|] [F] [:|]';
+    await tester.pumpWidget(
+      app.build(home: const SongEditorScreen(initialSource: source)),
+    );
+    await tester.pumpAndSettle();
+    final controller = tester
+        .widget<TextField>(find.byType(TextField))
+        .controller!;
+    final hint = find.byKey(const ValueKey('improvement-barMarks'));
+    expect(hint, findsOneWidget);
+    expect(
+      find.textContaining('3 bar lines or beat marks are written as a chord'),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.descendant(
+        of: hint,
+        matching: find.widgetWithText(TextButton, 'Convert'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      controller.text,
+      '{title: T}\n[*|:] [Eb](You) Whoa [Gm7] [*|] [F] [*:|]',
+    );
+    expect(hint, findsNothing);
+    await app.dispose(tester);
+  });
+
   // The song list counts every conversion (#798); the editor must show a
   // hint for each kind, or the wand in the list leads nowhere (#1413).
   testWidgets('the editor has a hint for every counted conversion', (
@@ -636,6 +670,7 @@ void main() {
       'CCLI grid':
           '{title: T}\n{comment: Instrumental}\n'
           '[||:][G]  [C]  [.]  [.][|][D]  [Em]  [.]  [.][:||]',
+      'bar marks': '{title: T}\n[C]La [|] la',
       'CCLI footer':
           '{title: T}\n{x_ccli: 1}\n\n[C]a\n\nCCLI Song # 1\n'
           '© 2020 Example\nCCLI License # 2\n',

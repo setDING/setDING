@@ -103,6 +103,19 @@ class ChordProEditingController extends TextEditingController {
     return _ccliGrids;
   }
 
+  String? _barMarksChecked;
+  List<BarMark> _barMarks = const [];
+
+  /// Bar lines and beat marks in chord brackets that can become annotations
+  /// (#2213).
+  List<BarMark> get barMarks {
+    if (_barMarksChecked != text) {
+      _barMarksChecked = text;
+      _barMarks = findBarMarks(text);
+    }
+    return _barMarks;
+  }
+
   String? _labelsChecked;
   List<LegacySectionLabel> _legacyLabels = const [];
 

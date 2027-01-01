@@ -2314,6 +2314,21 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get convertBarMarks =>
+      'Convertir les barres de mesure entre crochets en annotations';
+
+  @override
+  String barMarksHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count barres de mesure ou temps sont écrits',
+      one: 'Une barre de mesure ou un temps est écrit',
+    );
+    return '$_temp0 comme accord, p. ex. [|]. La conversion en fait des annotations [*|], selon la spécification ChordPro ; le morceau garde le même aspect.';
+  }
+
+  @override
   String get splitLongGridRows =>
       'Couper les longues lignes de grille en lignes de quatre mesures';
 

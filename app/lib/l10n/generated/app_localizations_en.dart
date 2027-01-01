@@ -2298,6 +2298,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get convertBarMarks =>
+      'Convert bar lines in chord brackets to annotations';
+
+  @override
+  String barMarksHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bar lines or beat marks are',
+      one: 'A bar line or beat mark is',
+    );
+    return '$_temp0 written as a chord, e.g. [|]. Converting writes them as annotations [*|], as the ChordPro specification asks; the song looks the same.';
+  }
+
+  @override
   String get splitLongGridRows => 'Split long grid rows into rows of four bars';
 
   @override

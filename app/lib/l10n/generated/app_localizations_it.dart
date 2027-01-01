@@ -2310,6 +2310,21 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get convertBarMarks =>
+      'Converti le stanghette tra parentesi quadre in annotazioni';
+
+  @override
+  String barMarksHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stanghette o tempi sono scritti',
+      one: 'Una stanghetta o un tempo è scritto',
+    );
+    return '$_temp0 come accordo, p. es. [|]. La conversione ne fa annotazioni [*|], secondo la specifica ChordPro; il brano ha lo stesso aspetto.';
+  }
+
+  @override
   String get splitLongGridRows =>
       'Dividi le righe lunghe della griglia in righe di quattro battute';
 

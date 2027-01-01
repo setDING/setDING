@@ -6,6 +6,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'bar_marks.dart';
 import 'ccli_grid.dart';
 import 'chord_stops.dart';
 import 'chords_over_lyrics.dart';
@@ -340,6 +341,26 @@ SourceEdit? convertCcliGridsIn(String text, int base, int extent) {
   final last = grids.last;
   final end = last.end + converted.length - text.length;
   return SourceEdit(converted, first, end);
+}
+
+/// Writes bar lines and beat marks in chord brackets as annotations (#2213):
+/// those on the lines touched by the selection, which then covers these
+/// lines, or all of them when nothing is selected; the cursor then moves to
+/// the first one.
+SourceEdit? convertBarMarksIn(String text, int base, int extent) {
+  var marks = findBarMarks(text);
+  final (start, end) = _lineBlock(text, base, extent);
+  if (base != extent) {
+    marks = [
+      for (final m in marks)
+        if (m.start <= end && m.end >= start) m,
+    ];
+  }
+  if (marks.isEmpty) return null;
+  final converted = convertBarMarks(text, marks);
+  final first = marks.first.start;
+  if (base == extent) return SourceEdit(converted, first, first);
+  return SourceEdit(converted, start, end + converted.length - text.length);
 }
 
 /// Converts sections marked with a comment heading such as

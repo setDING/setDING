@@ -15,6 +15,7 @@ import editorCcliFooter from '../../../../../../docs/screenshots/editor_ccli_foo
 import editorHeadings from '../../../../../../docs/screenshots/editor_headings.png';
 import editorEnglishLabels from '../../../../../../docs/screenshots/editor_english_labels.png';
 import editorGridRows from '../../../../../../docs/screenshots/editor_grid_rows.png';
+import editorBarMarks from '../../../../../../docs/screenshots/editor_bar_marks.png';
 import editorAutoClose from '../../../../../../docs/screenshots/editor_auto_close.png';
 import editorChorusLabels from '../../../../../../docs/screenshots/editor_chorus_labels.png';
 import editorSectionLabel from '../../../../../../docs/screenshots/editor_section_label.png';
@@ -328,7 +329,7 @@ key in the song or the set, and the text stays as it is.
 <Image src={editorTranspose} alt="The Transpose dialog with the new key A and buttons for a semitone up and down" />
 
 **More → Convert** holds the conversions of the following sections: chords above lyrics,
-bar lines, long grid rows, comment headings and German labels.
+bar lines, bar lines between lyrics, long grid rows, comment headings and German labels.
 
 ## Search and replace
 
@@ -366,6 +367,18 @@ use **Convert bar lines to chord grids** in the Convert menu. The hint can be
 hidden with ✕.
 
 <Image src={editorCcli} alt="The editor with two blocks of CCLI bar lines marked with a dotted line and the hint with the Convert button" />
+
+## Bar lines between lyrics
+
+SongSelect writes bar lines and beats in chord brackets between the lyrics too, e.g.
+`[|]`, `[|:]`, `[:|]` or `[.]`. They are no chords, so the editor marks them in red.
+The ChordPro specification writes such text as an annotation with an asterisk:
+**Convert** in the hint above the text turns `[|]` into `[*|]`. The song looks the same
+afterwards. Lines that can become a chord grid are left to the conversion above. For
+single lines: select them and choose **Convert bar lines in chord brackets to
+annotations** in the Convert menu. The hint can be hidden with ✕.
+
+<Image src={editorBarMarks} alt="The editor with bar lines in chord brackets between the lyrics and the hint above it with the Convert button" />
 
 ## Long grid rows
 
