@@ -9077,4 +9077,86 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get partNoteLouder => 'più forte';
+
+  @override
+  String get songChanges => 'Cronologia delle modifiche';
+
+  @override
+  String songChangesOf(String title) {
+    return 'Cronologia · $title';
+  }
+
+  @override
+  String get songChangesEmpty => 'Ancora nessuna modifica registrata.';
+
+  @override
+  String get songChangesOffline =>
+      'La cronologia delle modifiche arriva dal server. Connettiti a Internet e riprova.';
+
+  @override
+  String get songChangesUnavailable =>
+      'La cronologia delle modifiche non è disponibile: il server non la offre ancora oppure non fai più parte dell\'organizzazione.';
+
+  @override
+  String get songChangesRetry => 'Riprova';
+
+  @override
+  String get songChangesMore => 'Carica modifiche precedenti';
+
+  @override
+  String get songChangeUnknown => 'Persona sconosciuta';
+
+  @override
+  String get songChangeBaseline => 'Stato all\'inizio della cronologia';
+
+  @override
+  String songChangeAttachmentAdded(String name) {
+    return 'Allegato \"$name\" aggiunto';
+  }
+
+  @override
+  String songChangeAttachmentRemoved(String name) {
+    return 'Allegato \"$name\" rimosso';
+  }
+
+  @override
+  String songChangeTitle(String before, String after) {
+    return 'Titolo $after invece di $before';
+  }
+
+  @override
+  String songChangeKey(String before, String after) {
+    return 'Tonalità $after invece di $before';
+  }
+
+  @override
+  String songChangeTempo(String before, String after) {
+    return 'Tempo $after invece di $before';
+  }
+
+  @override
+  String songChangeLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count righe modificate',
+      one: '1 riga modificata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get songChangeBefore => 'Prima';
+
+  @override
+  String get songChangeAfter => 'Dopo';
+
+  @override
+  String get songChangeOpenSong => 'Apri il brano';
+
+  @override
+  String get dayToday => 'Oggi';
+
+  @override
+  String get dayYesterday => 'Ieri';
 }

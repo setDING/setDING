@@ -32,6 +32,7 @@ import 'settings/song_display_settings.dart' show SongDisplayEditorScreen;
 import 'settings_screen.dart';
 import 'songs/conflict_screen.dart';
 import 'songs/library_usage_screen.dart';
+import 'songs/song_changes_screen.dart';
 import 'songs/song_editor_screen.dart';
 import 'songs/song_screen.dart';
 import 'songs/songs_screen.dart';
@@ -104,6 +105,11 @@ abstract final class AppPaths {
   static String songsTrash(String libraryId) => '/libraries/$libraryId/trash';
   static String libraryUsage(String libraryId) => '/libraries/$libraryId/usage';
   static const recentChanges = '/recent-changes';
+
+  /// The change history of a library and of one song (ADR-0092).
+  static String libraryChanges(String libraryId) =>
+      '/libraries/$libraryId/changes';
+  static String songChanges(String songId) => '/songs/$songId/changes';
 
   /// The tuner (ADR-0085).
   static const tuner = '/tuner';
@@ -394,6 +400,12 @@ class _Routes {
       'libraries/:libraryId/usage',
       (_, s) => _LibraryUsageRoute(libraryId: s.pathParameters['libraryId']!),
     ),
+    _page(
+      'libraries/:libraryId/changes',
+      (_, s) => SongChangesScreen.library(
+        organizationId: s.pathParameters['libraryId']!,
+      ),
+    ),
     _page('recent-changes', (_, _) => const RecentChangesScreen()),
     _page(
       'tuner',
@@ -498,6 +510,13 @@ class _Routes {
           (_, s) => LinkedRecord.song(
             id: s.pathParameters['songId']!,
             child: ConflictScreen(songId: s.pathParameters['songId']!),
+          ),
+        ),
+        _page(
+          'changes',
+          (_, s) => LinkedRecord.song(
+            id: s.pathParameters['songId']!,
+            child: SongChangesScreen.song(songId: s.pathParameters['songId']!),
           ),
         ),
         _page(

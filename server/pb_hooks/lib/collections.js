@@ -57,6 +57,7 @@ const PURGED_WITH_ORGANIZATION = [
   ["overlays", "song.organization = {:org}"],
   ["annotations", "song.organization = {:org}"],
   ["song_reports", "organization = {:org}"],
+  ["song_changes", "organization = {:org}"],
   ["arrangements", "band.organization = {:org} || song.organization = {:org}"],
   ["attachments", "organization = {:org}"],
   ["personal_attachments", "organization = {:org}"],

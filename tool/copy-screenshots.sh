@@ -300,6 +300,8 @@ map=(
   propresenter_preview 72c_propresenter_preview
   propresenter_choose 72d_propresenter_choose
   propresenter_done 72e_propresenter_done
+  song_changes 73_song_changes
+  song_changes_phone 73b_song_changes_phone
 )
 
 copied=0

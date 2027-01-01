@@ -625,6 +625,69 @@ class FakeSyncBackend implements SyncBackend {
     );
   }
 
+  /// The change history of the songs (ADR-0092), oldest first; tests may
+  /// replace it. [songChangesError] answers [fetchSongChanges] with an error.
+  final songChanges = <({int seq, RemoteSongChange change})>[];
+  BackendException? songChangesError;
+
+  /// Entries of one page, as on the server.
+  static const songChangesPage = 30;
+
+  void _addSongChange(
+    SongChangeKind kind,
+    String songId, {
+    String? by,
+    String title = '',
+    String chordpro = '',
+    ({String title, String chordpro})? previous,
+    String? attachment,
+  }) {
+    final seq = ++_serverRevision;
+    songChanges.add((
+      seq: seq,
+      change: RemoteSongChange(
+        id: 'change-$seq',
+        songId: songId,
+        kind: kind,
+        at: DateTime.now(),
+        userId: by,
+        title: title,
+        chordpro: chordpro,
+        previous: previous,
+        attachment: attachment,
+      ),
+    ));
+  }
+
+  @override
+  Future<SongChangePage> fetchSongChanges(
+    String organizationId, {
+    String? songId,
+    int? before,
+  }) async {
+    _requireUser();
+    if (songChangesError case final e?) throw e;
+    if (!orgMembers.any(
+      (m) => m.scopeId == organizationId && m.user.id == user!.id,
+    )) {
+      throw const BackendException(BackendErrorKind.notAllowed);
+    }
+    final found = [
+      for (final c in songChanges.reversed)
+        if (songs[c.change.songId] case final song?
+            when song.organizationId == organizationId && !song.deleted)
+          if (songId == null
+              ? c.change.kind != SongChangeKind.baseline
+              : c.change.songId == songId)
+            if (before == null || c.seq < before) c,
+    ];
+    final page = found.take(songChangesPage).toList();
+    return (
+      changes: [for (final c in page) c.change],
+      next: found.length > page.length ? page.last.seq : null,
+    );
+  }
+
   /// Number of [fetchOrgPlays] calls; set [orgPlaysFail] to answer them
   /// like a server without the route.
   int fetchOrgPlaysCalls = 0;
@@ -1107,6 +1170,22 @@ class FakeSyncBackend implements SyncBackend {
           : existing.reviewedAt,
     );
     songs[song.id] = stored;
+    if (stored.purged) {
+      songChanges.removeWhere((c) => c.change.songId == song.id);
+    } else if (existing == null ||
+        existing.title != stored.title ||
+        existing.chordpro != stored.chordpro) {
+      _addSongChange(
+        existing == null ? SongChangeKind.created : SongChangeKind.text,
+        song.id,
+        by: editor,
+        title: stored.title,
+        chordpro: stored.chordpro,
+        previous: existing == null
+            ? null
+            : (title: existing.title, chordpro: existing.chordpro),
+      );
+    }
     // As the server (pb_hooks/songs.pb.js): deleting a song deletes the
     // personal adjustments and band arrangements for it, restoring it
     // restores those its deletion deleted (#1245).
@@ -2177,6 +2256,17 @@ class FakeSyncBackend implements SyncBackend {
       updatedBy: by ?? a.updatedBy,
       ownerId: a.ownerId,
     );
+    final wasThere = attachments[a.id]?.deleted == false;
+    if (!a.personal && wasThere == a.deleted) {
+      _addSongChange(
+        a.deleted
+            ? SongChangeKind.attachmentRemoved
+            : SongChangeKind.attachmentAdded,
+        a.songId,
+        by: stored.updatedBy,
+        attachment: a.name,
+      );
+    }
     attachments[a.id] = stored;
     if (bytes != null) files[stored.file!] = bytes;
     return stored;

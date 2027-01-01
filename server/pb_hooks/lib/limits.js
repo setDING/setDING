@@ -28,6 +28,10 @@ const TEXT_LIMITS = {
   overlays: { ...PERSONAL, fields: ["data", "midi", "midi_programs"] },
 };
 
+/// The texts of the change history of an organization's songs (ADR-0092), in
+/// MB; over it the oldest entries go (song_changes.js).
+const HISTORY_LIMIT = { env: "SETDING_MAX_SONG_HISTORY_MB", max: 200 };
+
 /// See [existing].
 const REPORT_DAYS = 30;
 
@@ -46,7 +50,7 @@ function limit({ env, max }) {
 
 /// Throws when one of the environment variables is invalid (at the start).
 function checkConfiguration() {
-  for (const it of Object.values(LIMITS).concat(Object.values(TEXT_LIMITS))) limit(it);
+  for (const it of Object.values(LIMITS).concat(Object.values(TEXT_LIMITS), HISTORY_LIMIT)) limit(it);
 }
 
 function count(app, sql, params) {
@@ -200,4 +204,4 @@ function checkText(e) {
   });
 }
 
-module.exports = { LIMITS, TEXT_LIMITS, checkConfiguration, checkCreate, checkText };
+module.exports = { LIMITS, TEXT_LIMITS, HISTORY_LIMIT, limit, checkConfiguration, checkCreate, checkText };

@@ -9088,4 +9088,86 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get partNoteLouder => 'lauter';
+
+  @override
+  String get songChanges => 'Änderungsverlauf';
+
+  @override
+  String songChangesOf(String title) {
+    return 'Änderungsverlauf · $title';
+  }
+
+  @override
+  String get songChangesEmpty => 'Noch keine Änderungen aufgezeichnet.';
+
+  @override
+  String get songChangesOffline =>
+      'Der Änderungsverlauf kommt vom Server. Verbinde dich mit dem Internet und versuche es erneut.';
+
+  @override
+  String get songChangesUnavailable =>
+      'Der Änderungsverlauf ist nicht verfügbar: Der Server kennt ihn noch nicht, oder du gehörst nicht mehr zur Organisation.';
+
+  @override
+  String get songChangesRetry => 'Erneut versuchen';
+
+  @override
+  String get songChangesMore => 'Ältere Änderungen laden';
+
+  @override
+  String get songChangeUnknown => 'Unbekannte Person';
+
+  @override
+  String get songChangeBaseline => 'Stand zu Beginn des Verlaufs';
+
+  @override
+  String songChangeAttachmentAdded(String name) {
+    return 'Anhang «$name» hinzugefügt';
+  }
+
+  @override
+  String songChangeAttachmentRemoved(String name) {
+    return 'Anhang «$name» entfernt';
+  }
+
+  @override
+  String songChangeTitle(String before, String after) {
+    return 'Titel $after statt $before';
+  }
+
+  @override
+  String songChangeKey(String before, String after) {
+    return 'Tonart $after statt $before';
+  }
+
+  @override
+  String songChangeTempo(String before, String after) {
+    return 'Tempo $after statt $before';
+  }
+
+  @override
+  String songChangeLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Zeilen geändert',
+      one: '1 Zeile geändert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get songChangeBefore => 'Vorher';
+
+  @override
+  String get songChangeAfter => 'Nachher';
+
+  @override
+  String get songChangeOpenSong => 'Song öffnen';
+
+  @override
+  String get dayToday => 'Heute';
+
+  @override
+  String get dayYesterday => 'Gestern';
 }

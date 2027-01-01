@@ -38,6 +38,8 @@ import createVersion from '../../../../../docs/screenshots/create_version_de.png
 import songsTrash from '../../../../../docs/screenshots/songs_trash_de.png';
 import songsTrashMenu from '../../../../../docs/screenshots/songs_trash_menu_de.png';
 import songsTrashPdf from '../../../../../docs/screenshots/songs_trash_pdf_de.png';
+import songChanges from '../../../../../docs/screenshots/song_changes_de.png';
+import songChangesPhone from '../../../../../docs/screenshots/song_changes_phone_de.png';
 import songConflict from '../../../../../docs/screenshots/song_conflict_de.png';
 import songConflictPhone from '../../../../../docs/screenshots/song_conflict_phone_de.png';
 
@@ -482,6 +484,29 @@ löschen** gibt den Platz also sofort frei, **Wiederherstellen** hängt das PDF 
 an seinen Song.
 
 <Image src={songsTrashPdf} alt="Der Papierkorb mit dem PDF «Bläser» von «Morning Light» und seinem Menü mit Wiederherstellen und Endgültig löschen" />
+
+## Änderungsverlauf
+
+Wer hat was wann geändert? Menü ⋮ der Songliste → **Änderungsverlauf** zeigt die
+Änderungen an allen Songs der Bibliothek, nach Tagen und die neuesten zuerst: den Song,
+was sich geändert hat, die Person und die Uhrzeit. Auch hinzugefügte und entfernte
+Anhänge stehen dort.
+
+<Image src={songChanges} alt="Der Änderungsverlauf der Bibliothek nach Tagen: Ben hat bei Morning Light die Tonart geändert, darunter aufgeklappt die Zeilen Vorher und Nachher, dann ein neuer Anhang und eine Änderung des Tempos von Ann" />
+
+Ein Tipp auf eine Textänderung zeigt die Zeilen **Vorher** und **Nachher**, **Song
+öffnen** den Song. Nur die Änderungen eines einzelnen Songs zeigt das Menü ⋮ dieses
+Songs → **Änderungsverlauf**:
+
+<Image src={songChangesPhone} alt="Der Änderungsverlauf des Songs Morning Light auf dem Handy mit einer Änderung von Ben und dem Anlegen des Songs durch Ann" />
+
+- Den Änderungsverlauf sehen alle Mitglieder der Organisation, auch frühere Texte.
+- Er kommt vom Server und braucht eine Internetverbindung. Offline gemachte Änderungen
+  erscheinen mit der Zeit, zu der sie synchronisiert wurden.
+- Lückenlos ist er, seit dein Server ihn aufzeichnet. Bei älteren Songs steht
+  zuunterst der **Stand zu Beginn des Verlaufs**.
+- Löschst du einen Song endgültig, verschwindet auch sein Verlauf.
+- Die lokale Bibliothek hat keinen Änderungsverlauf.
 
 ## Konflikte
 

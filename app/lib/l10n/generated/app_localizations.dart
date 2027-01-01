@@ -13819,6 +13819,126 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'lauter'**
   String get partNoteLouder;
+
+  /// No description provided for @songChanges.
+  ///
+  /// In de, this message translates to:
+  /// **'Änderungsverlauf'**
+  String get songChanges;
+
+  /// No description provided for @songChangesOf.
+  ///
+  /// In de, this message translates to:
+  /// **'Änderungsverlauf · {title}'**
+  String songChangesOf(String title);
+
+  /// No description provided for @songChangesEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Änderungen aufgezeichnet.'**
+  String get songChangesEmpty;
+
+  /// No description provided for @songChangesOffline.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Änderungsverlauf kommt vom Server. Verbinde dich mit dem Internet und versuche es erneut.'**
+  String get songChangesOffline;
+
+  /// No description provided for @songChangesUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Änderungsverlauf ist nicht verfügbar: Der Server kennt ihn noch nicht, oder du gehörst nicht mehr zur Organisation.'**
+  String get songChangesUnavailable;
+
+  /// No description provided for @songChangesRetry.
+  ///
+  /// In de, this message translates to:
+  /// **'Erneut versuchen'**
+  String get songChangesRetry;
+
+  /// No description provided for @songChangesMore.
+  ///
+  /// In de, this message translates to:
+  /// **'Ältere Änderungen laden'**
+  String get songChangesMore;
+
+  /// No description provided for @songChangeUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Unbekannte Person'**
+  String get songChangeUnknown;
+
+  /// No description provided for @songChangeBaseline.
+  ///
+  /// In de, this message translates to:
+  /// **'Stand zu Beginn des Verlaufs'**
+  String get songChangeBaseline;
+
+  /// No description provided for @songChangeAttachmentAdded.
+  ///
+  /// In de, this message translates to:
+  /// **'Anhang «{name}» hinzugefügt'**
+  String songChangeAttachmentAdded(String name);
+
+  /// No description provided for @songChangeAttachmentRemoved.
+  ///
+  /// In de, this message translates to:
+  /// **'Anhang «{name}» entfernt'**
+  String songChangeAttachmentRemoved(String name);
+
+  /// No description provided for @songChangeTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Titel {after} statt {before}'**
+  String songChangeTitle(String before, String after);
+
+  /// No description provided for @songChangeKey.
+  ///
+  /// In de, this message translates to:
+  /// **'Tonart {after} statt {before}'**
+  String songChangeKey(String before, String after);
+
+  /// No description provided for @songChangeTempo.
+  ///
+  /// In de, this message translates to:
+  /// **'Tempo {after} statt {before}'**
+  String songChangeTempo(String before, String after);
+
+  /// No description provided for @songChangeLines.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Zeile geändert} other{{count} Zeilen geändert}}'**
+  String songChangeLines(int count);
+
+  /// No description provided for @songChangeBefore.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorher'**
+  String get songChangeBefore;
+
+  /// No description provided for @songChangeAfter.
+  ///
+  /// In de, this message translates to:
+  /// **'Nachher'**
+  String get songChangeAfter;
+
+  /// No description provided for @songChangeOpenSong.
+  ///
+  /// In de, this message translates to:
+  /// **'Song öffnen'**
+  String get songChangeOpenSong;
+
+  /// No description provided for @dayToday.
+  ///
+  /// In de, this message translates to:
+  /// **'Heute'**
+  String get dayToday;
+
+  /// No description provided for @dayYesterday.
+  ///
+  /// In de, this message translates to:
+  /// **'Gestern'**
+  String get dayYesterday;
 }
 
 class _AppLocalizationsDelegate

@@ -61,6 +61,7 @@ import 'fitted_song_body.dart';
 import 'song_annotations_section.dart';
 import 'song_adjustments_bar.dart';
 import 'song_attachments_card.dart';
+import 'song_changes_screen.dart' show songChangesIcon;
 
 /// Shows a song. The band arrangement, the personal adjustments, the
 /// sources and the attachments open in side panels from the app bar, so the
@@ -697,6 +698,9 @@ class _SongScreenState extends ConsumerState<SongScreen> {
                       path: AppPaths.song(song.id),
                       title: song.title,
                     ),
+                    'changes' => context.push<void>(
+                      AppPaths.songChanges(song.id),
+                    ),
                     'linkVersion' => linkLanguageVersion(context, ref, song),
                     'createVersion' => createSongVersion(context, ref, song),
                     'unlinkVersion' => unlinkLanguageVersion(
@@ -726,6 +730,15 @@ class _SongScreenState extends ConsumerState<SongScreen> {
                         value: 'shareLink',
                         icon: Icons.share_outlined,
                         label: l10n.linkShare,
+                      ),
+                    // Who changed it when (ADR-0092); not for the local
+                    // library, which only its person changes.
+                    if (song.libraryId != localBandId)
+                      MenuAction(
+                        key: const Key('song-changes'),
+                        value: 'changes',
+                        icon: songChangesIcon,
+                        label: l10n.songChanges,
                       ),
                     // Review status (ADR-0060), for whoever may edit.
                     if (canEdit && song.reviewState == null)

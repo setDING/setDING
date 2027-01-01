@@ -245,6 +245,61 @@ mixin PocketBaseOrganizations on PocketBaseSession {
       });
 
   @override
+  Future<SongChangePage> fetchSongChanges(
+    String organizationId, {
+    String? songId,
+    int? before,
+  }) => signedIn(() async {
+    final result = await pb.send<dynamic>(
+      '/api/setding/song-changes/'
+      '${Uri.encodeComponent(organizationId)}',
+      query: {'song': ?songId, 'before': ?before},
+    ) as Map;
+    return (
+      changes: [
+        for (final c
+            in (result['changes'] as List? ?? const [])
+                .cast<Map<String, dynamic>>())
+          ?_songChange(c),
+      ],
+      next: (result['next'] as num?)?.toInt(),
+    );
+  });
+
+  /// An entry of the change history; null for a kind this version of the
+  /// app does not know.
+  static RemoteSongChange? _songChange(Map<String, dynamic> c) {
+    final kind = switch (c['kind']) {
+      'baseline' => SongChangeKind.baseline,
+      'created' => SongChangeKind.created,
+      'text' => SongChangeKind.text,
+      'attachment_added' => SongChangeKind.attachmentAdded,
+      'attachment_removed' => SongChangeKind.attachmentRemoved,
+      _ => null,
+    };
+    final at = DateTime.tryParse(c['at'] as String? ?? '');
+    if (kind == null || at == null) return null;
+    final user = c['user'] as String? ?? '';
+    return RemoteSongChange(
+      id: c['id'] as String,
+      songId: c['song'] as String,
+      kind: kind,
+      at: at.toLocal(),
+      userId: user.isEmpty ? null : user,
+      title: c['title'] as String? ?? '',
+      chordpro: c['chordpro'] as String? ?? '',
+      previous: switch (c['previous']) {
+        final Map<dynamic, dynamic> p => (
+          title: p['title'] as String? ?? '',
+          chordpro: p['chordpro'] as String? ?? '',
+        ),
+        _ => null,
+      },
+      attachment: c['attachment'] as String?,
+    );
+  }
+
+  @override
   Future<OrgStorage?> fetchOrgStorage(String organizationId) =>
       signedIn(() async {
         try {

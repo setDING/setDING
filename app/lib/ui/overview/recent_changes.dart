@@ -10,7 +10,11 @@ import '../../data/storage_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../settings/settings.dart'
     show nameFormatProvider, sharedPreferencesProvider;
-import '../sets/sets_screen.dart' show openSet;
+import '../sets/sets_screen.dart' show formatGigTime, openSet;
+import '../songs/song_changes_screen.dart' show songChangesIcon;
+import '../widgets/day_grouped.dart';
+import '../widgets/dialogs.dart';
+import '../widgets/page_width.dart';
 import '../routes.dart';
 
 /// When this device last showed the overview (ADR-0045): a device
@@ -58,28 +62,38 @@ final recentChangesProvider = StreamProvider.autoDispose
       ], since: all ? null : ref.watch(overviewLastShownProvider));
     });
 
+/// The name a person is shown by: without a name their e-mail address.
+String _shownName(NameFormat format, PersonName person, String? email) {
+  final shown = person.format(format);
+  return shown.isNotEmpty ? shown : (email ?? '');
+}
+
+/// Names of the people of an organization by user ID, from the members
+/// stored on this device.
+final orgPersonNamesProvider = Provider.autoDispose
+    .family<Map<String, String>, String>((ref, organizationId) {
+      final format = ref.watch(nameFormatProvider);
+      return {
+        for (final m
+            in ref.watch(orgMembersProvider(organizationId)).value ??
+                const <OrgMembershipEntry>[])
+          m.userId: _shownName(format, m.person, m.userEmail),
+      }..removeWhere((_, n) => n.isEmpty);
+    });
+
 /// Names of the people of the current band and its organization by user
 /// ID, from the members stored on this device; a person without a name is
 /// shown by their e-mail address.
 final personNamesProvider = Provider.autoDispose<Map<String, String>>((ref) {
   final band = ref.watch(currentBandProvider);
   final format = ref.watch(nameFormatProvider);
-  String name(PersonName person, String? email) {
-    final shown = person.format(format);
-    return shown.isNotEmpty ? shown : (email ?? '');
-  }
-
   final org = band.organizationId;
   return {
-    if (org != null)
-      for (final m
-          in ref.watch(orgMembersProvider(org)).value ??
-              const <OrgMembershipEntry>[])
-        m.userId: name(m.person, m.userEmail),
+    if (org != null) ...ref.watch(orgPersonNamesProvider(org)),
     for (final m
         in ref.watch(bandMembersProvider(band.id)).value ??
             const <MembershipEntry>[])
-      m.userId: name(m.person, m.userEmail),
+      m.userId: _shownName(format, m.person, m.userEmail),
   }..removeWhere((_, n) => n.isEmpty);
 });
 
@@ -118,12 +132,13 @@ String describeChange(AppLocalizations l10n, RecentChange change) {
 /// One change: the song or set, what changed and who changed it. Opens
 /// the song or set.
 class RecentChangeTile extends ConsumerWidget {
-  const RecentChangeTile(this.change, {super.key, this.showDate = false});
+  const RecentChangeTile(this.change, {super.key, this.showTime = false});
 
   final RecentChange change;
 
-  /// With the date of the change (the full list).
-  final bool showDate;
+  /// With the time of the change and, for a song, a button that opens its
+  /// change history (ADR-0092): the full list, which names the days.
+  final bool showTime;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -134,8 +149,7 @@ class RecentChangeTile extends ConsumerWidget {
     final subtitle = [
       describeChange(l10n, change),
       if (name != null) l10n.changeBy(name),
-      if (showDate)
-        MaterialLocalizations.of(context).formatShortDate(change.at),
+      if (showTime) formatGigTime(context, change.at),
     ].join(' · ');
     final isSet = change.kind.isSet;
     return ListTile(
@@ -148,6 +162,15 @@ class RecentChangeTile extends ConsumerWidget {
       }),
       title: Text(change.title, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(subtitle),
+      trailing: showTime && !isSet
+          ? IconButton(
+              key: ValueKey('recent-change-history-${change.recordId}'),
+              tooltip: l10n.songChanges,
+              icon: const Icon(songChangesIcon),
+              onPressed: () =>
+                  context.push<void>(AppPaths.songChanges(change.recordId)),
+            )
+          : null,
       onTap: () => isSet
           ? openSet(context, ref, change.recordId, wide: false)
           : context.push<void>(AppPaths.song(change.recordId)),
@@ -168,20 +191,17 @@ class RecentChangesScreen extends ConsumerWidget {
       body: changes == null
           ? const SizedBox.shrink()
           : changes.isEmpty
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  l10n.recentChangesEmpty,
-                  textAlign: TextAlign.center,
+          ? EmptyState(icon: Icons.history, message: l10n.recentChangesEmpty)
+          : PageWidth(
+              child: ListView.builder(
+                key: const Key('recent-changes-list'),
+                itemCount: changes.length,
+                itemBuilder: (context, i) => DayGrouped(
+                  day: changes[i].at,
+                  previous: i == 0 ? null : changes[i - 1].at,
+                  child: RecentChangeTile(changes[i], showTime: true),
                 ),
               ),
-            )
-          : ListView.builder(
-              key: const Key('recent-changes-list'),
-              itemCount: changes.length,
-              itemBuilder: (context, i) =>
-                  RecentChangeTile(changes[i], showDate: true),
             ),
     );
   }

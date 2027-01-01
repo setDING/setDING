@@ -66,8 +66,12 @@ void main() {
 
   test('what belongs to a song is deleted with it', () {
     // Attachments and personal PDFs stay as they are and are purged with
-    // their song (ADR-0044).
-    expect(list('WITH_SONG').union(list('FILES')), related('song', 'songs'));
+    // their song (ADR-0044); so is the change history (ADR-0092).
+    expect({
+      ...list('WITH_SONG'),
+      ...list('FILES'),
+      'song_changes',
+    }, related('song', 'songs'));
   });
 
   test('what belongs to a band is deleted with it', () {
@@ -97,6 +101,7 @@ void main() {
         'invites',
         'org_memberships',
         'personal_attachments',
+        'song_changes',
         'song_reports',
       },
     );

@@ -32,6 +32,7 @@ import 'song_list.dart';
 import 'tag_manager.dart';
 import 'tag_selection.dart';
 import '../routes.dart';
+import 'song_changes_screen.dart' show songChangesIcon;
 
 /// Songs of the list in the order [sort], with the hits of the search that
 /// found them.
@@ -355,6 +356,9 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
                       ),
                       'backup' => exportBackup(context, ref, library),
                       'tags' => manageTags(context),
+                      'changes' => context.push<void>(
+                        AppPaths.libraryChanges(library.id),
+                      ),
                       'usage' => context.push<void>(
                         AppPaths.libraryUsage(library.id),
                       ),
@@ -366,6 +370,14 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
                         icon: Icons.checklist,
                         label: l10n.selectMode,
                       ),
+                      // ADR-0092: for everyone who sees the library.
+                      if (!library.isLocal)
+                        MenuAction(
+                          key: const Key('songs-changes'),
+                          value: 'changes',
+                          icon: songChangesIcon,
+                          label: l10n.songChanges,
+                        ),
                       // Rename, merge and remove tags (#1552): for those
                       // who may edit every song of the library.
                       if (library.isLocal || library.isLibrarian)

@@ -183,3 +183,51 @@ class RemoteAttachment {
   /// Last editor (ADR-0045); set by the server, never sent.
   final String? updatedBy;
 }
+
+/// What an entry of the change history of a song is about (ADR-0092).
+enum SongChangeKind {
+  /// The song as it was when the server began to keep the history.
+  baseline,
+  created,
+  text,
+  attachmentAdded,
+  attachmentRemoved,
+}
+
+/// An entry of the change history of a song (ADR-0092).
+@immutable
+class RemoteSongChange {
+  const RemoteSongChange({
+    required this.id,
+    required this.songId,
+    required this.kind,
+    required this.at,
+    this.userId,
+    this.title = '',
+    this.chordpro = '',
+    this.previous,
+    this.attachment,
+  });
+
+  final String id;
+  final String songId;
+  final SongChangeKind kind;
+  final DateTime at;
+
+  /// Who made the change; null when the account was deleted.
+  final String? userId;
+
+  /// The song after the change; empty for an attachment.
+  final String title;
+  final String chordpro;
+
+  /// The song before a change of its text; null when it is not known.
+  final ({String title, String chordpro})? previous;
+
+  /// The name of the attachment.
+  final String? attachment;
+}
+
+/// A page of the change history, newest first; [next] asks for the one
+/// after it, null on the last page.
+typedef SongChangePage = ({List<RemoteSongChange> changes, int? next});

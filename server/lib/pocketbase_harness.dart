@@ -594,7 +594,7 @@ class Client {
       send('DELETE', '/api/collections/$collection/records/$id');
 
   /// Collections without a `revision` (not synced to the devices).
-  static const _unsynced = {'users', 'invites', 'org_requests'};
+  static const _unsynced = {'users', 'invites', 'org_requests', 'song_changes'};
 
   /// Lists all records visible to this client, optionally filtered; synced
   /// collections are sorted by revision.

@@ -9091,4 +9091,87 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get partNoteLouder => 'plus fort';
+
+  @override
+  String get songChanges => 'Historique des modifications';
+
+  @override
+  String songChangesOf(String title) {
+    return 'Historique · $title';
+  }
+
+  @override
+  String get songChangesEmpty =>
+      'Aucune modification enregistrée pour le moment.';
+
+  @override
+  String get songChangesOffline =>
+      'L\'historique des modifications vient du serveur. Connecte-toi à Internet et réessaie.';
+
+  @override
+  String get songChangesUnavailable =>
+      'L\'historique des modifications n\'est pas disponible : le serveur ne le propose pas encore, ou tu ne fais plus partie de l\'organisation.';
+
+  @override
+  String get songChangesRetry => 'Réessayer';
+
+  @override
+  String get songChangesMore => 'Charger les modifications plus anciennes';
+
+  @override
+  String get songChangeUnknown => 'Personne inconnue';
+
+  @override
+  String get songChangeBaseline => 'État au début de l\'historique';
+
+  @override
+  String songChangeAttachmentAdded(String name) {
+    return 'Pièce jointe « $name » ajoutée';
+  }
+
+  @override
+  String songChangeAttachmentRemoved(String name) {
+    return 'Pièce jointe « $name » supprimée';
+  }
+
+  @override
+  String songChangeTitle(String before, String after) {
+    return 'Titre $after au lieu de $before';
+  }
+
+  @override
+  String songChangeKey(String before, String after) {
+    return 'Tonalité $after au lieu de $before';
+  }
+
+  @override
+  String songChangeTempo(String before, String after) {
+    return 'Tempo $after au lieu de $before';
+  }
+
+  @override
+  String songChangeLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lignes modifiées',
+      one: '1 ligne modifiée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get songChangeBefore => 'Avant';
+
+  @override
+  String get songChangeAfter => 'Après';
+
+  @override
+  String get songChangeOpenSong => 'Ouvrir le morceau';
+
+  @override
+  String get dayToday => 'Aujourd\'hui';
+
+  @override
+  String get dayYesterday => 'Hier';
 }

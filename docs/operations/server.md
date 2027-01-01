@@ -498,6 +498,9 @@ the tunnel creates its own CNAME records.
   personal adjustments per person and organization (`SETDING_MAX_PERSONAL_DATA_MB`);
   `0` or `off` for none. At the limit, only what grows is refused. For comparison:
   a library of 264 songs takes 0.3 MB.
+- **Change history of songs** (ADR-0092): every change keeps the song's text, at most
+  200 MB per organization (`SETDING_MAX_SONG_HISTORY_MB`; `0` or `off` for none).
+  Over it the oldest entries are deleted.
 - **Now and before updates:** `make server-backup` (and `install.sh` before every
   version change) runs `setding-backup-now`: SQLite's online backup of `data.db`
   (integrity checked) plus `storage/`, as a ZIP in the same format and folder, so
