@@ -9552,6 +9552,12 @@ abstract class AppLocalizations {
   /// **'Keine Songs mehr in diesem Filter.'**
   String get songsFilterEmpty;
 
+  /// Above the song list while a search or filter narrows it (#2199): how many of the library's songs it shows.
+  ///
+  /// In de, this message translates to:
+  /// **'{shown} von {total, plural, =1{1 Song} other{{total} Songs}}'**
+  String songsShown(int shown, int total);
+
   /// No description provided for @playHistory.
   ///
   /// In de, this message translates to:

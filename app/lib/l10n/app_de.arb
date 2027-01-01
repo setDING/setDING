@@ -3552,6 +3552,18 @@
     }
   },
   "songsFilterEmpty": "Keine Songs mehr in diesem Filter.",
+  "songsShown": "{shown} von {total, plural, =1{1 Song} other{{total} Songs}}",
+  "@songsShown": {
+    "description": "Above the song list while a search or filter narrows it (#2199): how many of the library's songs it shows.",
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "playHistory": "Gespielt",
   "playHistoryOf": "Gespielt von {band}",
   "@playHistoryOf": {

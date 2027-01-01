@@ -264,7 +264,12 @@ class SongRepository {
   }
 
   /// How many songs of [libraryId] are not in the trash.
-  Future<int> countSongs() {
+  Future<int> countSongs() => _songCount().getSingle();
+
+  /// [countSongs], again whenever it changes.
+  Stream<int> watchSongCount() => _songCount().watchSingle();
+
+  Selectable<int> _songCount() {
     final count = db.songs.id.count();
     return (db.selectOnly(db.songs)
           ..addColumns([count])
@@ -272,8 +277,7 @@ class SongRepository {
             db.songs.libraryId.equals(libraryId) &
                 db.songs.deleted.equals(false),
           ))
-        .map((r) => r.read(count) ?? 0)
-        .getSingle();
+        .map((r) => r.read(count) ?? 0);
   }
 
   Future<SongEntry?> getSong(String id) => (db.select(

@@ -119,6 +119,18 @@ class _SongPickerState extends ConsumerState<_SongPicker> {
     final usedLanguages =
         ref.watch(bandSongLanguagesProvider).value ?? const <String>{};
     final languages = usedLanguages.difference(const {noSongLanguage});
+    final list = switch (results.value) {
+      (:final songs, hits: _, :final sort) => filter.apply(
+        songs,
+        lastPlayed: lastPlayed,
+        staleAfterMonths: currentBand.id == widget.bandId
+            ? currentBand.staleAfterMonths
+            : 0,
+        byLastPlayed: byLastPlayed,
+        byBandKey: sort == SongSort.bandKey ? arrangements : null,
+      ),
+      null => const <SongListEntry>[],
+    };
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.title ?? l10n.selectSongs),
@@ -150,6 +162,10 @@ class _SongPickerState extends ConsumerState<_SongPicker> {
       ),
       body: Column(
         children: [
+          SongCount(
+            shown: results.hasValue ? list.length : null,
+            total: ref.watch(bandSongCountProvider).value,
+          ),
           SongFilters(
             filter: filter,
             onChanged: (filter) => setState(() => _filter = filter),
@@ -164,15 +180,6 @@ class _SongPickerState extends ConsumerState<_SongPicker> {
               value: results,
               data: (results) {
                 final (songs: all, :hits, :sort) = results;
-                final list = filter.apply(
-                  all,
-                  lastPlayed: lastPlayed,
-                  staleAfterMonths: currentBand.id == widget.bandId
-                      ? currentBand.staleAfterMonths
-                      : 0,
-                  byLastPlayed: byLastPlayed,
-                  byBandKey: sort == SongSort.bandKey ? arrangements : null,
-                );
                 if (list.isEmpty) {
                   return EmptyState(
                     icon: Icons.library_music_outlined,
