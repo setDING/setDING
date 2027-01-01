@@ -93,12 +93,14 @@ class SoLoudClickOutput implements ClickOutput {
   Future<void> _init() async {
     try {
       if (!_soloud.isInitialized) {
-        await _soloud.init(
-          sampleRate: 44100,
-          bufferSize: kIsWeb
-              ? _bufferSize
-              : bufferSizeOn(defaultTargetPlatform),
-        );
+        try {
+          await _start();
+        } catch (e) {
+          // On a cold Android tablet the device sometimes does not reach the
+          // state "started" the first time, and does right after (#2164).
+          _log.warning('The audio engine did not start, trying again', e);
+          await _start();
+        }
       }
       // The clicks of a whole bar can be scheduled one by one (#2012); a
       // voice above the engine's default of 16 would come late.
@@ -108,6 +110,11 @@ class SoLoudClickOutput implements ClickOutput {
       rethrow;
     }
   }
+
+  Future<void> _start() => _soloud.init(
+    sampleRate: 44100,
+    bufferSize: kIsWeb ? _bufferSize : bufferSizeOn(defaultTargetPlatform),
+  );
 
   /// The engine's own idle time before it stops the device.
   static const _idle = Duration(milliseconds: 500);

@@ -74,6 +74,8 @@ with the idle-time preparation of the next song (#296).
   clock and a fixed start time, never accumulated, so a long frame delays only the
   drawing, never the beat.
 - The engine mixes 512 frames at a time on Android, 2048 on the other platforms (#2022).
+- An audio engine that fails to start is tried once more at once (#2164); only then does
+  the beat run without the click.
 - **Between two changes the display rests:** it asks for a frame only when a beat or a
   subdivision lights or goes out; only the bouncing ball and the flowing pie draw every
   frame (#2020).
@@ -272,6 +274,7 @@ with the idle-time preparation of the next song (#296).
 - 2027-01-01: Owner request (#2178): the title above the song map is **bold**, to be read from the kit. The title of the chord sheet stays as it was.
 - 2027-01-01: Drummer feedback (#2183): the **beep** seemed to come late, the click and the woodblock did not. All sounds are scheduled alike; the beep faded in over 3 ms and kept its level for 60 ms, so half of its energy came only after 30 ms (click 5 ms, woodblock 9 ms). It now fades in within 0.5 ms and decays like the woodblock (20 ms), half of its energy within about 10 ms. It is about 6 dB quieter than before in the mean level, at the same peak and still louder than the other two. Every click sound has to strike at once and die away (test in `click_engine_test.dart`).
 - 2027-01-01: Owner decision (#2185): the **pitch of the click is adjustable** instead of offering more sounds. **Each sound has its own pitch**: the slider below the sounds sets that of the chosen one, -12 to +12 semitones, the accented and the other beats together, so the interval between them stays; 0 is the sound as before. Releasing the slider plays the sample of #2074, a button resets it. Personal settings (`pitchClick`, `pitchWoodblock`, `pitchBeep`), synced like the sound. Not taken: one pitch for all sounds, separate pitches for the 1 and the other beats, a pitch per song.
+- 2027-01-01: The **first start of the audio engine** failed in 3 of 6 cold starts on the reference tablet (#2164, seen while measuring #2022): AAudio did not reach the state *started* within about 0.4 s, and a second start right after always worked in about 50 ms. A failed start is therefore tried once more at once, so the click is ready for the first tap. If the second one fails too, the beat runs without the click, with the notice, and the next start of the beat tries again.
 
 ## Open points
 

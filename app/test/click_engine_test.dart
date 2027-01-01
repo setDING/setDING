@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:chordpro/chordpro.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform;
+import 'package:flutter_soloud/flutter_soloud.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:setding/audio/click_output.dart';
 import 'package:setding/audio/beat_timeline.dart';
@@ -22,6 +23,39 @@ void main() {
         platform == TargetPlatform.android ? 512 : 2048,
       );
     }
+  });
+
+  // Regression tests for #2164.
+  group('the start of the audio engine', () {
+    test('is tried again at once when it fails the first time', () async {
+      final soloud = _FailingSoLoud(failures: 1);
+      expect(await SoLoudClickOutput(soloud: soloud).ensureReady(), isTrue);
+      expect((soloud.inits, soloud.deviceStarts), (2, 1));
+    });
+
+    test('is given up after the second time, until asked again', () async {
+      final soloud = _FailingSoLoud(failures: 2);
+      final output = SoLoudClickOutput(soloud: soloud);
+      expect(await output.ensureReady(), isFalse);
+      expect((soloud.inits, soloud.deviceStarts), (2, 0));
+      expect(await output.ensureReady(), isTrue);
+      expect(soloud.inits, 3);
+    });
+
+    test('without audio the beat runs without the click, with the '
+        'notice', () async {
+      final metronome = Metronome(
+        output: SoLoudClickOutput(soloud: _FailingSoLoud(failures: 100)),
+      );
+      await metronome.start(
+        meter: Meter.common,
+        bpm: 120,
+        config: const ClickConfig(enabled: true),
+      );
+      expect(metronome.running.value, isTrue);
+      expect(metronome.clickUnavailable.value, isTrue);
+      await metronome.stop();
+    });
   });
 
   final fourFour = Meter.common;
@@ -920,4 +954,46 @@ void main() {
       );
     });
   });
+}
+
+/// An audio engine whose first [failures] starts fail, as on a cold tablet.
+class _FailingSoLoud extends Fake implements SoLoud {
+  _FailingSoLoud({required this.failures});
+
+  final int failures;
+  var inits = 0;
+  var deviceStarts = 0;
+
+  @override
+  bool get isInitialized => inits > failures;
+
+  @override
+  Future<void> init({
+    PlaybackDevice? device,
+    bool automaticCleanup = false,
+    int sampleRate = 44100,
+    int bufferSize = 2048,
+    Channels channels = Channels.stereo,
+    bool lowLatency = true,
+    AndroidAAudioAttributes androidAAudioAttributes =
+        AndroidAAudioAttributes.mediaMusic,
+    LinuxAudioBackend linuxAudioBackend = LinuxAudioBackend.auto,
+    int? devicePeriodFrames,
+    int? renderAheadFrames,
+  }) async {
+    inits++;
+    if (!isInitialized) throw StateError('ma_device_start failed');
+  }
+
+  @override
+  Future<void> startAudioDevice() async => deviceStarts++;
+
+  @override
+  void setMaxActiveVoiceCount(int maxVoiceCount) {}
+
+  @override
+  void setInaudibleBehavior(SoundHandle handle, bool mustTick, bool kill) {}
+
+  @override
+  Duration getPlayheadTime() => Duration.zero;
 }
