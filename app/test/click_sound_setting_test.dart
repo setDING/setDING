@@ -104,12 +104,26 @@ void main() {
     expect(out.wavOf(out.plays.single), barOf(ClickSound.click, pitch: 12));
     await tester.pump(const Duration(seconds: 3));
 
-    // Another sound keeps the pitch.
+    // Another sound has its own pitch.
     await tester.ensureVisible(find.text('Woodblock'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Woodblock'));
     await tester.pump();
-    expect(out.wavOf(out.plays.last), barOf(ClickSound.woodblock, pitch: 12));
+    expect(out.wavOf(out.plays.last), barOf(ClickSound.woodblock));
+    expect(stored(), 0);
+    expect(tester.widget<IconButton>(reset).onPressed, isNull);
+    await tester.pump(const Duration(seconds: 3));
+
+    // The first sound has kept its pitch.
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('settings-click-sound')),
+        matching: find.text('Click'),
+      ),
+    );
+    await tester.pump();
+    expect(stored(), 12);
+    expect(out.wavOf(out.plays.last), barOf(ClickSound.click, pitch: 12));
     await tester.pump(const Duration(seconds: 3));
 
     await tester.ensureVisible(reset);
@@ -117,7 +131,7 @@ void main() {
     await tester.tap(reset);
     await tester.pump();
     expect(stored(), 0);
-    expect(out.wavOf(out.plays.last), barOf(ClickSound.woodblock));
+    expect(out.wavOf(out.plays.last), barOf(ClickSound.click));
     await tester.pump(const Duration(seconds: 3));
     await app.dispose(tester);
   });

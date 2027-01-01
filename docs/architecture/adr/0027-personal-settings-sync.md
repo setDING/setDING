@@ -64,7 +64,7 @@ not.
    | `liveBattery` | device | Battery level in live mode (ADR-0007, #1515): not every device has a battery |
    | `liveClock`, `liveClockFormat`, `liveElapsed` | device | Time of day and playing time in live mode (ADR-0007, #1505): part of the live appearance of the screen that stands on stage |
    | `serverUrl`, `syncMode` | device | Installation and network |
-   | Drummer settings (ADR-0026): click on/off, accent on 1, sound and its pitch, start, duration, count-in bars | personal | How the drummer plays |
+   | Drummer settings (ADR-0026): click on/off, accent on 1, sound, pitch of each sound, start, duration, count-in bars | personal | How the drummer plays |
    | Drummer settings (ADR-0026): click volume, latency compensation | device | Depend on the audio output of the device (wired, USB, Bluetooth) |
 
    UI state stored in `SharedPreferences` outside `AppSettings` (selected band

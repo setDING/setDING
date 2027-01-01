@@ -841,7 +841,7 @@ Widget _beatSection(
         settings: s,
         onChanged: (v) => notifier.update((s) => s.copyWith(clickSound: v)),
         onPitchChanged: (v) =>
-            notifier.update((s) => s.copyWith(clickPitch: v)),
+            notifier.update((s) => s.withPitch(s.clickSound, v)),
       ),
       SettingsSwitch(
         icon: Icons.looks_one_outlined,

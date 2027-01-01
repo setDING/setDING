@@ -14,7 +14,8 @@ import 'settings_layout.dart';
 /// The choice of the click sound and its pitch (ADR-0026). A tapped sound is
 /// selected and plays at once, the button below plays the selected one again
 /// (#2074): one bar with the volume, accent and subdivision of the settings.
-/// The pitch plays when the slider is released (#2185).
+/// Each sound has its own pitch; it plays when the slider is released
+/// (#2185).
 class ClickSoundSetting extends ConsumerStatefulWidget {
   const ClickSoundSetting({
     super.key,
@@ -25,6 +26,8 @@ class ClickSoundSetting extends ConsumerStatefulWidget {
 
   final AppSettings settings;
   final ValueChanged<ClickSound> onChanged;
+
+  /// The new pitch of the chosen sound.
   final ValueChanged<int> onPitchChanged;
 
   @override
@@ -59,7 +62,8 @@ class _ClickSoundSettingState extends ConsumerState<ClickSoundSetting> {
   void _setPitch(int pitch) {
     setState(() => _dragged = null);
     widget.onPitchChanged(pitch);
-    unawaited(_play(widget.settings.copyWith(clickPitch: pitch)));
+    final settings = widget.settings;
+    unawaited(_play(settings.withPitch(settings.clickSound, pitch)));
   }
 
   Future<void> _play(AppSettings settings) async {

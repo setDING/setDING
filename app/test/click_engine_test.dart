@@ -877,7 +877,8 @@ void main() {
           instrument: 'drums',
           clickVolume: 0.4,
           clickSound: ClickSound.beep,
-          clickPitch: 3,
+          pitchClick: -4,
+          pitchBeep: 3,
           audioLatencyMs: 150,
         ),
       );

@@ -92,12 +92,29 @@ void main() {
   });
 
   test('the pitch of the click stays within an octave (#2185)', () {
-    int pitch(Object? v) => AppSettings.fromJson({'clickPitch': v}).clickPitch;
     expect(AppSettings.fromJson(const {}).clickPitch, 0);
-    expect(pitch('high'), 0);
-    expect(pitch(7), 7);
-    expect(pitch(40), 12);
-    expect(pitch(-40), -12);
+    for (final (sound, key) in [
+      (ClickSound.click, 'pitchClick'),
+      (ClickSound.woodblock, 'pitchWoodblock'),
+      (ClickSound.beep, 'pitchBeep'),
+    ]) {
+      int pitch(Object? v) =>
+          AppSettings.fromJson({'clickSound': sound.name, key: v}).clickPitch;
+      expect(pitch('high'), 0);
+      expect(pitch(7), 7);
+      expect(pitch(40), 12);
+      expect(pitch(-40), -12);
+    }
+  });
+
+  test('every click sound has its own pitch (#2185)', () {
+    var s = const AppSettings();
+    for (final (i, sound) in ClickSound.values.indexed) {
+      s = s.withPitch(sound, i + 1);
+    }
+    for (final (i, sound) in ClickSound.values.indexed) {
+      expect(s.copyWith(clickSound: sound).clickPitch, i + 1);
+    }
   });
 
   test('the subdivision of older versions was a boolean (#698)', () {

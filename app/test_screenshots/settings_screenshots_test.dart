@@ -1152,7 +1152,7 @@ void main() {
           'language': lang,
           'themeMode': dark ? 'dark' : 'light',
           'instrument': 'drums',
-          'clickPitch': 3,
+          'pitchClick': 3,
         },
       );
       await tester.pumpWidget(

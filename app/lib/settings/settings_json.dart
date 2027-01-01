@@ -71,7 +71,9 @@ const settingSyncScopes = <String, SettingSyncScope>{
   'countInBars': SettingSyncScope.personal,
   'clickAccent': SettingSyncScope.personal,
   'clickSound': SettingSyncScope.personal,
-  'clickPitch': SettingSyncScope.personal,
+  'pitchClick': SettingSyncScope.personal,
+  'pitchWoodblock': SettingSyncScope.personal,
+  'pitchBeep': SettingSyncScope.personal,
   'clickSubdivision': SettingSyncScope.personal,
   'beatSubdivision': SettingSyncScope.personal,
   'beatSubdivisionStyle': SettingSyncScope.personal,
@@ -196,7 +198,9 @@ extension on AppSettings {
     'clickVolume': clickVolume,
     'clickAccent': clickAccent,
     'clickSound': clickSound.name,
-    'clickPitch': clickPitch,
+    'pitchClick': pitchClick,
+    'pitchWoodblock': pitchWoodblock,
+    'pitchBeep': pitchBeep,
     // Not `off`, which means the standard since #1966 (see fromJson).
     'clickSubdivision': clickSubdivision == Subdivision.off
         ? _mainBeatsOnly
@@ -280,6 +284,9 @@ AppSettings decodeSettings(Map<String, Object?> json) {
     _ => null,
   };
 
+  int pitch(String key, int fallback) => (number(key)?.round() ?? fallback)
+      .clamp(-AppSettings.maxClickPitch, AppSettings.maxClickPitch);
+
   const d = AppSettings();
   return AppSettings(
     language: pick(LanguageMode.values, 'language', d.language),
@@ -362,10 +369,9 @@ AppSettings decodeSettings(Map<String, Object?> json) {
     ),
     clickAccent: flag('clickAccent', d.clickAccent),
     clickSound: pick(ClickSound.values, 'clickSound', d.clickSound),
-    clickPitch: (number('clickPitch')?.round() ?? d.clickPitch).clamp(
-      -AppSettings.maxClickPitch,
-      AppSettings.maxClickPitch,
-    ),
+    pitchClick: pitch('pitchClick', d.pitchClick),
+    pitchWoodblock: pitch('pitchWoodblock', d.pitchWoodblock),
+    pitchBeep: pitch('pitchBeep', d.pitchBeep),
     // A boolean before #698: on meant eighths. `off` was the default until
     // #1966 and was stored without being chosen, so it is the standard now.
     clickSubdivision: switch (json['clickSubdivision']) {
