@@ -57,12 +57,12 @@ Everybody else sees and plays the songs and adjusts them
 
 ## Find songs
 
-- **Search songs** finds songs by title and artist, and also by their lyrics
+- **Search songs** finds songs by title, subtitle and artist, and also by their lyrics
   (**Found in the lyrics**). The search field is ready when the list opens, so
   you can start typing right away. Tapping the search field again selects
   the text already in it, so a new search simply replaces the old one. If the search finds too many songs, tap
   **Search titles only** (T) on the right of the search field: it then looks
-  only in the song titles until you switch it off again. The song picker of a
+  only in titles and subtitles until you switch it off again. The song picker of a
   set does the same.
 - The line between the search field and the filters says how many songs the list
   shows: all of them ("148 songs") or, while a search or filter narrows it, how many
@@ -103,11 +103,15 @@ If you are in several organizations, switch at the top with **Switch song librar
 A tag is a line `{tag: …}` in a song; you add tags in the editor, in
 [**Song details**](/en/songs/editor/#insert-instead-of-typing) or by typing.
 
+If a song has a subtitle (`{subtitle: …}`), the song list shows it right below the
+title, for example which recording the song follows or who translated it. A long
+subtitle is cut off after two lines. The song picker of a set shows it too.
+
 In the song list, key, tempo and tags have a line of their own below the artist:
 the key behind the note icon, the tempo behind the speedometer icon, the tags
 behind the tag icon, each tag in its own frame.
 
-<Image src={songListTags} alt="The song list: below each title the artist and below it the key behind the note icon, the tempo behind the speedometer icon and the tags such as Communion and Worship framed behind the tag icon" />
+<Image src={songListTags} alt="The song list: below each title the artist, with the subtitle in between for Morning Light and Silent Snow, and below it the key behind the note icon, the tempo behind the speedometer icon and the tags such as Communion and Worship framed behind the tag icon" />
 
 A song shows its tags below its header. Tap a tag there to open the song list
 filtered by it, with the other songs that carry the same tag. The tags are not

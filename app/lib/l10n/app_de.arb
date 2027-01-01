@@ -29,11 +29,11 @@
   "searchClear": "Suche leeren",
   "searchSongTitles": "Songtitel suchen",
   "@searchSongTitles": {
-    "description": "Hint of the song search field while it searches only the titles (#1930)."
+    "description": "Hint of the song search field while it searches only the titles and subtitles (#1930, #2202)."
   },
   "searchTitlesOnly": "Nur in Titeln suchen",
   "@searchTitlesOnly": {
-    "description": "Tooltip of the toggle that limits the song search to the titles (#1930)."
+    "description": "Tooltip of the toggle that limits the song search to the titles and subtitles (#1930, #2202)."
   },
   "songIndexJump": "Zu {section} springen",
   "@songIndexJump": {

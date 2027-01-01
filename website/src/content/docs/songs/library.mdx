@@ -58,13 +58,13 @@ Alle anderen sehen und spielen die Songs und passen sie
 
 ## Songs finden
 
-- **Songs suchen** findet Songs nach Titel und Interpret, aber auch nach dem
+- **Songs suchen** findet Songs nach Titel, Untertitel und Interpret, aber auch nach dem
   Liedtext (**Im Liedtext gefunden**). Das Suchfeld ist beim Öffnen der Liste
   schon bereit, du kannst also gleich lostippen. Tippst du später wieder ins
   Suchfeld, ist der Text darin markiert: Eine neue Suche ersetzt einfach die
   alte. Findet die Suche zu viele Songs,
   tippe rechts im Suchfeld auf **Nur in Titeln suchen** (T): Dann sucht sie nur
-  noch in den Songtiteln, bis du es wieder ausschaltest. Das gilt auch für die
+  noch in Titeln und Untertiteln, bis du es wieder ausschaltest. Das gilt auch für die
   Songauswahl eines Sets.
 - Zwischen Suchfeld und Filtern steht, wie viele Songs die Liste zeigt: alle
   («148 Songs») oder, solange eine Suche oder ein Filter sie einschränkt, wie viele
@@ -108,12 +108,17 @@ wechseln**.
 Ein Tag ist eine Zeile `{tag: …}` im Song; du ergänzt Tags im Editor, in den
 [**Songdetails**](/songs/editor/#einfügen-statt-tippen) oder von Hand.
 
+Hat ein Song einen Untertitel (`{subtitle: …}`), steht er in der Songliste direkt
+unter dem Titel, etwa welcher Aufnahme der Song folgt oder wer ihn übersetzt hat.
+Ein langer Untertitel wird nach zwei Zeilen abgeschnitten. Die Songauswahl eines
+Sets zeigt ihn auch.
+
 In der Songliste stehen Tonart, Tempo und Tags auf einer eigenen Zeile unter dem
 Interpreten: die Tonart hinter dem Noten-Symbol, das Tempo hinter dem
 Tacho-Symbol, die Tags hinter dem Tag-Symbol, jeder Tag in einem
 eigenen Rahmen.
 
-<Image src={songListTags} alt="Die Songliste: unter jedem Titel der Interpret und darunter die Tonart hinter dem Noten-Symbol, das Tempo hinter dem Tacho-Symbol und die Tags wie Abendmahl und Anbetung umrahmt hinter dem Tag-Symbol" />
+<Image src={songListTags} alt="Die Songliste: unter jedem Titel der Interpret, bei Morning Light und Silent Snow dazwischen der Untertitel, und darunter die Tonart hinter dem Noten-Symbol, das Tempo hinter dem Tacho-Symbol und die Tags wie Abendmahl und Anbetung umrahmt hinter dem Tag-Symbol" />
 
 Ein Song zeigt seine Tags unter dem Kopf. Tippe dort auf einen Tag, um die
 Songliste nach ihm gefiltert zu öffnen, mit den anderen Songs, die denselben Tag

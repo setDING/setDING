@@ -405,8 +405,8 @@ class _IndexBubble extends StatelessWidget {
 
 /// The search field above a song list (#886): applies the text after
 /// [songSearchDelay], has a button to clear it and a toggle to search only
-/// the titles (#1930). With [autoFocus] it takes the focus whenever its
-/// screen is shown: when opened, and on a tab when the tab is chosen again.
+/// the titles and subtitles (#1930, #2202). With [autoFocus] it takes the
+/// focus whenever its screen is shown: when opened, and on a tab when the tab is chosen again.
 class SongSearchBar extends ConsumerStatefulWidget {
   const SongSearchBar({
     super.key,

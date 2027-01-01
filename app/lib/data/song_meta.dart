@@ -9,6 +9,7 @@ class SongMeta {
   const SongMeta({
     this.title,
     this.artist,
+    this.subtitle,
     this.key,
     this.tempo,
     this.sortTitle,
@@ -38,6 +39,7 @@ class SongMeta {
       conversions: cp.countChordProConversions(source),
       title: blankToNull(song.title),
       artist: blankToNull(song.artist),
+      subtitle: blankToNull(song.subtitle),
       key: blankToNull(song.keyName),
       tempo: song.tempo,
       sortTitle: blankToNull(song.sortTitle),
@@ -54,6 +56,9 @@ class SongMeta {
 
   final String? title;
   final String? artist;
+
+  /// `{subtitle}` (song list and search).
+  final String? subtitle;
   final String? key;
   final int? tempo;
   final String? sortTitle;
@@ -93,22 +98,27 @@ List<SongMeta> _metas(List<String> sources) => [
 ];
 
 /// The FTS5 query for a search text: every word must occur as the start of
-/// a word, in any order; with [titleOnly] in the title (#1930). Null when
-/// the text has no letters or digits.
+/// a word, in any order; with [titleOnly] in the title or the
+/// subtitle (#1930, #2202). Null when the text has no letters or digits.
 String? songSearchMatch(String query, {bool titleOnly = false}) {
   final words = [
     for (final w in query.trim().split(RegExp(r'\s+')))
       if (RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(w)) w,
   ];
   if (words.isEmpty) return null;
-  final column = titleOnly ? 'title : ' : '';
+  final column = titleOnly ? '{title subtitle} : ' : '';
   return words.map((w) => '$column"${w.replaceAll('"', '""')}"*').join(' ');
 }
 
 /// Start and end of a search hit in the texts of [SearchHit].
 const hitStart = '\u0002', hitEnd = '\u0003';
 
-/// Where a search matched a song: title and artist with the hits marked
-/// ([hitStart] … [hitEnd]), and a snippet of the lyrics around a hit (null
+/// Where a search matched a song: title, subtitle and artist with the hits
+/// marked ([hitStart] … [hitEnd]), and a snippet of the lyrics around a hit (null
 /// when the lyrics did not match).
-typedef SearchHit = ({String title, String? artist, String? lyrics});
+typedef SearchHit = ({
+  String title,
+  String? subtitle,
+  String? artist,
+  String? lyrics,
+});

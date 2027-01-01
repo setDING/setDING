@@ -379,6 +379,7 @@ class SongSync {
             sortTitle: Value(meta.sortTitle),
             sortArtist: Value(meta.sortArtist),
             tags: Value(meta.tagsColumn),
+            subtitle: Value(meta.subtitle),
             searchText: Value(meta.searchText),
             chordproProblems: Value(meta.problems),
             chordproConversions: Value(meta.conversions),

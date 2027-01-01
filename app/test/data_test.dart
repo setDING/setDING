@@ -669,15 +669,22 @@ void main() {
         ];
     expect(await found('rain'), unorderedEquals(['Rain Song', 'Dry']));
     expect(await found('rain', titleOnly: true), ['Rain Song']);
-    // Every word must be in the title.
+    // Every word must be in the title or the subtitle.
     expect(await found('rain sun', titleOnly: true), isEmpty);
     expect(await found('song rain', titleOnly: true), ['Rain Song']);
     final hits = await songs.watchSearchHits('rain', titleOnly: true).first;
     expect(hits.keys, [a]);
     expect(
       songSearchMatch('a "b', titleOnly: true),
-      'title : "a"* title : """b"*',
+      '{title subtitle} : "a"* {title subtitle} : """b"*',
     );
+    // The subtitle counts as title (#2202).
+    await songs.createSong(
+      source: '{title: Blue}\n{subtitle: as sung by Carla}\n{artist: Ann}',
+    );
+    expect(await found('carla', titleOnly: true), ['Blue']);
+    expect(await found('blue sung', titleOnly: true), ['Blue']);
+    expect(await found('ann', titleOnly: true), isEmpty);
   });
 
   test('the song list knows songs without chords (PDF only)', () async {

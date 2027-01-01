@@ -79,7 +79,7 @@ class AppDatabase extends _$AppDatabase {
   String outboxUser = '';
 
   /// The schema version of this build.
-  static const currentSchemaVersion = 69;
+  static const currentSchemaVersion = 70;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -168,6 +168,7 @@ class AppDatabase extends _$AppDatabase {
             // Columns of later schemas exist in the rebuilt table already.
             newColumns: [
               songs.searchText,
+              songs.subtitle,
               songs.createdBy,
               songs.updatedBy,
               songs.sequence,
@@ -257,7 +258,7 @@ class AppDatabase extends _$AppDatabase {
       // Full-text search: the column is filled by afterUpgrade
       // (refreshAllMetadata), the index rebuilt from the songs.
       // Before schema 4 the rebuilt table has the column already.
-      // The index itself is created at the end (schema 50).
+      // The index itself is created at the end (schema 70).
       if (from >= 4) await _addColumn(m, songs, songs.searchText);
     }
     if (from < 11) {
@@ -564,13 +565,8 @@ class AppDatabase extends _$AppDatabase {
       // table has the column already.
       await _addColumn(m, songs, songs.versionLabel);
     }
-    if (from < 50) {
-      // The search finds a song by its version label (ADR-0077, #1512):
-      // the index gets the column and is built again. Also the first
-      // index of a database older than schema 10, created here because it
-      // reads the column added above.
-      await createSongSearch(m);
-    }
+    // Schema 50: the search finds a song by its version label (ADR-0077,
+    // #1512). The index is built again with schema 70.
     if (from < 51 && from >= 47) {
       // White margin of PDFs cut off or kept per song (#1578); before
       // schema 47 the rebuilt overlay table adds the column.
@@ -701,6 +697,15 @@ class AppDatabase extends _$AppDatabase {
       await customStatement(
         "DELETE FROM sync_cursors WHERE collection = 'overlays'",
       );
+    }
+    if (from < 70) {
+      // Subtitle for the song list and the search (#2202): filled by
+      // afterUpgrade (refreshAllMetadata); before schema 4 the rebuilt
+      // table has the column already. The index gets the column and is
+      // built again. Also the first index of a database older than schema
+      // 10, created here because it reads the columns added above.
+      if (from >= 4) await _addColumn(m, songs, songs.subtitle);
+      await createSongSearch(m);
     }
   }
 

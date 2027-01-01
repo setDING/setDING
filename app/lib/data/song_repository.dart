@@ -101,7 +101,7 @@ class SongRepository {
 
   /// Like [watchSongs], with only what a list shows (without the ChordPro
   /// text, which can be long); with [titleOnly] the [query] searches only
-  /// the titles (#1930).
+  /// the titles and subtitles (#1930, #2202).
   Stream<List<SongListEntry>> watchSongList({
     String query = '',
     Set<String> tags = const {},
@@ -115,6 +115,7 @@ class SongRepository {
         s.id,
         s.title,
         s.artist,
+        s.subtitle,
         s.songKey,
         s.tempo,
         s.sequence,
@@ -145,6 +146,7 @@ class SongRepository {
             id: r.read(s.id)!,
             title: r.read(s.title)!,
             artist: r.read(s.artist),
+            subtitle: r.read(s.subtitle),
             songKey: r.read(s.songKey),
             tempo: r.read(s.tempo),
             sequence: r.read(s.sequence),
@@ -189,8 +191,8 @@ class SongRepository {
     if (query.trim().isNotEmpty) {
       final match = songSearchMatch(query, titleOnly: titleOnly);
       // Full-text index (search.drift): words starting with the search
-      // terms in title, artist or lyrics, without chords (only in the
-      // title with titleOnly).
+      // terms in title, subtitle, artist or lyrics, without chords (only
+      // in title and subtitle with titleOnly).
       filter =
           filter &
           (match == null
@@ -205,8 +207,8 @@ class SongRepository {
 
   /// The hits of a search [query] (see [songSearchMatch]) by song, marked
   /// by the full-text index itself, so that they follow the same rules as
-  /// the search (word starts, accents ignored; only titles with
-  /// [titleOnly], #1930).
+  /// the search (word starts, accents ignored; only titles and
+  /// subtitles with [titleOnly], #1930).
   Stream<Map<String, SearchHit>> watchSearchHits(
     String query, {
     bool titleOnly = false,
@@ -218,7 +220,8 @@ class SongRepository {
         .customSelect(
           'SELECT s.id AS id, highlight(songs_fts, 0, $marks) AS title, '
           'highlight(songs_fts, 1, $marks) AS artist, '
-          "snippet(songs_fts, 2, $marks, '…', 10) AS lyrics "
+          "snippet(songs_fts, 2, $marks, '…', 10) AS lyrics, "
+          'highlight(songs_fts, 4, $marks) AS subtitle '
           'FROM songs_fts JOIN songs s ON s.rowid = songs_fts.rowid '
           'WHERE songs_fts MATCH ? AND s.library_id = ? AND s.deleted = 0',
           variables: [
@@ -233,6 +236,7 @@ class SongRepository {
             for (final r in rows)
               r.read<String>('id'): (
                 title: r.read<String>('title'),
+                subtitle: r.readNullable<String>('subtitle'),
                 artist: r.readNullable<String>('artist'),
                 lyrics: switch (r.readNullable<String>('lyrics')) {
                   final l? when l.contains(hitStart) => l.replaceAll(
@@ -313,6 +317,7 @@ class SongRepository {
               sortTitle: Value(meta.sortTitle),
               sortArtist: Value(meta.sortArtist),
               tags: Value(meta.tagsColumn),
+              subtitle: Value(meta.subtitle),
               searchText: Value(meta.searchText),
               chordproProblems: Value(meta.problems),
               chordproConversions: Value(meta.conversions),
@@ -345,6 +350,7 @@ class SongRepository {
           sortTitle: Value(meta.sortTitle),
           sortArtist: Value(meta.sortArtist),
           tags: Value(meta.tagsColumn),
+          subtitle: Value(meta.subtitle),
           searchText: Value(meta.searchText),
           chordproProblems: Value(meta.problems),
           chordproConversions: Value(meta.conversions),
@@ -495,6 +501,7 @@ class SongRepository {
             sortTitle: Value(meta.sortTitle),
             sortArtist: Value(meta.sortArtist),
             tags: Value(meta.tagsColumn),
+            subtitle: Value(meta.subtitle),
             searchText: Value(meta.searchText),
             sequence: Value(meta.sequence),
             chordproProblems: Value(meta.problems),

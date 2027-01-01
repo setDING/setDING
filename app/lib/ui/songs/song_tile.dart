@@ -103,14 +103,15 @@ class BandArrangementHint extends StatelessWidget {
   }
 }
 
-/// The lines below the title of a [SongTile]: the artist as text (with
-/// the search hits marked), and on a line of its own (#1919) the key behind
-/// a note icon (#1968), the tempo behind a tempo icon and the tags behind a
+/// The lines below the title of a [SongTile]: the subtitle (#2202) and the
+/// artist as text (with the search hits marked), and on a line of its own
+/// (#1919) the key behind a note icon (#1968), the tempo behind a tempo icon and the tags behind a
 /// tag icon, each tag as a small outlined chip like the language of the
 /// song (#1915).
 class SongTileDetails extends StatelessWidget {
   const SongTileDetails({
     super.key,
+    this.subtitle,
     this.artist,
     this.keyName,
     this.tempo,
@@ -118,7 +119,10 @@ class SongTileDetails extends StatelessWidget {
     required this.hitStyle,
   });
 
-  /// The artist, with search hits marked (see [SearchHit]).
+  /// The subtitle, with search hits marked (see [SearchHit]).
+  final String? subtitle;
+
+  /// The artist, with search hits marked.
   final String? artist;
 
   /// Key of the song as written, in the chosen notation.
@@ -143,11 +147,21 @@ class SongTileDetails extends StatelessWidget {
       key: const ValueKey('song-tile-details'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Two lines: the recording it names is often at the end.
+        if (subtitle case final subtitle?)
+          Text.rich(
+            key: const ValueKey('song-tile-subtitle'),
+            TextSpan(children: highlightedSpans(subtitle, hitStyle)),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
         if (artist case final artist?)
           Text.rich(TextSpan(children: highlightedSpans(artist, hitStyle))),
         if (hasPlaying)
           Padding(
-            padding: EdgeInsets.only(top: artist == null ? 0 : 2),
+            padding: EdgeInsets.only(
+              top: artist == null && subtitle == null ? 0 : 2,
+            ),
             child: Wrap(
               key: const ValueKey('song-tile-playing'),
               spacing: 12,
@@ -233,8 +247,8 @@ class SongTileDetails extends StatelessWidget {
   }
 }
 
-/// List entry for a song: artist, key, tempo and tags below the title
-/// ([SongTileDetails]), and the song sequence as compact chips.
+/// List entry for a song: subtitle, artist, key, tempo and tags below the
+/// title ([SongTileDetails]), and the song sequence as compact chips.
 class SongTile extends ConsumerWidget {
   const SongTile({
     super.key,
@@ -323,6 +337,10 @@ class SongTile extends ConsumerWidget {
       final a? when a.isNotEmpty => a,
       _ => null,
     };
+    final subtitle = switch (hit?.subtitle ?? song.subtitle) {
+      final s? when s.isNotEmpty => s,
+      _ => null,
+    };
     final tempo = song.tempo;
     final tags = song.tagList;
     final lyrics = hit?.lyrics;
@@ -334,7 +352,11 @@ class SongTile extends ConsumerWidget {
         : cp.Key.tryParse(song.songKey!);
     final key = parsedKey?.format(notation) ?? song.songKey;
     final hasDetails =
-        artist != null || key != null || tempo != null || tags.isNotEmpty;
+        subtitle != null ||
+        artist != null ||
+        key != null ||
+        tempo != null ||
+        tags.isNotEmpty;
     final band = arrangement;
     // Sets of other bands with the song within four weeks, for who plans
     // sets (ADR-0081 §7); read here, so the song list and the song picker
@@ -385,6 +407,7 @@ class SongTile extends ConsumerWidget {
               children: [
                 if (hasDetails)
                   SongTileDetails(
+                    subtitle: subtitle,
                     artist: artist,
                     keyName: key,
                     tempo: tempo,
