@@ -270,6 +270,7 @@ with the idle-time preparation of the next song (#296).
 - 2026-12-31: The beat display rests between changes (#2020). A ticker asked for a frame on every vsync, and each frame draws the whole screen again on the raster thread; now a timer wakes the ticker at the next change (`_BeatState._restUntilChange`). The ball and the flowing pie still draw every frame.
 - 2027-01-01: Owner request (#2176): above the song map the header shows **only the title**, on every screen size. Key, key note, capo, artist and subtitle are left out, as a drummer does not need them and on a phone they took the room of the parts. The header of the chord sheet keeps them, also for drums with the song map off.
 - 2027-01-01: Owner request (#2178): the title above the song map is **bold**, to be read from the kit. The title of the chord sheet stays as it was.
+- 2027-01-01: Drummer feedback (#2183): the **beep** seemed to come late, the click and the woodblock did not. All sounds are scheduled alike; the beep faded in over 3 ms and kept its level for 60 ms, so half of its energy came only after 30 ms (click 5 ms, woodblock 9 ms). It now fades in within 0.5 ms and decays like the woodblock (20 ms), half of its energy within about 10 ms. It is about 6 dB quieter than before in the mean level, at the same peak and still louder than the other two. Every click sound has to strike at once and die away (test in `click_engine_test.dart`).
 
 ## Open points
 
