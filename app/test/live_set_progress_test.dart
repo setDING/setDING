@@ -9,6 +9,7 @@ import 'package:pdfrx/pdfrx.dart';
 import 'package:setding/data/marker_icons.dart';
 import 'package:setding/data/demo_song.dart';
 import 'package:setding/data/song_attachments.dart';
+import 'package:setding/ui/live/live_control_bar.dart';
 import 'package:setding/ui/live/live_screen.dart';
 import 'package:setding/ui/live/set_progress_bar.dart';
 import 'package:setding/ui/settings_screen.dart';
@@ -106,14 +107,20 @@ void main() {
     expect(find.text('Page 1/2'), findsOneWidget);
     expect(progress(tester), (index: 0, pages: 2, page: 0, scroll: null));
     final primary = scheme(tester).primary;
-    // Every segment fills the height of the bar.
+    // The pages of the song fill the height of the bar and carry their
+    // numbers, the other items are lower (#2180).
     for (final key in ['progress-page-0', 'progress-page-1']) {
       expect(tester.getSize(find.byKey(ValueKey(key))).height, bar.height);
     }
-    expect(
-      tester.getSize(find.byKey(const ValueKey('progress-item-1'))).height,
-      bar.height,
-    );
+    for (final number in ['1', '2']) {
+      expect(
+        find.descendant(of: _bar, matching: find.text(number)),
+        findsOneWidget,
+      );
+    }
+    final other = tester.getRect(find.byKey(const ValueKey('progress-item-1')));
+    expect(other.height, setProgressHeight);
+    expect(other.bottom, bar.bottom);
     expect(colorOf(tester, 'progress-page-0'), primary);
     // The next page is still to come: a light accent tone.
     expect(colorOf(tester, 'progress-page-1'), primary.withValues(alpha: 0.35));
@@ -126,6 +133,87 @@ void main() {
     await tapRight(tester);
     expect(progress(tester), (index: 1, pages: 1, page: 0, scroll: null));
     expect(colorOf(tester, 'progress-page-0'), primary);
+    // One page: as low as the others, without a number, and the page keeps
+    // its size, so no song is fitted again.
+    expect(
+      tester.getSize(find.byKey(const ValueKey('progress-page-0'))).height,
+      setProgressHeight,
+    );
+    expect(
+      find.descendant(of: _bar, matching: find.byType(Text)),
+      findsNothing,
+    );
+    expect(tester.getRect(find.byType(PageView)), page);
+    await app.dispose(tester);
+  });
+
+  final continues = find.byKey(const Key('live-continues'));
+
+  testWidgets('the bottom bar says that the song continues (#2180)', (
+    tester,
+  ) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    final items = await createSongs(tester, app, [
+      _versesSong(16),
+      '{title: Second}\n[D]Two',
+    ]);
+    await tester.pumpWidget(app.build(home: LiveScreen(items: items)));
+    await tester.pumpAndSettle();
+    final info = find.byKey(const Key('live-info'));
+    final height = tester.getSize(info).height;
+    // The parts on the next page, named as in a sequence; not the next song.
+    expect(
+      find.descendant(
+        of: continues,
+        matching: find.textContaining(
+          RegExp(r'^Continues on page 2: V\d+.*, V16$'),
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Next: Second'), findsNothing);
+
+    await tapRight(tester);
+    expect(continues, findsNothing);
+    expect(find.text('Next: Second'), findsOneWidget);
+    expect(tester.getSize(info).height, height);
+
+    await tapRight(tester);
+    expect(continues, findsNothing);
+    await app.dispose(tester);
+  });
+
+  testWidgets('the control bar stands on the bar without a gap (#2180)', (
+    tester,
+  ) async {
+    useTabletSize(tester);
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    final items = await createSongs(tester, app, [
+      '{title: First}\n[D]One',
+      _versesSong(16),
+    ]);
+    await tester.pumpWidget(app.build(home: LiveScreen(items: items)));
+    await tester.pumpAndSettle();
+    final background = find.byKey(const Key('live-set-progress-background'));
+    final page = tester.getRect(find.byType(PageView));
+    expect(tester.widget<ColoredBox>(background).color, Colors.transparent);
+
+    await tester.tapAt(page.center);
+    await tester.pumpAndSettle();
+    final controls = find.byType(LiveControlBar);
+    expect(tester.getRect(controls).bottom, tester.getRect(_bar).top);
+    expect(
+      tester.widget<ColoredBox>(background).color,
+      tester
+          .widget<Material>(
+            find
+                .descendant(of: controls, matching: find.byType(Material))
+                .first,
+          )
+          .color,
+    );
+    expect(tester.getRect(find.byType(PageView)), page);
     await app.dispose(tester);
   });
 
@@ -203,9 +291,11 @@ void main() {
     await settlePdf(tester);
     expect(find.byType(PdfViewer), findsOneWidget);
     expect(progress(tester), (index: 0, pages: 2, page: 0, scroll: null));
+    expect(find.text('Continues on the next page'), findsOneWidget);
 
     await tapRight(tester, pdf: true);
     expect(progress(tester), (index: 0, pages: 2, page: 1, scroll: null));
+    expect(continues, findsNothing);
     await app.dispose(tester);
     await settlePdf(tester);
   });
@@ -239,6 +329,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Page 1/2'), findsOneWidget);
     expect(_bar, findsNothing);
+    // The bottom bar still says that the song continues (#2180).
+    expect(continues, findsOneWidget);
     // Without the bar no scrubbing either (#979).
     expect(find.byKey(const Key('live-set-progress-touch')), findsNothing);
     await app.dispose(tester);
@@ -344,7 +436,7 @@ void main() {
         itemCenter(tester, 1).translate(0, -16),
       );
       expect(scrub, findsOneWidget);
-      expect(tester.getSize(scrub).height, greaterThan(bar.height * 4));
+      expect(tester.getSize(scrub).height, greaterThan(bar.height * 2));
       expect(
         find.descendant(of: label, matching: find.text('Song 2 (D)')),
         findsOneWidget,

@@ -14,13 +14,20 @@ import 'package:material_ui/material_ui.dart';
 /// part of it seen so far (0–1, up to the bottom of the screen).
 typedef StageProgress = ({int index, int pages, int page, double? scroll});
 
-/// Height of the bar.
+/// Height of the items of the bar.
 const setProgressHeight = 8.0;
+
+/// Height of the pages of a song with several pages (#2180), and the space
+/// the bar always takes: with a space that follows the song, the page would
+/// change its size and every song would be fitted again.
+const setProgressPageHeight = 20.0;
 
 /// A thin bar across the live screen: one segment per item of the set, the
 /// current song split into its pages. The current page is in the accent
 /// colour and the pages still to come in a light accent tone, so it is seen
-/// at a glance that more of the song follows and where the set stands.
+/// at a glance that more of the song follows and where the set stands. The
+/// pages of a song with several pages stand out: taller than the other items
+/// and numbered (#2180).
 /// Pauses and texts are a dashed line, never filled. Taps go through it;
 /// [SetProgressScrubber] jumps by holding and dragging on it (#979).
 class SetProgressBar extends StatelessWidget {
@@ -28,14 +35,20 @@ class SetProgressBar extends StatelessWidget {
     super.key,
     required this.markers,
     required this.progress,
-    this.height = setProgressHeight,
+    this.height = setProgressPageHeight,
+    this.itemHeight = setProgressHeight,
     this.selected,
   });
 
   /// One entry per item of the set: true for a pause or text.
   final List<bool> markers;
   final StageProgress progress;
+
+  /// Height of the bar and of the pages of a song with several pages.
   final double height;
+
+  /// Height of everything else, at the bottom of the bar.
+  final double itemHeight;
 
   /// The item under the finger while scrubbing, outlined.
   final int? selected;
@@ -97,17 +110,21 @@ class SetProgressBar extends StatelessWidget {
     );
     final current = progress.index;
     final currentFlex = _currentFlex(progress.pages);
+    final paged = progress.pages > 1 && progress.scroll == null;
     return SizedBox(
       height: height,
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           for (var i = 0; i < markers.length; i++) ...[
             if (i > 0) const SizedBox(width: itemGap),
             Expanded(
               flex: i == current ? currentFlex : 10,
-              child: KeyedSubtree(
+              child: SizedBox(
                 key: ValueKey('progress-item-$i'),
+                height: i == current && paged && !markers[i]
+                    ? height
+                    : itemHeight,
                 child: _outlined(
                   i == selected,
                   scheme,
@@ -123,7 +140,7 @@ class SetProgressBar extends StatelessWidget {
                       ? ColoredBox(
                           color: i < current ? colors.done : colors.todo,
                         )
-                      : _pages(colors),
+                      : _pages(colors, scheme),
                 ),
               ),
             ),
@@ -144,7 +161,10 @@ class SetProgressBar extends StatelessWidget {
           child: child,
         );
 
-  Widget _pages(({Color current, Color ahead, Color done, Color todo}) colors) {
+  Widget _pages(
+    ({Color current, Color ahead, Color done, Color todo}) colors,
+    ColorScheme scheme,
+  ) {
     final scroll = progress.scroll;
     if (scroll != null) {
       // Continuous: seen so far in the accent colour, the rest ahead.
@@ -171,12 +191,66 @@ class SetProgressBar extends StatelessWidget {
                   : k == progress.page
                   ? colors.current
                   : colors.ahead,
+              child: progress.pages == 1
+                  ? null
+                  : _PageNumber(
+                      k + 1,
+                      color: k < progress.page
+                          ? scheme.surface
+                          : k == progress.page
+                          ? scheme.onPrimary
+                          : scheme.onSurface,
+                      // Still to come: outlined, so it does not depend on
+                      // the colour alone.
+                      outline: k > progress.page ? scheme.primary : null,
+                    ),
             ),
           ),
         ],
       ],
     );
   }
+}
+
+/// The number of a page in the bar; left out where it has no room (long sets
+/// on a phone).
+class _PageNumber extends StatelessWidget {
+  const _PageNumber(this.number, {required this.color, this.outline});
+
+  final int number;
+  final Color color;
+  final Color? outline;
+
+  static const _minWidth = 16.0;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      border: switch (outline) {
+        final color? => Border.all(color: color, width: 2),
+        null => null,
+      },
+    ),
+    child: LayoutBuilder(
+      builder: (context, constraints) => constraints.maxWidth < _minWidth
+          ? const SizedBox.expand()
+          : Center(
+              // The bar has a fixed height; the bottom bar says the page in
+              // words.
+              child: ExcludeSemantics(
+                child: Text(
+                  '$number',
+                  textScaler: TextScaler.noScaling,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.bold,
+                    height: 1,
+                  ),
+                ),
+              ),
+            ),
+    ),
+  );
 }
 
 /// A dashed line in the middle of the bar: a pause or text of the set.
@@ -219,7 +293,7 @@ class DashedLinePainter extends CustomPainter {
 ///
 /// A tap does nothing: the bar is thin and right below the page-turn zones,
 /// and a jump by mistake on stage is worse than none. The touch zone reaches
-/// [touchHeight] up into the page, but only takes a long press there, so
+/// [pageReach] up into the page, but only takes a long press there, so
 /// taps and swipes still turn the page. While scrubbing, the bar grows and a
 /// label above the finger names the item under it; releasing jumps there.
 /// Releasing on the current item or far above the bar cancels.
@@ -229,6 +303,7 @@ class SetProgressScrubber extends StatefulWidget {
     required this.child,
     required this.showBar,
     required this.enabled,
+    this.background,
     required this.markers,
     required this.progress,
     required this.labelOf,
@@ -245,13 +320,21 @@ class SetProgressScrubber extends StatefulWidget {
   /// False while the control bar or the drawing tools cover the bottom of
   /// the page.
   final bool enabled;
+
+  /// Behind the bar: the colour of the control bar or the drawing tools
+  /// while they stand on it, so no strip of the stage shows between them and
+  /// the low items of the bar (#2180); null for the stage.
+  final Color? background;
   final List<bool> markers;
   final ValueListenable<StageProgress> progress;
   final String Function(int index) labelOf;
   final ValueChanged<int> onJump;
 
+  /// How far the touch zone reaches up into the page.
+  static const pageReach = 24.0;
+
   /// Height of the touch zone, the bar included.
-  static const touchHeight = 32.0;
+  static const touchHeight = setProgressPageHeight + pageReach;
 
   /// Height of the bar while scrubbing.
   static const scrubHeight = 40.0;
@@ -323,10 +406,14 @@ class _SetProgressScrubberState extends State<SetProgressScrubber> {
         if (widget.showBar)
           ValueListenableBuilder(
             valueListenable: widget.progress,
-            builder: (context, progress, _) => SetProgressBar(
-              key: const Key('live-set-progress'),
-              markers: widget.markers,
-              progress: progress,
+            builder: (context, progress, _) => ColoredBox(
+              key: const Key('live-set-progress-background'),
+              color: widget.background ?? Colors.transparent,
+              child: SetProgressBar(
+                key: const Key('live-set-progress'),
+                markers: widget.markers,
+                progress: progress,
+              ),
             ),
           ),
       ],
@@ -390,6 +477,7 @@ class _SetProgressScrubberState extends State<SetProgressScrubber> {
                         markers: widget.markers,
                         progress: widget.progress.value,
                         height: SetProgressScrubber.scrubHeight,
+                        itemHeight: SetProgressScrubber.scrubHeight,
                         selected: _selected,
                       ),
                     ),

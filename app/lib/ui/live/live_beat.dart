@@ -1606,7 +1606,7 @@ class _BeatToggleAreaState extends State<BeatToggleArea> {
         !kIsWeb &&
         event.buttons == kPrimaryButton &&
         !(widget.atBottom &&
-            event.localPosition.dy > height - SetProgressScrubber.touchHeight);
+            event.localPosition.dy > height - SetProgressScrubber.pageReach);
     if (_handled) _toggle(beat);
   }
 

@@ -1164,6 +1164,51 @@ void main() {
     });
   }
 
+  // A song on two pages (#2180): the bar shows both pages with their numbers,
+  // the bottom bar names what follows; with the control bar on top of it.
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('song continues $lang', (tester) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(
+        prefs: {'language': lang, 'themeMode': dark ? 'dark' : 'light'},
+      );
+      String part(String kind, String label, int lines) =>
+          '{start_of_$kind: $label}\n'
+          '${[for (var i = 0; i < lines; i++) _continuedLines[i % _continuedLines.length]].join('\n')}\n'
+          '{end_of_$kind}\n';
+      final items = await tester.runAsync(() async {
+        final items = <LiveItem>[];
+        for (final source in [
+          '{title: Highway Lights}\n{key: E}\n[E]La la la',
+          '{title: Morning Light}\n{key: G}\n{tempo: 92}\n{time: 4/4}\n'
+              '{x_sequence: V1, C1, V2, C1, B, C2, Tag}\n'
+              '${part('verse', 'Verse 1', 8)}${part('chorus', 'Chorus 1', 8)}'
+              '${part('verse', 'Verse 2', 8)}${part('bridge', 'Bridge', 8)}'
+              '${part('chorus', 'Chorus 2', 8)}${part('verse', 'Tag', 4)}',
+          '{title: Paper Moon Waltz}\n{key: G}\n[G]La la la',
+          '{title: Last Call}\n{key: D}\n[D]La la la',
+        ]) {
+          final id = await app.songs.createSong(source: source);
+          items.add(LiveItem.song((await app.songs.getSong(id))!));
+        }
+        return items;
+      });
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: LiveScreen(items: items!, initialIndex: 1)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('live-continues')), findsOneWidget);
+      await shot(tester, '${lang}_4q_live_continues');
+      await tester.tapAt(tester.getCenter(find.byType(PageView)));
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_4r_live_continues_controls');
+      await app.dispose(tester);
+    });
+  }
+
   // Leaving live mode (#1657): a back of the system only says how, the
   // end of the set says so, and after leaving the set offers to resume.
   for (final (lang, dark) in [('de', false), ('en', true)]) {
@@ -1295,6 +1340,14 @@ void main() {
     });
   }
 }
+
+/// The lines of the song on two pages.
+const _continuedLines = [
+  '[G]Morning light is [D]on the window',
+  '[Em]Coffee steam and [C]quiet songs',
+  '[G]All the night is [D]far behind us',
+  '[Am7]Sing it low and [D]sing it long',
+];
 
 /// Where the freehand notes screenshot draws, relative to the live page.
 const _noteSpots = (

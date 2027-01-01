@@ -19,6 +19,7 @@ import liveDiagrams from '../../../../../../docs/screenshots/live_diagrams_menu.
 import liveMarker from '../../../../../../docs/screenshots/live_marker.png';
 import liveMarkerNotes from '../../../../../../docs/screenshots/live_marker_notes.png';
 import liveSetScrub from '../../../../../../docs/screenshots/live_set_scrub.png';
+import liveContinues from '../../../../../../docs/screenshots/live_continues.png';
 import wakeLock from '../../../../../../docs/screenshots/live_wake_lock.png';
 import wakeLockIcon from '../../../../../../docs/screenshots/live_wake_lock_icon.png';
 import liveClock from '../../../../../../docs/screenshots/live_clock.png';
@@ -72,6 +73,11 @@ setDING fits every song to the screen: the sections are arranged in columns and 
 text is as large as possible. A long song is split into several pages; "forward"
 turns through the pages of the song first, then to the next item of the set. The
 bottom bar shows where you are, e.g. **Page 1/2**, and which song comes next.
+When the song goes on on another page, it says what follows instead, in colour, e.g.
+**Continues on page 2: C2, Tag**, and its pages are taller and numbered in the
+progress bar.
+
+<Image src={liveContinues} alt="Live mode with a song on two pages: in the progress bar pages 1 and 2 are taller than the other songs, and below it the bottom bar says in colour Continues on page 2 with the parts that follow" />
 
 ### With a foot pedal
 
@@ -294,8 +300,8 @@ live mode; your settings stay as they are.
   <Image src={sequenceHeader} alt="Song header in live mode: title, key, tempo and time signature, below it the song sequence as large coloured chips" />
 
 - **Progress bar:** a thin bar above the bottom bar shows the songs of the set and
-  the pages of the current song, easy to see from the corner of your eye. Markers
-  are dashed.
+  the pages of the current song, easy to see from the corner of your eye. When
+  the song has several pages, they are taller and numbered. Markers are dashed.
 - **Jumping on the progress bar:** hold your finger on the bar for a moment. It
   grows, and a label shows the song under your finger. Drag along the bar to choose
   another song and let go to jump there. Let go on the current song, or move your

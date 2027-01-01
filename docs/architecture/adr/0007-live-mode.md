@@ -116,14 +116,21 @@ song, all tablets follow automatically. We evaluated whether this is needed.
   needed to fit. A long song is split into **pages** (up to 4) when that gives a clearly larger font than one page;
   pages continue the columns in reading order, each page filled as far as it goes. A font above the base font size is
   no reason for another page, and `{column_break}`/`{new_page}` in the song keep it on one page. Tapping right/left
-  (or swiping left/right) turns the pages of the song before turning to the next/previous song; the bottom bar shows the page (e.g. "Page 1/2").
+  (or swiping left/right) turns the pages of the song before turning to the next/previous song; the bottom bar shows the page (e.g. "Page 1/2")
+  and, while more pages follow, what the next turn shows **instead of the next item**: "Continues on page 2: C2, Tag" in
+  a chip in the accent colour, the parts named with the codes of the sequence (without those outside it); a PDF only
+  says "Continues on the next page". On the last page it names the next item (#2180).
   The *half page* setting does not apply to song pages. Scrolling is used only if the song does not fit even on pages
   (a single section taller than the page at the minimum font size), or when fitting is switched off.
 - **Progress bar of the set:** a thin bar across the whole width between the page and the bottom bar shows where the
   set stands and whether more of the current song follows, seen from the corner of the eye instead of read in the
   bottom bar. Each item of the set is a segment, separated by a clear gap; played items are muted, upcoming ones
   neutral. Only the current song is split into its pages (song pages, PDF pages, landscape spreads) with thin gaps:
-  the current page in the accent colour, the pages still to come in a light accent tone, previous pages muted. A song
+  the current page in the accent colour, the pages still to come in a light accent tone, previous pages muted. The pages
+  of a song with several pages are **taller** (20 px instead of 8) and **numbered**, the ones to come outlined (#2180).
+  The bar always takes the height of these pages: if its height followed the song, the page would change its size and
+  the songs would be fitted again. The control bar and the drawing tools stand on the bar, whose background takes
+  their colour while they are open. A song
   that scrolls fills its segment continuously up to the bottom of the screen. Pauses and texts are a dashed line,
   never filled; the current one is dashed in the accent colour. The current segment is wider, so its pages stay
   apart in long sets. The pages of the other songs are not shown: they are known only once a song is fitted or its
@@ -278,6 +285,11 @@ between devices – neither over the local network nor via the backend.
   names can be switched on.
 - 2026-12-30: Owner decision (#2101): *Sync now* can be chosen as a quick action, and the owner decides for every new
   action of live mode whether it can be one.
+- 2027-01-01: Owner decision (#2180): on stage it was not seen that a song goes on on another page. The pages of such a
+  song are taller and numbered in the progress bar, and the bottom bar says that the song continues, and with which
+  parts, instead of naming the next item. Not chosen: a coloured edge at the right (takes width, always lit) and a
+  hint after the last part (takes a line of the song). Every page is 12 px lower for it, within the tolerance of
+  freehand annotations (ADR-0032).
 
 ## Open points
 

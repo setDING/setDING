@@ -2479,6 +2479,24 @@ abstract class AppLocalizations {
   /// **'Klein über dem Text, z.B. «Strophe 1» oder «Refrain».'**
   String get settingsProjectionShowLabelHint;
 
+  /// Bottom bar of live mode: the next turn shows another page of the same song.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter auf Seite {page}'**
+  String liveContinues(int page);
+
+  /// As liveContinues, with the song parts on that page as sequence codes, e.g. C2, Tag.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter auf Seite {page}: {parts}'**
+  String liveContinuesParts(int page, String parts);
+
+  /// No description provided for @liveContinuesNext.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter auf der nächsten Seite'**
+  String get liveContinuesNext;
+
   /// No description provided for @liveSongPage.
   ///
   /// In de, this message translates to:

@@ -281,6 +281,7 @@ class LiveItemPage extends ConsumerWidget {
         stackedChoruses: stackedChoruses,
         repeatedChorusOnce: chorusOnce,
       ),
+      fullSong: parsed,
       chorusOnce: chorusOnce,
       // The song map follows the sequence and hides nothing.
       hiddenParts: map != null

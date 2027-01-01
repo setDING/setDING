@@ -83,6 +83,7 @@ map=(
   live_marker_notes 4d_live_marker_notes
   live_controls 4b_live_controls
   live_set_scrub 4g_live_set_scrub
+  live_continues 4q_live_continues
   live_wake_lock 4h_live_wake_lock
   live_wake_lock_icon 4i_live_wake_lock_icon
   live_clock 4j_live_clock

@@ -8,6 +8,7 @@ class SongPageController extends ChangeNotifier {
   int _page = 0;
   int _count = 1;
   List<int?> _sections = const [];
+  List<String> _parts = const [];
 
   /// Shown page, 0-based.
   int get page => _page;
@@ -20,13 +21,26 @@ class SongPageController extends ChangeNotifier {
   /// song that scrolls).
   int? get section => _page < _sections.length ? _sections[_page] : null;
 
+  /// The song parts on the page after the shown one as sequence codes
+  /// (`C2, Tag`), empty when it has none or there is no such page (#2180).
+  String get nextParts => _page + 1 < _parts.length ? _parts[_page + 1] : '';
+
   /// Sets the number of pages while the page is built, and the source line
-  /// of the first section on each ([sections]); listeners (the page
+  /// of the first section ([sections]) and the parts ([parts], see
+  /// [nextParts]) on each; listeners (the page
   /// indicator, the projection) are told after the frame.
-  void attach(int count, {List<int?> sections = const []}) {
+  void attach(
+    int count, {
+    List<int?> sections = const [],
+    List<String> parts = const [],
+  }) {
     final changed =
-        count != _count || _page >= count || !listEquals(sections, _sections);
+        count != _count ||
+        _page >= count ||
+        !listEquals(sections, _sections) ||
+        !listEquals(parts, _parts);
     _sections = sections;
+    _parts = parts;
     _count = math.max(1, count);
     _page = math.min(_page, _count - 1);
     if (changed) {
