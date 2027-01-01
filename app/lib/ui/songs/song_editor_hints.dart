@@ -19,6 +19,10 @@ enum EditorImprovement {
   /// CCLI bar lines that can become grid sections (#481).
   ccliGrids(Icons.grid_on),
 
+  /// Bar lines and beat marks in chord brackets such as `[|]` between lyrics,
+  /// which the specification writes as annotations `[*|]` (#2213).
+  barMarks(Icons.emergency_outlined),
+
   /// Sections marked with comment headings such as `{comment: Verse 1}`
   /// (SongSelect), which can become section environments (#963).
   commentHeadings(Icons.view_agenda_outlined),
@@ -62,6 +66,8 @@ enum EditorImprovement {
         return controller.ccliFooters.isEmpty ? null : l10n.ccliFooterHint;
       case ccliGrids:
         return counted(controller.ccliGrids.length, l10n.ccliGridsHint);
+      case barMarks:
+        return counted(controller.barMarks.length, l10n.barMarksHint);
       case commentHeadings:
         return counted(
           controller.commentHeadings.length,
@@ -109,6 +115,7 @@ enum EditorImprovement {
       // Song number and copyright are kept as metadata.
       ccliFooter => inPlace(removeCcliFooters(text)),
       ccliGrids => edited(convertCcliGridsIn(text, 0, 0)),
+      barMarks => edited(convertBarMarksIn(text, 0, 0)),
       commentHeadings => edited(convertCommentHeadingsIn(text, 0, 0)),
       longGridRows => edited(splitLongGridRowsIn(text, 0, 0)),
       legacyLabels => onLine(convertLegacySectionLabels(text)),

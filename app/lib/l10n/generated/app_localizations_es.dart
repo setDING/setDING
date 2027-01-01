@@ -2311,6 +2311,21 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get convertBarMarks =>
+      'Convertir las barras de compás entre corchetes en anotaciones';
+
+  @override
+  String barMarksHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count barras de compás o tiempos están escritos',
+      one: 'Una barra de compás o un tiempo está escrito',
+    );
+    return '$_temp0 como acorde, p. ej. [|]. Al convertir se escriben como anotaciones [*|], según la especificación ChordPro; la canción se ve igual.';
+  }
+
+  @override
   String get splitLongGridRows =>
       'Dividir las filas largas de la cuadrícula en filas de cuatro compases';
 

@@ -2308,6 +2308,21 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get convertBarMarks =>
+      'Converter barras de compasso entre parênteses retos em anotações';
+
+  @override
+  String barMarksHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count barras de compasso ou tempos estão escritos',
+      one: 'Uma barra de compasso ou um tempo está escrito',
+    );
+    return '$_temp0 como acorde, p. ex. [|]. A conversão escreve-os como anotações [*|], segundo a especificação ChordPro; a música fica com o mesmo aspeto.';
+  }
+
+  @override
   String get splitLongGridRows =>
       'Dividir as linhas longas da grelha em linhas de quatro compassos';
 

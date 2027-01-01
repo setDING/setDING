@@ -692,6 +692,8 @@
   "convertCcliGrids": "Convertir barras de compás en cuadrículas de acordes",
   "ccliGridsHint": "{count, plural, =1{Un bloque de barras de compás se puede} other{{count} bloques de barras de compás se pueden}} mostrar como cuadrícula de acordes.",
   "convertCommentHeadings": "Convertir títulos de comentario en secciones",
+  "convertBarMarks": "Convertir las barras de compás entre corchetes en anotaciones",
+  "barMarksHint": "{count, plural, =1{Una barra de compás o un tiempo está escrito} other{{count} barras de compás o tiempos están escritos}} como acorde, p. ej. [|]. Al convertir se escriben como anotaciones [*|], según la especificación ChordPro; la canción se ve igual.",
   "splitLongGridRows": "Dividir las filas largas de la cuadrícula en filas de cuatro compases",
   "longGridRowsHint": "{count, plural, =1{Una fila de la cuadrícula tiene} other{{count} filas de la cuadrícula tienen}} más de cuatro compases. Dividir las escribe en filas más cortas en las barras de compás, como las imprime el PDF.",
   "split": "Dividir",

@@ -774,6 +774,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
         extent,
       ),
       EditorCommand.convertCcliGrids => convertCcliGridsIn(text, base, extent),
+      EditorCommand.convertBarMarks => convertBarMarksIn(text, base, extent),
       EditorCommand.splitLongGridRows => splitLongGridRowsIn(
         text,
         base,

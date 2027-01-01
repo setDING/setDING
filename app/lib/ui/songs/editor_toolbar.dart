@@ -101,6 +101,7 @@ enum EditorCommand {
   toggleComment(Icons.tag),
   convertChordsOverLyrics(Icons.auto_fix_high),
   convertCcliGrids(Icons.grid_on),
+  convertBarMarks(Icons.emergency_outlined),
   splitLongGridRows(Icons.view_week_outlined),
   convertCommentHeadings(Icons.view_agenda_outlined),
   translateSectionLabels(Icons.translate);
@@ -142,6 +143,7 @@ enum EditorCommand {
     toggleComment => EditorCommandMenu.lines,
     convertChordsOverLyrics ||
     convertCcliGrids ||
+    convertBarMarks ||
     splitLongGridRows ||
     convertCommentHeadings ||
     translateSectionLabels => EditorCommandMenu.convert,
@@ -159,6 +161,7 @@ enum EditorCommand {
     toggleComment => l10n.toggleComment,
     convertChordsOverLyrics => l10n.convertChordsOverLyrics,
     convertCcliGrids => l10n.convertCcliGrids,
+    convertBarMarks => l10n.convertBarMarks,
     splitLongGridRows => l10n.splitLongGridRows,
     convertCommentHeadings => l10n.convertCommentHeadings,
     translateSectionLabels => l10n.translateSectionLabels,
@@ -201,6 +204,7 @@ enum EditorCommand {
     toggleComment => _key(LogicalKeyboardKey.slash),
     convertChordsOverLyrics ||
     convertCcliGrids ||
+    convertBarMarks ||
     splitLongGridRows ||
     convertCommentHeadings ||
     translateSectionLabels => null,

@@ -692,6 +692,8 @@
   "convertCcliGrids": "Converti le stanghette in griglie di accordi",
   "ccliGridsHint": "{count, plural, =1{Un blocco di stanghette può} other{{count} blocchi di stanghette possono}} essere mostrati come griglia di accordi.",
   "convertCommentHeadings": "Converti i titoli dei commenti in sezioni",
+  "convertBarMarks": "Converti le stanghette tra parentesi quadre in annotazioni",
+  "barMarksHint": "{count, plural, =1{Una stanghetta o un tempo è scritto} other{{count} stanghette o tempi sono scritti}} come accordo, p. es. [|]. La conversione ne fa annotazioni [*|], secondo la specifica ChordPro; il brano ha lo stesso aspetto.",
   "splitLongGridRows": "Dividi le righe lunghe della griglia in righe di quattro battute",
   "longGridRowsHint": "{count, plural, =1{Una riga della griglia ha} other{{count} righe della griglia hanno}} più di quattro battute. Dividere le scrive in righe più corte alle stanghette, come le stampa il PDF.",
   "split": "Dividi",

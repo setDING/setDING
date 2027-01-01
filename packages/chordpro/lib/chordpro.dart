@@ -5,6 +5,7 @@ library;
 
 export 'src/abc.dart';
 export 'src/auto_close.dart';
+export 'src/bar_marks.dart';
 export 'src/brackets.dart';
 export 'src/ccli_footer.dart';
 export 'src/ccli_grid.dart';

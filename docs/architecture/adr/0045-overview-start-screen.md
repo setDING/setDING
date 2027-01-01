@@ -294,6 +294,10 @@ Further rules:
   opens the settings. A line of text above the cards was rejected: it would
   push the next set down and mostly say that all is well. On phones the name
   in the band switcher gives way, so the app bar fits from 320 px.
+- 2027-01-01: Bar lines in chord brackets between lyrics are a conversion too
+  (#2213, ADR-0011): `[|]` becomes the annotation `[*|]`, counted for *To do*,
+  the magic wand and the song view banner. Schema 71 counts the conversions
+  of every song again.
 
 ## Open points
 

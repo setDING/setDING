@@ -2308,6 +2308,21 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get convertBarMarks =>
+      'Taktstriche in Akkordklammern in Anmerkungen umwandeln';
+
+  @override
+  String barMarksHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Takt- oder Schlagzeichen stehen',
+      one: 'Ein Takt- oder Schlagzeichen steht',
+    );
+    return '$_temp0 als Akkord im Text, z. B. [|]. Umwandeln schreibt sie nach der ChordPro-Spezifikation als Anmerkung [*|]; der Song sieht gleich aus.';
+  }
+
+  @override
   String get splitLongGridRows =>
       'Lange Grid-Zeilen in Zeilen zu vier Takten aufteilen';
 
