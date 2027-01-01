@@ -31,7 +31,8 @@ Layers (applied in this order):
 Overlays (layer 3) are synced with the user account so they are available on a new
 device (phase 2); layer 4 stays local per device.
 
-Notes are **text notes** anchored to a line or section. **Freehand annotations**
+Notes are **text notes** anchored to a line or section; the notes on the parts of a
+song in the drummer view are decided in [ADR-0091](0091-song-part-notes.md). **Freehand annotations**
 (stylus drawing) are not part of this decision and will be addressed later in a
 separate ADR.
 

@@ -165,7 +165,8 @@ with the idle-time preparation of the next song (#296).
   sequence (set item, band arrangement or `{x_sequence}`) as blocks with the first lyric
   line as a cue and the drum notes from `-drums` sections and comments; the current
   tempo and meter large at the top; the footer shows the next song with tempo and time
-  signature. No bar counts for now. On wide screens a band across the top
+  signature. No bar counts for now. A person can add their own typed notes to the blocks
+  ([ADR-0091](0091-song-part-notes.md)). On wide screens a band across the top
   shows the beat large (tempo, time signature, dots, start/stop); below it the
   set (tempo and time signature per song; a tap turns to it) and the song map
   take half the width each (#1719). Below that width (phones, tablets in portrait) this panel
