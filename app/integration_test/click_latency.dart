@@ -32,7 +32,7 @@ class ClickVariant {
   final int? ahead;
 
   /// Starts the engine; again when the device does not start, as the app
-  /// does at the next song or tap.
+  /// does once (#2164).
   Future<void> init(SoLoud soloud) async {
     for (var attempt = 1; ; attempt++) {
       final watch = Stopwatch()..start();
