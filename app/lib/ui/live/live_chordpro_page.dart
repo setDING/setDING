@@ -22,6 +22,7 @@ import '../render/song_view.dart';
 import 'live_preparation.dart';
 import 'live_beat.dart';
 import 'live_hidden_parts.dart';
+import 'part_note_dialog.dart';
 import 'song_map_view.dart';
 import 'song_page_controller.dart';
 
@@ -216,6 +217,15 @@ class LiveChordProPage extends ConsumerWidget {
                     fitController.fontScale = null;
                     return SongMapView(
                       entries: map,
+                      notes: overlay.partNotes,
+                      onNote: (anchor, here) => editPartNote(
+                        context,
+                        ref,
+                        songId: song.id,
+                        notes: overlay.partNotes,
+                        anchor: anchor,
+                        here: here,
+                      ),
                       // One font for the drummer view (#1757), not the
                       // song's own.
                       scale: settings.drumFontScale,

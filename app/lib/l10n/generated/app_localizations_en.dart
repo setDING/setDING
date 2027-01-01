@@ -8927,4 +8927,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveQuickBeat => 'Start and stop the beat';
+
+  @override
+  String get partNoteAdd => 'Note on this part';
+
+  @override
+  String partNoteTitle(String part) {
+    return 'Note: $part';
+  }
+
+  @override
+  String get partNoteHint => 'e.g. break before the last line';
+
+  @override
+  String partNoteAll(String part) {
+    return '$part (all)';
+  }
+
+  @override
+  String partNotePass(String part, int time) {
+    return '$part, pass $time';
+  }
+
+  @override
+  String get partNoteEvery => 'For all parts of this kind';
+
+  @override
+  String partNoteEveryOn(String part) {
+    return 'Shows on every part “$part”';
+  }
+
+  @override
+  String get partNoteEveryOff => 'Shows only at this place';
+
+  @override
+  String partNoteTooLong(int max) {
+    return 'There is already a note there. Together they are longer than $max characters.';
+  }
+
+  @override
+  String get partNoteDeleted => 'Note deleted';
+
+  @override
+  String get partNotesLost => 'Notes without their part';
+
+  @override
+  String get partNoteBreak => 'Break';
+
+  @override
+  String get partNoteFill => 'Fill';
+
+  @override
+  String get partNoteStop => 'Stop';
+
+  @override
+  String get partNoteAccent => 'Accent';
+
+  @override
+  String get partNoteSofter => 'softer';
+
+  @override
+  String get partNoteLouder => 'louder';
 }

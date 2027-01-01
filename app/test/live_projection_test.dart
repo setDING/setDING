@@ -1,6 +1,8 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:setding/data/database.dart';
 import 'package:setding/data/marker_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:setding/projection/projection_controller.dart';
@@ -183,6 +185,31 @@ void main() {
     expect(first, isNot('Verse 1 line 1 la la la'));
     expect(first, endsWith('line 1 la la la'));
     expect(find.byKey(const Key('projection-follow')), findsNothing);
+    await app.dispose(tester);
+  });
+
+  testWidgets('personal notes on the parts are never sent (ADR-0091)', (
+    tester,
+  ) async {
+    await start(
+      tester,
+      sources: [versesSong(2)],
+      prefs: {'instrument': 'drums', 'clickStart': 'manual'},
+      prepare: (app, ids) => app.songs.updateOverlay(
+        ids.single,
+        (o) => o.copyWith(
+          partNotes: const Value(PartNotes({'verse|1|1': 'Secret break'})),
+        ),
+      ),
+    );
+    expect(find.text('Secret break'), findsOneWidget);
+    await tester.tapAt(tester.getCenter(find.byType(LiveScreen)));
+    await tester.pumpAndSettle();
+    await tapProject(tester);
+    expect(host.sent, isNotEmpty);
+    for (final state in host.sent) {
+      expect('${state.toJson()}', isNot(contains('Secret break')));
+    }
     await app.dispose(tester);
   });
 

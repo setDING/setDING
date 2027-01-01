@@ -2349,5 +2349,22 @@
   "liveQuickControls": "Barra de control",
   "liveQuickAnnotations": "Mostrar y ocultar anotaciones",
   "liveQuickChordView": "Cambiar la vista de acordes",
-  "liveQuickBeat": "Iniciar y detener el pulso"
+  "liveQuickBeat": "Iniciar y detener el pulso",
+  "partNoteAdd": "Nota en esta parte",
+  "partNoteTitle": "Nota: {part}",
+  "partNoteHint": "p. ej. break antes de la última línea",
+  "partNoteAll": "{part} (todas)",
+  "partNotePass": "{part}, pasada {time}",
+  "partNoteEvery": "Para todas las partes de este tipo",
+  "partNoteEveryOn": "Aparece en cada parte «{part}»",
+  "partNoteEveryOff": "Aparece solo en este lugar",
+  "partNoteTooLong": "Ahí ya hay una nota. Juntas superan los {max} caracteres.",
+  "partNoteDeleted": "Nota eliminada",
+  "partNotesLost": "Notas sin su parte",
+  "partNoteBreak": "Break",
+  "partNoteFill": "Fill",
+  "partNoteStop": "Stop",
+  "partNoteAccent": "Acento",
+  "partNoteSofter": "más suave",
+  "partNoteLouder": "más fuerte"
 }

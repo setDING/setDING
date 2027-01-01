@@ -10,6 +10,8 @@ import ExampleSong from '../../../../components/ExampleSong.astro';
 import drums from '../../../../../../docs/screenshots/drums.png';
 import drumsPhone from '../../../../../../docs/screenshots/drums_phone.png';
 import drumsFont from '../../../../../../docs/screenshots/drums_font.png';
+import drumsNotes from '../../../../../../docs/screenshots/drums_notes.png';
+import drumsNoteDialog from '../../../../../../docs/screenshots/drums_note_dialog.png';
 import click from '../../../../../../docs/screenshots/live_click.png';
 import spaceBeat from '../../../../../../docs/screenshots/settings_space_beat.png';
 import subdivisions from '../../../../../../docs/screenshots/drums_subdivisions.png';
@@ -236,6 +238,29 @@ remembers it on this device.
 Drum notes are written in the song as sections or comments for drums only, e.g.
 `{comment-drums: half-open hi-hat}`. Anyone with another instrument does not see
 them.
+
+## Your own notes on the parts
+
+Want to remember that the second chorus has a break, or where an accent falls? Tap the
+**Note on this part** button (the sheet with a plus) in the block of the song map and
+write it down. The words below the field, such as **Break**, **Fill** or **Accent**,
+save you typing. The beat goes on while you write.
+
+<Image src={drumsNoteDialog} alt="The dialog for a note on verse 1: the text Break before the last line, the words Break, Fill, Stop, Accent, softer and louder, and the switch For all parts of this kind" />
+
+A note shows **only at this place**, e.g. only at the second chorus. Switch on **For all
+parts of this kind** to see it at every chorus. Each block takes one note of each kind.
+
+<Image src={drumsNotes} alt="The song map for drums with own notes in tinted boxes: a break in verse 1 and an accent on every chorus" />
+
+- Tap a note to change or delete it.
+- Only you see your notes. They follow you to your other devices, work offline and show
+  in every set with the song. You do not need the right to edit the song.
+- If a part is played several times in a row (**Chorus ×2**), it is one block: write
+  "2nd time: break" in the note.
+- If the part is gone, because the song was changed or a set leaves it out, its note
+  waits at the end of the song map under **Notes without their part**. Notes hang on the
+  number of the part: if somebody adds a verse in front, check them.
 
 ## Try it yourself
 

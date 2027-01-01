@@ -10,6 +10,8 @@ import ExampleSong from '../../../components/ExampleSong.astro';
 import drums from '../../../../../docs/screenshots/drums_de.png';
 import drumsPhone from '../../../../../docs/screenshots/drums_phone_de.png';
 import drumsFont from '../../../../../docs/screenshots/drums_font_de.png';
+import drumsNotes from '../../../../../docs/screenshots/drums_notes_de.png';
+import drumsNoteDialog from '../../../../../docs/screenshots/drums_note_dialog_de.png';
 import click from '../../../../../docs/screenshots/live_click_de.png';
 import spaceBeat from '../../../../../docs/screenshots/settings_space_beat_de.png';
 import subdivisions from '../../../../../docs/screenshots/drums_subdivisions_de.png';
@@ -242,6 +244,31 @@ zusammen, für alle Songs; die App merkt sie sich auf diesem Gerät.
 Schlagzeug-Notizen schreibst du im Song als Abschnitte oder Kommentare nur für
 Schlagzeug, z. B. `{comment-drums: Hi-Hat halb offen}`. Wer ein anderes Instrument
 eingestellt hat, sieht sie nicht.
+
+## Eigene Notizen zu den Teilen
+
+Du willst dir merken, dass der zweite Chorus einen Break hat oder wo eine Betonung
+kommt? Tippe im Block der Song-Landkarte auf den Knopf **Notiz zu diesem Teil** (das
+Blatt mit dem Plus) und schreib es auf. Die Wörter unter dem Feld, z. B. **Break**,
+**Fill** oder **Betonung**, ersparen dir das Tippen. Der Takt läuft beim Schreiben weiter.
+
+<Image src={drumsNoteDialog} alt="Der Dialog für eine Notiz zu Verse 1: der Text Break vor der letzten Zeile, die Wörter Break, Fill, Stopp, Betonung, leiser und lauter und der Schalter Für alle gleichen Teile" />
+
+Eine Notiz erscheint **nur an dieser Stelle**, z. B. nur beim zweiten Chorus. Mit **Für
+alle gleichen Teile** siehst du sie bei jedem Chorus. Jeder Block nimmt von beiden
+Arten eine Notiz auf.
+
+<Image src={drumsNotes} alt="Die Song-Landkarte für Schlagzeug mit eigenen Notizen in farbigen Feldern: ein Break in Verse 1 und eine Betonung bei jedem Chorus" />
+
+- Tippe auf eine Notiz, um sie zu ändern oder zu löschen.
+- Nur du siehst deine Notizen. Sie sind auch auf deinen anderen Geräten da,
+  funktionieren offline und erscheinen in jedem Set mit dem Song. Du musst den Song
+  dafür nicht bearbeiten dürfen.
+- Wird ein Teil mehrmals hintereinander gespielt (**Chorus ×2**), ist er ein einziger
+  Block: Schreib «2. Mal: Break» in die Notiz.
+- Gibt es den Teil nicht mehr, weil der Song geändert wurde oder ein Set ihn weglässt,
+  steht die Notiz am Ende der Song-Landkarte unter **Notizen ohne ihren Teil**. Notizen
+  hängen an der Nummer des Teils: Kommt davor ein neuer Verse dazu, prüfe sie.
 
 ## Zum Ausprobieren
 
