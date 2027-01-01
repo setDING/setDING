@@ -193,6 +193,28 @@ void main() {
       expect(LayoutFingerprint.fromJson(layout.toJson()), layout);
     });
 
+    test('columns of different widths are another layout and round-trip '
+        '(#2181)', () {
+      LayoutFingerprint withColumns(String uneven) => LayoutFingerprint(
+        mode: 'page',
+        pages: 2,
+        width: 1000,
+        height: 700,
+        font: 24,
+        columns: 2,
+        unevenColumns: uneven,
+        content: 42,
+        sequence: 'V1 C',
+      );
+      final uneven = withColumns('3,5');
+      expect(withColumns(''), layout);
+      expect(uneven.matches(layout), isFalse);
+      expect(uneven.matches(withColumns('2,5')), isFalse);
+      expect(uneven.matches(uneven), isTrue);
+      expect(LayoutFingerprint.fromJson(uneven.toJson()), uneven);
+      expect(layout.toJson().containsKey('uneven'), isFalse);
+    });
+
     test('stacked choruses are another layout and round-trip (#953)', () {
       final choruses = LayoutFingerprint(
         mode: 'page',

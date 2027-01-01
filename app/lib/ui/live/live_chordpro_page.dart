@@ -446,6 +446,7 @@ class LiveChordProPage extends ConsumerWidget {
                     diagrams,
                     settings.songDisplay,
                     layout: layout,
+                    pageHeight: pages == null ? null : size.height - gap,
                   );
                   // Does not fit on pages (e.g. a section taller than the
                   // page at a large personal font scale): scrolling.
@@ -477,19 +478,33 @@ class LiveChordProPage extends ConsumerWidget {
                   // net for small measurement differences (e.g. wrapped
                   // notes).
                   final layout = fit.layout;
+                  final pageLayouts = [
+                    for (final (page, end) in pages.ends.indexed)
+                      layout == null || pages.ends.length == 1
+                          ? layout
+                          : layoutPart(
+                              layout,
+                              page == 0 ? 0 : pages.ends[page - 1],
+                              end,
+                            ),
+                  ];
+                  final uneven = unevenColumns([
+                    for (final part in pageLayouts)
+                      if (part != null)
+                        arrangeColumns(
+                          part,
+                          columns: pages.columns,
+                          fontSize: fit.fontSize * scale,
+                          width: size.width,
+                          height: size.height - gap,
+                        ),
+                  ]);
                   final pageBodies = <Widget>[];
                   var firstLine = 0;
                   final font = fit.fontSize * scale;
                   final content = textHash(song.chordproSource);
                   final songLines = songLineMarks(parsed);
-                  for (final (page, end) in pages.ends.indexed) {
-                    final start = page == 0 ? 0 : pages.ends[page - 1];
-                    final pageLayout = layout == null || pages.ends.length == 1
-                        ? layout
-                        : (
-                            blocks: layout.blocks.sublist(start, end),
-                            metrics: layout.metrics.sublist(start, end),
-                          );
+                  for (final (page, pageLayout) in pageLayouts.indexed) {
                     pageBodies.add(
                       // Freehand annotations of this page (ADR-0032).
                       AnnotatedPage(
@@ -503,6 +518,7 @@ class LiveChordProPage extends ConsumerWidget {
                           height: size.height,
                           font: font,
                           columns: pages.columns,
+                          unevenColumns: uneven,
                           lyricsOnly: lyricsOnly,
                           verseChords: overlay.verseChordsOn(settings).name,
                           stackedChoruses: overlay.stackedChorusesOn(settings),
@@ -586,11 +602,13 @@ class LiveChordProPage extends ConsumerWidget {
     DiagramsPosition diagrams,
     SongDisplay display, {
     SongLayout? layout,
+    double? pageHeight,
   }) => SongRenderOptions(
     formatter: formatter,
     lyricsOnly: lyricsOnly,
     fontSize: fontSize,
     columns: columns,
+    pageHeight: pageHeight,
     notes: overlay.notes,
     collapseRecalls: collapseRecalls,
     diagramResolver: resolver,
@@ -620,25 +638,15 @@ class LiveChordProPage extends ConsumerWidget {
           ? (columns: fit.columns, ends: [layout.blocks.length])
           : null;
     }
-    final font = fit.fontSize * scale;
-    // Larger text may need fewer columns: chord lines must fit.
-    final widest = layout.metrics.fold<double>(
-      0,
-      (w, m) => math.max(w, m.minWidth),
-    );
-    var columns = fit.columns;
-    while (columns > 1 &&
-        columnWidth(size.width, columns, font) < widest * font) {
-      columns--;
-    }
-    final width = columnWidth(size.width, columns, font);
+    // Larger text may need fewer columns: songPages uses up to as many.
     final ends = songPages(
-      [for (final m in layout.metrics) m.height(font, width)],
-      columns,
+      layout,
+      columns: fit.columns,
+      fontSize: fit.fontSize * scale,
       // The space for notes is kept free on every page (ADR-0082).
-      size.height - gap,
+      size: Size(size.width, size.height - gap),
     );
-    return ends == null ? null : (columns: columns, ends: ends);
+    return ends == null ? null : (columns: fit.columns, ends: ends);
   }
 
   /// A song that scrolls, with the space for notes of height [gap] once
@@ -662,6 +670,17 @@ class LiveChordProPage extends ConsumerWidget {
         height: size.height,
         font: options.fontSize,
         columns: options.columns,
+        unevenColumns: switch (options.layout) {
+          final layout? when options.columns > 1 => unevenColumns([
+            arrangeColumns(
+              layout,
+              columns: options.columns,
+              fontSize: options.fontSize,
+              width: size.width,
+            ),
+          ]),
+          _ => '',
+        },
         lyricsOnly: options.lyricsOnly,
         verseChords: overlay.verseChordsOn(settings).name,
         stackedChoruses: overlay.stackedChorusesOn(settings),

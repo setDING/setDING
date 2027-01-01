@@ -695,28 +695,338 @@ class SongFit {
 /// clearly larger font (turning pages on stage is a cost).
 const pagePenalty = 0.8;
 
-/// Splits a song into pages of [columns] columns each at most [pageHeight]
-/// tall, with as few pages as possible (at most [maxPages]).
+/// Blocks of a song with their measurements.
+typedef SongLayout = ({List<SongBlock> blocks, List<BlockMetrics> metrics});
+
+/// Columns of a song: the blocks end at [ends] (the last one is the number
+/// of blocks), each column is as wide as [widths] says, and the tallest one
+/// is [height] tall. All in logical pixels.
+typedef ColumnArrangement = ({
+  List<int> ends,
+  List<double> widths,
+  double height,
+});
+
+/// Narrowest column text that may wrap is put into, in logical pixels.
+const minTextColumnWidth = 220.0;
+
+/// Arranges the blocks of [layout] at [fontSize] in up to [columns] columns
+/// within [width]. Columns may have different widths, so one long chord line
+/// does not take the room of the others (#2181).
 ///
-/// [heights] are the heights of the blocks in reading order. Pages are
-/// filled in order, each with as many blocks as fit its columns. Returns the
-/// end index of every page (the last one is `heights.length`), or null when
-/// the song does not fit: a single block is taller than a page, or more
-/// than [maxPages] pages would be needed.
+/// Columns of equal width are kept when their chord lines fit and they are
+/// not taller than [height], or when others would hardly be shorter;
+/// otherwise the tallest column is made as short as possible.
+///
+/// Chord lines that do not fit next to each other mean fewer
+/// columns, in the end one of the whole width. Breaks in the song decide the
+/// columns themselves, equal ones when their chord lines do not fit.
+ColumnArrangement arrangeColumns(
+  SongLayout layout, {
+  required int columns,
+  required double fontSize,
+  required double width,
+  double? height,
+}) {
+  final arranger = _ColumnArranger(layout, columns, fontSize, width);
+  final equal = arranger.equal();
+  if (equal != null && height != null && equal.height <= height) return equal;
+  // Nothing is taller than all blocks in the narrowest columns.
+  final first = equal ?? arranger.within(double.maxFinite);
+  if (first == null) return arranger.equal(force: true)!;
+  var best = first;
+  var low = 0.0;
+  for (var i = 0; i < 16 && best.height - low > 0.5; i++) {
+    final middle = (low + best.height) / 2;
+    final shorter = arranger.within(middle);
+    if (shorter == null) {
+      low = middle;
+    } else {
+      best = shorter;
+    }
+  }
+  // Not worth another look of a song that scrolls anyway.
+  if (equal != null &&
+      (height == null || best.height > height) &&
+      best.height > equal.height * 0.95) {
+    return equal;
+  }
+  return best;
+}
+
+/// Names the blocks in the columns of [pages] when not all columns of a page
+/// have the same width, else empty: part of the layout freehand annotations
+/// were drawn on (ADR-0032).
+String unevenColumns(List<ColumnArrangement> pages) {
+  bool even(ColumnArrangement page) =>
+      page.widths.every((w) => (w - page.widths.first).abs() < 0.5);
+  return pages.every(even) ? '' : pages.map((p) => p.ends.join(',')).join('/');
+}
+
+/// Whether [arrangeColumns] finds columns not taller than [height]; with
+/// [exact] only when they are as many as asked for.
+bool _columnsFit(
+  SongLayout layout, {
+  required int columns,
+  required double fontSize,
+  required double width,
+  required double height,
+  bool exact = false,
+  bool equalOnly = false,
+}) {
+  final arranger = _ColumnArranger(layout, columns, fontSize, width);
+  final equal = arranger.equal();
+  if (equal != null && equal.height <= height) return true;
+  if (equalOnly) return false;
+  final found = arranger.within(height);
+  return found != null && (!exact || found.ends.length == arranger.columns);
+}
+
+/// Room for a chord line beyond its measured width when there are several
+/// columns: drawn text is rounded to whole pixels, and a line that is a
+/// little too wide would wrap.
+const _chordLineMargin = 1.01;
+
+class _ColumnArranger {
+  _ColumnArranger(this.layout, int columns, this.fontSize, this.width)
+    : forced = forcedColumns(layout.blocks) != null && columns > 1,
+      columns = math.max(
+        1,
+        columns > 1
+            ? forcedColumns(layout.blocks) ??
+                  math.min(columns, layout.blocks.length)
+            : 1,
+      );
+
+  final SongLayout layout;
+
+  /// Most columns: as asked for, or as the breaks in the song decide.
+  final int columns;
+  final bool forced;
+  final double fontSize;
+  final double width;
+
+  List<BlockMetrics> get _metrics => layout.metrics;
+  int get _count => _metrics.length;
+
+  double _room(int columns) => width - columnGap * fontSize * (columns - 1);
+
+  /// Height of the blocks from [start] to [end] in a column of [width].
+  double _height(int start, int end, double width) {
+    var height = 0.0;
+    for (var i = start; i < end; i++) {
+      height += _metrics[i].height(fontSize, width);
+    }
+    return height;
+  }
+
+  ColumnArrangement _arrangement(List<int> ends, List<double> widths) {
+    var tallest = 0.0;
+    var start = 0;
+    for (final (column, end) in ends.indexed) {
+      tallest = math.max(tallest, _height(start, end, widths[column]));
+      start = end;
+    }
+    return (ends: ends, widths: widths, height: tallest);
+  }
+
+  /// Columns of equal width and similar height; null when a chord line is
+  /// wider than its column, unless [force]. A single column takes what
+  /// there is.
+  ColumnArrangement? equal({bool force = false}) {
+    final width = columnWidth(this.width, columns, fontSize);
+    if (!force &&
+        columns > 1 &&
+        _metrics.any((m) => m.minWidth * fontSize * _chordLineMargin > width)) {
+      return null;
+    }
+    final ends = columns == 1
+        ? [_count]
+        : [
+            ...columnBreaks(layout.blocks, [
+              for (final m in _metrics) m.height(fontSize, width),
+            ], columns),
+            _count,
+          ];
+    return _arrangement(ends, List.filled(ends.length, width));
+  }
+
+  /// Narrowest width in which the blocks from [start] to [end] are at most
+  /// [height] tall; infinite when there is none within [room].
+  double _narrowest(int start, int end, double height, double room) {
+    final equalWidth = columnWidth(width, columns, fontSize);
+    var low = 0.0;
+    var wraps = false;
+    for (var i = start; i < end; i++) {
+      final m = _metrics[i];
+      low = math.max(low, m.minWidth * fontSize * _chordLineMargin);
+      // Images shrink and notation breaks with the width: they keep the
+      // width of equal columns.
+      if (m.images.isNotEmpty || m.custom.isNotEmpty) {
+        low = math.max(low, equalWidth);
+      }
+      for (final line in m.wrapping) {
+        wraps = true;
+        final whole = (line.width * 1.05 + line.padding + m.indent) * fontSize;
+        low = math.max(
+          low,
+          math.min(whole, math.min(minTextColumnWidth, equalWidth)),
+        );
+      }
+    }
+    if (low > room) return double.infinity;
+    if (_height(start, end, low) <= height) return low;
+    if (!wraps || _height(start, end, room) > height) return double.infinity;
+    var high = room;
+    for (var i = 0; i < 10; i++) {
+      final middle = (low + high) / 2;
+      if (_height(start, end, middle) <= height) {
+        high = middle;
+      } else {
+        low = middle;
+      }
+    }
+    return high;
+  }
+
+  /// Columns at most [height] tall that are together as narrow as possible,
+  /// widened to the whole width; null when there are none.
+  ColumnArrangement? within(double height) {
+    if (_count == 0) return null;
+    // A single column may be too narrow for its chord lines: nothing wider
+    // is possible.
+    ColumnArrangement? single() {
+      final one = _arrangement([_count], [width]);
+      return one.height <= height ? one : null;
+    }
+
+    if (columns == 1) return single();
+    final breaks = forced ? columnBreaks(layout.blocks, const [], 0) : null;
+    final room = _room(2);
+    // cost[j][i]: least width of the first i blocks in j columns.
+    final cost = List.generate(
+      columns + 1,
+      (_) => List.filled(_count + 1, double.infinity),
+    );
+    final cut = List.generate(columns + 1, (_) => List.filled(_count + 1, 0));
+    final narrowest = <(int, int), double>{};
+    double narrow(int start, int end) =>
+        narrowest[(start, end)] ??= _narrowest(start, end, height, room);
+    cost[0][0] = 0;
+    for (var j = 1; j <= columns; j++) {
+      for (var i = j; i <= _count; i++) {
+        if (breaks != null && i != (j == columns ? _count : breaks[j - 1])) {
+          continue;
+        }
+        for (var start = i - 1; start >= j - 1; start--) {
+          if (cost[j - 1][start].isInfinite) continue;
+          final column = narrow(start, i);
+          // More blocks would only be taller and wider.
+          if (column.isInfinite) break;
+          final total = cost[j - 1][start] + column;
+          if (total < cost[j][i]) {
+            cost[j][i] = total;
+            cut[j][i] = start;
+          }
+        }
+      }
+    }
+    for (var j = columns; j > 1; j--) {
+      if (cost[j][_count] > _room(j)) continue;
+      final ends = <int>[];
+      final widths = <double>[];
+      var end = _count;
+      for (var column = j; column > 0; column--) {
+        final start = cut[column][end];
+        ends.insert(0, end);
+        widths.insert(0, narrow(start, end));
+        end = start;
+      }
+      final wide = _arrangement(ends, _widen(widths, _room(j)));
+      // An image grows with its column.
+      return wide.height <= height ? wide : _arrangement(ends, widths);
+    }
+    return forced ? null : single();
+  }
+
+  /// Shares out what [widths] leave of [room]: first a margin for every
+  /// column, as the measurement is not exact ([fitSafety]), then to the
+  /// narrowest columns, so they get as similar as possible.
+  static List<double> _widen(List<double> widths, double room) {
+    final total = widths.fold(0.0, (sum, w) => sum + w);
+    if (total <= 0) {
+      return List.filled(widths.length, room / widths.length);
+    }
+    final factor = math.min(1 / fitSafety, room / total);
+    final wide = [for (final w in widths) w * factor];
+    final sorted = [...wide]..sort();
+    var rest = room;
+    for (var i = sorted.length - 1; i >= 0; i--) {
+      final level = rest / (i + 1);
+      if (sorted[i] <= level) {
+        return [for (final w in wide) math.max(w, level)];
+      }
+      rest -= sorted[i];
+    }
+    return wide;
+  }
+}
+
+/// Splits a song into pages of up to [columns] columns (see
+/// [arrangeColumns]) within [size], with as few pages as possible (at most
+/// [maxPages]).
+///
+/// Pages are filled in order, each with as many blocks as fit its columns;
+/// pages of equal columns are kept when others would not be fewer.
+/// Returns the end index of every page (the last one is the number of
+/// blocks), or null when the song does not fit: a single block is taller
+/// than a page, or more than [maxPages] pages would be needed.
 List<int>? songPages(
-  List<double> heights,
-  int columns,
-  double pageHeight, {
+  SongLayout layout, {
+  required int columns,
+  required double fontSize,
+  required Size size,
   int maxPages = 8,
 }) {
+  List<int>? fill({required bool equalOnly}) => _fillPages(
+    layout,
+    columns: columns,
+    fontSize: fontSize,
+    size: size,
+    maxPages: maxPages,
+    equalOnly: equalOnly,
+  );
+  final equal = fill(equalOnly: true);
+  if (equal != null && equal.length == 1) return equal;
+  final any = fill(equalOnly: false);
+  return equal != null && (any == null || any.length >= equal.length)
+      ? equal
+      : any;
+}
+
+List<int>? _fillPages(
+  SongLayout layout, {
+  required int columns,
+  required double fontSize,
+  required Size size,
+  required int maxPages,
+  required bool equalOnly,
+}) {
+  final count = layout.blocks.length;
   final ends = <int>[];
   var start = 0;
-  while (start < heights.length) {
+  while (start < count) {
     if (ends.length == maxPages) return null;
     var end = start;
-    while (end < heights.length &&
-        partitionHeight(heights.sublist(start, end + 1), columns) <=
-            pageHeight) {
+    while (end < count &&
+        _columnsFit(
+          layoutPart(layout, start, end + 1),
+          columns: columns,
+          fontSize: fontSize,
+          width: size.width,
+          height: size.height,
+          equalOnly: equalOnly,
+        )) {
       end++;
     }
     if (end == start) return null;
@@ -726,8 +1036,11 @@ List<int>? songPages(
   return ends.isEmpty ? [0] : ends;
 }
 
-/// Blocks of a song with their measurements.
-typedef SongLayout = ({List<SongBlock> blocks, List<BlockMetrics> metrics});
+/// The blocks of [layout] from [start] to [end].
+SongLayout layoutPart(SongLayout layout, int start, int end) => (
+  blocks: layout.blocks.sublist(start, end),
+  metrics: layout.metrics.sublist(start, end),
+);
 
 /// Columns for a song shown at a fixed [fontSize] in [size] that may scroll
 /// (the song screen, ADR-0007): the fewest columns, up to [maxColumns], with
@@ -741,29 +1054,90 @@ int scrollColumns(
   required double fontSize,
   required Size size,
   int maxColumns = 4,
-  double minColumnWidth = 220,
+  double minColumnWidth = minTextColumnWidth,
 }) {
   final blocks = layout.blocks;
   if (blocks.isEmpty) return 1;
-  final widest = layout.metrics.fold<double>(
-    0,
-    (w, m) => math.max(w, m.minWidth),
-  );
-  bool wideEnough(int k) =>
-      k == 1 ||
-      columnWidth(size.width, k, fontSize) >=
-          math.max(minColumnWidth, widest * fontSize);
+  // The height of k columns, or null when they are too narrow.
+  double? heightOf(int k) {
+    if (k > 1 && columnWidth(size.width, k, fontSize) < minColumnWidth) {
+      return null;
+    }
+    final arranger = _ColumnArranger(layout, k, fontSize, size.width);
+    final found = arranger.equal() ?? arranger.within(double.maxFinite);
+    if (found == null || found.ends.length < k) return null;
+    return arrangeColumns(
+      layout,
+      columns: k,
+      fontSize: fontSize,
+      width: size.width,
+      height: size.height,
+    ).height;
+  }
+
   final forced = forcedColumns(blocks);
-  if (forced != null) return wideEnough(forced) ? forced : 1;
+  if (forced != null) return heightOf(forced) != null ? forced : 1;
   var columns = 1;
   for (var k = 1; k <= math.min(maxColumns, blocks.length); k++) {
-    if (!wideEnough(k)) break;
+    final height = heightOf(k);
+    if (height == null) break;
     columns = k;
-    final width = columnWidth(size.width, k, fontSize);
-    final heights = [for (final m in layout.metrics) m.height(fontSize, width)];
-    if (partitionHeight(heights, k) <= size.height) break;
+    if (height <= size.height) break;
   }
   return columns;
+}
+
+/// Largest font up to [maxFontSize] with which [layout] fits [pages] pages
+/// of [columns] columns of different widths; null when none is clearly
+/// larger than [from] (the font of equal columns, null if they do not fit),
+/// so a song that gains next to nothing keeps its layout and with it the
+/// place of the freehand annotations (ADR-0032).
+double? _largerFont(
+  SongLayout layout, {
+  required int columns,
+  required int pages,
+  required double? from,
+  required double minFontSize,
+  required double maxFontSize,
+  required Size size,
+  required double Function(double font) noteSpace,
+}) {
+  if (columns == 1 && pages == 1) return null;
+  bool fits(double font) {
+    final height = size.height - noteSpace(font);
+    if (pages == 1) {
+      return _columnsFit(
+        layout,
+        columns: columns,
+        fontSize: font,
+        width: size.width,
+        height: height,
+        exact: true,
+      );
+    }
+    return songPages(
+          layout,
+          columns: columns,
+          fontSize: font,
+          size: Size(size.width, height),
+          maxPages: pages,
+        ) !=
+        null;
+  }
+
+  var low = from == null ? minFontSize : from * 1.05;
+  if (low > maxFontSize || !fits(low)) return null;
+  if (fits(maxFontSize)) return maxFontSize;
+  var high = maxFontSize;
+  while (high - low > 0.05) {
+    final middle = (low + high) / 2;
+    if (fits(middle)) {
+      low = middle;
+    } else {
+      high = middle;
+    }
+  }
+  return low;
 }
 
 /// Chooses font size, number of columns and chorus display for live mode so
@@ -771,8 +1145,8 @@ int scrollColumns(
 ///
 /// Sections are kept whole and distributed over [minColumns] to
 /// [maxColumns] columns in reading order; `{column_break}` and `{new_page}`
-/// in the song decide the columns themselves. Chord lines must fit the
-/// column width; lines without chords may wrap. The arrangement with the
+/// in the song decide the columns themselves. Every column is as wide as its
+/// chord lines need (see [arrangeColumns]); lines without chords may wrap. The arrangement with the
 /// largest font wins; more columns are only used when they give a clearly
 /// larger font, and repeated choruses are only collapsed to a label when
 /// that gives a clearly larger font.
@@ -800,7 +1174,7 @@ SongFit fitSong(
   ImageLookup? imageLookup,
   int minColumns = 1,
   int maxColumns = 4,
-  double minColumnWidth = 220,
+  double minColumnWidth = minTextColumnWidth,
   ChorusRepeat chorusRepeat = ChorusRepeat.auto,
   DiagramResolver? diagramResolver,
   DiagramsPosition diagramsPosition = DiagramsPosition.off,
@@ -890,7 +1264,25 @@ SongFit fitSong(
             }
             font *= size.height / needed * 0.99;
           }
-          if (!fits) continue;
+          // Columns as wide as their content allow a larger font when a
+          // long chord line takes more than its equal share (#2181).
+          final larger = _largerFont(
+            (blocks: blocks, metrics: metrics),
+            columns: k,
+            pages: p,
+            from: fits ? font : null,
+            minFontSize: minFontSize,
+            maxFontSize: widest <= 0
+                ? maxFontSize
+                : math.min(maxFontSize, size.width / widest),
+            size: size,
+            noteSpace: (font) => noteSpaceHeight(noteLines, font, textScaler),
+          );
+          if (larger != null) {
+            font = larger;
+          } else if (!fits) {
+            continue;
+          }
           font *= fitSafety;
           // Prefer fewer columns, full choruses and fewer pages unless
           // clearly better; more pages only for up to the base font size.
