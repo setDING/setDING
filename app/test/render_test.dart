@@ -337,6 +337,49 @@ void main() {
     });
   }
 
+  // The subtitle was behind the authors, at the end that is cut off (#2205).
+  for (final stage in [false, true]) {
+    testWidgets('the subtitle comes before the artist, '
+        '${stage ? 'on stage in one line' : 'on a line of its own'}', (
+      tester,
+    ) async {
+      useTabletSize(tester);
+      final app = await TestApp.create(prefs: {'language': 'en'});
+      Future<void> show(String source) async {
+        final song = parseChordPro(source);
+        await tester.pumpWidget(
+          app.build(
+            home: Scaffold(
+              body: SongHeader(
+                title: 'T',
+                artist: song.artist,
+                song: song,
+                formatter: ChordFormatter.forSong(song),
+                stage: stage,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await show('{title: T}\n{subtitle: Psalm 117}\n{artist: Ann, Ben}');
+      if (stage) {
+        expect(find.text('Psalm 117 · Ann, Ben'), findsOneWidget);
+      } else {
+        expect(
+          tester.getTopLeft(find.text('Ann, Ben')).dy,
+          greaterThanOrEqualTo(tester.getBottomLeft(find.text('Psalm 117')).dy),
+        );
+      }
+      // Without a subtitle, only the artist.
+      await show('{title: T}\n{subtitle: }\n{artist: Ann, Ben}');
+      expect(find.text('Ann, Ben'), findsOneWidget);
+      expect(find.byKey(const ValueKey('song-subtitle')), findsNothing);
+      await app.dispose(tester);
+    });
+  }
+
   testWidgets('song sequence below the subtitle', (tester) async {
     useTabletSize(tester);
     final app = await TestApp.create(prefs: {'language': 'en'});

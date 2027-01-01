@@ -196,10 +196,15 @@ void main() {
       final tags = lang == 'de'
           ? ['Advent & Weihnachten', 'Aktuelle Songs']
           : ['Advent & Christmas', 'Current songs'];
+      // On a line of its own above the artist (#2205).
+      final subtitle = lang == 'de'
+          ? 'nach der Aufnahme von House Band'
+          : 'based on the recording by House Band';
       await tester.runAsync(
         () => app.songs.createSong(
           source:
-              '{title: Starlight Carol}\n{artist: The Choir}\n{key: F}\n'
+              '{title: Starlight Carol}\n{subtitle: $subtitle}\n'
+              '{artist: The Choir}\n{key: F}\n'
               '${[for (final t in tags) '{tag: $t}\n'].join()}\n'
               '{start_of_verse}\n'
               '[F]Starlight over [Bb]Bethle[F]hem\n'

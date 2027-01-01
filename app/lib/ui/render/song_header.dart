@@ -106,9 +106,14 @@ class SongHeader extends StatelessWidget {
         ?song.time,
       ]);
     }
-    final subtitle = [
+    final subtitle = song.subtitle?.trim() ?? '';
+    // The subtitle has a line of its own, as it is hardly seen behind the
+    // authors (#2205). On stage it shares the line, which leaves the room to
+    // the chords, but comes first: the end is cut off.
+    final ownLine = !titleOnly && !stage && subtitle.isNotEmpty;
+    final artistLine = [
+      if (!ownLine && subtitle.isNotEmpty) subtitle,
       if (artist != null && artist!.isNotEmpty) artist!,
-      ?song.subtitle,
     ].join(' · ');
     final titleText = Text(
       title,
@@ -128,9 +133,17 @@ class SongHeader extends StatelessWidget {
           titleText
         else if (infoChips.isNotEmpty)
           Wrap(spacing: 8, runSpacing: 6, children: infoChips),
-        if (!titleOnly && subtitle.isNotEmpty)
+        if (ownLine)
           Text(
             subtitle,
+            key: const Key('song-subtitle'),
+            style: theme.textTheme.bodyLarge,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        if (!titleOnly && artistLine.isNotEmpty)
+          Text(
+            artistLine,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
