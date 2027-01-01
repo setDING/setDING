@@ -16,6 +16,7 @@ import '../../data/song_providers.dart';
 import '../../data/song_repository.dart';
 import '../../data/text.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../widgets/app_shortcuts.dart';
 import '../widgets/breakpoint_builder.dart';
 import '../widgets/section_header.dart';
 import '../widgets/select_all_on_focus.dart';
@@ -410,12 +411,17 @@ class SongSearchBar extends ConsumerStatefulWidget {
   const SongSearchBar({
     super.key,
     required this.onQuery,
+    this.controller,
     this.focusNode,
     this.autoFocus = true,
   });
 
   /// Called with the search text once typing pauses, at once when cleared.
   final ValueChanged<String> onQuery;
+
+  /// The search text; clearing it clears the search, e.g. with Esc
+  /// ([SongSearchShortcuts]).
+  final TextEditingController? controller;
   final FocusNode? focusNode;
   final bool autoFocus;
 
@@ -424,13 +430,20 @@ class SongSearchBar extends ConsumerStatefulWidget {
 }
 
 class _SongSearchBarState extends ConsumerState<SongSearchBar> {
-  final _search = TextEditingController();
+  TextEditingController? _ownSearch;
   Timer? _debounce;
+
+  /// The text at the last change; the controller also tells about changes of
+  /// the selection only.
+  late String _text;
   FocusNode? _ownFocus;
 
   /// Whether the screen was shown at the last change of the dependencies:
   /// a tab that is not chosen has its tickers off.
   var _shown = false;
+
+  TextEditingController get _search =>
+      widget.controller ?? (_ownSearch ??= TextEditingController());
 
   FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
 
@@ -441,7 +454,23 @@ class _SongSearchBarState extends ConsumerState<SongSearchBar> {
   @override
   void initState() {
     super.initState();
+    _text = _search.text;
+    _search.addListener(_onSearch);
     _selectAll = SelectAllOnFocus(_focus, _search);
+  }
+
+  void _onSearch() {
+    final text = _search.text;
+    if (text == _text) return;
+    setState(() => _text = text);
+    _debounce?.cancel();
+    if (text.isEmpty) {
+      widget.onQuery('');
+    } else {
+      _debounce = Timer(songSearchDelay, () {
+        if (mounted) widget.onQuery(text);
+      });
+    }
   }
 
   @override
@@ -462,7 +491,8 @@ class _SongSearchBarState extends ConsumerState<SongSearchBar> {
   void dispose() {
     _debounce?.cancel();
     _selectAll.dispose();
-    _search.dispose();
+    _search.removeListener(_onSearch);
+    _ownSearch?.dispose();
     _ownFocus?.dispose();
     super.dispose();
   }
@@ -481,16 +511,11 @@ class _SongSearchBarState extends ConsumerState<SongSearchBar> {
       leading: const Icon(Icons.search),
       autoFocus: false,
       trailing: [
-        if (_search.text.isNotEmpty)
+        if (_text.isNotEmpty)
           IconButton(
             tooltip: l10n.searchClear,
             icon: const Icon(Icons.clear),
-            onPressed: () {
-              _debounce?.cancel();
-              _search.clear();
-              setState(() {});
-              widget.onQuery('');
-            },
+            onPressed: _search.clear,
           ),
         IconButton(
           key: const Key('song-search-title-only'),
@@ -513,13 +538,6 @@ class _SongSearchBarState extends ConsumerState<SongSearchBar> {
               ref.read(songSearchTitleOnlyProvider.notifier).toggle(),
         ),
       ],
-      onChanged: (value) {
-        setState(() {});
-        _debounce?.cancel();
-        _debounce = Timer(songSearchDelay, () {
-          if (mounted) widget.onQuery(value);
-        });
-      },
     );
   }
 }
@@ -564,6 +582,43 @@ class SongCount extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The keyboard shortcuts of a screen with a [SongSearchBar] (ADR-0049):
+/// Esc clears the [search] like its X (#2200), wherever the focus is on the
+/// screen. [onEscape] goes first, e.g. to close the selection (#739); with
+/// nothing to clear, Esc goes back.
+class SongSearchShortcuts extends StatelessWidget {
+  const SongSearchShortcuts({
+    super.key,
+    required this.search,
+    this.onEscape,
+    this.bindings = const {},
+    required this.child,
+  });
+
+  final TextEditingController search;
+  final VoidCallback? onEscape;
+  final Map<ShortcutActivator, VoidCallback?> bindings;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: search,
+    builder: (context, child) => PageShortcuts(
+      bindings: {
+        ...bindings,
+        escapeShortcut: onEscape ?? (search.text.isEmpty ? null : search.clear),
+      },
+      whileTyping: const {escapeShortcut},
+      child: child!,
+    ),
+    // A focus scope of its own, so that the focus stays below the shortcuts
+    // when a click beside the search field takes it from there. Otherwise
+    // Esc would reach only the late key handlers, which all run: it would
+    // clear the search and go back at once.
+    child: FocusScope(child: child),
+  );
 }
 
 /// From this width the song list has two columns (#251).

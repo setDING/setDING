@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:setding/ui/sets/set_screen.dart';
@@ -148,5 +149,127 @@ void main() {
     await search(tester, 'rain');
     expect(find.byType(SongTile), findsOne);
     await app.dispose(tester);
+  });
+
+  group('Esc clears the search (#2200)', () {
+    String text(WidgetTester tester) => tester
+        .widget<EditableText>(
+          find.descendant(
+            of: find.byType(SongSearchBar),
+            matching: find.byType(EditableText),
+          ),
+        )
+        .controller
+        .text;
+
+    Future<void> escape(WidgetTester tester) async {
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> openPicker(
+      TestApp app,
+      WidgetTester tester,
+      String set,
+    ) async {
+      await tester.pumpWidget(app.build());
+      await tester.pumpAndSettle();
+      Navigator.of(tester.element(find.byType(Scaffold).last))
+          .push(MaterialPageRoute<void>(builder: (_) => SetScreen(setId: set)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add songs'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('in the song list, and the focus stays', (tester) async {
+      useTabletSize(tester);
+      final (app, _) = await start(tester);
+      await tester.pumpWidget(app.build(home: const SongsScreen()));
+      await tester.pumpAndSettle();
+      await search(tester, 'Dry');
+      expect(find.text('Rain Song'), findsNothing);
+      await escape(tester);
+      expect(text(tester), isEmpty);
+      expect(find.text('Rain Song'), findsOne);
+      expect(searchFocused(tester), isTrue);
+      await app.dispose(tester);
+    });
+
+    testWidgets('after the selection, one per press', (tester) async {
+      useTabletSize(tester);
+      final (app, _) = await start(tester);
+      await tester.pumpWidget(app.build(home: const SongsScreen()));
+      await tester.pumpAndSettle();
+      await search(tester, 'Dry');
+      await tester.longPress(find.byType(SongTile));
+      await tester.pumpAndSettle();
+      expect(find.text('1 selected'), findsOne);
+      // A held key is one press.
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.escape);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.text('1 selected'), findsNothing);
+      expect(text(tester), 'Dry');
+      await escape(tester);
+      expect(text(tester), isEmpty);
+      await app.dispose(tester);
+    });
+
+    testWidgets('at once, also before the search ran', (tester) async {
+      final queries = <String>[];
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      final app = await TestApp.create(prefs: {'language': 'en'});
+      await tester.pumpWidget(
+        app.build(
+          home: SongSearchShortcuts(
+            search: controller,
+            child: Scaffold(
+              body: SongSearchBar(controller: controller, onQuery: queries.add),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Dry');
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump(songSearchDelay * 2);
+      expect(controller.text, isEmpty);
+      expect(queries, ['']);
+      await app.dispose(tester);
+    });
+
+    for (final focused in [true, false]) {
+      testWidgets('in the song picker, which stays open '
+          '(${focused ? 'focus in the search' : 'focus elsewhere'})', (
+        tester,
+      ) async {
+        useTabletSize(tester);
+        final (app, set) = await start(tester);
+        await openPicker(app, tester, set);
+        await search(tester, 'Dry');
+        await tester.tap(find.byType(SongTile));
+        await tester.pumpAndSettle();
+        if (!focused) {
+          FocusManager.instance.primaryFocus!.unfocus();
+          await tester.pumpAndSettle();
+        }
+        expect(searchFocused(tester), focused);
+        await escape(tester);
+        expect(text(tester), isEmpty);
+        expect(find.text('Rain Song'), findsOne);
+        expect(find.text('1 selected'), findsOne);
+        if (!focused) {
+          // Nothing left to clear: back, as before.
+          await escape(tester);
+          expect(find.byType(SongSearchBar), findsNothing);
+          expect(find.byType(SetScreen), findsOne);
+        }
+        await app.dispose(tester);
+      });
+    }
   });
 }

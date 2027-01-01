@@ -61,6 +61,7 @@ class _SongPicker extends ConsumerStatefulWidget {
 
 class _SongPickerState extends ConsumerState<_SongPicker> {
   final _selected = <String>[];
+  final _search = TextEditingController();
   String _query = '';
 
   /// The chosen filters, as on the song list (#886).
@@ -70,6 +71,12 @@ class _SongPickerState extends ConsumerState<_SongPicker> {
   /// song list, #297).
   ({List<SongListEntry> songs, Map<String, SearchHit> hits, SongSort sort})?
   _shown;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -131,151 +138,157 @@ class _SongPickerState extends ConsumerState<_SongPicker> {
       ),
       null => const <SongListEntry>[],
     };
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.title ?? l10n.selectSongs),
-        actions: [
-          if (!widget.single) ...[
-            Center(child: Text(l10n.selectedCount(_selected.length))),
-            const SizedBox(width: 8),
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: FilledButton(
-                key: const Key('song-picker-add'),
-                onPressed: _selected.isEmpty
-                    ? null
-                    : () => Navigator.pop(context, _selected),
-                child: Text(l10n.add),
+    return SongSearchShortcuts(
+      search: _search,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(widget.title ?? l10n.selectSongs),
+          actions: [
+            if (!widget.single) ...[
+              Center(child: Text(l10n.selectedCount(_selected.length))),
+              const SizedBox(width: 8),
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: FilledButton(
+                  key: const Key('song-picker-add'),
+                  onPressed: _selected.isEmpty
+                      ? null
+                      : () => Navigator.pop(context, _selected),
+                  child: Text(l10n.add),
+                ),
               ),
-            ),
+            ],
           ],
-        ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(64),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: SongSearchBar(
-              onQuery: (query) => setState(() => _query = query),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(64),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: SongSearchBar(
+                controller: _search,
+                onQuery: (query) => setState(() => _query = query),
+              ),
             ),
           ),
         ),
-      ),
-      body: Column(
-        children: [
-          SongCount(
-            shown: results.hasValue ? list.length : null,
-            total: ref.watch(bandSongCountProvider).value,
-          ),
-          SongFilters(
-            filter: filter,
-            onChanged: (filter) => setState(() => _filter = filter),
-            usedTags: ref.watch(bandTagsProvider).value ?? const [],
-            attentionFilters: false,
-            showPlayed: lastPlayed != null,
-            showBandKey: band != null,
-            usedLanguages: usedLanguages,
-          ),
-          Expanded(
-            child: AsyncBody(
-              value: results,
-              data: (results) {
-                final (songs: all, :hits, :sort) = results;
-                if (list.isEmpty) {
-                  return EmptyState(
-                    icon: Icons.library_music_outlined,
-                    message: !filter.narrows || all.isEmpty
-                        ? l10n.songsEmpty
-                        : l10n.songsFilterEmpty,
-                  );
-                }
-                final sections = [
-                  for (final song in list)
-                    songSection(
-                      song,
-                      byLastPlayed ? SongSort.lastPlayed : sort,
-                      arrangement: arrangements[song.id],
-                      notation: notation,
-                      l10n: l10n,
-                    ),
-                ];
-                Widget tile(int i) {
-                  final song = list[i];
-                  // Every place of the song in the selection: a song can be
-                  // played twice in a set (#1903).
-                  final places = [
-                    for (var i = 0; i < _selected.length; i++)
-                      if (_selected[i] == song.id) i + 1,
-                  ];
-                  final picked = places.isNotEmpty;
-                  return SongTile(
-                    song: song,
-                    reported: reported.contains(song.id),
-                    arrangement: arrangements[song.id],
-                    bandName: band?.name ?? '',
-                    showLanguage: languages.length > 1,
-                    hit: hits[song.id],
-                    nextGig: gigs[song.id],
-                    playedNote: lastPlayed == null
-                        ? null
-                        : switch (lastPlayed[song.id]) {
-                            final date? => l10n.songLastPlayed(
-                              formatSetDate(context, date),
-                            ),
-                            null => l10n.songNeverPlayed,
-                          },
-                    // The place in the selection on the checkbox itself, so
-                    // it belongs to its song also in two columns (#1464).
-                    leading: widget.single
-                        ? null
-                        : Badge(
-                            key: ValueKey('song-pick-order-${song.id}'),
-                            isLabelVisible: picked,
-                            // Not the error colour of a badge: nothing is
-                            // wrong, it is the current choice.
-                            backgroundColor: Theme.of(context)
-                                .colorScheme
-                                .primary,
-                            textColor: Theme.of(context).colorScheme.onPrimary,
-                            label: Text(places.join(', ')),
-                            // Several places grow from the start of the
-                            // checkbox, not into the key next to it.
-                            alignment: places.length > 1
-                                ? AlignmentDirectional.topStart
-                                : null,
-                            offset: places.length > 1
-                                ? const Offset(0, 4)
-                                : const Offset(-4, 4),
-                            child: Checkbox(
-                              value: picked,
-                              onChanged: (_) => _toggle(song.id),
-                            ),
-                          ),
-                    // A chosen song can be added once more, e.g. as the
-                    // last song of the set again (#1903).
-                    trailing: widget.single || !picked
-                        ? const SizedBox.shrink()
-                        : IconButton(
-                            key: ValueKey('song-pick-again-${song.id}'),
-                            tooltip: l10n.pickSongAgain,
-                            icon: const Icon(Icons.add),
-                            onPressed: () =>
-                                setState(() => _selected.add(song.id)),
-                          ),
-                    onTap: widget.single
-                        ? () => Navigator.pop(context, [song.id])
-                        : () => _toggle(song.id),
-                  );
-                }
-
-                return SongListView(
-                  sections: sections,
-                  tile: tile,
-                  bottomPadding: 16,
-                );
-              },
+        body: Column(
+          children: [
+            SongCount(
+              shown: results.hasValue ? list.length : null,
+              total: ref.watch(bandSongCountProvider).value,
             ),
-          ),
-        ],
+            SongFilters(
+              filter: filter,
+              onChanged: (filter) => setState(() => _filter = filter),
+              usedTags: ref.watch(bandTagsProvider).value ?? const [],
+              attentionFilters: false,
+              showPlayed: lastPlayed != null,
+              showBandKey: band != null,
+              usedLanguages: usedLanguages,
+            ),
+            Expanded(
+              child: AsyncBody(
+                value: results,
+                data: (results) {
+                  final (songs: all, :hits, :sort) = results;
+                  if (list.isEmpty) {
+                    return EmptyState(
+                      icon: Icons.library_music_outlined,
+                      message: !filter.narrows || all.isEmpty
+                          ? l10n.songsEmpty
+                          : l10n.songsFilterEmpty,
+                    );
+                  }
+                  final sections = [
+                    for (final song in list)
+                      songSection(
+                        song,
+                        byLastPlayed ? SongSort.lastPlayed : sort,
+                        arrangement: arrangements[song.id],
+                        notation: notation,
+                        l10n: l10n,
+                      ),
+                  ];
+                  Widget tile(int i) {
+                    final song = list[i];
+                    // Every place of the song in the selection: a song can be
+                    // played twice in a set (#1903).
+                    final places = [
+                      for (var i = 0; i < _selected.length; i++)
+                        if (_selected[i] == song.id) i + 1,
+                    ];
+                    final picked = places.isNotEmpty;
+                    return SongTile(
+                      song: song,
+                      reported: reported.contains(song.id),
+                      arrangement: arrangements[song.id],
+                      bandName: band?.name ?? '',
+                      showLanguage: languages.length > 1,
+                      hit: hits[song.id],
+                      nextGig: gigs[song.id],
+                      playedNote: lastPlayed == null
+                          ? null
+                          : switch (lastPlayed[song.id]) {
+                              final date? => l10n.songLastPlayed(
+                                formatSetDate(context, date),
+                              ),
+                              null => l10n.songNeverPlayed,
+                            },
+                      // The place in the selection on the checkbox itself, so
+                      // it belongs to its song also in two columns (#1464).
+                      leading: widget.single
+                          ? null
+                          : Badge(
+                              key: ValueKey('song-pick-order-${song.id}'),
+                              isLabelVisible: picked,
+                              // Not the error colour of a badge: nothing is
+                              // wrong, it is the current choice.
+                              backgroundColor: Theme.of(context)
+                                  .colorScheme
+                                  .primary,
+                              textColor: Theme.of(context)
+                                  .colorScheme
+                                  .onPrimary,
+                              label: Text(places.join(', ')),
+                              // Several places grow from the start of the
+                              // checkbox, not into the key next to it.
+                              alignment: places.length > 1
+                                  ? AlignmentDirectional.topStart
+                                  : null,
+                              offset: places.length > 1
+                                  ? const Offset(0, 4)
+                                  : const Offset(-4, 4),
+                              child: Checkbox(
+                                value: picked,
+                                onChanged: (_) => _toggle(song.id),
+                              ),
+                            ),
+                      // A chosen song can be added once more, e.g. as the
+                      // last song of the set again (#1903).
+                      trailing: widget.single || !picked
+                          ? const SizedBox.shrink()
+                          : IconButton(
+                              key: ValueKey('song-pick-again-${song.id}'),
+                              tooltip: l10n.pickSongAgain,
+                              icon: const Icon(Icons.add),
+                              onPressed: () =>
+                                  setState(() => _selected.add(song.id)),
+                            ),
+                      onTap: widget.single
+                          ? () => Navigator.pop(context, [song.id])
+                          : () => _toggle(song.id),
+                    );
+                  }
+
+                  return SongListView(
+                    sections: sections,
+                    tile: tile,
+                    bottomPadding: 16,
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

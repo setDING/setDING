@@ -43,6 +43,7 @@ focus (`DirectionalFocusIntent`).
    | ← / → | song opened from a set | previous/next song of the set; breaks and texts are skipped, the song replaces the current one, so back returns to the set |
    | / or Ctrl+F (Cmd+F) | song list | focus the search |
    | Esc | song list with a selection | close the selection like the X, also from the search field (#739) |
+   | Esc | song list and song picker of a set with a search text | clear the search like its X, wherever the focus is; after an open selection, before going back (#2200) |
 
    Live mode keeps its own keys (ADR-0007), the editor its Ctrl shortcuts.
 4. **Discoverability:** the **?** dialog lists all shortcuts, grouped by screen, with
@@ -79,6 +80,10 @@ focus (`DirectionalFocusIntent`).
   before `EscapeGoesBack` sees it; without a toolbar it hands the intent up, so the
   editor maps `DismissIntent` to `maybePop` inside its `Scaffold` (whose disabled
   drawer action would hide an outer one). Unsaved changes still ask (`PopScope`).
+- 2027-01-01: Esc clears the search of the song list and of the song picker (#2200,
+  asked for by the owner), one step per key press: selection, search, back. The other
+  filters stay. All late key handlers run, so `SongSearchShortcuts` keeps the focus
+  in a scope below `PageShortcuts`; otherwise Esc would clear the search and go back.
 
 ## Open points
 

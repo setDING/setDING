@@ -154,9 +154,12 @@ const nextSongShortcut = SingleActivator(
   includeRepeats: false,
 );
 
-/// Esc: close the selection of the song list (#739); otherwise Esc goes
-/// back (`EscapeGoesBack`).
-const closeSelectionShortcut = SingleActivator(LogicalKeyboardKey.escape);
+/// Esc: close the selection of the song list (#739) or clear its search
+/// (#2200), one per press; otherwise Esc goes back (`EscapeGoesBack`).
+const escapeShortcut = SingleActivator(
+  LogicalKeyboardKey.escape,
+  includeRepeats: false,
+);
 
 /// ?: the list of all shortcuts.
 const helpShortcut = CharacterActivator('?');
@@ -251,6 +254,7 @@ class ShortcutHelpDialog extends StatelessWidget {
         [
           (['/', _useMeta ? '⌘F' : 'Ctrl+F'], l10n.shortcutSearch),
           (['Esc'], l10n.shortcutCloseSelection),
+          (['Esc'], l10n.searchClear),
         ],
       ),
       (

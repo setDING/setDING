@@ -183,7 +183,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
 
     return PageShortcuts(
       bindings: {
-        closeSelectionShortcut: selected == null
+        escapeShortcut: selected == null
             ? null
             : () => setState(() => _selected = null),
       },
