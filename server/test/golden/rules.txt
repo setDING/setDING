@@ -831,6 +831,35 @@ fields:
   extra_dates json maxSize=4000
   content_revision number hidden=true onlyInt=true
 
+## song_changes (base)
+
+listRule:
+  null
+
+viewRule:
+  null
+
+createRule:
+  null
+
+updateRule:
+  null
+
+deleteRule:
+  null
+
+fields:
+  id text autogeneratePattern=[a-z0-9]{15} max=15 min=15 pattern=^[a-z0-9]+$ primaryKey=true required=true system=true
+  song relation cascadeDelete=true collectionId=songs maxSelect=1 required=true
+  organization relation cascadeDelete=true collectionId=organizations maxSelect=1 required=true
+  user relation collectionId=users maxSelect=1
+  kind select maxSelect=1 required=true values=[baseline, created, text, attachment_added, attachment_removed]
+  title text max=1000
+  chordpro text max=2000000
+  attachment text max=1000
+  seq number onlyInt=true
+  at date required=true
+
 ## song_reports (base)
 
 listRule:

@@ -298,6 +298,8 @@ Further rules:
   (#2213, ADR-0011): `[|]` becomes the annotation `[*|]`, counted for *To do*,
   the magic wand and the song view banner. Schema 71 counts the conversions
   of every song again.
+- 2027-01-01: The full list of *Recent changes* is grouped by day with the time of
+  each change, and a song there opens its change history (ADR-0092, #2212).
 
 ## Open points
 

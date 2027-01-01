@@ -494,6 +494,79 @@ void contract(Future<World> Function() create) {
     });
   });
 
+  group('change history (ADR-0092)', () {
+    test(
+      'names who changed the text and the attachments, newest first',
+      () async {
+        final s = await newSong();
+        await w
+            .as(Person.lib)
+            .pushSong(
+              song(s.id, text: 'Lo', revision: s.revision),
+              create: false,
+            );
+        final a = attachment(newId(), s.id);
+        await w.as(Person.lib).pushAttachment(a, create: true, bytes: pdf);
+        final other = await newSong();
+        final page = await w
+            .as(Person.bob)
+            .fetchSongChanges(w.org, songId: s.id);
+        expect(page.next, isNull);
+        expect(
+          [for (final c in page.changes) (c.kind, c.userId, c.attachment)],
+          [
+            (SongChangeKind.attachmentAdded, w.id(Person.lib), a.name),
+            (SongChangeKind.text, w.id(Person.lib), null),
+            (SongChangeKind.created, w.id(Person.ann), null),
+          ],
+        );
+        expect(page.changes[1].chordpro, 'Lo');
+        expect(page.changes[1].previous, (
+          title: s.title,
+          chordpro: s.chordpro,
+        ));
+        expect(page.changes[2].previous, isNull);
+        final all = await w.as(Person.bob).fetchSongChanges(w.org);
+        expect(all.changes.first.songId, other.id);
+        expect(all.changes, hasLength(4));
+      },
+    );
+
+    test('comes in pages', () async {
+      var s = await newSong();
+      final text = s.chordpro;
+      for (var i = 0; i < 31; i++) {
+        s = await w
+            .as(Person.ann)
+            .pushSong(
+              song(s.id, text: 'v$i', revision: s.revision),
+              create: false,
+            );
+      }
+      final first = await w.as(Person.ann).fetchSongChanges(w.org);
+      expect(first.changes, hasLength(30));
+      final second = await w
+          .as(Person.ann)
+          .fetchSongChanges(w.org, before: first.next);
+      expect(second.changes.map((c) => c.chordpro), ['v0', text]);
+      expect(second.next, isNull);
+    });
+
+    test('is for members of the organization only', () async {
+      await newSong();
+      await expectLater(
+        w.as(Person.eve).fetchSongChanges(w.org),
+        throwsA(
+          isA<BackendException>().having(
+            (e) => e.kind,
+            'kind',
+            BackendErrorKind.notAllowed,
+          ),
+        ),
+      );
+    });
+  });
+
   group('sets', () {
     test('leaders and planners change them, members do not', () async {
       final s = await w.as(Person.pat).pushSet(set(newId()), create: true);

@@ -38,6 +38,8 @@ import createVersion from '../../../../../../docs/screenshots/create_version.png
 import songsTrash from '../../../../../../docs/screenshots/songs_trash.png';
 import songsTrashMenu from '../../../../../../docs/screenshots/songs_trash_menu.png';
 import songsTrashPdf from '../../../../../../docs/screenshots/songs_trash_pdf.png';
+import songChanges from '../../../../../../docs/screenshots/song_changes.png';
+import songChangesPhone from '../../../../../../docs/screenshots/song_changes_phone.png';
 import songConflict from '../../../../../../docs/screenshots/song_conflict.png';
 import songConflictPhone from '../../../../../../docs/screenshots/song_conflict_phone.png';
 
@@ -452,6 +454,28 @@ they are deleted permanently (see
 song.
 
 <Image src={songsTrashPdf} alt="The trash with the PDF Horns of “Morning Light” and its menu with Restore and Delete permanently" />
+
+## Change history
+
+Who changed what, and when? ⋮ menu of the song list → **Change history** shows the
+changes to all songs of the library, by day and newest first: the song, what changed,
+the person and the time. Attachments added and removed are listed, too.
+
+<Image src={songChanges} alt="The change history of the library by day: Ben changed the key of Morning Light, opened below it the lines Before and After, then a new attachment and a change of the tempo by Ann" />
+
+A tap on a change of the text shows the lines **Before** and **After**, **Open song**
+opens the song. For the changes of a single song, use the ⋮ menu of that song →
+**Change history**:
+
+<Image src={songChangesPhone} alt="The change history of the song Morning Light on a phone with a change by Ben and the creation of the song by Ann" />
+
+- All members of the organization see the change history, including earlier texts.
+- It comes from the server and needs an internet connection. Changes made offline
+  appear with the time they were synced.
+- It is complete from when your server began to record it. For older songs, the last
+  entry is **As it was when the history began**.
+- If you delete a song permanently, its history goes, too.
+- The local library has no change history.
 
 ## Conflicts
 

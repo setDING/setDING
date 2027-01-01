@@ -330,6 +330,7 @@ web client excepted).
 - 2026-12-30: Monitoring and alerting of the production server is decided in ADR-0014 (#2037): a second host of the owner checks it and sends mails.
 - 2026-12-30: The Caddyfile of the self-hosting docs also keeps the sign-in and the API of the superusers inside the network, tested in `server/test/superuser_paths_test.dart`.
 - 2026-12-30: `SETDING_MAX_SONG_TEXT_MB` (default 100), `SETDING_MAX_SET_DATA_MB` (20) and `SETDING_MAX_PERSONAL_DATA_MB` (20) join the configuration (ADR-0070).
+- 2027-01-01: `SETDING_MAX_SONG_HISTORY_MB` (default 200) joins the configuration (ADR-0092).
 
 ## Open points
 

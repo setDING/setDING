@@ -15,8 +15,8 @@ onRecordUpdateRequest((e) => {
   e.next();
 }, ...require(`${__hooks}/lib/collections.js`).TRASH);
 
-// A song purged by a user (#866) takes its attachments and mistake reports
-// (ADR-0060) with it, as the
+// A song purged by a user (#866) takes its attachments, mistake reports
+// (ADR-0060) and change history (ADR-0092) with it, as the
 // daily purge does, in the same transaction and before the response (code
 // after `e.next()` of a request hook runs once the response is sent).
 onRecordUpdateExecute((e) => {
@@ -26,6 +26,7 @@ onRecordUpdateExecute((e) => {
   const trash = require(`${__hooks}/lib/trash.js`);
   trash.purgeAttachmentsOf(e.app, e.record);
   trash.purgeReportsOf(e.app, e.record);
+  require(`${__hooks}/lib/song_changes.js`).purgeOf(e.app, e.record);
 }, "songs");
 
 cronAdd("setding_trash_purge", "17 3 * * *", () => {

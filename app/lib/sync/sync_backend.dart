@@ -230,6 +230,17 @@ abstract class SyncBackend {
   /// library (ADR-0046); members of the organization only.
   Future<List<RemoteOrgPlay>> fetchOrgPlays(String organizationId);
 
+  /// Who changed the songs of [organizationId] when, newest first
+  /// (ADR-0092), or only those of [songId]; [before] is the `next` of the
+  /// page before. For members of the organization; throws
+  /// [BackendErrorKind.notAllowed] for everyone else and on servers without
+  /// the route.
+  Future<SongChangePage> fetchSongChanges(
+    String organizationId, {
+    String? songId,
+    int? before,
+  });
+
   /// The storage [organizationId] uses on the server and its limit
   /// (ADR-0070), for those who may upload PDFs in it; null for everyone
   /// else and on servers without the route.

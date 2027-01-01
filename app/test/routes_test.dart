@@ -270,6 +270,8 @@ void main() {
       AppPaths.bands,
       AppPaths.closedOrganizations,
       AppPaths.recentChanges,
+      AppPaths.libraryChanges('o1'),
+      AppPaths.songChanges(song),
       AppPaths.tuner,
       AppPaths.tunerTunings,
       AppPaths.join,

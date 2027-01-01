@@ -75,6 +75,7 @@ A user can be a member of several organizations and bands; roles are defined per
 | Sync by hand in live mode | *Sync now* in the *More* menu of live mode runs one sync, e.g. in a rehearsal; automatic syncs stay paused. The open song is replaced at once, the place in the set and everything set for now stay; offered after an own change of the set | [ADR-0089](adr/0089-manual-sync-in-live-mode.md) |
 | Signed updates | The Windows app and the AppImage install an update only with a valid Ed25519 signature of the list of checksums (`UPDATES`), made by an own job of the release workflow; the app contains the public key | [ADR-0090](adr/0090-signed-updates.md) |
 | Notes on song parts | **Personal typed notes on the blocks of the song map** (drummer view), e.g. a break or an accent: for this place only (default) or every part of the same kind; plain text up to 200 characters; anchored to kind, number and which time the part is played, shown at the end of the map when the part is gone; synced per note; accepted (#2172) | [ADR-0091](adr/0091-song-part-notes.md) |
+| Change history of songs | The server records **every change of a song's text and attachments** with person, time and text (`song_changes`, written by hooks only); every member of the organization reads it through a route, per library or per song, by day with the lines before and after; no time limit, an emergency limit of 200 MB per organization; loaded on demand, not synced | [ADR-0092](adr/0092-song-change-history.md) |
 | Quick button in live mode | A half transparent **floating button** opens one to five actions a person chose and ordered (leave, set overview, control bar, key, beat, …) or triggers a single one directly; near misses never turn the page; on by default, synced with the account | [0007](adr/0007-live-mode.md), [0027](adr/0027-personal-settings-sync.md) |
 | Localization | UI in **German (Swiss, `de-CH`), English, French, Italian, Spanish and Portuguese**, selectable in the settings | [ADR-0008](adr/0008-localization.md) |
 | Sheet music | **PDF attachments** per song, synced and available offline, shown in live mode with their white margin cut off automatically (#1578; kept per song and person if wanted); images for `{image}` synced the same way (#1227) | [ADR-0009](adr/0009-pdf-attachments.md) |
@@ -176,6 +177,7 @@ erDiagram
     BAND_ARRANGEMENT { uuid band_id uuid song_id int transpose string sequence int tempo int revision bool deleted uuid updated_by }
     ATTACHMENT { uuid id uuid song_id string name file pdf int pages int size_bytes int revision bool deleted timestamp deleted_at bool purged uuid owner_id "personal PDF, null = the song's" }
     SONG_REPORT { uuid id uuid song_id uuid organization_id uuid author string category string comment json location file screenshot string status "open|resolved|withdrawn" string resolution uuid resolved_by timestamp resolved_at int revision bool deleted bool purged }
+    SONG_CHANGE { string id uuid song_id uuid organization_id uuid user_id string kind "baseline|created|text|attachment_added|attachment_removed" string title string chordpro string attachment int seq timestamp at }
     CONTACT { uuid id uuid organization_id string first_name string last_name string nickname string email uuid linked_user int revision bool deleted timestamp deleted_at uuid created_by uuid updated_by }
     USER_SETTINGS { uuid user_id json data int revision }
     INVITATION { uuid id uuid organization_id uuid band_id uuid contact string founder_name string token_hash string token_enc uuid created_by timestamp expires_at bool revoked uuid used_by }
@@ -207,6 +209,7 @@ Notes:
 - **`songs.created_at`** (schema 33, #868) is when the song was created, for *Newest songs* on the overview (ADR-0045): the server's autodate `created` for synced songs, filled by every pull (also for a song the device already has; the upgrade pulls the songs once more from the start), the time of creation on the device for the local library, a copy and a song not pushed yet. Never sent.
 - **`updated_by`** is set by the server on every synced record (ADR-0015); the client keeps it for songs (with `created_by`, schema 11, for the edit rights of ADR-0023) and for sets and band arrangements (schema 22, to name who changed them on the overview, ADR-0045). A local change names the signed-in user until the server's answer arrives.
 - **`CHANGE_LOG`** (ADR-0045, schema 24) is a device-only table, never synced: the sync engine records the songs and sets other people changed (new or changed song incl. its PDFs, new set, set with songs added or removed or changed sequences) for *Recent changes* on the overview, comparing each record from the server with the local state it replaces. `scope_id` is the organization of a song or the band of a set, `at` the time the change arrived on this device, `details` the counts and song titles as JSON. Nothing is logged on the first sync of a library or band, for the signed-in user's own changes or without a known `updated_by`; entries are kept 30 days. The overview shows the entries after the device setting `overviewLastShown`, one per song or set, only of songs and sets on the device that are not deleted (#701: a deleted song or set drops out, a restored one shows its entries again).
+- **`SONG_CHANGE`** (ADR-0092, collection `song_changes`) is the change history of the songs on the server, never synced: one entry per change of the text (with the title and text after it) and per attachment added or removed, written by hooks in the transaction of the change and ordered by `seq`. Members of the organization read it through `GET /api/setding/song-changes/{organization}`; it is deleted with the purge of its song.
 - **`SONG_DRAFT`** (ADR-0003, schema 64) is a device-only table, never synced: the ChordPro text a person has not saved yet, per song (or `new:<library>` for a new song), with the saved text it started from. Saving or discarding removes it.
 - **`USER.locale`** is optional and no longer used: the language is a personal setting synced with the account (ADR-0008, ADR-0027).
 - **Deleting a `USER`** (ADR-0052) soft-deletes their `ORG_MEMBERSHIP` and `MEMBERSHIP` records as tombstones without a person and removes their `PERSONAL_OVERLAY`, `ANNOTATION` and `USER_SETTINGS`; it is refused while the user is the last admin of an organization.
@@ -292,6 +295,7 @@ details are in the ADRs of the solution strategy (section 3) and in
 | **Sync by hand in live mode** | ADR-0089 accepted and implemented (#2087) |
 | **Signed updates** | ADR-0090 accepted (#2129); the release signs (#2131), the app checks (#2132) |
 | **Notes on song parts** | ADR-0091 accepted (#2172): personal typed notes on the blocks of the song map; implementation: data and sync #2173 (done), song map and dialog #2174 (done) |
+| **Change history of songs** | ADR-0092 accepted and implemented (#2212): recorded on the server, shown per library and per song |
 | **Later** | Configurable page turner key mapping, band annotations shared with the band (follow-up of ADR-0032), MIDI program change per song in live mode (ADR-0039, accepted: prototype #512, data #561, settings and connection #562, sending in live mode #564; the song's program field #563, manual test with the Nord on Android passed #558; the manual test with a Nord on Windows, Linux and Chrome open), keyboard programs per device profile with a Yamaha Motif XF profile (ADR-0042, accepted: Motif XF profile #591, storage per profile #593; the manual test on a Motif XF8 open), MIDI page turning |
 
 ### MVP status (2026-11-14)
@@ -437,6 +441,7 @@ See "Open points" in the individual ADRs. The most important:
 83. How does a band take over a change in the middle of a rehearsal, without leaving live mode? → ADR-0089 (accepted, #2087): *Sync now* in live mode, only by hand; the open song is replaced at once
 84. How does the Windows app or the AppImage recognise a forged update? → ADR-0090 (accepted, #2129): a list of checksums signed by the release workflow
 85. Where does a drummer note a break or an accent at a part of the song? → ADR-0091 (accepted, #2172): a personal typed note on the block of the song map, for this place only or every part of the same kind
+86. Who changed what in a song, and when? → ADR-0092 (accepted, #2212): a change history on the server with the texts, for every member of the organization, without a time limit
 
 ## 10. ADR index
 
@@ -532,5 +537,6 @@ See "Open points" in the individual ADRs. The most important:
 | [0089](adr/0089-manual-sync-in-live-mode.md) | Sync by hand in live mode | Accepted |
 | [0090](adr/0090-signed-updates.md) | Signed updates of the Windows app and the AppImage | Accepted |
 | [0091](adr/0091-song-part-notes.md) | Personal notes on song parts | Accepted |
+| [0092](adr/0092-song-change-history.md) | Change history of songs | Accepted |
 
 New ADRs are based on the template [`adr/template.md`](adr/template.md). Documentation and ADRs are written in English.

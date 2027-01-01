@@ -5996,5 +5996,83 @@
   "partNoteStop": "Stopp",
   "partNoteAccent": "Betonung",
   "partNoteSofter": "leiser",
-  "partNoteLouder": "lauter"
+  "partNoteLouder": "lauter",
+  "songChanges": "Änderungsverlauf",
+  "songChangesOf": "Änderungsverlauf · {title}",
+  "@songChangesOf": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "songChangesEmpty": "Noch keine Änderungen aufgezeichnet.",
+  "songChangesOffline": "Der Änderungsverlauf kommt vom Server. Verbinde dich mit dem Internet und versuche es erneut.",
+  "songChangesUnavailable": "Der Änderungsverlauf ist nicht verfügbar: Der Server kennt ihn noch nicht, oder du gehörst nicht mehr zur Organisation.",
+  "songChangesRetry": "Erneut versuchen",
+  "songChangesMore": "Ältere Änderungen laden",
+  "songChangeUnknown": "Unbekannte Person",
+  "songChangeBaseline": "Stand zu Beginn des Verlaufs",
+  "songChangeAttachmentAdded": "Anhang «{name}» hinzugefügt",
+  "@songChangeAttachmentAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "songChangeAttachmentRemoved": "Anhang «{name}» entfernt",
+  "@songChangeAttachmentRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "songChangeTitle": "Titel {after} statt {before}",
+  "@songChangeTitle": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "songChangeKey": "Tonart {after} statt {before}",
+  "@songChangeKey": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "songChangeTempo": "Tempo {after} statt {before}",
+  "@songChangeTempo": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "songChangeLines": "{count, plural, =1{1 Zeile geändert} other{{count} Zeilen geändert}}",
+  "@songChangeLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "songChangeBefore": "Vorher",
+  "songChangeAfter": "Nachher",
+  "songChangeOpenSong": "Song öffnen",
+  "dayToday": "Heute",
+  "dayYesterday": "Gestern"
 }
