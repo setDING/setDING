@@ -1,4 +1,24 @@
 {
+  "0.33.0": {
+    "de": [
+      "In der Song-Landkarte schreibst du eigene Notizen zu den Teilen eines Songs.",
+      "Der Live-Modus zeigt deutlich, wenn ein Song auf einer weiteren Seite weitergeht.",
+      "Breitere Spalten für lange Zeilen machen die Schrift im Live-Modus grösser.",
+      "Jeden Klang des Klicks stellst du höher oder tiefer.",
+      "Auf Android hörst du den Klick rund 30 ms früher. Hast du dort die Audio-Verzögerung gemessen, miss sie neu.",
+      "Der Piep des Klicks kommt genau auf den Schlag.",
+      "Die Projektion der Liedtexte schaltest du in den Einstellungen pro Gerät ein."
+    ],
+    "en": [
+      "On the song map you write your own notes on the parts of a song.",
+      "Live mode shows clearly when a song continues on another page.",
+      "Wider columns for long lines make the text in live mode larger.",
+      "You can make each click sound higher or lower.",
+      "On Android you hear the click about 30 ms sooner. If you have measured the audio delay there, measure it again.",
+      "The beep of the click comes exactly on the beat.",
+      "You switch the lyrics projection on per device in the settings."
+    ]
+  },
   "0.33.0-beta.2": {
     "de": [
       "Auf Android hörst du den Klick rund 30 ms früher.",

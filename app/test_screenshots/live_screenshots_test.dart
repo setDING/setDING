@@ -1403,12 +1403,12 @@ const _continuedLines = [
 
 /// Where the freehand notes screenshot draws, relative to the live page.
 const _noteSpots = (
-  highlightFrom: Offset(36, 472),
-  highlightTo: Offset(352, 472),
-  circle: Offset(283, 121),
-  arrowFrom: Offset(480, 175),
-  arrowTo: Offset(335, 130),
-  stamp: Offset(392, 612),
+  highlightFrom: Offset(36, 485),
+  highlightTo: Offset(362, 485),
+  circle: Offset(292, 123),
+  arrowFrom: Offset(489, 177),
+  arrowTo: Offset(344, 132),
+  stamp: Offset(392, 629),
 );
 
 /// A short song with a sequence for the space for notes (ADR-0082).
