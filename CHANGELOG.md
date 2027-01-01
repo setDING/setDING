@@ -8,9 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
-## [0.34.0-beta.1] - 2027-01-01
+## [0.34.0-beta.2] - 2027-01-01
 
-The first test version of 0.34.0. The song list shows and finds the subtitle and says how many songs it shows, the arrangement of a band marks what differs from the song, and the play history can show the whole organization. The server has no changes.
+The first test version of 0.34.0; 0.34.0-beta.1 was not published. The song list shows and finds the subtitle and says how many songs it shows, the arrangement of a band marks what differs from the song, and the play history can show the whole organization. The server has no changes.
 
 ### Added
 
@@ -1390,7 +1390,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
-[0.34.0-beta.1]: https://github.com/setDING/setDING/compare/v0.33.0...v0.34.0-beta.1
+[0.34.0-beta.2]: https://github.com/setDING/setDING/compare/v0.33.0...v0.34.0-beta.2
 [0.33.0]: https://github.com/setDING/setDING/compare/v0.32.0...v0.33.0
 [0.33.0-beta.2]: https://github.com/setDING/setDING/compare/v0.33.0-beta.1...v0.33.0-beta.2
 [0.33.0-beta.1]: https://github.com/setDING/setDING/compare/v0.32.0...v0.33.0-beta.1
