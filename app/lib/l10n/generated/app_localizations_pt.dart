@@ -2600,6 +2600,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get arrangementAsWritten => 'Como na música';
 
   @override
+  String arrangementInSong(String value) {
+    return 'Na música: $value';
+  }
+
+  @override
+  String get arrangementNotInSong => 'Não indicado na música';
+
+  @override
   String arrangementKey(String key) {
     return 'Tom $key';
   }

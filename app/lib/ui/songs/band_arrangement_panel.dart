@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:chordpro/chordpro.dart' as cp;
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -92,26 +93,26 @@ class BandArrangementPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final notation = ref.watch(settingsProvider.select((s) => s.notation));
     final canEdit = band.canManageSets;
     final a = arrangement;
     final songKey = parsed.key;
-    final sequence = a?.sequence;
-
-    final details = <String>[
-      if (a == null)
-        l10n.arrangementAsWritten
-      else ...[
-        if (normalizeSemitones(a.transpose) != 0)
-          l10n.arrangementKey(
-            songKey == null
-                ? formatSemitones(a.transpose)
-                : songKey.transpose(a.transpose).format(notation),
-          ),
-        if (a.tempo case final tempo?) l10n.bpm(tempo),
-      ],
-    ];
+    final transpose = a?.transpose ?? 0;
+    final keyDiffers = normalizeSemitones(transpose) != 0;
+    final songSequence = cp.parseSequence(
+      cp.findSequence(song.chordproSource) ?? '',
+    );
+    final sequence = switch (a?.sequence) {
+      null => songSequence,
+      final own => cp.parseSequence(own),
+    };
+    final sequenceDiffers = !listEquals(
+      [for (final item in sequence) item.code],
+      [for (final item in songSequence) item.code],
+    );
+    final songTempo = parsed.tempo;
+    final tempo = a?.tempo ?? songTempo;
+    final tempoDiffers = tempo != songTempo;
 
     return SidePanel(
       key: const Key('band-arrangement'),
@@ -121,54 +122,134 @@ class BandArrangementPanel extends ConsumerWidget {
       docs: DocsPage.keyAndSequence,
       children: [
         ArrangementBandChoice(band: band, song: song),
-        if (details.isNotEmpty)
-          Text(details.join(' · '), style: theme.textTheme.bodyMedium),
-        if (sequence != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: SongSequenceView(
-              cp.parseSequence(sequence),
-              compact: true,
-              fromBand: true,
-            ),
-          ),
-        if (canEdit) ...[
-          const SizedBox(height: 16),
-          KeyPicker(
-            key: const Key('arrangement-key'),
-            baseKey: songKey,
-            transpose: a?.transpose ?? 0,
-            notation: notation,
-            tooltip: l10n.keyPickerBand,
-            onChanged: (value) => _save(ref, transpose: value),
-          ),
+        _ArrangementRow(
+          key: const Key('arrangement-row-key'),
+          icon: Icons.swap_vert,
+          label: l10n.metaKey,
+          differs: keyDiffers,
+          original: songKey?.format(notation),
+          value: canEdit
+              ? KeyPicker(
+                  key: const Key('arrangement-key'),
+                  baseKey: songKey,
+                  transpose: transpose,
+                  notation: notation,
+                  tooltip: l10n.keyPickerBand,
+                  onChanged: (value) => _save(ref, transpose: value),
+                )
+              : songKey != null
+              ? Text(songKey.transpose(transpose).format(notation))
+              : keyDiffers
+              ? Text(formatSemitones(transpose))
+              : null,
+        ),
+        _ArrangementRow(
+          key: const Key('arrangement-sequence'),
+          icon: Icons.format_list_numbered,
+          label: l10n.arrangementSequence,
+          differs: sequenceDiffers,
+          original: songSequence.isEmpty
+              ? null
+              : songSequence.map((item) => item.code).join(', '),
+          value: sequence.isEmpty
+              ? null
+              : SongSequenceView(sequence, compact: true),
+          onEdit: canEdit ? () => _editSequence(context, ref) : null,
+        ),
+        _ArrangementRow(
+          key: const Key('arrangement-tempo'),
+          icon: Icons.speed,
+          label: l10n.arrangementTempo,
+          differs: tempoDiffers,
+          original: songTempo == null ? null : l10n.bpm(songTempo),
+          value: tempo == null ? null : Text(l10n.bpm(tempo)),
+          onEdit: canEdit ? () => _editTempo(context, ref) : null,
+        ),
+        if (canEdit && a != null) ...[
           const SizedBox(height: 8),
           TextButton.icon(
-            key: const Key('arrangement-sequence'),
+            key: const Key('arrangement-reset'),
             style: _flushLeft,
-            icon: const Icon(Icons.format_list_numbered),
-            label: Text(l10n.arrangementSequence),
-            onPressed: () => _editSequence(context, ref),
+            icon: const Icon(Icons.restart_alt),
+            label: Text(l10n.arrangementReset),
+            onPressed: () =>
+                ref.read(arrangementRepositoryProvider).reset(band.id, song.id),
           ),
-          TextButton.icon(
-            key: const Key('arrangement-tempo'),
-            style: _flushLeft,
-            icon: const Icon(Icons.speed),
-            label: Text(l10n.arrangementTempo),
-            onPressed: () => _editTempo(context, ref),
-          ),
-          if (a != null)
-            TextButton.icon(
-              key: const Key('arrangement-reset'),
-              style: _flushLeft,
-              icon: const Icon(Icons.restart_alt),
-              label: Text(l10n.arrangementReset),
-              onPressed: () => ref
-                  .read(arrangementRepositoryProvider)
-                  .reset(band.id, song.id),
-            ),
         ],
       ],
+    );
+  }
+}
+
+/// One value of the arrangement: what the band plays and, below it, how it
+/// relates to the song (#2195). A value that differs from the song has a dot
+/// on its icon, stands out in the primary colour and names the song's own
+/// one ([original], null when the song gives none).
+class _ArrangementRow extends StatelessWidget {
+  const _ArrangementRow({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.differs,
+    required this.original,
+    required this.value,
+    this.onEdit,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool differs;
+  final String? original;
+
+  /// Null when neither the band nor the song gives one.
+  final Widget? value;
+  final VoidCallback? onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Badge(
+        isLabelVisible: differs,
+        backgroundColor: scheme.primary,
+        child: Icon(
+          icon,
+          color: differs ? scheme.primary : scheme.onSurfaceVariant,
+        ),
+      ),
+      title: Text(label, style: theme.textTheme.bodyMedium),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (value case final value?)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: DefaultTextStyle.merge(
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: differs ? scheme.primary : scheme.onSurface,
+                  fontWeight: differs ? FontWeight.w600 : null,
+                ),
+                child: value,
+              ),
+            ),
+          Text(
+            switch ((differs, original)) {
+              (true, final original?) => l10n.arrangementInSong(original),
+              (true, null) => l10n.arrangementNotInSong,
+              (false, _) when value == null => l10n.arrangementNotInSong,
+              (false, _) => l10n.arrangementAsWritten,
+            },
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+      trailing: onEdit == null ? null : const Icon(Icons.edit_outlined),
+      onTap: onEdit,
     );
   }
 }
@@ -211,7 +292,7 @@ class ArrangementBandChoice extends ConsumerWidget {
 }
 
 /// Text buttons with their icon at the panel's left edge, in line with the
-/// key picker above them.
+/// rows above them.
 final _flushLeft = TextButton.styleFrom(
   padding: const EdgeInsetsDirectional.only(end: 12),
   alignment: AlignmentDirectional.centerStart,

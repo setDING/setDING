@@ -1018,6 +1018,16 @@
   },
   "arrangementBand": "Band",
   "arrangementAsWritten": "As in the song",
+  "arrangementInSong": "In the song: {value}",
+  "@arrangementInSong": {
+    "description": "The song's own key, sequence or tempo, below the band's different one (#2195).",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "arrangementNotInSong": "Not given in the song",
   "arrangementKey": "Key {key}",
   "@arrangementKey": {
     "placeholders": {

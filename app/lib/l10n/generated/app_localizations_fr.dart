@@ -2606,6 +2606,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get arrangementAsWritten => 'Comme dans le morceau';
 
   @override
+  String arrangementInSong(String value) {
+    return 'Dans le morceau : $value';
+  }
+
+  @override
+  String get arrangementNotInSong => 'Non indiqué dans le morceau';
+
+  @override
   String arrangementKey(String key) {
     return 'Tonalité $key';
   }
