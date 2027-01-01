@@ -150,6 +150,10 @@ class Songs extends Table {
   /// Redundant metadata for search and sorting.
   TextColumn get title => text()();
   TextColumn get artist => text().nullable()();
+
+  /// `{subtitle}`, for the song list and the search (schema 70, #2202):
+  /// derived on the device like [searchText].
+  TextColumn get subtitle => text().nullable()();
   TextColumn get songKey => text().nullable()();
   IntColumn get tempo => integer().nullable()();
 

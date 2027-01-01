@@ -153,7 +153,7 @@ void main() {
       final set = (await tester.runAsync(() async {
         final ids = <String>[];
         for (final source in [
-          '{title: River}\n{artist: Bea}\n{key: G}\n{tag: Jazz}\n'
+          '{title: River}\n{subtitle: As sung by Ann}\n{artist: Bea}\n{key: G}\n{tag: Jazz}\n'
               'I walk along the river and you are always there with me,\n'
               'when the wind is in the willows and the night is calling me.',
           '{title: Fluss}\n{artist: Anna}\n{key: D}\n{tag: Ballad}\n'

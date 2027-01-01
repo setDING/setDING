@@ -172,9 +172,49 @@ void downgradeToSchema61(Database raw) {
   raw.execute('ALTER TABLE set_items DROP COLUMN details');
 }
 
+/// Replaces the search index by the one of an older schema with [columns].
+void _oldSongSearch(Database raw, String columns) {
+  String row(String prefix) =>
+      columns.split(', ').map((c) => '$prefix.$c').join(', ');
+  final insert =
+      'INSERT INTO songs_fts (rowid, $columns) '
+      'VALUES (new.rowid, ${row('new')});';
+  final delete =
+      'INSERT INTO songs_fts (songs_fts, rowid, $columns) '
+      "VALUES ('delete', old.rowid, ${row('old')});";
+  for (final trigger in ['insert', 'delete', 'update']) {
+    raw.execute('DROP TRIGGER songs_fts_$trigger');
+  }
+  raw.execute('DROP TABLE songs_fts');
+  raw.execute(
+    'CREATE VIRTUAL TABLE songs_fts USING fts5($columns, '
+    "content = 'songs', content_rowid = 'rowid', "
+    "tokenize = 'unicode61 remove_diacritics 2')",
+  );
+  for (final (name, body) in [
+    ('insert', insert),
+    ('delete', delete),
+    ('update', '$delete $insert'),
+  ]) {
+    raw.execute(
+      'CREATE TRIGGER songs_fts_$name AFTER ${name.toUpperCase()} ON songs '
+      'BEGIN $body END',
+    );
+  }
+  raw.execute("INSERT INTO songs_fts (songs_fts) VALUES ('rebuild')");
+}
+
+/// Turns a current database back into schema 69: songs without a subtitle
+/// in the list and the search (#2202).
+void downgradeToSchema69(Database raw) {
+  _oldSongSearch(raw, 'title, artist, search_text, version_label');
+  raw.execute('ALTER TABLE songs DROP COLUMN subtitle');
+}
+
 /// Turns a current database back into schema 68: no notes on song parts
 /// (ADR-0091).
 void downgradeToSchema68(Database raw) {
+  downgradeToSchema69(raw);
   raw.execute('ALTER TABLE personal_overlays DROP COLUMN part_notes');
 }
 
@@ -286,34 +326,7 @@ void downgradeToSchema50(Database raw) {
 /// the version label (ADR-0077, #1512).
 void downgradeToSchema49(Database raw) {
   downgradeToSchema50(raw);
-  for (final trigger in ['insert', 'delete', 'update']) {
-    raw.execute('DROP TRIGGER songs_fts_$trigger');
-  }
-  raw.execute('DROP TABLE songs_fts');
-  raw.execute(
-    'CREATE VIRTUAL TABLE songs_fts USING fts5(title, artist, search_text, '
-    "content = 'songs', content_rowid = 'rowid', "
-    "tokenize = 'unicode61 remove_diacritics 2')",
-  );
-  raw.execute(
-    'CREATE TRIGGER songs_fts_insert AFTER INSERT ON songs BEGIN '
-    'INSERT INTO songs_fts (rowid, title, artist, search_text) '
-    'VALUES (new.rowid, new.title, new.artist, new.search_text); END',
-  );
-  raw.execute(
-    'CREATE TRIGGER songs_fts_delete AFTER DELETE ON songs BEGIN '
-    'INSERT INTO songs_fts (songs_fts, rowid, title, artist, search_text) '
-    "VALUES ('delete', old.rowid, old.title, old.artist, old.search_text); "
-    'END',
-  );
-  raw.execute(
-    'CREATE TRIGGER songs_fts_update AFTER UPDATE ON songs BEGIN '
-    'INSERT INTO songs_fts (songs_fts, rowid, title, artist, search_text) '
-    "VALUES ('delete', old.rowid, old.title, old.artist, old.search_text); "
-    'INSERT INTO songs_fts (rowid, title, artist, search_text) '
-    'VALUES (new.rowid, new.title, new.artist, new.search_text); END',
-  );
-  raw.execute("INSERT INTO songs_fts (songs_fts) VALUES ('rebuild')");
+  _oldSongSearch(raw, 'title, artist, search_text');
 }
 
 /// Turns a current database back into schema 48: songs without a version
@@ -2585,6 +2598,36 @@ void main() {
     await songs.saveOverlay(overlay.copyWith(partNotes: const Value(notes)));
     overlay = await songs.getOverlay(synced);
     expect(overlay.partNotes, notes);
+    await upgraded.close();
+  });
+
+  test('upgrades a schema 69 database: the list and the search have the '
+      'subtitle of the songs (#2202)', () async {
+    final current = AppDatabase(NativeDatabase(file));
+    final storage = FileAttachmentStorage(dir);
+    final repo = SongRepository(current, storage);
+    final a = await repo.createSong(
+      source: '{title: River}\n{subtitle: As sung by Ann}\nwillows',
+    );
+    final b = await repo.createSong(source: '{title: Mountain}\nsnow');
+    await repo.setVersionLabel(b, 'Acoustic');
+    await current.close();
+
+    final raw = sqlite3.open(file.path);
+    downgradeToSchema69(raw);
+    raw.execute('PRAGMA user_version = 69');
+    raw.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file))
+      ..afterUpgrade = (db) => SongRepository(db, storage).refreshAllMetadata();
+    final songs = SongRepository(upgraded, storage);
+    Future<List<(String, String?)>> found(String query) async => [
+      for (final s in await songs.watchSongList(query: query).first)
+        (s.id, s.subtitle),
+    ];
+    expect(await found('sung'), [(a, 'As sung by Ann')]);
+    expect(await found('willows'), [(a, 'As sung by Ann')]);
+    expect(await found('acoustic'), [(b, null)]);
     await upgraded.close();
   });
 

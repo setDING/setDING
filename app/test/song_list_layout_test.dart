@@ -73,6 +73,61 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('the subtitle is below the title, and the search finds it '
+      '(#2202)', (tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final app = await TestApp.create(prefs: {'language': 'en'});
+    final long = 'based on the recording by ${'Somebody ' * 30}'.trim();
+    await tester.runAsync(() async {
+      await app.songs.createSong(
+        source:
+            '{title: Alpha}\n{subtitle: as sung by Carla}\n{artist: Ann}\n'
+            '{key: G}\n[G]La',
+      );
+      await app.songs.createSong(
+        source: '{title: Beta}\n{subtitle: $long}\n[G]La',
+      );
+      await app.songs.createSong(source: '{title: Gamma}\n{artist: Ben}');
+    });
+    await tester.pumpWidget(app.build(home: const SongsScreen()));
+    await tester.pumpAndSettle();
+    final subtitles = find.byKey(const ValueKey('song-tile-subtitle'));
+    final carla = find.text('as sung by Carla', findRichText: true);
+    expect(subtitles, findsNWidgets(2));
+    double top(Finder f) => tester.getTopLeft(f).dy;
+    expect(top(carla), greaterThan(top(find.text('Alpha'))));
+    expect(top(carla), lessThan(top(find.text('Ann'))));
+    // A long one takes two lines, not more.
+    expect(
+      tester.getSize(subtitles.at(1)).height,
+      tester.getSize(subtitles.at(0)).height * 2,
+    );
+
+    Future<void> search(String text) async {
+      await tester.enterText(find.byType(SearchBar), text);
+      await tester.pump(songSearchDelay);
+      await tester.pumpAndSettle();
+    }
+
+    await search('carla');
+    expect(find.byType(SongTile), findsOneWidget);
+    final spans =
+        (tester.widget<Text>(subtitles).textSpan! as TextSpan).children!;
+    expect(
+      [for (final s in spans) ((s as TextSpan).text, s.style != null)],
+      [('as sung by ', false), ('Carla', true)],
+    );
+    // Searching only the titles finds the subtitle too, not the artist.
+    await tester.tap(find.byKey(const Key('song-search-title-only')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SongTile), findsOneWidget);
+    await search('ann');
+    expect(find.byType(SongTile), findsNothing);
+    await app.dispose(tester);
+  });
+
   testWidgets('a changed search replaces the list in one step (#297)', (
     tester,
   ) async {

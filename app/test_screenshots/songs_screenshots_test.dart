@@ -272,8 +272,8 @@ void main() {
     });
   }
 
-  // The song list with key, tempo and tags (#1915, #1968): each behind an
-  // icon, each tag as an outlined chip.
+  // The song list with subtitle (#2202), key, tempo and tags (#1915,
+  // #1968): each behind an icon, each tag as an outlined chip.
   for (final (lang, dark) in [('de', false), ('en', true)]) {
     screenshotTest('song list tags $lang', (tester) async {
       useTabletSize(tester);
@@ -283,6 +283,16 @@ void main() {
       final (christmas, communion, current, worship) = lang == 'de'
           ? ('Advent & Weihnachten', 'Abendmahl', 'Aktuelle Songs', 'Anbetung')
           : ('Advent & Christmas', 'Communion', 'Current songs', 'Worship');
+      // The recording or version a song follows (#2202).
+      final subtitles = lang == 'de'
+          ? {
+              'Morning Light': 'nach der Aufnahme von The Choir',
+              'Silent Snow': 'Deutsch: Ann Trainor',
+            }
+          : {
+              'Morning Light': 'based on the recording by The Choir',
+              'Silent Snow': 'English words: Ann Trainor',
+            };
       await tester.runAsync(() async {
         for (final (title, artist, key, tempo, tags) in [
           ('Bread and Wine', 'Ann Trainor', 'E', 72, [communion, worship]),
@@ -293,7 +303,9 @@ void main() {
         ]) {
           await app.songs.createSong(
             source:
-                '{title: $title}\n{artist: $artist}\n{key: $key}\n'
+                '{title: $title}\n'
+                '${subtitles[title] == null ? '' : '{subtitle: ${subtitles[title]}}\n'}'
+                '{artist: $artist}\n{key: $key}\n'
                 '{tempo: $tempo}\n'
                 '${[for (final t in tags) '{tag: $t}\n'].join()}'
                 '[$key]Sing a song\n',

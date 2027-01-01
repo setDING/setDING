@@ -45,6 +45,7 @@ class SongListEntry {
     required this.id,
     required this.title,
     this.artist,
+    this.subtitle,
     this.songKey,
     this.tempo,
     this.sequence,
@@ -66,6 +67,9 @@ class SongListEntry {
   final String id;
   final String title;
   final String? artist;
+
+  /// `{subtitle}`, e.g. the recording the song follows.
+  final String? subtitle;
   final String? songKey;
 
   /// `{tempo}` in BPM.
@@ -123,6 +127,7 @@ class SongListEntry {
       other.id == id &&
       other.title == title &&
       other.artist == artist &&
+      other.subtitle == subtitle &&
       other.songKey == songKey &&
       other.tempo == tempo &&
       other.sequence == sequence &&
@@ -145,6 +150,7 @@ class SongListEntry {
     id,
     title,
     artist,
+    subtitle,
     songKey,
     tempo,
     sequence,

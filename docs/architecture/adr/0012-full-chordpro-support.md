@@ -301,6 +301,7 @@ Each phase is a separate branch and merge (ADR-0010).
   view and in the song PDF, as in the reference output of the ChordPro specification
   (#1988, owner decision). Its characters were shown before, and the dot read like a held
   beat. All other bar lines stay text; the column widths are unchanged.
+- 2027-01-01: The song list shows `{subtitle}` below the title, at most two lines, and the search finds it, also when it looks only in the titles (#2202, owner's choice, no setting): imported songs name there the recording they follow or the translators. The text stays as written. Derived on the device (`songs.subtitle`, schema 70), not synced.
 
 ## Open points
 
