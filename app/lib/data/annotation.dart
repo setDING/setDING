@@ -142,6 +142,7 @@ class LayoutFingerprint {
     required this.height,
     required this.font,
     this.columns = 1,
+    this.unevenColumns = '',
     this.lyricsOnly = false,
     this.verseChords = 'all',
     this.stackedChoruses = false,
@@ -163,6 +164,10 @@ class LayoutFingerprint {
   final double height;
   final double font;
   final int columns;
+
+  /// The blocks in each column when the columns have different widths
+  /// (#2181), empty for equal ones.
+  final String unevenColumns;
   final bool lyricsOnly;
 
   /// How verses show their chords (`VerseChords` name): chords in the
@@ -198,6 +203,7 @@ class LayoutFingerprint {
         mode != 'screen' &&
         pages == other.pages &&
         columns == other.columns &&
+        unevenColumns == other.unevenColumns &&
         lyricsOnly == other.lyricsOnly &&
         verseChords == other.verseChords &&
         stackedChoruses == other.stackedChoruses &&
@@ -220,6 +226,7 @@ class LayoutFingerprint {
     'h': _round(height),
     'font': _round(font),
     'cols': columns,
+    if (unevenColumns.isNotEmpty) 'uneven': unevenColumns,
     if (lyricsOnly) 'lyrics': true,
     if (verseChords != 'all') 'verses': verseChords,
     if (stackedChoruses) 'choruses': true,
@@ -242,6 +249,8 @@ class LayoutFingerprint {
       height: h.toDouble(),
       font: font.toDouble(),
       columns: (json['cols'] as num?)?.toInt() ?? 1,
+      // Strokes drawn before #2181 had equal columns.
+      unevenColumns: json['uneven'] as String? ?? '',
       lyricsOnly: json['lyrics'] == true,
       // `verse1` was the boolean of #518 before #521.
       verseChords:
@@ -265,6 +274,7 @@ class LayoutFingerprint {
       other.height == height &&
       other.font == font &&
       other.columns == columns &&
+      other.unevenColumns == unevenColumns &&
       other.lyricsOnly == lyricsOnly &&
       other.verseChords == verseChords &&
       other.stackedChoruses == stackedChoruses &&
@@ -281,6 +291,7 @@ class LayoutFingerprint {
     height,
     font,
     columns,
+    unevenColumns,
     lyricsOnly,
     verseChords,
     stackedChoruses,

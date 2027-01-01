@@ -65,7 +65,8 @@ the layout they play from. Therefore (owner decision 2026-11-18):
 - **page coordinates**: the page (spread) index within the song and the
   points normalized to the page's content area (0…1 of width and height);
 - the **layout fingerprint** of that page: viewport size (rounded), orientation,
-  effective font size, number of columns, lyrics-only, the song's content hash
+  effective font size, number of columns (and the blocks in each when their
+  widths differ, #2181), lyrics-only, the song's content hash
   and the shown sequence (song, band arrangement or set item, ADR-0025);
 - a **line anchor** as fallback: the rendered line nearest to the stroke's
   start (source line number, fingerprint of its text without chords, repeat
@@ -266,6 +267,10 @@ release (ADR-0028); no minimum client version change (ADR-0029).
 - 2026-11-18: Proposed.
 - 2026-12-10: The layout fingerprint gets the space for notes below the sequence (ADR-0082, #1715): `noteSpace` (`notes` in the JSON, absent for none). Strokes from before count as none and keep their place.
 - 2026-12-30: **Tombstones of erased strokes are kept** (#2061, owner decision; replaces the pruning after 90 days). The 90 days counted from the clock of the erasing device, so with a clock far behind the tombstone was pruned with the very update that brought it, and a device that was offline for longer never learned of the erase; both brought the stroke back. A tombstone takes about 80 bytes of the 1 MB of a record. So that a drawing can always be saved, the hook drops the oldest tombstones when the merged record would not fit any more, never those of the request.
+- 2027-01-01: The layout fingerprint names the blocks in each column when the
+  columns have different widths (ADR-0007, #2181): `unevenColumns` (`uneven` in
+  the JSON, absent for equal columns). Strokes from before count as equal
+  columns; on a song that now gets different ones they follow their line anchor.
 
 ## Open points
 

@@ -112,7 +112,10 @@ song, all tablets follow automatically. We evaluated whether this is needed.
 - **Page turn modes:** full page, half page (top half already shows the next page), optional auto-scroll based on tempo/duration.
 - **Layout – fit to screen (default, configurable in the settings):** the whole song fits on the screen without scrolling.
   Sections are kept whole and arranged automatically in reading order into 1–4 columns; the arrangement with the largest
-  font wins (more columns only when clearly better). A repeated chorus (`{chorus}`) is shown as a short label only when
+  font wins (more columns only when clearly better). Columns are equally wide as long as that gives the largest font; when a
+  long chord line needs more than its share, **every column is as wide as its own content needs** instead, so the
+  widest line of the song no longer limits the font of the other columns. Equal columns are kept when different ones gain less than 5 % font size,
+  so songs (and the freehand annotations on them, ADR-0032) do not move for next to nothing. A repeated chorus (`{chorus}`) is shown as a short label only when
   needed to fit. A long song is split into **pages** (up to 4) when that gives a clearly larger font than one page;
   pages continue the columns in reading order, each page filled as far as it goes. A font above the base font size is
   no reason for another page, and `{column_break}`/`{new_page}` in the song keep it on one page. Tapping right/left
@@ -156,7 +159,7 @@ song, all tablets follow automatically. We evaluated whether this is needed.
 - **Song screen (outside live mode):** the song is fitted to the visible area in the same way (fit to screen setting,
   columns and repeated chorus as in live mode, personal font scale on top, no pages). When it does not fit, or with
   fitting switched off, it keeps the base font size and is split into the fewest columns with which it fits; if none
-  does, into as many columns as the width allows (each at least 220 px and wide enough for the chord lines) and it
+  does, into as many columns as the width allows (on average at least 220 px and wide enough for their chord lines) and it
   scrolls.
 - **Settings:** fit to screen on/off, maximum number of columns (automatic = up to 4, or 1/2/3), repeated chorus
   (automatic / always in full / always as label), base font size, appearance on stage, progress bar of the set,
@@ -290,6 +293,10 @@ between devices – neither over the local network nor via the backend.
   parts, instead of naming the next item. Not chosen: a coloured edge at the right (takes width, always lit) and a
   hint after the last part (takes a line of the song). Every page is 12 px lower for it, within the tolerance of
   freehand annotations (ADR-0032).
+- 2027-01-01: Columns may have different widths when a song is fitted (#2181). Equal columns let the widest chord line of
+  the song limit the font and left the other columns half empty. Owner decision: the scoring of columns, choruses and
+  pages stays as it was, so a song that now fits on fewer pages is shown on fewer pages, even with a smaller font than
+  before. The song PDF (ADR-0074) keeps equal columns.
 
 ## Open points
 

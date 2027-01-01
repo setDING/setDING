@@ -27,6 +27,7 @@ class SongRenderOptions {
     this.lyricsOnly = false,
     this.fontSize = 20,
     this.columns = 1,
+    this.pageHeight,
     this.notes,
     this.collapseRecalls = false,
     this.diagramResolver,
@@ -67,6 +68,10 @@ class SongRenderOptions {
   final bool lyricsOnly;
   final double fontSize;
   final int columns;
+
+  /// Height the columns should not exceed (see [arrangeColumns]); null when
+  /// the song may be as tall as it is.
+  final double? pageHeight;
   final String? notes;
 
   /// Show a repeated chorus as a label only.
@@ -230,11 +235,6 @@ class SongBody extends StatelessWidget {
     }
     return LayoutBuilder(
       builder: (context, constraints) {
-        final width = columnWidth(
-          constraints.maxWidth,
-          columns,
-          options.fontSize,
-        );
         final metrics =
             options.layout?.metrics ??
             measureBlocks(
@@ -247,18 +247,23 @@ class SongBody extends StatelessWidget {
               imageLookup: options.imageLookup,
               display: options.display,
             );
-        final heights = [
-          for (final m in metrics) m.height(options.fontSize, width),
-        ];
-        final ends = [...columnBreaks(blocks, heights, columns), blocks.length];
+        final arranged = arrangeColumns(
+          (blocks: blocks, metrics: metrics),
+          columns: columns,
+          fontSize: options.fontSize,
+          width: constraints.maxWidth,
+          height: options.pageHeight,
+        );
         final children = <Widget>[];
         var start = 0;
-        for (final end in ends) {
+        for (final (column, end) in arranged.ends.indexed) {
           if (start > 0) {
             children.add(SizedBox(width: options.fontSize * columnGap));
           }
           children.add(
             Expanded(
+              // Shares of the width, so rounding never overflows the row.
+              flex: math.max(1, (arranged.widths[column] * 100).round()),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

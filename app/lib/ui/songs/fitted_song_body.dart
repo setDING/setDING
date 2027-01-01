@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:chordpro/chordpro.dart' hide Key;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -103,6 +101,7 @@ class FittedSongBody extends ConsumerWidget {
       lyricsOnly: lyricsOnly,
       fontSize: fontSize,
       columns: columns,
+      pageHeight: page.height,
       notes: overlay.notes,
       collapseRecalls: collapse,
       diagramResolver: resolver,
@@ -146,19 +145,9 @@ class FittedSongBody extends ConsumerWidget {
       if (fit.fits && fit.layout != null) {
         final layout = fit.layout!;
         final font = fit.fontSize * scale;
-        // A larger personal scale may need fewer columns: chord lines must
-        // fit (breaks in the song keep their columns).
-        var columns = fit.columns;
-        if (forcedColumns(layout.blocks) == null) {
-          final widest = layout.metrics.fold<double>(
-            0,
-            (w, m) => math.max(w, m.minWidth),
-          );
-          while (columns > 1 &&
-              columnWidth(page.width, columns, font) < widest * font) {
-            columns--;
-          }
-        }
+        // At a larger personal scale the body uses fewer columns when the
+        // chord lines do not fit (arrangeColumns).
+        final columns = fit.columns;
         return _annotated(
           settings,
           font,

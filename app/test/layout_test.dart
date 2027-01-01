@@ -26,21 +26,133 @@ void main() {
     });
   });
 
+  /// Blocks with the given heights and chord line widths, per unit of font
+  /// size.
+  SongLayout layoutOf(List<double> heights, [List<double>? widths]) => (
+    blocks: [for (final _ in heights) SongBlock.notes('x')],
+    metrics: [
+      for (final (i, h) in heights.indexed)
+        BlockMetrics(
+          fixedHeight: h,
+          wrapping: const [],
+          minWidth: widths?[i] ?? 1,
+        ),
+    ],
+  );
+
   group('songPages', () {
+    List<int>? pages(
+      List<double> heights,
+      int columns,
+      double height, {
+      List<double>? widths,
+      double width = 100,
+      int maxPages = 8,
+    }) => songPages(
+      layoutOf(heights, widths),
+      columns: columns,
+      fontSize: 1,
+      size: Size(width, height),
+      maxPages: maxPages,
+    );
+
     test('uses as few pages as possible', () {
-      expect(songPages([1, 1, 1, 1], 1, 4), [4]);
-      expect(songPages([1, 1, 1, 1], 1, 2), [2, 4]);
-      expect(songPages([1, 1, 1, 1, 1], 1, 2), [2, 4, 5]);
+      expect(pages([1, 1, 1, 1], 1, 4), [4]);
+      expect(pages([1, 1, 1, 1], 1, 2), [2, 4]);
+      expect(pages([1, 1, 1, 1, 1], 1, 2), [2, 4, 5]);
     });
 
     test('pages continue the columns', () {
       // Two columns per page: blocks 0-1 and 2-3 on the first page.
-      expect(songPages([1, 1, 1, 1, 1, 1], 2, 2), [4, 6]);
+      expect(pages([1, 1, 1, 1, 1, 1], 2, 2), [4, 6]);
     });
 
     test('does not fit when a block is taller than the page', () {
-      expect(songPages([1, 3, 1], 1, 2), isNull);
-      expect(songPages([1, 1, 1, 1], 1, 1, maxPages: 3), isNull);
+      expect(pages([1, 3, 1], 1, 2), isNull);
+      expect(pages([1, 1, 1, 1], 1, 1, maxPages: 3), isNull);
+    });
+
+    test('a wide and a narrow column share a page (#2181)', () {
+      expect(pages([2, 2], 2, 2, widths: [70, 20]), [2]);
+      // Together too wide: one column per page.
+      expect(pages([2, 2], 2, 2, widths: [70, 40]), [1, 2]);
+    });
+  });
+
+  group('arrangeColumns (#2181)', () {
+    ColumnArrangement arrange(
+      SongLayout layout,
+      int columns, {
+      double width = 100,
+      double? height,
+    }) => arrangeColumns(
+      layout,
+      columns: columns,
+      fontSize: 1,
+      width: width,
+      height: height,
+    );
+
+    test('keeps equal columns when they fit', () {
+      final result = arrange(
+        layoutOf([2, 2, 2, 2], [40, 40, 10, 10]),
+        2,
+        height: 5,
+      );
+      expect(result.ends, [2, 4]);
+      expect(result.widths, [49.25, 49.25]);
+      expect(unevenColumns([result]), isEmpty);
+    });
+
+    test('gives a long chord line the room others do not need', () {
+      final result = arrange(
+        layoutOf([2, 2, 2, 2], [70, 30, 20, 25]),
+        2,
+        height: 5,
+      );
+      expect(result.ends, [2, 4]);
+      expect(result.widths.first, greaterThanOrEqualTo(70));
+      expect(result.widths.last, greaterThanOrEqualTo(25));
+      // The whole width is used, without running over it.
+      expect(result.widths.first + result.widths.last, closeTo(98.5, 0.01));
+      expect(unevenColumns([result]), '2,4');
+    });
+
+    test('chooses the breaks with which the widths fit', () {
+      // Balanced heights would put the wide blocks in different columns.
+      final result = arrange(
+        layoutOf([2, 2, 2, 2], [20, 70, 70, 20]),
+        2,
+        height: 6,
+      );
+      expect(result.ends, anyOf(equals([3, 4]), equals([1, 4])));
+      expect(result.height, 6);
+    });
+
+    test('uses fewer columns when the chord lines do not fit', () {
+      final wide = layoutOf([2, 2], [70, 70]);
+      expect(arrange(wide, 2).ends, [2]);
+      expect(arrange(wide, 2).widths, [100]);
+    });
+
+    test('text that wraps gets a wider column when that makes it fit', () {
+      const text = BlockMetrics(
+        fixedHeight: 0,
+        wrapping: [(width: 600, lineHeight: 1, padding: 0)],
+        minWidth: 0,
+      );
+      final layout = (
+        blocks: [SongBlock.notes('a'), SongBlock.notes('b')],
+        metrics: [
+          layoutOf([1], [100]).metrics.single,
+          text,
+        ],
+      );
+      final equal = arrange(layout, 2, width: 1000, height: 2);
+      expect(equal.height, 2);
+      final result = arrange(layout, 2, width: 1000, height: 1);
+      expect(result.height, 1);
+      expect(result.widths.last, greaterThanOrEqualTo(630));
     });
   });
 
@@ -184,6 +296,46 @@ void main() {
         maxPages: maxPages,
       );
     }
+
+    // Regression test for #2181: the long line of the verse limited the font
+    // of the whole song, and a third of the page stayed empty.
+    test('a long line only widens its own column', () {
+      final song = parseChordPro(
+        '{sov}\n'
+        '[D]One very long line of the [G/D]verse that goes [A]on and on\n'
+        '[D]Second\n[G]Third\n[A]Fourth\n{eov}\n'
+        '{soc}\n[D]Short\n[G]Short\n[A]Short\n[D]Short\n{eoc}\n'
+        '{sob}\n[Bm]Short\n[G]Short\n[A]Short\n[D]Short\n{eob}\n'
+        '{sov}\n[Bm]Short\n[G]Short\n[A]Short\n[D]Short\n{eov}\n',
+      );
+      const size = Size(1240, 640);
+      final result = fitSong(
+        song,
+        formatter: ChordFormatter.forSong(song),
+        lyricsOnly: false,
+        labeler: _labeler,
+        baseFontSize: 20,
+        maxFontSize: 40,
+        minFontSize: 8,
+        size: size,
+        textScaler: TextScaler.noScaling,
+      );
+      final layout = result.layout!;
+      final widest = [for (final m in layout.metrics) m.minWidth]
+          .reduce((a, b) => a > b ? a : b);
+      final arranged = arrangeColumns(
+        layout,
+        columns: result.columns,
+        fontSize: result.fontSize,
+        width: size.width,
+        height: size.height,
+      );
+      expect(result.columns, 2);
+      expect(arranged.height, lessThanOrEqualTo(size.height));
+      // The best font of two equal columns.
+      final equal = size.width / (2 * widest + columnGap);
+      expect(result.fontSize, greaterThan(equal * 1.15));
+    });
 
     test('splits a long song into pages for a clearly larger font', () {
       final one = fitVerses(16, maxPages: 1);

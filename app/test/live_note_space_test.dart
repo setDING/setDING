@@ -84,8 +84,13 @@ void main() {
   testWidgets('a full song gets a smaller font to keep the note space free', (
     tester,
   ) async {
-    final plain = await open(tester, demoSongSource);
-    final r = await open(tester, demoSongSource, space: NoteSpace.large);
+    // Two more verses, so the height limits the font, not the widest line.
+    const song =
+        '$demoSongSource\n'
+        '{sov}\n[G]One\n[D]Two\n[G]Three\n[D]Four\n{eov}\n'
+        '{sov}\n[G]One\n[D]Two\n[G]Three\n[D]Four\n{eov}\n';
+    final plain = await open(tester, song);
+    final r = await open(tester, song, space: NoteSpace.large);
     expect(r.font, lessThan(plain.font));
     // The gap is at least the four lines of the fitted font.
     expect(
