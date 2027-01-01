@@ -703,6 +703,8 @@
   "clickSoundWoodblock": "Woodblock",
   "clickSoundBeep": "Beep",
   "clickSoundListen": "Listen",
+  "settingsClickPitch": "Pitch",
+  "clickPitchReset": "Reset the pitch",
   "settingsClickSubdivision": "Subdivisions",
   "settingsClickSubdivisionHint": "Quieter clicks between the beats. “Standard” plays every eighth in 6/8, 9/8 and 12/8, otherwise the beats only. Each song can have its own in its personal adjustments.",
   "settingsBeatSubdivision": "Show subdivisions",

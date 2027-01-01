@@ -255,6 +255,21 @@ final _cases = <String, _Case>{
     set: (s, v) => s.copyWith(clickSound: v as ClickSound),
     get: (s) => s.clickSound,
   ),
+  'pitchClick': (
+    value: -5,
+    set: (s, v) => s.copyWith(pitchClick: v as int),
+    get: (s) => s.pitchClick,
+  ),
+  'pitchWoodblock': (
+    value: 4,
+    set: (s, v) => s.copyWith(pitchWoodblock: v as int),
+    get: (s) => s.pitchWoodblock,
+  ),
+  'pitchBeep': (
+    value: 12,
+    set: (s, v) => s.copyWith(pitchBeep: v as int),
+    get: (s) => s.pitchBeep,
+  ),
   'clickSubdivision': (
     value: Subdivision.values.last,
     set: (s, v) => s.copyWith(clickSubdivision: v as Subdivision),

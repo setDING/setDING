@@ -1897,6 +1897,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get clickSoundListen => 'Anhören';
 
   @override
+  String get settingsClickPitch => 'Tonhöhe';
+
+  @override
+  String get clickPitchReset => 'Tonhöhe zurücksetzen';
+
+  @override
   String get settingsClickSubdivision => 'Unterteilung';
 
   @override

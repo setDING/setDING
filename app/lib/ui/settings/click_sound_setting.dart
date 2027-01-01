@@ -11,18 +11,24 @@ import '../../settings/settings.dart';
 import '../widgets/dialogs.dart';
 import 'settings_layout.dart';
 
-/// The choice of the click sound (ADR-0026). A tapped sound is selected and
-/// plays at once, the button below plays the selected one again (#2074): one
-/// bar with the volume, accent and subdivision of the settings.
+/// The choice of the click sound and its pitch (ADR-0026). A tapped sound is
+/// selected and plays at once, the button below plays the selected one again
+/// (#2074): one bar with the volume, accent and subdivision of the settings.
+/// Each sound has its own pitch; it plays when the slider is released
+/// (#2185).
 class ClickSoundSetting extends ConsumerStatefulWidget {
   const ClickSoundSetting({
     super.key,
     required this.settings,
     required this.onChanged,
+    required this.onPitchChanged,
   });
 
   final AppSettings settings;
   final ValueChanged<ClickSound> onChanged;
+
+  /// The new pitch of the chosen sound.
+  final ValueChanged<int> onPitchChanged;
 
   @override
   ConsumerState<ClickSoundSetting> createState() => _ClickSoundSettingState();
@@ -40,6 +46,9 @@ class _ClickSoundSettingState extends ConsumerState<ClickSoundSetting> {
   late final Metronome _metronome = ref.read(metronomeProvider);
   Timer? _end;
 
+  /// The pitch under the finger; stored when the slider is released.
+  int? _dragged;
+
   /// Counts the samples: only the last one started goes on.
   var _sample = 0;
 
@@ -50,7 +59,14 @@ class _ClickSoundSettingState extends ConsumerState<ClickSoundSetting> {
     super.dispose();
   }
 
-  Future<void> _play(ClickSound sound) async {
+  void _setPitch(int pitch) {
+    setState(() => _dragged = null);
+    widget.onPitchChanged(pitch);
+    final settings = widget.settings;
+    unawaited(_play(settings.withPitch(settings.clickSound, pitch)));
+  }
+
+  Future<void> _play(AppSettings settings) async {
     final sample = ++_sample;
     _end?.cancel();
     await _metronome.start(
@@ -58,7 +74,7 @@ class _ClickSoundSettingState extends ConsumerState<ClickSoundSetting> {
       bpm: _bpm,
       countInBars: 1,
       countInOnly: true,
-      config: ClickConfig.of(widget.settings.copyWith(clickSound: sound)),
+      config: ClickConfig.of(settings),
     );
     if (!mounted || sample != _sample) return;
     if (_metronome.clickUnavailable.value) {
@@ -73,7 +89,8 @@ class _ClickSoundSettingState extends ConsumerState<ClickSoundSetting> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return SettingsChoice(
+    final pitch = _dragged ?? widget.settings.clickPitch;
+    final sound = SettingsChoice(
       tileKey: const Key('settings-click-sound'),
       icon: Icons.surround_sound_outlined,
       title: l10n.settingsClickSound,
@@ -85,14 +102,54 @@ class _ClickSoundSettingState extends ConsumerState<ClickSoundSetting> {
       },
       onChanged: (sound) {
         widget.onChanged(sound);
-        unawaited(_play(sound));
+        unawaited(_play(widget.settings.copyWith(clickSound: sound)));
       },
       link: TextButton.icon(
         key: const Key('settings-click-sound-listen'),
-        onPressed: () => unawaited(_play(widget.settings.clickSound)),
+        onPressed: () => unawaited(_play(widget.settings)),
         icon: const Icon(Icons.play_arrow),
         label: Text(l10n.clickSoundListen),
       ),
     );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        sound,
+        ListTile(
+          key: const Key('settings-click-pitch'),
+          leading: const Icon(Icons.height),
+          title: Text(l10n.settingsClickPitch),
+          subtitle: Slider(
+            value: pitch.toDouble(),
+            min: -AppSettings.maxClickPitch.toDouble(),
+            max: AppSettings.maxClickPitch.toDouble(),
+            divisions: 2 * AppSettings.maxClickPitch,
+            label: _signed(pitch),
+            semanticFormatterCallback: (v) => _signed(v.round()),
+            onChanged: (v) => setState(() => _dragged = v.round()),
+            onChangeEnd: (v) => _setPitch(v.round()),
+          ),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(_signed(pitch)),
+              IconButton(
+                key: const Key('settings-click-pitch-reset'),
+                tooltip: l10n.clickPitchReset,
+                icon: const Icon(Icons.restart_alt),
+                onPressed: pitch == 0 ? null : () => _setPitch(0),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }
+
+/// A shift in semitones with its sign: +3, 0, −3.
+String _signed(int semitones) => switch (semitones) {
+  > 0 => '+$semitones',
+  < 0 => '−${-semitones}',
+  _ => '0',
+};

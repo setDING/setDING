@@ -57,6 +57,7 @@ class _LatencyCalibrationDialogState
           enabled: true,
           volume: config.volume,
           sound: config.sound,
+          pitch: config.pitch,
           accent: config.accent,
         ),
       ),

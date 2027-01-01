@@ -574,6 +574,8 @@
   "clickSoundWoodblock": "Woodblock",
   "clickSoundBeep": "Bip",
   "clickSoundListen": "Écouter",
+  "settingsClickPitch": "Hauteur du son",
+  "clickPitchReset": "Réinitialiser la hauteur du son",
   "settingsClickSubdivision": "Subdivisions",
   "settingsClickSubdivisionHint": "Clics plus discrets entre les temps. « Standard » joue toutes les croches en 6/8, 9/8 et 12/8, sinon seulement les temps. Chaque morceau peut avoir les siennes dans ses ajustements personnels.",
   "settingsBeatSubdivision": "Afficher les subdivisions",

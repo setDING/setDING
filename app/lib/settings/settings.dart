@@ -74,6 +74,9 @@ class AppSettings {
     this.clickVolume = 0.8,
     this.clickAccent = true,
     this.clickSound = ClickSound.click,
+    this.pitchClick = 0,
+    this.pitchWoodblock = 0,
+    this.pitchBeep = 0,
     this.clickSubdivision = Subdivision.standard,
     this.beatSubdivision = BeatSubdivision.off,
     this.beatSubdivisionStyle = BeatSubdivisionStyle.dots,
@@ -272,6 +275,26 @@ class AppSettings {
   final bool clickAccent;
   final ClickSound clickSound;
 
+  /// Semitones each click sound is shifted by, from -[maxClickPitch] to
+  /// [maxClickPitch] (#2185).
+  final int pitchClick;
+  final int pitchWoodblock;
+  final int pitchBeep;
+
+  /// The pitch of the chosen [clickSound].
+  int get clickPitch => switch (clickSound) {
+    ClickSound.click => pitchClick,
+    ClickSound.woodblock => pitchWoodblock,
+    ClickSound.beep => pitchBeep,
+  };
+
+  /// The same with the pitch of [sound] set; the other sounds keep theirs.
+  AppSettings withPitch(ClickSound sound, int pitch) => switch (sound) {
+    ClickSound.click => copyWith(pitchClick: pitch),
+    ClickSound.woodblock => copyWith(pitchWoodblock: pitch),
+    ClickSound.beep => copyWith(pitchBeep: pitch),
+  };
+
   /// Quieter clicks between the beats; a song's personal overlay can
   /// choose another (#698).
   final Subdivision clickSubdivision;
@@ -443,6 +466,9 @@ class AppSettings {
   /// Highest click volume: 200 %.
   static const maxClickVolume = 2.0;
 
+  /// The click sounds can be shifted by an octave down or up.
+  static const maxClickPitch = 12;
+
   /// Whether the instrument is keyboard: only then the keyboard MIDI
   /// settings are offered and used (ADR-0039).
   bool get isKeyboard => instrument.trim().toLowerCase() == 'keyboard';
@@ -584,6 +610,9 @@ class AppSettings {
     double? clickVolume,
     bool? clickAccent,
     ClickSound? clickSound,
+    int? pitchClick,
+    int? pitchWoodblock,
+    int? pitchBeep,
     Subdivision? clickSubdivision,
     BeatSubdivision? beatSubdivision,
     BeatSubdivisionStyle? beatSubdivisionStyle,
@@ -675,6 +704,9 @@ class AppSettings {
     clickVolume: clickVolume ?? this.clickVolume,
     clickAccent: clickAccent ?? this.clickAccent,
     clickSound: clickSound ?? this.clickSound,
+    pitchClick: pitchClick ?? this.pitchClick,
+    pitchWoodblock: pitchWoodblock ?? this.pitchWoodblock,
+    pitchBeep: pitchBeep ?? this.pitchBeep,
     clickSubdivision: clickSubdivision ?? this.clickSubdivision,
     beatSubdivision: beatSubdivision ?? this.beatSubdivision,
     beatSubdivisionStyle: beatSubdivisionStyle ?? this.beatSubdivisionStyle,

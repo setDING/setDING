@@ -80,12 +80,15 @@ const clickLimiterDrive = 2.0;
 /// never clip. A [gain] above 1 (a volume above 100 %, #1789) drives the
 /// limiter harder: louder at the same peak, as the audio engine clips
 /// anything above full scale hard.
+///
+/// [pitch] shifts all clicks by semitones, the accented ones too (#2185).
 Uint8List renderClickBar(
   Meter meter,
   int bpm, {
   ClickSound sound = ClickSound.click,
   bool accent = true,
   Subdivision subdivision = Subdivision.off,
+  int pitch = 0,
   double gain = 1,
   int sampleRate = clickSampleRate,
 }) {
@@ -98,7 +101,7 @@ Uint8List renderClickBar(
     subdivision: subdivision,
     sampleRate: sampleRate,
   )) {
-    final samples = _hitSamples(sound, hit.level, sampleRate);
+    final samples = _hitSamples(sound, hit.level, pitch, sampleRate);
     final end = math.min(total, hit.offset + samples.length);
     for (var i = hit.offset; i < end; i++) {
       mix[i] += samples[i - hit.offset];
@@ -114,10 +117,11 @@ Uint8List renderClickBar(
 Uint8List renderClick(
   ClickLevel level, {
   ClickSound sound = ClickSound.click,
+  int pitch = 0,
   double gain = 1,
   int sampleRate = clickSampleRate,
 }) {
-  final samples = _hitSamples(sound, level, sampleRate);
+  final samples = _hitSamples(sound, level, pitch, sampleRate);
   _limit(samples, gain);
   return _wav(samples, sampleRate);
 }
@@ -144,19 +148,26 @@ double _amplitude(ClickLevel level) => switch (level) {
   ClickLevel.subdivision => 0.5,
 };
 
-/// A single synthesised click: a short decaying tone, higher on accents.
-Float64List _hitSamples(ClickSound sound, ClickLevel level, int sampleRate) {
-  // The pitch: high for accents, in between for main beats, else low.
-  double pitch(double high, double low) => switch (level) {
+/// A single synthesised click: a short decaying tone, higher on accents,
+/// shifted by [pitch] semitones.
+Float64List _hitSamples(
+  ClickSound sound,
+  ClickLevel level,
+  int pitch,
+  int sampleRate,
+) {
+  // The tone: high for accents, in between for main beats, else low.
+  double tone(double high, double low) => switch (level) {
     ClickLevel.bar || ClickLevel.group => high,
     ClickLevel.main => (high + low) / 2,
     ClickLevel.beat || ClickLevel.subdivision => low,
   };
-  final (double freq, double decay, double length) = switch (sound) {
-    ClickSound.click => (pitch(2500, 1800), 0.01, 0.06),
-    ClickSound.woodblock => (pitch(1250, 900), 0.02, 0.08),
-    ClickSound.beep => (pitch(1760, 880), 0.02, 0.06),
+  final (double base, double decay, double length) = switch (sound) {
+    ClickSound.click => (tone(2500, 1800), 0.01, 0.06),
+    ClickSound.woodblock => (tone(1250, 900), 0.02, 0.08),
+    ClickSound.beep => (tone(1760, 880), 0.02, 0.06),
   };
+  final freq = base * math.pow(2, pitch / 12);
   final n = (length * sampleRate).round();
   final out = Float64List(n);
   final amp = _amplitude(level);
