@@ -239,9 +239,7 @@ void main() {
         );
         expect(peak2, lessThanOrEqualTo(32767));
         expect(peak2, greaterThanOrEqualTo(peak1), reason: '$sound');
-        // The long beep is close to full scale already.
-        final more = sound == ClickSound.beep ? 1.5 : 4;
-        expect(db2, greaterThan(db1 + more), reason: '$sound');
+        expect(db2, greaterThan(db1 + 4), reason: '$sound');
       }
     });
 
@@ -268,6 +266,34 @@ void main() {
       expect(bar, greaterThan(beat));
       expect(beat, greaterThan(sub));
     });
+  });
+
+  // Regression test for #2183: the beep faded in slowly and kept its level for
+  // 60 ms, so it seemed to come after the beat.
+  test('every sound strikes at once and dies away', () {
+    for (final sound in ClickSound.values) {
+      for (final level in ClickLevel.values) {
+        final data = ByteData.sublistView(renderClick(level, sound: sound));
+        final samples = [
+          for (var i = 44; i < data.lengthInBytes; i += 2)
+            data.getInt16(i, Endian.little) / 32767,
+        ];
+        double ms(int sample) => sample * 1000 / clickSampleRate;
+        final reason = '$sound $level';
+
+        final peak = samples.map((v) => v.abs()).reduce(math.max);
+        final attack = samples.indexWhere((v) => v.abs() >= 0.9 * peak);
+        expect(ms(attack), lessThan(1), reason: reason);
+
+        final energy = samples.fold(0.0, (sum, v) => sum + v * v);
+        var sum = 0.0;
+        final half = samples.indexWhere((v) => (sum += v * v) >= energy / 2);
+        expect(ms(half), lessThan(12), reason: reason);
+
+        // No audible edge where the sound ends.
+        expect(samples.last.abs(), lessThan(0.02), reason: reason);
+      }
+    }
   });
 
   group('Metronome', () {

@@ -155,20 +155,20 @@ Float64List _hitSamples(ClickSound sound, ClickLevel level, int sampleRate) {
   final (double freq, double decay, double length) = switch (sound) {
     ClickSound.click => (pitch(2500, 1800), 0.01, 0.06),
     ClickSound.woodblock => (pitch(1250, 900), 0.02, 0.08),
-    ClickSound.beep => (pitch(1760, 880), 0.0, 0.06),
+    ClickSound.beep => (pitch(1760, 880), 0.02, 0.06),
   };
   final n = (length * sampleRate).round();
   final out = Float64List(n);
   final amp = _amplitude(level);
   for (var i = 0; i < n; i++) {
     final t = i / sampleRate;
-    final double envelope;
+    var envelope = math.exp(-t / decay);
     if (sound == ClickSound.beep) {
-      // Short fades against clicks at the edges.
-      const fade = 0.003;
-      envelope = math.min(1.0, math.min(t / fade, (length - t) / fade));
-    } else {
-      envelope = math.exp(-t / decay);
+      // Short fades against clicks at the edges. The one at the start is
+      // barely there: a soft start is heard as a late beat (#2183).
+      const fadeIn = 0.0005;
+      const fadeOut = 0.003;
+      envelope *= math.min(1.0, math.min(t / fadeIn, (length - t) / fadeOut));
     }
     var v = math.sin(2 * math.pi * freq * t);
     if (sound == ClickSound.woodblock) {
