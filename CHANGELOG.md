@@ -8,6 +8,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 with the setDING-specific bump rules of
 [ADR-0028](docs/architecture/adr/0028-versioning-scheme.md).
 
+## [0.33.0] - 2027-01-01
+
+Everything since 0.32.0, including what the pre-releases 0.33.0-beta.1 and 0.33.0-beta.2 tried. Drummers write their own notes on the parts of the song map, each click sound has its own pitch, and live mode shows clearly when a song goes on on another page. The click is heard sooner on Android: if you have measured the audio delay on an Android device, measure it again.
+
+### Added
+
+- **Notes on the song map:** drummers write their own notes on the parts of a song, e.g. a break in the second chorus, for this place only or for all parts of the same kind. Only you see them; they work offline and sync with your account. Notes whose part is gone wait at the end of the map ([ADR-0091](docs/architecture/adr/0091-song-part-notes.md), [#2184](https://github.com/setDING/setDING/pull/2184), [#2188](https://github.com/setDING/setDING/pull/2188))
+- **Pitch of the click:** a slider below the click sounds makes the chosen sound up to twelve semitones higher or lower. Each sound keeps its own pitch, and the setting syncs with your account ([ADR-0026](docs/architecture/adr/0026-drummer-mode.md), [#2190](https://github.com/setDING/setDING/pull/2190))
+- **Song continues on another page:** the bottom bar of live mode says so and names the parts that follow, and the pages of the song are taller and numbered in the progress bar ([ADR-0007](docs/architecture/adr/0007-live-mode.md), [#2186](https://github.com/setDING/setDING/pull/2186))
+- **Beta versions on Windows and Linux:** *Offer beta versions, too* under *Settings → Storage & info* also offers test versions, which are installed like any other update after a tap on *Install*. It is off by default; only with it the app asks GitHub for the newest version ([ADR-0036](docs/architecture/adr/0036-update-check.md), [ADR-0069](docs/architecture/adr/0069-pre-release-channel.md), [#2157](https://github.com/setDING/setDING/pull/2157))
+- **Suggestions by any word:** the editor suggests directives by the start of any word of their name, so `{ver` finds `start_of_verse` ([ADR-0003](docs/architecture/adr/0003-chordpro-source-format.md), [#2155](https://github.com/setDING/setDING/pull/2155))
+- **Chords with (4):** *Fix automatically* writes chords such as `[F(4)]` from SongSelect as `[F(add4)]` ([#2153](https://github.com/setDING/setDING/pull/2153))
+
+### Changed
+
+- **Larger text in live mode:** when a long line needs more room, its column gets wider and the others narrower, if that makes the text of the song clearly larger ([ADR-0007](docs/architecture/adr/0007-live-mode.md), [#2189](https://github.com/setDING/setDING/pull/2189))
+- **Header of the song map:** above the parts there is only the title, in bold, so more parts fit ([ADR-0026](docs/architecture/adr/0026-drummer-mode.md), [#2177](https://github.com/setDING/setDING/pull/2177), [#2179](https://github.com/setDING/setDING/pull/2179))
+- **Switch for the lyrics projection:** it is switched on per device in the settings; while it is off, live mode does not offer *Project lyrics*. A device that has projected before stays switched on ([ADR-0068](docs/architecture/adr/0068-lyrics-projection-local-server.md), [#2147](https://github.com/setDING/setDING/pull/2147))
+- **Click on Android:** every click is heard about 30 ms sooner. An audio delay measured before on Android is about 30 ms too large, so measure it again ([ADR-0026](docs/architecture/adr/0026-drummer-mode.md), [#2165](https://github.com/setDING/setDING/pull/2165))
+- **Beat display:** it redraws only when a beat or a subdivision changes, which gives the device less to do ([ADR-0026](docs/architecture/adr/0026-drummer-mode.md), [#2165](https://github.com/setDING/setDING/pull/2165))
+- **6/8, 9/8 and 12/8 without the accent:** with the accent on the 1 switched off, all eighths of the click sound the same; sixteenths in between stay quieter ([ADR-0026](docs/architecture/adr/0026-drummer-mode.md), [#2163](https://github.com/setDING/setDING/pull/2163))
+- External libraries are raised to their newest versions, among them Flutter 3.50.4, `flutter_soloud` 5.6.2 and `pdfrx` 3.10.0 ([#2143](https://github.com/setDING/setDING/pull/2143), [#2150](https://github.com/setDING/setDING/pull/2150), [#2167](https://github.com/setDING/setDING/pull/2167), [#2194](https://github.com/setDING/setDING/pull/2194))
+
+### Fixed
+
+- **Beep of the click:** it strikes at once instead of seeming to come after the beat ([ADR-0026](docs/architecture/adr/0026-drummer-mode.md), [#2187](https://github.com/setDING/setDING/pull/2187))
+- **Click after a cold start:** when the audio of the device fails to start at first, the app tries again at once, so the click is ready for the first tap ([ADR-0026](docs/architecture/adr/0026-drummer-mode.md), [#2191](https://github.com/setDING/setDING/pull/2191))
+- **Sharps in chords:** chords such as `F#m7` are no longer drawn with gaps around the `#` on Linux, and accidentals stand at the height of the letters, also in PDFs ([#2151](https://github.com/setDING/setDING/pull/2151))
+- **Refused uploads** name the missing permission instead of a general error ([#2141](https://github.com/setDING/setDING/pull/2141))
+
 ## [0.33.0-beta.2] - 2026-12-31
 
 The second test version of 0.33.0: the click is heard sooner on Android. If you have measured the audio delay on an Android device, measure it again.
@@ -1344,6 +1374,7 @@ The release build of 0.23.0 failed, so 0.23.0 was never published: **this is the
 
 - First release, built on GitHub Actions for Linux, Android and Windows ([#138](https://github.com/setDING/setDING/pull/138))
 
+[0.33.0]: https://github.com/setDING/setDING/compare/v0.32.0...v0.33.0
 [0.33.0-beta.2]: https://github.com/setDING/setDING/compare/v0.33.0-beta.1...v0.33.0-beta.2
 [0.33.0-beta.1]: https://github.com/setDING/setDING/compare/v0.32.0...v0.33.0-beta.1
 [0.32.0]: https://github.com/setDING/setDING/compare/v0.31.0...v0.32.0
