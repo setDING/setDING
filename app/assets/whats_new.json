@@ -1,4 +1,24 @@
 {
+  "0.34.0-beta.1": {
+    "de": [
+      "Die Songliste zeigt den Untertitel unter dem Titel.",
+      "Die Suche findet Songs auch nach dem Untertitel.",
+      "Über der Songliste steht, wie viele Songs sie zeigt.",
+      "Das Arrangement der Band markiert, was vom Song abweicht.",
+      "Unter «Gespielt» siehst du auf Wunsch alle Bands der Organisation zusammen.",
+      "In der Songansicht steht der Untertitel in einer eigenen Zeile über dem Interpreten.",
+      "Mit Esc leerst du die Suche der Songliste."
+    ],
+    "en": [
+      "The song list shows the subtitle below the title.",
+      "The search also finds songs by their subtitle.",
+      "A line above the song list says how many songs it shows.",
+      "The arrangement of the band marks what differs from the song.",
+      "Under “Played” you can see all bands of the organization together.",
+      "In the song view, the subtitle has a line of its own above the artist.",
+      "Esc clears the search of the song list."
+    ]
+  },
   "0.33.0": {
     "de": [
       "In der Song-Landkarte schreibst du eigene Notizen zu den Teilen eines Songs.",
