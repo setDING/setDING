@@ -4477,6 +4477,18 @@ abstract class AppLocalizations {
   /// **'Wie im Song'**
   String get arrangementAsWritten;
 
+  /// The song's own key, sequence or tempo, below the band's different one (#2195).
+  ///
+  /// In de, this message translates to:
+  /// **'Im Song: {value}'**
+  String arrangementInSong(String value);
+
+  /// No description provided for @arrangementNotInSong.
+  ///
+  /// In de, this message translates to:
+  /// **'Im Song nicht angegeben'**
+  String get arrangementNotInSong;
+
   /// No description provided for @arrangementKey.
   ///
   /// In de, this message translates to:

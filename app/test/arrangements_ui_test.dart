@@ -16,6 +16,25 @@ import 'test_app.dart';
 const _ann = AuthUser(id: 'ann', email: 'ann@example.test', name: 'Ann');
 const _bob = AuthUser(id: 'bob', email: 'bob@example.test', name: 'Bob');
 
+/// Expects the row [key] of the arrangement panel to be marked when its
+/// value [differs] from the song, and to say so in [line].
+void expectRow(String key, {required bool differs, String? line}) {
+  final row = find.byKey(Key(key));
+  final badge = find.descendant(of: row, matching: find.byType(Badge));
+  expect(
+    (badge.evaluate().single.widget as Badge).isLabelVisible,
+    differs,
+    reason: key,
+  );
+  if (line != null) {
+    expect(
+      find.descendant(of: row, matching: find.text(line)),
+      findsOneWidget,
+      reason: key,
+    );
+  }
+}
+
 /// Band arrangements on the songs tab and in the set list (ADR-0025).
 void main() {
   Future<(TestApp, String)> start(
@@ -129,7 +148,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: card, matching: find.textContaining('Key Bb')),
+      find.descendant(of: card, matching: find.text('Bb')),
       findsOneWidget,
     );
     expect(
@@ -248,7 +267,9 @@ void main() {
     await tester.tap(find.byTooltip('Band arrangement'));
     await tester.pumpAndSettle();
     expect(find.text('Arrangement of Rock'), findsOneWidget);
-    expect(find.text('As in the song'), findsOneWidget);
+    expectRow('arrangement-row-key', differs: false);
+    expectRow('arrangement-sequence', differs: false);
+    expectRow('arrangement-tempo', differs: false, line: 'As in the song');
 
     await tester.tap(find.byKey(const Key('arrangement-band')));
     await tester.pumpAndSettle();
@@ -272,6 +293,86 @@ void main() {
     expect(live.items.single.arrangement?.sequence, 'V');
     await app.dispose(tester);
   });
+
+  // What differs from the song is marked and names the song's value (#2195).
+  for (final (name, source, transpose, sequence, tempo, key, seq, bpm) in [
+    (
+      'everything differs',
+      '{key: G}\n{tempo: 100}\n{x_sequence: V, C}',
+      2,
+      'V, C, C',
+      120,
+      (true, 'In the song: G'),
+      (true, 'In the song: V, C'),
+      (true, 'In the song: 100 BPM'),
+    ),
+    (
+      'only the key differs',
+      '{key: G}\n{tempo: 100}\n{x_sequence: V, C}',
+      2,
+      null,
+      null,
+      (true, 'In the song: G'),
+      (false, 'As in the song'),
+      (false, 'As in the song'),
+    ),
+    (
+      'the song has caught up with the band',
+      '{key: G}\n{tempo: 120}\n{x_sequence: V, C}',
+      0,
+      'V,C',
+      120,
+      (false, 'As in the song'),
+      (false, 'As in the song'),
+      (false, 'As in the song'),
+    ),
+    (
+      'the song gives nothing',
+      '',
+      2,
+      'V, C',
+      120,
+      (true, 'Not given in the song'),
+      (true, 'Not given in the song'),
+      (true, 'Not given in the song'),
+    ),
+  ]) {
+    for (final role in [BandRole.member, BandRole.planner]) {
+      testWidgets('the panel marks what differs: $name (${role.name})', (
+        tester,
+      ) async {
+        useTabletSize(tester);
+        final app = await TestApp.create(
+          prefs: {'language': 'en', 'currentBandId': 'b1'},
+          user: _bob,
+        );
+        app.backend.addBand('b1', 'Rock', admin: _ann, organizationId: 'o1');
+        app.backend.addMember('b1', _bob, role);
+        final id = (await tester.runAsync(() async {
+          final id = await TestApp.songsIn(
+            app,
+            'o1',
+          ).createSong(source: '{title: Late Train}\n$source\n[G]x');
+          await ArrangementRepository(app.db).save(
+            'b1',
+            id,
+            transpose: transpose,
+            sequence: sequence,
+            tempo: tempo,
+          );
+          return id;
+        }))!;
+        await tester.pumpWidget(app.build(home: SongScreen(songId: id)));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Band arrangement'));
+        await tester.pumpAndSettle();
+        expectRow('arrangement-row-key', differs: key.$1, line: key.$2);
+        expectRow('arrangement-sequence', differs: seq.$1, line: seq.$2);
+        expectRow('arrangement-tempo', differs: bpm.$1, line: bpm.$2);
+        await app.dispose(tester);
+      });
+    }
+  }
 
   testWidgets('with one band the panel has no band choice', (tester) async {
     final (app, _) = await start(tester, user: _ann);
@@ -297,7 +398,8 @@ void main() {
     final (app, id) = await start(tester, user: _bob, role: BandRole.planner);
     await tester.tap(find.byTooltip('Band arrangement'));
     await tester.pumpAndSettle();
-    expect(find.text('As in the song'), findsOneWidget);
+    expectRow('arrangement-row-key', differs: false, line: 'As in the song');
+    expectRow('arrangement-tempo', differs: false, line: 'As in the song');
 
     await tester.tap(find.byKey(const Key('arrangement-tempo')));
     await tester.pumpAndSettle();
@@ -308,11 +410,13 @@ void main() {
     final saved = await tester.runAsync(() => repo.get('b1', id));
     expect(saved!.tempo, 132);
     expect(find.textContaining('132 BPM'), findsWidgets);
+    expectRow('arrangement-row-key', differs: false, line: 'As in the song');
+    expectRow('arrangement-tempo', differs: true, line: 'In the song: 100 BPM');
 
     await tester.tap(find.byKey(const Key('arrangement-reset')));
     await tester.pumpAndSettle();
     expect(await tester.runAsync(() => repo.get('b1', id)), isNull);
-    expect(find.text('As in the song'), findsOneWidget);
+    expectRow('arrangement-tempo', differs: false, line: 'As in the song');
     await app.dispose(tester);
   });
 

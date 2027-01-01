@@ -106,7 +106,8 @@ needed for now (owner); personal notes stay as they are.
 - Local table `band_arrangements` (band, song, the fields, revision; key band + song).
 - Song screen and live mode in a band context: leaders and set planners get a
   "Band arrangement" section (key, sequence, tempo); members see it read-only.
-  "Reset to the song" removes the arrangement.
+  "Reset to the song" removes the arrangement. The section marks the values that
+  differ from the song and names the song's own (#2195).
 - The key picker in a set shows the band's key as the reference.
 
 ## Alternatives considered
@@ -181,6 +182,11 @@ needed for now (owner); personal notes stay as they are.
 - 2026-12-28: Owner decision (#1968): the song list shows the key as written before the
   tempo, behind a note icon, instead of as a badge in front of the song: under the
   letter headers the badge read like the initial of the title. The rest of #245 stays.
+- 2027-01-01: Owner request (#2195): the band arrangement panel always lists key,
+  sequence and tempo and marks what **differs from the song**, with the song's own
+  value below it ("In the song: G"); the rest says "As in the song". The comparison
+  is with the song as it is now, so a value the library has since taken over is no
+  longer marked. Members see the same, read-only.
 
 ## Open points
 

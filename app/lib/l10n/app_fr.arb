@@ -764,6 +764,8 @@
   "arrangementOf": "Arrangement de {band}",
   "arrangementBand": "Groupe",
   "arrangementAsWritten": "Comme dans le morceau",
+  "arrangementInSong": "Dans le morceau : {value}",
+  "arrangementNotInSong": "Non indiqué dans le morceau",
   "arrangementKey": "Tonalité {key}",
   "arrangementSequence": "Ordre",
   "arrangementTempo": "Tempo",
