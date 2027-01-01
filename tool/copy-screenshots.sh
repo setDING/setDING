@@ -74,6 +74,7 @@ map=(
   sets_tools 2c_sets_tools
   repertoire 2e_repertoire
   repertoire_versions 2e1_repertoire_versions
+  song_history_organization 2e2_song_history_organization
   new_set_import 2d_new_set_import
   set_dialog_time 2d1_set_dialog_time
   song_picker 2e_song_picker

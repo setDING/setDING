@@ -256,34 +256,58 @@ class _ArrangementRow extends StatelessWidget {
 
 /// The band whose arrangement or play history a panel shows, for users in
 /// several bands of the song's library; it is the band of the sets tab, so
-/// everything follows it (#556). Nothing for a single band.
+/// everything follows it (#556). Nothing for a single band, unless the whole
+/// organization can be chosen as well (#2196).
 class ArrangementBandChoice extends ConsumerWidget {
   const ArrangementBandChoice({
     super.key,
     required this.band,
     required this.song,
+    this.wholeOrganization = false,
+    this.onWholeOrganization,
   });
 
   final BandView band;
   final SongEntry song;
 
+  /// Whether the whole organization is chosen instead of [band].
+  final bool wholeOrganization;
+
+  /// Called when the whole organization is chosen (true) or a band again
+  /// (false); null offers the bands only.
+  final ValueChanged<bool>? onWholeOrganization;
+
+  /// The value of the whole organization; no band has an empty ID.
+  static const _organization = '';
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bands = ref.watch(arrangementBandsProvider(song.libraryId));
-    if (bands.length <= 1) return const SizedBox.shrink();
+    final onWholeOrganization = this.onWholeOrganization;
+    if (bands.length <= 1 && onWholeOrganization == null) {
+      return const SizedBox.shrink();
+    }
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: DropdownButton<String>(
         key: const Key('arrangement-band'),
-        value: band.id,
+        value: wholeOrganization ? _organization : band.id,
         isExpanded: true,
-        hint: Text(AppLocalizations.of(context).arrangementBand),
+        hint: Text(l10n.arrangementBand),
         items: [
+          if (onWholeOrganization != null)
+            DropdownMenuItem(
+              value: _organization,
+              child: Text(l10n.repertoireAllBands),
+            ),
           for (final b in bands)
             DropdownMenuItem(value: b.id, child: Text(b.name)),
         ],
         onChanged: (id) {
-          if (id == null || id == band.id) return;
+          if (id == null) return;
+          onWholeOrganization?.call(id == _organization);
+          if (id == _organization || id == band.id) return;
           unawaited(ref.read(selectedBandIdProvider.notifier).select(id));
         },
       ),

@@ -98,6 +98,80 @@ void main() {
     expect(lonely, isNotEmpty);
   });
 
+  /// Opens the Played panel and chooses [name] in its band choice.
+  Future<void> choose(WidgetTester tester, String name) async {
+    await tester.tap(find.byKey(const Key('arrangement-band')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(name).last);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the Played panel adds up the whole organization (#2196)', (
+    tester,
+  ) async {
+    final (app, ballad, _) = await start(tester);
+    final now = DateTime.now();
+    final recent = DateTime(now.year, now.month, now.day - 10);
+    final old = DateTime(now.year - 3, 5, 4);
+    await tester.runAsync(() async {
+      await app.db.delete(app.db.orgPlays).go();
+      for (final (id, name, dates) in [
+        // Two sets of Jazz on the same day are two plays.
+        ('b2', 'Jazz', [recent, recent]),
+        ('b1', 'Rock', [old]),
+      ]) {
+        await app.db
+            .into(app.db.orgPlays)
+            .insert(
+              OrgPlaysCompanion.insert(
+                organizationId: 'o1',
+                songId: ballad,
+                bandId: id,
+                bandName: name,
+                playCount: dates.length,
+                lastPlayed: dates.first,
+                playDates: Value(dates),
+              ),
+            );
+      }
+    });
+    await tester.pumpWidget(app.build(home: SongScreen(songId: ballad)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('open-play-history')));
+    await tester.pumpAndSettle();
+
+    // Offered with a single own band too, as another band played it.
+    await choose(tester, 'Whole organization');
+    final panel = find.byKey(const Key('play-history'));
+    Finder inPanel(Finder f) => find.descendant(of: panel, matching: f);
+    expect(inPanel(find.text('3')), findsOneWidget, reason: 'in total');
+    expect(inPanel(find.text('2')), findsOneWidget, reason: 'last year');
+    // The plays with their band, and both bands in the summary below.
+    expect(inPanel(find.text('Jazz')), findsNWidgets(3));
+    expect(inPanel(find.text('Rock')), findsNWidgets(2));
+    expect(inPanel(find.text('Bands')), findsOneWidget);
+    expect(inPanel(find.text('Other bands')), findsNothing);
+    expect(find.byKey(const ValueKey('scope-line-band')), findsNothing);
+
+    await choose(tester, 'Rock');
+    expect(inPanel(find.text('Other bands')), findsOneWidget);
+    await app.dispose(tester);
+  });
+
+  testWidgets('without dates from the server the organization shows the '
+      'count only (#2196)', (tester) async {
+    final (app, ballad, _) = await start(tester);
+    await tester.pumpWidget(app.build(home: SongScreen(songId: ballad)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('open-play-history')));
+    await tester.pumpAndSettle();
+    await choose(tester, 'Whole organization');
+    expect(find.text('2 times'), findsOneWidget);
+    expect(find.text('in total'), findsOneWidget);
+    expect(find.text('last 12 months'), findsNothing);
+    await app.dispose(tester);
+  });
+
   testWidgets('a song no band played has no Played panel', (tester) async {
     final (app, _, lonely) = await start(tester);
     await tester.pumpWidget(app.build(home: SongScreen(songId: lonely)));

@@ -101,7 +101,9 @@ the item JSON of `setlists.items` (ADR-0015) and in local columns:
    a member of, enforced and tested on the server and added to the matrix of
    ADR-0023. The client fetches the aggregate **with every sync and stores it
    locally**, so it is shown offline with the date of the last sync. The song card
-   shows *Other bands*; organization admins and librarians get *Library usage*
+   shows *Other bands*, and its band choice also offers the *whole organization*
+   (#2196): the plays of all bands together with date and band, and each band with
+   its last date, key and count; organization admins and librarians get *Library usage*
    (songs no band plays, linked to the trash of ADR-0043).
 4. **Statistics by period, band and organization** (#1802): the repertoire view
    counts the plays of the last 12 months, all time, a calendar year or a range of
@@ -195,6 +197,7 @@ the item JSON of `setlists.items` (ADR-0015) and in local columns:
 - 2026-12-28: The repertoire view sums up the versions of a song and lists them below it, in all three sections (owner, #1974). Computed on the device from `songs.work_id`; nothing new on the server.
 - 2026-12-30: Freezing no longer overwrites a newer version of the set (#2029, ADR-0004): the pending change is marked as made by the app and gives way when the pull brings a newer set, which is then frozen instead.
 - 2026-12-30: Freezing no longer undoes a change made by hand on another device either (#2136, ADR-0004): a push that only adds `played` does not count as a newer version of the set.
+- 2027-01-01: The band choice of the *Played* panel also offers the whole organization, as the repertoire view does (owner, #2196). Shown from the plays of the last sync (`org_plays`); nothing new on the server.
 
 ## Open points
 

@@ -19,6 +19,7 @@ import 'package:setding/ui/home_tab.dart';
 import 'package:setding/ui/widgets/export_file.dart' show saveFileProvider;
 import 'package:setding/ui/live/live_screen.dart';
 import 'package:setding/ui/sets/repertoire_screen.dart';
+import 'package:setding/ui/songs/song_screen.dart';
 import 'package:setding/ui/sets/set_screen.dart';
 import 'package:setding/ui/sets/sets_screen.dart';
 import 'package:setding/ui/songs/import_dialog.dart';
@@ -225,6 +226,93 @@ void main() {
       await tester.tap(period);
       await tester.pumpAndSettle();
       await shot(tester, '${lang}_2e_repertoire');
+      await app.dispose(tester);
+    });
+  }
+
+  // The plays of one song by the whole organization (#2196).
+  for (final (lang, dark) in [('de', false), ('en', true)]) {
+    screenshotTest('song history of the organization $lang', (tester) async {
+      useTabletSize(tester, landscape: false);
+      const ann = AuthUser(id: 'ann', email: 'ann@example.test', name: 'Ann');
+      final app = await TestApp.create(
+        prefs: {
+          'language': lang,
+          'themeMode': dark ? 'dark' : 'light',
+          'currentBandId': 'b1',
+          'currentLibraryId': 'o1',
+        },
+        user: ann,
+      );
+      app.backend.addOrganization('o1', 'Musikschule', admin: ann);
+      app.backend.addBand('b1', 'Rockband', admin: ann, organizationId: 'o1');
+      final year = DateTime.now().year - 1;
+      final song = (await tester.runAsync(() async {
+        final id = await TestApp.songsIn(app, 'o1').createSong(
+          source:
+              '{title: Amazing Grace}\n{key: G}\n\n'
+              '[G]Amazing grace, how [C]sweet the [G]sound\n'
+              'That saved a wretch like [D]me',
+        );
+        for (final (band, name, key, dates) in [
+          (
+            'b1',
+            'Rockband',
+            'G',
+            [DateTime(year, 11, 8), DateTime(year, 6, 14), DateTime(year, 2)],
+          ),
+          (
+            'b2',
+            'Jazzensemble',
+            'Bb',
+            [DateTime(year, 12, 6), DateTime(year, 9, 20)],
+          ),
+          ('b3', 'Jugendchor', 'F', [DateTime(year - 1, 12, 20)]),
+        ]) {
+          await app.db
+              .into(app.db.orgPlays)
+              .insert(
+                OrgPlaysCompanion.insert(
+                  organizationId: 'o1',
+                  songId: id,
+                  bandId: band,
+                  bandName: name,
+                  playCount: dates.length,
+                  lastPlayed: dates.first,
+                  playedKey: Value(key),
+                  playDates: Value(dates),
+                ),
+              );
+        }
+        await app.db
+            .into(app.db.syncCursors)
+            .insert(
+              SyncCursorsCompanion.insert(
+                scope: 'o1',
+                collection: SyncCollection.orgPlays,
+                revision: Value(DateTime.now().millisecondsSinceEpoch ~/ 1000),
+              ),
+            );
+        return id;
+      }))!;
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: UniqueKey(),
+          child: app.build(home: SongScreen(songId: song)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('open-play-history')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('arrangement-band')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find
+            .text(lang == 'de' ? 'Ganze Organisation' : 'Whole organization')
+            .last,
+      );
+      await tester.pumpAndSettle();
+      await shot(tester, '${lang}_2e2_song_history_organization');
       await app.dispose(tester);
     });
   }
