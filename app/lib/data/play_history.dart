@@ -86,6 +86,43 @@ class SongPlays {
   }
 }
 
+/// The plays of one song by all bands of the organization together, as the
+/// server summed them up at the last sync (ADR-0046, #2196): never their sets.
+class OrgSongPlays {
+  OrgSongPlays(this.bands, {required DateTime today})
+    : _yearAgo = DateTime(today.year - 1, today.month, today.day);
+
+  /// The bands that played the song, the most recent first.
+  final List<OrgPlay> bands;
+  final DateTime _yearAgo;
+
+  /// Plays in total.
+  int get total => bands.fold(0, (sum, b) => sum + b.playCount);
+
+  /// Every play with its band, newest first; null when the last sync was
+  /// with a server that does not send the dates.
+  late final List<({DateTime date, OrgPlay band})>? plays =
+      bands.any((b) => b.playDates == null)
+      ? null
+      : ([
+          for (final b in bands)
+            for (final date in b.playDates!) (date: date, band: b),
+        ]..sort((a, b) {
+          final c = b.date.compareTo(a.date);
+          return c != 0
+              ? c
+              : a.band.bandName.toLowerCase().compareTo(
+                  b.band.bandName.toLowerCase(),
+                );
+        }));
+
+  /// Plays in the last 12 months; null when the dates are unknown.
+  int? get lastYear => plays?.where((p) => !p.date.isBefore(_yearAgo)).length;
+
+  /// The date of the last play; null when no band played the song.
+  DateTime? get last => bands.firstOrNull?.lastPlayed;
+}
+
 /// The time the play statistics count the plays of (ADR-0046, #1802):
 /// whole days, [from] and [to] included; null is open.
 class PlayPeriod {
