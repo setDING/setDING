@@ -1,6 +1,6 @@
 # ADR-0091: Personal notes on song parts
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2027-01-01
 
 ## Context
@@ -116,12 +116,13 @@ The song map stays for the instrument drums only (ADR-0026).
   sequences, chorus recalls, numbered and named parts.
 - The reader of `data` must accept any number of `part_note:` keys, and the merge needs
   tests for two devices, for deleting, and for older apps.
-- Once accepted, ADR-0006 and ADR-0026 name these notes.
 
 ## Decision log
 
 - 2027-01-01: Proposed (#2172). Owner's direction: notes per part of the song, for this
   place only by default, switchable to all parts of the same kind.
+- 2027-01-01: Accepted by the owner (#2172). Implementation: data and sync #2173, song
+  map and dialog #2174.
 
 ## Open points
 
