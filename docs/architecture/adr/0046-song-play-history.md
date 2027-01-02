@@ -74,8 +74,8 @@ the item JSON of `setlists.items` (ADR-0015) and in local columns:
 ### Steps
 
 1. **v1 – song and set editor** (#660), local only:
-   - Side panel *Played* in the song view, behind a history icon with the
-     number of plays (also for the local library), with the band choice of the
+   - Side panel *Played* in the song view, opened from its ⋮ menu by an entry
+     with the number of plays (#2219; also for the local library), with the band choice of the
      arrangement panel: plays in total and in the last 12 months, last and first play, the
      latest plays with date, set name, key, tempo and sequence, *Show all*; a key
      that differs from today's band key is highlighted.
@@ -198,6 +198,7 @@ the item JSON of `setlists.items` (ADR-0015) and in local columns:
 - 2026-12-30: Freezing no longer overwrites a newer version of the set (#2029, ADR-0004): the pending change is marked as made by the app and gives way when the pull brings a newer set, which is then frozen instead.
 - 2026-12-30: Freezing no longer undoes a change made by hand on another device either (#2136, ADR-0004): a push that only adds `played` does not count as a newer version of the set.
 - 2027-01-01: The band choice of the *Played* panel also offers the whole organization, as the repertoire view does (owner, #2196). Shown from the plays of the last sync (`org_plays`); nothing new on the server.
+- 2027-01-02: *Played* opens from the ⋮ menu of the song instead of a button in the app bar (owner, #2219): it is needed too rarely for a place there. Its number puts no dot on ⋮.
 
 ## Open points
 
