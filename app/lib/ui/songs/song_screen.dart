@@ -638,15 +638,6 @@ class _SongScreenState extends ConsumerState<SongScreen> {
                         active: arrangement != null,
                         onPressed: () => _open(_Panel.band),
                       ),
-                    // How the band played the song before (ADR-0046).
-                    if (historyBand != null && (plays > 0 || otherPlays > 0))
-                      AppBarAction(
-                        id: 'open-play-history',
-                        label: l10n.playHistory,
-                        icon: Icons.history,
-                        count: plays,
-                        onPressed: () => _open(_Panel.played),
-                      ),
                     AppBarAction(
                       id: 'open-personal-adjustments',
                       label: l10n.personalAdjustments,
@@ -691,6 +682,7 @@ class _SongScreenState extends ConsumerState<SongScreen> {
                   onSelected: (value) => switch (value) {
                     'title' => _editTitle(song),
                     'reports' => _open(_Panel.reports),
+                    'played' => _open(_Panel.played),
                     'toReview' => setSongToReview(context, ref, song.id),
                     'approve' => approveSong(context, ref, song.id),
                     'report' => reportMistake(
@@ -738,6 +730,16 @@ class _SongScreenState extends ConsumerState<SongScreen> {
                         value: 'shareLink',
                         icon: Icons.share_outlined,
                         label: l10n.linkShare,
+                      ),
+                    // How the band played the song before (ADR-0046), needed
+                    // too rarely for a button (#2219).
+                    if (historyBand != null && (plays > 0 || otherPlays > 0))
+                      MenuAction(
+                        key: const Key('open-play-history'),
+                        value: 'played',
+                        icon: Icons.history,
+                        label: l10n.playHistory,
+                        count: plays,
                       ),
                     // Who changed it when (ADR-0092); not for the local
                     // library, which only its person changes.

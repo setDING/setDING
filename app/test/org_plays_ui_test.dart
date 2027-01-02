@@ -82,6 +82,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // Rock never played it, Jazz did: the panel is there.
+    await tester.tap(find.byKey(const Key('app-bar-menu')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('open-play-history')));
     await tester.pumpAndSettle();
     final others = find.byKey(const Key('play-history-other-bands'));
@@ -137,6 +139,8 @@ void main() {
     });
     await tester.pumpWidget(app.build(home: SongScreen(songId: ballad)));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('app-bar-menu')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('open-play-history')));
     await tester.pumpAndSettle();
 
@@ -163,6 +167,8 @@ void main() {
     final (app, ballad, _) = await start(tester);
     await tester.pumpWidget(app.build(home: SongScreen(songId: ballad)));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('app-bar-menu')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('open-play-history')));
     await tester.pumpAndSettle();
     await choose(tester, 'Whole organization');
@@ -176,6 +182,9 @@ void main() {
     final (app, _, lonely) = await start(tester);
     await tester.pumpWidget(app.build(home: SongScreen(songId: lonely)));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('app-bar-menu')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('song-export-menu')), findsOneWidget);
     expect(find.byKey(const Key('open-play-history')), findsNothing);
     await app.dispose(tester);
   });

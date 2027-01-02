@@ -82,7 +82,19 @@ void main() {
     await tester.pumpWidget(app.build(home: SongScreen(songId: song)));
     await tester.pumpAndSettle();
 
+    // In the ⋮ menu, not a button, and the count is no call for attention
+    // (#2219).
     final button = find.byKey(const Key('open-play-history'));
+    expect(button, findsNothing);
+    expect(find.byIcon(Icons.history), findsNothing);
+    expect(
+      tester
+          .widget<Badge>(find.byKey(const Key('app-bar-menu-badge')))
+          .isLabelVisible,
+      isFalse,
+    );
+    await tester.tap(find.byKey(const Key('app-bar-menu')));
+    await tester.pumpAndSettle();
     expect(
       find.descendant(of: button, matching: find.text('6')),
       findsOneWidget,
@@ -129,6 +141,9 @@ void main() {
     ))!;
     await tester.pumpWidget(app.build(home: SongScreen(songId: song)));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('app-bar-menu')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('song-export-menu')), findsOneWidget);
     expect(find.byKey(const Key('open-play-history')), findsNothing);
     await app.dispose(tester);
   });

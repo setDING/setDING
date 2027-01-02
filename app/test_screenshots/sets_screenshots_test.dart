@@ -302,6 +302,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('app-bar-menu')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('open-play-history')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('arrangement-band')));
