@@ -302,6 +302,23 @@ void main() {
       }
     });
 
+    test('reads the maximum size of an attachment (#2218)', () async {
+      const mb = 1024 * 1024;
+      for (final (json, bytes) in [
+        ({'maxAttachmentBytes': 7 * mb}, 7 * mb),
+        // Never more than the app reads of a file.
+        ({'maxAttachmentBytes': 50 * mb}, 20 * mb),
+        // A server from before the setting takes 1 MB.
+        (<String, Object?>{}, mb),
+        ({'maxAttachmentBytes': 'lots'}, mb),
+        ({'maxAttachmentBytes': 0}, mb),
+      ]) {
+        final b = backend(MemorySessionStore(), (r) async => _json(200, json));
+        final config = await b.fetchServerConfig();
+        expect(config.maxAttachmentBytes, bytes, reason: '$json');
+      }
+    });
+
     test('an older server reports no minimum', () async {
       final b = backend(
         MemorySessionStore(),

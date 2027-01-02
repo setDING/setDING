@@ -11,12 +11,13 @@ const maxAttachmentBytes = 20 * 1024 * 1024;
 /// server checks it too (`SETDING_MAX_PERSONAL_PDFS_PER_SONG`).
 const maxPersonalPdfsPerSong = 5;
 
-/// Maximum size of a PDF attachment, the server's limit (ADR-0070).
-const maxPdfBytes = 5 * 1024 * 1024;
+/// Maximum size of a PDF or image attachment until the server said its own
+/// (ADR-0070, `maxFileBytesProvider`): the default of the server's
+/// `SETDING_MAX_ATTACHMENT_MB`.
+const defaultMaxFileBytes = 5 * 1024 * 1024;
 
-/// Maximum size of an image attachment for `{image}`: synced like PDFs, so
-/// the server's limit applies too (ADR-0070, #1227).
-const maxImageBytes = maxPdfBytes;
+/// [defaultMaxFileBytes] for code without a server.
+int defaultMaxFileBytesOf() => defaultMaxFileBytes;
 
 /// File extensions of image attachments for `{image}` (ADR-0012).
 const imageExtensions = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'];
@@ -46,13 +47,11 @@ bool isSyncedFile(String fileName) =>
 String localFileNameOf(String id, String extension) =>
     '${id.replaceAll(RegExp('[^A-Za-z0-9_-]'), '_')}.$extension';
 
-/// The maximum size of the attachment file [fileName]: 5 MB for a PDF or an
-/// image (ADR-0070), [maxAttachmentBytes] for anything else.
-int maxAttachmentBytesFor(String fileName) => isPdfFile(fileName)
-    ? maxPdfBytes
-    : isImageFile(fileName)
-    ? maxImageBytes
-    : maxAttachmentBytes;
+/// The maximum size of the attachment file [fileName]: [maxFileBytes], the
+/// server's limit, for a PDF or an image (ADR-0070), [maxAttachmentBytes]
+/// for anything else.
+int maxAttachmentBytesFor(String fileName, int maxFileBytes) =>
+    isSyncedFile(fileName) ? maxFileBytes : maxAttachmentBytes;
 
 /// The type of an attachment file by its content (magic bytes), as an
 /// extension ('pdf', 'png', 'jpg', 'gif', 'webp', 'svg'); null for anything

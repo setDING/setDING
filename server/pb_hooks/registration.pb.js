@@ -35,6 +35,9 @@ routerAdd("GET", "/api/setding/config", (e) => {
     ...(require(`${__hooks}/lib/org_requests.js`).enabled(e.app) ? { organizationRequests: true } : {}),
     registration: reg.mode(),
     emailVerification: reg.emailVerification(e.app),
+    // The maximum size of one attachment in bytes (ADR-0070): the app
+    // checks it before a file is attached.
+    maxAttachmentBytes: require(`${__hooks}/lib/operations.js`).maxAttachmentBytes(),
     // Lowest app version this server accepts (ADR-0029).
     minClientVersion: require(`${__hooks}/lib/compat.js`).minClientVersion(),
     // Version deployed with make server-release (git workflow section 10).

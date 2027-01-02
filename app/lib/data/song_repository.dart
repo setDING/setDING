@@ -53,10 +53,14 @@ class SongRepository {
     this.storage, {
     this.libraryId = localBandId,
     this.userId,
+    this.maxFileBytes = defaultMaxFileBytesOf,
   });
 
   final AppDatabase db;
   final AttachmentStorage storage;
+
+  /// The maximum size of a PDF or image attachment now (ADR-0070).
+  final int Function() maxFileBytes;
 
   /// Library whose songs are listed and to which new songs belong.
   final String libraryId;

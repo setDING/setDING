@@ -35,7 +35,7 @@ and the main fields.
 | `bands` | `organization`, `name`, `stale_after_months` | ✓ |
 | `memberships` | `user`, `band`, `role` (`admin`/`planner`/`member`); unique per user and band (same exception) | ✓ |
 | `songs` | `organization`, `chordpro`, `title` (redundant copy for the admin UI and conflict dialogs), `created_by`, fields of language versions (ADR-0053, ADR-0077) and review (ADR-0060) | ✓ |
-| `attachments` | `organization`, `song`, `name`, `file` (PDF or image, max. 5 MB, protected; ADR-0070), `pages`, `size_bytes` | ✓ |
+| `attachments` | `organization`, `song`, `name`, `file` (PDF or image, max. `SETDING_MAX_ATTACHMENT_MB`, default 5 MB, protected; ADR-0070), `pages`, `size_bytes` | ✓ |
 | `personal_attachments` | the same with `user`: a person's own PDFs (ADR-0083) | ✓ |
 | `arrangements` | `band`, `song`, `transpose`, `sequence`, `tempo` (ADR-0025) | ✓ |
 | `setlists` | `band`, `name`, `gig_date`, `extra_dates`, `venue`, `origin` (set an imported set was made from, ADR-0043), lineup (ADR-0061), `items` (JSON array) | ✓ |

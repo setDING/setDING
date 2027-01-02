@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/account_cleanup.dart';
+import '../data/attachment_storage.dart' show defaultMaxFileBytes;
 import '../data/song_repository.dart' show adoptLocalOverlays;
 import '../data/band_providers.dart'
     show bandServiceProvider, selectedBandIdProvider, selectedLibraryIdProvider;
@@ -54,12 +55,32 @@ final syncGateProvider = Provider<SyncGate>((ref) {
 /// asks again after the next successful sync.
 final serverConfigProvider = FutureProvider<ServerConfig>((ref) async {
   final backend = ref.watch(syncBackendProvider);
+  final serverUrl = ref.watch(serverUrlProvider);
   try {
-    return await backend.fetchServerConfig();
+    final config = await backend.fetchServerConfig();
+    if (config.maxAttachmentBytes case final bytes? when ref.mounted) {
+      await ref
+          .read(sharedPreferencesProvider)
+          .setInt(_maxFileBytesKey(serverUrl), bytes);
+    }
+    return config;
   } on BackendException catch (e) {
     _log.info('Server settings not available: $e');
     return ServerConfig.unknown;
   }
+});
+
+String _maxFileBytesKey(String serverUrl) => 'maxFileBytes.$serverUrl';
+
+/// The maximum size of a PDF or image attachment (ADR-0070): the value the
+/// configured server said last, also offline; [defaultMaxFileBytes] until it
+/// was asked.
+final maxFileBytesProvider = Provider<int>((ref) {
+  ref.watch(serverConfigProvider);
+  return ref
+          .watch(sharedPreferencesProvider)
+          .getInt(_maxFileBytesKey(ref.watch(serverUrlProvider))) ??
+      defaultMaxFileBytes;
 });
 
 /// The signed-in user, or null. Refreshes a stored session once when the

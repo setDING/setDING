@@ -203,14 +203,14 @@ void main() {
         song: 'Pics',
         name: 'big.png',
         sizeBytes: big.length,
-        limitBytes: maxImageBytes,
+        limitBytes: defaultMaxFileBytes,
         wrongType: false,
       ),
       (
         song: 'Pics',
         name: 'fake.svg',
         sizeBytes: onePixelPng.length,
-        limitBytes: maxImageBytes,
+        limitBytes: defaultMaxFileBytes,
         wrongType: true,
       ),
     ]);

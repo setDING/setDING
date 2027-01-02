@@ -4,11 +4,13 @@ library;
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' show min;
 
 import 'package:flutter/foundation.dart' show protected, visibleForTesting;
 import 'package:http/http.dart' as http;
 import 'package:pocketbase/pocketbase.dart';
 
+import '../data/attachment_storage.dart' show maxAttachmentBytes;
 import '../platform/http_client.dart';
 import '../util/log.dart';
 import 'pocketbase_backend.dart';
@@ -343,6 +345,15 @@ abstract class PocketBaseSession implements SyncBackend {
       serverVersion: data['serverVersion'] as String?,
       linkBase: data['linkBase'] as String?,
       organizationRequests: data['organizationRequests'] == true,
+      maxAttachmentBytes: switch (data['maxAttachmentBytes']) {
+        // Never more than the app reads of a file.
+        final num bytes when bytes > 0 => min(
+          bytes.toInt(),
+          maxAttachmentBytes,
+        ),
+        // A server from before the setting (#2218) takes 1 MB.
+        _ => 1024 * 1024,
+      },
       operatorContact: switch (data['operatorContact']) {
         final String address when address.trim().isNotEmpty => address.trim(),
         _ => null,

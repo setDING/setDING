@@ -31,6 +31,7 @@ extension BackupImport on BackupService {
     final songs = SongRepository(
       db,
       storage,
+      maxFileBytes: maxFileBytes,
       libraryId: personal.libraryId,
       userId: userId,
     );
@@ -129,6 +130,7 @@ extension BackupImport on BackupService {
       await SongRepository(
         db,
         storage,
+        maxFileBytes: maxFileBytes,
         libraryId: pdf.organizationId,
         userId: me,
       ).addAttachment(
@@ -331,7 +333,12 @@ extension BackupImport on BackupService {
   /// history of the local band comes from its sets and is restored with
   /// them; settings and organizations are not touched.
   Future<BackupImportResult> replaceLocal(BackupContents contents) async {
-    final songs = SongRepository(db, storage, libraryId: localBandId);
+    final songs = SongRepository(
+      db,
+      storage,
+      maxFileBytes: maxFileBytes,
+      libraryId: localBandId,
+    );
     final oldFiles = <String>{};
     final newFiles = <String>{};
     var songCount = 0, setCount = 0, fileCount = 0;
@@ -433,7 +440,8 @@ extension BackupImport on BackupService {
           final bytes = contents.files[a['file'] as String? ?? ''];
           if (bytes == null) continue;
           // Over the maximum size of its type (ADR-0070) or not its type.
-          if (_skippedFile(contents, song, a) case final tooLarge?) {
+          if (_skippedFile(contents, maxFileBytes(), song, a)
+              case final tooLarge?) {
             skipped.add(tooLarge);
             continue;
           }
@@ -580,6 +588,7 @@ extension BackupImport on BackupService {
     final songs = SongRepository(
       db,
       storage,
+      maxFileBytes: maxFileBytes,
       libraryId: libraryId,
       userId: userId,
     );
@@ -598,7 +607,8 @@ extension BackupImport on BackupService {
         same ? result.identical++ : result.keptExisting++;
         if (attachments && (completeAttachments?.call(match) ?? false)) {
           for (final a in await missingAttachments(contents, song, match.id)) {
-            if (_skippedFile(contents, song, a) case final skipped?) {
+            if (_skippedFile(contents, maxFileBytes(), song, a)
+                case final skipped?) {
               result.skippedFiles.add(skipped);
               continue;
             }
@@ -632,7 +642,8 @@ extension BackupImport on BackupService {
       }
       if (!attachments) continue;
       for (final a in BackupService.attachmentsOf(song)) {
-        if (_skippedFile(contents, song, a) case final skipped?) {
+        if (_skippedFile(contents, maxFileBytes(), song, a)
+            case final skipped?) {
           result.skippedFiles.add(skipped);
           continue;
         }
@@ -691,7 +702,8 @@ extension BackupImport on BackupService {
   ) async {
     final bytes = contents.files[a['file'] as String? ?? ''];
     // Over the maximum size of its type (ADR-0070) or not its type (#1227).
-    if (bytes == null || _skippedFile(contents, const {}, a) != null) {
+    if (bytes == null ||
+        _skippedFile(contents, maxFileBytes(), const {}, a) != null) {
       return null;
     }
     final ext = p
@@ -718,6 +730,7 @@ extension BackupImport on BackupService {
     final repo = SongRepository(
       db,
       storage,
+      maxFileBytes: maxFileBytes,
       libraryId: libraryId,
       userId: userId,
     );
@@ -816,13 +829,14 @@ SongOverlay _overlayFrom(
 /// server would refuse it, #1227); null otherwise.
 SkippedFile? _skippedFile(
   BackupContents contents,
+  int maxFileBytes,
   Map<String, dynamic> song,
   Map<String, dynamic> a,
 ) {
   final file = a['file'] as String?;
   final bytes = contents.files[file ?? ''];
   if (bytes == null) return null;
-  final limit = _maxBytesOf(file);
+  final limit = _maxBytesOf(file, maxFileBytes);
   final tooLarge = bytes.length > limit;
   final wrongType = isImageFile(file!) && !contentMatchesType(file, bytes);
   if (!tooLarge && !wrongType) return null;
@@ -835,9 +849,12 @@ SkippedFile? _skippedFile(
   );
 }
 
-/// The maximum size of the archived attachment file [file] (5 MB for a PDF
-/// or an image, ADR-0070); a file without an extension is stored as a PDF.
-int _maxBytesOf(String? file) {
+/// The maximum size of the archived attachment file [file] ([maxFileBytes]
+/// for a PDF or an image, ADR-0070); a file without an extension is stored as a PDF.
+int _maxBytesOf(String? file, int maxFileBytes) {
   final ext = p.extension(file ?? '').replaceFirst('.', '').toLowerCase();
-  return maxAttachmentBytesFor('file.${ext.isEmpty ? 'pdf' : ext}');
+  return maxAttachmentBytesFor(
+    'file.${ext.isEmpty ? 'pdf' : ext}',
+    maxFileBytes,
+  );
 }

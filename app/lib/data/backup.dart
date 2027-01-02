@@ -27,7 +27,16 @@ export 'zip_reader.dart' show ArchiveTooLargeException;
 /// Backup archive of a whole library (ADR-0043): export and import, always
 /// as a copy with new IDs.
 class BackupService {
-  BackupService(this.db, this.storage, {this.userId, this.appVersion = ''});
+  BackupService(
+    this.db,
+    this.storage, {
+    this.userId,
+    this.appVersion = '',
+    this.maxFileBytes = defaultMaxFileBytesOf,
+  });
+
+  /// The maximum size of a PDF or image attachment now (ADR-0070).
+  final int Function() maxFileBytes;
 
   final AppDatabase db;
   final AttachmentStorage storage;
