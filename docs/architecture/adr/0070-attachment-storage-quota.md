@@ -98,16 +98,17 @@ average, 131 KB median, 243 KB at most.
 
 ### 2. Maximum file sizes
 
-- **PDF attachments: at most 1 MB** per file (today 20 MB), the `maxSize` of the
-  `file` field, changed by a migration. That is four times the owner's largest PDF.
-  Existing larger files stay; only new uploads are checked.
+- **PDF attachments: at most 5 MB** per file (20 MB before this decision, 1 MB until
+  2027-01-02, #2216), the `maxSize` of the `file` field, changed by a migration.
+  Scanned sheet music is often larger than 1 MB. Images (#1227) share the field and
+  the limit. Existing larger files stay; only new uploads are checked.
 - **Report screenshots: at most 300 KB** (today 1 MB). The app scales a screenshot
   down before it is sent, so reporting never fails on the size.
 - **The maximum size is shown before the upload:** wherever a PDF is attached, the
-  app states "PDF, at most 1 MB" (and the storage still free, section 7) before the
+  app states "PDF, at most 5 MB" (and the storage still free, section 7) before the
   user picks a file, and refuses a larger file at once with the same text, also
   offline. The server's limit stays the authority.
-- **No further upload limits** (per song, per day): 1 MB per file and the limit per
+- **No further upload limits** (per song, per day): 5 MB per file and the limit per
   organization are enough; the existing create rate limit stays.
 
 ### 3. What counts
@@ -159,7 +160,7 @@ limit, and that deleting does not free space until the purge. Therefore:
 - **HTTP 400**, like the other validation errors of the hooks, with the field error
   code **`storage_limit_reached`** on `file`. Not 413 or 507: those mean "request
   too large" or a server fault, and clients may treat a 5xx as temporary and retry
-  the upload on every sync. A file over 1 MB gets PocketBase's own size validation
+  the upload on every sync. A file over 5 MB gets PocketBase's own size validation
   error on `file`.
 - **`GET /api/setding/organizations/{id}/storage`**: `used_bytes`, `limit_bytes`
   (null without a limit), and the bytes of live attachments and of the trash. It
@@ -349,6 +350,13 @@ limit, and that deleting does not free space until the purge. Therefore:
 - 2026-12-30: Withdrawing a report removes its screenshot on the server, and the limit of 200 also counts the reports a person withdrew or resolved themself within 30 days of reporting: reporting and withdrawing in turn had no limit.
 - 2026-12-30: Limits on the text of the records (owner decision): 100 MB of songs per organization (`SETDING_MAX_SONG_TEXT_MB`), 20 MB of set items per band (`SETDING_MAX_SET_DATA_MB`), 20 MB of annotations and overlays together per person and organization (`SETDING_MAX_PERSONAL_DATA_MB`); `0` or `off` for none. The numbers alone allowed gigabytes, as a record holds up to 1 MB. Not counted against the storage limit, which is sized for files. Only a record whose text grows is refused (HTTP 400 `text_limit_reached` on `id`), so a full library can be tidied up. The sum over 10 000 songs takes about 10 ms (`octet_length` does not read the text); this cost was the reason to leave it out on 2026-12-06.
 - 2027-01-01: The change history of the songs (ADR-0092) has its own limit of 200 MB of text per organization (`SETDING_MAX_SONG_HISTORY_MB`, `0` or `off` for none). Over it the oldest entries are deleted; nothing is refused.
+- 2027-01-02: **At most 5 MB per PDF** instead of 1 MB (owner decision, #2216): a
+  PDF of 1.2 MB could not be attached. It applies to band and personal PDFs
+  (ADR-0083) and to images, which share the field (migration
+  `1799200000_pdf_limit_5mb.js`). The storage limits per organization (25 MB) and
+  per person (5 MB) are unchanged, so five PDFs of the largest size fill an
+  organization's storage and one fills a person's. An app from before this change
+  still refuses files over 1 MB itself, but downloads larger ones.
 
 ## Open points
 

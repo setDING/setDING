@@ -1836,7 +1836,7 @@ void songsTrashPdfScreenshots() {
 }
 
 /// The summary of a song archive import that skipped a PDF and an image
-/// over 1 MB, with their song, size and the limit (ADR-0070), and an image
+/// over 5 MB, with their song, size and the limit (ADR-0070), and an image
 /// whose content is not its type (#1227).
 void songImportSkippedScreenshots() {
   for (final (lang, dark) in [('de', false), ('en', true)]) {
@@ -1855,7 +1855,7 @@ void songImportSkippedScreenshots() {
           bytes: Uint8List.fromList('%PDF-1.4 horns'.codeUnits),
           pages: 1,
         );
-        final big = Uint8List(2516582)..setAll(0, '%PDF-1.4'.codeUnits);
+        final big = Uint8List(6710886)..setAll(0, '%PDF-1.4'.codeUnits);
         await app.storage.write('scan.pdf', big);
         await app.db
             .into(app.db.attachments)
@@ -1890,7 +1890,7 @@ void songImportSkippedScreenshots() {
         await addOld(
           'photo.jpg',
           lang == 'de' ? 'Bandfoto.jpg' : 'Band photo.jpg',
-          Uint8List(1887437)..setAll(0, const [0xFF, 0xD8, 0xFF, 0xE0]),
+          Uint8List(5662310)..setAll(0, const [0xFF, 0xD8, 0xFF, 0xE0]),
         );
         await addOld('logo.svg', 'logo.svg', _onePixelPng);
         final zip = await SongArchiveService(BackupService(app.db, app.storage))

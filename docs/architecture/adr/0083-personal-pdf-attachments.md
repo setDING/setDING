@@ -36,7 +36,7 @@ Forces:
   before the gig. A set with a personal PDF as its live view is only "offline
   ready" when that file is there.
 - **Storage on the server is limited per organization** (ADR-0070: 25 MB by
-  default, 1 MB per file). If personal PDFs counted toward that limit without a
+  default, 5 MB per file). If personal PDFs counted toward that limit without a
   cap of their own, a single member could fill the organization's storage, and
   librarians could no longer upload band PDFs.
 - **One live view per song and person** (ADR-0006, ADR-0009). The personal overlay
@@ -57,7 +57,7 @@ its owner sees it. It is not part of the band's song.
   admins do not see it either, as with overlays and annotations.
 - **PDF only.** Images for `{image}` (ADR-0012) are named in the shared ChordPro
   text, so a personal image would make no sense.
-- **Same limits as band PDFs:** at most 1 MB per file (ADR-0070), checked before the
+- **Same limits as band PDFs:** at most 5 MB per file (ADR-0070), checked before the
   upload. At most **5** personal PDFs per person and song.
 - **Not in the local library.** Everything there is already on one device only;
   its PDFs stay ordinary attachments.
@@ -72,7 +72,7 @@ The server gets a new collection **`personal_attachments`**:
 | `song` | The song (relation to `songs`) |
 | `organization` | Redundant, for the rules and the storage count, like `attachments` |
 | `name` | Name shown to the owner, e.g. "My part" |
-| `file` | The PDF (protected file field, at most 1 MB, `application/pdf` only) |
+| `file` | The PDF (protected file field, at most 5 MB, `application/pdf` only) |
 | `pages`, `size_bytes` | As in `attachments`; `size_bytes` is set by the server (ADR-0070) |
 | `revision`, `deleted`, `deleted_at`, `purged` | Sync and trash, as in `attachments` (ADR-0004, ADR-0043) |
 
@@ -204,6 +204,7 @@ own use next to the organization's.
 - 2026-12-10: Server trash, purge and account deletion implemented (#1720): the owner purges their own deleted personal PDFs (`purged` is taken only on a deleted record, clears the file and cannot be undone); the daily purge purges deleted ones after 30 days and those of a purged song with it (a song in the trash keeps them, so restoring it brings them back); personal PDFs of a person whose organization membership was deleted more than 30 days ago (its last change) are purged, and who comes back within the 30 days keeps them; purging a closed organization deletes them, and deleting an account deletes them with their files (cascade).
 - 2026-12-10: App implemented (#1722): the section "My PDFs" below the band's attachments (lock, hint, limits and own storage before a file is picked, *Add my PDF* for everyone in the organization, `LibraryView.canAddPersonalPdfs`); the owner renames, saves and deletes them with *Undo*, and restores or purges deleted ones at the song (the library trash stays the band's). They are choices of the live view like band PDFs; offline ready counts only the one chosen for live mode; the organization screen shows the person's own storage (`GET …/personal-storage`) next to the organization's.
 - 2026-12-10: Backups and archives implemented (#1723): the backup of an organization never holds personal PDFs; the full backup holds the person's own as the optional manifest part `personalPdfs` (files under `personal-pdfs/`; older archives without it stay readable) and restores them on request to the songs on the device, as new personal PDFs of the signed-in person (same name and size, or over 5 per song, left out); set and song exports offer *My PDFs* with the attachments, off by default, for signed-in people with songs of an organization, and an import takes them as ordinary attachments.
+- 2027-01-02: A personal PDF may be up to 5 MB, like a band PDF (was 1 MB; ADR-0070, #2216). The limit of 5 MB per person and organization is unchanged.
 
 ## Open points
 

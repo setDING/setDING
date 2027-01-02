@@ -387,10 +387,10 @@ void main() {
       expect(contentMatchesType('a.bin', png), isFalse);
     });
 
-    test('images have the server limit of 1 MB (ADR-0070)', () {
-      expect(maxAttachmentBytesFor('a.png'), 1024 * 1024);
-      expect(maxAttachmentBytesFor('a.svg'), 1024 * 1024);
-      expect(maxAttachmentBytesFor('a.pdf'), 1024 * 1024);
+    test('images have the server limit of 5 MB (ADR-0070)', () {
+      expect(maxAttachmentBytesFor('a.png'), 5 * 1024 * 1024);
+      expect(maxAttachmentBytesFor('a.svg'), 5 * 1024 * 1024);
+      expect(maxAttachmentBytesFor('a.pdf'), 5 * 1024 * 1024);
       expect(isSyncedFile('a.webp'), isTrue);
       expect(isSyncedFile('a.pdf'), isTrue);
       expect(isSyncedFile('a.bin'), isFalse);

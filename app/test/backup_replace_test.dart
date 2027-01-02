@@ -100,7 +100,7 @@ void main() {
     expect(BackupService.isLocalArchive(org), isFalse);
   });
 
-  test('a PDF over 1 MB is skipped and named (ADR-0070)', () async {
+  test('a PDF over 5 MB is skipped and named (ADR-0070)', () async {
     final ids = await fill();
     await addOldPdf(db, storage, ids.song, name: 'Big');
     final contents = await backup();

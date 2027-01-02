@@ -477,7 +477,7 @@ the tunnel creates its own CNAME records.
   `SETDING_ORG_STORAGE_LIMIT_MB` of PDF attachments and report screenshots
   (default 25; `0` or `off` for no limit; deleted PDFs count until purged; an
   invalid value stops the start, the effective limit is logged at every start).
-  PDFs are at most 1 MB, report screenshots at most 300 KB. Personal PDFs
+  PDFs are at most 5 MB, report screenshots at most 300 KB. Personal PDFs
   (ADR-0083) count toward the organization's limit and also toward a limit per
   person and organization, `SETDING_PERSONAL_STORAGE_LIMIT_MB` (default 5; `0` or
   `off` for none). Size the disk for the

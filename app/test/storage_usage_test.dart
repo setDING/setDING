@@ -23,17 +23,17 @@ void main() {
   group('checkAttachment', () {
     const storage = OrgStorage(usedBytes: 24 * _mb, limitBytes: 25 * _mb);
 
-    test('a PDF over 1 MB is too large, also offline', () {
-      expect(checkAttachment('a.pdf', _mb), AttachmentCheck.ok);
-      expect(checkAttachment('a.pdf', _mb + 1), AttachmentCheck.tooLarge);
+    test('a PDF over 5 MB is too large, also offline', () {
+      expect(checkAttachment('a.pdf', 5 * _mb), AttachmentCheck.ok);
+      expect(checkAttachment('a.pdf', 5 * _mb + 1), AttachmentCheck.tooLarge);
       expect(
-        checkAttachment('a.PDF', _mb + 1, storage: storage),
+        checkAttachment('a.PDF', 5 * _mb + 1, storage: storage),
         AttachmentCheck.tooLarge,
       );
       // Images are synced like PDFs and have the same limit (#1227).
-      expect(checkAttachment('a.png', _mb), AttachmentCheck.ok);
-      expect(checkAttachment('a.png', _mb + 1), AttachmentCheck.tooLarge);
-      expect(checkAttachment('a.svg', 2 * _mb), AttachmentCheck.tooLarge);
+      expect(checkAttachment('a.png', 5 * _mb), AttachmentCheck.ok);
+      expect(checkAttachment('a.png', 5 * _mb + 1), AttachmentCheck.tooLarge);
+      expect(checkAttachment('a.svg', 6 * _mb), AttachmentCheck.tooLarge);
     });
 
     test('an image whose content is not its type is refused (#1227)', () {
@@ -143,7 +143,7 @@ void main() {
     await tester.tap(find.byKey(const Key('open-attachments')));
     await tester.pumpAndSettle();
     expect(
-      find.text('PDF or image, at most 1 MB · 24.4 MB of 25 MB free'),
+      find.text('PDF or image, at most 5 MB · 24.4 MB of 25 MB free'),
       findsOneWidget,
     );
     expect(find.textContaining('nearly full'), findsNothing);

@@ -376,10 +376,10 @@ void main() {
     );
   });
 
-  test('a PDF over 1 MB is skipped, its song is imported (ADR-0070)', () async {
+  test('a PDF over 5 MB is skipped, its song is imported (ADR-0070)', () async {
     final id = await songs.createSong(source: '{title: Big}\n[C]Big');
     // A PDF from before the limit, stored as it was then.
-    final big = Uint8List(2 * 1024 * 1024)..setAll(0, pdf);
+    final big = Uint8List(6 * 1024 * 1024)..setAll(0, pdf);
     await storage.write('big.pdf', big);
     await db
         .into(db.attachments)
@@ -412,8 +412,8 @@ void main() {
       (
         song: 'Big',
         name: 'Big score',
-        sizeBytes: 2 * 1024 * 1024,
-        limitBytes: 1024 * 1024,
+        sizeBytes: 6 * 1024 * 1024,
+        limitBytes: 5 * 1024 * 1024,
         wrongType: false,
       ),
     ]);

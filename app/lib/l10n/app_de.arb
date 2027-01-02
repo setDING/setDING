@@ -251,7 +251,7 @@
   "noAttachments": "Noch keine Anhänge.",
   "attachmentTooLarge": "Die Datei ist grösser als {limit} und kann nicht angehängt werden.",
   "@attachmentTooLarge": {
-    "description": "A picked file is over the maximum size (ADR-0070); limit is e.g. \"1 MB\".",
+    "description": "A picked file is over the maximum size (ADR-0070); limit is e.g. \"5 MB\".",
     "placeholders": {
       "limit": {
         "type": "String"
@@ -5243,7 +5243,7 @@
   },
   "attachmentPdfLimit": "PDF oder Bild, höchstens {limit}",
   "@attachmentPdfLimit": {
-    "description": "Shown before a file is picked (ADR-0070); limit is e.g. \"1 MB\".",
+    "description": "Shown before a file is picked (ADR-0070); limit is e.g. \"5 MB\".",
     "placeholders": {
       "limit": {
         "type": "String"

@@ -129,7 +129,7 @@ class _SongScreenState extends ConsumerState<SongScreen> {
   Future<void> _updateOverlay(SongOverlay Function(SongOverlay) change) =>
       _repo.updateOverlay(widget.songId, change);
 
-  /// Attaches picked files. A file over its maximum size (1 MB for a PDF or
+  /// Attaches picked files. A file over its maximum size (5 MB for a PDF or
   /// an image, ADR-0070) is refused at once, also offline, as is an image
   /// whose content is not its type (#1227); a file that does not fit
   /// into the organization's storage any more (when it is known) too, with
@@ -202,7 +202,7 @@ class _SongScreenState extends ConsumerState<SongScreen> {
   }
 
   /// Attaches picked PDFs that only [userId] sees (ADR-0083). A file over
-  /// 1 MB is refused at once, also offline; so is one over the number per
+  /// 5 MB is refused at once, also offline; so is one over the number per
   /// song or, when it is known, over the person's own storage.
   Future<void> _addPersonalPdf(String userId) async {
     final l10n = AppLocalizations.of(context);
