@@ -254,7 +254,7 @@ void main() {
       },
     );
 
-    test('only PDFs of at most 1 MB', () async {
+    test('only PDFs of at most 5 MB', () async {
       final png = await _upload(
         f.member,
         f,
@@ -272,7 +272,7 @@ void main() {
         f,
         song['id'],
         user: f.member.id,
-        size: _mb + 1,
+        size: 5 * _mb + 1,
       );
       _expectFileError(big, 'validation_file_size_limit');
     });

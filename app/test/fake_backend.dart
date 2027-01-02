@@ -2363,7 +2363,7 @@ class FakeSyncBackend implements SyncBackend {
     }
     if (create) {
       if (attachments.containsKey(attachment.id)) throw duplicateId;
-      if (bytes == null || bytes.length > 1024 * 1024) {
+      if (bytes == null || bytes.length > 5 * 1024 * 1024) {
         throw const BackendException(BackendErrorKind.server, {
           'data': {
             'file': {'code': 'validation_file_size_limit'},

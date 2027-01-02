@@ -83,7 +83,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      inMine(find.textContaining('PDF, at most 1 MB, up to 5 per song')),
+      inMine(find.textContaining('PDF, at most 5 MB, up to 5 per song')),
       findsOneWidget,
     );
     expect(inMine(find.text('My part')), findsOneWidget);

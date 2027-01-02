@@ -134,7 +134,7 @@ void main() {
         ),
         throwsA(isA<AttachmentTooLargeException>()),
       );
-      // A PDF at most 1 MB, the server's limit (ADR-0070); an image too
+      // A PDF at most 5 MB, the server's limit (ADR-0070); an image too
       // (#1227).
       expect(
         () => songs.addAttachment(
@@ -523,7 +523,7 @@ void main() {
           ..add(
             ArchiveFile.bytes(
               'Score.pdf',
-              Uint8List(2 * 1024 * 1024)..setAll(0, '%PDF-1.4'.codeUnits),
+              Uint8List(6 * 1024 * 1024)..setAll(0, '%PDF-1.4'.codeUnits),
             ),
           ),
       );

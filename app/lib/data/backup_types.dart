@@ -302,7 +302,7 @@ class SongImport {
   int completed = 0;
 
   /// Attachments not imported because they are over the maximum size of
-  /// their type (1 MB for a PDF or an image, ADR-0070), or images whose
+  /// their type (5 MB for a PDF or an image, ADR-0070), or images whose
   /// content is not their type (#1227), in import order.
   final skippedFiles = <SkippedFile>[];
 }

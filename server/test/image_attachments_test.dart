@@ -192,10 +192,10 @@ void main() {
     }
   });
 
-  test('images over 1 MB are refused (ADR-0070)', () async {
+  test('images over 5 MB are refused (ADR-0070)', () async {
     final f = await BandFixture.create(pb);
     final song = await f.createSong(f.admin);
-    final big = [..._png, ...List<int>.filled(_mb, 0)];
+    final big = [..._png, ...List<int>.filled(5 * _mb, 0)];
     final r = await upload(
       f.admin,
       f.orgId,

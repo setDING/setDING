@@ -607,7 +607,7 @@ abstract class AppLocalizations {
   /// **'Noch keine Anhänge.'**
   String get noAttachments;
 
-  /// A picked file is over the maximum size (ADR-0070); limit is e.g. "1 MB".
+  /// A picked file is over the maximum size (ADR-0070); limit is e.g. "5 MB".
   ///
   /// In de, this message translates to:
   /// **'Die Datei ist grösser als {limit} und kann nicht angehängt werden.'**
@@ -12567,7 +12567,7 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Der Server hat 1 Änderung nicht angenommen. Sie bleibt nur auf diesem Gerät.} other{Der Server hat {count} Änderungen nicht angenommen. Sie bleiben nur auf diesem Gerät.}}'**
   String syncChangesKeptOnDevice(int count);
 
-  /// Shown before a file is picked (ADR-0070); limit is e.g. "1 MB".
+  /// Shown before a file is picked (ADR-0070); limit is e.g. "5 MB".
   ///
   /// In de, this message translates to:
   /// **'PDF oder Bild, höchstens {limit}'**

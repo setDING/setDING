@@ -74,7 +74,7 @@ class ImportResult {
   final List<String> songIds;
 
   /// Images of a ZIP that `{image}` refers to but that were not attached:
-  /// over 1 MB (ADR-0070) or not the type their name says (#1227), in
+  /// over 5 MB (ADR-0070) or not the type their name says (#1227), in
   /// import order.
   final List<SkippedFile> skippedFiles;
 
@@ -324,7 +324,7 @@ class ImportExportService {
   }
 
   /// Attaches the images of [images] that [source] refers to with
-  /// `{image}`; returns those left out: over 1 MB (ADR-0070) or not the
+  /// `{image}`; returns those left out: over 5 MB (ADR-0070) or not the
   /// type their name says (#1227).
   Future<List<SkippedFile>> _attachImages(
     String songId,

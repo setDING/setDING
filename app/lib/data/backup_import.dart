@@ -835,7 +835,7 @@ SkippedFile? _skippedFile(
   );
 }
 
-/// The maximum size of the archived attachment file [file] (1 MB for a PDF
+/// The maximum size of the archived attachment file [file] (5 MB for a PDF
 /// or an image, ADR-0070); a file without an extension is stored as a PDF.
 int _maxBytesOf(String? file) {
   final ext = p.extension(file ?? '').replaceFirst('.', '').toLowerCase();

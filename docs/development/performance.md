@@ -22,8 +22,8 @@ make perf ONLY=click_stress CLICK_VARIANTS=buffer512 CLICK_SECONDS=900
   writes the timelines and summaries to `app/build/perf/`, and
   [`tool/perf-summary.py`](../../tool/perf-summary.py) prints a table.
 - The test runs in the app's **own data directory** on the device. The first
-  run seeds 400 songs, two PDF-only songs (a scan-like PDF close to the
-  limit of 1 MB for a PDF, ADR-0070, and a small one) and a set of 30 songs.
+  run seeds 400 songs, two PDF-only songs (a scan-like PDF close to
+  1 MB and a small one) and a set of 30 songs.
 - The app is built as its own application **`app.setding.itest`** ("setDING
   Test"), as in `make android-test`: a release or beta installation on the
   device and its data are never touched. `flutter drive` removes the app after

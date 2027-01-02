@@ -30,7 +30,7 @@ synced and displayed.
   there is no selective download. Files are never edited, only replaced (new revision = new file),
   so there are no file conflicts.
 - **"Offline ready"** for a set includes all PDF attachments of its songs (ADR-0001).
-- **Maximum file size: 1 MB** per PDF (ADR-0070; enforced client- and server-side).
+- **Maximum file size: 5 MB** per PDF (ADR-0070; enforced client- and server-side).
 
 ### Phasing
 
@@ -87,6 +87,7 @@ synced and displayed.
   - *Annotations* (ADR-0032) stay normalized to the whole page and are laid over it, so existing strokes stay in place with and without the crop.
   - *Choice*: on by default; the switch *Cut off the white margin of PDFs* in the attachments of a song keeps the margin for that song and person (`personal_overlays.crop_pdf`, schema 51, null = cut off; `crop_pdf` in the server overlay's `data`, no server migration; part of the backup archive). With the margin kept, portrait shows the scrollable viewer as before.
 - 2026-12-30: **A PDF is shown before all of its pages were scanned** (#2024): the pages of the shown spread are scanned first and shown with the crop of the pages read so far; the others follow in the background. The crop stays while a spread is shown, so the size never changes under the eyes; until the scan is done, it can change with a turn. The crop of the whole document is then stored on the device per attachment and file size (`PdfCropStore`, in the preferences, neither synced nor part of a backup), so a PDF is scanned once instead of at every visit.
+- 2027-01-02: A PDF or image attachment may be up to 5 MB (was 1 MB; ADR-0070, #2216).
 
 ## Open points
 

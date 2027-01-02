@@ -211,7 +211,7 @@ void main() {
     expect(items.first.item.played, const PlayedValues(key: 'D'));
   });
 
-  test('a PDF over 1 MB is skipped and named (ADR-0070)', () async {
+  test('a PDF over 5 MB is skipped and named (ADR-0070)', () async {
     final ids = await fill();
     await addOldPdf(db, storage, ids.song, name: 'Big');
     final zip = await service().export(localBandId, libraryName: 'Mine');
@@ -227,7 +227,7 @@ void main() {
       (
         song: 'Hello',
         name: 'Big',
-        sizeBytes: 2 * 1024 * 1024,
+        sizeBytes: 6 * 1024 * 1024,
         limitBytes: maxPdfBytes,
         wrongType: false,
       ),
@@ -236,7 +236,7 @@ void main() {
 
   // Images are synced; the server refuses large or mislabelled ones, so
   // the import leaves them out and names them (#1227).
-  test('images over 1 MB or of the wrong type are skipped and named', () async {
+  test('images over 5 MB or of the wrong type are skipped and named', () async {
     final ids = await fill();
     Future<void> addOld(String name, Uint8List bytes) async {
       await storage.write(name, bytes);
@@ -255,7 +255,7 @@ void main() {
     }
 
     final png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
-    await addOld('big.png', Uint8List(2 * 1024 * 1024)..setAll(0, png));
+    await addOld('big.png', Uint8List(6 * 1024 * 1024)..setAll(0, png));
     await addOld('fake.svg', Uint8List.fromList(png));
     final zip = await service().export(localBandId, libraryName: 'Mine');
     final other = AppDatabase(NativeDatabase.memory());
@@ -270,7 +270,7 @@ void main() {
       (
         song: 'Hello',
         name: 'big.png',
-        sizeBytes: 2 * 1024 * 1024,
+        sizeBytes: 6 * 1024 * 1024,
         limitBytes: maxImageBytes,
         wrongType: false,
       ),

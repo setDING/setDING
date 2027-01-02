@@ -251,7 +251,7 @@ void main() {
     await app.dispose(tester);
   });
 
-  // ADR-0070 (#1226): a PDF over 1 MB is skipped, the summary names it with
+  // ADR-0070 (#1226): a PDF over 5 MB is skipped, the summary names it with
   // its song, its size and the limit.
   testWidgets('the summary names the PDFs skipped for their size', (
     tester,
@@ -260,7 +260,7 @@ void main() {
     final app = await TestApp.create(prefs: {'language': 'en'});
     final zip = (await tester.runAsync(() async {
       final song = await app.songs.createSong(source: '{title: Big}\n[C]x');
-      final big = Uint8List(2 * 1024 * 1024)..setAll(0, pdf);
+      final big = Uint8List(6 * 1024 * 1024)..setAll(0, pdf);
       await app.storage.write('big.pdf', big);
       await app.db
           .into(app.db.attachments)
@@ -305,7 +305,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Full score'), findsOneWidget);
-    expect(find.text('“Big” · 2.0 MB (at most 1 MB)'), findsOneWidget);
+    expect(find.text('“Big” · 6.0 MB (at most 5 MB)'), findsOneWidget);
     await tester.tap(find.byKey(const Key('song-import-close')));
     await tester.pumpAndSettle();
     await app.dispose(tester);

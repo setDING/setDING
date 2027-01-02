@@ -256,11 +256,16 @@ void main() {
     );
 
     test(
-      'a file over 1 MB gets the size validation error, not the limit',
+      'a file over 5 MB gets the size validation error, not the limit',
       () async {
         final f = await BandFixture.create(pb);
         final song = await f.createSong(f.admin);
-        final r = await _upload(f.admin, f.orgId, song['id'], size: _mb + 1);
+        final r = await _upload(
+          f.admin,
+          f.orgId,
+          song['id'],
+          size: 5 * _mb + 1,
+        );
         expect(r.status, 400);
         final file = (r.json['data'] as Map<String, dynamic>)['file'] as Map;
         expect(file['code'], isNot('storage_limit_reached'));
@@ -425,7 +430,7 @@ void main() {
       f.admin,
       f.orgId,
       song['id'],
-      size: 2 * _mb,
+      size: 6 * _mb,
       claimedSize: 7,
     );
     big.expectStatus(200);
@@ -453,7 +458,7 @@ void main() {
     final member = await signIn(pb, f.member);
     final id = big.json['id'] as String;
     final stored = await pb.superuser.view('attachments', id);
-    expect(stored.json['size_bytes'], 2 * _mb);
+    expect(stored.json['size_bytes'], 6 * _mb);
     expect(stored.json['file'], big.json['file']);
     // The larger file stays and its record can still be changed.
     (await admin.patch('attachments', id, {
@@ -466,7 +471,7 @@ void main() {
     expect(report.json['screenshot'], screenshot.json['screenshot']);
     // New uploads over the maximum sizes are refused.
     expect(
-      (await _upload(admin, f.orgId, song['id'], size: 2 * _mb)).status,
+      (await _upload(admin, f.orgId, song['id'], size: 6 * _mb)).status,
       400,
     );
     final tooLarge = await member.postMultipart(

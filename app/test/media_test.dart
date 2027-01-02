@@ -163,7 +163,7 @@ void main() {
 
   // Images are synced and the server refuses large or mislabelled ones
   // (#1227): a ChordPro ZIP leaves them out and names them.
-  test('ZIP import skips images over 1 MB or of the wrong type', () async {
+  test('ZIP import skips images over 5 MB or of the wrong type', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     final dir = Directory.systemTemp.createTempSync('setding_zip');
@@ -172,7 +172,7 @@ void main() {
     final songs = SongRepository(db, storage);
     final big = Uint8List.fromList([
       ...onePixelPng,
-      ...List.filled(1024 * 1024, 0),
+      ...List.filled(5 * 1024 * 1024, 0),
     ]);
     final archive = Archive()
       ..addFile(

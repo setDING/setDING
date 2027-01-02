@@ -498,6 +498,10 @@ Future<void> _settle(WidgetTester tester) async {
 
 typedef _Seed = ({String setId, String longSongId});
 
+/// The size of the large seeded PDF. Not the limit of a PDF (ADR-0070), so the
+/// results stay comparable with earlier ones.
+const _scanBytes = 1024 * 1024;
+
 Future<_Seed> _seed(
   AppDatabase db,
   AttachmentStorage storage,
@@ -514,19 +518,19 @@ Future<_Seed> _seed(
     final long = i % 10 == 3;
     ids.add(await songs.createSong(source: _songSource(random, i, long: long)));
   }
-  // Sheet music: a scanned-looking PDF close to the limit of a PDF and a
-  // small one, as PDF-only songs in the set.
+  // Sheet music: a scanned-looking PDF close to 1 MB and a small one,
+  // as PDF-only songs in the set.
   final bigPdf = await songs.createSong(title: 'Scanned Sheet Music');
   await songs.addAttachment(
     bigPdf,
     name: 'scan.pdf',
-    bytes: await _scannedPdf(random, maxBytes: maxPdfBytes),
+    bytes: await _scannedPdf(random, maxBytes: _scanBytes),
   );
   final smallPdf = await songs.createSong(title: 'Lead Sheet');
   await songs.addAttachment(
     smallPdf,
     name: 'lead.pdf',
-    bytes: await _scannedPdf(random, pages: 2, maxBytes: maxPdfBytes ~/ 3),
+    bytes: await _scannedPdf(random, pages: 2, maxBytes: _scanBytes ~/ 3),
   );
 
   final setIds = [...ids.take(_setSize - 2)];
@@ -665,8 +669,8 @@ Future<Uint8List> _scannedPdf(
     }
     final bytes = await doc.save();
     if (bytes.length <= maxBytes) return bytes;
-    // Fewer pages first, then a coarser scan: a PDF is limited to 1 MB
-    // (ADR-0070).
+    // Fewer pages first, then a coarser scan: the PDF must fit
+    // [maxBytes].
     if (pages > 2) {
       pages--;
     } else {

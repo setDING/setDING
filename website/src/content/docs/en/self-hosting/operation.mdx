@@ -67,7 +67,7 @@ replace what the admin UI shows. An invalid value stops the start with a message
 
 Each organization may keep at most `SETDING_ORG_STORAGE_LIMIT_MB` of PDFs and report screenshots on the
 server (default 25 MB, about 190 PDFs of a typical size). A PDF may be at most
-1 MB, a screenshot of a mistake report at most 300 KB. Every automatic backup holds
+5 MB, a screenshot of a mistake report at most 300 KB. Every automatic backup holds
 the files again, so in the worst case the server needs:
 
 **limit × number of organizations × (1 + `SETDING_BACKUP_KEEP`)**
