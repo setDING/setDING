@@ -98,17 +98,25 @@ average, 131 KB median, 243 KB at most.
 
 ### 2. Maximum file sizes
 
-- **PDF attachments: at most 5 MB** per file (20 MB before this decision, 1 MB until
-  2027-01-02, #2216), the `maxSize` of the `file` field, changed by a migration.
-  Scanned sheet music is often larger than 1 MB. Images (#1227) share the field and
-  the limit. Existing larger files stay; only new uploads are checked.
+- **PDF attachments and images (#1227): at most `SETDING_MAX_ATTACHMENT_MB`** per
+  file, set by the operator: a whole number from 1 to 20, **default 5** (scanned
+  sheet music is often larger than 1 MB, the limit until 2027-01-02, #2216). An
+  invalid value stops the start.
+  - The create hook checks it. The `maxSize` of the `file` fields is the highest
+    value the variable may have, 20 MB, which is also the most the apps read of a
+    file. There is no `off`: every device downloads every attachment.
+  - Existing larger files stay; only new uploads are checked.
+  - The app reads the value from `GET /api/setding/config` (`maxAttachmentBytes`)
+    and keeps the last known one for offline use; until it asked a server it uses
+    5 MB. A server that does not report it is from before the setting and takes
+    1 MB.
 - **Report screenshots: at most 300 KB** (today 1 MB). The app scales a screenshot
   down before it is sent, so reporting never fails on the size.
 - **The maximum size is shown before the upload:** wherever a PDF is attached, the
-  app states "PDF, at most 5 MB" (and the storage still free, section 7) before the
+  app states "PDF, at most 5 MB" with the server's value (and the storage still free, section 7) before the
   user picks a file, and refuses a larger file at once with the same text, also
   offline. The server's limit stays the authority.
-- **No further upload limits** (per song, per day): 5 MB per file and the limit per
+- **No further upload limits** (per song, per day): the size per file and the limit per
   organization are enough; the existing create rate limit stays.
 
 ### 3. What counts
@@ -160,8 +168,9 @@ limit, and that deleting does not free space until the purge. Therefore:
 - **HTTP 400**, like the other validation errors of the hooks, with the field error
   code **`storage_limit_reached`** on `file`. Not 413 or 507: those mean "request
   too large" or a server fault, and clients may treat a 5xx as temporary and retry
-  the upload on every sync. A file over 5 MB gets PocketBase's own size validation
-  error on `file`.
+  the upload on every sync. A file over the maximum size
+  gets the code of PocketBase's own size validation, `validation_file_size_limit`,
+  on `file`.
 - **`GET /api/setding/organizations/{id}/storage`**: `used_bytes`, `limit_bytes`
   (null without a limit), and the bytes of live attachments and of the trash. It
   answers only for **the people who may upload PDFs** in the organization (ADR-0023:
@@ -357,6 +366,10 @@ limit, and that deleting does not free space until the purge. Therefore:
   per person (5 MB) are unchanged, so five PDFs of the largest size fill an
   organization's storage and one fills a person's. An app from before this change
   still refuses files over 1 MB itself, but downloads larger ones.
+- 2027-01-02: **The maximum size of an attachment is set on the server** (owner
+  decision, #2218): `SETDING_MAX_ATTACHMENT_MB` (default 5, 1 to 20), checked in the
+  create hook for band and personal attachments; the app takes the value over from
+  `GET /api/setding/config`. Changing the limit no longer needs a release.
 
 ## Open points
 

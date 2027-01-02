@@ -74,7 +74,7 @@ server details (OS, Docker, domain/HTTPS) and the backup concept. They are now k
 
 - The server can be rebuilt from scratch with `make server-install`; changes to the
   setup go through PRs like code.
-- PDF uploads (max. 5 MB, ADR-0070) stay well below Cloudflare's upload limit.
+- PDF uploads (max. 20 MB, by default 5 MB, ADR-0070) stay well below Cloudflare's upload limit.
 - The client must tolerate dropped realtime connections (the PocketBase SDK
   reconnects; the delta sync of ADR-0004 catches up anyway).
 - PocketBase updates are deliberate: change `PB_VERSION`, read the release notes,

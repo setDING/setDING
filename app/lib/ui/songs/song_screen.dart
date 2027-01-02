@@ -36,6 +36,7 @@ import '../widgets/key_picker.dart';
 import '../widgets/scope_info.dart';
 import '../widgets/side_panel.dart';
 import '../bands/copy_to_band.dart';
+import '../../sync/auth_providers.dart' show maxFileBytesProvider;
 import '../../sync/sync_controller.dart';
 import 'chordpro_problems_badge.dart';
 import 'conflict_banner.dart';
@@ -129,8 +130,8 @@ class _SongScreenState extends ConsumerState<SongScreen> {
   Future<void> _updateOverlay(SongOverlay Function(SongOverlay) change) =>
       _repo.updateOverlay(widget.songId, change);
 
-  /// Attaches picked files. A file over its maximum size (5 MB for a PDF or
-  /// an image, ADR-0070) is refused at once, also offline, as is an image
+  /// Attaches picked files. A file over its maximum size (the server's
+  /// for a PDF or an image, ADR-0070) is refused at once, also offline, as is an image
   /// whose content is not its type (#1227); a file that does not fit
   /// into the organization's storage any more (when it is known) too, with
   /// the usage and the way to the trash.
@@ -141,17 +142,22 @@ class _SongScreenState extends ConsumerState<SongScreen> {
     if (!mounted) return;
     final storage = song == null ? null : readOrgStorage(ref, song.libraryId);
     final files = await pickFiles(extensions: ['pdf', ...imageExtensions]);
+    if (!mounted) return;
+    final maxFileBytes = ref.read(maxFileBytesProvider);
     var added = 0;
     for (final file in files) {
       final check = checkAttachment(
         file.name,
         file.bytes.length,
+        maxFileBytes: maxFileBytes,
         bytes: file.bytes,
         storage: storage,
         added: added,
       );
       if (check == AttachmentCheck.tooLarge) {
-        final limit = formatLimit(maxAttachmentBytesFor(file.name));
+        final limit = formatLimit(
+          maxAttachmentBytesFor(file.name, maxFileBytes),
+        );
         showMessageOn(messenger, l10n.attachmentTooLarge(limit));
         continue;
       }
@@ -202,7 +208,7 @@ class _SongScreenState extends ConsumerState<SongScreen> {
   }
 
   /// Attaches picked PDFs that only [userId] sees (ADR-0083). A file over
-  /// 5 MB is refused at once, also offline; so is one over the number per
+  /// the maximum size is refused at once, also offline; so is one over the number per
   /// song or, when it is known, over the person's own storage.
   Future<void> _addPersonalPdf(String userId) async {
     final l10n = AppLocalizations.of(context);
@@ -214,16 +220,18 @@ class _SongScreenState extends ConsumerState<SongScreen> {
         .where((a) => a.ownerId == userId)
         .length;
     final files = await pickFiles(extensions: ['pdf']);
+    if (!mounted) return;
+    final maxFileBytes = ref.read(maxFileBytesProvider);
     var added = 0;
     for (final file in files) {
       if (count >= maxPersonalPdfsPerSong) {
         showMessageOn(messenger, l10n.myPdfsFull(maxPersonalPdfsPerSong));
         break;
       }
-      if (!isPdfFile(file.name) || file.bytes.length > maxPdfBytes) {
+      if (!isPdfFile(file.name) || file.bytes.length > maxFileBytes) {
         showMessageOn(
           messenger,
-          l10n.attachmentTooLarge(formatLimit(maxPdfBytes)),
+          l10n.attachmentTooLarge(formatLimit(maxFileBytes)),
         );
         continue;
       }

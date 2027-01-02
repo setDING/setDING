@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../sync/auth_providers.dart' show maxFileBytesProvider;
 import '../../data/attachment_storage.dart';
 import '../../data/database.dart';
 import '../../data/org_storage_providers.dart';
@@ -107,7 +108,10 @@ class _MyLimitHint extends ConsumerWidget {
     final theme = Theme.of(context);
     final storage = ref.watch(personalStorageProvider(libraryId)).value;
     final parts = [
-      l10n.myPdfLimit(formatLimit(maxPdfBytes), maxPersonalPdfsPerSong),
+      l10n.myPdfLimit(
+        formatLimit(ref.watch(maxFileBytesProvider)),
+        maxPersonalPdfsPerSong,
+      ),
       if (storage?.limitBytes case final limit?)
         l10n.myStorageFree(
           formatBytes(storage!.freeBytes!),

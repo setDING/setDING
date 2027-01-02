@@ -19,6 +19,7 @@ final librarySongRepositoryProvider = Provider.family<SongRepository, String>(
     ref.watch(attachmentStorageProvider),
     libraryId: libraryId,
     userId: ref.watch(authProvider.select((u) => u?.id)),
+    maxFileBytes: () => ref.read(maxFileBytesProvider),
   ),
 );
 

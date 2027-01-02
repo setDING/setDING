@@ -228,10 +228,31 @@ void main() {
         song: 'Hello',
         name: 'Big',
         sizeBytes: 6 * 1024 * 1024,
-        limitBytes: maxPdfBytes,
+        limitBytes: defaultMaxFileBytes,
         wrongType: false,
       ),
     ]);
+  });
+
+  test('the import uses the maximum size of the server (#2218)', () async {
+    final ids = await fill();
+    await addOldPdf(db, storage, ids.song, name: 'Big');
+    final zip = await service().export(localBandId, libraryName: 'Mine');
+    for (final (mb, skipped) in [(7, 0), (3, 1)]) {
+      final other = AppDatabase(NativeDatabase.memory());
+      addTearDown(other.close);
+      final result =
+          await BackupService(
+            other,
+            storage,
+            maxFileBytes: () => mb * 1024 * 1024,
+          ).import(
+            await BackupService.read(zip),
+            libraryId: localBandId,
+            bands: {localBandId: localBandId},
+          );
+      expect(result.skippedFiles, hasLength(skipped), reason: '$mb MB');
+    }
   });
 
   // Images are synced; the server refuses large or mislabelled ones, so
@@ -271,14 +292,14 @@ void main() {
         song: 'Hello',
         name: 'big.png',
         sizeBytes: 6 * 1024 * 1024,
-        limitBytes: maxImageBytes,
+        limitBytes: defaultMaxFileBytes,
         wrongType: false,
       ),
       (
         song: 'Hello',
         name: 'fake.svg',
         sizeBytes: png.length,
-        limitBytes: maxImageBytes,
+        limitBytes: defaultMaxFileBytes,
         wrongType: true,
       ),
     ]);

@@ -1,9 +1,12 @@
 import 'dart:typed_data';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:setding/data/attachment_storage.dart';
 import 'package:setding/data/database.dart';
-import 'package:setding/data/song_attachments.dart';
+import 'package:setding/data/song_providers.dart';
+import 'package:setding/sync/auth_providers.dart';
 import 'package:setding/sync/sync_backend.dart';
 import 'package:setding/ui/bands/organization_screen.dart';
 import 'package:setding/ui/songs/song_screen.dart';
@@ -16,6 +19,22 @@ const _ann = AuthUser(id: 'ann', email: 'ann@example.test', name: 'Ann');
 const _bob = AuthUser(id: 'bob', email: 'bob@example.test', name: 'Bob');
 const _mb = 1024 * 1024;
 
+AttachmentCheck _check(
+  String name,
+  int size, {
+  int maxFileBytes = defaultMaxFileBytes,
+  List<int>? bytes,
+  OrgStorage? storage,
+  int added = 0,
+}) => checkAttachment(
+  name,
+  size,
+  maxFileBytes: maxFileBytes,
+  bytes: bytes,
+  storage: storage,
+  added: added,
+);
+
 /// The storage limit per organization in the app (ADR-0070): the maximum
 /// size and the free storage before a file is picked, the usage for those
 /// who upload, and the refusal of a file that is too large or does not fit.
@@ -24,56 +43,57 @@ void main() {
     const storage = OrgStorage(usedBytes: 24 * _mb, limitBytes: 25 * _mb);
 
     test('a PDF over 5 MB is too large, also offline', () {
-      expect(checkAttachment('a.pdf', 5 * _mb), AttachmentCheck.ok);
-      expect(checkAttachment('a.pdf', 5 * _mb + 1), AttachmentCheck.tooLarge);
+      expect(_check('a.pdf', 5 * _mb), AttachmentCheck.ok);
+      expect(_check('a.pdf', 5 * _mb + 1), AttachmentCheck.tooLarge);
       expect(
-        checkAttachment('a.PDF', 5 * _mb + 1, storage: storage),
+        _check('a.PDF', 5 * _mb + 1, storage: storage),
         AttachmentCheck.tooLarge,
       );
       // Images are synced like PDFs and have the same limit (#1227).
-      expect(checkAttachment('a.png', 5 * _mb), AttachmentCheck.ok);
-      expect(checkAttachment('a.png', 5 * _mb + 1), AttachmentCheck.tooLarge);
-      expect(checkAttachment('a.svg', 6 * _mb), AttachmentCheck.tooLarge);
+      expect(_check('a.png', 5 * _mb), AttachmentCheck.ok);
+      expect(_check('a.png', 5 * _mb + 1), AttachmentCheck.tooLarge);
+      expect(_check('a.svg', 6 * _mb), AttachmentCheck.tooLarge);
+    });
+
+    test('the maximum size is the one of the server (#2218)', () {
+      for (final name in ['a.pdf', 'a.png']) {
+        expect(
+          _check(name, 8 * _mb, maxFileBytes: 8 * _mb),
+          AttachmentCheck.ok,
+        );
+        expect(
+          _check(name, 2 * _mb + 1, maxFileBytes: 2 * _mb),
+          AttachmentCheck.tooLarge,
+        );
+      }
     });
 
     test('an image whose content is not its type is refused (#1227)', () {
       final png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+      expect(_check('a.png', png.length, bytes: png), AttachmentCheck.ok);
       expect(
-        checkAttachment('a.png', png.length, bytes: png),
-        AttachmentCheck.ok,
-      );
-      expect(
-        checkAttachment('a.svg', png.length, bytes: png),
+        _check('a.svg', png.length, bytes: png),
         AttachmentCheck.wrongType,
       );
       // PDFs are left to the server.
-      expect(
-        checkAttachment('a.pdf', png.length, bytes: png),
-        AttachmentCheck.ok,
-      );
+      expect(_check('a.pdf', png.length, bytes: png), AttachmentCheck.ok);
     });
 
     test('a PDF that does not fit any more, with the ones picked before', () {
+      expect(_check('a.pdf', 900 * 1024, storage: storage), AttachmentCheck.ok);
       expect(
-        checkAttachment('a.pdf', 900 * 1024, storage: storage),
-        AttachmentCheck.ok,
-      );
-      expect(
-        checkAttachment('a.pdf', 900 * 1024, storage: storage, added: _mb ~/ 2),
+        _check('a.pdf', 900 * 1024, storage: storage, added: _mb ~/ 2),
         AttachmentCheck.doesNotFit,
       );
       // Images count against the storage like PDFs (#1227).
+      expect(_check('a.png', 900 * 1024, storage: storage), AttachmentCheck.ok);
       expect(
-        checkAttachment('a.png', 900 * 1024, storage: storage),
-        AttachmentCheck.ok,
-      );
-      expect(
-        checkAttachment('a.png', 900 * 1024, storage: storage, added: _mb ~/ 2),
+        _check('a.png', 900 * 1024, storage: storage, added: _mb ~/ 2),
         AttachmentCheck.doesNotFit,
       );
       // Without a limit, everything fits.
       expect(
-        checkAttachment(
+        _check(
           'a.pdf',
           _mb,
           storage: const OrgStorage(usedBytes: 99 * _mb, limitBytes: null),
@@ -147,6 +167,58 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('nearly full'), findsNothing);
+    await app.dispose(tester);
+  });
+
+  // The operator sets the maximum size on the server (#2218).
+  testWidgets('the maximum size is the one the server said last, also '
+      'offline', (tester) async {
+    final app = await start(tester, _ann);
+    app.backend.config = const ServerConfig(maxAttachmentBytes: 2 * _mb);
+    await tester.pumpWidget(app.build());
+    await tester.pumpAndSettle();
+    await syncNow(tester);
+    final song = await songWithPdf(app, tester, 1024);
+
+    Future<ProviderContainer> open() async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(app.build(home: SongScreen(songId: song)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('open-attachments')));
+      await tester.pumpAndSettle();
+      return ProviderScope.containerOf(tester.element(find.byType(SongScreen)));
+    }
+
+    var container = await open();
+    expect(find.textContaining('at most 2 MB'), findsWidgets);
+
+    // The next start is offline: the last known value stays.
+    app.backend.failWith = BackendErrorKind.network;
+    container = await open();
+    expect(find.textContaining('at most 2 MB'), findsWidgets);
+    expect(container.read(maxFileBytesProvider), 2 * _mb);
+    // The repository refuses a larger file too.
+    await tester.runAsync(
+      () => expectLater(
+        container
+            .read(librarySongRepositoryProvider('o1'))
+            .addAttachment(song, name: 'Big', bytes: Uint8List(2 * _mb + 1)),
+        throwsA(
+          isA<AttachmentTooLargeException>().having(
+            (e) => e.limitBytes,
+            'limitBytes',
+            2 * _mb,
+          ),
+        ),
+      ),
+    );
+
+    // Online again: a raised limit is taken over.
+    app.backend
+      ..failWith = null
+      ..config = const ServerConfig(maxAttachmentBytes: 8 * _mb);
+    await open();
+    expect(find.textContaining('at most 8 MB'), findsWidgets);
     await app.dispose(tester);
   });
 

@@ -6,6 +6,7 @@ import '../../data/attachment_storage.dart';
 import '../../data/band_providers.dart';
 import '../../data/org_storage_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../sync/auth_providers.dart' show maxFileBytesProvider;
 import '../../sync/sync_backend.dart' show OrgStorage;
 import '../routes.dart';
 import '../theme.dart';
@@ -35,17 +36,21 @@ enum AttachmentCheck {
   doesNotFit,
 }
 
-/// Checks a picked file [name] of [size] bytes before it is attached; with
+/// Checks a picked file [name] of [size] bytes before it is attached, also
+/// against [maxFileBytes] (`maxFileBytesProvider`); with
 /// [bytes], also that an image is the type its name says; with [storage]
 /// and the files of [added] bytes attached before it in the same pick.
 AttachmentCheck checkAttachment(
   String name,
   int size, {
+  required int maxFileBytes,
   List<int>? bytes,
   OrgStorage? storage,
   int added = 0,
 }) {
-  if (size > maxAttachmentBytesFor(name)) return AttachmentCheck.tooLarge;
+  if (size > maxAttachmentBytesFor(name, maxFileBytes)) {
+    return AttachmentCheck.tooLarge;
+  }
   if (bytes != null && isImageFile(name) && !contentMatchesType(name, bytes)) {
     return AttachmentCheck.wrongType;
   }
@@ -84,7 +89,7 @@ class AttachmentLimitHint extends ConsumerWidget {
     final theme = Theme.of(context);
     final storage = watchOrgStorage(ref, libraryId);
     final parts = [
-      l10n.attachmentPdfLimit(formatLimit(maxPdfBytes)),
+      l10n.attachmentPdfLimit(formatLimit(ref.watch(maxFileBytesProvider))),
       if (storage?.limitBytes case final limit?)
         l10n.storageFree(formatBytes(storage!.freeBytes!), formatLimit(limit)),
     ];

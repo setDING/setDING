@@ -129,7 +129,7 @@ void main() {
         () => songs.addAttachment(
           id,
           name: 'Big',
-          bytes: Uint8List(maxImageBytes + 1),
+          bytes: Uint8List(defaultMaxFileBytes + 1),
           extension: 'png',
         ),
         throwsA(isA<AttachmentTooLargeException>()),
@@ -140,13 +140,13 @@ void main() {
         () => songs.addAttachment(
           id,
           name: 'Big',
-          bytes: Uint8List(maxPdfBytes + 1),
+          bytes: Uint8List(defaultMaxFileBytes + 1),
         ),
         throwsA(
           isA<AttachmentTooLargeException>().having(
             (e) => e.limitBytes,
             'limitBytes',
-            maxPdfBytes,
+            defaultMaxFileBytes,
           ),
         ),
       );

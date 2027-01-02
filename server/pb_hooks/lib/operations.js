@@ -24,6 +24,12 @@ const DEFAULT_ORG_STORAGE_LIMIT_MB = 25;
 const DEFAULT_PERSONAL_STORAGE_LIMIT_MB = 5;
 const MB = 1024 * 1024;
 
+// The maximum size of one attachment (ADR-0070), in megabytes, and the
+// highest value it may be set to: the `maxSize` of the file fields, and the
+// most the apps read of a file.
+const DEFAULT_MAX_ATTACHMENT_MB = 5;
+const MAX_ATTACHMENT_MB_CAP = 20;
+
 // PocketBase's global flags that take a separate value (`--dir x`).
 const VALUE_FLAGS = ["--dir", "--hooksDir", "--hooksPool", "--migrationsDir", "--publicDir", "--encryptionEnv", "--queryTimeout"];
 
@@ -97,6 +103,20 @@ function personalStorageLimitBytes() {
   return Number(raw) * MB;
 }
 
+/// The maximum size of one attachment, a PDF or an image (ADR-0070) or a
+/// personal PDF (ADR-0083), in bytes: `SETDING_MAX_ATTACHMENT_MB`, 5 MB when
+/// it is not set. Throws on anything but a whole number from 1 to 20.
+function maxAttachmentBytes() {
+  const raw = ($os.getenv("SETDING_MAX_ATTACHMENT_MB") || "").trim();
+  if (raw === "") return DEFAULT_MAX_ATTACHMENT_MB * MB;
+  if (!/^[1-9]\d*$/.test(raw) || Number(raw) > MAX_ATTACHMENT_MB_CAP) {
+    throw new Error(
+      `SETDING_MAX_ATTACHMENT_MB must be a whole number of megabytes from 1 to ${MAX_ATTACHMENT_MB_CAP}, not "${raw}".`,
+    );
+  }
+  return Number(raw) * MB;
+}
+
 /// The environment variable with the key that encrypts PocketBase's stored
 /// settings (the SMTP password among them, issue #1621). The server is
 /// started with `--encryptionEnv=SETDING_SETTINGS_KEY`; without the variable
@@ -152,7 +172,7 @@ function checkSettingsKey(encryptionEnv, serving) {
 }
 
 /// Refuses to serve without the required configuration, with a message that
-/// names what is missing or invalid, and logs the effective storage limit.
+/// names what is missing or invalid, and logs the effective storage limits.
 function checkConfiguration() {
   const missing = missingVariables();
   if (missing.length > 0) {
@@ -167,6 +187,7 @@ function checkConfiguration() {
   const personal = personalStorageLimitBytes();
   const personalText = personal === null ? "off" : `${personal / MB} MB`;
   console.log(`Personal PDFs per person and organization: ${personalText}`);
+  console.log(`Maximum size of an attachment: ${maxAttachmentBytes() / MB} MB`);
   require(`${__hooks}/lib/limits.js`).checkConfiguration();
 }
 
@@ -306,6 +327,7 @@ module.exports = {
   backupConfig,
   orgStorageLimitBytes,
   personalStorageLimitBytes,
+  maxAttachmentBytes,
   checkConfiguration,
   settingsKeyProblem,
   checkSettingsKey,

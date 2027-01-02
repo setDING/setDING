@@ -27,6 +27,7 @@ class ServerConfig {
     this.linkBase,
     this.operatorContact,
     this.organizationRequests = false,
+    this.maxAttachmentBytes,
   });
 
   /// Assumed when the server cannot be asked (offline, older server): not
@@ -61,6 +62,10 @@ class ServerConfig {
   /// server (ADR-0079); null if the operator set none (or an older server,
   /// or not reachable). Public, set on purpose by the operator.
   final String? operatorContact;
+
+  /// The maximum size of a PDF or image attachment (ADR-0070); null if the
+  /// server could not be asked. The app uses `maxFileBytesProvider`.
+  final int? maxAttachmentBytes;
 
   bool get inviteOnly => registration == RegistrationMode.inviteOnly;
 

@@ -124,7 +124,7 @@ extension SongAttachments on SongRepository {
 
   /// Adds a PDF or image attachment ([extension] without dot). Throws
   /// [AttachmentTooLargeException] above [maxAttachmentBytesFor] its type
-  /// (5 MB for a PDF or an image, ADR-0070), and
+  /// (that of the server for a PDF or an image, ADR-0070), and
   /// [AttachmentTypeMismatchException] for an image whose content is not the
   /// type of [extension] (the server would refuse it, #1227). [id]: kept
   /// when the local library is restored (ADR-0054); default a new one.
@@ -143,7 +143,7 @@ extension SongAttachments on SongRepository {
     if (ownerId != null && ext != 'pdf') {
       throw ArgumentError.value(extension, 'extension', 'personal PDFs only');
     }
-    final limit = maxAttachmentBytesFor('file.$ext');
+    final limit = maxAttachmentBytesFor('file.$ext', maxFileBytes());
     if (bytes.length > limit) {
       throw AttachmentTooLargeException(bytes.length, limitBytes: limit);
     }

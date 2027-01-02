@@ -24,6 +24,7 @@ final backupServiceProvider = Provider<BackupService>(
     ref.watch(attachmentStorageProvider),
     userId: ref.watch(authProvider.select((u) => u?.id)),
     appVersion: ref.watch(clientVersionProvider) ?? '',
+    maxFileBytes: () => ref.read(maxFileBytesProvider),
   ),
 );
 

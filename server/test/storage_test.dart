@@ -419,9 +419,79 @@ void main() {
     }
   });
 
+  group('maximum size of an attachment (#2218)', () {
+    Future<Response> personalPdf(
+      User client,
+      String song,
+      String org,
+      int size,
+    ) => client.postMultipart(
+      'personal_attachments',
+      {
+        'id': uuid(),
+        'user': client.id,
+        'organization': org,
+        'song': song,
+        'name': 'Mine',
+        'pages': '1',
+      },
+      fileField: 'file',
+      bytes: _pdf(size),
+      filename: 'mine.pdf',
+      contentType: 'application/pdf',
+    );
+
+    for (final (value, mb) in [(null, 5), ('2', 2), ('7', 7)]) {
+      test('SETDING_MAX_ATTACHMENT_MB=$value: $mb MB', () async {
+        final pb = await PocketBase.start(
+          environment: {
+            'SETDING_MAX_ATTACHMENT_MB': ?value,
+            'SETDING_ORG_STORAGE_LIMIT_MB': 'off',
+            'SETDING_PERSONAL_STORAGE_LIMIT_MB': 'off',
+          },
+        );
+        addTearDown(pb.stop);
+        final config = await pb.guest.send('GET', '/api/setding/config');
+        expect(config.json['maxAttachmentBytes'], mb * _mb);
+        final f = await BandFixture.create(pb);
+        final song = (await f.createSong(f.admin))['id'] as String;
+        for (final upload in [
+          (int size) => _upload(f.admin, f.orgId, song, size: size),
+          (int size) => personalPdf(f.member, song, f.orgId, size),
+        ]) {
+          (await upload(mb * _mb)).expectStatus(200);
+          final r = await upload(mb * _mb + 1);
+          expect(r.status, 400, reason: '${r.json}');
+          expect(r.field('data.file.code'), 'validation_file_size_limit');
+        }
+        // Nothing of the refused uploads was kept.
+        final s = await _storage(f.admin, f.orgId);
+        expect(s['used_bytes'], 2 * mb * _mb);
+      });
+    }
+
+    test('an invalid value stops the start with a message', () async {
+      for (final value in ['lots', '0', 'off', '-1', '1.5', '5MB', '21']) {
+        await expectLater(
+          PocketBase.start(environment: {'SETDING_MAX_ATTACHMENT_MB': value}),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              contains('SETDING_MAX_ATTACHMENT_MB must be a whole number'),
+            ),
+          ),
+          reason: value,
+        );
+      }
+    });
+  });
+
   test('the migration fills in size_bytes and keeps larger files', () async {
     var pb = await PocketBase.start(
       migrationsBefore: '1797500000_storage_limit.js',
+      // The file below is over the default maximum size.
+      environment: {'SETDING_MAX_ATTACHMENT_MB': '20'},
     );
     addTearDown(() => pb.stop());
     final f = await BandFixture.create(pb);
@@ -453,7 +523,7 @@ void main() {
     );
     screenshot.expectStatus(200);
 
-    pb = await pb.upgrade();
+    pb = await pb.restart(environment: {'SETDING_MAX_ATTACHMENT_MB': '5'});
     final admin = await signIn(pb, f.admin);
     final member = await signIn(pb, f.member);
     final id = big.json['id'] as String;

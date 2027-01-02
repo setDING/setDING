@@ -74,7 +74,7 @@ class ImportResult {
   final List<String> songIds;
 
   /// Images of a ZIP that `{image}` refers to but that were not attached:
-  /// over 5 MB (ADR-0070) or not the type their name says (#1227), in
+  /// over the maximum size (ADR-0070) or not the type their name says (#1227), in
   /// import order.
   final List<SkippedFile> skippedFiles;
 
@@ -324,7 +324,7 @@ class ImportExportService {
   }
 
   /// Attaches the images of [images] that [source] refers to with
-  /// `{image}`; returns those left out: over 5 MB (ADR-0070) or not the
+  /// `{image}`; returns those left out: over the maximum size (ADR-0070) or not the
   /// type their name says (#1227).
   Future<List<SkippedFile>> _attachImages(
     String songId,
@@ -343,13 +343,14 @@ class ImportExportService {
       final image = images[key];
       if (image == null || !attached.add(key)) continue;
       final (name, bytes) = image;
-      final tooLarge = bytes.length > maxAttachmentBytesFor(name);
+      final tooLarge =
+          bytes.length > maxAttachmentBytesFor(name, songs.maxFileBytes());
       if (tooLarge || !contentMatchesType(name, bytes)) {
         skipped.add((
           song: songTitle,
           name: p.basename(name),
           sizeBytes: bytes.length,
-          limitBytes: maxAttachmentBytesFor(name),
+          limitBytes: maxAttachmentBytesFor(name, songs.maxFileBytes()),
           wrongType: !tooLarge,
         ));
         continue;

@@ -77,6 +77,7 @@ function uploadedFiles(e, field) {
 /// A new attachment or personal PDF (ADR-0070 §4, §5, ADR-0083):
 /// `size_bytes` is set from the uploaded file, whatever the client sent. For
 /// users (superusers are not limited), the upload is refused with
+/// `validation_file_size_limit` on `file` over the maximum size, and with
 /// `storage_limit_reached` on `file` when it does not fit into the
 /// organization's storage limit any more; a personal PDF also with
 /// `personal_storage_limit_reached` when it does not fit into its owner's
@@ -91,9 +92,17 @@ function checkUpload(e) {
   e.record.set("size_bytes", size);
   if (!(e.auth && e.auth.collection().name === "users")) return;
   if (size === 0) return;
-  // A file over the maximum size gets PocketBase's own validation error.
-  const maxSize = e.record.collection().fields.getByName("file").maxSize;
-  if (maxSize > 0 && size > maxSize) return;
+  // The operator's maximum size (#2218), with the code of PocketBase's own
+  // validation error, which the apps know.
+  const maxSize = operations().maxAttachmentBytes();
+  if (size > maxSize) {
+    throw new BadRequestError("The file is too large.", {
+      file: new ValidationError(
+        "validation_file_size_limit",
+        `The file is too large, the maximum size is ${maxSize} bytes.`,
+      ),
+    });
+  }
   const orgId = e.record.getString("organization");
   if (e.record.collection().name === "personal_attachments") {
     // The person's own limit first (ADR-0083): it is the one they can act on.
